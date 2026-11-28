@@ -178,6 +178,7 @@ settings file carries its own `__version` and migrates separately.
   grow with Icon size there, and the Show more chip grows with the type.
 - The installer warns before starting Silere when another bar or notification daemon is still running, and names
   a bar its own systemd unit starts at login; so does `silere doctor`.
+- History's quiet-hours band says until when, as Home and Quick actions do.
 
 ## Releases
 

@@ -502,8 +502,9 @@ PageShell {
                         anchors.right: _silenceEnd.left
                         anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Notifications.dnd && Notifications.dndUntil > 0
-                            ? Notifications.dndUntilText : "Popups held"
+                        text: Notifications.dnd && Notifications.dndUntil > 0 ? Notifications.dndUntilText
+                            : _silenceNote._shown === "Quiet hours" ? "Until " + DateTime.hourText(ShellSettings.dndTo)
+                            : "Popups held"
                         elide: Text.ElideRight
                         color: Theme.menuTextDetail
                         font.pixelSize: Settings.fontCaption
