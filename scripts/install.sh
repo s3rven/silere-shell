@@ -380,11 +380,12 @@ _same_user_process() {
 }
 
 _find_compositor_pid() {
-    local want="$1" pid="${SILERE_PARENT_PID:-$PPID}" parent comm candidate="" count=0
+    local want="$1" pid="${SILERE_PARENT_PID:-$PPID}" parent comm name candidate="" count=0
 
     while [[ "$pid" =~ ^[0-9]+$ ]] && [ "$pid" -gt 1 ]; do
         if _same_user_process "$pid"; then
-            comm="$(cat "$_PROC_ROOT/$pid/comm" 2>/dev/null || true)"
+            comm=""
+            IFS= read -r comm 2>/dev/null < "$_PROC_ROOT/$pid/comm" || true
             if [ "$comm" = "$want" ]; then
                 printf '%s\n' "$pid"
                 return 0
@@ -395,9 +396,11 @@ _find_compositor_pid() {
         pid="$parent"
     done
 
+    # read, not a cat per process: this walks every process on the machine
     for comm in "$_PROC_ROOT"/[0-9]*/comm; do
-        [ -r "$comm" ] || continue
-        [ "$(cat "$comm" 2>/dev/null)" = "$want" ] || continue
+        name=""
+        IFS= read -r name 2>/dev/null < "$comm" || [ -n "$name" ] || continue
+        [ "$name" = "$want" ] || continue
         pid="${comm%/comm}"
         pid="${pid##*/}"
         _same_user_process "$pid" || continue
