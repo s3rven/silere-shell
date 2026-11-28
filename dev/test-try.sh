@@ -60,6 +60,10 @@ if [ "${HYPRLAND_INSTANCE_SIGNATURE:-}" = try-parent ] && [ "$1" = getoption ]; 
     esac
     exit 0
 fi
+if [ "$1" = monitors ] && [ -f "$XDG_RUNTIME_DIR/test-monitor-failure" ]; then
+    rm -- "$XDG_RUNTIME_DIR/test-monitor-failure"
+    exit 1
+fi
 exec "$SILERE_TEST_HYPRCTL" "$@"
 EOF
     chmod +x "$scratch/bin/hyprctl"
@@ -97,7 +101,8 @@ EOF
     assert_gone() { # $1 = what ended it
         for _ in $(seq 1 100); do kill -0 "$try_pid" 2>/dev/null || break; sleep 0.1; done
         kill -0 "$try_pid" 2>/dev/null && fail "the preview kept running after $1"
-        wait "$try_pid" 2>/dev/null || true
+        preview_status=0
+        wait "$try_pid" 2>/dev/null || preview_status=$?
         try_pid=""
         [ ! -e "$session" ] || fail "the preview left its session files behind after $1"
         # a group of its own, so anything of it still running names this session's path
@@ -126,6 +131,15 @@ EOF
             *silere-bar*) ;;
             *) fail "the bar did not map in the preview" ;;
         esac
+        touch "$session/run/test-monitor-failure"
+        for _ in $(seq 1 50); do
+            [ -e "$session/run/test-monitor-failure" ] || break
+            sleep 0.1
+        done
+        [ ! -e "$session/run/test-monitor-failure" ] || fail "the preview did not query its monitor again"
+        sleep 1
+        [ -d "$session" ] && kill -0 "$try_pid" 2>/dev/null \
+            || fail "a failed monitor query closed the preview window"
     fi
     [ -s "$session/config/silere-shell/settings.json" ] || [ -d "$session/config/silere-shell" ] \
         || fail "the preview did not use its own settings"
@@ -145,8 +159,15 @@ EOF
             || fail "could not take the nested output away"
         assert_gone "its window went away"
         # the normal end: its EXIT trap once read locals already gone and failed the preview before this line
-        grep -q 'Preview ended' "$scratch/try.log" || fail "closing the preview window did not end it cleanly"
+        [ "$preview_status" = 0 ] && grep -q 'Preview ended' "$scratch/try.log" \
+            || fail "closing the preview window did not end it cleanly"
     fi
+
+    start_preview
+    in_session qs kill -p "$ROOT/shell.qml" >/dev/null 2>&1 || fail "could not stop just Quickshell in the preview"
+    assert_gone "Quickshell exited"
+    [ "$preview_status" = 1 ] && grep -q 'the shell stopped unexpectedly' "$scratch/try.log" \
+        || fail "the preview did not report Quickshell's unexpected exit"
 
     printf 'preview passed (the shell runs, stays private, and leaves nothing behind)\n'
     exit 0

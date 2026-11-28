@@ -98,7 +98,7 @@ _write_niri_config() { # $1 = scratch, $2 = terminal; prints the path
 _window_closed() {
     [ "$COMPOSITOR" = Hyprland ] || return 1
     local monitors line
-    monitors="$(hyprctl monitors 2>/dev/null || true)"
+    monitors="$(hyprctl monitors 2>/dev/null)" || return 1
     while IFS= read -r line; do
         case "$line" in
             "Monitor FALLBACK"*) ;;
@@ -172,10 +172,23 @@ _inner() {
     printf 'Silere is running in a window. Close it, or press Ctrl+C here, to end the preview.\n'
     printf 'Inside it: Alt+1 to Alt+5 change workspace, Alt+Return opens a terminal, Alt+/ opens the menu.\n'
 
+    local shell_exited=0
     while kill -0 "$child_pid" 2>/dev/null; do
-        _window_closed && break
+        _window_closed && return 0
+        if ! kill -0 "$shell_pid" 2>/dev/null; then
+            # closing the nested display can disconnect the shell before the compositor exits
+            if [ "$shell_exited" = 1 ]; then
+                tail -n 12 "$scratch/shell.log" >&2
+                _die "the shell stopped unexpectedly"
+            fi
+            shell_exited=1
+        fi
         sleep 1
     done
+    if ! wait "$child_pid"; then
+        tail -n 8 "$scratch/compositor.log" >&2
+        _die "$COMPOSITOR stopped unexpectedly"
+    fi
 }
 
 if [ "${SILERE_SCRIPT_LIB_ONLY:-0}" = "1" ]; then
