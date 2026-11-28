@@ -188,6 +188,8 @@ settings file carries its own `__version` and migrates separately.
   Quick actions says Auto.
 - After Enter on the calendar's Today or month title, Escape out of the power list, or Ctrl+Tab, the focus ring
   stays on what you pressed or moves with you, instead of going nowhere.
+- A menu page opened from a keybind (`silere menu notifications`, `silere menu settings theme`) takes the keyboard
+  on the rail, as Super + / does.
 
 ## Releases
 
