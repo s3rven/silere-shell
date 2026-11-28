@@ -222,6 +222,8 @@ settings file carries its own `__version` and migrates separately.
   still scrolls a stack that overflows.
 - `silere get` and `silere set` take the quick actions by name: `silere set keep-awake on` or `silere set wifi off`
   sets one without flipping it, `silere get power-mode` reads one, and `quickActions get` and `set` do the same.
+- A `started` hook runs once Silere is up, after a restart too, so a script can put back the bar marks a restart
+  cleared.
 
 ## Releases
 

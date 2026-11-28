@@ -21,6 +21,7 @@ Singleton {
         "network-changed",
         "notification",
         "power-source-changed",
+        "started",
         "theme-changed",
         "update-available",
         "workspace-changed"
@@ -204,7 +205,13 @@ Singleton {
         root._present = Object.assign({}, root._found)
         root._found = ({})
         root._rescanDelayMs = 0
+        // once a start, after the first scan: a restart wiped every script's bar mark, and this is the cue to put it back
+        if (!root._startedFired) {
+            root._startedFired = true
+            root.fire("started", [])
+        }
     }
+    property bool _startedFired: false
 
     BoundedProcess {
         id: _scan

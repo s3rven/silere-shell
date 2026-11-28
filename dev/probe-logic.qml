@@ -14925,6 +14925,14 @@ ShellRoot {
         Hooks._acceptScanResult(0, false)
         root._check(Object.keys(Hooks._present).length === 0,
             "a successful empty hook scan still removes hooks that are gone")
+        const startedWas = Hooks._startedFired
+        Hooks._startedFired = false
+        Hooks._acceptScanResult(1, false)
+        const notOnFailure = !Hooks._startedFired
+        Hooks._acceptScanResult(0, false)
+        root._check(notOnFailure && Hooks._startedFired && Hooks.events.indexOf("started") >= 0,
+            "the started hook is due after the first scan that succeeds, once a start")
+        Hooks._startedFired = startedWas
         Hooks._present = hooksPresentWas
         Hooks._found = hooksFoundWas
         Hooks._rescanDelayMs = hooksDelayWas
