@@ -72,6 +72,9 @@ var silereCalls = {
     "notifications dismiss": "Dismiss the newest notification",
     "notifications dismissAll": "Dismiss all notifications",
     "notifications invoke": "Open the newest notification",
+    "media playPause": "Play or pause",
+    "media next": "Next track",
+    "media previous": "Previous track",
     "screenshot flash": "Flash the screenshot underline"
 }
 var silereGlobals = { "silere:menu": "menu toggle", "silere:tray": "tray toggle" }
@@ -89,7 +92,10 @@ var shortForms = {
     "quickActions keepAwake": "toggle keep-awake",
     "audio toggleMute": "volume mute",
     "notifications dismiss": "dismiss",
-    "notifications dismissAll": "dismiss all"
+    "notifications dismissAll": "dismiss all",
+    "media playPause": "media play-pause",
+    "media next": "media next",
+    "media previous": "media previous"
 }
 var menuWords = { home: 0, settings: 1, notifications: 2, playing: 3, nowplaying: 3 }
 var toggleWords = { dnd: "dnd", donotdisturb: "dnd", wifi: "wifi", bluetooth: "bluetooth", airplane: "airplane",
@@ -133,6 +139,9 @@ function shortCall(verb, word, extra) {
         return level ? "audio " + fns[4] + " " + Number(level[1]) : ""
     case "dismiss":
         return !has ? "notifications dismiss" : String(word) === "all" ? "notifications dismissAll" : ""
+    case "media":
+        return w === "playpause" || w === "toggle" ? "media playPause" : w === "next" ? "media next"
+            : w === "previous" || w === "prev" ? "media previous" : ""
     }
     return ""
 }
@@ -143,7 +152,7 @@ function silereCall(command) {
     var c = String(command || "")
     var m = /(?:^|[\s;&|/("'])silere['"]?\s+ipc\s+(?!call\s)([A-Za-z]+)\s+([A-Za-z]+)(?:\s+([^\s;&|"')]+))?/.exec(c)
     if (!m) {
-        var s = /(?:^|[\s;&|/("'])silere['"]?\s+(menu|calendar|quick|quick-actions|tray|toggle|volume|mic|dismiss)(?=$|[\s;&|"')])(?:[ \t]+([^\s;&|"')]+))?(?:[ \t]+([^\s;&|"')]+))?/.exec(c)
+        var s = /(?:^|[\s;&|/("'])silere['"]?\s+(menu|calendar|quick|quick-actions|tray|toggle|volume|mic|dismiss|media)(?=$|[\s;&|"')])(?:[ \t]+([^\s;&|"')]+))?(?:[ \t]+([^\s;&|"')]+))?/.exec(c)
         if (s) return shortCall(s[1], s[2], s[3])
     }
     // a quickshell call names Silere in its config or path; other shells' targets can share these names

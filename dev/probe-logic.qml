@@ -1062,6 +1062,14 @@ ShellRoot {
             "notifications status answers JSON with the shown and missed counts and both quiet states")
         root._check(status !== null && status.newest === 0 && withCard !== null && withCard.newest === 7,
             "notifications status names the card dismiss and invoke would act on, 0 with none up")
+        // only with no player on the bus: with one, the probe would pause the session's own music
+        if (!Media.player)
+            root._check(["playPause", "next", "previous"].every(verb => MediaKeys.run(verb) === "no player"),
+                "media keys with no player answer so and change nothing")
+        root._check(KeybindList.shortCall("media", "play-pause") === "media playPause"
+                && KeybindList.silereCall("silere media prev") === "media previous"
+                && KeybindList.shortCall("media", "louder") === "",
+            "a keybind running silere media reads as the media call it makes")
     }
 
     // what the silere:menu and silere:tray global shortcuts call: Home unanchored, a second press closes it

@@ -10,7 +10,7 @@ _silere() {
     COMPREPLY=()
     if [ "$COMP_CWORD" -eq 1 ]; then
         words=(try reset run stop restart use status log doctor ipc link update repair service version uninstall help
-            menu calendar quick tray toggle volume mic dismiss osd theme indicator get set settings)
+            menu calendar quick tray toggle volume mic dismiss media osd theme indicator get set settings)
     else
         case "${COMP_WORDS[1]}" in
             menu)
@@ -24,6 +24,7 @@ _silere() {
             indicator) [ "$COMP_CWORD" -eq 2 ] && words=(set clear list) ;;
             volume|mic) [ "$COMP_CWORD" -eq 2 ] && words=(up down mute next) ;;
             dismiss) [ "$COMP_CWORD" -eq 2 ] && words=(all) ;;
+            media) [ "$COMP_CWORD" -eq 2 ] && words=(play-pause next previous) ;;
             settings) [ "$COMP_CWORD" -eq 2 ] && words=(--changed "${_silere_pages[@]}") ;;
             toggle|get|set)
                 [ "$COMP_CWORD" -eq 2 ] && [ "${COMP_WORDS[1]}" = toggle ] \

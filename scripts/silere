@@ -52,6 +52,8 @@ Control the running shell
   volume <0-100|next>    Set the output level, or move to the next output
   mic [...]              The microphone, with the same words as volume
   dismiss [all]          Dismiss the newest notification popup, or all of them
+  media <play-pause|next|previous>
+                         Play, pause or skip on the player the bar shows
   osd <glyph> <text> [0-100]
                          Show a script's own message in the OSD, with a level bar if given
   theme <image>          Take the accent from a picture, on the neutral theme
@@ -956,6 +958,14 @@ case "$command_name" in
             *) bad_usage "dismiss [all]" ;;
         esac
         ;;
+    media)
+        case "$#:${1:-}" in
+            1:play-pause|1:playpause|1:toggle) ipc_call media playPause ;;
+            1:next) ipc_call media next ;;
+            1:previous|1:prev) ipc_call media previous ;;
+            *) bad_usage "media <play-pause|next|previous>" ;;
+        esac
+        ;;
     osd)
         case "$#:${3:-}" in
             2:) ipc_call osd show "$1" "$2" -1 ;;
@@ -1081,7 +1091,7 @@ case "$command_name" in
         printf '%ssilere:%s unknown command: %s\n' "$ERED" "$ER" "$command_name" >&2
         # within two edits of a real command is a typo, not a guess; uninstall and reset only one edit away, or
         # "-install" was answered with uninstall
-        near="$(printf '%s\n' menu calendar quick tray toggle volume mic dismiss osd theme indicator get set settings ipc \
+        near="$(printf '%s\n' menu calendar quick tray toggle volume mic dismiss media osd theme indicator get set settings ipc \
             try reset run stop restart use status log doctor link update repair service version uninstall help \
             | awk -v w="$command_name" '
                 BEGIN { sub(/^-+/, "", w) }

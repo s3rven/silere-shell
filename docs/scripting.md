@@ -19,6 +19,7 @@ silere set osdTimeout 3000   # change a setting
 | `silere volume [up\|down\|mute\|next\|0-100]` | steps, mutes or sets the output volume, or moves to the next output; alone, it prints the level |
 | `silere mic [up\|down\|mute\|next\|0-100]` | the same for the microphone |
 | `silere dismiss [all]` | dismisses the newest notification popup, or every one |
+| `silere media <play-pause\|next\|previous>` | plays, pauses or skips on the player the bar and Now Playing show, which a `playerctl` bind may not pick; a pause from here keeps the track on the bar, as its own button does |
 | `silere osd <glyph> <text> [0-100]` | shows your own message in the OSD: with a level it draws the bar volume uses, without one it stays up as long as a battery alert. Nothing shows while the OSD is off or the session is idle |
 | `silere indicator set <name> <glyph> [text]` | shows your own mark in the bar until `silere indicator clear <name>` or a restart; a script pushes it, nothing polls. Up to six, named in lowercase letters, digits and dashes |
 | `silere theme <image>` | takes the accent from a picture and switches to the neutral theme, for a desktop without Matugen; a grey picture changes nothing |
@@ -144,6 +145,19 @@ click would make it leave, and counts as dismissed by you.
 
 With no popup on screen the first three reply `no notification on screen`. In Hyprland:
 `hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("silere dismiss"))`.
+
+### Media
+
+These act on the player the bar shows: the one picked under Now Playing › Players, or the one that last started.
+
+| call | does | short form |
+|---|---|---|
+| `media playPause` | plays or pauses | `silere media play-pause` |
+| `media next` | skips to the next track | `silere media next` |
+| `media previous` | goes back a track | `silere media previous` |
+
+They reply `ok`, `no player`, or why the player refused (`no next track`). For the media keys in Hyprland:
+`hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("silere media play-pause"))`, in place of a `playerctl` bind.
 
 ### Settings
 

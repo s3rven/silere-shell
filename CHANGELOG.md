@@ -214,6 +214,8 @@ settings file carries its own `__version` and migrates separately.
   names (Super + Eacute).
 - On a computer without a backlight, Silere no longer suggests installing brightnessctl, and without a Bluetooth
   adapter no longer suggests blueman, in Settings, Show & order, `silere doctor` or the installer.
+- `silere media play-pause`, `next` and `previous` act on the player the bar shows, for media keys that agree with
+  it; a pause from there keeps the track on the bar, where one through `playerctl` folded it after 15 s.
 
 ## Releases
 

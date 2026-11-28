@@ -3673,9 +3673,9 @@ test_fish_completion_scope() (
         case "$command" in service|ipc|use) continue ;; esac
         offered="$(fish_complete "silere $command ")"
         for word in $top; do
-            # the menu's Settings tab is a word of its own, and the OSD and Theme Settings pages, offered by menu and
-            # by settings' filter, share the osd and theme commands' names
-            case "$command $word" in "menu settings"|"menu osd"|"settings osd"|"menu theme"|"settings theme"|"indicator set") continue ;; esac
+            # the menu's Settings tab is a word of its own, and the OSD, Theme and Media Settings pages, offered by menu
+            # and by settings' filter, share the osd, theme and media commands' names
+            case "$command $word" in "menu settings"|"menu osd"|"settings osd"|"menu theme"|"settings theme"|"menu media"|"settings media"|"indicator set") continue ;; esac
             ! grep -qx -- "$word" <<<"$offered" || fail "fish offers silere $command $word"
         done
     done
