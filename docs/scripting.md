@@ -253,7 +253,8 @@ chmod +x ~/.config/silere-shell/hooks/battery-critical
 ```
 
 Hooks are found at startup; `silere ipc hooks rescan` picks up a new one without a restart, and
-`silere ipc hooks list` shows which are active. An event with no hook file costs nothing. Hook arguments can
+`silere ipc hooks list` shows which are active. An event with no hook file costs nothing. What a hook prints is
+discarded; one that exits with an error is named once in `silere log`. Hook arguments can
 carry text from any application on the session bus, so quote them (`"$1"`) and never pass them to `eval`.
 
 ### Limits
