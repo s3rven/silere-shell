@@ -99,7 +99,9 @@ Singleton {
             return
         }
         root._throttled = false
-        if (!root._claimRunner(argv)) root._queue(event, argv)
+        // through the queue: a refused copy of this event still waiting there would otherwise run after it, on stale arguments
+        root._queue(event, argv)
+        root._drain()
     }
     readonly property Timer _drainLater: Timer { interval: 1000; onTriggered: root._drain() }
 

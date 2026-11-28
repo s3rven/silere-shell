@@ -15717,6 +15717,10 @@ ShellRoot {
         root._check(Hooks._queueOrder.length === 1 && Hooks._queued["dnd-changed"] !== undefined
                 && Hooks._drainLater.running,
             "a state hook refused by a notification flood runs once the flood passes, a notification does not")
+        Hooks._runTimes = []
+        Hooks.fire("dnd-changed", ["off"])
+        root._check(Hooks._queueOrder.length === 0 && Hooks._queued["dnd-changed"] === undefined,
+            "a state hook allowed again takes its refused copy with it, so no run on stale arguments follows")
         Hooks._drainLater.stop()
         Hooks._queued = ({})
         Hooks._queueOrder = []
