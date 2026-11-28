@@ -23,6 +23,8 @@ Singleton {
     property real diskUsedKb: 0
     property real diskTotalKb: 0
     property real diskAvailKb: 0
+    // the fuller of / and the home folder's filesystem: a separate /home filling up is the disk that matters
+    property string diskMount: "/"
     property real _lastDiskReadMs: 0
     readonly property int _diskRefreshMs: 60000
     property real cpuPct: 0
@@ -534,28 +536,40 @@ Singleton {
             return
         }
         _slowPoll.interval = root._diskRefreshMs
-        _slowProc.exec(["df", "-Pk", "/"])
+        _slowProc.exec(["df", "-Pk", "/", Quickshell.env("HOME") || "/"])
     }
 
     function _applyDiskStat(raw: string): bool {
         if (!root._active) return false
-        // -P keeps the device on one line. Read from the right to allow spaces in it
-        const lines = raw.trim().split(/\r?\n/)
-        for (let i = 0; i < lines.length; i++) {
-            const fields = lines[i].trim().split(/\s+/)
-            const n = fields.length
-            if (n < 6 || fields[n - 1] !== "/") continue
-            const values = fields.slice(n - 5, n - 2)
+        const rows = [], seen = {}
+        for (const line of raw.trim().split(/\r?\n/)) {
+            const fields = line.trim().split(/\s+/)
+            // -P keeps a row on one line; the capacity column splits a device or mount with spaces in it
+            let k = fields.length - 1
+            while (k >= 4 && !/^[0-9]+%$/.test(fields[k])) k--
+            if (k < 4 || k === fields.length - 1) continue
+            const values = fields.slice(k - 3, k)
             if (!values.every(value => /^[0-9]+$/.test(value) && isFinite(Number(value)))) continue
-            root.diskTotalKb = Number(values[0])
-            root.diskUsedKb = Number(values[1])
-            root.diskAvailKb = Number(values[2])
-            root._lastDiskReadMs = Date.now()
-            _slowPoll.interval = root._diskRefreshMs
-            _slowPoll.restart()
-            return true
+            // by device: home on the root filesystem, a btrfs subvolume included, is one disk
+            const device = fields.slice(0, k - 3).join(" ")
+            if (device in seen) continue
+            seen[device] = true
+            rows.push({ total: Number(values[0]), used: Number(values[1]), avail: Number(values[2]),
+                mount: fields.slice(k + 1).join(" ") })
         }
-        return false
+        // under a gigabyte is no disk to fill: Fedora Atomic's root is a composefs image of a few MB with nothing free
+        const real = rows.filter(row => row.total >= 1048576)
+        const pick = (real.length > 0 ? real : rows).reduce((a, b) =>
+            !a || b.used / Math.max(1, b.used + b.avail) > a.used / Math.max(1, a.used + a.avail) ? b : a, null)
+        if (!pick) return false
+        root.diskTotalKb = pick.total
+        root.diskUsedKb = pick.used
+        root.diskAvailKb = pick.avail
+        root.diskMount = pick.mount
+        root._lastDiskReadMs = Date.now()
+        _slowPoll.interval = root._diskRefreshMs
+        _slowPoll.restart()
+        return true
     }
 
     BoundedProcess {

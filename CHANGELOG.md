@@ -181,6 +181,8 @@ settings file carries its own `__version` and migrates separately.
 - History's quiet-hours band says until when, as Home and Quick actions do.
 - Now Playing's Players list names each player as the header does, by its app's name rather than what it calls
   itself over MPRIS.
+- Home's Disk reads the fuller of the root filesystem and the one your home folder is on, and names it when that is
+  not `/`; a separate `/home` filling up shows there as it does in the low-disk alert.
 
 ## Releases
 

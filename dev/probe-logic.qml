@@ -12019,7 +12019,7 @@ ShellRoot {
         SysInfo._active = cpuActiveWas
 
         const diskWas = [SysInfo.diskTotalKb, SysInfo.diskUsedKb, SysInfo.diskAvailKb,
-            SysInfo._lastDiskReadMs]
+            SysInfo._lastDiskReadMs, SysInfo.diskMount]
         SysInfo._active = true
         root._check(SysInfo._applyDiskStat("Filesystem 1024-blocks Used Available Capacity Mounted on\n"
                 + "/dev/root 1000 200 750 22% /\n")
@@ -12027,13 +12027,21 @@ ShellRoot {
                 && SysInfo.diskAvailKb === 750
                 && Math.abs(SysInfo.diskPct - 200 / 950) < 0.0001,
             "disk readings preserve reserved blocks when parsing df directly")
+        root._check(SysInfo._applyDiskStat("Filesystem 1024-blocks Used Available Capacity Mounted on\n"
+                + "/dev/a 50000000 20000000 30000000 40% /\n/dev/b 80000000 77000000 3000000 97% /home\n")
+                && SysInfo.diskAvailKb === 3000000 && SysInfo.diskMount === "/home"
+                && SysInfo._applyDiskStat("/dev/a 50000000 20000000 30000000 40% /\n/dev/a 50000000 20000000 30000000 40% /\n")
+                && SysInfo.diskAvailKb === 30000000 && SysInfo.diskMount === "/"
+                && SysInfo._applyDiskStat("composefs 6000 6000 0 100% /\n/dev/c 90000000 9000000 81000000 10% /var/home\n")
+                && SysInfo.diskMount === "/var/home",
+            "Home's disk is the fuller of root and the home folder's own filesystem, one row per device, a tiny image skipped")
         root._check(SysInfo._applyDiskStat("device with spaces 5000000000 3000000000 1900000000 62% /\n")
                 && SysInfo.diskTotalKb === 5000000000 && SysInfo.diskUsedKb === 3000000000
                 && SysInfo.diskAvailKb === 1900000000,
             "disk readings accept large filesystems and device names with spaces")
         const diskReadAt = SysInfo._lastDiskReadMs
         root._check(!SysInfo._applyDiskStat("/dev/root 1000 broken 750 22% /\n")
-                && !SysInfo._applyDiskStat("/dev/root 1000 200 750 22% /home\n")
+                && !SysInfo._applyDiskStat("/dev/root 1000 200 750 /\n")
                 && !SysInfo._applyDiskStat("")
                 && SysInfo.diskTotalKb === 5000000000 && SysInfo._lastDiskReadMs === diskReadAt,
             "failed or unrelated disk samples leave the last valid reading and freshness intact")
@@ -12045,6 +12053,7 @@ ShellRoot {
         SysInfo.diskUsedKb = diskWas[1]
         SysInfo.diskAvailKb = diskWas[2]
         SysInfo._lastDiskReadMs = diskWas[3]
+        SysInfo.diskMount = diskWas[4]
         SysInfo._active = cpuActiveWas
 
         const brightnessReadWas = {

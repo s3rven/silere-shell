@@ -329,7 +329,8 @@ SettingsCard {
         captionReserve: "999G free"
         value: SysInfo.diskTotalKb > 0 ? Math.round(SysInfo.diskPct * 100) + "%" : "—"
         // a full disk is when the caption matters most, so it says so rather than going blank
-        sub: SysInfo.diskTotalKb <= 0 ? "" : SysInfo.diskAvailKb > 0 ? root.sizeText(SysInfo.diskAvailKb) + " free" : "Full"
+        sub: SysInfo.diskTotalKb <= 0 ? "" : (SysInfo.diskAvailKb > 0 ? root.sizeText(SysInfo.diskAvailKb) + " free" : "Full")
+            + (SysInfo.diskMount !== "/" ? " · " + SysInfo.diskMount : "")
         progress: SysInfo.diskPct
         status: SysInfo.diskLevel
     }
