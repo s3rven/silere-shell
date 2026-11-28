@@ -2686,6 +2686,27 @@ else
   ok "completion pages" "both completions offer MenuState's Settings pages"
 fi
 
+# QuickActionsState.stateNames is the one list of quick actions; the CLI, its toggle listing, both completions, the
+# Keybinds page and the docs each spell it out again, and a name dropped from one is a word that silently does nothing
+qa_names="$(sed -n '/readonly property var stateNames:/,/\]/p' services/QuickActionsState.qml | grep -oE '"[A-Za-z]+"' \
+  | tr -d '"')"
+qa_missing=""
+for qa in $qa_names; do
+  kebab="$(printf '%s' "$qa" | sed -E 's/([A-Z])/-\L\1/g')"
+  folded="$(printf '%s' "$qa" | tr '[:upper:]' '[:lower:]')"
+  grep -qF "printf $qa ;;" scripts/silere || qa_missing="$qa_missing silere:$qa"
+  grep -qF "$folded: \"$qa\"" services/KeybindList.js || qa_missing="$qa_missing KeybindList:$qa"
+  for f in scripts/silere scripts/completions/silere.bash scripts/completions/silere.fish; do
+    grep -qw -- "$kebab" "$f" || qa_missing="$qa_missing ${f##*/}:$kebab"
+  done
+  grep -qF "\`$kebab\`" docs/scripting.md || qa_missing="$qa_missing scripting.md:$kebab"
+done
+if [ -z "$qa_names" ] || [ -n "$qa_missing" ]; then
+  fail "a quick action named in QuickActionsState.stateNames is missing from:$qa_missing"
+else
+  ok "quick actions" "$(printf '%s\n' "$qa_names" | wc -l) names, in the CLI, both completions, Keybinds and the docs"
+fi
+
 section "keyboard interaction"
 # Focus, key activation, and its visual belong to the same shared helper.
 if [ -f modules/common/KeyboardFocus.qml ] \
