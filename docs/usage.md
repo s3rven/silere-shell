@@ -64,7 +64,7 @@ other keybind can run `silere menu`.
 | Tab, Shift+Tab | Move between controls |
 | Enter, Space | Activate |
 | Arrows | Move through lists, adjust sliders |
-| Home, End, Page Up, Page Down | Jump further in lists and sliders |
+| Home, End, Page Up, Page Down | Jump further in sliders and open dropdowns; in the calendar, turn the month or return to today |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next or previous menu page |
 | Ctrl+F | Search notification history or Settings |
 | Escape, or the mouse back button | Step back out of a picker or search, then close |
