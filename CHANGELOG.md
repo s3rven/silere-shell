@@ -198,6 +198,7 @@ settings file carries its own `__version` and migrates separately.
 - `silere doctor --json` lists a bar enabled as a user unit under `conflicts`, as the text report does.
 - `silere settings --changed` with nothing changed, and a `silere settings` filter that matches nothing, say so on
   stderr, so a script reading the lines back gets none.
+- Settings › System › Keybinds suggests a key for opening the newest notification.
 
 ## Releases
 

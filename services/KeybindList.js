@@ -376,6 +376,7 @@ var suggestions = [
     { call: "calendar toggle", glyph: "󰃭", keys: [[72, "C"], [68, "C"], [72, "D"]] },
     { call: "quickActions dnd", glyph: "󰂛", keys: [[72, "N"], [68, "N"], [72, "D"]] },
     { call: "notifications dismiss", glyph: "󰎟", keys: [[65, "N"], [68, "X"], [72, "X"]] },
+    { call: "notifications invoke", glyph: "󰏌", keys: [[65, "O"], [72, "O"], [68, "O"]] },
     { call: "tray toggle", glyph: "󰀻", global: "silere:tray", keys: [[65, "slash"], [72, "slash"], [65, "backslash"]] }
 ]
 
