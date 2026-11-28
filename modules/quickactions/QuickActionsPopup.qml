@@ -303,7 +303,7 @@ FittedPopupWindow {
                 error: NightLight.lastError.length > 0
                 detailText: NightLight.lastError
                 stateText: NightLight.lastError.length > 0 ? "Failed"
-                    : NightLight.enabled ? "On" : "Off"
+                    : NightLight.enabled ? (ShellSettings.nightLightAuto ? "Auto" : "On") : "Off"
                 onTriggered: NightLight.toggle()
             }
             QuickActionRow {

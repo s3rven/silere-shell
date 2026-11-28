@@ -13879,10 +13879,13 @@ ShellRoot {
         ShellSettings.nightLightAuto = true
         root._check(NightLight.temperature === NightLight.suggestedTemp,
             "night light follows the sun with auto on")
+        root._check(NightLight.whiteUntilSunset === (NightLight.suggestedTemp >= 6500 && NightLight.isDaytime
+                && NightLight._halfDay > 0 && NightLight._halfDay < 12),
+            "night light following the sun says when it warms while the day keeps the screen white")
         root._check(ShellSettings.nightLightTemp === 3400,
             "night light auto does not overwrite the saved manual temperature")
         ShellSettings.nightLightAuto = false
-        root._check(NightLight.temperature === 3400,
+        root._check(NightLight.temperature === 3400 && !NightLight.whiteUntilSunset,
             "night light restores the manual temperature when auto is turned off")
         ShellSettings.nightLightTemp = tempWas
         ShellSettings.nightLightAuto = autoWas
