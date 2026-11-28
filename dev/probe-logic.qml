@@ -3715,6 +3715,21 @@ ShellRoot {
         w.layoutWidthBudget = -1
         root._check(w.segments[0].text === wideMemory,
             "returning space restores the system monitor's hover details")
+        const largeTypeWas = ShellSettings.uiScale
+        const swapWas = [SysInfo.swapTotalKb, SysInfo.swapUsedKb, SysInfo._memStalled]
+        ShellSettings.uiScale = 1
+        w.compact = false
+        const usualDetailWidth = w.segments[0].maxTextWidth
+        SysInfo.swapTotalKb = 16 * 1048576
+        SysInfo.swapUsedKb = 8 * 1048576
+        SysInfo._memStalled = true
+        ShellSettings.uiScale = 1.5
+        root._check(w.segments[0].text.includes("swap") && w.segments[0].maxTextWidth > usualDetailWidth,
+            "with room to spare, the bar still shows swap detail at the largest text size")
+        ShellSettings.uiScale = largeTypeWas
+        SysInfo.swapTotalKb = swapWas[0]
+        SysInfo.swapUsedKb = swapWas[1]
+        SysInfo._memStalled = swapWas[2]
         ShellSettings.barShowSystem = false
         CpuTemp.temp = tempWas[0]
         CpuTemp.reading = tempWas[1]

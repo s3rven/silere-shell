@@ -102,7 +102,7 @@ Pill {
     reserveText: root._parts.length > 0 ? root._parts[0].reserve : ""
     // above the 2 s poll, so a reading that shortens does not re-animate the width every tick
     shrinkDelay: 2400
-    readonly property int _detailLimit: compact ? 160 : 280
+    readonly property int _detailLimit: Math.round((compact ? 160 : 280) * Metrics.typeGain)
     readonly property var _readingWidths: {
         if (root.layoutWidthBudget < 0) return root._parts.map(() => root._detailLimit)
         const cell = root._rings ? root.ringSize : Metrics.iconCellFor(root.glyphPixelSize)
