@@ -144,6 +144,8 @@ settings file carries its own `__version` and migrates separately.
   instead of saying nothing until the critical mark 8° higher.
 - Settings greys out weather on the bar while the clock is hidden in Show & order, where it cannot show.
 - Searching Settings for accent lands on the accent swatches instead of flashing Source above them.
+- On Hyprland with two monitors, moving a workspace to the other monitor marks the right workspace on both bars at
+  once instead of at the next switch.
 
 ## Releases
 
