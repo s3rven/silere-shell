@@ -108,8 +108,11 @@ _window_closed() {
     return 0
 }
 
+# globals: the EXIT trap runs after _inner has returned, when its locals are gone, and under set -u reading one there
+# failed the preview with an unbound-variable error as its window closed
+child_pid="" shell_pid=""
 _inner() {
-    local scratch="$1" terminal config child_pid="" shell_pid="" socket="" instance
+    local scratch="$1" terminal config socket="" instance
     trap '_stop "$shell_pid"; _stop "$child_pid"' EXIT
     terminal="$(_terminal)"
     if [ "$COMPOSITOR" = Hyprland ]; then

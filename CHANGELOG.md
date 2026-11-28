@@ -233,6 +233,7 @@ settings file carries its own `__version` and migrates separately.
   signed release; it became a development checkout with self-update off.
 - With a Quickshell older than the release needs, the installer leaves the signed-release step out and says why,
   instead of failing the whole install and blaming the connection.
+- Closing the preview window ends `silere try` cleanly with its goodbye and install hint, instead of an error.
 
 ## Releases
 

@@ -111,6 +111,8 @@ if [ "${1:-}" = --inner ]; then
         in_session HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl eval "hl.monitor({ output = \"$output\", disabled = true })" > /dev/null 2>&1 \
             || fail "could not take the nested output away"
         assert_gone "its window went away"
+        # the normal end: its EXIT trap once read locals already gone and failed the preview before this line
+        grep -q 'Preview ended' "$scratch/try.log" || fail "closing the preview window did not end it cleanly"
     fi
 
     printf 'preview passed (the shell runs, stays private, and leaves nothing behind)\n'
