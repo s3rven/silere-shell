@@ -9547,6 +9547,8 @@ ShellRoot {
                 && IconResolver.senderIconSource("/tmp/usr/share/icons/app.png") === ""
                 && IconResolver.senderIconSource("../../../../../../tmp/fifo") === ""
                 && IconResolver.senderImageSource("image://icon/../../../../tmp/fifo") === ""
+                && IconResolver.senderImageSource("image://icon/FILE:///tmp/fifo") === ""
+                && IconResolver.senderImageSource("image://icon/ file:///tmp/fifo") === ""
                 && IconResolver.iconSource("apps/kitty") === "",
             "a notification icon path cannot climb or reach past the root-owned system folders")
         root._check(IconResolver.localSource("/tmp/icon #?.png")

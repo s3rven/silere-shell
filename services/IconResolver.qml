@@ -158,7 +158,8 @@ Singleton {
         if (hinted) {
             const name = hinted[1]
             if (name.startsWith("/")) return root._systemIconFile(name)
-            return root.iconSource(name)
+            // iconSource takes a file URL as given: a sender's "FILE:///" or " file:///" pipe slipped past the line above
+            return name.length > 0 && name.indexOf("/") < 0 ? root.iconSource(name) : ""
         }
         const source = root.localSource(value)
         if (source.startsWith("qrc:")) return source
