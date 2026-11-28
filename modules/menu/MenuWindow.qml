@@ -862,6 +862,11 @@ FittedPopupWindow {
                         }
                     }
 
+                    Binding {
+                        target: MenuState
+                        property: "homeLevelsShown"
+                        value: !homeLoader.item || contentFlick.contentY < homeLoader.item.levelsBottom - Metrics.rowHeightFor(32)
+                    }
                     PageLoader {
                         id: homeLoader
                         layoutWidth: panel.pageLayoutW

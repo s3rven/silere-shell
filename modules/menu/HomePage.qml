@@ -33,6 +33,8 @@ PageShell {
         || DisplayBrightness.controllableDisplays.length > 0
         || (ShellSettings.ddcBrightnessEnabled && DisplayBrightness.lastError.length > 0)
     readonly property bool _avShown: Audio.ready || root._displayShown
+    // where the volume and brightness sliders end, for the menu window's "still in view" (MenuState.homeLevelsShown)
+    readonly property real levelsBottom: _avShown ? _avGroup.y + _avGroup.height : 0
     // nothing to pick without a saved profile, so the row waits for one; a failed read leaves none, and the picker shows that error
     readonly property bool _vpnShown: Network.hasVpn
         || (Vpn.available && (Vpn.profiles.length > 0 || Vpn.lastError.length > 0))

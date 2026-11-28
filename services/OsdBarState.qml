@@ -249,7 +249,7 @@ Singleton {
         if (!root._presentationAllowed(Idle.isIdle, ShellSettings.osdEnabled)) return
         // only the home page carries the volume/brightness rows; elsewhere the menu replaces nothing.
         // The microphone sits behind folded input options there, so a mute key still needs its answer
-        if (MenuState.homeActive && kind !== "microphone") return
+        if (MenuState.homeActive && MenuState.homeLevelsShown && kind !== "microphone") return
 
         const refreshFullscreen = ShellSettings.osdBarIntegrated && !root._hasActiveBarEntry()
         if (_applyValues(kind, icon, value, label, muted, Theme.accent) && refreshFullscreen)

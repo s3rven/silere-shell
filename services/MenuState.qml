@@ -25,6 +25,8 @@ AnchoredPopupState {
         return delta === 0 ? 0 : (delta > 0 ? 1 : -1)
     }
     readonly property bool homeActive: open && activeTab === homeTab
+    // the volume and brightness sliders on Home are in view (the menu window keeps it); scrolled past them, a level key's answer is the OSD
+    property bool homeLevelsShown: true
     readonly property bool settingsActive: open && activeTab === settingsTab
     readonly property bool recentActive: open && activeTab === recentTab
     readonly property bool mediaActive: open && activeTab === mediaTab
