@@ -204,7 +204,8 @@ Item {
 
                 function _submitPassword(): void {
                     if (!_entry._sel || _entry._connecting) return
-                    const secret = root._passwordDraft
+                    // a key pasted with its line break: no WPA key holds one, and it reads as a wrong password
+                    const secret = root._passwordDraft.replace(/[\r\n]+/g, "")
                     root._passwordDraft = ""
                     root._passwordVisible = false
                     if (secret.length > 0) Network.connectWifi(modelData.ssid, secret)

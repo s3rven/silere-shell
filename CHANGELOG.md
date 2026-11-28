@@ -156,6 +156,7 @@ settings file carries its own `__version` and migrates separately.
 - In the calendar, Tab skips the two back-to-today targets while today's month is already shown.
 - Lock with no hyprlock, swaylock or gtklock installed checks that the screen locked and says so when nothing
   answered, instead of closing the menu on an unlocked screen.
+- A Wi-Fi password pasted with its line break joins instead of failing as a wrong password.
 - The welcome notification waits until Silere receives notifications, so another daemon still running at the
   first login no longer takes it.
 - A notification card you hovered stays open while the pointer is still on the stack, so the card below no longer
