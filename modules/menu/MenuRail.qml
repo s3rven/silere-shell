@@ -34,18 +34,41 @@ Item {
         rail.menu.powerOpen = false
     }
 
-    // the right arrow on a tab: its docked section or app list first, else the page's first control; a tab just
-    // switched to builds its page first
+    // the right arrow on a tab: its docked section or app list first, else the page's first control. A tab just
+    // switched to loads and fades its page in first, and the tab chain skips a page not yet shown (wrapping to Home), so
+    // this tries again on a short beat while the keys are still on the rail
     function enterTab(index: int): void {
         if (rail.menu.activeTab !== index) rail.menu.switchTab(index)
-        Qt.callLater(rail._enterActive)
+        rail._enterTries = 0
+        _enterRetry.restart()
     }
-    function _enterActive(): void {
+    property int _enterTries: 0
+    Timer {
+        id: _enterRetry
+        interval: 40
+        repeat: true
+        onTriggered: {
+            if (!rail._keysOnRail() || rail._enterActive() || ++rail._enterTries >= 15) stop()
+        }
+    }
+    function _keysOnRail(): bool {
+        const window = rail.Window.window
+        return window !== null && rail._within(window.activeFocusItem, _railNav)
+    }
+    function _within(item, ancestor): bool {
+        for (let it = item; it; it = it.parent) if (it === ancestor) return true
+        return false
+    }
+    function _enterActive(): bool {
         const tab = rail.menu.activeTab
-        if (tab === 1 && rail.menu._settingsNavVisible && !rail.menu._compactSettingsNav && _settingsDrawer.item)
-            _settingsDrawer.item.focusCurrentSection()
-        else if (tab === 2 && rail.menu._recentNavDocked && _recentDrawer.item) _recentDrawer.item.focusCurrentFilter()
-        else rail.menu.focusPage()
+        const drawer = tab === 1 && rail.menu._settingsNavVisible && !rail.menu._compactSettingsNav ? _settingsDrawer
+            : tab === 2 && rail.menu._recentNavDocked ? _recentDrawer : null
+        if (!drawer) return rail.menu.focusPage()
+        if (!drawer.item || !drawer.item.visible) return false
+        if (tab === 1) drawer.item.focusCurrentSection()
+        else drawer.item.focusCurrentFilter()
+        const window = rail.Window.window
+        return window !== null && rail._within(window.activeFocusItem, drawer.item)
     }
 
     function focusActiveTab(): void {

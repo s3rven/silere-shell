@@ -305,11 +305,16 @@ FittedPopupWindow {
             return true
         }
 
-        // the right arrow from the rail: the open page's first control
-        function focusPage(): void {
+        // the right arrow from the rail: true once the keys are inside the page; one still loading, fading in or behind
+        // Power has no stop to take
+        function focusPage(): bool {
             const page = [homeLoader, settingsLoader, recentLoader, mediaLoader][activeTab]?.item
-            const first = page ? page.nextItemInFocusChain(true) : null
-            if (first) first.forceActiveFocus(Qt.TabFocusReason)
+            if (!page || !page.visible || !page.enabled) return false
+            const first = page.nextItemInFocusChain(true)
+            let inside = false
+            for (let it = first; it && !inside; it = it.parent) inside = it === page
+            if (inside) first.forceActiveFocus(Qt.TabFocusReason)
+            return inside
         }
 
         function _focusNavButton(): void {
