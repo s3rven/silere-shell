@@ -9,19 +9,21 @@ your `binds` block.
 
 ## Launcher
 
-Silere has no launcher and no command to open one. Bind the one you like, such as fuzzel, rofi, walker or
-Vicinae, in your compositor:
+Silere has no launcher and no command to open one. The example configs already bind one: Hyprland's SUPER + R
+runs hyprlauncher and niri's Mod+D runs fuzzel. To use another, such as rofi, walker or Vicinae, change that
+bind's command instead of adding a second bind on the same key; niri refuses a key bound twice and starts with
+its default config instead.
 
 ```lua
-hl.bind("SUPER + R", hl.dsp.exec_cmd("fuzzel"))
+hl.bind("SUPER + R", hl.dsp.exec_cmd("vicinae toggle"))
 ```
 
 ```kdl
-Mod+D { spawn "fuzzel"; }
+Mod+D { spawn "vicinae" "toggle"; }
 ```
 
-If your launcher has a Matugen template, add it to the Matugen config the installer wrote to, and it follows the
-same palette as Silere.
+If your launcher has a Matugen template, add it to the Matugen config the installer wrote to, and it follows your
+wallpaper, as Silere does when Settings › Appearance › Theme › Source is Wallpaper.
 
 ## Clipboard
 
@@ -30,13 +32,15 @@ a clipboard view of their own:
 
 ```lua
 hl.on("hyprland.start", function() hl.exec_cmd("wl-paste --watch cliphist store") end)
-hl.bind("SUPER + V", hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"))
+hl.bind("SUPER + CTRL + V", hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"))
 ```
 
 ```kdl
 spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
-Mod+V { spawn "sh" "-c" "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
+Mod+Ctrl+V { spawn "sh" "-c" "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
 ```
+
+Both example configs use SUPER + V (Mod+V) for floating windows, so these take Ctrl as well.
 
 ## Lock screen and idle
 
