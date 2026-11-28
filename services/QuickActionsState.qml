@@ -30,8 +30,9 @@ AnchoredPopupState {
         case "presentation": return Notifications.presentationMode ? "on" : "off"
         case "keepAwake": return Idle.keepAwake ? "on" : "off"
         case "nightLight": return NightLight.enabled ? "on" : "off"
-        case "wifi": return Network.wifiEnabled ? "on" : "off"
-        case "bluetooth": return Bluetooth.enabled ? "on" : "off"
+        // the software switch stays on with no card, or with the radio blocked in hardware
+        case "wifi": return root.wifiControllable && Network.wifiEnabled ? "on" : "off"
+        case "bluetooth": return root.btControllable && Bluetooth.enabled ? "on" : "off"
         case "airplane": return root.airplaneAvailable && !root.radiosOn ? "on" : "off"
         case "powerMode": return PowerProfiles.available ? PowerProfiles.profile
             : "error: power modes need power-profiles-daemon or tuned-ppd"
@@ -44,8 +45,7 @@ AnchoredPopupState {
         if (name === "powerMode") {
             const modes = PowerProfiles.choices.map(c => c.name)
             if (modes.indexOf(value) < 0) return "error: no power mode named " + value + "; valid: " + modes.join(", ")
-            PowerProfiles.setProfile(value)
-            return value
+            return PowerProfiles.setProfile(value) ? value : "error: a power profile change is already in flight"
         }
         const want = value === "on" || value === "true" ? "on" : value === "off" || value === "false" ? "off" : ""
         if (want.length === 0) return "error: " + name + " takes on or off"

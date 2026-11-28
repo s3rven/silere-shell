@@ -89,10 +89,11 @@ Singleton {
         return []
     }
 
-    function setProfile(name: string): void {
-        if (!root.available || _set.running) return
+    // false when refused: no daemon, another change still in flight, or no such profile
+    function setProfile(name: string): bool {
+        if (!root.available || _set.running) return false
         const want = String(name)
-        if (root._cycleOrder.indexOf(want) < 0) return
+        if (root._cycleOrder.indexOf(want) < 0) return false
         const rememberFor = ShellSettings.powerProfileRemember && Battery.available
             ? Battery.onBattery ? "powerProfileBattery" : "powerProfileAc" : ""
         if (want !== root.profile) root._apply(want, rememberFor)
@@ -100,6 +101,7 @@ Singleton {
             root.lastError = ""
             if (rememberFor.length > 0) ShellSettings[rememberFor] = want
         }
+        return true
     }
 
     function _apply(want: string, rememberFor: string): void {
