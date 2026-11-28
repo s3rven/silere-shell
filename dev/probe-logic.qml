@@ -2557,7 +2557,7 @@ ShellRoot {
         const screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
         const wifiWas = Network.wifiEnabled
         const btWas = Bluetooth.enabled
-        const pickers = { NetworkWidget: Network.deviceType === "ethernet" ? "wired" : "wifi",
+        const pickers = { NetworkWidget: Network.deviceType === "ethernet" || !Network.hasWifiDevice ? "wired" : "wifi",
             BluetoothWidget: "bt", BrightnessWidget: "brightness", BatteryWidget: "power", SystemWidget: "system" }
         for (const name of Object.keys(pickers)) {
             const component = Qt.createComponent("modules/bar/widgets/" + name + ".qml")
@@ -2757,6 +2757,9 @@ ShellRoot {
         home.controlRequested.disconnect(noteChoices)
 
         SystemTools._tools = Object.assign({}, SystemTools._tools, { powerprofilesctl: false })
+        // a battery opens only with something to show: hold a charge limit so no real battery is needed (CI)
+        BatteryLimit.devices = [{ path: "/org/freedesktop/UPower/devices/battery_PROBE", nativePath: "PROBE",
+            on: false, stopsAt: 80 }]
         if (vitals) vitals.batteryShown = false
         requested = null
         MenuState.homePicker = "power"
@@ -2766,6 +2769,7 @@ ShellRoot {
         MenuState.homePicker = "power"
         root._check(home._picker === "battery",
             "without power profiles the battery shortcut opens the battery's details instead")
+        BatteryLimit.devices = limitsWas
         home._closePicker()
         if (vitals) vitals.batteryShown = Qt.binding(() => Battery.available)
 
