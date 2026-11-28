@@ -150,6 +150,8 @@ settings file carries its own `__version` and migrates separately.
   uses (a bind on `mainMod`) or calls a free key taken because its letter appears in another line.
 - With a single app in notification history, its page offers Mute too; it needed a second app before the rail
   appeared to pick from.
+- Quick actions shows Airplane Mode only with both Wi-Fi and Bluetooth; with one radio it repeated that radio's row
+  in the opposite state.
 - Enter on a history entry with nothing more to show goes to its app, as on a popup card.
 - Notification history names the daemon that receives notifications instead of Silere, rather than promising
   they will appear.

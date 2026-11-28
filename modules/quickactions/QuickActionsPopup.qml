@@ -349,7 +349,8 @@ FittedPopupWindow {
             }
             QuickActionRow {
                 id: _airRow
-                visible: QuickActionsState.airplaneAvailable
+                // with one radio it is that radio's row again, in the opposite state, reading as airplane mode on
+                visible: QuickActionsState.wifiControllable && QuickActionsState.btControllable
                 glyph: "󰀝"
                 label: "Airplane Mode"
                 active: !QuickActionsState.radiosOn
