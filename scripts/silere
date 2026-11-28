@@ -1100,8 +1100,9 @@ case "$command_name" in
         exec bash "$ROOT/scripts/uninstall.sh"
         ;;
     install|--install)
-        printf '%ssilere:%s no install command. To start Silere at login: silere service install\n' "$ERED" "$ER" >&2
-        printf 'To install or reinstall it: bash scripts/install.sh from a checkout\n' >&2
+        printf '%ssilere:%s no install command; to reinstall or repair this copy: bash %s\n' "$ERED" "$ER" \
+            "$(_silere_pasteable "$ROOT/scripts/install.sh")" >&2
+        printf 'silere service install adds an optional supervised start; your compositor still starts Silere at login\n' >&2
         exit 2
         ;;
     *)

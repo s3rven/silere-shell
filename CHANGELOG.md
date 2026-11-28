@@ -239,6 +239,7 @@ settings file carries its own `__version` and migrates separately.
 - The installer carries settings, notification history and hooks into the new clone when `~/.config/silere-shell` is
   a link, as dotfiles managers make it.
 - `silere reset` and `silere repair` take yes as well as y at their prompt.
+- `silere install` prints the installer's full path, and says what `silere service install` is for.
 
 ## Releases
 
