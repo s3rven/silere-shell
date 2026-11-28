@@ -3038,6 +3038,9 @@ STUB
     case "$out" in *"9.9.9 (managed by "*) ;; *) fail "silere version on a packaged copy said: $out" ;; esac
     rm -f "$home/.local/bin/silere"
     cli link >/dev/null && fail "silere link put a packaged copy on PATH"
+    out="$(cli install)" && fail "silere install succeeded on a packaged copy"
+    [[ "$out" == *"managed by "*"reinstall its package"* && "$out" != *install.sh* ]] \
+        || fail "silere install gave a packaged copy this advice: $out"
     out="$(run_update --version)" || fail "version query failed on a packaged copy"
     case "$out" in
         *"version=9.9.9"*"mode=package"*) ;;

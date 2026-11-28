@@ -1103,9 +1103,14 @@ case "$command_name" in
         exec bash "$ROOT/scripts/uninstall.sh"
         ;;
     install|--install)
-        printf '%ssilere:%s no install command; to reinstall or repair this copy: bash %s\n' "$ERED" "$ER" \
-            "$(_silere_pasteable "$ROOT/scripts/install.sh")" >&2
-        printf 'silere service install adds an optional supervised start; your compositor still starts Silere at login\n' >&2
+        if is_packaged; then
+            printf '%ssilere:%s this installation is managed by %s; reinstall its package there\n' \
+                "$ERED" "$ER" "$(package_manager)" >&2
+        else
+            printf '%ssilere:%s no install command; to reinstall or repair this copy: bash %s\n' "$ERED" "$ER" \
+                "$(_silere_pasteable "$ROOT/scripts/install.sh")" >&2
+            printf 'silere service install adds an optional supervised start; your compositor still starts Silere at login\n' >&2
+        fi
         exit 2
         ;;
     *)
