@@ -7225,6 +7225,29 @@ ShellRoot {
         root._check(!swipeCard.enabled && !swipeCard._swiping && swipeDismissals === 1,
             "a notification swiped past a third of its width is dismissed, not expired")
         swipeCard.destroy()
+        const wheelCard = notificationCardFactory.createObject(root, {
+            width: 300, slideDir: 1,
+            notification: Object.assign({}, notificationCard.notification, { expireTimeout: 0 })
+        })
+        let wheelDismissals = 0
+        wheelCard.dismissRequested.connect((id, note, expired) => { if (!expired) wheelDismissals++ })
+        const upright = !wheelCard.wheelSwipe(true, Qt.ScrollBegin, 0, 0, false)
+            && !wheelCard.wheelSwipe(true, Qt.ScrollUpdate, 4, -30, false)
+            && !wheelCard.wheelSwipe(true, Qt.ScrollUpdate, -60, 0, false) && !wheelCard._swiping
+        wheelCard.wheelSwipe(true, Qt.ScrollEnd, 0, 0, false)
+        const mouseWheel = !wheelCard.wheelSwipe(false, Qt.NoScrollPhase, -120, 0, false) && !wheelCard._swiping
+        wheelCard.wheelSwipe(true, Qt.ScrollBegin, 0, 0, false)
+        const took = wheelCard.wheelSwipe(true, Qt.ScrollUpdate, -40, 2, false) && wheelCard._swiping
+        wheelCard._swipeStamp = 0
+        wheelCard.wheelSwipe(true, Qt.ScrollEnd, 0, 0, false)
+        const snappedBack = wheelDismissals === 0 && !wheelCard._swiping && wheelCard.enabled
+        wheelCard.wheelSwipe(true, Qt.ScrollBegin, 0, 0, true)
+        for (let i = 0; i < 6; i++) wheelCard.wheelSwipe(true, Qt.ScrollUpdate, 30, 1, true)
+        wheelCard.wheelSwipe(true, Qt.ScrollEnd, 0, 0, true)
+        root._check(upright && mouseWheel && took && snappedBack && wheelDismissals === 1 && !wheelCard.enabled,
+            "two fingers sideways on a touchpad dismiss a card past a third of its width; a short swipe snaps back, "
+                + "and an upright gesture or a mouse wheel is left to the stack")
+        wheelCard.destroy()
         ShellSettings.reduceMotion = swipeMotionWas
 
         const idleMotionWas = ShellSettings.reduceMotion

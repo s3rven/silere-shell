@@ -218,6 +218,8 @@ settings file carries its own `__version` and migrates separately.
   it; a pause from there keeps the track on the bar, where one through `playerctl` folded it after 15 s.
 - In the menu, Right on the side rail moves into the page (or its docked section or app list) and Left goes back;
   Home, End, Page Up and Page Down jump through notification history.
+- On a touchpad, a two-finger sideways swipe dismisses a notification card, as dragging it does; an upright swipe
+  still scrolls a stack that overflows.
 
 ## Releases
 

@@ -81,7 +81,7 @@ In Settings › Widgets › Show & order, Tab to a widget's ⋮ grip and press U
 | On a popup | Result |
 |---|---|
 | Click | Run the default action |
-| Right-click, or drag sideways | Dismiss |
+| Right-click, drag sideways, or swipe two fingers sideways on a touchpad | Dismiss |
 | Middle-click | Jump to the sending app |
 | Hover a card | Show the whole message, and the earlier ones in a group |
 

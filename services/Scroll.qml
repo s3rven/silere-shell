@@ -52,7 +52,7 @@ Singleton {
         if (!event) return 0
         if (event.phase === Qt.ScrollBegin) _forgetKey(key)
         const finished = event.phase === Qt.ScrollEnd
-        const touchpad = _isTouchpad(event)
+        const touchpad = isTouchpad(event)
         const axes = _wheelAxes(event, touchpad)
         if (Math.abs(axes.x) > Math.abs(axes.y) * horizontalRejectRatio) {
             _forgetKey(key)
@@ -76,7 +76,7 @@ Singleton {
     function processTrayWheel(event, key: string): var {
         if (!event) return { steps: 0, horizontal: false }
         if (event.phase === Qt.ScrollBegin) root.resetTray(key)
-        const touchpad = _isTouchpad(event)
+        const touchpad = isTouchpad(event)
         const axes = _wheelAxes(event, touchpad)
         const horizontal = Math.abs(axes.x) > Math.abs(axes.y)
         const result = {
@@ -132,7 +132,7 @@ Singleton {
         return { x: event.angleDelta ? event.angleDelta.x : 0, y: event.angleDelta ? event.angleDelta.y : 0 }
     }
 
-    function _isTouchpad(event): bool {
+    function isTouchpad(event): bool {
         if (!event || !event.device) return false
         return event.device.type === PointerDevice.TouchPad
     }
