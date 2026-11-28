@@ -238,6 +238,7 @@ settings file carries its own `__version` and migrates separately.
   no longer sends the autostart line to niri.
 - The installer carries settings, notification history and hooks into the new clone when `~/.config/silere-shell` is
   a link, as dotfiles managers make it.
+- `silere reset` and `silere repair` take yes as well as y at their prompt.
 
 ## Releases
 

@@ -53,7 +53,7 @@ _confirm() {
     printf '%s [y/N] ' "$1" >/dev/tty
     local reply
     read -r reply </dev/tty
-    [[ "$reply" =~ ^[Yy]$ ]]
+    [[ "$reply" =~ ^([Yy]|[Yy][Ee][Ss])$ ]]
 }
 
 # settings.json stores only what differs from the defaults, so each key in it is one change
