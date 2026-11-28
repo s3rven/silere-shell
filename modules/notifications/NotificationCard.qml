@@ -266,6 +266,11 @@ Item {
         if (!touchpad || !card._canInteract || phase === Qt.ScrollMomentum) return false
         if (card._wheelAxis === "" && (dx !== 0 || dy !== 0)) card._wheelAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y"
         if (card._wheelAxis !== "x") return false
+        // the end carries no delta: moving on it again halved a flick's speed below what lets the card go
+        if (phase === Qt.ScrollEnd) {
+            card._settleWheelSwipe()
+            return true
+        }
         if (!card._swiping) {
             card._wheelX = 0
             card._beginSwipe(0)
@@ -273,8 +278,8 @@ Item {
         // the fingers' direction whichever way scrolling is set
         card._wheelX += inverted ? dx : -dx
         card._moveSwipe(card._wheelX)
-        if (phase === Qt.ScrollEnd) card._settleWheelSwipe()
-        else _wheelSettle.restart()
+        // with phases, a pause with the fingers down is no release
+        if (phase === Qt.NoScrollPhase) _wheelSettle.restart()
         return true
     }
     function _settleWheelSwipe(): void {
@@ -282,7 +287,7 @@ Item {
         card._wheelAxis = ""
         card._endSwipe(true)
     }
-    // a compositor that sends no end phase: the fingers lifted once the deltas stop
+    // a compositor that sends no phases: the fingers lifted once the deltas stop
     Timer { id: _wheelSettle; interval: 150; onTriggered: card._settleWheelSwipe() }
 
     // invoke() closes a non-resident notification, and with reduced motion no exit holds it, so it is read first.
@@ -576,6 +581,14 @@ Item {
     }
 
     HoverHandler { id: _cardHover }
+    // the swipe's wheel half on the card, which stays put: on the body that slides with it, the fingers' events went
+    // elsewhere once the card moved out from under the pointer, and it snapped back
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton
+        onWheel: (wheel) => wheel.accepted = card.wheelSwipe(Scroll.isTouchpad(wheel), wheel.phase,
+            wheel.pixelDelta.x, wheel.pixelDelta.y, wheel.inverted)
+    }
 
     // expanding grows the card, and the popup's implicitHeight is quantized, so each step
     // reconfigures the layer surface and can drop the pointer for a frame. Collapsing on
@@ -1153,8 +1166,6 @@ Item {
             }
             onReleased: card._endSwipe(true)
             onCanceled: card._endSwipe(false)
-            onWheel: (wheel) => wheel.accepted = card.wheelSwipe(Scroll.isTouchpad(wheel), wheel.phase,
-                wheel.pixelDelta.x, wheel.pixelDelta.y, wheel.inverted)
             onClicked: (mouse) => {
                 if (_swiped) return
                 if (mouse.button === Qt.RightButton) { card.dismiss(); return }
