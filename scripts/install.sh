@@ -1372,7 +1372,8 @@ if [ -d "$INSTALL_DIR/.git" ]; then
 elif [ -e "$INSTALL_DIR" ] || [ -L "$INSTALL_DIR" ]; then
     if _dry; then
         _would "move $INSTALL_DIR aside and clone $REPO_URL in its place"
-        [ "$INSTALL_DIR" != "$CONFIG_HOME/silere-shell" ] \
+        # resolved, as INSTALL_DIR is: a stow-linked config folder is still the default one
+        [ "$INSTALL_DIR" != "$DEFAULT_DIR" ] \
             || _would "carry settings, notification history and hooks into the clone"
         fresh_clone=true
     elif _ask "Path exists but is not a git repo. Move it aside and clone fresh?"; then
@@ -1394,7 +1395,7 @@ elif [ -e "$INSTALL_DIR" ] || [ -L "$INSTALL_DIR" ]; then
         fi
         fresh_clone=true
         spin_stop; _ok "cloned to $INSTALL_DIR"
-        if [ "$INSTALL_DIR" = "$CONFIG_HOME/silere-shell" ]; then
+        if [ "$INSTALL_DIR" = "$DEFAULT_DIR" ]; then
             for _data in settings.json calendar-marks.json notifications.json hooks; do
                 [ -e "$install_backup/$_data" ] || continue
                 if cp -a -- "$install_backup/$_data" "$INSTALL_DIR/"; then
