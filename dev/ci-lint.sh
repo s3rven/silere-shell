@@ -1869,11 +1869,11 @@ else
 fi
 
 section "portable disk usage"
-if grep -qF '_slowProc.exec(["df", "-Pk", "/", ' services/SysInfo.qml \
-    && grep -qF 'fields.slice(k - 3, k)' services/SystemAlerts.qml; then
-    ok "disk probe" "POSIX layout is parsed leftward from the capacity column"
+# -P keeps each filesystem on one line, which dfRows relies on; the parse itself is pinned by the probe, not by its text
+if grep -qF '"df", "-Pk"' services/SysInfo.qml && grep -qF '"df", "-Pk"' services/SystemAlerts.qml; then
+    ok "disk probe" "both disk readers ask df for its POSIX layout"
 else
-    fail "SysInfo disk usage must use POSIX df output and right-relative columns"
+    fail "SysInfo and SystemAlerts must run df -Pk: without -P a long device name wraps its row"
 fi
 
 section "widget theme tokens"
