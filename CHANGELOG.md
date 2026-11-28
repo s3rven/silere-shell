@@ -193,6 +193,7 @@ settings file carries its own `__version` and migrates separately.
   on the rail, as Super + / does.
 - Enter in Settings search hands the keyboard to the row it found, so the next key acts there.
 - A plain Lock waiting to confirm says Locking… on its own row, not on Lock & sleep.
+- `silere toggle dnd` during quiet hours says they still hold popups, and until when.
 
 ## Releases
 
