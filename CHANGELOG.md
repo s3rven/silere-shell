@@ -195,6 +195,7 @@ settings file carries its own `__version` and migrates separately.
 - A plain Lock waiting to confirm says Locking… on its own row, not on Lock & sleep.
 - `silere toggle dnd` during quiet hours says they still hold popups, and until when.
 - A hook that exits with an error is named once in `silere log`; before, its failure left no trace.
+- `silere doctor --json` lists a bar enabled as a user unit under `conflicts`, as the text report does.
 
 ## Releases
 

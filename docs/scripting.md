@@ -200,7 +200,7 @@ Settings. `silere menu notifications` opens the menu's Notifications tab; the Se
 first three are collected even while the shell is stopped. `integration` holds what to check first when Silere
 does not start, in fixed words: `notifications` (who holds the notification name: `silere`, `quickshell`, a
 known daemon such as `mako`, `other`, `none` or `unknown`), `autostart` (`compositor`, `service` or `none`) and
-`conflicts` (known bars and notification daemons running or started by your compositor config). Live device
+`conflicts` (known bars and notification daemons running, started by your compositor config, or enabled as a user unit). Live device
 state needs a running shell, `qs`, `timeout` and Python 3; otherwise `devices` is `null`.
 
 `silere ipc diagnostics status` prints the live `devices` snapshot directly; its schema version is 1. It holds

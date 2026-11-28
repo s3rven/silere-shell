@@ -136,6 +136,7 @@ autostart="$(_silere_autostart_entry "$ROOT" "$config_home")"
 case "$autostart" in service) ;; "") autostart=none ;; *) autostart=compositor ;; esac
 # names from a fixed list in both helpers; another Quickshell shell's folder name stays out
 competing="$( { _silere_config_autostarts ${config_home:+"$config_home/hypr" "$config_home/niri"} | cut -f1
+    _silere_bar_units | sed 's/\.service$//'
     _silere_other_bars | sed -E '/^(waybar|hyprpanel|ashell|ironbar|yambar|nwg-panel)$/!s/.*/quickshell/'; } | sort -u)"
 
 printf '{"schemaVersion":1,"runtime":{"silere":'
