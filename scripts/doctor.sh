@@ -276,6 +276,9 @@ if [ -n "$doctor_config_home" ]; then
         warn "at login" "$started starts from ${where/#"$HOME"/\~}, beside Silere; remove that line"
     done < <(_silere_config_autostarts "$doctor_config_home/hypr" "$doctor_config_home/niri")
 fi
+while IFS= read -r started; do
+    [ -n "$started" ] && warn "at login" "$started starts beside Silere; systemctl --user disable --now $started"
+done < <(_silere_bar_units)
 
 section "Audio"
 optional_tool pipewire "audio service"

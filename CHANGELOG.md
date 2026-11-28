@@ -166,6 +166,8 @@ settings file carries its own `__version` and migrates separately.
 - Enter on a history entry with nothing more to show goes to its app, as on a popup card.
 - Notification history names the daemon that receives notifications instead of Silere, rather than promising
   they will appear.
+- The installer warns before starting Silere when another bar or notification daemon is still running, and names
+  a bar its own systemd unit starts at login; so does `silere doctor`.
 
 ## Releases
 

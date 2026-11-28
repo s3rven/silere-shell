@@ -208,6 +208,17 @@ _silere_power_profiles_on_bus() {
             /net/hadess/PowerProfiles net.hadess.PowerProfiles ActiveProfile >/dev/null 2>&1
 }
 
+# a bar its packaged user unit starts (waybar.service under uwsm or a systemd session) comes back at every login
+# with no start line to find in the compositor config. One unit name per line
+_silere_bar_units() {
+    local bar
+    command -v systemctl >/dev/null 2>&1 || return 0
+    for bar in waybar hyprpanel ashell ironbar; do
+        systemctl --user is-enabled --quiet "$bar.service" 2>/dev/null && printf '%s\n' "$bar.service"
+    done
+    return 0
+}
+
 # who holds org.freedesktop.Notifications, for doctor and its shareable report: sets notif_owner (the bus name, empty
 # when no one holds it), notif_comm and notif_cmd. Needs busctl
 # shellcheck disable=SC2034

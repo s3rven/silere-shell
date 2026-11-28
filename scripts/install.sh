@@ -1785,6 +1785,9 @@ while IFS=$'\t' read -r other_start other_where; do
 done < <(_silere_config_autostarts \
     "$CONFIG_HOME/hypr" "$CONFIG_HOME/niri" ${HYPR_CONFIG:+"$(dirname -- "$HYPR_CONFIG")"} \
     ${NIRI_CONFIG:+"$(dirname -- "$NIRI_CONFIG")"} | sort -u)
+while IFS= read -r other_unit; do
+    [ -n "$other_unit" ] && _warn "$other_unit starts it at login, beside Silere: systemctl --user disable --now $other_unit"
+done < <(_silere_bar_units)
 # with its start line gone, mako, dunst or swaync still start themselves when an app notifies before Silere is up
 while IFS=$'\t' read -r notif_daemon notif_unit; do
     [ -n "$notif_daemon" ] || continue
@@ -2050,6 +2053,15 @@ if $has_qs && ! $qs_too_old && $qs_modules_ok && [ -n "${WAYLAND_DISPLAY:-}" ] &
     if [ -z "$other_configs" ]; then
         start_prompt="Start Silere now?"
         [ -n "$qs_configs" ] && start_prompt="Restart Silere now to load this version?"
+        # silere restart runs detached and its own note about them never reaches this terminal
+        while IFS= read -r bar; do
+            [ -n "$bar" ] && _warn "$bar is still running and will draw beside Silere: stop it first"
+        done < <(_silere_other_bars)
+        if command -v busctl >/dev/null 2>&1; then
+            _silere_notification_owner
+            # shellcheck disable=SC2154 # set by _silere_notification_owner
+            case "$notif_comm" in ''|qs) ;; *) _warn "$notif_comm holds notifications, so Silere's stay off until it stops" ;; esac
+        fi
         _recommended=0
         if _ask "$start_prompt"; then
             bash "$ROOT/scripts/silere" restart && started=true
