@@ -1079,6 +1079,34 @@ ShellRoot {
                 && KeybindList.silereCall("silere brightness down") === "brightness down",
             "silere brightness refuses a level outside 1 to 100 and a keybind running it reads as its call")
         DisplayBrightness.keysWanted = keysWantedWas
+
+        // no built-in backlight, and a finished DDC scan found no monitors
+        const brightnessWas = { ready: Brightness.ready, open: MenuState.open,
+            widget: ShellSettings.barShowBrightness, enabled: ShellSettings.ddcBrightnessEnabled,
+            tools: SystemTools._tools }
+        MenuState.open = false
+        Brightness.ready = false
+        SystemTools._tools = Object.assign({}, brightnessWas.tools, { ddcutil: true, timeout: true })
+        ShellSettings.ddcBrightnessEnabled = true
+        ShellSettings.barShowBrightness = true
+        DisplayBrightness._lastScan = Date.now()
+        DisplayBrightness.keysWanted = false
+        const afterScan = BrightnessKeys.level()
+        DisplayBrightness.keysWanted = false
+        ShellSettings.barShowBrightness = false
+        const afterHide = BrightnessKeys.level()
+        DisplayBrightness.keysWanted = false
+        DisplayBrightness._lastScan = 0
+        const coldSearch = BrightnessKeys.level()
+        DisplayBrightness.keysWanted = keysWantedWas
+        ShellSettings.ddcBrightnessEnabled = brightnessWas.enabled
+        ShellSettings.barShowBrightness = brightnessWas.widget
+        SystemTools._tools = brightnessWas.tools
+        Brightness.ready = brightnessWas.ready
+        MenuState.open = brightnessWas.open
+        root._check(afterScan.includes("found no monitor") && afterHide.includes("found no monitor")
+                && coldSearch.includes("still looking"),
+            "brightness shortcuts report a recent empty scan and say when they start a cold one")
     }
 
     // what the silere:menu and silere:tray global shortcuts call: Home unanchored, a second press closes it

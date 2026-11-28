@@ -73,10 +73,18 @@ Singleton {
         _settleRetry.stop()
         Qt.callLater(root.refresh, true)
     }
-    function refresh(force: bool): void {
-        if (!root._wanted) return
+    function _scanDue(): bool {
         const age = Date.now() - root._lastScan
-        if (!force && age >= 0 && age < 60000) return
+        return age < 0 || age >= 60000
+    }
+    // a shortcut can make the deferred scan wanted with the widget hidden; a fresh result needs no new scan
+    function requestForKeys(): bool {
+        const wasWanted = root._wanted
+        root.keysWanted = true
+        return !wasWanted && root._wanted && (root._refreshPending || root._scanDue())
+    }
+    function refresh(force: bool): void {
+        if (!root._wanted || (!force && !root._scanDue())) return
         if (_scan.running || _write.running) { root._refreshPending = true; return }
         root._refreshPending = false
         root._scanGeneration = root._generation
