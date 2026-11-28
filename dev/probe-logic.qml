@@ -10737,6 +10737,11 @@ ShellRoot {
             const vpnWas = { profiles: Vpn.profiles, list: Vpn._listError, action: Vpn._actionError }
             home._wifiAvailable = false
             home._btAvailable = false
+            home._btServiceOff = true
+            const btRow = root._findTrayNode(home, item => item.title === "Bluetooth" && item.expandable !== undefined)
+            root._check(home._connShown && btRow && btRow.visible && btRow.status === "Bluetooth service off" && !btRow.available,
+                "an adapter with bluetooth.service stopped keeps Home's Bluetooth row, saying why its switch is off")
+            home._btServiceOff = false
             Vpn.profiles = []
             Vpn._listError = ""
             Vpn._actionError = ""

@@ -46,7 +46,8 @@ PageShell {
     // nothing to pick without a saved profile, so the row waits for one; a failed read leaves none, and the picker shows that error
     readonly property bool _vpnShown: Network.hasVpn
         || (Vpn.available && (Vpn.profiles.length > 0 || Vpn.lastError.length > 0))
-    readonly property bool _connShown: _wiredShown || _wifiAvailable || _btAvailable || _signInShown || _vpnShown
+    readonly property bool _connShown: _wiredShown || _wifiAvailable || _btAvailable || _btServiceOff || _signInShown
+        || _vpnShown
     function _bottom(item, shown: bool): real {
         return item.y + (shown ? item.height : 0)
     }
@@ -54,6 +55,8 @@ PageShell {
     readonly property int _rowTextX: 14 + Metrics.glyphSlotWidth + 10
     property bool _wifiAvailable: Network.toolAvailable && Network.hasWifiDevice
     property bool _btAvailable: Bluetooth.available
+    // an adapter with bluetooth.service stopped (Arch ships it disabled): the row says why rather than going missing
+    property bool _btServiceOff: !Bluetooth.available && SystemTools.hasBluetoothRadio
     // a machine with no Wi-Fi keeps its Ethernet row unplugged too: the network icon had nothing to open to
     property bool _wiredShown: Network.deviceType === "ethernet" || (Network.available && !Network.hasWifiDevice)
     readonly property bool _signInShown: Network.signInNeeded && Network.canOpenSignIn
@@ -459,18 +462,19 @@ PageShell {
                 InlinePicker { id: _btAbove; mirror: _btPicker }
                 ControlRow {
                     id: _btRow
-                    visible: root._btAvailable
+                    visible: root._btAvailable || root._btServiceOff
                     active: Bluetooth.enabled
                     glyph: !Bluetooth.enabled ? "󰂲"
                         : Bluetooth.connectedCount === 1 && Bluetooth.connectedGlyph.length > 0
                             ? Bluetooth.connectedGlyph : "󰂯"
                     title: "Bluetooth"
-                    status: Bluetooth.hardBlocked ? "Blocked by the hardware switch"
+                    status: root._btServiceOff ? "Bluetooth service off"
+                        : Bluetooth.hardBlocked ? "Blocked by the hardware switch"
                         : Bluetooth.enabled ? Bluetooth.statusText : ""
-                    statusColor: Bluetooth.hardBlocked ? Theme.warning
+                    statusColor: Bluetooth.hardBlocked || root._btServiceOff ? Theme.warning
                         : Bluetooth.enabled && Bluetooth.connectedCount === 0 ? Theme.menuTextDetail : "transparent"
                     showSwitch: true
-                    available: !Bluetooth.hardBlocked
+                    available: !Bluetooth.hardBlocked && !root._btServiceOff
                     expandable: Bluetooth.enabled
                     expanded: root._btPickerOpen
                     onActivated: Bluetooth.toggle()

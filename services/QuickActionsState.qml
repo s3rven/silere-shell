@@ -89,7 +89,8 @@ AnchoredPopupState {
             if (!root.btControllable)
                 return Bluetooth.hardBlocked
                     ? "error: the Bluetooth radio is blocked in hardware"
-                    : "error: BlueZ lists no Bluetooth adapter; is bluetooth.service running?"
+                    : SystemTools.hasBluetoothRadio ? "error: bluetooth.service is not running"
+                    : "error: no Bluetooth adapter"
             const next = !Bluetooth.enabled
             Bluetooth.toggle()
             return next ? "on" : "off"
