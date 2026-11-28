@@ -229,6 +229,8 @@ settings file carries its own `__version` and migrates separately.
 - A keyboard light that was swapped while its level was being set says so, instead of blaming UPower permissions.
 - The installer warns about another bar, or another Quickshell shell such as Noctalia, still running or holding
   notifications even when it does not offer to start Silere, and says why it did not.
+- Rerunning the installer over an install that updates itself keeps it updating, also when you answer no to the
+  signed release; it became a development checkout with self-update off.
 
 ## Releases
 

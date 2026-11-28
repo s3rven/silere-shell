@@ -1330,6 +1330,9 @@ if [ -d "$INSTALL_DIR/.git" ]; then
     _is_silere_checkout "$INSTALL_DIR" \
         || _die "$INSTALL_DIR is a Git repository but not a Silere checkout — choose another path"
     _ok "already cloned at $INSTALL_DIR"
+    # a rerun keeps a managed install managed, whatever it answers below: development mode turns self-update off
+    [ "$(bash "$INSTALL_DIR/scripts/update.sh" --version 2>/dev/null | sed -n 's/^mode=//p')" != managed ] \
+        || install_mode=managed
     install_has_changes=false
     if [ -n "$(git -C "$INSTALL_DIR" status --porcelain --untracked-files=normal)" ]; then
         install_has_changes=true
