@@ -9304,6 +9304,8 @@ ShellRoot {
                 && CalendarState.weekForRow(2021, 0, 1) === 1
                 && CalendarState.weekForRow(2024, 11, 5) === 1,
             "calendar week numbers cross ISO week years correctly")
+        root._check(CalendarState.weekOf(new Date(2026, 10, 29)) === 48 && CalendarState.weekOf(new Date(2026, 10, 30)) === 49,
+            "on a Monday-first calendar a date's week is its ISO week")
         ShellSettings.calendarWeekStart = "sunday"
         root._check(CalendarState.leadingDays(2024, 8) === 0
                 && CalendarState.leadingDays(2024, 0) === 1
@@ -9313,6 +9315,9 @@ ShellRoot {
                 && CalendarState.weekForRow(2021, 0, 1) === 1
                 && CalendarState.weekForRow(2024, 11, 4) === 1,
             "Sunday-first week numbers use the row's Thursday across year boundaries")
+        root._check(CalendarState.weekOf(new Date(2026, 10, 29)) === 49 && CalendarState.weekOf(new Date(2026, 11, 3)) === 49
+                && CalendarState.weekOf(new Date(2026, 10, 28)) === 48,
+            "on a Sunday-first calendar a Sunday takes its row's week, so the caption and Home agree with the grid")
         root._check(Math.ceil((CalendarState.leadingDays(2024, 1) + 29) / 7) === 5,
             "a leap-year February keeps the expected number of calendar rows")
         ShellSettings.calendarWeekStart = weekStartWas

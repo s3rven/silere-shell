@@ -206,6 +206,8 @@ settings file carries its own `__version` and migrates separately.
   workspace and window lists once instead of twice.
 - British, Irish, Indian, Australian and other day-first English locales date things day first (28 November), not
   in the US order.
+- Home's week number follows Week numbers being off, and on a Sunday-first calendar a Sunday takes the week its row
+  shows, in the caption and on Home as well.
 
 ## Releases
 

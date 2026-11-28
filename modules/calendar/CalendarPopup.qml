@@ -118,7 +118,7 @@ FittedPopupWindow {
 
         function _readToday(t: date): void {
             _todayY = t.getFullYear(); _todayM = t.getMonth(); _todayD = t.getDate()
-            _todayWeek = DateTime.isoWeek(t)
+            _todayWeek = CalendarState.weekOf(t)
             todayWeekday = card._locale.standaloneDayName(t.getDay(), Locale.LongFormat)
         }
         function _snapToday(): void {

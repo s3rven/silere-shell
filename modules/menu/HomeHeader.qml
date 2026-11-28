@@ -7,8 +7,10 @@ Item {
     id: root
 
     property string weekday: DateTime.cachedWeekday
+    // numbered as the calendar's rows are, and only with Week numbers on
+    readonly property int _week: { void DateTime.cachedMonthDay; return CalendarState.weekOf(new Date()) }
     property string dateText: DateTime.cachedMonthDay
-        + (DateTime.cachedWeek.length > 0 ? " · Week " + DateTime.cachedWeek : "")
+        + (ShellSettings.calendarWeekNumbers && root._week > 0 ? " · Week " + root._week : "")
     property string uptimeText: SysInfo.uptimeSecs > 0 ? "up " + SysInfo.uptimeLabel : ""
     // the switch before Weather is read: off, the service and its lookups are never created
     property string weatherText: ShellSettings.weatherEnabled && Weather.hasData && !Weather.failed

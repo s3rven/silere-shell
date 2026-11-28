@@ -62,7 +62,6 @@ Singleton {
     property string cachedDateCore: ""
     property string cachedWeekday:  ""
     property string cachedMonthDay: ""
-    property string cachedWeek:     ""
     property string cachedHour:     ""
     property string cachedMinute:   ""
     property string cachedAmPm:     ""
@@ -161,7 +160,6 @@ Singleton {
                 cachedDateCore  = root.formatDate(current, root.monthDayShortFormat)
                 cachedWeekday   = root.formatDate(current, "dddd")
                 cachedMonthDay  = root.formatDate(current, root.monthDayFormat)
-                cachedWeek      = String(isoWeek(current))
             }
             cachedMinute = Qt.formatDateTime(current, "mm")
             hour24 = current.getHours()

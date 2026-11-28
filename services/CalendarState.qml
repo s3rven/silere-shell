@@ -57,8 +57,11 @@ AnchoredPopupState {
     }
 
     function weekForRow(year: int, month: int, row: int): int {
-        // the thursday in a displayed row determines its iso week, even on a sunday-first grid
-        const thursday = (4 - firstWeekday + 7) % 7
-        return DateTime.isoWeek(new Date(year, month, 1 - leadingDays(year, month) + row * 7 + thursday))
+        return root.weekOf(new Date(year, month, 1 - leadingDays(year, month) + row * 7))
+    }
+    // the row's thursday names its iso week on a sunday-first grid too; the caption and Home read today's this way
+    function weekOf(d: date): int {
+        const back = (d.getDay() - firstWeekday + 7) % 7
+        return DateTime.isoWeek(new Date(d.getFullYear(), d.getMonth(), d.getDate() - back + (4 - firstWeekday + 7) % 7))
     }
 }
