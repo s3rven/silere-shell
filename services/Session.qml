@@ -62,6 +62,8 @@ Singleton {
     // plain Lock through loginctl, which exits 0 whether or not a locker answers: confirmed the same way, no sleep after
     function lockConfirmed(): bool { return root._lockThen(false) }
     property bool _sleepAfterLock: true
+    // a plain Lock waits on the same confirmation, but no sleep follows it
+    readonly property bool sleepPending: busy && _sleepAfterLock
     function _lockThen(sleep: bool): bool {
         if (!root.canLockSleep || root.busy) return false
         if (Quickshell.env("SILERE_SANDBOX") === "1") return false

@@ -154,8 +154,8 @@ settings file carries its own `__version` and migrates separately.
   in the opposite state.
 - A volume or brightness key with Home open but scrolled past its sliders shows the OSD instead of nothing.
 - In the calendar, Tab skips the two back-to-today targets while today's month is already shown.
-- Lock with no hyprlock, swaylock or gtklock installed checks that the screen locked and says so when nothing
-  answered, instead of closing the menu on an unlocked screen.
+- Lock with no hyprlock, swaylock or gtklock installed waits for the screen to lock and sends Screen not locked when
+  nothing answers, instead of leaving it unlocked without a word.
 - A Wi-Fi password pasted with its line break joins instead of failing as a wrong password.
 - The welcome notification waits until Silere receives notifications, so another daemon still running at the
   first login no longer takes it.
@@ -192,6 +192,7 @@ settings file carries its own `__version` and migrates separately.
 - A menu page opened from a keybind (`silere menu notifications`, `silere menu settings theme`) takes the keyboard
   on the rail, as Super + / does.
 - Enter in Settings search hands the keyboard to the row it found, so the next key acts there.
+- A plain Lock waiting to confirm says Locking… on its own row, not on Lock & sleep.
 
 ## Releases
 

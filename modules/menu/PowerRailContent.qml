@@ -111,6 +111,7 @@ Item {
                 width: parent.width
                 label: "Lock"
                 glyph: "󰍁"
+                value: Session.busy && !Session.sleepPending ? "Locking…" : ""
                 enabled: SystemTools.commandAvailable(Settings.lockCommand)
                 // the loginctl fallback reports success with nothing listening: confirm it, or say the screen stayed unlocked
                 onTriggered: {
@@ -123,7 +124,7 @@ Item {
                 width: parent.width
                 label: "Lock & sleep"
                 glyph: "󰌾"
-                value: Session.busy ? "Locking…" : ""
+                value: Session.sleepPending ? "Locking…" : ""
                 enabled: Session.canLockSleep && !Session.busy
                 onTriggered: { if (Session.lockAndSleep()) MenuState.close() }
             }
