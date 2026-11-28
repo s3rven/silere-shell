@@ -199,6 +199,7 @@ settings file carries its own `__version` and migrates separately.
 - `silere settings --changed` with nothing changed, and a `silere settings` filter that matches nothing, say so on
   stderr, so a script reading the lines back gets none.
 - Settings › System › Keybinds suggests a key for opening the newest notification.
+- Ctrl+C on a focused history entry copies its title and text, for a sign-in code or an error to paste elsewhere.
 
 ## Releases
 

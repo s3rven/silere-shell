@@ -16990,6 +16990,9 @@ ShellRoot {
             host.input.keyClick(Qt.Key_Down)
             host.input.wait(10)
             const remaining = list.itemAtIndex(0)
+            // the text Ctrl+C copies, read without writing the session's clipboard
+            root._check(remaining.copyText() === "First message",
+                "Ctrl+C on a history entry copies its title and text, no blank line for a missing body")
             page.active = false
             remaining.removeSelf()
             root._check(Notifications.historyCount === 1,

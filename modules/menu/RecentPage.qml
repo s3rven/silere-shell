@@ -750,6 +750,10 @@ PageShell {
                     // layout reads what the row holds, never effective visibility: the page goes invisible as its fade
                     // ends, and every row relaid itself out then and again on the first frame back (once in a binding loop)
                     readonly property bool _hasBody: _body.text.trim().length > 0
+                    function copyText(): string {
+                        return [_entry.modelData.summary, _entry.modelData.body].map(t => String(t || "").trim())
+                            .filter(t => t.length > 0).join("\n")
+                    }
                     // a lone line has no bottom corner clear of the remove button, so the chevron joins that line
                     readonly property bool _chevronInline: !_showHeader && !_hasBody
                     readonly property int _rightGutter: _rightSlot.width + 10
@@ -989,6 +993,12 @@ PageShell {
                             }
                         }
                         Keys.onPressed: event => {
+                            // the entry as plain text: a sign-in code or an error message to paste elsewhere
+                            if (event.matches(StandardKey.Copy) && _entry._canInteract) {
+                                event.accepted = true
+                                Quickshell.clipboardText = _entry.copyText()
+                                return
+                            }
                             if (event.key !== Qt.Key_Delete) return
                             if (!_entry._canInteract || (event.modifiers
                                     & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {

@@ -98,6 +98,7 @@ keyboard and pointer waits for you to come back.
 | Click an entry | Read it in full |
 | Right-click an entry, or press Delete | Remove it |
 | Middle-click an entry | Jump to the sending app |
+| Ctrl+C on a focused entry | Copy its title and text |
 | Click Clear twice | Remove the entries shown |
 | Click Mute | Hold back that app's popups |
 
