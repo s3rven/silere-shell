@@ -94,6 +94,8 @@ Column {
                 glyph: "󰖕"; label: "Show on bar"
                 description: "Beside the clock, refreshed every 30 min"
                 key: "clockShowWeather"
+                available: ShellSettings.barShowClock
+                dependsNote: "Clock hidden in Show & order"
             }
             ChoiceChipRow {
                 id: _units
