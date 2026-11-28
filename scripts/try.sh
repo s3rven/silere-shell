@@ -36,9 +36,14 @@ _terminal() {
 _sh_word() { printf "'%s'" "${1//\'/\'\\\'\'}"; }
 _quoted_text() { local s="${1//\\/\\\\}"; printf '"%s"' "${s//\"/\\\"}"; }
 
+# the nested session types with Hyprland's default US keymap, so a password typed in the preview came out wrong:
+# carry the running session's layout over (from Hyprland only; elsewhere the default stands)
+_host_kb() { [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && hyprctl getoption "input:$1" 2>/dev/null | sed -n 's/^str: //p' | head -n 1; }
+
 # Lua configs arrived in 0.55 and 0.57 dropped hyprlang; a rejected config still starts, in emergency mode
 _write_hyprland_config() { # $1 = scratch, $2 = terminal; prints the path
-    local version major minor toggle n
+    local version major minor toggle n layout variant options
+    layout="$(_host_kb kb_layout || true)" variant="$(_host_kb kb_variant || true)" options="$(_host_kb kb_options || true)"
     version="$(Hyprland --version 2>/dev/null | sed -n 's/^Hyprland \([0-9][0-9]*\)\.\([0-9][0-9]*\).*/\1 \2/p' | head -n 1)"
     read -r major minor <<< "${version:-0 0}"
     toggle="qs ipc -p $(_sh_word "$ROOT/shell.qml") call menu toggle"
@@ -46,6 +51,8 @@ _write_hyprland_config() { # $1 = scratch, $2 = terminal; prints the path
         {
             printf 'hl.monitor({ output = "", mode = "1600x1000@60", position = "auto", scale = 1 })\n'
             printf 'hl.config({ misc = { disable_hyprland_logo = true, disable_splash_rendering = true, disable_watchdog_warning = true } })\n'
+            [ -z "$layout" ] || printf 'hl.config({ input = { kb_layout = %s, kb_variant = %s, kb_options = %s } })\n' \
+                "$(_quoted_text "$layout")" "$(_quoted_text "$variant")" "$(_quoted_text "$options")"
             for n in 1 2 3 4 5; do
                 printf 'hl.bind("ALT + %s", hl.dsp.focus({ workspace = %s }))\n' "$n" "$n"
             done
@@ -58,6 +65,7 @@ _write_hyprland_config() { # $1 = scratch, $2 = terminal; prints the path
         {
             printf 'monitor = ,1600x1000@60,auto,1\n'
             printf 'misc {\n    disable_hyprland_logo = true\n    disable_splash_rendering = true\n}\n'
+            [ -z "$layout" ] || printf 'input {\n    kb_layout = %s\n    kb_variant = %s\n    kb_options = %s\n}\n' "$layout" "$variant" "$options"
             for n in 1 2 3 4 5; do
                 printf 'bind = ALT, %s, workspace, %s\n' "$n" "$n"
             done
