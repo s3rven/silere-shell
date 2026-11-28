@@ -103,10 +103,12 @@ Singleton {
     }
 
     // the way into the menu is the active workspace, and otherwise only the installer's terminal output says so.
-    // The delay keeps it clear of the bar settling in on a first login
+    // The delay keeps it clear of the bar settling in on a first login; with another daemon holding notifications
+    // the welcome would land there, be marked seen and never reach Silere, so it waits until Silere holds the name
     Timer {
         interval: 2000
         running: ShellSettings.firstRun && SystemTools.ready
+            && (!NotifWatch.armed || (NotifWatch.settled && NotifWatch.conflict.length === 0))
         onTriggered: {
             if (root._send("Welcome to Silere",
                 "Click the active workspace to open the menu, or right-click it for quick actions.",
@@ -141,7 +143,7 @@ Singleton {
         if (CpuTemp.critical && ShellSettings.osdTempWarn && !_cpuCritSent) {
             if (_send("CPU temperature critical",
                 Math.round(CpuTemp.temp) + "°C — reduce load immediately",
-                "critical", "dialog-warning")) _cpuCritSent = true
+                "critical", "dialog-warning")) { _cpuCritSent = true; _cpuHotSent = true }
         }
     }
 
@@ -341,7 +343,8 @@ Singleton {
             else root._cpuCritSent = false
         }
         function onHotChanged(): void {
-            if (CpuTemp.hot) root._checkCpuHot()
+            // one sample can cross hot and critical: wait for critical to land, so only it is sent
+            if (CpuTemp.hot) Qt.callLater(root._checkCpuHot)
             else root._cpuHotSent = false
         }
     }
