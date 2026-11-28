@@ -17001,6 +17001,16 @@ ShellRoot {
                 "history arrows move between messages and Up from the first returns to search")
             host.input.keyClick(Qt.Key_Down)
             host.input.wait(10)
+            host.input.keyClick(Qt.Key_End)
+            host.input.wait(10)
+            const atEnd = cardAt(page.rowCount - 1).activeFocus
+            host.input.keyClick(Qt.Key_Home)
+            host.input.wait(10)
+            root._check(page.rowCount > 1 && atEnd && cardAt(0).activeFocus,
+                "End and Home in history jump to the oldest and the newest message")
+            field.forceActiveFocus(Qt.TabFocusReason)
+            host.input.keyClick(Qt.Key_Down)
+            host.input.wait(10)
             host.input.keyClick(Qt.Key_Down)
             host.input.wait(10)
             host.input.keyClick(Qt.Key_Delete)

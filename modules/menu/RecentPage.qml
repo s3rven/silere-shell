@@ -999,6 +999,16 @@ PageShell {
                                 Quickshell.clipboardText = _entry.copyText()
                                 return
                             }
+                            // the ends of a long history, and a page of it at a time, as the docs promise for lists
+                            const jumps = { [Qt.Key_Home]: 0, [Qt.Key_End]: root.rowCount - 1,
+                                [Qt.Key_PageUp]: Math.max(0, _entry.index - 5),
+                                [Qt.Key_PageDown]: Math.min(root.rowCount - 1, _entry.index + 5) }
+                            if (event.key in jumps && _entry._canInteract && !(event.modifiers
+                                    & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+                                event.accepted = true
+                                root._focusRow(jumps[event.key])
+                                return
+                            }
                             if (event.key !== Qt.Key_Delete) return
                             if (!_entry._canInteract || (event.modifiers
                                     & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {

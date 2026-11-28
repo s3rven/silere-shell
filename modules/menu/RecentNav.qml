@@ -18,6 +18,13 @@ Item {
 
     signal filterPicked()
     signal dismissRequested()
+    // the left arrow from the docked list goes back to the rail, as the right one came in
+    signal railRequested()
+    function backToRail(): bool {
+        if (root.overlay) return false
+        root.railRequested()
+        return true
+    }
 
     implicitHeight: root._navTop + _rowColumn.implicitHeight + 10
 
@@ -172,6 +179,7 @@ Item {
                     Accessible.selected: _row.active
                     Accessible.onPressAction: root._activate(_row.modelData)
                     KeyboardFocus { listNavigation: true; onActivated: root._activate(_row.modelData) }
+                    Keys.onLeftPressed: event => event.accepted = root.backToRail()
                     FocusScroll { enabled: root.overlay }
 
                     HoverHandler {

@@ -305,6 +305,13 @@ FittedPopupWindow {
             return true
         }
 
+        // the right arrow from the rail: the open page's first control
+        function focusPage(): void {
+            const page = [homeLoader, settingsLoader, recentLoader, mediaLoader][activeTab]?.item
+            const first = page ? page.nextItemInFocusChain(true) : null
+            if (first) first.forceActiveFocus(Qt.TabFocusReason)
+        }
+
         function _focusNavButton(): void {
             if (!panel.open || panel._navOverlay || panel.powerOpen) return
             if (panel._compactSettingsNav) settingsLoader.item?.focusSectionsButton()

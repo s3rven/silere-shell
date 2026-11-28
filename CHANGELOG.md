@@ -216,6 +216,8 @@ settings file carries its own `__version` and migrates separately.
   adapter no longer suggests blueman, in Settings, Show & order, `silere doctor` or the installer.
 - `silere media play-pause`, `next` and `previous` act on the player the bar shows, for media keys that agree with
   it; a pause from there keeps the track on the bar, where one through `playerctl` folded it after 15 s.
+- In the menu, Right on the side rail moves into the page (or its docked section or app list) and Left goes back;
+  Home, End, Page Up and Page Down jump through notification history.
 
 ## Releases
 

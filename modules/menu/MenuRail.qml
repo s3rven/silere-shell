@@ -34,6 +34,20 @@ Item {
         rail.menu.powerOpen = false
     }
 
+    // the right arrow on a tab: its docked section or app list first, else the page's first control; a tab just
+    // switched to builds its page first
+    function enterTab(index: int): void {
+        if (rail.menu.activeTab !== index) rail.menu.switchTab(index)
+        Qt.callLater(rail._enterActive)
+    }
+    function _enterActive(): void {
+        const tab = rail.menu.activeTab
+        if (tab === 1 && rail.menu._settingsNavVisible && !rail.menu._compactSettingsNav && _settingsDrawer.item)
+            _settingsDrawer.item.focusCurrentSection()
+        else if (tab === 2 && rail.menu._recentNavDocked && _recentDrawer.item) _recentDrawer.item.focusCurrentFilter()
+        else rail.menu.focusPage()
+    }
+
     function focusActiveTab(): void {
         const tab = MenuState.activeTab
         const item = tab === MenuState.settingsTab ? _railSettings : tab === MenuState.recentTab ? _railRecent
@@ -109,6 +123,7 @@ Item {
             labelPillEnabled: rail.labelsShown
             active: rail.menu.activeTab === 0
             onTapped: rail.menu.switchTab(0)
+            onEntered: rail.enterTab(0)
         }
 
         RailNavItem {
@@ -121,6 +136,7 @@ Item {
             labelPillEnabled: rail.labelsShown
             active: rail.menu.activeTab === 2
             onTapped: rail.menu.switchTab(2)
+            onEntered: rail.enterTab(2)
             onHoveredChanged: {
                 if (hovered) _recentWarmDelay.restart()
                 else _recentWarmDelay.stop()
@@ -175,6 +191,7 @@ Item {
             labelPillEnabled: rail.labelsShown
             active: rail.menu.activeTab === 1
             onTapped: rail.menu.switchTab(1)
+            onEntered: rail.enterTab(1)
             onHoveredChanged: {
                 if (hovered) _settingsWarmDelay.restart()
                 else _settingsWarmDelay.stop()
@@ -198,6 +215,7 @@ Item {
             labelPillEnabled: rail.labelsShown
             active: rail.menu.activeTab === MenuState.mediaTab
             onTapped: rail.menu.switchTab(MenuState.mediaTab)
+            onEntered: rail.enterTab(MenuState.mediaTab)
 
             ClippingRectangle {
                 id: _railCover
@@ -332,6 +350,7 @@ Item {
                     onCurrentPageRetapped: rail.scrollToTopRequested()
                     onGroupToggled: rail.menu._armOuterHeightMotion()
                     onDismissRequested: rail.menu.dismissNav()
+                    onRailRequested: rail.focusActiveTab()
                 }
             }
         }
@@ -356,6 +375,7 @@ Item {
                         rail.menu.dismissNav()
                     }
                     onDismissRequested: rail.menu.dismissNav()
+                    onRailRequested: rail.focusActiveTab()
                 }
             }
         }

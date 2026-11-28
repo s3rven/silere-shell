@@ -16,6 +16,13 @@ Item {
     signal currentPageRetapped()
     signal groupToggled()
     signal dismissRequested()
+    // the left arrow from a docked list goes back to the rail, as the right one came in
+    signal railRequested()
+    function backToRail(): bool {
+        if (root.overlay) return false
+        root.railRequested()
+        return true
+    }
 
     // pinned mode never assigns _expandedGroup, so it stays bound to the selected section's group
     property int _expandedGroup: _groupIndexForSection(MenuState.settingsSection)
@@ -380,6 +387,7 @@ Item {
                         Accessible.selected: _grp.groupActive && !_grp.expanded
                         Accessible.onPressAction: root._toggleGroup(_grp.index)
                         KeyboardFocus { listNavigation: true; onActivated: root._toggleGroup(_grp.index) }
+                        Keys.onLeftPressed: event => event.accepted = root.backToRail()
                         FocusScroll { enabled: root.overlay }
 
                         HoverHandler {
@@ -522,6 +530,7 @@ Item {
                                     Accessible.onPressAction: root._pickSection(
                                         _leaf.modelData.section)
                                     KeyboardFocus { listNavigation: true; onActivated: root._pickSection(_leaf.modelData.section) }
+                                    Keys.onLeftPressed: event => event.accepted = root.backToRail()
                                     FocusScroll { enabled: root.overlay }
 
                                     HoverHandler {

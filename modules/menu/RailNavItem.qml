@@ -28,6 +28,8 @@ Item {
     readonly property bool _hot: _hover.hovered
 
     signal tapped()
+    // the right arrow goes into the tab: its docked list or its page
+    signal entered()
 
     width: railW
     height: Metrics.rowHeightFor(34)
@@ -38,6 +40,7 @@ Item {
     Accessible.selected: root.active
     Accessible.onPressAction: root.tapped()
     KeyboardFocus { id: _keys; listNavigation: true; onActivated: root.tapped() }
+    Keys.onRightPressed: event => { event.accepted = true; root.entered() }
     function restoreFocusFrom(container: Item): bool { return _keys.restoreFrom(container) }
 
     Timer {
