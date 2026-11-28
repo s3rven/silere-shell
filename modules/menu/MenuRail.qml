@@ -28,6 +28,12 @@ Item {
         _recentDrawer.holdLayout()
     }
 
+    // leaving the power rows with Escape hands the keys back to Power, as Home's lists hand them to their row
+    function closePower(): void {
+        _railPower.restoreFocusFrom(_powerRailSurface)
+        rail.menu.powerOpen = false
+    }
+
     function focusActiveTab(): void {
         const tab = MenuState.activeTab
         const item = tab === MenuState.settingsTab ? _railSettings : tab === MenuState.recentTab ? _railRecent

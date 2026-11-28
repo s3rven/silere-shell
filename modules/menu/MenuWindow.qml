@@ -19,7 +19,7 @@ FittedPopupWindow {
     onEscapePressed: {
         if (panel.dismissNav()) {
         } else if (panel.powerOpen) {
-            panel.powerOpen = false
+            rail.closePower()
         } else if (panel.activeTab === 0 && homeLoader.item && homeLoader.item.dismissInline()) {
         } else if (panel.activeTab === 1 && settingsLoader.item && settingsLoader.item.dismissInline()) {
         } else if (panel.activeTab === 2 && recentLoader.item && recentLoader.item.dismissInline()) {
@@ -31,17 +31,24 @@ FittedPopupWindow {
 
     PopupShadow { card: panel }
 
+    // always a key press, so the ring follows the tab: left on the old one, Enter switched straight back
     Shortcut {
         sequence: "Ctrl+Tab"
         context: Qt.ApplicationShortcut
         enabled: MenuState.open
-        onActivated: panel.switchTab(MenuState.adjacentTab(panel.activeTab, Media.menuShown, 1))
+        onActivated: {
+            panel.switchTab(MenuState.adjacentTab(panel.activeTab, Media.menuShown, 1))
+            Qt.callLater(rail.focusActiveTab)
+        }
     }
     Shortcut {
         sequences: ["Ctrl+Shift+Tab", "Ctrl+Backtab"]
         context: Qt.ApplicationShortcut
         enabled: MenuState.open
-        onActivated: panel.switchTab(MenuState.adjacentTab(panel.activeTab, Media.menuShown, -1))
+        onActivated: {
+            panel.switchTab(MenuState.adjacentTab(panel.activeTab, Media.menuShown, -1))
+            Qt.callLater(rail.focusActiveTab)
+        }
     }
 
     FloatingPopupCard {

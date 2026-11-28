@@ -37,7 +37,8 @@ Item {
     Accessible.focusable: true
     Accessible.selected: root.active
     Accessible.onPressAction: root.tapped()
-    KeyboardFocus { listNavigation: true; onActivated: root.tapped() }
+    KeyboardFocus { id: _keys; listNavigation: true; onActivated: root.tapped() }
+    function restoreFocusFrom(container: Item): bool { return _keys.restoreFrom(container) }
 
     Timer {
         id: _labelDelay

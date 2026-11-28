@@ -186,6 +186,8 @@ settings file carries its own `__version` and migrates separately.
 - A bar click on the Wi-Fi or Bluetooth widget with its radio off opens the list once the switch turns the radio on.
 - Night Light following the sun says when it starts warming (Sunset 18:30) during the day instead of 6500K, and
   Quick actions says Auto.
+- After Enter on the calendar's Today or month title, Escape out of the power list, or Ctrl+Tab, the focus ring
+  stays on what you pressed or moves with you, instead of going nowhere.
 
 ## Releases
 
