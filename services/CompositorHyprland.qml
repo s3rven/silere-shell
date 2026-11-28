@@ -903,8 +903,10 @@ QtObject {
                 root._refreshKeyboard()
                 root.configReloaded()
             }
-            if (n === "focusedmon" && root.focusedMonLosesWorkspace(event.data,
-                    Hyprland.workspaces ? Hyprland.workspaces.values ?? [] : []))
+            // a workspace moved to another monitor: Hyprland switches the old monitor without a workspacev2 and names
+            // the target's previous workspace in focusedmon, so both monitors' active workspace stays stale until read
+            if (n === "moveworkspacev2" || (n === "focusedmon" && root.focusedMonLosesWorkspace(event.data,
+                    Hyprland.workspaces ? Hyprland.workspaces.values ?? [] : [])))
                 Hyprland.refreshMonitors()
             // only a switch: the pointer crossing to another monitor sends focusedmon too, and coming back closed
             // the popup left open there. A switch that changes monitor still sends workspacev2
