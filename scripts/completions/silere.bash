@@ -27,8 +27,13 @@ _silere() {
             media) [ "$COMP_CWORD" -eq 2 ] && words=(play-pause next previous) ;;
             settings) [ "$COMP_CWORD" -eq 2 ] && words=(--changed "${_silere_pages[@]}") ;;
             toggle|get|set)
-                [ "$COMP_CWORD" -eq 2 ] && [ "${COMP_WORDS[1]}" = toggle ] \
-                    && words=(dnd wifi bluetooth airplane night-light keep-awake presentation power-mode)
+                [ "$COMP_CWORD" -eq 2 ] && words=(wifi bluetooth airplane night-light keep-awake presentation power-mode)
+                [ "$COMP_CWORD" -eq 2 ] && [ "${COMP_WORDS[1]}" = toggle ] && words+=(dnd)
+                case "$COMP_CWORD:${COMP_WORDS[1]}:${COMP_WORDS[2]}" in
+                    3:set:power-mode) words=(power-saver balanced performance) ;;
+                    3:set:wifi|3:set:bluetooth|3:set:airplane|3:set:night-light|3:set:keep-awake|3:set:presentation)
+                        words=(on off) ;;
+                esac
                 if [ "$COMP_CWORD" -eq 2 ] || { [ "$COMP_CWORD" -eq 3 ] && [ "${COMP_WORDS[1]}" = set ]; }; then
                     while IFS= read -r line; do
                         if [ "$COMP_CWORD" -eq 3 ]; then

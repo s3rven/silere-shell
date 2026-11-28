@@ -15062,6 +15062,13 @@ ShellRoot {
         const nothingHeld = QuickActionsState._airplaneRestore(false, false, false)
         root._check(nothingHeld.wifi && nothingHeld.bt,
             "leaving airplane mode with nothing latched restores both radios")
+        const awakeNow = QuickActionsState.stateOf("keepAwake")
+        root._check(QuickActionsState.setState("keepAwake", awakeNow) === awakeNow
+                && QuickActionsState.stateOf("keepAwake") === awakeNow
+                && QuickActionsState.setState("keepAwake", "maybe").startsWith("error:")
+                && QuickActionsState.stateOf("teleport").indexOf("valid: dnd, presentation") >= 0
+                && QuickActionsState.stateOf("presentation") === (Notifications.presentationMode ? "on" : "off"),
+            "a quick action set to the state it is in stays put, a bad value or name is refused, and get reads it")
 
         CalendarState.anchorSource = null
         CalendarState.anchorX = 640

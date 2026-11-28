@@ -21,8 +21,43 @@ AnchoredPopupState {
         openAt(x, screen, source)
     }
 
+    // a state to read, or to reach without flipping it: a meeting script sets Keep Awake on whatever it was
+    readonly property var stateNames: ["dnd", "presentation", "keepAwake", "nightLight", "wifi", "bluetooth", "airplane",
+        "powerMode"]
+    function stateOf(name: string): string {
+        switch (name) {
+        case "dnd": return Notifications.dnd ? "on" : "off"
+        case "presentation": return Notifications.presentationMode ? "on" : "off"
+        case "keepAwake": return Idle.keepAwake ? "on" : "off"
+        case "nightLight": return NightLight.enabled ? "on" : "off"
+        case "wifi": return Network.wifiEnabled ? "on" : "off"
+        case "bluetooth": return Bluetooth.enabled ? "on" : "off"
+        case "airplane": return root.airplaneAvailable && !root.radiosOn ? "on" : "off"
+        case "powerMode": return PowerProfiles.available ? PowerProfiles.profile
+            : "error: power modes need power-profiles-daemon or tuned-ppd"
+        }
+        return "error: no quick action named " + name + "; valid: " + root.stateNames.join(", ")
+    }
+    function setState(name: string, value: string): string {
+        const now = root.stateOf(name)
+        if (now.startsWith("error:")) return now
+        if (name === "powerMode") {
+            const modes = PowerProfiles.choices.map(c => c.name)
+            if (modes.indexOf(value) < 0) return "error: no power mode named " + value + "; valid: " + modes.join(", ")
+            PowerProfiles.setProfile(value)
+            return value
+        }
+        const want = value === "on" || value === "true" ? "on" : value === "off" || value === "false" ? "off" : ""
+        if (want.length === 0) return "error: " + name + " takes on or off"
+        return want === now ? now : _ipc[name]()
+    }
+
     IpcHandler {
+        id: _ipc
         target: "quickActions"
+
+        function get(name: string): string { return root.stateOf(name) }
+        function set(name: string, value: string): string { return root.setState(name, value) }
 
         function toggle(): string {
             if (root.open) { root.close(); return "ok" }

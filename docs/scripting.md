@@ -23,7 +23,7 @@ silere set osdTimeout 3000   # change a setting
 | `silere osd <glyph> <text> [0-100]` | shows your own message in the OSD: with a level it draws the bar volume uses, without one it stays up as long as a battery alert. Nothing shows while the OSD is off or the session is idle |
 | `silere indicator set <name> <glyph> [text]` | shows your own mark in the bar until `silere indicator clear <name>` or a restart; a script pushes it, nothing polls. Up to six, named in lowercase letters, digits and dashes |
 | `silere theme <image>` | takes the accent from a picture and switches to the neutral theme, for a desktop without Matugen; a grey picture changes nothing |
-| `silere get <key>`, `silere set <key> <value>` | reads or writes a setting; `on` and `off` work for true/false. A value that cannot be saved still applies until a restart, and the command fails saying why |
+| `silere get <key>`, `silere set <key> <value>` | reads or writes a setting; `on` and `off` work for true/false. A value that cannot be saved still applies until a restart, and the command fails saying why. A quick action's name (`wifi`, `keep-awake`, `power-mode`...) reads or sets that instead |
 | `silere settings [filter]` | lists settings with the values each takes; `--changed` lists only the ones you changed |
 
 `close` after `menu`, `calendar`, `quick` or `tray` only closes, for a keybind that dismisses without opening.
@@ -85,7 +85,9 @@ nothing: it lets a screenshot tool trigger the underline's flash without the fol
 ### Quick actions
 
 Everything on the quick actions panel also answers on its own, so a keybind can flip one without the panel.
-`silere toggle <name>` reaches each by its plain name.
+`silere toggle <name>` reaches each by its plain name, and `silere get <name>` and `silere set <name> on` read or
+set one without flipping it (`silere set keep-awake on`, `silere set power-mode performance`). `dnd` there stays the
+Do Not Disturb setting, which takes `on` and `off` too.
 
 | call | does |
 |---|---|
@@ -98,6 +100,8 @@ Everything on the quick actions panel also answers on its own, so a keybind can 
 | `quickActions wifi` | turns Wi-Fi on or off |
 | `quickActions bluetooth` | turns Bluetooth on or off |
 | `quickActions airplane` | drops both radios, then restores the ones that were on |
+| `quickActions get <name>` | prints `on` or `off` (for `powerMode`, the profile) without changing anything |
+| `quickActions set <name> <on/off>` | sets one, flipping it only if it differs; `powerMode` takes a profile name |
 
 Each prints the state it left behind, or why it could not act: no Bluetooth adapter, a Wi-Fi radio blocked in
 hardware, or no night light tool. `powerMode` prints the profile it asked for, since the daemon answers later.

@@ -220,6 +220,8 @@ settings file carries its own `__version` and migrates separately.
   Home, End, Page Up and Page Down jump through notification history.
 - On a touchpad, a two-finger sideways swipe dismisses a notification card, as dragging it does; an upright swipe
   still scrolls a stack that overflows.
+- `silere get` and `silere set` take the quick actions by name: `silere set keep-awake on` or `silere set wifi off`
+  sets one without flipping it, `silere get power-mode` reads one, and `quickActions get` and `set` do the same.
 
 ## Releases
 

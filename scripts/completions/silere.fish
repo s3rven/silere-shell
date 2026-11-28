@@ -37,6 +37,12 @@ function __silere_set_value
     test (count $args) -eq 3; and test "$args[2]" = set
 end
 
+# set <quick action> <value>: on or off, or a power mode
+function __silere_quick_set
+    set -l args (__silere_args)
+    test (count $args) -eq 3; and test "$args[2]" = set; and contains -- "$args[3]" $argv
+end
+
 function __silere_bool_keys
     command silere ipc settings list '' 2>/dev/null | string replace -rf '^(\w+)=(.*)  \[true\|false\]$' '$1\t$2'
 end
@@ -145,7 +151,11 @@ complete -c silere -n '__silere_verb_at dismiss 0' -a all -d 'Every popup on scr
 complete -c silere -n '__silere_verb_at toggle 0' -a 'dnd wifi bluetooth airplane night-light keep-awake presentation power-mode' \
     -d 'Quick action'
 complete -c silere -n '__silere_verb_at toggle 0' -a '(__silere_bool_keys)'
+complete -c silere -n '__silere_verb_at get 0; or __silere_verb_at set 0' \
+    -a 'wifi bluetooth airplane night-light keep-awake presentation power-mode' -d 'Quick action'
 complete -c silere -n '__silere_verb_at get 0; or __silere_verb_at set 0' -a '(__silere_setting_keys)'
+complete -c silere -n '__silere_quick_set wifi bluetooth airplane night-light keep-awake presentation' -a 'on off'
+complete -c silere -n '__silere_quick_set power-mode' -a 'power-saver balanced performance'
 complete -c silere -n __silere_set_value -a '(__silere_setting_values 3)'
 complete -c silere -n '__silere_verb_at settings 0' -l changed -d 'Only the settings you changed'
 complete -c silere -n '__silere_verb_at settings 0' -a "$pages" -d 'Settings page'

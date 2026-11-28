@@ -59,8 +59,8 @@ Control the running shell
   theme <image>          Take the accent from a picture, on the neutral theme
   indicator set <name> <glyph> [text]
                          Show a script's own mark in the bar; indicator clear <name> removes it
-  get <setting>          Print a setting
-  set <setting> <value>  Change a setting
+  get <setting>          Print a setting, or a quick action's state (get wifi)
+  set <setting> <value>  Change a setting, or set a quick action (set keep-awake on)
   settings [filter]      List settings and the values each takes; --changed lists yours
   ipc <target> <fn> ...  Any call the shell answers; alone, it lists them
 
@@ -988,13 +988,18 @@ case "$command_name" in
         [ -f "$1" ] || { echo "silere: not a picture file: $1" >&2; exit 1; }
         ipc_call theme fromImage "$(realpath -e -- "$1")"
         ;;
+    # the quick actions by the names toggle takes, read or set without flipping; dnd stays the setting of that name
     get)
         [ "$#" -eq 1 ] || bad_usage "get <setting>"
-        ipc_call settings get "$1"
+        if [ "${1,,}" != dnd ] && fn="$(quick_action "$1")"; then ipc_call quickActions get "$fn"
+        else ipc_call settings get "$1"
+        fi
         ;;
     set)
         [ "$#" -eq 2 ] || bad_usage "set <setting> <value>"
-        ipc_call settings set "$1" "$2"
+        if [ "${1,,}" != dnd ] && fn="$(quick_action "$1")"; then ipc_call quickActions set "$fn" "$2"
+        else ipc_call settings set "$1" "$2"
+        fi
         ;;
     settings)
         [ "$#" -le 1 ] || bad_usage "settings [filter|--changed]"
