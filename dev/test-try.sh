@@ -24,6 +24,7 @@ if [ "${1:-}" = --inner ]; then
         printf 'FAIL: %s\n' "$*" >&2
         tail -n 12 "$scratch/try.log" >&2 2>/dev/null || true
         [ -z "$session" ] || tail -n 12 "$session/shell.log" >&2 2>/dev/null || true
+        [ -z "$session" ] || tail -n 8 "$session/compositor.log" >&2 2>/dev/null || true
         exit 1
     }
     in_session() {
@@ -68,7 +69,12 @@ if [ "${1:-}" = --inner ]; then
     }
     instance_env() {
         local instance
-        for instance in "$session"/run/hypr/*; do [ -S "$instance/.socket.sock" ] && printf '%s\n' "${instance##*/}"; done
+        for instance in "$session"/run/hypr/*; do
+            if [ -S "$instance/.socket.sock" ]; then
+                printf '%s\n' "${instance##*/}"
+                return
+            fi
+        done
     }
     assert_gone() { # $1 = what ended it
         for _ in $(seq 1 100); do kill -0 "$try_pid" 2>/dev/null || break; sleep 0.1; done
@@ -87,7 +93,12 @@ if [ "${1:-}" = --inner ]; then
     answer="$(in_session qs ipc -p "$ROOT/shell.qml" call menu tab 0 2>&1 || true)"
     [ "$answer" = ok ] || fail "the shell in the preview did not answer: $answer"
     sig="$(instance_env)"
-    if [ -n "$sig" ]; then
+    if grep -q '^Starting a private preview of Silere with Hyprland\.$' "$scratch/try.log"; then
+        [ -n "$sig" ] || fail "Hyprland did not expose a command socket in the preview"
+        [ -S "$session/run/hypr/$sig/.socket2.sock" ] || fail "Hyprland did not expose a workspace event socket in the preview"
+        if grep -Eq 'Error making request: .*request: "j/(monitors|workspaces)"|Unable to connect to hyprland event socket' "$session/shell.log"; then
+            fail "the shell could not read workspace state from Hyprland"
+        fi
         layers="$(in_session HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl layers 2>/dev/null || true)"
         case "$layers" in
             *silere-bar*) ;;

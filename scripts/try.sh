@@ -135,17 +135,24 @@ _inner() {
     if [ "$COMPOSITOR" = Hyprland ]; then
         for _ in $(seq 1 100); do
             for instance in "$XDG_RUNTIME_DIR"/hypr/*; do
-                [ -S "$instance/.socket.sock" ] && export HYPRLAND_INSTANCE_SIGNATURE="${instance##*/}"
+                [ -S "$instance/.socket.sock" ] && [ -S "$instance/.socket2.sock" ] \
+                    && export HYPRLAND_INSTANCE_SIGNATURE="${instance##*/}"
             done
             [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || break
+            kill -0 "$child_pid" 2>/dev/null || break
             sleep 0.1
         done
+        [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] \
+            || { tail -n 8 "$scratch/compositor.log" >&2; _die "Hyprland did not expose its command and event sockets"; }
     else
         for _ in $(seq 1 100); do
             NIRI_SOCKET="$(find "$XDG_RUNTIME_DIR" -maxdepth 1 -type s -name 'niri.*.sock' -print -quit)"
             [ -z "$NIRI_SOCKET" ] || break
+            kill -0 "$child_pid" 2>/dev/null || break
             sleep 0.1
         done
+        [ -n "$NIRI_SOCKET" ] \
+            || { tail -n 8 "$scratch/compositor.log" >&2; _die "niri did not expose its IPC socket"; }
         export NIRI_SOCKET
     fi
 
@@ -227,8 +234,8 @@ case "$WAYLAND_DISPLAY" in
 esac
 real_runtime="$XDG_RUNTIME_DIR"
 
-# short and under /tmp: Hyprland appends its long instance signature to this path to bind a socket
-scratch="$(mktemp -d /tmp/silere-try.XXXXXX)"
+# leave room for Hyprland's instance signature and .socket2.sock within the Unix socket path limit
+scratch="$(mktemp -d /tmp/slt.XXXXXX)"
 inner_pid=""
 cleanup() {
     if [ -n "$inner_pid" ]; then
