@@ -224,6 +224,8 @@ settings file carries its own `__version` and migrates separately.
   sets one without flipping it, `silere get power-mode` reads one, and `quickActions get` and `set` do the same.
 - A `started` hook runs once Silere is up, after a restart too, so a script can put back the bar marks a restart
   cleared.
+- `silere brightness up`, `down` and a level move the backlight and every External brightness monitor together, as
+  the bar's wheel does, so a desktop whose monitors answer over DDC/CI gets brightness keys.
 
 ## Releases
 

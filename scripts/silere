@@ -54,6 +54,8 @@ Control the running shell
   dismiss [all]          Dismiss the newest notification popup, or all of them
   media <play-pause|next|previous>
                          Play, pause or skip on the player the bar shows
+  brightness [up|down|1-100]
+                         Every display together, as the bar's wheel; alone, print it
   osd <glyph> <text> [0-100]
                          Show a script's own message in the OSD, with a level bar if given
   theme <image>          Take the accent from a picture, on the neutral theme
@@ -958,6 +960,16 @@ case "$command_name" in
             *) bad_usage "dismiss [all]" ;;
         esac
         ;;
+    brightness)
+        case "$#:${1:-}" in
+            0:) ipc_call brightness status ;;
+            1:up) ipc_call brightness up ;;
+            1:down) ipc_call brightness down ;;
+            *)
+                [ "$#" -eq 1 ] && [[ "$1" =~ ^[0-9]{1,3}%?$ ]] || bad_usage "brightness [up|down|1-100]"
+                ipc_call brightness set "${1%\%}" ;;
+        esac
+        ;;
     media)
         case "$#:${1:-}" in
             1:play-pause|1:playpause|1:toggle) ipc_call media playPause ;;
@@ -1096,7 +1108,7 @@ case "$command_name" in
         printf '%ssilere:%s unknown command: %s\n' "$ERED" "$ER" "$command_name" >&2
         # within two edits of a real command is a typo, not a guess; uninstall and reset only one edit away, or
         # "-install" was answered with uninstall
-        near="$(printf '%s\n' menu calendar quick tray toggle volume mic dismiss media osd theme indicator get set settings ipc \
+        near="$(printf '%s\n' menu calendar quick tray toggle volume mic brightness dismiss media osd theme indicator get set settings ipc \
             try reset run stop restart use status log doctor link update repair service version uninstall help \
             | awk -v w="$command_name" '
                 BEGIN { sub(/^-+/, "", w) }

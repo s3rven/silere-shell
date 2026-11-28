@@ -121,8 +121,9 @@ ShellRoot {
         void Hooks.armed
         // the notification keybinds answer before the first popup ever builds its window
         void NotificationKeys.armed
-        // `silere media` answers a media key before the player card has ever shown
+        // `silere media` answers a media key before the player card has ever shown, `silere brightness` with no widget
         void MediaKeys.armed
+        void BrightnessKeys.armed
         // `silere osd` answers before anything has shown on the OSD
         void OsdBarState.armed
         void Indicators.armed

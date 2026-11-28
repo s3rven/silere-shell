@@ -48,11 +48,7 @@ Pill {
 
     wheelKey: "brightness:" + root + ":" + (Brightness.controllable ? Brightness.deviceName : (root._externalDisplay?.key ?? ""))
 
-    function scrollBy(notches: int): void {
-        const delta = notches * Brightness.stepPct
-        Brightness.bumpBy(delta)
-        DisplayBrightness.bumpAllBy(delta, Brightness.controllable ? Brightness.deviceName : "")
-    }
+    function scrollBy(notches: int): void { Brightness.stepAll(notches) }
 
     WheelHandler {
         enabled: root.canControl && root.hoverEnabled

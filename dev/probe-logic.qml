@@ -1070,6 +1070,10 @@ ShellRoot {
                 && KeybindList.silereCall("silere media prev") === "media previous"
                 && KeybindList.shortCall("media", "louder") === "",
             "a keybind running silere media reads as the media call it makes")
+        root._check(BrightnessKeys.setAll(0).startsWith("error:") && BrightnessKeys.setAll(101).startsWith("error:")
+                && KeybindList.shortCall("brightness", "up") === "brightness up"
+                && KeybindList.silereCall("silere brightness down") === "brightness down",
+            "silere brightness refuses a level outside 1 to 100 and a keybind running it reads as its call")
     }
 
     // what the silere:menu and silere:tray global shortcuts call: Home unanchored, a second press closes it

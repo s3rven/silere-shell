@@ -18,6 +18,7 @@ silere set osdTimeout 3000   # change a setting
 | `silere toggle <name>` | flips `dnd`, `wifi`, `bluetooth`, `airplane`, `night-light`, `keep-awake`, `presentation` or `power-mode` (to the next profile), or any true/false setting; alone, it lists the names |
 | `silere volume [up\|down\|mute\|next\|0-100]` | steps, mutes or sets the output volume, or moves to the next output; alone, it prints the level |
 | `silere mic [up\|down\|mute\|next\|0-100]` | the same for the microphone |
+| `silere brightness [up\|down\|1-100]` | moves the backlight and every monitor External brightness reaches together, as the bar's wheel does; alone, it prints the level |
 | `silere dismiss [all]` | dismisses the newest notification popup, or every one |
 | `silere media <play-pause\|next\|previous>` | plays, pauses or skips on the player the bar and Now Playing show, which a `playerctl` bind may not pick; a pause from here keeps the track on the bar, as its own button does |
 | `silere osd <glyph> <text> [0-100]` | shows your own message in the OSD: with a level it draws the bar volume uses, without one it stays up as long as a battery alert. Nothing shows while the OSD is off or the session is idle |
@@ -149,6 +150,21 @@ click would make it leave, and counts as dismissed by you.
 
 With no popup on screen the first three reply `no notification on screen`. In Hyprland:
 `hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("silere dismiss"))`.
+
+### Brightness
+
+The backlight and each monitor under Settings › System › Devices › External brightness move together, in the bar
+wheel's 5% steps, and never below 1%. A desktop whose monitors answer over DDC/CI gets brightness keys this way, which
+`brightnessctl` cannot reach.
+
+| call | does | short form |
+|---|---|---|
+| `brightness up`, `brightness down` | steps every display, then prints the level | `silere brightness up` |
+| `brightness set <1-100>` | sets every display to that level | `silere brightness 40` |
+| `brightness status` | prints the backlight's level, or the first monitor's on a desktop | `silere brightness` |
+
+With nothing to control they reply `error:` and say why. In Hyprland:
+`hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("silere brightness up"))`.
 
 ### Media
 

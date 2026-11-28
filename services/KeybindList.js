@@ -73,6 +73,8 @@ var silereCalls = {
     "notifications dismissAll": "Dismiss all notifications",
     "notifications invoke": "Open the newest notification",
     "media playPause": "Play or pause",
+    "brightness up": "Brightness up, every display",
+    "brightness down": "Brightness down, every display",
     "media next": "Next track",
     "media previous": "Previous track",
     "screenshot flash": "Flash the screenshot underline"
@@ -94,6 +96,8 @@ var shortForms = {
     "notifications dismiss": "dismiss",
     "notifications dismissAll": "dismiss all",
     "media playPause": "media play-pause",
+    "brightness up": "brightness up",
+    "brightness down": "brightness down",
     "media next": "media next",
     "media previous": "media previous"
 }
@@ -139,6 +143,8 @@ function shortCall(verb, word, extra) {
         return level ? "audio " + fns[4] + " " + Number(level[1]) : ""
     case "dismiss":
         return !has ? "notifications dismiss" : String(word) === "all" ? "notifications dismissAll" : ""
+    case "brightness":
+        return w === "up" || w === "down" ? "brightness " + w : ""
     case "media":
         return w === "playpause" || w === "toggle" ? "media playPause" : w === "next" ? "media next"
             : w === "previous" || w === "prev" ? "media previous" : ""
@@ -152,7 +158,7 @@ function silereCall(command) {
     var c = String(command || "")
     var m = /(?:^|[\s;&|/("'])silere['"]?\s+ipc\s+(?!call\s)([A-Za-z]+)\s+([A-Za-z]+)(?:\s+([^\s;&|"')]+))?/.exec(c)
     if (!m) {
-        var s = /(?:^|[\s;&|/("'])silere['"]?\s+(menu|calendar|quick|quick-actions|tray|toggle|volume|mic|dismiss|media)(?=$|[\s;&|"')])(?:[ \t]+([^\s;&|"')]+))?(?:[ \t]+([^\s;&|"')]+))?/.exec(c)
+        var s = /(?:^|[\s;&|/("'])silere['"]?\s+(menu|calendar|quick|quick-actions|tray|toggle|volume|mic|dismiss|media|brightness)(?=$|[\s;&|"')])(?:[ \t]+([^\s;&|"')]+))?(?:[ \t]+([^\s;&|"')]+))?/.exec(c)
         if (s) return shortCall(s[1], s[2], s[3])
     }
     // a quickshell call names Silere in its config or path; other shells' targets can share these names

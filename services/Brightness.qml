@@ -85,6 +85,13 @@ Singleton {
         return Math.max(1, Math.min(maxLevel, next))
     }
 
+    // every display together, as the bar's wheel and `silere brightness` move them: the backlight and each DDC monitor
+    function stepAll(notches: int): void {
+        const delta = notches * root.stepPct
+        root.bumpBy(delta)
+        DisplayBrightness.bumpAllBy(delta, root.controllable ? root.deviceName : "")
+    }
+
     function bumpBy(delta: int): void {
         if (!controllable || delta === 0) return
         const next = root.notchLevel(pendingPercent, currentBrightness, maxBrightness, delta)

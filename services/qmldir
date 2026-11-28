@@ -61,6 +61,7 @@ singleton Updates       1.0 Updates.qml
 singleton Weather       1.0 Weather.qml
 singleton NotificationKeys 1.0 NotificationKeys.qml
 singleton MediaKeys 1.0 MediaKeys.qml
+singleton BrightnessKeys 1.0 BrightnessKeys.qml
 singleton XdgPaths      1.0 XdgPaths.qml
 
 StableObjectList        1.0 StableObjectList.qml
