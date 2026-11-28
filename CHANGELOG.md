@@ -148,6 +148,11 @@ settings file carries its own `__version` and migrates separately.
   once instead of at the next switch.
 - With a custom menu key on Hyprland's Lua config, the installer no longer binds it over a key the config already
   uses (a bind on `mainMod`) or calls a free key taken because its letter appears in another line.
+- With a single app in notification history, its page offers Mute too; it needed a second app before the rail
+  appeared to pick from.
+- Enter on a history entry with nothing more to show goes to its app, as on a popup card.
+- Notification history names the daemon that receives notifications instead of Silere, rather than promising
+  they will appear.
 
 ## Releases
 

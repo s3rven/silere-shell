@@ -32,6 +32,9 @@ PageShell {
     onPageShown: root._touchNow()
 
     readonly property string filter: MenuState.recentFilter
+    // the app a mute applies to: the rail's pick, or the only app in history, which gets no rail to pick from
+    readonly property string _muteApp: filter.length > 0 ? filter
+        : Notifications.historyApps.length === 1 ? Notifications.historyApps[0].appName : ""
     readonly property int rowCount: _filtered.count
     readonly property bool hasHistory: Notifications.historyCount > 0
     property alias searchText: _searchInput.text
@@ -315,10 +318,10 @@ PageShell {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(1, Math.min(implicitWidth,
-                    (root.filter.length > 0 ? _muteButton.x - 10
+                    (_muteButton.visible ? _muteButton.x - 10
                         : _clearButton.revealed ? _clearButton.x - 10 : _header.width)
                     - (root.rowCount > 0 ? _countChip.width + 9 : 0)))
-                text: root.filter.length > 0 ? Notifications.appLabel(root.filter) : "Notifications"
+                text: root._muteApp.length > 0 ? Notifications.appLabel(root._muteApp) : "Notifications"
                 color: Theme.text
                 font.pixelSize: Settings.fontSize + 4
                 font.weight: Font.DemiBold
@@ -348,12 +351,12 @@ PageShell {
                 }
             }
 
-            // muting belongs to one app, so it only appears once the rail picks one
+            // muting belongs to one app: the rail's pick, or the only one there is
             Rectangle {
                 id: _muteButton
-                readonly property bool muted: ShellSettings.notifAppMuted(root.filter)
+                readonly property bool muted: ShellSettings.notifAppMuted(root._muteApp)
                 readonly property bool _interactive: visible && enabled
-                visible: root.filter.length > 0
+                visible: root._muteApp.length > 0
                 anchors.right: _clearButton.revealed ? _clearButton.left : parent.right
                 anchors.rightMargin: _clearButton.revealed ? 8 : 0
                 anchors.verticalCenter: parent.verticalCenter
@@ -369,7 +372,7 @@ PageShell {
 
                 function toggle(): void {
                     if (_muteButton._interactive)
-                        ShellSettings.setNotifAppMuted(root.filter, !_muteButton.muted)
+                        ShellSettings.setNotifAppMuted(root._muteApp, !_muteButton.muted)
                 }
 
                 OutlineBorder {
@@ -380,7 +383,7 @@ PageShell {
                 }
 
                 Accessible.role: Accessible.CheckBox
-                Accessible.name: "Mute popups from " + Notifications.appLabel(root.filter)
+                Accessible.name: "Mute popups from " + Notifications.appLabel(root._muteApp)
                 Accessible.description: "Notifications still reach history"
                 Accessible.checkable: true
                 Accessible.checked: _muteButton.muted
@@ -679,6 +682,7 @@ PageShell {
                         : root.filter.length > 0 ? "No notifications from this app"
                         : Notifications.activeCount === 1 ? "The one on screen moves here when it closes"
                         : Notifications.activeCount > 1 ? "The " + Notifications.activeCount + " on screen move here when they close"
+                        : NotifWatch.conflict.length > 0 ? NotifWatch.conflict + " receives notifications instead; silere doctor shows how to stop it"
                         : "New notifications will appear here"
                     color: Theme.menuTextDetail
                     font.pixelSize: Settings.fontCaption
@@ -975,7 +979,8 @@ PageShell {
                             interactive: _entry._canInteract
                             listNavigation: true
                             customNavigation: true
-                            onActivated: _entry._toggleExpand()
+                            // a whole entry has nothing to expand: Enter goes to its app, as on a popup card
+                            onActivated: _entry._expandable || _entry._expanded ? _entry._toggleExpand() : _entry.jumpToSource()
                             onNavigated: direction => {
                                 if (direction < 0 && _entry.index === 0)
                                     _searchInput.forceActiveFocus(Qt.BacktabFocusReason)
