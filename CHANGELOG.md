@@ -173,6 +173,7 @@ settings file carries its own `__version` and migrates separately.
   adapter, Needs UPower for the battery without UPower, and that hiding the clock hides its status marks too.
 - Notification history names the daemon that receives notifications instead of Silere, rather than promising
   they will appear.
+- A settings.json that is not valid JSON at login says Silere started on its defaults and will not save over it.
 - The installer warns before starting Silere when another bar or notification daemon is still running, and names
   a bar its own systemd unit starts at login; so does `silere doctor`.
 

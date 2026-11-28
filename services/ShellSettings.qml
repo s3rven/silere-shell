@@ -1117,7 +1117,9 @@ Singleton {
             _store.writeAllowed = true
         } catch(e) {
             _store.writeAllowed = false
-            root._readError = "Could not read settings.json. Current settings were kept."
+            // at start nothing was kept: the defaults run, and saving stays off so the file is not overwritten
+            root._readError = _loaded ? "Could not read settings.json. Current settings were kept."
+                : "settings.json is not valid JSON, so Silere started on its defaults and will not save over it."
             console.warn("silere-shell: failed to parse settings.json, keeping current settings:", String(e))
         }
         _loaded = true
