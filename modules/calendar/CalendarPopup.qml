@@ -302,7 +302,7 @@ FittedPopupWindow {
                     Accessible.role: Accessible.Button
                     Accessible.name: "Today"
                     Accessible.description: [card._todayDateLabel, card._todayWeekLabel].filter(text => text.length > 0).join(", ")
-                    Accessible.focusable: CalendarState.open
+                    Accessible.focusable: CalendarState.open && !card.onTodayMonth
                     Accessible.onPressAction: card._goToday()
                     KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
                     // pointer feedback only once there is a month to return from
@@ -399,7 +399,7 @@ FittedPopupWindow {
                     Accessible.role: Accessible.Button
                     Accessible.name: "Return to current month"
                     Accessible.description: "Showing " + card.monthLabel
-                    Accessible.focusable: CalendarState.open && width > 0
+                    Accessible.focusable: CalendarState.open && width > 0 && !card.onTodayMonth
                     Accessible.onPressAction: card._goToday()
                     KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
                     HoverHandler { id: _mH; enabled: CalendarState.open && !card.onTodayMonth; cursorShape: Qt.PointingHandCursor }
