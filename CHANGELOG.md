@@ -183,6 +183,7 @@ settings file carries its own `__version` and migrates separately.
   itself over MPRIS.
 - Home's Disk reads the fuller of the root filesystem and the one your home folder is on, and names it when that is
   not `/`; a separate `/home` filling up shows there as it does in the low-disk alert.
+- A bar click on the Wi-Fi or Bluetooth widget with its radio off opens the list once the switch turns the radio on.
 
 ## Releases
 

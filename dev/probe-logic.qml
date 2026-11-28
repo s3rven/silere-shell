@@ -2735,6 +2735,17 @@ ShellRoot {
             MenuState.homePicker = radio.picker
             root._check(requested === row && requested !== null && requestedChoices === null && home._picker === "",
                 "the " + radio.title + " shortcut reveals the switch when its radio is off")
+            const waited = home._waitingPicker === radio.picker
+            home._takeWaiting(radio.picker)
+            const opened = home._picker === radio.picker && home._waitingPicker === ""
+            home._closePicker()
+            home._takeWaiting(radio.picker)
+            MenuState.homePicker = radio.picker
+            home._togglePicker("power")
+            home._takeWaiting(radio.picker)
+            root._check(waited && opened && home._picker === "power",
+                "the " + radio.title + " list a bar click asked for opens once the radio comes on, once, and not after another list")
+            home._closePicker()
             if (row) row.expandable = Qt.binding(radio.expands)
             home[radio.visibleKey] = available
         }

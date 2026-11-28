@@ -21,11 +21,19 @@ PageShell {
     onPageHidden: {
         _vpnRow.copied = false
         _picker = ""
+        _waitingPicker = ""
         _volumeRow.open = false
         _brightnessRow.open = false
     }
 
     property string _picker: ""
+    // a bar click asked for the Wi-Fi or Bluetooth list while that radio was off: it opens once the switch turns it on
+    property string _waitingPicker: ""
+    function _takeWaiting(which: string): void {
+        if (root._waitingPicker !== which) return
+        root._waitingPicker = ""
+        if (root._picker === "") root._togglePicker(which)
+    }
     signal controlRequested(Item control, Item choices)
     // a light or display that stopped answering keeps its place, or its error has nowhere to show; one switched off has no row
     readonly property bool _displayShown: _brightnessAvailable || KeyboardBrightness.ready
@@ -77,6 +85,7 @@ PageShell {
     Timer { id: _swapFoldEnd; interval: Motion.medium + 60; onTriggered: root._swapFold = false }
 
     function _togglePicker(which: string): void {
+        root._waitingPicker = ""
         if (_picker === which) {
             root._closePicker()
             return
@@ -120,6 +129,7 @@ PageShell {
         const want = MenuState.homePicker
         if (want.length === 0) return
         MenuState.homePicker = ""
+        root._waitingPicker = ""
         if (want === "wired") {
             if (!root._wiredShown) return
             root.dismissInline()
@@ -159,6 +169,7 @@ PageShell {
         }
         else if (radioRow || want === "power") {
             root.dismissInline()
+            root._waitingPicker = radioRow ? want : ""
             root.controlRequested(radioRow || _vitals, null)
         }
     }
@@ -199,6 +210,7 @@ PageShell {
         enabled: root.active
         function onWifiEnabledChanged() {
             if (root._picker === "wifi" && !Network.wifiEnabled) root._closePicker()
+            else if (Network.wifiEnabled) root._takeWaiting("wifi")
         }
     }
     on_WifiAvailableChanged: if (root._picker === "wifi" && !root._wifiAvailable) root._closePicker()
@@ -208,6 +220,7 @@ PageShell {
         enabled: root.active
         function onEnabledChanged() {
             if (root._picker === "bt" && !Bluetooth.enabled) root._closePicker()
+            else if (Bluetooth.enabled) root._takeWaiting("bt")
         }
         function onAvailableChanged() {
             if (root._picker === "bt" && !Bluetooth.available) root._closePicker()
