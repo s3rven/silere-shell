@@ -1070,10 +1070,15 @@ ShellRoot {
                 && KeybindList.silereCall("silere media prev") === "media previous"
                 && KeybindList.shortCall("media", "louder") === "",
             "a keybind running silere media reads as the media call it makes")
+        const keysWantedWas = DisplayBrightness.keysWanted
         root._check(BrightnessKeys.setAll(0).startsWith("error:") && BrightnessKeys.setAll(101).startsWith("error:")
+                && DisplayBrightness.keysWanted
+                && (DisplayBrightness.available || BrightnessKeys._any
+                    || BrightnessKeys._none(false).indexOf(ShellSettings.ddcBrightnessEnabled ? "found no monitor" : "is off") >= 0)
                 && KeybindList.shortCall("brightness", "up") === "brightness up"
                 && KeybindList.silereCall("silere brightness down") === "brightness down",
             "silere brightness refuses a level outside 1 to 100 and a keybind running it reads as its call")
+        DisplayBrightness.keysWanted = keysWantedWas
     }
 
     // what the silere:menu and silere:tray global shortcuts call: Home unanchored, a second press closes it

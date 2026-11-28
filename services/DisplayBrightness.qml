@@ -12,8 +12,10 @@ Singleton {
     readonly property bool _menuWanted: MenuState.open
         && (MenuState.homeActive || (MenuState.settingsActive
             && (MenuState.settingsSection === "devices" || MenuState.settingsSection === "updates")))
+    // set by `silere brightness` on its first call: a desktop with the widget hidden still needs its monitors found
+    property bool keysWanted: false
     readonly property bool _wanted: root.available && !Idle.isIdle
-        && (ShellSettings.barShowBrightness || root._menuWanted)
+        && (ShellSettings.barShowBrightness || root._menuWanted || root.keysWanted)
     property var displays: []
     readonly property var controllableDisplays: root.displays.filter(d =>
         d.percent >= 0 && !d.unreadable && !root.disabled(d.key))
