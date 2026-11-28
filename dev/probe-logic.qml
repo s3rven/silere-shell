@@ -9845,6 +9845,11 @@ ShellRoot {
             hypr._eventConn.onRawEvent({ name: "workspacev2", data: "1,1" })
             root._check(afterV1 === tickWas && hypr._layoutTick === tickWas + 1,
                 "a workspace switch rebuilds the models once, on the v2 event only")
+            const twinTick = hypr._layoutTick
+            for (const twin of ["focusedmonv2", "moveworkspace", "activespecialv2"])
+                hypr._eventConn.onRawEvent({ name: twin, data: "1,x,PROBE-0" })
+            root._check(hypr._layoutTick === twinTick && hypr._specialHeard["PROBE-0"] !== true,
+                "a monitor crossing, a workspace move or a scratchpad toggle rebuilds the models once, not per twin event")
             hypr._eventSeq = seqWas
             root._check(hypr._workspaceId({ id: 3, name: "3" }) === 3
                     && hypr._workspaceId({ id: -1, name: "mail" }) === hypr.namedWorkspaceId

@@ -202,6 +202,8 @@ settings file carries its own `__version` and migrates separately.
 - Ctrl+C on a focused history entry copies its title and text, for a sign-in code or an error to paste elsewhere.
 - A fullscreen window over the bar also rests the clock's seconds, the Caps Lock reader and the sign-in page
   recheck, as it does the system monitor.
+- On Hyprland, moving the pointer to another monitor, moving a workspace or toggling the scratchpad rebuilds the
+  workspace and window lists once instead of twice.
 
 ## Releases
 

@@ -860,8 +860,11 @@ QtObject {
             }
             // none of these touch the workspace, monitor or toplevel lists: no floating, group, pin or minimize state is modelled (changefloatingmode alone fired 420 times in two hours)
             if (root._inertEvents[n] === true) return
-            // twins of workspacev2, createworkspacev2, destroyworkspacev2 and movewindowv2 (hyprland 0.33+): handling both rebuilt the models twice per switch
-            if (n === "workspace" || n === "createworkspace" || n === "destroyworkspace" || n === "movewindow") return
+            // twins of workspacev2, createworkspacev2, destroyworkspacev2, movewindowv2 and moveworkspacev2 (hyprland 0.33+),
+            // and of focusedmon and activespecial, whose older forms carry all that is read: handling both rebuilt the
+            // models twice per switch, and twice per pointer crossing between monitors
+            if (n === "workspace" || n === "createworkspace" || n === "destroyworkspace" || n === "movewindow"
+                    || n === "moveworkspace" || n === "focusedmonv2" || n === "activespecialv2") return
             // activewindow refires per title frame; only v2's address distinguishes a real focus change
             if (n === "activewindowv2") {
                 const addr = String(event.data ?? "")
@@ -887,7 +890,7 @@ QtObject {
             // a window that never retitles after opening has no windowtitlev2 to arm this on
             if (n === "openwindow" && root._liveTitlesWanted && !Idle.isIdle && !_titleSync.running)
                 _titleSync.start()
-            if (n === "activespecial" || n === "activespecialv2")
+            if (n === "activespecial")
                 root._updateSpecial(event.data)
             else if (n === "monitorremoved" || n === "monitorremovedv2")
                 root._forgetSpecial(n === "monitorremoved" ? String(event.data ?? "")
