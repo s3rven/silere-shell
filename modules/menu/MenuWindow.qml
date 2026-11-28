@@ -362,6 +362,8 @@ FittedPopupWindow {
             function onTabRequested(index) {
                 if (index !== 0) panel._loadedDeferred = true
                 panel.switchTab(index)
+                // a menu keybind while the menu is already up: the ring follows, as Ctrl+Tab's does
+                if (MenuState.open && MenuState.keyboardEntry) Qt.callLater(rail.focusActiveTab)
             }
             function onTabChanging() {
                 if (!panel._tabHeightHeld) panel._beginTabHeightHold()
