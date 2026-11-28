@@ -881,14 +881,11 @@ Singleton {
     function undoReset(): void {
         const saved = root._resetBackupText
         if (saved.length === 0) return
+        root._applyText(saved, false)
+        if (!_store.flush(false)) return
         root._resetBackupText = ""
-        // the copy on disk is spent too: silere reset --undo would later put that older state back over these
+        // only spend the on-disk backup once the restored settings have reached disk
         if (root._resetBackupPath.length > 0) Quickshell.execDetached(["rm", "-f", "--", root._resetBackupPath])
-        root._applyText(saved)
-        // _applyText takes its text as what is on disk, which still holds the defaults: without this the flush skips
-        _store.lastSavedText = ""
-        _store.flush(false)
-        root._recountModified()
     }
 
     function flushForUpdate(): bool {
@@ -1035,11 +1032,11 @@ Singleton {
         }
     }
 
-    function _applyText(t: string): void {
+    function _applyText(t: string, fromDisk = true): void {
         const raw = (t || "").trim()
         let migrationApplied = false
         // our own atomic write echoes back through the watcher; skip it
-        if (_store.writeAllowed && raw === _store.lastSavedText) {
+        if (fromDisk && _store.writeAllowed && raw === _store.lastSavedText) {
             root._appliedText = raw
             _loaded = true
             return
@@ -1052,7 +1049,7 @@ Singleton {
         }
         // the startup chmod trips the watcher too: re-running the reload path below would bounce
         // every setting through its default and back, rebuilding the bar; a bad read must still re-arm saving
-        if (_loaded && _store.writeAllowed && raw === root._appliedText) return
+        if (fromDisk && _loaded && _store.writeAllowed && raw === root._appliedText) return
         try {
             let parsed = JSON.parse(raw || "{}")
             if (parsed === null || Array.isArray(parsed) || typeof parsed !== "object")
@@ -1110,9 +1107,10 @@ Singleton {
                     if (key !== "__version" && !root.schemaFor(key)) ignored.push(key + " (not a setting)")
             if (ignored.length > 0)
                 console.warn("silere-shell: settings.json values left at their defaults:", ignored.join("; "))
-            root._appliedText = raw
-            // what is on disk now, so a later revert to the same values still writes
-            _store.lastSavedText = raw
+            if (fromDisk) {
+                root._appliedText = raw
+                _store.lastSavedText = raw
+            }
             root._readError = ""
             _store.writeAllowed = true
         } catch(e) {

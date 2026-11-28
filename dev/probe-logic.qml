@@ -19029,14 +19029,17 @@ ShellRoot {
         // held, so the probe sees whether the undo left a write owed: the file on disk still holds the defaults
         ShellSettings._persistence.writePaused = true
         ShellSettings.undoReset()
-        root._check(ShellSettings._persistence.lastSavedText !== ShellSettings._serialize(),
-            "undoing a restore saves what it put back")
+        root._check(ShellSettings.canUndoReset
+                && ShellSettings._persistence.lastSavedText !== ShellSettings._serialize(),
+            "undo keeps its backup if the restored settings cannot be saved yet")
+        ShellSettings.dnd = false
         ShellSettings._persistence.writePaused = false
+        ShellSettings.undoReset()
         root._check(ShellSettings.dnd === true && ShellSettings.showSeconds !== ShellSettings._defaults.showSeconds
                 && ShellSettings.nightLightTemp === ShellSettings._defaults.nightLightTemp - 500
-                && !ShellSettings.canUndoReset,
-            "undoing a restore puts every setting back")
-        ShellSettings.resetToDefaults()
+                && !ShellSettings.canUndoReset
+                && ShellSettings._persistence.lastSavedText === ShellSettings._serialize(),
+            "a successful undo saves every restored setting before spending its backup")
         if (root._failures === 0)
             console.warn("PROBE-LOGIC passed " + root._checks + " checks")
         else
