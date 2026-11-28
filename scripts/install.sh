@@ -1344,6 +1344,9 @@ if [ -d "$INSTALL_DIR/.git" ]; then
         _would "update $INSTALL_DIR to the latest signed release"
     elif ! command -v ssh-keygen >/dev/null 2>&1; then
         _skip "using existing clone: ssh-keygen verifies signed releases, see optional tools above"
+    # the release names the Quickshell it needs, and the updater refuses it with an older one or none
+    elif ! $has_qs || $qs_too_old; then
+        _skip "using existing clone: the signed release needs Quickshell $SILERE_MIN_QUICKSHELL or newer, see above"
     elif _ask "Install the latest signed release?"; then
         spin_start "checking release..."
         if ! _install_checked_release "$INSTALL_DIR"; then
@@ -1351,7 +1354,7 @@ if [ -d "$INSTALL_DIR/.git" ]; then
             if $install_has_changes; then
                 _die "the signed update could not preserve the local edits — repair or stash them, then retry"
             fi
-            _die "signed release update failed — check the connection or update manually"
+            _die "signed release update failed — the reason is above; update manually once it is fixed"
         fi
         install_mode=managed
         spin_stop
@@ -1426,11 +1429,13 @@ elif $fresh_clone; then
     # pin would fail after the clone, blaming the connection
     if ! command -v ssh-keygen >/dev/null 2>&1; then
         _skip "tracking main: ssh-keygen verifies signed releases, see optional tools above"
+    elif $qs_too_old; then
+        _skip "tracking main: the signed release needs Quickshell $SILERE_MIN_QUICKSHELL or newer, see above"
     elif _ask "Install the latest signed release?"; then
         spin_start "checking release..."
         if ! GIT_TERMINAL_PROMPT=0 bash "$INSTALL_DIR/scripts/update.sh" --pin-release >/dev/null; then
             spin_stop
-            _die "signed release checkout failed — check the connection or update manually"
+            _die "signed release checkout failed — the reason is above; update manually once it is fixed"
         fi
         spin_stop; _ok "on the latest signed release"
     else

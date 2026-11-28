@@ -231,6 +231,8 @@ settings file carries its own `__version` and migrates separately.
   notifications even when it does not offer to start Silere, and says why it did not.
 - Rerunning the installer over an install that updates itself keeps it updating, also when you answer no to the
   signed release; it became a development checkout with self-update off.
+- With a Quickshell older than the release needs, the installer leaves the signed-release step out and says why,
+  instead of failing the whole install and blaming the connection.
 
 ## Releases
 
