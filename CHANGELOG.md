@@ -169,6 +169,8 @@ settings file carries its own `__version` and migrates separately.
   computer without Wi-Fi, instead of the Wi-Fi off glyph for both.
 - Off Arch, the package update widget draws a package, not the arrows the Silere update widget uses.
 - The Bluetooth widget draws the connected glyph with several devices connected, not only a brighter colour.
+- Show & order says Bluetooth service off (an adapter is there but bluetooth.service is stopped) instead of No
+  adapter, Needs UPower for the battery without UPower, and that hiding the clock hides its status marks too.
 - Notification history names the daemon that receives notifications instead of Silere, rather than promising
   they will appear.
 - The installer warns before starting Silere when another bar or notification daemon is still running, and names

@@ -112,12 +112,13 @@ Item {
     function _noteFor(key: string): string {
         switch (key) {
         case "battery":
+            if (SystemTools.ready && !Battery.upowerReady) return "Needs UPower"
             // with no battery of its own the pill still shows a receiver mouse or keyboard running low
             if (Battery.upowerReady && !Battery.present)
                 return Battery.peripherals.length > 0 ? "When a device is low" : "No battery"
             return ShellSettings.batteryAutoHide ? "When unplugged" : ""
         case "bluetooth":
-            return Bluetooth.available ? "" : "No adapter"
+            return Bluetooth.available ? "" : SystemTools.hasBluetoothRadio ? "Bluetooth service off" : "No adapter"
         case "network":
             return Network.toolAvailable ? "" : "Needs NetworkManager"
         case "brightness":
@@ -512,7 +513,8 @@ Item {
             readonly property bool dragging: root._draggingKey === key
             readonly property bool hasToggle: meta.setting.length > 0
             readonly property bool checked: ShellSettings.barWidgetConfiguredVisible(key)
-            readonly property string note: checked ? root._noteFor(key) : ""
+            // the clock carries the status marks (screen sharing, Do Not Disturb, missed, Keep Awake), so they go with it
+            readonly property string note: checked ? root._noteFor(key) : key === "clock" ? "Status marks hide too" : ""
             readonly property bool isTray: key === "tray"
             readonly property Item toggleControl: _toggleTarget
             function tabStops(): var {
