@@ -5,7 +5,8 @@ import Quickshell
 import Quickshell.Io
 
 // brightness keys for every display at once, as the bar's wheel moves them: brightnessctl reaches the panel only,
-// and a desktop whose monitors answer over DDC had no key at all. Brightness is built on the first call
+// and a desktop whose monitors answer over DDC had no key at all. Arming builds Brightness and DisplayBrightness,
+// which costs nothing: the OSD builds Brightness anyway, and DisplayBrightness searches for monitors only when asked
 Singleton {
     id: root
 
@@ -54,10 +55,8 @@ Singleton {
         if (!root._any) return root._none(asked)
         if (percent < 1 || percent > 100) return "error: give a level from 1 to 100"
         Brightness.setPercent(percent)
-        // a monitor brightnessctl already drives through the kernel's ddcci backlight takes one write, not two
         const backlight = Brightness.controllable ? Brightness.deviceName : ""
-        for (const display of DisplayBrightness.controllableDisplays)
-            if (backlight !== "ddcci" + display.bus) DisplayBrightness.setPercent(display.key, percent)
+        for (const display of DisplayBrightness.besideBacklight(backlight)) DisplayBrightness.setPercent(display.key, percent)
         root._monitorOsd()
         return String(percent)
     }

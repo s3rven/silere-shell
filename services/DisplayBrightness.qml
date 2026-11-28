@@ -128,11 +128,14 @@ Singleton {
         const base = notches > 0 ? Math.floor(current / 5) : Math.ceil(current / 5)
         return Math.max(1, Math.min(100, (base + notches) * 5))
     }
+    // the monitors besides the backlight: one the selected kernel DDC backlight (ddcciN) already drives is that
+    // backlight, so a step, a level or Home's slider moves it once, not twice
+    function besideBacklight(backlight: string): var {
+        return root.controllableDisplays.filter(d => backlight !== "ddcci" + d.bus)
+    }
     function bumpAllBy(delta: int, backlight: string): void {
         if (!root.available || delta === 0) return
-        for (const display of root.controllableDisplays) {
-            // a selected kernel DDC backlight already moves this I2C bus
-            if (backlight === "ddcci" + display.bus) continue
+        for (const display of root.besideBacklight(backlight)) {
             const current = Math.round(root.levelFor(display.key))
             const next = root.notchPercent(current, delta)
             if (next !== current) root.setPercent(display.key, next)

@@ -10853,6 +10853,9 @@ ShellRoot {
                 && foldSlider.valueText === "40%" && foldSlider.commitOnRelease
                 && root._findTrayNode(foldRow, item => item.accessibleName === "DP-2 brightness") === null,
             "an external display folds under the backlight's slider, and the one its kernel backlight drives does not")
+        root._check(DisplayBrightness.besideBacklight("ddcci8").map(d => d.label).join() === "DP-1"
+                && DisplayBrightness.besideBacklight("").length === 2,
+            "brightness keys, the wheel and Home's slider skip the monitor the kernel ddcci backlight already drives")
         if (foldRow) foldRow.destroy()
         Brightness._device = foldDeviceWas
         DisplayBrightness.displays = foldDisplaysWas.displays

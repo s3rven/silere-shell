@@ -19,8 +19,8 @@ Item {
     property bool reserveExpandSlot: false
     // external displays fold under the backlight's slider, one Home row for every display; one the selected kernel DDC
     // backlight already drives is that slider
-    readonly property var _externalDisplays: DisplayBrightness.controllableDisplays
-        .filter(d => Brightness.deviceName !== "ddcci" + d.bus).map(d => ({ key: d.key, label: d.label }))
+    readonly property var _externalDisplays: DisplayBrightness.besideBacklight(Brightness.deviceName)
+        .map(d => ({ key: d.key, label: d.label }))
     readonly property bool expandable: Brightness.devices.length > 1 || root._externalDisplays.length > 0
     onExpandableChanged: if (!root.expandable) root.closeInline()
 
