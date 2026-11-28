@@ -356,7 +356,9 @@ PanelWindow {
         win._batchExits = items.length
         if (items.length === 0) { win._dismissPendingSnapshot(); return }
         if (ShellSettings.reduceMotion) {
-            for (let j = 0; j < items.length; j++) items[j].dismiss()
+            for (const card of items) {
+                if (typeof card?.dismiss === "function") card.dismiss()
+            }
             _cascadeSafety.restart()
             return
         }
@@ -449,9 +451,10 @@ PanelWindow {
                 if (win._pendingDismissAll > 0) _cascadeSafety.restart()
                 return
             }
-            const it = win._cascadeItems[win._cascadeIdx]
-            if (it) it.dismiss()
+            const card = win._cascadeItems[win._cascadeIdx]
             win._cascadeIdx++
+            // a delegate unloaded during the cascade can leave a truthy wrapper without a dismiss method
+            if (typeof card?.dismiss === "function") card.dismiss()
         }
     }
 
