@@ -3368,20 +3368,28 @@ test_try_config_quotes_paths() (
     mkdir -p "$fixture/scripts/lib" "$stubs" "$out"
     cp "$ROOT/scripts/try.sh" "$fixture/scripts/try.sh"
     cp "$ROOT/scripts/lib/ui.sh" "$fixture/scripts/lib/ui.sh"
-    printf '#!/bin/sh\necho "Hyprland 0.57.1"\n' > "$stubs/Hyprland"
+    printf '#!/bin/sh\necho "Hyprland ${SILERE_TEST_HYPR_VERSION:-0.57.1}"\n' > "$stubs/Hyprland"
     printf '#!/bin/sh\nprintf "%%s" "$3"\n' > "$stubs/qs"
     chmod +x "$stubs/Hyprland" "$stubs/qs"
     PATH="$stubs:$PATH"
     SILERE_SCRIPT_LIB_ONLY=1 source "$fixture/scripts/try.sh"
-    _write_hyprland_config "$out" kitty >/dev/null
+    printf '#!/bin/sh\necho terminal-ran\n' > "$fixture/term"
+    chmod +x "$fixture/term"
+    _write_hyprland_config "$out" "$fixture/term" >/dev/null
     _write_niri_config "$out" "$fixture/term" >/dev/null
     printf '%s\n' 'local cmds = {}' \
         'hl = { monitor = function() end, config = function() end, bind = function(k, a) cmds[k] = a end,' \
         '  dsp = { focus = function() return "" end, exec_cmd = function(c) return c end,' \
         '    window = { close = function() return "" end } } }' \
-        'dofile(arg[1])' 'io.write(cmds["ALT + slash"])' > "$out/hl.lua"
-    cmd="$(lua "$out/hl.lua" "$out/hyprland.lua")" || fail "the preview's Lua config does not load for a path with quotes"
+        'dofile(arg[1])' 'io.write(cmds[arg[2]])' > "$out/hl.lua"
+    cmd="$(lua "$out/hl.lua" "$out/hyprland.lua" "ALT + slash")" \
+        || fail "the preview's Lua config does not load for a path with quotes"
     assert_eq "$fixture/shell.qml" "$(sh -c "$cmd")" "the preview's menu shortcut names a checkout path with quotes"
+    cmd="$(lua "$out/hl.lua" "$out/hyprland.lua" "ALT + Return")"
+    assert_eq terminal-ran "$(sh -c "$cmd")" "the Lua preview starts a terminal whose path contains quotes"
+    SILERE_TEST_HYPR_VERSION=0.54.2 _write_hyprland_config "$out" "$fixture/term" >/dev/null
+    cmd="$(sed -n 's/^bind = ALT, Return, exec, //p' "$out/hyprland.conf")"
+    assert_eq terminal-ran "$(sh -c "$cmd")" "the hyprlang preview starts a terminal whose path contains quotes"
     kdl="$(sed -n 's/.*"-p" \(".*"\) "call".*/\1/p' "$out/niri.kdl")"
     assert_eq "$fixture/shell.qml" "$(lua - "$kdl" <<< 'io.write(load("return " .. arg[1])())')" \
         "niri's menu shortcut names a checkout path with quotes"

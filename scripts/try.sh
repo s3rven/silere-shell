@@ -42,11 +42,12 @@ _host_kb() { [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && hyprctl getoption "inp
 
 # Lua configs arrived in 0.55 and 0.57 dropped hyprlang; a rejected config still starts, in emergency mode
 _write_hyprland_config() { # $1 = scratch, $2 = terminal; prints the path
-    local version major minor toggle n layout variant options
+    local version major minor toggle terminal_cmd n layout variant options
     layout="$(_host_kb kb_layout || true)" variant="$(_host_kb kb_variant || true)" options="$(_host_kb kb_options || true)"
     version="$(Hyprland --version 2>/dev/null | sed -n 's/^Hyprland \([0-9][0-9]*\)\.\([0-9][0-9]*\).*/\1 \2/p' | head -n 1)"
     read -r major minor <<< "${version:-0 0}"
     toggle="qs ipc -p $(_sh_word "$ROOT/shell.qml") call menu toggle"
+    terminal_cmd="$(_sh_word "$2")"
     if [ "$major" -gt 0 ] || [ "$minor" -ge 55 ]; then
         {
             printf 'hl.monitor({ output = "", mode = "1600x1000@60", position = "auto", scale = 1 })\n'
@@ -56,7 +57,7 @@ _write_hyprland_config() { # $1 = scratch, $2 = terminal; prints the path
             for n in 1 2 3 4 5; do
                 printf 'hl.bind("ALT + %s", hl.dsp.focus({ workspace = %s }))\n' "$n" "$n"
             done
-            printf 'hl.bind("ALT + Return", hl.dsp.exec_cmd(%s))\n' "$(_quoted_text "$2")"
+            printf 'hl.bind("ALT + Return", hl.dsp.exec_cmd(%s))\n' "$(_quoted_text "$terminal_cmd")"
             printf 'hl.bind("ALT + Q", hl.dsp.window.close())\n'
             printf 'hl.bind("ALT + slash", hl.dsp.exec_cmd(%s))\n' "$(_quoted_text "$toggle")"
         } > "$1/hyprland.lua"
@@ -69,7 +70,7 @@ _write_hyprland_config() { # $1 = scratch, $2 = terminal; prints the path
             for n in 1 2 3 4 5; do
                 printf 'bind = ALT, %s, workspace, %s\n' "$n" "$n"
             done
-            printf 'bind = ALT, Return, exec, %s\n' "$2"
+            printf 'bind = ALT, Return, exec, %s\n' "$terminal_cmd"
             printf 'bind = ALT, Q, killactive\n'
             printf 'bind = ALT, slash, exec, %s\n' "$toggle"
         } > "$1/hyprland.conf"
