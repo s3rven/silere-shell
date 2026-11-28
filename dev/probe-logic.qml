@@ -17746,6 +17746,26 @@ ShellRoot {
                             && heldAt > scroller.originY && scroller.contentY === heldAt
                             && pageSearch.y >= heldAt - scroller.originY,
                         "Ctrl+F stops scrolling and focuses the pinned settings search where the page stands")
+                    const order = [ShellSettings.barWidgetOrderLeft, ShellSettings.barWidgetOrderCenter,
+                        ShellSettings.barWidgetOrderRight]
+                    const volumeShown = ShellSettings.barShowVolume
+                    pageSearch.query = "barShowVolume"
+                    f.input.keyClick(Qt.Key_Return)
+                    let volumeToggle = null
+                    for (let i = 0; i < 20; i++) {
+                        f.input.wait(30)
+                        volumeToggle = root._findTrayNode(page, item => item.searchKey === "barShowVolume")?.toggleControl
+                        if (volumeToggle && page._revealKey.length === 0) break
+                    }
+                    root._check(MenuState.settingsSection === "widgets" && !!volumeToggle?.activeFocus,
+                        "opening a bar widget from settings search focuses its switch")
+                    f.input.keyClick(Qt.Key_Space)
+                    root._check(ShellSettings.barShowVolume !== volumeShown
+                            && order[0] === ShellSettings.barWidgetOrderLeft && order[1] === ShellSettings.barWidgetOrderCenter
+                            && order[2] === ShellSettings.barWidgetOrderRight,
+                        "Space on a revealed widget switches its visibility without moving it")
+                    ShellSettings.barShowVolume = volumeShown
+                    ShellSettings.setBarWidgetLayout(order[0], order[1], order[2])
                     page.scroller = null
                     scroller.destroy()
                     pageSearch.query = "font"

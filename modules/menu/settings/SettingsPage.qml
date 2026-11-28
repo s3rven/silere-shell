@@ -180,12 +180,13 @@ PageShell {
             topRadius: row.topRadius, bottomRadius: row.bottomRadius, cardInset: row.cardInset
         })
         if (flash) flash.light()
-        // from the keyboard, the keys land on the row found: parked on the page's focus scope they drew no ring. Only
-        // inside it: a dimmed row's next stop is another setting, which Space would then change
-        const target = !keyed ? null : row.activeFocusOnTab ? row : row.nextItemInFocusChain(true)
+        // widget results name the switch; the move grip and tray disclosure come first in tab order
+        const target = !keyed ? null : row.toggleControl
+            ?? (row.activeFocusOnTab ? row : row.nextItemInFocusChain(true))
+        // a dimmed row's next stop can be another setting, which Space would then change
         let inside = false
         for (let it = target; it && !inside; it = it.parent) inside = it === row
-        if (inside) target.forceActiveFocus(Qt.TabFocusReason)
+        if (inside && target.enabled && target.visible) target.forceActiveFocus(Qt.TabFocusReason)
     }
 
     // the pane is still growing into the new section, so a target clamped now falls short
