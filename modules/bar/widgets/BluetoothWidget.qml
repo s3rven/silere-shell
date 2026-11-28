@@ -27,7 +27,7 @@ Pill {
     glyph: !Bluetooth.enabled ? "󰂲"
         : root._linked && Bluetooth.connectedCount === 1
               && Bluetooth.connectedGlyph.length > 0 && !root._glyphEchoesVolume
-            ? Bluetooth.connectedGlyph : "󰂯"
+            ? Bluetooth.connectedGlyph : root._linked ? "󰂱" : "󰂯"
     // one device's charge, -1 for none or for several: a lone number beside two headsets would name neither
     readonly property int _battery: root._linked && Bluetooth.connectedCount === 1 ? Bluetooth.connectedBattery : -1
     // a device about to run out warns on the glyph, at the mark its desktop alert uses

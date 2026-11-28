@@ -69,7 +69,8 @@ Singleton {
     readonly property bool   isChecking: _proc.running
     // a check someone asked for; the startup and hourly ones run unseen until they find something
     readonly property bool   manualCheck: _proc.running && !root._automaticCheck
-    readonly property string icon:      (manager === "pacman" || manager === "aur") ? "󰮯" : "󰚰"
+    // not the arrows: the Silere update widget draws those, and both could be on the bar at once
+    readonly property string icon:      (manager === "pacman" || manager === "aur") ? "󰮯" : "󰏗"
     readonly property string label:     count + (count === 1 ? " update" : " updates")
     readonly property string managerLabel: {
         switch (manager) {
