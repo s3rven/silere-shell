@@ -118,6 +118,7 @@ Singleton {
     property int scanRevision: 0
     property int refreshes: 0
     function refresh() { refreshes++ }
+    property bool hasBluetoothRadio: false
     property bool hasFcList: true
     property bool hasLoginctl: false
     property bool hasNmcli: true

@@ -10791,6 +10791,7 @@ ShellRoot {
             Vpn._actionError = vpnWas.action
             root._check(wiredOnlyShown && emptyHidden && savedShown,
                 "Home keeps Connectivity for Ethernet alone and hides it when there are no links, radios or VPNs")
+            home._btServiceOff = Qt.binding(() => Bluetooth.serviceOff)
             home._wifiAvailable = true
             home._togglePicker("wifi")
             home._wifiAvailable = false

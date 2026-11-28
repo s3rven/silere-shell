@@ -118,7 +118,7 @@ Item {
                 return Battery.peripherals.length > 0 ? "When a device is low" : "No battery"
             return ShellSettings.batteryAutoHide ? "When unplugged" : ""
         case "bluetooth":
-            return Bluetooth.available ? "" : SystemTools.hasBluetoothRadio ? "Bluetooth service off" : "No adapter"
+            return Bluetooth.available ? "" : Bluetooth.serviceOff ? "Bluetooth service off" : "No adapter"
         case "network":
             return Network.toolAvailable ? "" : "Needs NetworkManager"
         case "brightness":

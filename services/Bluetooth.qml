@@ -43,6 +43,9 @@ Singleton {
             if (!stop.adapter || root._adapters.indexOf(stop.adapter) < 0) root._forgetScanStop(stop)
     }
     readonly property bool available: adapter !== null
+    // an adapter the kernel sees with bluetooth.service stopped (Arch ships it disabled): Home, Show & order and the
+    // toggle's reply all say so, rather than "no adapter"
+    readonly property bool serviceOff: !available && SystemTools.hasBluetoothRadio
     // an adapter gone (a dongle pulled, a radio powered off on the bus): the start-up scan's adapter flag is stale, and
     // "bluetooth.service is not running" would be the wrong reason
     onAvailableChanged: if (!available && SystemTools.ready) SystemTools.refresh()

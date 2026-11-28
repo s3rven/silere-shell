@@ -55,8 +55,8 @@ PageShell {
     readonly property int _rowTextX: 14 + Metrics.glyphSlotWidth + 10
     property bool _wifiAvailable: Network.toolAvailable && Network.hasWifiDevice
     property bool _btAvailable: Bluetooth.available
-    // an adapter with bluetooth.service stopped (Arch ships it disabled): the row says why rather than going missing
-    property bool _btServiceOff: !Bluetooth.available && SystemTools.hasBluetoothRadio
+    // the row stays and says why rather than going missing
+    property bool _btServiceOff: Bluetooth.serviceOff
     // a machine with no Wi-Fi keeps its Ethernet row unplugged too: the network icon had nothing to open to
     property bool _wiredShown: Network.deviceType === "ethernet" || (Network.available && !Network.hasWifiDevice)
     readonly property bool _signInShown: Network.signInNeeded && Network.canOpenSignIn
