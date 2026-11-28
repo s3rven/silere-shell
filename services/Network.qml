@@ -85,6 +85,8 @@ Singleton {
     function radioOffFor(hasWifi: bool, wifiOn: bool, hardBlocked: bool, lastWifi: bool): bool {
         return hasWifi && (!wifiOn || hardBlocked) && lastWifi
     }
+    // one rule for the pill and the underline, which each kept their own and disagreed on a hardware switch
+    readonly property bool radioOff: root.radioOffFor(hasWifiDevice, wifiEnabled, wifiHardBlocked, lastLinkWifi)
     onIsWifiChanged: if (connected) lastLinkWifi = isWifi
     onConnectedChanged: if (connected) lastLinkWifi = isWifi
     readonly property bool hasWifiDevice: _linkState.hasWifi

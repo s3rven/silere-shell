@@ -6838,43 +6838,39 @@ ShellRoot {
                 ShellSettings.underlineNetGlow = true
                 ShellSettings.reduceMotion = false
                 lineEffect._lastNetConnected = true
-                lineEffect._updateNetGlow(true, false, true)
+                lineEffect._updateNetGlow(true, false, false)
                 root._check(networkFlash.running,
                     "the first disconnect after a connected startup flashes immediately")
                 lineEffect._stopTransient()
                 lineEffect._lastNetConnected = true
-                lineEffect._lastNetWifi = true
-                lineEffect._updateNetGlow(true, false, false)
+                lineEffect._updateNetGlow(true, false, true)
                 const radioOffQuiet = !networkFlash.running
                 lineEffect._lastNetConnected = true
-                lineEffect._lastNetWifi = false
                 lineEffect._updateNetGlow(true, false, false)
                 root._check(radioOffQuiet && networkFlash.running,
                     "losing Wi-Fi to its own radio switched off raises no alarm; a lost cable with the radio off does")
                 lineEffect._stopTransient()
                 lineEffect._networkGlow = 0.3
-                lineEffect._updateNetGlow(true, true, true)
+                lineEffect._updateNetGlow(true, true, false)
                 root._check(networkFade.running,
                     "reconnecting fades a visible network glow")
                 lineEffect._stopTransient()
                 root._check(!networkFlash.running && !networkFade.running
                         && lineEffect._networkGlow === 0,
                     "settling transient glows also stops the reconnect fade")
-                lineEffect._updateNetGlow(true, true, true)
+                lineEffect._updateNetGlow(true, true, false)
                 root._check(!networkFade.running,
                     "an already dark network glow starts no reconnect animation")
                 ShellSettings.reduceMotion = true
                 lineEffect._networkGlow = 0.3
-                lineEffect._updateNetGlow(true, true, true)
+                lineEffect._updateNetGlow(true, true, false)
                 root._check(lineEffect._networkGlow === 0 && !networkFade.running,
                     "reduced motion settles a reconnect without animating")
                 ShellSettings.underlineNetGlow = false
                 lineEffect._lastNetConnected = true
-                lineEffect._lastNetWifi = !Network.isWifi
                 ShellSettings.underlineNetGlow = true
-                root._check(lineEffect._lastNetConnected === (Network.available && Network.connected)
-                        && lineEffect._lastNetWifi === Network.isWifi,
-                    "re-enabling network feedback seeds the current connection state and link type")
+                root._check(lineEffect._lastNetConnected === (Network.available && Network.connected),
+                    "re-enabling network feedback seeds the current connection state")
                 ShellSettings.underlineNetGlow = netGlowWas
                 ShellSettings.reduceMotion = netReduceWas
                 networkFlash.spread = 0.19
@@ -6923,7 +6919,7 @@ ShellRoot {
                 notificationFlash.spread = 0.19
                 notificationFlash.bloom = 0.14
                 lineEffect._lastNetConnected = true
-                lineEffect._updateNetGlow(true, false, true)
+                lineEffect._updateNetGlow(true, false, false)
                 lineEffect._playScreenshot()
                 root._check(notificationFlash.running && networkFlash.running
                         && notificationFlash.spread === 0.19 && notificationFlash.bloom === 0.14,
