@@ -267,7 +267,7 @@ Silere runs a program of your own when something happens. Put an executable file
 | `network-changed` | `connected` or `disconnected`, then the connection's name |
 | `notification` | app name, summary, `critical` or `normal` |
 | `power-source-changed` | `battery` or `ac`, then the percentage |
-| `started` | none: Silere has started or restarted, so a script can set its `silere indicator` marks again |
+| `started` | none: Silere has started or restarted, so a script can set its `silere indicator` marks again; a rescan does not run it |
 | `theme-changed` | accent colour, passed when the applied palette settles |
 | `update-available` | count |
 | `workspace-changed` | workspace number, or the name of a named workspace |
