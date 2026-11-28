@@ -22,11 +22,11 @@ other keybind can run `silere menu`.
 
 | Widget | Click | Right-click | Middle-click | Scroll | Hover |
 |---|---|---|---|---|---|
-| Workspaces | Switch; on the active one, open the menu | Quick actions, on the marked workspace | Send the focused window there | Switch, once Scroll to switch is on | |
+| Workspaces | Switch; on the active one, open the menu | Quick actions, on the marked workspace | Send the focused window there | Switch, once Scroll to switch is on | Its number, while numbers are off |
 | Clock | Calendar | Notification history | Add seconds, the date, or both | | The date, while it is off |
 | Window title | | | | | Scroll a title that is cut short |
 | System monitor | System readings in Home | Your system monitor app | | | Busiest process and its ID, while the CPU is busy |
-| Media | Play or pause | Now Playing | Jump to the player | Change track | |
+| Media | Play or pause | Now Playing | Jump to the player | Change track | The end of a cut title |
 | Network | Ethernet status or the Wi-Fi list | nm-connection-editor, or nmtui | | | Network, signal, VPN, problems, traffic |
 | Bluetooth | Bluetooth list | blueman-manager | | | Connected device and its battery |
 | Keyboard layout | Next layout on every keyboard | | | | Full layout name |
@@ -43,9 +43,11 @@ other keybind can run `silere menu`.
   Bluetooth, keyboard layout and package update widgets start off, and Settings › Widgets › Indicators sets what
   the first two show. The microphone appears while an app is listening; on a desktop the battery shows only
   while a wireless mouse or keyboard runs low, and names it.
+- A tray app you hide with Hide from bar comes back under Settings › Widgets › Show & order, in the tray's list.
 - Hover a widget for the detail in the table's last column. With Reveal values on hover (Settings › Bar › Layout,
   on by default), plain readings such as the volume and battery percentages also wait for the pointer; turn it
-  off to show them all the time. A detail stays open while the pointer moves along the same part of the bar, so
+  off to show them all the time, and the clock's date, the tray's app names and the workspace numbers no longer
+  peek out on hover. A detail stays open while the pointer moves along the same part of the bar, so
   the widgets beside it don't shift.
 - Amber or red marks a problem: a system reading that stays high, or a Bluetooth device at 20% or less.
 - Among the workspaces, rings are empty and dots have windows. Settings › Widgets › Workspaces adds app icons
@@ -80,7 +82,7 @@ In Settings › Widgets › Show & order, Tab to a widget's ⋮ grip and press U
 | Click | Run the default action |
 | Right-click, or drag sideways | Dismiss |
 | Middle-click | Jump to the sending app |
-| Hover a grouped card | Show the earlier messages |
+| Hover a card | Show the whole message, and the earlier ones in a group |
 
 Messages from the same app and sender share one card; Group conversations, under
 Settings › Feedback › Notifications, turns that off. A reply field appears when the sender supports replies.
