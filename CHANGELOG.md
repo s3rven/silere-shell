@@ -159,6 +159,7 @@ settings file carries its own `__version` and migrates separately.
 - A Wi-Fi password pasted with its line break joins instead of failing as a wrong password.
 - The welcome notification waits until Silere receives notifications, so another daemon still running at the
   first login no longer takes it.
+- The preview's and installer's hints print commands that work from where you ran them.
 - A notification card you hovered stays open while the pointer is still on the stack, so the card below no longer
   slides away as you move to it.
 - Do Not Disturb during scheduled quiet hours says until when, and Quick actions says where the schedule is set.

@@ -21,7 +21,7 @@ if [ ! -f "$SCRIPT_DIR/lib/xdg.sh" ] || [ ! -f "$SCRIPT_DIR/../shell.qml" ]; the
             printf 'Fetching the Silere installer...\n'
             GIT_TERMINAL_PROMPT=0 git clone --quiet --depth 1 "$REPO_URL" "$_bootstrap_dir/silere-shell" </dev/null \
                 || { printf 'silere: could not download Silere, check your connection\n' >&2; exit 1; }
-            bash "$_bootstrap_dir/silere-shell/scripts/install.sh" "$@" </dev/null
+            SILERE_INSTALL_PIPED=1 bash "$_bootstrap_dir/silere-shell/scripts/install.sh" "$@" </dev/null
             exit
             ;;
     esac
@@ -1203,7 +1203,10 @@ _txn_begin
 if ! _assume_yes; then
     _section "setup"
     _info "The recommended setup takes the default answer to each question below and shows each one."
-    _info "Every file it edits is backed up first; bash scripts/install.sh --dry-run lists them all."
+    # a piped run's clone is gone afterwards, and a relative path fails from the README's folder
+    if [ "${SILERE_INSTALL_PIPED:-}" = 1 ]; then _dry_hint="curl -fsSL https://raw.githubusercontent.com/s3rven/silere-shell/main/scripts/install.sh | bash -s -- --dry-run"
+    else _dry_hint="bash $(_silere_pasteable "$SCRIPT_DIR/install.sh") --dry-run"; fi
+    _info "Every file it edits is backed up first; $_dry_hint lists them all."
     if _ask "Use the recommended setup? (n asks at each step)"; then _recommended=1; fi
 fi
 

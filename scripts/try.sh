@@ -146,7 +146,7 @@ _inner() {
         kill -0 "$shell_pid" 2>/dev/null || break
         sleep 0.1
     done
-    [ "$ready" = 1 ] || { tail -n 12 "$scratch/shell.log" >&2; _die "the shell would not start; silere doctor shows what is missing"; }
+    [ "$ready" = 1 ] || { tail -n 12 "$scratch/shell.log" >&2; _die "the shell would not start; bash $(_sh_word "$ROOT/scripts/silere") doctor shows what is missing"; }
 
     if command -v notify-send >/dev/null 2>&1; then
         notify-send --app-name="Silere preview" --expire-time=45000 "Have a look around" \
