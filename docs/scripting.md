@@ -50,7 +50,7 @@ its arguments, so the description is how Settings › System › Keybinds tells 
 the shell `silere run` starts answers them, so a preview or a test copy never takes them over.
 
 Settings › System › Keybinds also copies these and a few other commands (`silere quick`, `silere calendar`,
-`silere toggle dnd`, `silere dismiss`) as a line for your config, Lua or `.conf`, on keys none of your binds
+`silere toggle dnd`, `silere dismiss`, opening the newest notification) as a line for your config, Lua or `.conf`, on keys none of your binds
 hold. Paste it and save; once Hyprland reloads, the page shows the keys it is on. On niri, the installer prints
 a menu bind for your `binds` block, and other commands bind the same way with `spawn`.
 
@@ -104,8 +104,8 @@ Do Not Disturb setting, which takes `on` and `off` too.
 | `quickActions get <name>` | prints `on` or `off` (for `powerMode`, the profile) without changing anything |
 | `quickActions set <name> <on/off>` | sets one, flipping it only if it differs; `powerMode` takes a profile name |
 
-Each prints the state it left behind, or why it could not act: no Bluetooth adapter, a Wi-Fi radio blocked in
-hardware, or no night light tool. `powerMode` prints the profile it asked for, since the daemon answers later.
+Each prints the state it left behind, or why it could not act: no Bluetooth adapter or a stopped bluetooth.service,
+a Wi-Fi radio blocked in hardware, or no night light tool. `powerMode` prints the profile it asked for, since the daemon answers later.
 
 ### Audio
 

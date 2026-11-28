@@ -65,7 +65,7 @@ other keybind can run `silere menu`.
 | Enter, Space | Activate |
 | Arrows | Move through lists, adjust sliders |
 | Home, End, Page Up, Page Down | Jump further in sliders, open dropdowns and notification history; in the calendar, turn the month or return to today |
-| Right, Left on the menu's side rail | Move into the page, or its section or app list, and back to the rail |
+| Right, Left on the menu's side rail | Right moves into the page, or into Settings' section list or history's app list; Left from those lists returns to the rail |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next or previous menu page |
 | Ctrl+F | Search notification history or Settings |
 | Escape, or the mouse back button | Step back out of a picker or search, then close |
@@ -88,7 +88,7 @@ In Settings › Widgets › Show & order, Tab to a widget's ⋮ grip and press U
 Messages from the same app and sender share one card; Group conversations, under
 Settings › Feedback › Notifications, turns that off. A reply field appears when the sender supports replies.
 Hovering or focusing a card pauses its timeout, and every timeout waits while a panel is open. A notification that arrives while you are away from the
-keyboard and pointer waits for you to come back.
+keyboard and pointer waits for you to come back, unless a video or a web browser is playing.
 
 ### History
 
@@ -162,7 +162,7 @@ and Page Down for 50 seconds, and Home or End for the start or end. Click the tr
 left instead. With several players open, choose one under Players to keep it for the session, or Automatic to
 follow playback.
 
-A track you pause from the bar or Now Playing stays on the bar until you play again or step away; one paused
+A track you pause from the bar, Now Playing or `silere media play-pause` stays on the bar until you play again or step away; one paused
 elsewhere folds away after 15 seconds. When Bluetooth or USB headphones disconnect or run flat, Silere pauses
 the player instead of letting it carry on through the speakers, and that track stays on the bar too; switching
 outputs yourself never pauses. Pause
@@ -212,7 +212,7 @@ when you save it. A value Silere can't use, or a key it doesn't know, stays at i
 | | Keybinds | Hyprland's shortcuts and what each does |
 
 Ctrl+F, or the search icon beside the page title, finds a setting by its name, an everyday word (`zoom`,
-`night light`) or its config key (`notifHistoryDays`), and copes with common typos. Enter opens the top result.
+`night light`) or its config key (`notifHistoryDays`), and copes with common typos. Enter opens the top result and puts the keyboard on it.
 On a narrow display, Sections in the header opens the page list.
 
 ### Colours
