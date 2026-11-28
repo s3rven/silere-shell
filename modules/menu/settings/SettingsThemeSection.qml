@@ -60,6 +60,11 @@ Column {
             Item {
                 id: _accentPicker
                 width: parent.width
+                // a search for "accent" lands on the swatches, not on Source above them; the flash reads a row's corners
+                property string searchKey: "neutralAccentAuto"
+                property real topRadius: 0
+                property real bottomRadius: 0
+                property real cardInset: 1
                 // derived, not a constant: the swatch row and title grow with uiScale and a fixed box clips them.
                 // same formula as SwatchPickerRow._headerH so this header shares the neighbouring rows' rhythm
                 readonly property int _titleH: 4 * Math.ceil(Math.max(40,

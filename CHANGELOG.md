@@ -143,6 +143,7 @@ settings file carries its own `__version` and migrates separately.
 - With the OSD off, the high temperature warning sends a notification at Hot above, as the low battery one does,
   instead of saying nothing until the critical mark 8° higher.
 - Settings greys out weather on the bar while the clock is hidden in Show & order, where it cannot show.
+- Searching Settings for accent lands on the accent swatches instead of flashing Source above them.
 
 ## Releases
 

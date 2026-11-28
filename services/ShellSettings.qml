@@ -390,7 +390,7 @@ Singleton {
         { k: "mediaVisualizerPosition", t: "enum", vals: ["media", "center", "underline"], sec: "media", l: "Position" },
         { k: "workspaceShift",      t: "bool", sec: "workspaces", l: "Switch animation" },
         { k: "neutralTheme",        t: "bool", sec: "theme", l: "Source" },
-        { k: "neutralAccentAuto",   t: "bool", sec: "theme" },
+        { k: "neutralAccentAuto",   t: "bool", sec: "theme", l: "Accent" },
         { k: "neutralAccent",       t: "re",   re: /^#[0-9a-fA-F]{6}$/, sec: "theme" },
         { k: "matugenAccentRole",   t: "enum", vals: ["primary", "secondary", "tertiary"], sec: "theme", l: "Accent role" },
         { k: "matugenAccentBalance", t: "bool", sec: "theme", l: "Balance accent" },
