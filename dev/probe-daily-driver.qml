@@ -1175,6 +1175,25 @@ Scope {
         root.check(Compositor.commands.length === 1 && Compositor.commands[0][0] === "fixture-lock",
             "lock and sleep always requests its configured locker")
 
+        // a plain Lock through loginctl waits on the same confirmation, with no sleep after it
+        Compositor.commands = []
+        const suspends = SystemTools.commands.length
+        root.check(Session.lockConfirmed() && Session.busy && !Session.sleepPending,
+            "a plain Lock waits for the screen to lock with no sleep pending")
+        root.waitFor(() => !Session.busy, "a confirmed plain Lock finishes")
+        root.check(Compositor.commands.length === 1 && SystemTools.commands.length === suspends
+                && root.alertCalls().length === 0 && Session.lastError === "",
+            "a confirmed plain Lock requests the locker and neither suspends nor alerts")
+        root.write("session-wait-fail", "fail")
+        root.check(Session.lockConfirmed(), "a plain Lock with nothing answering still takes the press")
+        root.waitFor(() => !Session.busy && root.alertCalls().length === 1, "a plain Lock nothing answered ends in one alert")
+        root.check((root.alertCalls()[0] || "").indexOf("Screen not locked") >= 0 && Session.lastError === ""
+                && SystemTools.commands.length === suspends,
+            "a plain Lock nothing answered says the screen is not locked, with no sleep error and no suspend")
+        root.write("session-wait-fail", "")
+        root.write("alert-calls", "")
+        Compositor.commands = []
+
         root.write("session-wait-fail", "fail")
         Session.lockAndSleep()
         root.waitFor(() => !Session.busy && Session.lastError.length > 0, "a failed lock confirmation reports cancellation")
