@@ -21,6 +21,7 @@ Scope {
     property bool writePaused: false
     property int failureCount: 0
     property string lastSavedText: ""
+    property string _requestedText: ""
     property bool _pendingForDir: false
     // a watched file changed under us: the owner has not seen it yet, so a write now would overwrite it
     property bool _reloading: false
@@ -49,25 +50,27 @@ Scope {
         root._pendingForDir = false
     }
 
-    function flush(force: bool): void {
-        if (!root.writeAllowed || root.writePaused || !root.serialize) return
+    function flush(force: bool): bool {
+        if (!root.writeAllowed || root.writePaused || !root.serialize) return false
         // a forced save may skip the directory wait, never an unread external edit
         if (root._reloading) {
             if (!force) _debounce.restart()
-            return
+            return false
         }
         if (!force && !ConfigStore.ready) {
             root._pendingForDir = true
             ConfigStore.ensureDirectory()
-            return
+            return false
         }
         const text = root.serialize()
-        if (typeof text !== "string") return
-        if (text === root.lastSavedText) return
+        if (typeof text !== "string") return false
         root._pendingForDir = false
-        root.lastSavedText = text
+        if (text === root.lastSavedText) return true
+        root._requestedText = text
+        // with blockWrites, FileView reports the result before setText returns
         // alternate trailing whitespace: FileView coalesces identical setText() calls, so an exact retry never reaches the disk
         _file.setText(text + (root.failureCount % 2 === 0 ? "\n" : "\n\n"))
+        return root.lastSavedText === text
     }
 
     Timer { id: _debounce; interval: root.debounceMs; onTriggered: root.flush(false) }
@@ -109,6 +112,7 @@ Scope {
             root.loadFailed(error)
         }
         onSaved: {
+            root.lastSavedText = root._requestedText
             root.failureCount = 0
             _retry.stop()
             ConfigStore.hardenFile(root.path)

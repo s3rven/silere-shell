@@ -14857,6 +14857,19 @@ ShellRoot {
         root._check(unsavedReply.indexOf("error: 4 for this session only, not saved. Could not read settings.json") === 0
                 && ShellSettings.barSpacing === 4,
             "an IPC write that cannot be saved still applies but says so, so the command exits non-zero (" + unsavedReply + ")")
+        const ipcStore = ShellSettings._persistence
+        const savedSpacing = ipcStore.lastSavedText
+        const ipcTimeoutWas = ShellSettings.osdTimeout
+        ipcStore.writePaused = true
+        const pausedReply = ShellSettings._ipcSet("osdTimeout", "4321")
+        root._check(pausedReply.startsWith("error: 4321") && ShellSettings.osdTimeout === 4321
+                && ipcStore.lastSavedText === savedSpacing,
+            "an IPC write reports a pending save while a migration backup blocks disk writes")
+        ipcStore.writePaused = false
+        root._check(ShellSettings._ipcSet("osdTimeout", "4321") === "4321"
+                && JSON.parse(ipcStore.lastSavedText).osdTimeout === 4321,
+            "retrying the same IPC setting acknowledges the write once the backup finishes")
+        ShellSettings.osdTimeout = ipcTimeoutWas
         ShellSettings.barSpacing = ipcSpacingWas
         const ipcMotionWas = ShellSettings.reduceMotion
         root._check(ShellSettings._ipcSet("reduceMotion", "On") === "true" && ShellSettings.reduceMotion === true
@@ -18644,10 +18657,19 @@ ShellRoot {
         root._check(store.lastSavedText.length === 0,
             "a protected flush does not claim stale in-memory text was saved")
         store._reloading = false
-        store.flush(true)
+        const saved = store.flush(true)
         persistenceGuardFixture.reload()
-        root._check(persistenceGuardFixture.text().trim() === sessionText,
+        root._check(saved === true && persistenceGuardFixture.text().trim() === sessionText,
             "a forced flush still saves when the file has no unresolved reload")
+        const blocked = persistedFileFactory.createObject(root, {
+            path: persistenceGuardFixture.path + "/unwritable.json",
+            writeAllowed: true,
+            serialize: () => sessionText
+        })
+        const failedSave = blocked.flush(true)
+        root._check(failedSave === false && blocked.failureCount === 1 && blocked.lastSavedText.length === 0,
+            "a real filesystem write error leaves no confirmed text and returns failure")
+        blocked.destroy()
         store._pendingForDir = true
         store.stop()
         root._check(!store.pending,
