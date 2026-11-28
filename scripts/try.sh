@@ -112,14 +112,11 @@ _window_closed() {
 # failed the preview with an unbound-variable error as its window closed
 child_pid="" shell_pid=""
 _inner() {
-    local scratch="$1" terminal config socket="" instance
+    local scratch="$1" config="$2" socket="" instance
     trap '_stop "$shell_pid"; _stop "$child_pid"' EXIT
-    terminal="$(_terminal)"
     if [ "$COMPOSITOR" = Hyprland ]; then
-        config="$(_write_hyprland_config "$scratch" "$terminal")"
         AQ_BACKEND=wayland Hyprland --config "$config" > "$scratch/compositor.log" 2>&1 &
     else
-        config="$(_write_niri_config "$scratch" "$terminal")"
         niri --config "$config" > "$scratch/compositor.log" 2>&1 &
     fi
     child_pid=$!
@@ -187,7 +184,7 @@ fi
 
 if [ "${1:-}" = --inner ]; then
     COMPOSITOR="$2"
-    _inner "$3"
+    _inner "$3" "$4"
     exit 0
 fi
 
@@ -252,6 +249,13 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 mkdir -p "$scratch/config" "$scratch/state" "$scratch/cache" "$scratch/run"
 chmod 0700 "$scratch" "$scratch/run"
+# read the host keymap while its IPC environment still points to the host
+terminal="$(_terminal)"
+if [ "$COMPOSITOR" = Hyprland ]; then
+    config="$(_write_hyprland_config "$scratch" "$terminal")"
+else
+    config="$(_write_niri_config "$scratch" "$terminal")"
+fi
 # no servicedir: a notification daemon on this desktop must not be activated on this bus and take the shell's place
 cat > "$scratch/bus.conf" <<'EOF'
 <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
@@ -270,7 +274,7 @@ env -u XDG_SESSION_ID -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u DISPLAY -
     XDG_CONFIG_HOME="$scratch/config" XDG_STATE_HOME="$scratch/state" XDG_CACHE_HOME="$scratch/cache" \
     XDG_RUNTIME_DIR="$scratch/run" PIPEWIRE_RUNTIME_DIR="$real_runtime" WAYLAND_DISPLAY="$parent" \
     SILERE_SANDBOX=1 SILERE_PREVIEW=1 SILERE_WATCH_FILES=0 QS_PIPEWIRE_IMMEDIATE_RECONNECT=1 \
-    setsid dbus-run-session --config-file="$scratch/bus.conf" -- bash "$ROOT/scripts/try.sh" --inner "$COMPOSITOR" "$scratch" &
+    setsid dbus-run-session --config-file="$scratch/bus.conf" -- bash "$ROOT/scripts/try.sh" --inner "$COMPOSITOR" "$scratch" "$config" &
 inner_pid=$!
 status=0
 wait "$inner_pid" || status=$?

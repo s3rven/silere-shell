@@ -47,9 +47,27 @@ if [ "${1:-}" = --inner ]; then
     printf '{"history":[]}\n' > "$scratch/home/state/silere-shell/notifications.json"
     before="$(fingerprint)"
 
+    # Supply the host keymap without reading from or dispatching to a real desktop.
+    preview_hyprctl="$(command -v hyprctl || true)"
+    mkdir "$scratch/bin"
+    cat > "$scratch/bin/hyprctl" <<'EOF'
+#!/usr/bin/env bash
+if [ "${HYPRLAND_INSTANCE_SIGNATURE:-}" = try-parent ] && [ "$1" = getoption ]; then
+    case "$2" in
+        input:kb_layout) printf 'str: de\n' ;;
+        input:kb_variant) printf 'str: nodeadkeys\n' ;;
+        input:kb_options) printf 'str: caps:escape\n' ;;
+    esac
+    exit 0
+fi
+exec "$SILERE_TEST_HYPRCTL" "$@"
+EOF
+    chmod +x "$scratch/bin/hyprctl"
+
     start_preview() {
         : > "$scratch/try.log"
         XDG_CONFIG_HOME="$scratch/home/config" XDG_STATE_HOME="$scratch/home/state" XDG_CACHE_HOME="$scratch/home/cache" \
+            PATH="$scratch/bin:$PATH" SILERE_TEST_HYPRCTL="$preview_hyprctl" HYPRLAND_INSTANCE_SIGNATURE=try-parent \
             WAYLAND_DISPLAY=try-parent bash "$ROOT/scripts/silere" try > "$scratch/try.log" 2>&1 &
         try_pid=$!
         session=""
@@ -99,6 +117,10 @@ if [ "${1:-}" = --inner ]; then
         if grep -Eq 'Error making request: .*request: "j/(monitors|workspaces)"|Unable to connect to hyprland event socket' "$session/shell.log"; then
             fail "the shell could not read workspace state from Hyprland"
         fi
+        for input in kb_layout:de kb_variant:nodeadkeys kb_options:caps:escape; do
+            keymap="$(in_session hyprctl -i "$sig" getoption "input:${input%%:*}")"
+            grep -Fxq "str: ${input#*:}" <<< "$keymap" || fail "the preview did not inherit input:${input%%:*}"
+        done
         layers="$(in_session HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl layers 2>/dev/null || true)"
         case "$layers" in
             *silere-bar*) ;;
