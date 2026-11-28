@@ -960,8 +960,10 @@ case "$command_name" in
             *) bad_usage "dismiss [all]" ;;
         esac
         ;;
+    # the words folded as the Keybinds page reads them: a bind on `silere media Next` or `brightness UP` works too
     brightness)
-        case "$#:${1:-}" in
+        word="${1:-}"
+        case "$#:${word,,}" in
             0:) ipc_call brightness status ;;
             1:up) ipc_call brightness up ;;
             1:down) ipc_call brightness down ;;
@@ -971,8 +973,9 @@ case "$command_name" in
         esac
         ;;
     media)
-        case "$#:${1:-}" in
-            1:play-pause|1:playpause|1:toggle) ipc_call media playPause ;;
+        word="${1:-}"; word="${word,,}"
+        case "$#:${word//[^a-z0-9]/}" in
+            1:playpause|1:toggle) ipc_call media playPause ;;
             1:next) ipc_call media next ;;
             1:previous|1:prev) ipc_call media previous ;;
             *) bad_usage "media <play-pause|next|previous>" ;;

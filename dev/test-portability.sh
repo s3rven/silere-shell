@@ -4003,6 +4003,16 @@ STUB
     verb "audio setMicVolume 100" mic 100
     verb "notifications dismiss" dismiss
     verb "notifications dismissAll" dismiss all
+    verb "media playPause" media play-pause
+    verb "media playPause" media Play_Pause
+    verb "media next" media Next
+    verb "media previous" media prev
+    verb "brightness up" brightness UP
+    verb "brightness set 40" brightness 40%
+    verb "brightness status" brightness
+    verb "quickActions get keepAwake" get keep-awake
+    verb "quickActions set wifi off" set Wi-Fi off
+    verb "settings get dnd" get dnd
     verb "osd show x Copied -1" osd x Copied
     verb "osd show x Fan 40" osd x Fan 40%
     verb "osd show x Fan 7" osd x Fan 007
@@ -4025,7 +4035,7 @@ STUB
     for bad in "volume -5" "volume loud" "mic up down" "tray x" "dismiss x" "menu a b" "get" "set osdTimeout" \
             "settings --x" "toggle a b" "osd x" "osd x y 101" "osd x y loud" "osd x y 5 6" \
             "stop x" "restart x" "status x" "link x" "uninstall x" "log x" "use --x" "version x" "help x" \
-            "update --check"; do
+            "update --check" "media" "media loud" "brightness loud" "brightness 1000" "brightness up down"; do
         # shellcheck disable=SC2086 # each case is its own word list
         out="$(cli $bad 2>&1)" && fail "silere $bad succeeded"
         case "$out" in *"usage: silere ${bad%% *}"*) ;; *) fail "silere $bad did not name its usage: $out" ;; esac
