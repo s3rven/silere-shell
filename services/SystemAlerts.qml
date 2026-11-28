@@ -85,7 +85,8 @@ Singleton {
     function launchArgv(command, failTitle: string): var {
         // an app that quits at once is not a refused system command, and its own error never reaches silere log
         const name = String(command[0] ?? "").split("/").pop()
-        const alert = root.notificationCommand(failTitle, /^(systemctl|loginctl)$/.test(name)
+        // the session's own commands too: Log out runs hyprctl through sh, or niri msg, and "sh quit" names neither
+        const alert = root.notificationCommand(failTitle, /^(systemctl|loginctl|hyprctl|niri|sh)$/.test(name)
             ? "It may require authorization or be blocked by a running task."
             : name + " quit with an error. Run it in a terminal to see why.", "critical", "dialog-error", -1)
         const note = alert.map(word => root._shellQuote(word)).join(" ")
