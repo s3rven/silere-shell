@@ -111,7 +111,9 @@ elif [ "$git_install" -eq 1 ]; then
     info "version" "unknown (git is unavailable)"
     info "installation" "Git checkout at $ROOT"
 elif [ -r "$ROOT/release.json" ]; then
-    version="$(_manifest_value version)"
+    # a package's own version first (an AUR -git build names its commit), as silere version and the updater read it
+    version="$(head -n 1 "$ROOT/package-version" 2>/dev/null || true)"
+    [ -n "$version" ] || version="$(_manifest_value version)"
     info "version" "${version:-package build}"
     if [ -r "$ROOT/package-version" ]; then
         info "installation" "package-managed at $ROOT"

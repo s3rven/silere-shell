@@ -39,7 +39,11 @@ silere_version=""
 if [ -e "$ROOT/.git" ] && command -v git >/dev/null 2>&1; then
     silere_version="$(bounded git -C "$ROOT" describe --tags --always --dirty || true)"
 fi
-# also where git is present and cannot describe the checkout: a shallow copy, or one git refuses to trust
+# a package's own version next, as silere version and the updater read it; release.json last, also where git is
+# present and cannot describe the checkout: a shallow copy, or one git refuses to trust
+if [ -z "$silere_version" ] && [ -r "$ROOT/package-version" ]; then
+    silere_version="$(head -n 1 "$ROOT/package-version")"
+fi
 if [ -z "$silere_version" ] && [ -r "$ROOT/release.json" ]; then
     silere_version="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$ROOT/release.json" | head -n 1)"
 fi

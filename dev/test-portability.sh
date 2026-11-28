@@ -3030,6 +3030,9 @@ STUB
 
     printf '9.9.9\n' > "$copy/package-version"
     case "$(doctor)" in *"package-managed at $copy") ;; *) fail "silere doctor on a packaged copy said: $(doctor)" ;; esac
+    out="$( (unset DBUS_SESSION_BUS_ADDRESS HYPRLAND_INSTANCE_SIGNATURE NIRI_SOCKET WAYLAND_DISPLAY
+        XDG_RUNTIME_DIR="$home/run" cli doctor) | grep ' version ' || true)"
+    case "$out" in *9.9.9*) ;; *) fail "silere doctor on a packaged copy named another version: $out" ;; esac
     [ ! -e "$SILERE_TEST_CLONE_ATTEMPT" ] || fail "silere doctor bootstrapped an installer to find compositor paths"
     out="$(cli version)" || fail "silere version failed on a packaged copy"
     case "$out" in *"9.9.9 (managed by "*) ;; *) fail "silere version on a packaged copy said: $out" ;; esac

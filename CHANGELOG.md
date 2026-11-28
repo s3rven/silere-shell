@@ -241,6 +241,8 @@ settings file carries its own `__version` and migrates separately.
 - `silere reset` and `silere repair` take yes as well as y at their prompt.
 - `silere install` prints the installer's full path, and says what `silere service install` is for.
 - `silere doctor --json` names Silere as the notification owner when its path holds a space.
+- `silere doctor` and its `--json` report give a package's own version, as `silere version` does, so an AUR `-git`
+  build names its commit instead of the last release.
 
 ## Releases
 
