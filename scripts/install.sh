@@ -578,15 +578,19 @@ _lua_bind_taken() {
     dir="$(dirname -- "$HYPR_CONFIG")"
     [ -d "$dir" ] || return 1
     while IFS= read -r -d '' f; do
-        awk -v mods="$MENU_BIND_MODS" -v key="$MENU_BIND_KEY" '
+        awk -v mods="$MENU_BIND_MODS" -v key="$MENU_BIND_KEY" -v q="'" '
             BEGIN { n = split(tolower(mods), m, /[ +_-]+/); key = tolower(key) }
             /^[ \t]*--/ { next }
             {
                 line = tolower($0)
-                if (!index(line, key)) next
-                hit = 1
-                for (i = 1; i <= n; i++) if (m[i] != "" && !index(line, m[i])) hit = 0
-                if (hit) { found = 1; exit }
+                # the key closes a chord ("SUPER + R", mainMod .. " + R") or is a quoted value of its own (key = "R");
+                # any line holding the letter matched before, and the stock "local mainMod" line holds most of them
+                chord = line ~ ("\\+[ \t]*" key "[\"" q "]")
+                if (!chord && line !~ ("[\"" q "]" key "[\"" q "]")) next
+                named = 1
+                for (i = 1; i <= n; i++) if (m[i] != "" && !index(line, m[i])) named = 0
+                # a modifier held in a variable cannot be compared, so a chord built on one counts as taken
+                if (named || (chord && index(line, ".."))) { found = 1; exit }
             }
             END { exit !found }
         ' "$f" && return 0

@@ -146,6 +146,8 @@ settings file carries its own `__version` and migrates separately.
 - Searching Settings for accent lands on the accent swatches instead of flashing Source above them.
 - On Hyprland with two monitors, moving a workspace to the other monitor marks the right workspace on both bars at
   once instead of at the next switch.
+- With a custom menu key on Hyprland's Lua config, the installer no longer binds it over a key the config already
+  uses (a bind on `mainMod`) or calls a free key taken because its letter appears in another line.
 
 ## Releases
 

@@ -2938,6 +2938,19 @@ test_menu_keybind_plan() (
         *"looks taken"*) ;;
         *) fail "a bind held as data in another file was not reported as taken: $out" ;;
     esac
+    # Hyprland's example config: a chord on its mainMod variable is taken, a letter merely inside a line is not
+    printf 'local mainMod = "SUPER" -- Sets "Windows" key as main modifier\nhl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))\n' > "$dir/binds.lua"
+    out="$(HOME="$home" XDG_CONFIG_HOME="$home/.config" SILERE_HYPR_CONFIG="$dir/hyprland.lua" SILERE_MENU_BIND_KEY=J \
+        bash "$ROOT/scripts/install.sh" --dry-run </dev/null 2>&1)"
+    case "$out" in
+        *"looks taken"*) ;;
+        *) fail "a chord on a modifier variable was not reported as taken: $out" ;;
+    esac
+    out="$(HOME="$home" XDG_CONFIG_HOME="$home/.config" SILERE_HYPR_CONFIG="$dir/hyprland.lua" SILERE_MENU_BIND_KEY=A \
+        bash "$ROOT/scripts/install.sh" --dry-run </dev/null 2>&1)"
+    case "$out" in
+        *"looks taken"*) fail "a key that only appears inside a comment's words was reported as taken: $out" ;;
+    esac
     rm -f "$dir/binds.lua"
 
     # a config ending in a return cannot take a block after it, so nothing is planned for it
