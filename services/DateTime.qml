@@ -29,9 +29,10 @@ Singleton {
     // a minute sample keeps the format previews from updating on every second tick
     property date minuteSample: new Date()
 
-    // english keeps its own formats; elsewhere names come from the locale, as in the calendar, and so does the order
+    // US English keeps its own formats; elsewhere the locale gives the names and the order (en_GB: day first)
     readonly property var locale: Qt.locale()
-    readonly property bool englishDates: root.locale.name === "C" || root.locale.name.startsWith("en")
+    function usDates(name: string): bool { return name === "C" || name === "en_US" }
+    readonly property bool englishDates: root.usDates(root.locale.name)
     function formatDate(d, format: string): string {
         return root.englishDates ? Qt.formatDateTime(d, format) : root.locale.toString(d, format)
     }

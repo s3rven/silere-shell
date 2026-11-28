@@ -13593,6 +13593,9 @@ ShellRoot {
                 && PowerProfiles.profileForSource(false, "balanced", "power-saver", "balanced") === "",
             "a power source restores the mode last picked on it, and leaves an unpicked source alone")
 
+        root._check(DateTime.usDates("en_US") && DateTime.usDates("C") && !DateTime.usDates("en_GB")
+                && !DateTime.usDates("en_IN") && DateTime.localDateFormat("dddd, d MMMM yyyy", false) === "d MMMM",
+            "only US English keeps month-first dates; British and other day-first English take their locale's order")
         const longFormats = {
             "dddd, MMMM d, yyyy": ["MMMM d", "MMMM d, yyyy"], "dddd, d. MMMM yyyy": ["d. MMMM", "d. MMMM yyyy"],
             "dddd d MMMM yyyy": ["d MMMM", "d MMMM yyyy"], "dddd, d 'de' MMMM 'de' yyyy": ["d 'de' MMMM", "d 'de' MMMM 'de' yyyy"],

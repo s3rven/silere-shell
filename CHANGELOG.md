@@ -204,6 +204,8 @@ settings file carries its own `__version` and migrates separately.
   recheck, as it does the system monitor.
 - On Hyprland, moving the pointer to another monitor, moving a workspace or toggling the scratchpad rebuilds the
   workspace and window lists once instead of twice.
+- British, Irish, Indian, Australian and other day-first English locales date things day first (28 November), not
+  in the US order.
 
 ## Releases
 
