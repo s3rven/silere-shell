@@ -50,6 +50,8 @@ Singleton {
     readonly property bool hasPowerProfilesService: _tools["@powerprofiles"] ?? false
     // an adapter the kernel sees: with bluetooth.service stopped BlueZ lists none, which is not "no adapter"
     readonly property bool hasBluetoothRadio: _tools["@btradio"] ?? false
+    // without a panel the kernel can dim, brightnessctl is no tool to suggest
+    readonly property bool hasBacklight: _tools["@backlight"] ?? false
     readonly property bool hasFcList:        _tools["fc-list"] ?? false
     readonly property bool hasPwvucontrol:   _tools.pwvucontrol ?? false
     readonly property bool hasPavucontrol:   _tools.pavucontrol ?? false
@@ -173,6 +175,7 @@ Singleton {
             "net.hadess.PowerProfiles /net/hadess/PowerProfiles net.hadess.PowerProfiles ActiveProfile " +
             ">/dev/null 2>&1 && echo @powerprofiles; " +
             "for h in /sys/class/bluetooth/hci*; do [ -e \"$h\" ] && echo @btradio; break; done; " +
+            "for b in /sys/class/backlight/*; do [ -e \"$b\" ] && echo @backlight; break; done; " +
             "for t in brightnessctl inotifywait nmcli cava matugen hyprsunset wlsunset hyprlock swaylock gtklock systemctl loginctl hyprctl pgrep notify-send " +
             "busctl checkupdates paru yay timeout apt dnf zypper xbps-install powerprofilesctl fc-list pwvucontrol pavucontrol wpctl pw-dump curl xdg-open " +
             "blueman-manager nm-connection-editor nmtui xdg-terminal-exec ddcutil silere " +

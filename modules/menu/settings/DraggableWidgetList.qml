@@ -123,7 +123,7 @@ Item {
             return Network.toolAvailable ? "" : "Needs NetworkManager"
         case "brightness":
             if (!SystemTools.ready || Brightness.controllable || DisplayBrightness.hasControl) return ""
-            return Brightness.toolAvailable ? "No backlight" : "No brightnessctl"
+            return Brightness.toolAvailable || !SystemTools.hasBacklight ? "No backlight" : "No brightnessctl"
         // the rows without a switch say why
         case "workspaces": return "Always shown"
         case "indicators": return "When a script sets one"

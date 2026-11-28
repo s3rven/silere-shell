@@ -310,7 +310,10 @@ if command -v busctl >/dev/null 2>&1; then
         optional_missing=$((optional_missing + 1))
     fi
 fi
-optional_tool brightnessctl "brightness control"
+# a desktop with no backlight has nothing for brightnessctl to drive, and no Bluetooth adapter nothing to pair
+if compgen -G '/sys/class/backlight/*' >/dev/null; then
+    optional_tool brightnessctl "brightness control"
+fi
 optional_tool matugen "wallpaper theming"
 if _silere_power_profiles_on_bus; then
     ok "power profiles" "served over D-Bus (tuned-ppd or similar)"
@@ -351,7 +354,9 @@ if command -v fc-list >/dev/null 2>&1; then
 fi
 optional_tool inotifywait "screenshot feedback + Hyprland restart recovery"
 optional_tool nmcli "VPN indicator + saved VPN controls"
-optional_tool blueman-manager "PIN and passkey pairing"
+if compgen -G '/sys/class/bluetooth/hci*' >/dev/null; then
+    optional_tool blueman-manager "PIN and passkey pairing"
+fi
 # the shell takes either, nmtui in a terminal
 optional_any "network settings" "advanced Wi-Fi + VPN settings" nm-connection-editor nmtui
 # the order Settings.terminalPrefix tries: xdg-terminal-exec honours the user's own choice

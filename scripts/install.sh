@@ -1122,10 +1122,11 @@ else
     _optdep_result missing "pipewire" "volume + sound popup"
 fi
 _optdep fc-list       "font picker + font checks"
-_optdep brightnessctl "brightness control + popup"
+# nothing for brightnessctl to drive without a backlight, or for blueman to pair without an adapter
+[ -z "$(compgen -G '/sys/class/backlight/*')" ] || _optdep brightnessctl "brightness control + popup"
 _optdep inotifywait   "screenshot flash + Hyprland restart recovery"
 _optdep nmcli         "VPN indicator + saved VPN controls"
-_optdep blueman-manager "PIN and passkey pairing"
+[ -z "$(compgen -G '/sys/class/bluetooth/hci*')" ] || _optdep blueman-manager "PIN and passkey pairing"
 # the shell takes either, nmtui in a terminal
 _optdep_any "network settings" "advanced Wi-Fi + VPN settings" nm-connection-editor nmtui
 _optdep_any "terminal" "terminal tools such as nmtui" xdg-terminal-exec kitty foot ghostty alacritty wezterm konsole

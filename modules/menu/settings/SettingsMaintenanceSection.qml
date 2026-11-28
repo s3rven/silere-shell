@@ -121,7 +121,7 @@ Column {
 
         const tool = (g, n, v) => add(optional, g, n,
             "Not installed", v, true)
-        if (!SystemTools.hasBrightnessctl)     tool("󰃟", "Brightness control", "brightnessctl")
+        if (!SystemTools.hasBrightnessctl && SystemTools.hasBacklight) tool("󰃟", "Brightness control", "brightnessctl")
         if (Settings.nightLightTool.length === 0) {
             if (ShellSettings.nightLightProvider === "auto")
                 tool("󰖙", "Night Light", Compositor.isHyprland ? "hyprsunset" : "wlsunset")

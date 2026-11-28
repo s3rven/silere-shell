@@ -212,6 +212,8 @@ settings file carries its own `__version` and migrates separately.
   it out, and `silere toggle bluetooth` names the service or a missing adapter, whichever it is.
 - Settings › System › Keybinds shows AZERTY, German and Nordic keys as their characters (Super + É), not as keysym
   names (Super + Eacute).
+- On a computer without a backlight, Silere no longer suggests installing brightnessctl, and without a Bluetooth
+  adapter no longer suggests blueman, in Settings, Show & order, `silere doctor` or the installer.
 
 ## Releases
 
