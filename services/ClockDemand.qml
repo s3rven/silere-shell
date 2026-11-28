@@ -4,8 +4,9 @@ QtObject {
     readonly property Binding _wanted: Binding {
         target: DateTime
         property: "wanted"
+        // on battery too: the tick is what tells Battery the machine woke, even with the clock hidden
         value: DateTime.clockNeeded(ShellSettings.barShowClock, OverviewState.active,
-            ShellSettings.dndSchedule || Notifications.dndUntil > 0 || Idle.keepAwakeUntil > 0,
+            ShellSettings.dndSchedule || Notifications.dndUntil > 0 || Idle.keepAwakeUntil > 0 || Battery.onBattery,
             MenuState.homeActive || (MenuState.settingsActive && MenuState.settingsSection === "clock"),
             CalendarState.open)
     }
