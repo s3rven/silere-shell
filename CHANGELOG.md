@@ -196,6 +196,8 @@ settings file carries its own `__version` and migrates separately.
 - `silere toggle dnd` during quiet hours says they still hold popups, and until when.
 - A hook that exits with an error is named once in `silere log`; before, its failure left no trace.
 - `silere doctor --json` lists a bar enabled as a user unit under `conflicts`, as the text report does.
+- `silere settings --changed` with nothing changed, and a `silere settings` filter that matches nothing, say so on
+  stderr, so a script reading the lines back gets none.
 
 ## Releases
 

@@ -988,10 +988,16 @@ case "$command_name" in
         ;;
     settings)
         [ "$#" -le 1 ] || bad_usage "settings [filter|--changed]"
+        rc=0
         case "${1:-}" in
-            --changed) ipc_call settings modified ;;
+            --changed) ipc_ask settings modified || rc=$? ;;
             -*) bad_usage "settings [filter|--changed]" ;;
-            *) ipc_call settings list "${1:-}" ;;
+            *) ipc_ask settings list "${1:-}" || rc=$? ;;
+        esac
+        # a script reads key=value lines back; the sentence saying there are none goes to the terminal only
+        case "$rc:$IPC_OUT" in
+            "0:every setting is at its default"|"0:nothing matches '"*) printf '%s\n' "$IPC_OUT" >&2 ;;
+            *) ipc_reply "$rc" ;;
         esac
         ;;
     update)
