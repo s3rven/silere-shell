@@ -138,8 +138,7 @@ Singleton {
         for (let i = 0; i < _history.count; i++) {
             const e = _history.get(i)
             if (!e) continue
-            const name = root.identityText(e.appName).trim()
-            const key = name.length > 0 ? name : "Unknown"
+            const key = root.appKey(e.appName)
             let row = byName[key]
             if (!row) {
                 row = { appName: key, count: 0,
@@ -163,10 +162,10 @@ Singleton {
         if (!archived) return isTransient
         if (!MenuState.recentActive) return true
         const filter = MenuState.recentFilter
-        const name = String(root.identityText(appName)).trim()
-        return filter.length > 0 && filter !== (name.length > 0 ? name : "Unknown")
+        return filter.length > 0 && filter !== root.appKey(appName)
     }
 
+    function appKey(name): string { return NotificationHistory.appKey(root.identityText(name)) }
     function identityText(value): string {
         return SafeText.singleLineText(value, root._maxIdentityChars)
     }
@@ -672,7 +671,7 @@ Singleton {
     }
     // the rail's key: a sender with no name is muted from the Unknown page
     function mutesPopup(notification): bool {
-        if (!notification || !ShellSettings.notifAppMuted(root.identityText(notification.appName) || "Unknown"))
+        if (!notification || !ShellSettings.notifAppMuted(root.appKey(notification.appName)))
             return false
         return notification.urgency !== NotificationUrgency.Critical || !ShellSettings.notifCriticalBypass
     }

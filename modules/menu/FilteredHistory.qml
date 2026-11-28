@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../services/NotificationHistory.js" as NotificationHistory
 
 Item {
     id: root
@@ -30,10 +31,7 @@ Item {
     ListModel { id: _rows }
 
     // history normalizes a name on the way in, so the rail's key is this trim
-    function identityOf(name): string {
-        const trimmed = String(name ?? "").trim()
-        return trimmed.length > 0 ? trimmed : "Unknown"
-    }
+    function identityOf(name): string { return NotificationHistory.appKey(name) }
 
     function _searchText(text: string): string {
         return text.normalize("NFD").toLowerCase().replace(/[\u0300-\u036F]/g, "")

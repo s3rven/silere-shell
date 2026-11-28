@@ -29,11 +29,17 @@ function expiryDelay(times, days, now) {
 // a full history takes from the app holding the most rows, its oldest first: one busy chat pushed every other app
 // out of the default 20 rows within the hour. Among equals, the app whose oldest row is oldest gives way. Rows are
 // newest first; the indices come back highest first
+// the rail's key for a sender: its name, or Unknown for one with none. The mute list stores this key, so the rail,
+// the filter, eviction and the mute check must all reach the same one
+function appKey(name) {
+    return String(name ?? "").trim() || "Unknown"
+}
+
 function evictions(apps, capacity) {
     const excess = (apps ? apps.length : 0) - capacity
     if (excess <= 0) return []
     // the rail's key, so the app counted here is the app shown there
-    const keys = apps.map(name => String(name ?? "").trim() || "Unknown")
+    const keys = apps.map(appKey)
     const counts = Object.create(null)
     for (const key of keys) counts[key] = (counts[key] || 0) + 1
     const gone = keys.map(() => false)
