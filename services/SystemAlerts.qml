@@ -26,6 +26,7 @@ Singleton {
         ShellSettings.notifPopupEnabled && !Notifications.screenShareSilenced,
         ShellSettings.notifCriticalBypass, Notifications.silencingActive)
     property bool _cpuCritSent:  false
+    property bool _cpuHotSent:   false
 
     function alertCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = ""): var {
         const argv = ["notify-send", "--urgency=" + urgency, "--expire-time=" + timeout, "--app-name=Silere Shell",
@@ -128,6 +129,13 @@ Singleton {
                 "normal", "battery-low")) _battLowSent = true
         }
     }
+    // the hot tier is the OSD's too; with the OSD off only the critical one, 8° higher, said anything
+    function _checkCpuHot(): void {
+        if (CpuTemp.hot && !CpuTemp.critical && ShellSettings.osdTempWarn && !ShellSettings.osdEnabled && !_cpuHotSent) {
+            if (_send("CPU temperature high", Math.round(CpuTemp.temp) + "°C", "normal", "dialog-warning"))
+                _cpuHotSent = true
+        }
+    }
     function _checkCpuCrit(): void {
         if (CpuTemp.critical && ShellSettings.osdTempWarn && !_cpuCritSent) {
             if (_send("CPU temperature critical",
@@ -139,6 +147,7 @@ Singleton {
     function _checkCurrentWarnings(): void {
         if (Battery.alertWarning === "critical") _checkBattCrit()
         else if (Battery.alertWarning === "low") _checkBattLow()
+        _checkCpuHot()
         _checkCpuCrit()
         _checkBtBatteries()
     }
@@ -330,6 +339,10 @@ Singleton {
             if (CpuTemp.critical) root._checkCpuCrit()
             else root._cpuCritSent = false
         }
+        function onHotChanged(): void {
+            if (CpuTemp.hot) root._checkCpuHot()
+            else root._cpuHotSent = false
+        }
     }
 
     Connections {
@@ -340,8 +353,10 @@ Singleton {
         }
         function onOsdEnabledChanged(): void {
             if (Battery.alertWarning === "low") root._checkBattLow()
+            root._checkCpuHot()
         }
         function onOsdTempWarnChanged(): void {
+            root._checkCpuHot()
             root._checkCpuCrit()
         }
     }

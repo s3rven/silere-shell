@@ -140,6 +140,8 @@ settings file carries its own `__version` and migrates separately.
   and a network that leaves while you type its password says Out of range.
 - A failed VPN request's error goes when the list closes, instead of showing every time it opens for the rest of
   the session.
+- With the OSD off, the high temperature warning sends a notification at Hot above, as the low battery one does,
+  instead of saying nothing until the critical mark 8° higher.
 
 ## Releases
 
