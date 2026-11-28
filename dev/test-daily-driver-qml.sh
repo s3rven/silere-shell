@@ -19,7 +19,7 @@ cp "$ROOT/services/Vpn.qml" "$ROOT/services/DisplayBrightness.qml" "$ROOT/servic
     "$ROOT/services/SafeText.qml" "$ROOT/services/Grapheme.js" \
     "$scratch/services/"
 # launches record into the SystemTools stub instead of reaching the session
-sed 's/^    function runOrNotify(command, failTitle: string): void {$/&\n        SystemTools.commands = SystemTools.commands.concat([command]); return/' \
+sed 's/^    function runOrNotify(command, failTitle: string, session = false): void {$/&\n        SystemTools.commands = SystemTools.commands.concat([command]); return/' \
     "$ROOT/services/SystemAlerts.qml" > "$scratch/services/SystemAlerts.qml"
 grep -qF 'SystemTools.commands = SystemTools.commands.concat([command]); return' "$scratch/services/SystemAlerts.qml"
 # Exercise the Bluetooth service with injectable adapters, keeping every radio

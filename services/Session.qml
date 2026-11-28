@@ -58,9 +58,14 @@ Singleton {
         target: SystemTools
         function onScanRevisionChanged() { root.refresh() }
     }
-    function lockAndSleep(): bool {
+    function lockAndSleep(): bool { return root._lockThen(true) }
+    // plain Lock through loginctl, which exits 0 whether or not a locker answers: confirmed the same way, no sleep after
+    function lockConfirmed(): bool { return root._lockThen(false) }
+    property bool _sleepAfterLock: true
+    function _lockThen(sleep: bool): bool {
         if (!root.canLockSleep || root.busy) return false
         if (Quickshell.env("SILERE_SANDBOX") === "1") return false
+        root._sleepAfterLock = sleep
         root.busy = true
         root.lastError = ""
         root._waitGeneration = root._generation
@@ -69,6 +74,12 @@ Singleton {
     }
     function _cancelSleep(message: string): void {
         root.busy = false
+        if (!root._sleepAfterLock) {
+            SystemAlerts.send("Screen not locked", "Nothing answered the lock request. Install hyprlock or swaylock, "
+                + "or set a lock command in Settings › System › Devices.", "critical", "dialog-warning")
+            root.refresh()
+            return
+        }
         root.lastError = message
         // the menu closed on the press, and a lid shut on this stays awake and unlocked
         SystemAlerts.send("Sleep cancelled", message, "critical", "dialog-warning")
@@ -93,6 +104,7 @@ Singleton {
             const session = /(?:^|\n)session=([a-zA-Z0-9_.-]+)(?:\n|$)/.exec(status)?.[1]
             if (state === "no" && session)
                 _wait.exec(["bash", Quickshell.shellDir + "/scripts/session.sh", "wait-locked", session])
+            else if (state === "yes" && !root._sleepAfterLock) { root.busy = false; root.refresh() }
             else root._cancelSleep(state === "yes" ? "The session was already marked locked, so the new lock could not be confirmed. Sleep was cancelled."
                 : "Could not confirm screen lock. Sleep was cancelled.")
         }
@@ -126,7 +138,7 @@ Singleton {
                 return
             }
             root.busy = false
-            SystemAlerts.runOrNotify(Settings.suspendCommand, "Sleep failed")
+            if (root._sleepAfterLock) SystemAlerts.runOrNotify(Settings.suspendCommand, "Sleep failed", true)
             root.refresh()
         }
     }

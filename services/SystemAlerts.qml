@@ -71,23 +71,24 @@ Singleton {
         return "'" + String(s).replace(/'/g, "'\\''") + "'"
     }
 
-    function runOrNotify(command, failTitle: string): void {
+    // session: a power action (sleep, log out, reboot...), whose refusal is policy, not a broken program
+    function runOrNotify(command, failTitle: string, session = false): void {
         if (!command || command.length === 0) return
         // a test copy must never lock, suspend or end the real session
         if (Quickshell.env("SILERE_SANDBOX") === "1") {
             console.info("silere-shell: sandboxed power action skipped:", command.join(" "))
             return
         }
-        Compositor.launch(root.canAlert ? root.launchArgv(command, failTitle) : command)
+        Compositor.launch(root.canAlert ? root.launchArgv(command, failTitle, session) : command)
     }
 
     // only a failure to start is reported: a lock that ran an hour, or a terminal passing on the hangup its
     // monitor got when the window closed, exits nonzero too, and alerting then calls a normal close a failure
-    function launchArgv(command, failTitle: string): var {
+    function launchArgv(command, failTitle: string, session = false): var {
         // an app that quits at once is not a refused system command, and its own error never reaches silere log
         const name = String(command[0] ?? "").split("/").pop()
-        // the session's own commands too: Log out runs hyprctl through sh, or niri msg, and "sh quit" names neither
-        const alert = root.notificationCommand(failTitle, /^(systemctl|loginctl|hyprctl|niri|sh)$/.test(name)
+        // log out runs hyprctl through sh, or niri msg, so the caller says it is a session action; "sh quit" named neither
+        const alert = root.notificationCommand(failTitle, session || /^(systemctl|loginctl)$/.test(name)
             ? "It may require authorization or be blocked by a running task."
             : name + " quit with an error. Run it in a terminal to see why.", "critical", "dialog-error", -1)
         const note = alert.map(word => root._shellQuote(word)).join(" ")

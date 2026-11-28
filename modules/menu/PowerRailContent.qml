@@ -37,9 +37,9 @@ Item {
         _powOff.disarm()
     }
 
-    function _runAction(command, title: string): void {
+    function _runAction(command, title: string, session = true): void {
         MenuState.close()
-        SystemAlerts.runOrNotify(command, title)
+        SystemAlerts.runOrNotify(command, title, session)
     }
 
     Column {
@@ -112,7 +112,11 @@ Item {
                 label: "Lock"
                 glyph: "󰍁"
                 enabled: SystemTools.commandAvailable(Settings.lockCommand)
-                onTriggered: root._runAction(Settings.lockCommand, "Lock failed")
+                // the loginctl fallback reports success with nothing listening: confirm it, or say the screen stayed unlocked
+                onTriggered: {
+                    if (Settings.lockCommand[0] === "loginctl" && Session.lockConfirmed()) MenuState.close()
+                    else root._runAction(Settings.lockCommand, "Lock failed", false)
+                }
             }
 
             PowerRailRow {

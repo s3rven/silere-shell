@@ -10390,7 +10390,9 @@ ShellRoot {
         launchRun.exited.connect(function(code) {
             root._check(code === 0 && lateFailure.slice(4).join(" ") === "sh -c sleep 6; exit 1"
                     && fastFailure[2].indexOf("false quit with an error") >= 0
-                    && SystemAlerts.launchArgv(["systemctl", "suspend"], alertTitle)[2].indexOf("may require authorization") >= 0,
+                    && SystemAlerts.launchArgv(["systemctl", "suspend"], alertTitle)[2].indexOf("may require authorization") >= 0
+                    && SystemAlerts.launchArgv(["sh", "-c", "x"], alertTitle, true)[2].indexOf("may require authorization") >= 0
+                    && SystemAlerts.launchArgv(["sh", "-c", "x"], alertTitle)[2].indexOf("sh quit with an error") >= 0,
                 "launch failures preserve the title over either alert transport and stay silent after a normal long-running command closes")
             root._launchFailDone = true
             launchRun.destroy()
