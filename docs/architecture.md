@@ -23,7 +23,7 @@ the click-away catchers on other monitors):
   anything reads it, so a service nobody reads costs nothing.
 
 `dev/startup-set.py` prints what compiles before the bar shows, following type names from `shell.qml`, and
-ci-lint fails a release that grows it by more than 2%. A type named directly in a file compiles with that file,
+ci-lint reports how much it grew since the last release. A type named directly in a file compiles with that file,
 opened or not, so load anything large or rare from a file when it is first wanted.
 
 ## Services
