@@ -8,6 +8,8 @@ Singleton {
     id: root
 
     property string conflict: ""
+    // a first answer has landed (or a notification proved Silere holds the name): the welcome waits for it
+    property bool   settled: false
     property bool   _checked: false
     property int    _generation: 0
     // test shells share the desktop bus, where the real notification owner is expected
@@ -36,6 +38,7 @@ Singleton {
         _delay.stop()
         root._checked = true
         root.conflict = ""
+        root.settled = true
     }
 
     Component.onCompleted: _check()
@@ -76,6 +79,7 @@ Singleton {
         stdout: StdioCollector { id: _out }
         onExited: {
             if (_proc._generation !== root._generation) return
+            root.settled = true
             const name = SafeText.singleLineText(_out.text, 64).trim()
             if (name === root.conflict) return
             root.conflict = name
