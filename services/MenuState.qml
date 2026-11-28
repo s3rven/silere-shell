@@ -473,7 +473,7 @@ AnchoredPopupState {
                 return "error: unknown menu tab " + index + "; valid: 0 (home), 1 (settings), 2 (notifications), 3 (now playing)"
             if (index === root.mediaTab && !Media.menuShown)
                 return "error: nothing is playing"
-            // a keybind or a script, as with toggle: the keys start on the rail
+            // a keybind or script, as toggle: keys start on the rail
             root.keyboardEntry = true
             root.showTabUnanchored(index)
             return root.open ? "ok" : root._refusedText

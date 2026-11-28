@@ -253,22 +253,35 @@ Singleton {
 
     // gnome's rule: under 5% and under 2 GB free. A big disk at 5% still has room for an upgrade, a small one at 2 GB does not
     readonly property real diskLowKb: 2 * 1024 * 1024
+    // df -Pk, a row per device (/home on the root's btrfs is one disk), read around the capacity column: a device
+    // or mount may hold spaces. Under a gigabyte is no disk to fill: Fedora Atomic's root is a read-only composefs
+    // image of a few MB with nothing free, which warned at every login; its updates land on /sysroot
+    function dfRows(raw: string): var {
+        const rows = [], seen = {}
+        for (const line of String(raw || "").trim().split(/\r?\n/)) {
+            const fields = line.trim().split(/\s+/)
+            let k = fields.length - 1
+            while (k >= 4 && !/^[0-9]+%$/.test(fields[k])) k--
+            if (k < 4 || k === fields.length - 1) continue
+            const values = fields.slice(k - 3, k)
+            const device = fields.slice(0, k - 3).join(" ")
+            if (device in seen || !values.every(value => /^[0-9]+$/.test(value)) || Number(values[0]) < 1048576) continue
+            seen[device] = true
+            rows.push({ device: device, total: Number(values[0]), used: Number(values[1]), avail: Number(values[2]),
+                mount: fields.slice(k + 1).join(" ") })
+        }
+        return rows
+    }
+
     function diskAlertStep(warned, dfText: string): var {
         const next = {}
         const alerts = []
-        const lines = String(dfText || "").split("\n")
-        for (let i = 1; i < lines.length; i++) {
-            const f = lines[i].trim().split(/\s+/)
-            if (f.length < 6) continue
-            // by device: home on the root filesystem, a btrfs subvolume included, is one disk and one warning
-            const disk = f[0], size = Number(f[1]), avail = Number(f[3])
-            // under a gigabyte is no disk to fill: Fedora Atomic's root is a read-only composefs image of a few MB with
-            // nothing free, which warned at every login; its updates land on /sysroot
-            if (!(size >= 1048576) || !(avail >= 0) || disk in next) continue
-            const limit = Math.min(root.diskLowKb, size * 0.05)
+        for (const row of root.dfRows(dfText)) {
+            const limit = Math.min(root.diskLowKb, row.total * 0.05)
             // a quarter over the mark before it rearms, so a cache filling and emptying around it warns once
-            next[disk] = avail < limit || warned[disk] === true && avail < limit * 1.25
-            if (next[disk] && warned[disk] !== true) alerts.push({ disk: disk, mount: f.slice(5).join(" "), availKb: avail })
+            next[row.device] = row.avail < limit || warned[row.device] === true && row.avail < limit * 1.25
+            if (next[row.device] && warned[row.device] !== true)
+                alerts.push({ disk: row.device, mount: row.mount, availKb: row.avail })
         }
         return { warned: next, alerts: alerts }
     }

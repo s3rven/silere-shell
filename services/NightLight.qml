@@ -107,7 +107,7 @@ Singleton {
     function _fmtHour(h: real): string {
         return isFinite(h) ? DateTime.hourText(h) : "--:--"
     }
-    // following the sun by day the screen stays white until dusk, so Home says when warming starts, not "6500K"
+    // following the sun, the day stays white until dusk: Home says when warming starts
     readonly property bool whiteUntilSunset: ShellSettings.nightLightAuto && root.temperature >= 6500
         && _halfDay > 0 && _halfDay < 12 && isDaytime
     readonly property string sunriseLabel: _halfDay <= 0 ? "--:--" : _fmtHour(sunriseHour)

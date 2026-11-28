@@ -1871,7 +1871,7 @@ fi
 
 section "portable disk usage"
 if grep -qF '_slowProc.exec(["df", "-Pk", "/", ' services/SysInfo.qml \
-    && grep -qF 'fields.slice(k - 3, k)' services/SysInfo.qml; then
+    && grep -qF 'fields.slice(k - 3, k)' services/SystemAlerts.qml; then
     ok "disk probe" "POSIX layout is parsed leftward from the capacity column"
 else
     fail "SysInfo disk usage must use POSIX df output and right-relative columns"

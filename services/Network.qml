@@ -80,7 +80,7 @@ Singleton {
     }
     readonly property bool connected: _linkState.best !== null
     readonly property bool isWifi: connected && _linkState.best.wifi
-    // a drop with the radio off was meant only when Wi-Fi carried the link: a docked laptop's cable is a real loss
+    // a drop with the radio off was meant only if Wi-Fi carried the link, not a docked laptop's cable
     property bool lastLinkWifi: true
     onIsWifiChanged: if (connected) lastLinkWifi = isWifi
     onConnectedChanged: if (connected) lastLinkWifi = isWifi

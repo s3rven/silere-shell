@@ -36,7 +36,7 @@ AnchoredPopupState {
 
         function dnd(): string {
             Notifications.toggleDnd()
-            // off by hand still leaves the schedule holding popups, which a key press would never show
+            // the schedule still holds popups, which a key press would never show
             return Notifications.dnd ? "on" : Notifications.effectiveDnd
                 ? "off; quiet hours hold popups until " + DateTime.hourText(ShellSettings.dndTo) : "off"
         }

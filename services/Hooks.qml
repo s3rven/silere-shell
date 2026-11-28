@@ -121,7 +121,7 @@ Singleton {
             if (code === 124 || code === 128 + 9)
                 console.warn("silere-shell: hook ran past "
                     + root.maxRuntimeMs + "ms and was terminated: " + runner.hookPath)
-            // what a hook prints goes nowhere, so one that fails is named, once until the next scan
+            // its output goes nowhere: name a failing hook, once per scan
             else if (code !== 0 && !root._failNamed[runner.hookPath]) {
                 root._failNamed[runner.hookPath] = true
                 console.warn("silere-shell: hook exited " + code + ": " + runner.hookPath)

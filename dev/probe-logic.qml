@@ -12038,10 +12038,10 @@ ShellRoot {
             SysInfo._lastDiskReadMs, SysInfo.diskMount]
         SysInfo._active = true
         root._check(SysInfo._applyDiskStat("Filesystem 1024-blocks Used Available Capacity Mounted on\n"
-                + "/dev/root 1000 200 750 22% /\n")
-                && SysInfo.diskTotalKb === 1000 && SysInfo.diskUsedKb === 200
-                && SysInfo.diskAvailKb === 750
-                && Math.abs(SysInfo.diskPct - 200 / 950) < 0.0001,
+                + "/dev/root 10000000 2000000 7500000 22% /\n")
+                && SysInfo.diskTotalKb === 10000000 && SysInfo.diskUsedKb === 2000000
+                && SysInfo.diskAvailKb === 7500000
+                && Math.abs(SysInfo.diskPct - 2000000 / 9500000) < 0.0001,
             "disk readings preserve reserved blocks when parsing df directly")
         root._check(SysInfo._applyDiskStat("Filesystem 1024-blocks Used Available Capacity Mounted on\n"
                 + "/dev/a 50000000 20000000 30000000 40% /\n/dev/b 80000000 77000000 3000000 97% /home\n")
@@ -12051,6 +12051,8 @@ ShellRoot {
                 && SysInfo._applyDiskStat("composefs 6000 6000 0 100% /\n/dev/c 90000000 9000000 81000000 10% /var/home\n")
                 && SysInfo.diskMount === "/var/home",
             "Home's disk is the fuller of root and the home folder's own filesystem, one row per device, a tiny image skipped")
+        root._check(!SysInfo._applyDiskStat("composefs 6000 6000 0 100% /\n") && SysInfo.diskMount === "/var/home",
+            "a filesystem under a gigabyte alone is no reading, so the last one stays")
         root._check(SysInfo._applyDiskStat("device with spaces 5000000000 3000000000 1900000000 62% /\n")
                 && SysInfo.diskTotalKb === 5000000000 && SysInfo.diskUsedKb === 3000000000
                 && SysInfo.diskAvailKb === 1900000000,
