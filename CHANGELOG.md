@@ -164,7 +164,8 @@ settings file carries its own `__version` and migrates separately.
   slides away as you move to it.
 - Do Not Disturb during scheduled quiet hours says until when, and Quick actions says where the schedule is set.
 - Enter on a history entry with nothing more to show goes to its app, as on a popup card.
-- Switching Wi-Fi off no longer makes the network widget pulse and say Disconnected; it says Wi-Fi off.
+- Switching Wi-Fi off no longer makes the network widget pulse and say Disconnected; it says Wi-Fi off. A cable
+  lost while Wi-Fi is off still reads as a lost connection.
 - The network widget draws an empty Wi-Fi fan while Wi-Fi is on but not joined, and an unplugged cable on a
   computer without Wi-Fi, instead of the Wi-Fi off glyph for both.
 - Off Arch, the package update widget draws a package, not the arrows the Silere update widget uses.

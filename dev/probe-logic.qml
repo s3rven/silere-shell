@@ -2618,6 +2618,11 @@ ShellRoot {
                 "end0", "enP1p1s0", "enxaabbccddeeff"].every(n => net.genericWiredName(n))
                 && !["Home LAN", "Office", "en", "eth", "Endpoint", "Ensuite"].some(n => net.genericWiredName(n)),
             "the network pill says Wired for default profile and interface names, and keeps a name someone chose")
+        const lastLinkWas = Network.lastLinkWifi
+        Network.lastLinkWifi = false
+        const cableLost = net !== null && !net._radioOff && (!Network.hasWifiDevice || Network.offlineIcon !== "󰤭")
+        Network.lastLinkWifi = lastLinkWas
+        root._check(cableLost, "a lost cable under a switched-off Wi-Fi radio still reads as a lost connection")
         if (net) net.destroy()
         netComponent.destroy()
         const btComponent = Qt.createComponent("modules/bar/widgets/BluetoothWidget.qml")

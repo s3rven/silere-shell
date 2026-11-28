@@ -80,6 +80,10 @@ Singleton {
     }
     readonly property bool connected: _linkState.best !== null
     readonly property bool isWifi: connected && _linkState.best.wifi
+    // a drop with the radio off was meant only when Wi-Fi carried the link: a docked laptop's cable is a real loss
+    property bool lastLinkWifi: true
+    onIsWifiChanged: if (connected) lastLinkWifi = isWifi
+    onConnectedChanged: if (connected) lastLinkWifi = isWifi
     readonly property bool hasWifiDevice: _linkState.hasWifi
     readonly property bool wifiConnected: _linkState.wifiLink !== null
     readonly property string wifiConnectionName: root._networkName(_linkState.wifiLink?.network)
@@ -126,7 +130,8 @@ Singleton {
 
     // off a network is not off the radio: a struck fan said Wi-Fi was off while Home showed it on and searching,
     // and a desktop with no Wi-Fi card drew a fan for its unplugged cable
-    readonly property string offlineIcon: !hasWifiDevice ? "󰈂" : wifiEnabled && !wifiHardBlocked ? "󰤯" : "󰤭"
+    readonly property string offlineIcon: !hasWifiDevice ? "󰈂" : wifiEnabled && !wifiHardBlocked ? "󰤯"
+        : lastLinkWifi ? "󰤭" : "󰈂"
     readonly property string underlyingIcon: {
         if (!connected) return offlineIcon
         if (isWifi) return signalGlyph(signalStrength)
