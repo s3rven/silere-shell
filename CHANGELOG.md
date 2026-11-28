@@ -154,6 +154,8 @@ settings file carries its own `__version` and migrates separately.
   in the opposite state.
 - A volume or brightness key with Home open but scrolled past its sliders shows the OSD instead of nothing.
 - In the calendar, Tab skips the two back-to-today targets while today's month is already shown.
+- A notification card you hovered stays open while the pointer is still on the stack, so the card below no longer
+  slides away as you move to it.
 - Do Not Disturb during scheduled quiet hours says until when, and Quick actions says where the schedule is set.
 - Enter on a history entry with nothing more to show goes to its app, as on a popup card.
 - Notification history names the daemon that receives notifications instead of Silere, rather than promising

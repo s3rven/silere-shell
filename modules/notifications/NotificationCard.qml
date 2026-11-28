@@ -557,9 +557,11 @@ Item {
     Timer {
         id: _collapseHold
         interval: 260
-        onTriggered: if (!card._replyOpen && !card._keyboardFocused && !_cardHover.hovered)
+        // nor while the pointer stays on the stack: a card folding as it moves to the next one slid that one away
+        onTriggered: if (!card._replyOpen && !card._keyboardFocused && !_cardHover.hovered && !card.stackHovered)
             card._expanded = false
     }
+    onStackHoveredChanged: if (!card.stackHovered && !_cardHover.hovered && !card._keyboardFocused) _collapseHold.restart()
     on_KeyboardFocusedChanged: {
         if (card._keyboardFocused) { _collapseHold.stop(); card._expanded = true }
         else if (!_cardHover.hovered) _collapseHold.restart()
