@@ -3814,9 +3814,15 @@ ShellRoot {
         Motion.unseen = false
         Motion.barCovered = false
         const openBarWanted = SysInfo._barWanted
+        const keysWas = ShellSettings.barShowKeyboard
+        ShellSettings.barShowKeyboard = true
+        const capsOpen = InputState._wanted || Idle.isQuiet || OverviewState.active
         Motion.barCovered = true
         root._check(openBarWanted && !SysInfo._barWanted,
             "the bar's system reader rests while a fullscreen window covers the only bar, even with an OSD drawn above it")
+        root._check(capsOpen && !InputState._wanted && DateTime.overviewOpen && DateTime._stepMs === 60000,
+            "the Caps Lock reader and the bar's seconds rest under a fullscreen window too")
+        ShellSettings.barShowKeyboard = keysWas
         Motion.barCovered = coveredWas
         Motion.unseen = unseenWas
         // active by hand, as in _checkSystemWidget: activating for real would read /proc after this check restores

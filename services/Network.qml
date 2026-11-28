@@ -187,7 +187,8 @@ Singleton {
     Timer {
         interval: 30000
         repeat: true
-        running: root.connectivityIssue.length > 0 && !Idle.isIdle && (ShellSettings.barShowNetwork || MenuState.homeActive)
+        running: root.connectivityIssue.length > 0 && !Idle.isIdle
+            && ((ShellSettings.barShowNetwork && !Motion.barCovered) || MenuState.homeActive)
             && (root.connectivityIssue !== "limited" || MenuState.homeActive || root._limitedRechecks < 10)
         onTriggered: {
             if (root.connectivityIssue === "limited") root._limitedRechecks++

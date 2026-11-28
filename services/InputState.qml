@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../config"
 
 Singleton {
     id: root
@@ -12,7 +13,9 @@ Singleton {
     readonly property bool capsAvailable: root._capsPath.length > 0
     property string _capsPath: ""
     property int _capsFailures: 0
+    // Motion.barCovered: a game keeps the session from going quiet
     readonly property bool _wanted: ShellSettings.barShowKeyboard && !Idle.isQuiet && !OverviewState.active
+        && !Motion.barCovered
     // compositors report xkb's description ("Ukrainian"); the registry beside the keymaps names its code ("ua")
     property var _layoutCodes: ({})
     function layoutCodesFrom(raw: string): var {

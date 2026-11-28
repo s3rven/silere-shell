@@ -1,4 +1,5 @@
 import QtQuick
+import "../config"
 
 QtObject {
     readonly property Binding _wanted: Binding {
@@ -10,10 +11,11 @@ QtObject {
             MenuState.homeActive || (MenuState.settingsActive && MenuState.settingsSection === "clock"),
             CalendarState.open)
     }
+    // only the bar's seconds read the 1 s step
     readonly property Binding _overview: Binding {
         target: DateTime
         property: "overviewOpen"
-        value: OverviewState.active
+        value: OverviewState.active || Motion.barCovered
     }
     // a surface opening after a suspend shows the time at once rather than at the next tick
     readonly property Connections _calendar: Connections {
