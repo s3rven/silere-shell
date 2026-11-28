@@ -591,7 +591,7 @@ PageShell {
                         required property var modelData
                         glyph: modelData.isPlaying ? "󰐊"
                             : modelData.playbackState === MprisPlaybackState.Stopped ? "󰓛" : "󰏤"
-                        label: SafeText.singleLineText(modelData.identity || modelData.desktopEntry || modelData.dbusName, 128)
+                        label: SafeText.singleLineText(Media.nameOf(modelData) || modelData.dbusName, 128)
                         status: SafeText.singleLineText(modelData.trackTitle, 128)
                         accessiblePrefix: "Media player"
                         Accessible.description: [highlighted ? "Current player" : "", status]

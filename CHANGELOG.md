@@ -179,6 +179,8 @@ settings file carries its own `__version` and migrates separately.
 - The installer warns before starting Silere when another bar or notification daemon is still running, and names
   a bar its own systemd unit starts at login; so does `silere doctor`.
 - History's quiet-hours band says until when, as Home and Quick actions do.
+- Now Playing's Players list names each player as the header does, by its app's name rather than what it calls
+  itself over MPRIS.
 
 ## Releases
 

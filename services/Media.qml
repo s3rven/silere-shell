@@ -303,21 +303,20 @@ Singleton {
         target: DesktopEntries
         function onApplicationsChanged() { root._entriesRevision++ }
     }
-    readonly property string entryName: {
+    // the header and the Players card name a player the same way
+    function nameOf(p): string {
         void root._entriesRevision
-        const entry = desktopEntry.length > 0 ? DesktopEntries.byId(desktopEntry) : null
+        const id = SafeText.singleLineText(p ? p.desktopEntry : "", root.maxIdentityChars)
+        const entry = id.length > 0 ? DesktopEntries.byId(id) : null
         // "Spotify (Launcher)": a packaging note, not part of the app's name
-        return entry ? SafeText.singleLineText(entry.name || "", root.maxIdentityChars)
+        const name = entry ? SafeText.singleLineText(entry.name || "", root.maxIdentityChars)
             .replace(/\s*\([^()]*\)$/, "") : ""
+        return name || SafeText.singleLineText(p ? p.identity : "", root.maxIdentityChars) || id
     }
     readonly property string sourceLabel: {
         const placeholder = root.metadataPrivacyProtected
             ? root.privacyPlaceholderSource(title) : ""
-        if (placeholder.length > 0) return placeholder
-        if (entryName.length > 0) return entryName
-        if (identity.length > 0) return identity
-        if (desktopEntry.length > 0) return desktopEntry
-        return ""
+        return placeholder.length > 0 ? placeholder : root.nameOf(player)
     }
     readonly property string displayTitle: root.metadataPrivacyProtected
         ? "Media details hidden" : title

@@ -10401,6 +10401,12 @@ ShellRoot {
         root._check(Media.privacyPlaceholderSource("Zen is playing media") === "Zen"
                 && Media.privacyPlaceholderSource("Song is playing") === "",
             "media recognises a browser's generic playback placeholder")
+        const anyEntry = (DesktopEntries.applications.values || []).find(e => e.id && e.name && !/\)$/.test(e.name))
+        root._check(Media.nameOf(null) === ""
+                && Media.nameOf({ desktopEntry: "silere-probe-no-such-entry", identity: "Mozilla probe" }) === "Mozilla probe"
+                && Media.nameOf({ desktopEntry: "silere-probe-no-such-entry", identity: "" }) === "silere-probe-no-such-entry"
+                && (!anyEntry || Media.nameOf({ desktopEntry: anyEntry.id, identity: "Mozilla probe" }) === anyEntry.name),
+            "a player is named by its desktop entry, then what it calls itself, the same in the header and the Players card")
         root._check(Media.metadataIsPrivacyProtected(
                 "Zen is playing media", "", "", "Zen", "firefox",
                 "org.mpris.MediaPlayer2.firefox")
