@@ -2051,22 +2051,30 @@ if $has_qs && ! $qs_too_old && $qs_modules_ok && [ -n "${WAYLAND_DISPLAY:-}" ] &
     # another quickshell config (an older silere elsewhere, or another shell) would end up beside this one
     qs_configs="$(_silere_running_configs)"
     other_configs="$(printf '%s\n' "$qs_configs" | grep -Fxv -e "$ROOT/shell.qml" -e '')" || other_configs=""
+    # whether or not Silere starts here, these draw beside it at the next login; silere restart runs detached and its
+    # own note about them never reaches this terminal. Another Quickshell shell (Noctalia, DankMaterialShell) is one
+    while IFS= read -r bar; do
+        [ -n "$bar" ] && _warn "$bar is still running and will draw beside Silere: stop it first"
+    done < <(_silere_other_bars)
+    if command -v busctl >/dev/null 2>&1; then
+        _silere_notification_owner
+        # shellcheck disable=SC2154 # set by _silere_notification_owner
+        case "$notif_comm:$notif_cmd" in
+            ':'*|qs:*"$ROOT/shell.qml"*) ;;
+            qs:*) _warn "another Quickshell shell holds notifications, so Silere's stay off until it stops" ;;
+            *) _warn "$notif_comm holds notifications, so Silere's stay off until it stops" ;;
+        esac
+    fi
     if [ -z "$other_configs" ]; then
         start_prompt="Start Silere now?"
         [ -n "$qs_configs" ] && start_prompt="Restart Silere now to load this version?"
-        # silere restart runs detached and its own note about them never reaches this terminal
-        while IFS= read -r bar; do
-            [ -n "$bar" ] && _warn "$bar is still running and will draw beside Silere: stop it first"
-        done < <(_silere_other_bars)
-        if command -v busctl >/dev/null 2>&1; then
-            _silere_notification_owner
-            # shellcheck disable=SC2154 # set by _silere_notification_owner
-            case "$notif_comm" in ''|qs) ;; *) _warn "$notif_comm holds notifications, so Silere's stay off until it stops" ;; esac
-        fi
         _recommended=0
         if _ask "$start_prompt"; then
             bash "$ROOT/scripts/silere" restart && started=true
         fi
+        printf '\n'
+    else
+        _skip "not starting Silere beside another Quickshell config ($(printf '%s' "$other_configs" | head -n 1)); stop it, then run: $SILERE_CMD run"
         printf '\n'
     fi
 fi

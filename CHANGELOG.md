@@ -227,6 +227,8 @@ settings file carries its own `__version` and migrates separately.
 - `silere brightness up`, `down` and a level move the backlight and every External brightness monitor together, as
   the bar's wheel does, so a desktop whose monitors answer over DDC/CI gets brightness keys.
 - A keyboard light that was swapped while its level was being set says so, instead of blaming UPower permissions.
+- The installer warns about another bar, or another Quickshell shell such as Noctalia, still running or holding
+  notifications even when it does not offer to start Silere, and says why it did not.
 
 ## Releases
 
