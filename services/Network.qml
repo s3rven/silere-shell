@@ -82,6 +82,9 @@ Singleton {
     readonly property bool isWifi: connected && _linkState.best.wifi
     // a drop with the radio off was meant only if Wi-Fi carried the link, not a docked laptop's cable
     property bool lastLinkWifi: true
+    function radioOffFor(hasWifi: bool, wifiOn: bool, hardBlocked: bool, lastWifi: bool): bool {
+        return hasWifi && (!wifiOn || hardBlocked) && lastWifi
+    }
     onIsWifiChanged: if (connected) lastLinkWifi = isWifi
     onConnectedChanged: if (connected) lastLinkWifi = isWifi
     readonly property bool hasWifiDevice: _linkState.hasWifi

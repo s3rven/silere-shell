@@ -17,8 +17,8 @@ Pill {
     collapsed: !show
 
     // a radio switched off on purpose is not a lost connection: no alarm pulse, and the hover says so
-    readonly property bool _radioOff: Network.hasWifiDevice && (!Network.wifiEnabled || Network.wifiHardBlocked)
-        && Network.lastLinkWifi
+    readonly property bool _radioOff: Network.radioOffFor(Network.hasWifiDevice, Network.wifiEnabled,
+        Network.wifiHardBlocked, Network.lastLinkWifi)
     readonly property bool _disconnected: ShellSettings.barShowNetwork && canRead && Network.available && !Network.connected
         && !root._radioOff && !ShellSettings.reduceMotion
     property bool _pulseSettled: false

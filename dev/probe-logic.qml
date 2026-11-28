@@ -2635,11 +2635,10 @@ ShellRoot {
                 "end0", "enP1p1s0", "enxaabbccddeeff"].every(n => net.genericWiredName(n))
                 && !["Home LAN", "Office", "en", "eth", "Endpoint", "Ensuite"].some(n => net.genericWiredName(n)),
             "the network pill says Wired for default profile and interface names, and keeps a name someone chose")
-        const lastLinkWas = Network.lastLinkWifi
-        Network.lastLinkWifi = false
-        const cableLost = net !== null && !net._radioOff && (!Network.hasWifiDevice || Network.offlineIcon !== "󰤭")
-        Network.lastLinkWifi = lastLinkWas
-        root._check(cableLost, "a lost cable under a switched-off Wi-Fi radio still reads as a lost connection")
+        root._check(Network.radioOffFor(true, false, false, true) && Network.radioOffFor(true, true, true, true)
+                && !Network.radioOffFor(true, false, false, false) && !Network.radioOffFor(false, false, false, true)
+                && !Network.radioOffFor(true, true, false, true),
+            "a lost cable under a switched-off Wi-Fi radio still reads as a lost connection; Wi-Fi switched off does not")
         if (net) net.destroy()
         netComponent.destroy()
         const btComponent = Qt.createComponent("modules/bar/widgets/BluetoothWidget.qml")
@@ -12119,8 +12118,8 @@ ShellRoot {
                 && SysInfo.diskAvailKb === 1900000000,
             "disk readings accept large filesystems and device names with spaces")
         const diskReadAt = SysInfo._lastDiskReadMs
-        root._check(!SysInfo._applyDiskStat("/dev/root 1000 broken 750 22% /\n")
-                && !SysInfo._applyDiskStat("/dev/root 1000 200 750 /\n")
+        root._check(!SysInfo._applyDiskStat("/dev/root 10000000 broken 750 22% /\n")
+                && !SysInfo._applyDiskStat("/dev/root 10000000 200 750 /\n")
                 && !SysInfo._applyDiskStat("")
                 && SysInfo.diskTotalKb === 5000000000 && SysInfo._lastDiskReadMs === diskReadAt,
             "failed or unrelated disk samples leave the last valid reading and freshness intact")
