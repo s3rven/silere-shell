@@ -4034,7 +4034,8 @@ ShellRoot {
         MenuState.open = true
         root._check(DateTime.wanted, "the Clock settings page keeps its preview ticking with the bar clock hidden")
         MenuState.setSettingsSection("theme")
-        root._check(!DateTime.wanted, "leaving Clock settings releases its clock tick")
+        root._check(DateTime.wanted === Battery.onBattery,
+            "leaving Clock settings only keeps the clock ticking on battery, for wake detection")
         // ISO weeks at the year's edges: a Thursday decides which year a week belongs to (checked against Python's
         // isocalendar for every day 2000-2040 in seven time zones, DST and Samoa's skipped day included)
         root._check([[2020, 11, 31, 53], [2021, 0, 3, 53], [2021, 0, 4, 1], [2024, 11, 30, 1], [2026, 11, 31, 53],
