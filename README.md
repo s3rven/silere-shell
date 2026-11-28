@@ -69,7 +69,7 @@ git clone --depth 1 https://github.com/s3rven/silere-shell
 bash silere-shell/scripts/silere try    # Alt + / opens the menu; close the window to end it
 ```
 
-To install, run `bash scripts/install.sh` from that clone, or:
+To install, run `bash silere-shell/scripts/install.sh`, or:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/s3rven/silere-shell/main/scripts/install.sh | bash

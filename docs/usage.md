@@ -160,7 +160,8 @@ follow playback.
 
 A track you pause from the bar or Now Playing stays on the bar until you play again or step away; one paused
 elsewhere folds away after 15 seconds. When Bluetooth or USB headphones disconnect or run flat, Silere pauses
-the player instead of letting it carry on through the speakers; switching outputs yourself never pauses. Pause
+the player instead of letting it carry on through the speakers, and that track stays on the bar too; switching
+outputs yourself never pauses. Pause
 when headphones disconnect, under Settings › Widgets › Media, turns that off. The headphone jack isn't covered.
 
 The Audio visualizer under Settings › Widgets › Media needs Cava. If it fails, Media settings says so, and Retry

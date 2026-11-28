@@ -35,7 +35,8 @@ selection): a restarted ease loses its speed and kicks.
 A new setting goes in four places:
 
 1. a property in `services/ShellSettings.qml`, whose value there is the default
-2. an entry in that file's `schema`, with a `sec:` naming a settings page
+2. an entry in that file's `schema`, with a `sec:` naming a settings page and an `l:` matching the row's label
+   (Settings search reads it)
 3. wherever you read it
 4. a row on that same page under `modules/menu/settings/`
 

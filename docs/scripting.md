@@ -258,8 +258,8 @@ carry text from any application on the session bus, so quote them (`"$1"`) and n
 
 ### Limits
 
-Hooks run at most 20 times a second and 4 at a time, and one still running after 30 seconds is stopped. A run
-past the rate cap is dropped, not queued. While all four runners are busy, further events wait, and repeats of
-the same event collapse to the latest one. A `battery-critical` crossing still runs during a flood, up to twice a
+Hooks run at most 20 times a second and 4 at a time, and one still running after 30 seconds is stopped. A
+`notification` hook past the rate cap is dropped; any other event waits and runs once the flood passes. While all
+four runners are busy, further events wait too, and repeats of the same event collapse to the latest one. A `battery-critical` crossing still runs during a flood, up to twice a
 second. The shell exiting does not stop a running hook by itself; with `timeout` installed, the 30-second limit
 still ends it.
