@@ -402,7 +402,8 @@ Singleton {
     // the test blocks head here, inside the bounded check. Prints the 1-based index of each copy made
     readonly property string _localArtScript: 'd=$1; w=$2; shift 2; [ "$w" = 1 ] && rm -rf -- "$d"; '
         + 'mkdir -p -m 700 -- "$d" || exit 0; i=0; while [ $# -ge 2 ]; do i=$((i+1)); p=$1; n=$2; shift 2; '
-        + '[ -f "$p" ] && [ -r "$p" ] && head -c 10485760 -- "$p" > "$d/.$n" 2>/dev/null '
+        + '[ -f "$p" ] && [ -r "$p" ] && head -c 10485761 -- "$p" > "$d/.$n" 2>/dev/null '
+        + '&& [ $(($(wc -c < "$d/.$n"))) -le 10485760 ] '
         + '&& mv -f -- "$d/.$n" "$d/$n" && echo "$i"; rm -f -- "$d/.$n"; done; exit 0'
     readonly property string _coverDir: XdgPaths.cacheHome.length > 0 ? XdgPaths.cacheHome + "/silere-shell/covers" : ""
     // the folder starts over with each session and after 96 copies, and so do the verdicts pointing into it
@@ -429,7 +430,8 @@ Singleton {
             const regular = _localArtOut.text.trim().split(/\s+/)
             const next = Object.keys(root._localArt).length > 200 ? ({}) : Object.assign({}, root._localArt)
             for (let i = 0; i < checked.length; i++) {
-                const copied = !_localArtCheck.timedOut && regular.indexOf(String(i + 1)) >= 0
+                // a printed index is a finished copy (moved before the echo), kept even when a slow mount ran out the bound
+                const copied = regular.indexOf(String(i + 1)) >= 0
                 next[checked[i]] = copied ? IconResolver.safeLocalSource(root._coverDir + "/" + Qt.md5(checked[i])) : false
                 if (copied) root._coversMade++
             }
