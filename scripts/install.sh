@@ -1136,7 +1136,9 @@ _optdep_any "updates" "update count" checkupdates apt dnf zypper xbps-install
 [ "$(_silere_package_family)" != pacman ] || _optdep_any "AUR helper" "AUR update count" paru yay
 _optdep busctl        "notification daemon check"
 _optdep upower        "battery percentage + warnings"
-_optdep_any "night light" "night light toggle" hyprsunset wlsunset
+# hyprsunset needs a Hyprland-only protocol, so niri is offered wlsunset alone, as the doctor does
+[ -n "${NIRI_SOCKET:-}" ] || _optdep_any "night light" "night light toggle" hyprsunset wlsunset
+[ -z "${NIRI_SOCKET:-}" ] || _optdep_any "night light" "night light toggle" wlsunset
 _optdep pgrep         "optional night light external state check and stop"
 _optdep powerprofilesctl "power profile selector"
 _optdep_any "lock screen" "lock action" hyprlock swaylock gtklock
@@ -1624,7 +1626,9 @@ _tilde() {
 }
 
 # niri documents NIRI_CONFIG as its own config override; SILERE_NIRI_CONFIG wins over it
-NIRI_CONFIG_OVERRIDE="${SILERE_NIRI_CONFIG:-${NIRI_CONFIG:-}}"
+# niri's own NIRI_CONFIG only counts outside a live Hyprland session; one exported globally sent autostart to niri
+NIRI_CONFIG_OVERRIDE="${SILERE_NIRI_CONFIG:-}"
+[ -n "$NIRI_CONFIG_OVERRIDE" ] || [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || NIRI_CONFIG_OVERRIDE="${NIRI_CONFIG:-}"
 NIRI_CONFIG="$(_niri_config_path)"
 _autostart_done=false
 

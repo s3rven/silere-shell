@@ -234,6 +234,8 @@ settings file carries its own `__version` and migrates separately.
 - With a Quickshell older than the release needs, the installer leaves the signed-release step out and says why,
   instead of failing the whole install and blaming the connection.
 - Closing the preview window ends `silere try` cleanly with its goodbye and install hint, instead of an error.
+- On niri, the installer suggests wlsunset alone for Night Light, and a `NIRI_CONFIG` exported in a Hyprland session
+  no longer sends the autostart line to niri.
 
 ## Releases
 
