@@ -11,13 +11,21 @@ var mouseNames = {
 // keysyms as the key's face: "Super + period" and "Page_Up" read as config, not as the key
 var keyFaces = {
     period: ".", comma: ",", minus: "-", equal: "=", grave: "`", slash: "/", backslash: "\\", semicolon: ";",
-    apostrophe: "'", bracketleft: "[", bracketright: "]", prior: "Page Up", next: "Page Down"
+    apostrophe: "'", bracketleft: "[", bracketright: "]", prior: "Page Up", next: "Page Down",
+    // AZERTY's number row, and the ISO key beside Shift
+    ampersand: "&", quotedbl: "\"", parenleft: "(", parenright: ")", underscore: "_", exclam: "!", section: "§",
+    less: "<", greater: ">", plus: "+", asterisk: "*", numbersign: "#", dollar: "$", ssharp: "ß", oslash: "Ø", ae: "Æ"
 }
+// an accented letter's keysym is its letter and the accent's name: eacute, ccedilla, udiaeresis, aring
+var accentMarks = { acute: "\u0301", grave: "\u0300", circumflex: "\u0302", diaeresis: "\u0308", tilde: "\u0303",
+    cedilla: "\u0327", ring: "\u030a" }
 
 function keyName(key) {
     var k = String(key || "")
     if (mouseNames[k]) return mouseNames[k]
     if (keyFaces[k.toLowerCase()]) return keyFaces[k.toLowerCase()]
+    var accented = /^([a-zA-Z])(acute|grave|circumflex|diaeresis|tilde|cedilla|ring)$/.exec(k)
+    if (accented) return (accented[1] + accentMarks[accented[2]]).normalize("NFC").toUpperCase()
     // XF86AudioRaiseVolume reads as Audio Raise Volume, XF86MonBrightnessUp as Brightness Up
     if (k.indexOf("XF86") === 0 && k.length > 4)
         return k.slice(4).replace(/^Mon(?=Brightness)/, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2")

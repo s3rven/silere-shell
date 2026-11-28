@@ -13776,6 +13776,11 @@ ShellRoot {
                 && KeybindList.chord(64, "code:10") === "Super + 1" && KeybindList.chord(64, "code:19") === "Super + 0"
                 && KeybindList.chord(0, "code:65") === "Key 65",
             "a keybind's keys read as people say them: modifiers in order, mouse buttons, media keys and keysyms by name")
+        root._check(KeybindList.chord(64, "ampersand") === "Super + &" && KeybindList.chord(64, "eacute") === "Super + É"
+                && KeybindList.chord(64, "quotedbl") === "Super + \"" && KeybindList.chord(64, "ccedilla") === "Super + Ç"
+                && KeybindList.chord(64, "ssharp") === "Super + ß" && KeybindList.chord(64, "udiaeresis") === "Super + Ü"
+                && KeybindList.chord(64, "aring") === "Super + Å" && KeybindList.chord(64, "less") === "Super + <",
+            "AZERTY, German and Nordic keys read by their face, not their keysym's name")
         const binds = JSON.stringify([
             { modmask: 64, key: "Q", has_description: true, description: "terminal", dispatcher: "HL.Dispatcher(exec_cmd)", arg: "57", submap: "" },
             { modmask: 64, key: "E", has_description: false, description: "", dispatcher: "function: 0x5600", arg: "58", submap: "" },

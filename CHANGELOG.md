@@ -210,6 +210,8 @@ settings file carries its own `__version` and migrates separately.
   shows, in the caption and on Home as well.
 - With a Bluetooth adapter but bluetooth.service stopped, Home shows the Bluetooth row saying so instead of leaving
   it out, and `silere toggle bluetooth` names the service or a missing adapter, whichever it is.
+- Settings › System › Keybinds shows AZERTY, German and Nordic keys as their characters (Super + É), not as keysym
+  names (Super + Eacute).
 
 ## Releases
 
