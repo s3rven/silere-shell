@@ -43,6 +43,9 @@ Singleton {
             if (!stop.adapter || root._adapters.indexOf(stop.adapter) < 0) root._forgetScanStop(stop)
     }
     readonly property bool available: adapter !== null
+    // an adapter gone (a dongle pulled, a radio powered off on the bus): the start-up scan's adapter flag is stale, and
+    // "bluetooth.service is not running" would be the wrong reason
+    onAvailableChanged: if (!available && SystemTools.ready) SystemTools.refresh()
     readonly property bool enabled:   adapter ? adapter.enabled : false
     // bluez reports any rfkill block as Blocked; blueman powers off with a soft block, which only rfkill lifts, while a hardware switch refuses both
     readonly property bool blocked: adapter

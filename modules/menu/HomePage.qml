@@ -410,7 +410,7 @@ PageShell {
                             open: root._wifiPickerOpen
                             // the card's last thing when no row follows Wi-Fi (no Bluetooth, no VPN, no sign-in)
                             lastRowRadius: !Metrics.barAtBottom && !root._signInShown && !root._vpnShown
-                                && !root._btAvailable ? Theme.radiusCard : 0
+                                && !(root._btAvailable || root._btServiceOff) ? Theme.radiusCard : 0
                         }
                     }
                 }

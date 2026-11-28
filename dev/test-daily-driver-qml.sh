@@ -116,6 +116,8 @@ Singleton {
     property bool ready: true
     property bool checking: false
     property int scanRevision: 0
+    property int refreshes: 0
+    function refresh() { refreshes++ }
     property bool hasFcList: true
     property bool hasLoginctl: false
     property bool hasNmcli: true
