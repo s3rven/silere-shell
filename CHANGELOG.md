@@ -190,6 +190,7 @@ settings file carries its own `__version` and migrates separately.
   stays on what you pressed or moves with you, instead of going nowhere.
 - A menu page opened from a keybind (`silere menu notifications`, `silere menu settings theme`) takes the keyboard
   on the rail, as Super + / does.
+- Enter in Settings search hands the keyboard to the row it found, so the next key acts there.
 
 ## Releases
 

@@ -84,9 +84,10 @@ PageShell {
                 root.scroller.contentY = root.scroller.originY
             }
         }
-        onSectionChosen: (section, key) => {
+        onSectionChosen: (section, key, keyed) => {
             root._revealSection = section
             root._revealKey = key
+            root._revealKeyed = keyed
             const stay = section === root._shownSection && key !== ""
             MenuState.setSettingsSection(section)
             if (root.scroller && !stay) {
@@ -109,6 +110,7 @@ PageShell {
 
     property string _revealSection: ""
     property string _revealKey: ""
+    property bool _revealKeyed: false
 
     // the loader reports Ready before its columns have laid out, so rows still read y 0
     Timer {
@@ -154,7 +156,9 @@ PageShell {
         if (root._revealKey === "" || root._revealSection !== root._shownSection
                 || !root.contentReady || !top || !root.scroller) return
         let key = root._revealKey
+        const keyed = root._revealKeyed
         root._revealKey = ""
+        root._revealKeyed = false
         let row = root._keyRow(top, key)
         for (let hops = 0; hops < 3 && (!row || !root._shownWithin(row, top)); hops++) {
             key = root.revealRowFor(root._revealSection, key)
@@ -170,6 +174,9 @@ PageShell {
             topRadius: row.topRadius, bottomRadius: row.bottomRadius, cardInset: row.cardInset
         })
         if (flash) flash.light()
+        // from the keyboard, the keys land on the row found: parked on the page's focus scope they drew no ring
+        const target = !keyed ? null : row.activeFocusOnTab ? row : row.nextItemInFocusChain(true)
+        if (target) target.forceActiveFocus(Qt.TabFocusReason)
     }
 
     // the pane is still growing into the new section, so a target clamped now falls short

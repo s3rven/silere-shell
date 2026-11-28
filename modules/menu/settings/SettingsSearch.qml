@@ -25,7 +25,7 @@ Column {
             + (root.results.length > 4 ? " · Scroll for more" : "")
     property bool _hintReady: false
     signal expanding()
-    signal sectionChosen(string section, string key)
+    signal sectionChosen(string section, string key, bool keyed)
 
     width: parent ? parent.width : 0
     spacing: root.searching ? 8 : 0
@@ -55,12 +55,13 @@ Column {
         if (root._canSearch) _toggle.forceActiveFocus(Qt.BacktabFocusReason)
         return true
     }
-    function choose(section: string): void {
+    // keyed: Enter or a focused result, so the keys follow to the row found; a click leaves them where they were
+    function choose(section: string, keyed: bool): void {
         const row = root._canSearch ? root.results.find(r => r.section === section) : undefined
         if (!row) return
         const key = row.key || ""
         root.closeSearch()
-        root.sectionChosen(section, key)
+        root.sectionChosen(section, key, keyed === true)
     }
     // the Down key in the field lands on the first result; Up from the first result comes back
     function _focusResult(index: int): bool {
@@ -73,7 +74,7 @@ Column {
         return row !== null
     }
     function submit(): void {
-        if (root._canSearch && root.results.length > 0) root.choose(root.results[0].section)
+        if (root._canSearch && root.results.length > 0) root.choose(root.results[0].section, true)
     }
     onShownChanged: if (!shown) root.closeSearch()
     onEnabledChanged: if (!enabled) root.closeSearch()
@@ -343,7 +344,7 @@ Column {
                 valueText: active ? "Current" : ""
                 Accessible.description: status + (active ? " · Current section" : "")
                 enabled: root._canSearch
-                onActivated: root.choose(modelData.section)
+                onActivated: root.choose(modelData.section, _results.activeFocus)
             }
         }
         ListEdgeLines { x: 14; y: _results.y; width: Math.max(0, parent.width - 28); height: _results.height; list: _results }
