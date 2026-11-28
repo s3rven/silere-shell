@@ -12383,6 +12383,10 @@ ShellRoot {
                 && Network._wifiInRange({ known: true, connected: false, stateChanging: true, signalStrength: 0 })
                 && Network._wifiInRange({ known: false, connected: false, stateChanging: false, signalStrength: 0 }),
             "a saved network with no access point in range stays off the Wi-Fi list unless it is joining")
+        root._check(Network.pskRefused("short") && Network.pskRefused("x".repeat(65))
+                && Network.pskRefused("g".repeat(64)) && !Network.pskRefused("a".repeat(64))
+                && !Network.pskRefused("password") && !Network.pskRefused("p\u00e4ssw\u00f6"),
+            "a WPA key NetworkManager would refuse unseen is caught at once, a short non-ASCII one is left to it")
 
         const publishedWifiWas = Network._publishedWifiNetworks
         Network._publishedWifiNetworks = [{

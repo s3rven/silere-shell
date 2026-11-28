@@ -461,9 +461,14 @@ Singleton {
     function connectWifi(ssid: string, password: string): void {
         if (!toolAvailable || ssid.length === 0 || !SystemTools.writesDevices) return
         const network = _findWifiNetwork(ssid)
-        if (!network) {
+        const security = network ? network.security : WifiSecurityType.Unknown
+        const psk = security === WifiSecurityType.WpaPsk
+            || security === WifiSecurityType.Wpa2Psk
+            || security === WifiSecurityType.Sae
+        // a network that left while its password was typed; NetworkManager refuses a malformed key without a failure event
+        if (!network || (password && psk && security !== WifiSecurityType.Sae && root.pskRefused(password))) {
             wifiError = ssid
-            wifiErrorReason = ConnectionFailReason.Unknown
+            wifiErrorReason = network ? ConnectionFailReason.NoSecrets : ConnectionFailReason.WifiNetworkLost
             return
         }
 
@@ -474,12 +479,14 @@ Singleton {
         _pendingNetwork = network
         _connectTimeout.extended = false
         _connectTimeout.restart()
-        const security = network.security
-        const psk = security === WifiSecurityType.WpaPsk
-            || security === WifiSecurityType.Wpa2Psk
-            || security === WifiSecurityType.Sae
         if (password && password.length > 0 && psk) network.connectWithPsk(password)
         else network.connect()
+    }
+
+    // WPA keys are 8-63 bytes or 64 hex digits; only what is surely outside that (a non-ASCII key's bytes are left to NetworkManager)
+    function pskRefused(key: string): bool {
+        const ascii = /^[\x00-\x7f]*$/.test(key)
+        return key.length > 64 || (ascii && (key.length < 8 || (key.length === 64 && !/^[0-9A-Fa-f]*$/.test(key))))
     }
 
     function wifiPasswordless(security: int): bool {
