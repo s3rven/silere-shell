@@ -152,6 +152,7 @@ settings file carries its own `__version` and migrates separately.
   appeared to pick from.
 - Quick actions shows Airplane Mode only with both Wi-Fi and Bluetooth; with one radio it repeated that radio's row
   in the opposite state.
+- Do Not Disturb during scheduled quiet hours says until when, and Quick actions says where the schedule is set.
 - Enter on a history entry with nothing more to show goes to its app, as on a popup card.
 - Notification history names the daemon that receives notifications instead of Silere, rather than promising
   they will appear.

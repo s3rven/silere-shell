@@ -272,6 +272,9 @@ FittedPopupWindow {
                     : Notifications.callSilenced ? "In a call"
                     : Notifications.presentationMode ? "Presenting"
                     : Notifications.screenShareSilenced ? "Sharing screen" : "Off"
+                // a click turns manual DND on and off, which never lets the schedule's hours through: say where it lives
+                detailText: Notifications.effectiveDnd && !Notifications.dnd
+                    ? "Until " + DateTime.hourText(ShellSettings.dndTo) + " · Settings › Feedback › Notifications" : ""
                 onTriggered: Notifications.toggleDnd()
             }
             QuickActionRow {
