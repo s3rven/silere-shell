@@ -138,6 +138,8 @@ settings file carries its own `__version` and migrates separately.
   time out when clicked.
 - A Wi-Fi password too short or too long for WPA says Wrong password at once instead of Failed after 20 seconds,
   and a network that leaves while you type its password says Out of range.
+- A failed VPN request's error goes when the list closes, instead of showing every time it opens for the rest of
+  the session.
 
 ## Releases
 

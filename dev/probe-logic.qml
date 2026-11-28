@@ -1999,6 +1999,11 @@ ShellRoot {
         // the focus test owns the profile replies instead of reading the host's saved profiles
         Vpn.requestList(vpn, false)
         Vpn._peek = false
+        Vpn._actionError = "VPN request failed."
+        Vpn._failedRequest = { uuid: "probe", active: true }
+        Vpn.requestList(vpn, false)
+        root._check(Vpn._actionError === "" && Vpn._failedRequest === null,
+            "a failed VPN request's error goes with the list that showed it")
         const work = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa:wireguard:Work:"
         const travel = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb:vpn:Travel:"
         Vpn._publishProfiles(Vpn.parseProfiles(travel + "no\n" + work + "no"))

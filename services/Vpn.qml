@@ -12,6 +12,11 @@ Singleton {
     readonly property bool requested: root._requests.active
     function requestList(owner, wanted: bool): void {
         root._requests.set(owner, wanted)
+        // an error lasts as long as the list that showed it, as Wi-Fi's and Bluetooth's do
+        if (!root.requested && root.pendingUuid.length === 0) {
+            root._actionError = ""
+            root._failedRequest = null
+        }
     }
     // one list run, so Home can leave the VPN row out when nothing is saved
     property bool _peek: false
