@@ -134,6 +134,8 @@ settings file carries its own `__version` and migrates separately.
 - On a computer without a keyboard light, the open menu no longer looks for one every 15 seconds.
 - After you stop another notification daemon, the warning that it owns notifications clears with the first
   notification Silere receives, instead of at the next tool scan.
+- The Wi-Fi list leaves out saved networks that are not in range, which sat above the nearby ones and could only
+  time out when clicked.
 
 ## Releases
 

@@ -300,6 +300,11 @@ Singleton {
         return tier !== 0 ? tier : A.ssid.localeCompare(B.ssid)
     }
 
+    // Quickshell lists every saved profile, in range or not (signal 0); joining one out of range only times out
+    function _wifiInRange(network): bool {
+        return !network.known || network.connected || network.stateChanging || Number(network.signalStrength || 0) > 0
+    }
+
     function _wifiList(): var {
         if (!_scannerWanted) return []
         // SSIDs are external strings: a normal object loses names such as "constructor" and lets "__proto__" alter the lookup prototype
@@ -314,7 +319,7 @@ Singleton {
             for (let j = 0; j < networks.length; j++) {
                 const network = networks[j]
                 const ssid = network ? String(network.name || "") : ""
-                if (!network || ssid.length === 0) continue
+                if (!network || ssid.length === 0 || !root._wifiInRange(network)) continue
                 const signal = Math.round(Math.max(0, Math.min(1, network.signalStrength || 0)) * 100)
                 const existing = bySsid[ssid]
                 if (existing && !root._preferWifiNetwork(network, existing.network)) continue

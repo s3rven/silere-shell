@@ -12378,6 +12378,11 @@ ShellRoot {
                 && Network._preferWifiNetwork(
                     { connected: false, known: true, signalStrength: 0.8 }, weakSavedAp),
             "duplicate SSIDs choose connected, then saved, then strongest access point")
+        root._check(!Network._wifiInRange({ known: true, connected: false, stateChanging: false, signalStrength: 0 })
+                && Network._wifiInRange({ known: true, connected: false, stateChanging: false, signalStrength: 0.2 })
+                && Network._wifiInRange({ known: true, connected: false, stateChanging: true, signalStrength: 0 })
+                && Network._wifiInRange({ known: false, connected: false, stateChanging: false, signalStrength: 0 }),
+            "a saved network with no access point in range stays off the Wi-Fi list unless it is joining")
 
         const publishedWifiWas = Network._publishedWifiNetworks
         Network._publishedWifiNetworks = [{
