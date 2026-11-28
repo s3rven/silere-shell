@@ -124,14 +124,17 @@ Singleton {
         return ["󰤟", "󰤢", "󰤥", "󰤨"][signalTier(s)]
     }
 
+    // off a network is not off the radio: a struck fan said Wi-Fi was off while Home showed it on and searching,
+    // and a desktop with no Wi-Fi card drew a fan for its unplugged cable
+    readonly property string offlineIcon: !hasWifiDevice ? "󰈂" : wifiEnabled && !wifiHardBlocked ? "󰤯" : "󰤭"
     readonly property string underlyingIcon: {
-        if (!connected) return "󰤭"
+        if (!connected) return offlineIcon
         if (isWifi) return signalGlyph(signalStrength)
         return "󰈀"
     }
 
     readonly property string icon: {
-        if (!connected) return "󰤭"
+        if (!connected) return offlineIcon
         if (connectivityIssue.length > 0) return issueGlyph(isWifi, signalStrength)
         if (hasVpn) return "󰦝"
         return underlyingIcon

@@ -164,6 +164,9 @@ settings file carries its own `__version` and migrates separately.
   slides away as you move to it.
 - Do Not Disturb during scheduled quiet hours says until when, and Quick actions says where the schedule is set.
 - Enter on a history entry with nothing more to show goes to its app, as on a popup card.
+- Switching Wi-Fi off no longer makes the network widget pulse and say Disconnected; it says Wi-Fi off.
+- The network widget draws an empty Wi-Fi fan while Wi-Fi is on but not joined, and an unplugged cable on a
+  computer without Wi-Fi, instead of the Wi-Fi off glyph for both.
 - Notification history names the daemon that receives notifications instead of Silere, rather than promising
   they will appear.
 - The installer warns before starting Silere when another bar or notification daemon is still running, and names

@@ -16,7 +16,10 @@ Pill {
     readonly property bool layoutVisible: show || opacity > 0.001
     collapsed: !show
 
-    readonly property bool _disconnected: ShellSettings.barShowNetwork && canRead && Network.available && !Network.connected && !ShellSettings.reduceMotion
+    // a radio switched off on purpose is not a lost connection: no alarm pulse, and the hover says so
+    readonly property bool _radioOff: Network.hasWifiDevice && (!Network.wifiEnabled || Network.wifiHardBlocked)
+    readonly property bool _disconnected: ShellSettings.barShowNetwork && canRead && Network.available && !Network.connected
+        && !root._radioOff && !ShellSettings.reduceMotion
     property bool _pulseSettled: false
     readonly property bool _isPulsing: _disconnected && !_pulseSettled
     readonly property bool _showPhysicalLink: Network.hasVpn
@@ -39,7 +42,7 @@ Pill {
     }
     // _detailText is empty until hover and carries link glyphs and a 2s traffic rate
     readonly property string _accessibleDetail: {
-        if (!Network.connected) return "disconnected"
+        if (!Network.connected) return root._radioOff ? "Wi-Fi off" : "disconnected"
 
         const parts = [Network.connectivityText]
         if (Network.hasVpn) parts.push(root._vpnText)
@@ -47,7 +50,7 @@ Pill {
         return root._join(parts)
     }
     readonly property string _detailText: {
-        if (!Network.connected) return "Disconnected"
+        if (!Network.connected) return root._radioOff ? "Wi-Fi off" : "Disconnected"
 
         const signal = root._showPhysicalLink || !Network.hasVpn ? root._signal : ""
         const parts = [root._join([Network.connectivityText, signal], ", ")]
