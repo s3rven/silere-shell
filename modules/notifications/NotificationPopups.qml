@@ -143,7 +143,7 @@ PanelWindow {
                 : parent.width - width
             anchors.verticalCenter: parent.verticalCenter
             width:  _row.implicitWidth + 20
-            height: 24
+            height: Metrics.rowHeightFor(24)
             // the Clear all button above follows Roundness, so this chip does too
             radius: Theme.capsuleRadius(height)
             antialiasing: true

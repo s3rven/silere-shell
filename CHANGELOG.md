@@ -174,6 +174,8 @@ settings file carries its own `__version` and migrates separately.
 - Notification history names the daemon that receives notifications instead of Silere, rather than promising
   they will appear.
 - A settings.json that is not valid JSON at login says Silere started on its defaults and will not save over it.
+- At a large interface size, Settings offers no Compact bar height that draws the same bar as Normal; tray icons
+  grow with Icon size there, and the Show more chip grows with the type.
 - The installer warns before starting Silere when another bar or notification daemon is still running, and names
   a bar its own systemd unit starts at login; so does `silere doctor`.
 

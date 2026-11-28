@@ -26,11 +26,14 @@ Column {
             key: "barHeight"
             chipWidthFloor: root._chipW
             glyph: "󰲏"; label: "Height"
+            // at a large interface size the widget row needs the Normal height anyway, and Compact drew the same bar
+            readonly property bool _compactFits: Metrics.barRowHeight + 4 < 36
+            currentValue: _compactFits ? ShellSettings.barHeight : Math.max(36, ShellSettings.barHeight)
             model: [
                 { value: 28, label: "Compact" },
                 { value: 36, label: "Normal"  },
                 { value: 44, label: "Tall"    }
-            ]
+            ].filter(o => o.value !== 28 || _compactFits)
         }
         // docked pins the bar's own corners to zero; the hover capsule and OSD pill still take
         // this radius, and they round at half a row rather than half the bar

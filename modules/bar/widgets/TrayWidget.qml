@@ -49,7 +49,8 @@ Item {
     // the bar height is a ceiling, not the source: the old barHeight*0.44 ignored uiScale
     // entirely, so tray icons were the one thing that could not follow the interface scale
     readonly property int iconSize: Math.max(12,
-        Math.min(Math.round(Metrics.barHeight * 0.62),
+        // capped by the pill row too, as workspace icons are: the bar height alone drew Large and XL the same at 125%
+        Math.min(Math.max(Math.round(Metrics.barHeight * 0.62), Metrics.barRowHeight - 4),
             Math.round(ShellSettings.barIconSize * ShellSettings.uiScale) + 4))
     readonly property int _pad: Metrics.pillPadFor(compact)
     readonly property int _labelGap: Metrics.pillGapFor(compact)
