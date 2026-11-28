@@ -171,7 +171,9 @@ Singleton {
                 }
                 // only the final failure rolls back the slider, since a queued level belongs to a newer adjustment
                 else if (!root._queued) {
-                    root._writeError = "Keyboard light could not be changed. Check UPower permissions."
+                    // 3: the light at that path is another one now (a keyboard swapped), not a permission
+                    root._writeError = code === 3 ? "The keyboard light changed meanwhile. Try again."
+                        : "Keyboard light could not be changed. Check UPower permissions."
                     root.currentLevel = root._confirmedLevel
                 }
             }

@@ -226,6 +226,7 @@ settings file carries its own `__version` and migrates separately.
   cleared.
 - `silere brightness up`, `down` and a level move the backlight and every External brightness monitor together, as
   the bar's wheel does, so a desktop whose monitors answer over DDC/CI gets brightness keys.
+- A keyboard light that was swapped while its level was being set says so, instead of blaming UPower permissions.
 
 ## Releases
 
