@@ -29,8 +29,7 @@ Pill {
         : "Brightness unavailable"
     glyphColor:      canControl ? Theme.barText : Theme.barSubtext
     reserveText: "00%"
-    text:        (ShellSettings.valuesOnHover && !expanded) ? ""
-                 : (canControl ? root._label : "—")
+    text:        !valueShown() ? "" : canControl ? root._label : "—"
     textColor:   Theme.barSubtext
     interactive: root.show
     adjustable: canControl
@@ -43,7 +42,6 @@ Pill {
         onTapped: root.activated()
     }
     levelValue: Brightness.controllable ? Brightness.pct : (canControl ? root._percent / 100 : -1)
-    levelVisible: canControl && ShellSettings.valuesOnHover && ShellSettings.hoverLevelBar && !expanded
     levelColor: Theme.barAccentMark
 
     MotionBehavior on _baseOpacity {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }

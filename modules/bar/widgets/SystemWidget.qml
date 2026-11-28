@@ -91,9 +91,8 @@ Pill {
     }
 
     // resting as the glyph alone, it speaks for every reading; beside the readings, each glyph speaks for its own
-    readonly property bool _readingsShown: !ShellSettings.valuesOnHover || root.expanded
     glyph: root._parts.length > 0 ? root._parts[0].glyph : "󰍛"
-    glyphColor: (root._readingsShown || root._rings) && root._parts.length > 0
+    glyphColor: (root.valueShown() || root._rings) && root._parts.length > 0
         ? root._levelTint(root._parts[0].level, root._parts[0].ready)
         : root._levelTint(root.severity, root._parts.some(p => p.ready))
     glyphRing: root._rings && root._parts.length > 0 ? root._parts[0].ring : -1
@@ -140,7 +139,7 @@ Pill {
     }
 
     function _readout(part, width: int): string {
-        if (!root._readingsShown || width <= 0) return ""
+        if (!root.valueShown() || width <= 0) return ""
         if (!root.expanded) return part.value
         const base = part.shortDetail ?? part.value
         // keep the amount or percentage legible before adding a process or swap usage
@@ -154,10 +153,10 @@ Pill {
 
     text: root._parts.length > 0 ? root._readout(root._parts[0], root.maxTextWidth) : ""
     // an empty reserve with the text: a held reserve would leave a reading's gap after each ring
-    segments: !root._readingsShown && !root._rings ? [] : root._parts.slice(1).map((p, index) => {
+    segments: !root.valueShown() && !root._rings ? [] : root._parts.slice(1).map((p, index) => {
         const width = root._readingWidths[index + 1] ?? 0
         return { glyph: p.glyph, text: root._readout(p, width), maxTextWidth: width,
-            reserve: root._readingsShown && width > 0 ? p.reserve : "", color: root._levelTint(p.level, p.ready),
+            reserve: root.valueShown() && width > 0 ? p.reserve : "", color: root._levelTint(p.level, p.ready),
             ring: root._rings ? p.ring : -1, ringColor: root._ringTint(p.level) }
     })
     accessibleName: "System, " + root._parts.map(p => p.spoken).join(", ")

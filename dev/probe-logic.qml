@@ -2649,6 +2649,22 @@ ShellRoot {
             { muted: false, micMuted: false, volume: 0, micVolume: 0 })
         root._check(mutedDetails && audioWidgets.every(widget => widget.text.split(" · ")[0] === "0%"),
             "speaker and microphone hover distinguish a muted control from an unmuted zero level")
+        const valuesWas = { hover: ShellSettings.valuesOnHover, bar: ShellSettings.hoverLevelBar }
+        ShellSettings.valuesOnHover = true
+        ShellSettings.hoverLevelBar = true
+        const hoveredReadings = audioWidgets.every(widget => !widget.levelVisible && widget.text.length > 0)
+        Audio._profilePresentation = Object.assign({}, Audio._profilePresentation, { muted: true })
+        const closingTexts = []
+        audioWidgets[0].textChanged.connect(() => closingTexts.push(audioWidgets[0].text))
+        audioWidgets.forEach(widget => widget.hoverActive = false)
+        root._check(hoveredReadings && audioWidgets.every(widget => widget.levelVisible && widget.text === "")
+                && closingTexts.length === 1 && closingTexts[0] === "",
+            "values on hover: a level bar at rest, the reading on hover, a muted volume closing straight to its glyph")
+        ShellSettings.valuesOnHover = false
+        root._check(audioWidgets.every(widget => !widget.levelVisible && widget.text.length > 0),
+            "values shown at rest: the reading and no level bar")
+        ShellSettings.valuesOnHover = valuesWas.hover
+        ShellSettings.hoverLevelBar = valuesWas.bar
         Audio._profilePresentation = audioWas
         audioWidgets.forEach(widget => widget.destroy())
         MenuState.selectTab(was.tab)

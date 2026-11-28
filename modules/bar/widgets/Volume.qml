@@ -41,13 +41,11 @@ Pill {
     // two digits is the common case; reserving "100%" left a character of air after every reading
     reserveText: "00%"
     readonly property string _level: Math.round(Audio.uiVolume * 100) + "%"
-    text: !Audio.ready ? ""
-        : (ShellSettings.valuesOnHover && !expanded) ? ""
+    text: !Audio.ready || !valueShown() ? ""
         : (expanded && Audio.muted ? "Muted" : root._level)
             + (expanded && root._outputLow ? " · " + root._outputNote : "")
     maxTextWidth: Math.round((compact ? 150 : 260) * Metrics.typeGain)
     levelValue: Audio.ready ? Audio.uiVolume : -1
-    levelVisible: Audio.ready && ShellSettings.valuesOnHover && ShellSettings.hoverLevelBar && !expanded
     levelColor: Audio.muted ? Theme.barSubtext : Theme.barAccentMark
 
     wheelKey: "audio:" + root + ":" + (Audio.sink ? String(Audio.sink.id) : "")

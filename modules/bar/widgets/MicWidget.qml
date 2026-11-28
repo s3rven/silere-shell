@@ -46,13 +46,11 @@ Pill {
         return parts.join(", ")
     }
     readonly property string _level: Math.round(Audio.micVolume * 100) + "%"
-    text: !Audio.micReady || (ShellSettings.valuesOnHover && !expanded) ? ""
+    text: !Audio.micReady || !valueShown() ? ""
         : (expanded && root._heardMuted ? "Muted" : root._level)
             + (expanded && Audio.captureSummary.length > 0 ? " · " + Audio.captureSummary : "")
     maxTextWidth: Math.round((compact ? 150 : 260) * Metrics.typeGain)
     levelValue: Audio.micReady ? Audio.micVolume : -1
-    levelVisible: Audio.micReady && ShellSettings.valuesOnHover
-        && ShellSettings.hoverLevelBar && !expanded
     levelColor: root._heardMuted ? Theme.barSubtext : Theme.barError
 
     wheelKey: "microphone:" + root + ":" + (Audio.source ? String(Audio.source.id) : "")

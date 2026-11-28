@@ -31,8 +31,6 @@ Pill {
     shrinkDelay:    0
     reserveText:    "00%"
     levelValue:     Battery.pct > 0 ? Battery.pct / 100 : -1
-    levelVisible:   Battery.pct > 0 && ShellSettings.valuesOnHover
-                    && ShellSettings.hoverLevelBar && !expanded
     levelColor:     Qt.colorEqual(Battery.barIconColor, Theme.barText) ? Theme.barAccentMark : Battery.barIconColor
     opacity: _baseOpacity * (Battery.critical ? 1.0 - Battery.alertPulse * 0.60
                            : (Battery.low     ? 1.0 - Battery.alertPulse * 0.18 : 1.0))
@@ -51,10 +49,8 @@ Pill {
 
     text: {
         if (_device) return expanded ? _device.name + " " + _device.pct + "%" : _device.pct + "%"
-        if (ShellSettings.valuesOnHover && !expanded)
-            return ""
         if (!expanded)
-            return Battery.label
+            return valueShown() ? Battery.label : ""
 
         const detail = Battery.estimateLabel || Battery.statusLabel
         if (Battery.label.length === 0)

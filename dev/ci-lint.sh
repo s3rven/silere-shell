@@ -2720,7 +2720,7 @@ FNR == 1 && inblk { flush(); inblk = 0 }
 END { if (inblk) flush() }
 ' "${a11y_files[@]}" </dev/null || true)"
 a11y_unnamed=""
-for f in $(grep -ln 'valuesOnHover' modules/bar/widgets/*.qml 2>/dev/null || true); do
+for f in $(grep -lE 'valuesOnHover|valueShown' modules/bar/widgets/*.qml 2>/dev/null || true); do
   grep -q 'accessibleName' "$f" || a11y_unnamed="$a11y_unnamed$f"$'\n'
 done
 if [ -n "$(printf '%s' "$a11y_names" | grep . || true)" ]; then

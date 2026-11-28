@@ -52,7 +52,7 @@ Item {
     property real   contentScanProgress: 0.0
     property real   contentScanWidth: 10.0
     property real   levelValue: -1.0
-    property bool   levelVisible: false
+    property bool   levelVisible: !root.valueShown() && ShellSettings.hoverLevelBar
     property color  levelColor: Theme.barAccentMark
 
     property bool   hoverActive: false
@@ -67,6 +67,8 @@ Item {
     readonly property bool canActivate: root.interactive && root.hoverEnabled
     readonly property bool hovered: root.hoverEnabled && _pillHover.hovered
     readonly property bool expanded: root.hoverEnabled && hoverActive
+    // the reading shows at rest unless values wait for a hover; a function, as a derived property fed a text binding a stale frame
+    function valueShown(): bool { return !ShellSettings.valuesOnHover || root.expanded }
 
     property bool   pressed: false
     readonly property bool visualPressed: pressed && root.hoverEnabled
