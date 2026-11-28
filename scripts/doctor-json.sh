@@ -120,6 +120,9 @@ if command -v busctl >/dev/null 2>&1; then
     if [ -z "$notif_owner" ]; then notifications=none
     elif [ "$notif_comm" = qs ]; then
         notifications=quickshell
+        # the path after -p may hold spaces, so it is cut out rather than split off the command line
+        notif_config="${notif_cmd#* -p }"
+        [ -x "${notif_config%%/shell.qml*}/scripts/silere" ] && notifications=silere
         for word in $notif_cmd; do
             [[ "$word" == */shell.qml ]] && [ -x "${word%/shell.qml}/scripts/silere" ] && notifications=silere
         done

@@ -240,6 +240,7 @@ settings file carries its own `__version` and migrates separately.
   a link, as dotfiles managers make it.
 - `silere reset` and `silere repair` take yes as well as y at their prompt.
 - `silere install` prints the installer's full path, and says what `silere service install` is for.
+- `silere doctor --json` names Silere as the notification owner when its path holds a space.
 
 ## Releases
 
