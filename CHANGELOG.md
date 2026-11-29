@@ -197,6 +197,8 @@ settings file carries its own `__version` and migrates separately.
 
 #### Network, Bluetooth and power fixes
 
+- A brightness key on a desktop searches for monitors again when the last search found none, so a monitor that wakes
+  up later answers it.
 - The bar's Wi-Fi glyph no longer flips between two strengths every few seconds while the signal hovers at a step.
 - With Wi-Fi switched off, the network widget says Wi-Fi off instead of pulsing Disconnected; on but not joined it
   draws an empty Wi-Fi fan, and a computer without Wi-Fi draws an unplugged cable. A cable lost while Wi-Fi is off

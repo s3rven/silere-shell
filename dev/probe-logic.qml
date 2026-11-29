@@ -1098,6 +1098,9 @@ ShellRoot {
         DisplayBrightness.keysWanted = false
         DisplayBrightness._lastScan = 0
         const coldSearch = BrightnessKeys.level()
+        DisplayBrightness.keysWanted = false
+        ShellSettings.barShowBrightness = true
+        const wantedRescan = BrightnessKeys.level()
         DisplayBrightness.keysWanted = keysWantedWas
         ShellSettings.ddcBrightnessEnabled = brightnessWas.enabled
         ShellSettings.barShowBrightness = brightnessWas.widget
@@ -1105,8 +1108,8 @@ ShellRoot {
         Brightness.ready = brightnessWas.ready
         MenuState.open = brightnessWas.open
         root._check(afterScan.includes("found no monitor") && afterHide.includes("found no monitor")
-                && coldSearch.includes("still looking"),
-            "brightness shortcuts report a recent empty scan and say when they start a cold one")
+                && coldSearch.includes("still looking") && wantedRescan.includes("still looking"),
+            "brightness shortcuts report a recent empty scan, say when they start a cold one, and rescan a stale empty one")
     }
 
     // what the silere:menu and silere:tray global shortcuts call: Home unanchored, a second press closes it

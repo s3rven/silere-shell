@@ -77,11 +77,17 @@ Singleton {
         const age = Date.now() - root._lastScan
         return age < 0 || age >= 60000
     }
-    // a shortcut can make the deferred scan wanted with the widget hidden; a fresh result needs no new scan
+    // a shortcut can make the deferred scan wanted with the widget hidden; a fresh result needs no new scan. Once wanted,
+    // no edge scans again: a key with nothing to move asks itself, or a monitor that woke after an empty scan stayed lost
     function requestForKeys(): bool {
         const wasWanted = root._wanted
         root.keysWanted = true
-        return !wasWanted && root._wanted && (root._refreshPending || root._scanDue())
+        if (!root._wanted || !(root._refreshPending || root._scanDue())) return false
+        if (wasWanted) {
+            if (root.controllableDisplays.length > 0) return false
+            Qt.callLater(root.refresh, false)
+        }
+        return true
     }
     function refresh(force: bool): void {
         if (!root._wanted || (!force && !root._scanDue())) return
