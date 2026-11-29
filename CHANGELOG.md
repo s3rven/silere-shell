@@ -136,6 +136,7 @@ settings file carries its own `__version` and migrates separately.
 - On a tightened bar, a widget coming or going (a song, a call, the charger) no longer stretches the whole bar out and
   back.
 - A title squeezed off a crowded bar takes its dividers with it instead of leaving two side by side.
+- A window title cut short ends in an ellipsis you can see instead of a black one.
 - Hovering the keyboard widget with Caps Lock on cuts a long layout name instead of the CAPS after it.
 - On a desktop, hovering the battery pill for a low mouse or keyboard names the device.
 - On a laptop without power modes (TLP, auto-cpufreq), clicking the battery opens its details in Home.

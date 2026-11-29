@@ -580,6 +580,9 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text:           root._formatted
                     textFormat:     Text.StyledText
+                    // the ellipsis takes this colour, not its run's: left at Text's black it all but vanished
+                    color: root._displayTitle.length === 0 || (root._showsEnd && root._showAppAndTitle)
+                        ? Theme.barSubtext : Theme.barText
                     font.pixelSize: Settings.fontSize
                     elide:          root._marqueeLive ? Text.ElideNone
                         : root._showsEnd ? Text.ElideLeft : Text.ElideRight

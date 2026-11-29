@@ -10425,6 +10425,24 @@ ShellRoot {
             cut.destroy()
             host.destroy()
         }
+        {
+            const cut = windowTitleFactory.createObject(root, { widthBudget: 10000 })
+            cut.layoutWidthLimit = 120
+            cut._shownVisible = true
+            cut._shownShowApp = false
+            cut._shownTitle = "A window title far too long for the bar to show it whole"
+            cut._widthGlide._snap()
+            cut._op = 1
+            const drawn = root._findTrayNode(cut, item => item.textFormat === Text.StyledText)
+            const titleInk = cut._overflow > 2 && drawn && drawn.elide === Text.ElideRight
+                && Qt.colorEqual(drawn.color, Theme.barText)
+            cut._shownShowApp = true
+            cut._shownApp = "Files"
+            cut._shownTitle = ""
+            root._check(titleInk && Qt.colorEqual(drawn.color, Theme.barSubtext),
+                "a cut-short title's ellipsis takes the title's ink, or the app name's when only the app shows")
+            cut.destroy()
+        }
         }
         root._check(Settings.fallbackTextFont(["Hack Nerd Font", "Symbols Nerd Font"]) === "Hack Nerd Font"
                 && Settings.fallbackTextFont(["Symbols Nerd Font"]) === Settings.defaultFont
