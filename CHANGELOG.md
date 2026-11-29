@@ -128,6 +128,8 @@ settings file carries its own `__version` and migrates separately.
   shown; an install that had the tray off keeps it off.
 - On a desktop with ddcutil, Settings › Widgets says the Brightness widget waits for External brightness, instead of
   saying there is no backlight.
+- The theme, underline and widget settings notice Matugen, inotifywait or brightnessctl installed while Silere runs,
+  as the other settings pages already did.
 - The menu opened from a keybind, also on a page (`silere menu notifications`, `silere menu settings theme`), puts
   the focus on its tab, so the arrow keys move at once, as in Quick actions and tray menus.
 - After Escape out of the power list, or Ctrl+Tab to another page, the focus ring stays on Power or moves to the new

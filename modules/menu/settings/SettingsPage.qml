@@ -607,6 +607,8 @@ PageShell {
             id: _secWidgets
             Column {
                 width: _detailBody.width
+                // the rows' notes name missing tools (brightnessctl, UPower), which may have been installed since
+                Component.onCompleted: SystemTools.refreshIfStale(60000)
 
                 DraggableWidgetList { width: parent.width; scroller: root.scroller }
             }
