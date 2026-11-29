@@ -16626,6 +16626,19 @@ ShellRoot {
         ShellSettings.systemShowCpu = readingsWas[0]
         ShellSettings.systemShowMemory = readingsWas[1]
         ShellSettings.systemShowTemp = readingsWas[2]
+        const notesWas = { tools: SystemTools._tools, ddc: ShellSettings.ddcBrightnessEnabled, ready: SystemTools.ready }
+        SystemTools.ready = true
+        SystemTools._tools = Object.assign({}, notesWas.tools,
+            { "@backlight": false, brightnessctl: false, ddcutil: true, timeout: true })
+        ShellSettings.ddcBrightnessEnabled = false
+        const ddcOffNote = settings._noteFor("brightness")
+        SystemTools._tools = Object.assign({}, notesWas.tools, { "@backlight": false, brightnessctl: false, ddcutil: false })
+        const noDdcNote = settings._noteFor("brightness")
+        SystemTools._tools = notesWas.tools
+        ShellSettings.ddcBrightnessEnabled = notesWas.ddc
+        SystemTools.ready = notesWas.ready
+        root._check(ddcOffNote === "Needs External brightness" && noDdcNote === "No backlight",
+            "a desktop with ddcutil and External brightness off is told to turn it on, not that it has no backlight")
         const switchless = ShellSettings.barWidgetKeys.filter(k => ShellSettings.barWidgetMeta[k].setting === "")
         root._check(switchless.length >= 2 && switchless.every(k => settings._noteFor(k).length > 0),
             "every widget row without a switch says why: " + switchless.join(", "))

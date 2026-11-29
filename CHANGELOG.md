@@ -126,6 +126,8 @@ settings file carries its own `__version` and migrates separately.
 
 - On a new install, Settings › Widgets no longer marks the system tray as changed, and resetting the widgets keeps it
   shown; an install that had the tray off keeps it off.
+- On a desktop with ddcutil, Settings › Widgets says the Brightness widget waits for External brightness, instead of
+  saying there is no backlight.
 - The menu opened from a keybind, also on a page (`silere menu notifications`, `silere menu settings theme`), puts
   the focus on its tab, so the arrow keys move at once, as in Quick actions and tray menus.
 - After Escape out of the power list, or Ctrl+Tab to another page, the focus ring stays on Power or moves to the new
