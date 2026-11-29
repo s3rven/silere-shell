@@ -4045,6 +4045,7 @@ STUB
     verb "brightness set 40" brightness 40%
     verb "brightness status" brightness
     verb "quickActions get keepAwake" get keep-awake
+    verb "quickActions set keepAwake 30m" set keep-awake 30m
     verb "quickActions set wifi off" set Wi-Fi off
     verb "settings get dnd" get dnd
     verb "osd show x Copied -1" osd x Copied

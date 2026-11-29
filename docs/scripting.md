@@ -91,6 +91,10 @@ Everything on the quick actions panel also answers on its own, so a keybind can 
 set one without flipping it (`silere set keep-awake on`, `silere set power-mode performance`). `dnd` there stays the
 Do Not Disturb setting, which takes `on` and `off` too.
 
+Use `silere set keep-awake 30m` or `silere set keep-awake 2h` to keep the screen awake for a set duration.
+A new duration replaces the current deadline, and `silere set keep-awake off` clears it. Timed Keep Awake is
+session-only, like the duration controls in Home.
+
 | call | does |
 |---|---|
 | `quickActions dnd` | turns Do Not Disturb on or off |
@@ -103,7 +107,7 @@ Do Not Disturb setting, which takes `on` and `off` too.
 | `quickActions bluetooth` | turns Bluetooth on or off |
 | `quickActions airplane` | drops both radios, then restores the ones that were on |
 | `quickActions get <name>` | prints `on` or `off` (for `powerMode`, the profile) without changing anything |
-| `quickActions set <name> <on/off>` | sets one, flipping it only if it differs; `powerMode` takes a profile name |
+| `quickActions set <name> <value>` | sets one to `on` or `off`. `keepAwake` also takes a duration such as `30m`. `powerMode` takes a profile name |
 
 Each prints the state it left behind, or why it could not act: no Bluetooth adapter or a stopped bluetooth.service,
 a Wi-Fi radio blocked in hardware, or no night light tool. `powerMode` prints the profile it asked for, since the daemon answers later.

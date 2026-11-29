@@ -13603,6 +13603,7 @@ ShellRoot {
         ShellSettings.dndUntil = dndUntilWas
 
         const awakeWas = Idle.keepAwake
+        const awakeUntilWas = Idle.keepAwakeUntil
         Idle.keepAwakeFor(dndAt, 60)
         const awakeTimed = Idle.keepAwake && Idle.keepAwakeUntil === new Date(2026, 9, 11, 15, 32).getTime()
             && Idle.keepAwakeUntilText.indexOf("Until ") === 0
@@ -13615,7 +13616,26 @@ ShellRoot {
         const awakeOpenEnded = Idle.keepAwake && Idle.keepAwakeUntil === 0
         root._check(awakeTimed && awakeClearedByOff && awakeExpired && awakeOpenEnded,
             "Keep Awake for a while ends on a whole minute, expires, and leaves no stale end behind")
-        Idle.setKeepAwake(awakeWas, 0)
+        const awakeStart = Date.now()
+        const halfHour = QuickActionsState.setState("keepAwake", "30m")
+        const halfHourEnd = Idle.keepAwakeUntil
+        root._check(halfHour === "on" && Idle.keepAwake
+                && halfHourEnd >= awakeStart + 1800000 && halfHourEnd % 60000 === 0,
+            "setting Keep Awake to 30m arms its normal timed inhibitor")
+        const twoHours = QuickActionsState.setState("keepAwake", " 2H ")
+        const twoHourEnd = Idle.keepAwakeUntil
+        root._check(twoHours === "on" && twoHourEnd >= awakeStart + 7200000
+                && twoHourEnd % 60000 === 0,
+            "a new Keep Awake duration replaces an earlier deadline while it is active")
+        const invalidDurations = ["0m", "-2h", "1.5h", "2147483648m", "99999999999999h", "30"]
+        root._check(invalidDurations.every(value => QuickActionsState.setState("keepAwake", value).startsWith("error:"))
+                && Idle.keepAwakeUntil === twoHourEnd,
+            "invalid Keep Awake durations leave the active deadline in place")
+        root._check(QuickActionsState.stateOf("keepAwake") === "on"
+                && QuickActionsState.setState("keepAwake", "off") === "off"
+                && Idle.keepAwakeUntil === 0,
+            "a timed Keep Awake setting reads as on and can be cleared with off")
+        Idle.setKeepAwake(awakeWas, awakeUntilWas)
 
         // measured on hyprland 0.56: grim is one 250 ms burst, a recording a start per frame stopped 500 ms later
         const castIdle = { casts: 0, since: 0, last: 0, sharing: false }

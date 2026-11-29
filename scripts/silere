@@ -63,7 +63,7 @@ Control the running shell
   indicator set <name> <glyph> [text]
                          Show a script's own mark in the bar; indicator clear <name> removes it
   get <setting>          Print a setting, or a quick action's state (get wifi)
-  set <setting> <value>  Change a setting, or set a quick action (set keep-awake on)
+  set <setting> <value>  Change a setting, or set a quick action (set keep-awake 30m)
   settings [filter]      List settings and the values each takes; --changed lists yours
   ipc <target> <fn> ...  Any call the shell answers; alone, it lists them
 

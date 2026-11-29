@@ -49,9 +49,21 @@ AnchoredPopupState {
         }
         // as `silere set` takes a setting: ON, yes and true all mean on
         const word = String(value).trim().toLowerCase()
+        if (name === "keepAwake") {
+            const duration = /^([0-9]+)([mh])$/.exec(word)
+            if (duration) {
+                const minutes = Number(duration[1]) * (duration[2] === "h" ? 60 : 1)
+                // keepAwakeFor takes a signed QML int
+                if (minutes < 1 || minutes > 2147483647)
+                    return "error: keepAwake duration must be between 1 and 2147483647 minutes"
+                Idle.keepAwakeFor(Date.now(), minutes)
+                return "on"
+            }
+        }
         const want = word === "on" || word === "yes" || word === "true" ? "on"
             : word === "off" || word === "no" || word === "false" ? "off" : ""
-        if (want.length === 0) return "error: " + name + " takes on or off"
+        if (want.length === 0)
+            return "error: " + name + " takes on or off" + (name === "keepAwake" ? ", or a duration like 30m or 2h" : "")
         return want === now ? now : _ipc[name]()
     }
 

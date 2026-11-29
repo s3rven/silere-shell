@@ -27,6 +27,7 @@ settings file carries its own `__version` and migrates separately.
   the bar's wheel does, so a desktop whose monitors answer over DDC/CI gets brightness keys.
 - `silere get` and `silere set` take the quick actions by name: `silere set keep-awake on` or `silere set wifi off`
   sets one without flipping it, `silere get power-mode` reads one, and `quickActions get` and `set` do the same.
+- `silere set keep-awake 30m` keeps the screen awake for a set duration. Use whole minutes or hours, such as `2h`.
 - A `started` hook runs once Silere is up, after a restart too, so a script can put back the bar marks a restart
   cleared.
 - Settings › System › Keybinds suggests a key for opening the newest notification.
