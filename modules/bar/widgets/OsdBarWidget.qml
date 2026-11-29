@@ -110,6 +110,20 @@ Item {
         }
     ]
 
+    // shown, it covers the centre zone and disables it: the wheel that brought it up keeps turning the level it shows
+    WheelHandler {
+        enabled: root.state === "visible" && OsdBarState.hasBar
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: (event) => {
+            event.accepted = true
+            const n = Scroll.processLevelWheel(event, "osd:" + OsdBarState.kind)
+            if (n === 0) return
+            if (OsdBarState.kind === "volume") Audio.bumpBy(n * Audio.stepPct)
+            else if (OsdBarState.kind === "microphone") Audio.micBumpBy(n * Audio.stepPct)
+            else if (OsdBarState.kind === "brightness") Brightness.stepAll(n)
+        }
+    }
+
     BumpAnimation {
         id: _bumpAnim
         target: root
