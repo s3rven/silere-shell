@@ -10536,6 +10536,18 @@ ShellRoot {
             root._check(mediaGlide !== undefined && squeezeFrom === squeezeStart && followed === 10
                     && mediaWidget.implicitWidth >= squeezeStart - 60,
                 "a media title follows a fit limit that moves on every frame, rather than holding until it stops")
+            mediaWidget.layoutWidthLimit = -1
+            clip._shown = "A long track title for a crowded bar, long enough to slide past its cap"
+            contentRow.forceLayout()
+            const track = root._findTrayNode(clip, item => item.elide !== undefined && item.text === clip._shown)
+            const waits = track && clip._overflow > 2 && track.elide === Text.ElideRight && track.x === 0
+                && track.width === clip.maxW
+            clip._sliding = true
+            const whole = track && track.elide === Text.ElideNone && track.width === track.implicitWidth
+            clip._shown = "Another long track title for a crowded bar, long enough to slide"
+            contentRow.forceLayout()
+            root._check(waits && whole && !clip._sliding && track.elide === Text.ElideRight,
+                "a long media title waits elided rather than cut mid-letter, and a new title starts from rest")
             mediaWidget.destroy()
         }
         mediaComponent.destroy()

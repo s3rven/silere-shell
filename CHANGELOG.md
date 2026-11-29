@@ -226,6 +226,7 @@ settings file carries its own `__version` and migrates separately.
 
 #### Sound and media fixes
 
+- A long media title shows an ellipsis while it waits to scroll, not a letter cut in half.
 - Now Playing's list of players keeps the keyboard on its row when another player comes or goes.
 - Now Playing says Stopped, not Paused, for a player that stopped with its track still loaded.
 - Now Playing's Players list names each player as the header does, by its app's name rather than what it calls itself

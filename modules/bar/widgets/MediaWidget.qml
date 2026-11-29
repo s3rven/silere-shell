@@ -198,10 +198,13 @@ Item {
             clip:   true
 
             property string _shown: ""
+            // whole only while it moves: through the holds at its start it elides, not cut mid-letter by the clip
+            property bool _sliding: false
             // a running NumberAnimation ignores a changed to:, and the running binding below
             // can't see the distance move — restart by hand so a font or budget change re-aims it
             on_OverflowChanged: {
                 trackText.x = 0
+                textClip._sliding = false
                 if (_scroll.running) _scroll.restart()
             }
 
@@ -217,8 +220,8 @@ Item {
                 font.pixelSize: Settings.fontSize
                 // whole only while it slides; at rest (after its two passes, paused, on another monitor's bar) it
                 // elides, where the clip had cut a letter in half
-                width: _scroll.running ? implicitWidth : textClip.maxW
-                elide: _scroll.running ? Text.ElideNone
+                width: textClip._sliding ? implicitWidth : textClip.maxW
+                elide: textClip._sliding ? Text.ElideNone
                     : root._canInteract && _rootHover.hovered ? Text.ElideLeft : Text.ElideRight
 
                 opacity: Media.playing ? 1.0 : 0.72
@@ -241,10 +244,11 @@ Item {
                     && textClip.needsScroll && !_trackTransition.running
                 // hover to read: the slide would otherwise walk out from under the pointer
                 paused: _scroll.running && _rootHover.hovered
-                onRunningChanged: if (!running) trackText.x = 0
+                onRunningChanged: if (!running) { trackText.x = 0; textClip._sliding = false }
                 // two passes per title, then rest: any running animation redraws every window each frame
                 loops: 2
                 PauseAnimation  { duration: root._scrollHoldStart }
+                ScriptAction { script: textClip._sliding = true }
                 // linear, or _scrollSpeed is a lie: an eased slide covers half the distance in the first fifth of _slideMs and then crawls, which is unreadable
                 NumberAnimation {
                     target: trackText; property: "x"
@@ -257,6 +261,7 @@ Item {
                     to: 0
                     duration: textClip._returnMs; easing.type: Easing.InOutSine
                 }
+                ScriptAction { script: textClip._sliding = false }
                 PauseAnimation { duration: root._scrollHoldLoop }
             }
 
