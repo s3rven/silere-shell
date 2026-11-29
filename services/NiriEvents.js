@@ -79,6 +79,32 @@ function windowsWithUpsert(current, w) {
     return wins
 }
 
+// keep resize events out of the window list, which feeds workspace and title bindings
+function windowTileSizes(current, changes) {
+    if (!Array.isArray(changes)) return current
+    let sizes = current
+    for (const change of changes) {
+        if (!Array.isArray(change) || !Number.isFinite(change[0])) continue
+        const id = change[0]
+        const tile = change[1]?.tile_size
+        const previous = sizes[id]
+        const valid = Array.isArray(tile) && Number.isFinite(tile[0]) && Number.isFinite(tile[1])
+            && tile[0] > 0 && tile[1] > 0
+        if (valid ? previous && previous[0] === tile[0] && previous[1] === tile[1] : previous === undefined)
+            continue
+        if (sizes === current) sizes = Object.assign(Object.create(null), current)
+        if (valid) sizes[id] = [tile[0], tile[1]]
+        else delete sizes[id]
+    }
+    return sizes
+}
+
+function fullscreenTile(tile, width, height) {
+    // older niri snapshots can lack layout and Qt rounds the logical output dimensions to whole pixels
+    return !tile || !(width > 0 && height > 0)
+        || (Math.abs(tile[0] - width) <= 1 && Math.abs(tile[1] - height) <= 1)
+}
+
 function windowsWithout(current, id) {
     if (indexOfWindow(current, id) < 0) return current
     return current.filter(w => w && w.id !== id)

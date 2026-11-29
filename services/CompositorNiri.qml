@@ -27,6 +27,7 @@ QtObject {
 
     property var _wsRaw: []
     property var _winRaw: []
+    property var _tileSizes: Object.create(null)
     property int _titleTick: 0
     property int _activeTitleTick: 0
     property bool _overview: false
@@ -263,12 +264,14 @@ QtObject {
         }
     }
 
-    // niri's IPC has no fullscreen field; foreign-toplevel carries it, activated only on the focused window
+    // foreign-toplevel reports windowed fullscreen too, so check whether its tile covers the logical output
     readonly property bool activeFullscreen: {
         const list = ToplevelManager.toplevels.values
-        for (let i = 0; i < list.length; i++)
-            if (list[i] && list[i].activated && list[i].fullscreen) return true
-        return false
+        if (!list.some(window => window && window.activated && window.fullscreen)) return false
+        const front = root.activeToplevel
+        const output = front?.output || root.focusedMonitor
+        const screen = output ? Quickshell.screens.find(item => item.name === output) : null
+        return NiriEvents.fullscreenTile(root._tileSizes[front?.ref], screen?.width, screen?.height)
     }
 
     readonly property string focusedMonitor: {
@@ -406,15 +409,27 @@ QtObject {
             return
         }
         if (ev.WindowsChanged) {
-            root._winRaw = root._boundedWindows(ev.WindowsChanged.windows)
+            const windows = ev.WindowsChanged.windows
+            root._tileSizes = NiriEvents.windowTileSizes(Object.create(null),
+                Array.isArray(windows) ? windows.map(window => [window?.id, window?.layout]) : [])
+            root._winRaw = root._boundedWindows(windows)
             return
         }
         if (ev.WindowOpenedOrChanged) {
-            const w = root._boundedWindow(ev.WindowOpenedOrChanged.window)
-            if (w) root._applyWindowOpenedOrChanged(w)
+            const raw = ev.WindowOpenedOrChanged.window
+            const w = root._boundedWindow(raw)
+            if (w) {
+                if (raw.layout) root._tileSizes = NiriEvents.windowTileSizes(root._tileSizes, [[w.id, raw.layout]])
+                root._applyWindowOpenedOrChanged(w)
+            }
+            return
+        }
+        if (ev.WindowLayoutsChanged) {
+            root._tileSizes = NiriEvents.windowTileSizes(root._tileSizes, ev.WindowLayoutsChanged.changes)
             return
         }
         if (ev.WindowClosed) {
+            root._tileSizes = NiriEvents.windowTileSizes(root._tileSizes, [[ev.WindowClosed.id, null]])
             root._winRaw = NiriEvents.windowsWithout(root._winRaw, ev.WindowClosed.id)
             return
         }
@@ -448,6 +463,7 @@ QtObject {
         _backgroundTitleSync.stop()
         root._overview = false
         root._winRaw = []
+        root._tileSizes = Object.create(null)
         root._wsRaw = []
         root._castIds = []
         root._keyboardNames = []

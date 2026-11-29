@@ -13376,6 +13376,20 @@ ShellRoot {
 
         // _onLine is replayed above; these reach the transforms behind it directly, where
         // the rebuild-don't-mutate contract and the empty cases are visible
+        const windowedLayout = { tile_size: [616, 768], window_size: [616, 768] }
+        const initialTiles = NiriEvents.windowTileSizes({}, [[41, windowedLayout]])
+        const expandedTiles = NiriEvents.windowTileSizes(initialTiles, [
+            [41, { tile_size: [1279.6, 800], window_size: [1024, 768] }]
+        ])
+        root._check(!NiriEvents.fullscreenTile(initialTiles[41], 1280, 800)
+                && NiriEvents.fullscreenTile(expandedTiles[41], 1280, 800)
+                && NiriEvents.fullscreenTile(undefined, 1280, 800)
+                && NiriEvents.fullscreenTile(expandedTiles[41], 0, 0),
+            "niri fullscreen uses logical tile coverage, allowing rounding and falling back when layout is unknown")
+        root._check(NiriEvents.windowTileSizes(initialTiles, [[41, windowedLayout]]) === initialTiles
+                && NiriEvents.windowTileSizes(expandedTiles, [[41, null]])[41] === undefined,
+            "niri keeps unchanged tile snapshots stable and drops closed windows")
+
         const wsRows = [
             { id: 1, output: "DP-1", is_active: true,  is_focused: true },
             { id: 2, output: "DP-1", is_active: false, is_focused: false },
