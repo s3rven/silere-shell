@@ -13745,12 +13745,14 @@ ShellRoot {
             && Indicators.set("vpn-work", "󰦝", "home") === "ok"
         const indicatorOrder = Indicators.items.map(i => i.name + ":" + i.label).join(",") === "vpn-work:home,build:"
         const indicatorRefused = Indicators.set("Bad Name", "x", "") !== "ok" && Indicators.set("empty", "", "") !== "ok"
+            && Indicators.set("word", "VPN", "") !== "ok" && Indicators.set("flag", "🇩🇪", "") === "ok"
+            && Indicators.clear("flag") === "ok"
             && Indicators.clear("missing") !== "ok"
         for (let i = 0; i < 4; i++) Indicators.set("n" + i, "x", "")
         const indicatorCapped = Indicators.set("seventh", "x", "") !== "ok" && Indicators.items.length === Indicators.maxItems
         root._check(indicatorSet && indicatorOrder && indicatorRefused && indicatorCapped && Indicators.clear("build") === "ok"
                 && Indicators.items.every(i => i.name !== "build"),
-            "script indicators keep their place when updated, refuse bad names and empty glyphs, and stop at six")
+            "script indicators keep their place when updated, refuse bad names, empty glyphs and words, and stop at six")
         Indicators.items = []
         const strip = indicatorsWidgetFactory.createObject(barFixtureHost)
         const pills = () => strip.children.filter(c => c.modelData !== undefined)

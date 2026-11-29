@@ -210,6 +210,8 @@ settings file carries its own `__version` and migrates separately.
 
 #### Hooks, commands, install and updates fixes
 
+- `silere indicator set` refuses a glyph of more than one character, which ran over the next widget; words go in the
+  text.
 - A mistyped option to `silere update`, `status`, `log`, `stop`, `restart`, `use`, `link` or `uninstall` names that
   command's usage in one line, as the control commands do, instead of printing the whole help.
 - `silere settings --changed` with nothing changed, and a `silere settings` filter that matches nothing, say so on
