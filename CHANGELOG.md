@@ -95,6 +95,8 @@ settings file carries its own `__version` and migrates separately.
 
 #### Bar, workspaces and tray fixes
 
+- Hovering the battery for a mouse or keyboard running low shows its percent before its name, so a long device name
+  no longer cuts the percent off.
 - On niri, the workspace arrow points to a window that needs you on a monitor whose bar is off, as it does on
   Hyprland.
 - A Hyprland submap entered on a monitor whose bar is off shows its name on the bar that is on.

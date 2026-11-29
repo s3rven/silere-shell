@@ -48,7 +48,8 @@ Pill {
     MotionBehavior on _baseOpacity {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
 
     text: {
-        if (_device) return expanded ? _device.name + " " + _device.pct + "%" : _device.pct + "%"
+        // the reading first, as the laptop's own is: a long device name is cut, not the percent
+        if (_device) return expanded ? _device.pct + "% · " + _device.name : _device.pct + "%"
         if (!expanded)
             return valueShown() ? Battery.label : ""
 
