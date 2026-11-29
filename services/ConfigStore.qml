@@ -29,6 +29,15 @@ Singleton {
         return Math.min(8000, 1000 * Math.pow(2, Math.max(0, attempt - 1)))
     }
 
+    // a folder that is there but cannot be taken over (a read-only disk, or root's after a sudo run) is not a missing one
+    function directoryError(code: int, timedOut: bool): string {
+        const where = root.directory
+        return timedOut ? "Checking " + where + " took too long."
+            : code === 3 ? where + " is read-only or another user's, so settings cannot be saved."
+            : code === 4 ? where + " links to a folder that is missing or another user's."
+            : "Could not create " + where + "."
+    }
+
     function _startDirectoryAttempt(): void {
         if (_mkdir.running) return
         if (root.directory.length === 0) {
@@ -76,8 +85,8 @@ Singleton {
             // without the exits, the trailing file check's status hides a failed mkdir. A linked folder (the installer
             // follows one, as dotfiles managers make them) is used as it is: never chmod through a link, only refuse
             // one that leads nowhere or to a folder someone else owns
-            "umask 077; if [ -L \"$1\" ]; then [ -d \"$1\" ] && [ -O \"$1\" ] || exit 1; " +
-            "else mkdir -m 0700 -p -- \"$1\" || exit $?; chmod 0700 -- \"$1\" || exit $?; fi; " +
+            "umask 077; if [ -L \"$1\" ]; then [ -d \"$1\" ] && [ -O \"$1\" ] || exit 4; " +
+            "else mkdir -m 0700 -p -- \"$1\" || exit 2; chmod 0700 -- \"$1\" || exit 3; fi; " +
             // others lose access, the owner gains none: a settings file root owns after a sudo run, or one made
             // read-only, left the store never ready, so no history and no hooks either. Its own save reports it
             "[ ! -e \"$3\" ] || [ -L \"$3\" ] || chmod go= -- \"$3\" || true; " +
@@ -98,7 +107,7 @@ Singleton {
             }
 
             root.ready = false
-            root._error = "Could not create " + root.directory + "."
+            root._error = root.directoryError(code, _mkdir.timedOut)
             root._directoryFailures++
             if (root._directoryFailures < root.maxDirectoryAttempts)
                 _mkdirRetry.restart()

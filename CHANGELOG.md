@@ -188,6 +188,8 @@ settings file carries its own `__version` and migrates separately.
   view without scrolling the menu.
 - With the OSD shown in the bar, the mouse wheel over it keeps changing the volume, microphone or brightness it shows,
   instead of losing every notch after the first while it covers a centred Volume or Brightness widget.
+- Settings says the config folder is read-only or another user's (after a `sudo` run) when that is why nothing saves,
+  instead of "Could not create" a folder that is there.
 - When Hyprland's event socket goes quiet and nothing restarts Silere (it was started outside its service), a
   notification says so and names `silere restart`, instead of the bar silently stopping at the last workspace.
 - A failed Matugen repair in Settings › System › Overview says what stopped it (Matugen not installed, a

@@ -5587,6 +5587,11 @@ ShellRoot {
                 && ConfigStore.directoryRetryDelay(2) === 2000
                 && ConfigStore.directoryRetryDelay(20) === 8000,
             "configuration directory retries use bounded exponential delays")
+        root._check(ConfigStore.directoryError(3, false).endsWith(" is read-only or another user's, so settings cannot be saved.")
+                && ConfigStore.directoryError(2, false).startsWith("Could not create ")
+                && ConfigStore.directoryError(4, false).indexOf("links to a folder") > 0
+                && ConfigStore.directoryError(0, true).indexOf("took too long") > 0,
+            "a config folder that exists but cannot be taken over is not reported as one that could not be created")
         root._check(Updates.sourceIdentity("pacman", true, true, false) === "pacman|paru"
                 && Updates.sourceIdentity("pacman", true, false, true) === "pacman|yay"
                 && Updates.sourceIdentity("pacman", false, true, true) === "pacman|"
