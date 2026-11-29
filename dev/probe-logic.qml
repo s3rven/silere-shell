@@ -12183,6 +12183,10 @@ ShellRoot {
                 && SystemTools._repairOutcome(1, false) === "failed"
                 && SystemTools._repairOutcome(0, true) === "failed",
             "a timed-out Matugen repair cannot be overwritten as successful on exit")
+        root._check(SystemTools._repairReason("  ::  rewiring\n    error   matugen is not installed\n\n")
+                    === "matugen is not installed"
+                && SystemTools._repairReason("") === "",
+            "a failed Matugen repair names the installer's own error, not a script path to run")
         SystemTools.checking = checkingWas
         SystemTools.lastError = lastErrorWas
         SystemTools._scanRevision = revisionWas

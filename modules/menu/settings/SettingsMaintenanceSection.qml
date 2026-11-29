@@ -101,7 +101,8 @@ Column {
             else add(repaired ? optional : attention, "󰉦", "Wallpaper palette",
                 SystemTools.matugenRepairState === "working" ? "Rewiring Matugen…"
                     : SystemTools.matugenRepairState === "done" ? "Rewired. Run your wallpaper or Matugen command."
-                    : SystemTools.matugenRepairState === "failed" ? "Could not rewire; scripts/install.sh --repair-matugen shows why"
+                    : SystemTools.matugenRepairState === "failed" ? "Could not rewire"
+                        + (SystemTools.matugenRepairError.length > 0 ? ": " + SystemTools.matugenRepairError : "")
                     : MatugenTheme.loadState === "invalid" ? "Palette has missing or invalid colors"
                     : MatugenTheme.paletteStale ? "Palette removed; showing the last colors"
                     : "Matugen has not written one yet",

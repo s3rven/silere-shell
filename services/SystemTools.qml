@@ -71,15 +71,22 @@ Singleton {
 
     // "" | working | done | failed
     property string matugenRepairState: ""
+    // the installer's own last error line, so a failed repair says why without a terminal
+    property string matugenRepairError: ""
 
     function _repairOutcome(code: int, timedOut: bool): string {
         return !timedOut && code === 0 ? "done" : "failed"
+    }
+
+    function _repairReason(stderr: string): string {
+        return SafeText.lastNonEmptyLine(String(stderr ?? "").replace(/^[ \t]*error[ \t]+/gm, ""), "", 160)
     }
 
     // the repair outlives the settings section that starts it; a page unload must not orphan the process or drop its result
     function repairMatugen(): void {
         if (root.matugenRepairState === "working") return
         root.matugenRepairState = "working"
+        root.matugenRepairError = ""
         _matugenRepair.running = true
     }
 
@@ -88,9 +95,16 @@ Singleton {
         timeoutMs: 15000
         command: ["bash", Quickshell.shellDir + "/scripts/install.sh", "--repair-matugen"]
         // a killed process still emits exited, sometimes with a successful-looking status
-        onExited: code => root.matugenRepairState = root._repairOutcome(
-            code, _matugenRepair.timedOut)
-        onTimeoutReached: root.matugenRepairState = "failed"
+        stderr: StdioCollector { id: _matugenRepairErr }
+        onExited: code => {
+            root.matugenRepairState = root._repairOutcome(code, _matugenRepair.timedOut)
+            root.matugenRepairError = root.matugenRepairState !== "failed" ? ""
+                : _matugenRepair.timedOut ? "timed out" : root._repairReason(_matugenRepairErr.text)
+        }
+        onTimeoutReached: {
+            root.matugenRepairState = "failed"
+            root.matugenRepairError = "timed out"
+        }
         Component.onDestruction: running = false
     }
 

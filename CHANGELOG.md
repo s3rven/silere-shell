@@ -174,6 +174,8 @@ settings file carries its own `__version` and migrates separately.
   (Super + Eacute).
 - Settings hints point at pages and commands that exist (the screenshot folder, a blocked update, Matugen repair,
   another notification daemon), and Night Light and Do Not Disturb are named in Settings as on Home.
+- A failed Matugen repair in Settings › System › Overview says what stopped it (Matugen not installed, a
+  `[templates.silere-shell]` entry Silere did not write), instead of naming an installer path to run.
 - Settings no longer marks Devices as changed for a custom lock command or a display list that is folded out of sight.
 - Let critical through is greyed while popup notifications are off, since nothing can pop up past them.
 - Switch animation and Notification pulse say they are off while Reduce motion is on.
