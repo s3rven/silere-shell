@@ -178,6 +178,8 @@ settings file carries its own `__version` and migrates separately.
   another notification daemon), and Night Light and Do Not Disturb are named in Settings as on Home.
 - `silere theme` on a picture Qt cannot read, or one with no colour, says so in `silere log`, and the same picture
   can be tried again once it reads (after installing `qt6-imageformats` for WebP or AVIF) without a restart.
+- Now Playing's cover shrinks on a short screen at a large scale (a 1080p laptop at 150%), so the play controls stay in
+  view without scrolling the menu.
 - With the OSD shown in the bar, the mouse wheel over it keeps changing the volume, microphone or brightness it shows,
   instead of losing every notch after the first while it covers a centred Volume or Brightness widget.
 - A failed Matugen repair in Settings › System › Overview says what stopped it (Matugen not installed, a

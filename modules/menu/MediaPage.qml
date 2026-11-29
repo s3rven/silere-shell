@@ -118,11 +118,20 @@ PageShell {
         }
     }
 
+    // the menu's height on this screen, not the page's: a 720 px screen at 150% put the controls under a full-width cover
+    property int viewportHeight: root._pageLoader?.viewportHeight ?? 0
+    readonly property real _coverSide: {
+        const above = _header.height + 12 + 14 + _titleCol.implicitHeight + 15 + (_seek.visible ? 28 : 0) + 52
+        return root.viewportHeight <= 0 ? _col.width
+            : Math.min(_col.width, Math.max(96, Metrics.snap4Down(root.viewportHeight - above)))
+    }
+
     Column {
         id: _col
         width: parent.width
 
         Item {
+            id: _header
             x: 4
             width: parent.width - 8
             height: Metrics.snap4Up(_heading.implicitHeight + 2 + _source.implicitHeight)
@@ -184,7 +193,8 @@ PageShell {
             readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
             readonly property int _decode: Math.ceil(width * _dpr)
             readonly property real _shown: Math.max(_artA.opacity, _artB.opacity)
-            width: parent.width
+            x: Math.round((parent.width - width) / 2)
+            width: root._coverSide
             height: width
             radius: Theme.radiusCard
             color: Theme.menuControl
@@ -318,6 +328,7 @@ PageShell {
         Item { width: 1; height: 14 }
 
         Column {
+            id: _titleCol
             width: parent.width
             opacity: root._textOpacity
             transform: Translate { y: root._textSlide }

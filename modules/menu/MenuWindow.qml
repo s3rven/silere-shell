@@ -969,6 +969,7 @@ FittedPopupWindow {
                         asynchronous: panel.fullyShown
                         onStatusChanged: panel._scheduleTabHeightRelease()
                         source: "MediaPage.qml"
+                        viewportHeight: panel._availablePanelH - panel.pageTopInset - panel.pageBottomInset
                         pageActive: panel.activeTab === MenuState.mediaTab && MenuState.open
                         powerOpen: panel.powerOpen
                         animateOnCreate: panel.fullyShown

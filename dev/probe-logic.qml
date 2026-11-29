@@ -10766,6 +10766,23 @@ ShellRoot {
             ? mediaPageComponent.createObject(root, { width: 332, active: false, powerOpen: false }) : null
         root._check(mediaPage !== null && mediaPage.implicitHeight > 332,
             "the now playing page builds around a full-width cover")
+        if (mediaPage) {
+            // measured on the layout built at full width: a page outside a window never lays out again
+            const pageCover = root._findTrayNode(mediaPage, item => item._useA !== undefined && item._shown !== undefined)
+            const controls = pageCover ? root._findTrayNode(mediaPage, item => item.height === 52
+                && item.parent === pageCover.parent) : null
+            const besideCover = controls ? controls.mapToItem(mediaPage, 0, controls.height).y - pageCover.height : -1
+            mediaPage.viewportHeight = 420
+            const shortSide = mediaPage._coverSide
+            const followed = pageCover !== null && pageCover.width === shortSide
+            mediaPage.viewportHeight = 2000
+            const tallSide = mediaPage._coverSide
+            mediaPage.viewportHeight = 0
+            root._check(besideCover > 0 && shortSide < 332 && shortSide >= 96 && followed
+                    && besideCover + shortSide <= 420 && tallSide === 332 && mediaPage._coverSide === 332,
+                "on a short screen the now playing cover gives up height so the controls stay in view: "
+                + shortSide + " + " + besideCover)
+        }
         const barsWas = Media.barHeights
         Media.barHeights = [0.4, 0.6]
         root._check(Media.loudness() === -1 && mediaPage !== null && !mediaPage._swellClient
