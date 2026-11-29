@@ -15138,6 +15138,11 @@ ShellRoot {
                 === Network.signalGlyph(strength).codePointAt(0) + 1
         root._check(alertTiers && Network.issueGlyph(false, 0) === "󰪎",
             "a Wi-Fi issue keeps its signal tier with the alert mark, and wired shows the crossed globe")
+        root._check(Network.heldSignalTier(-1, 52) === 2 && Network.heldSignalTier(1, 52) === 1
+                && Network.heldSignalTier(1, 56) === 2 && Network.heldSignalTier(2, 46) === 2
+                && Network.heldSignalTier(2, 44) === 1 && Network.heldSignalTier(0, 95) === 3
+                && Network.heldSignalTier(3, 10) === 0,
+            "the bar's Wi-Fi glyph holds its tier until the signal is clear of a step, and follows a big change at once")
 
         const keptOff = QuickActionsState._airplaneRestore(true, true, false)
         root._check(keptOff.wifi && !keptOff.bt,

@@ -133,13 +133,24 @@ Singleton {
         return ["󰤟", "󰤢", "󰤥", "󰤨"][signalTier(s)]
     }
 
+    // the bar holds its tier until the signal is 5 points past a step: one wavering between 50 and 51 swapped the glyph
+    // every few seconds. Under 0 is no tier yet, so a new link shows its own
+    function heldSignalTier(held: int, s: int): int {
+        if (held < 0) return signalTier(s)
+        const up = signalTier(s - 5)
+        const down = signalTier(s + 5)
+        return held < up ? up : held > down ? down : held
+    }
+    property int _barTier: -1
+    onSignalStrengthChanged: root._barTier = root.signalStrength > 0 ? root.heldSignalTier(root._barTier, root.signalStrength) : -1
+
     // off a network is not off the radio: a struck fan said Wi-Fi was off while Home showed it on and searching,
     // and a desktop with no Wi-Fi card drew a fan for its unplugged cable
     readonly property string offlineIcon: !hasWifiDevice ? "󰈂" : wifiEnabled && !wifiHardBlocked ? "󰤯"
         : lastLinkWifi ? "󰤭" : "󰈂"
     readonly property string underlyingIcon: {
         if (!connected) return offlineIcon
-        if (isWifi) return signalGlyph(signalStrength)
+        if (isWifi) return root._barTier < 0 ? signalGlyph(signalStrength) : ["󰤟", "󰤢", "󰤥", "󰤨"][root._barTier]
         return "󰈀"
     }
 
