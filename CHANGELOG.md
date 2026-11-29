@@ -74,6 +74,8 @@ settings file carries its own `__version` and migrates separately.
   appearing no longer stays open, slides back in or comes back on another monitor.
 - A card that starts folding away behind newer ones and gets its place back before it is gone keeps its countdown
   instead of starting it over.
+- Clicking a notification while a reply to it is half typed goes back to the reply, instead of opening the app and
+  losing the draft.
 - Notification timeouts wait while the calendar or a tray menu is open too, not only the menu and quick actions.
 - A volume or brightness script replacing its notification no longer makes the cards below it dip and slide back.
 - A notification card you hovered stays open while the pointer is still on the stack, so the card below no longer

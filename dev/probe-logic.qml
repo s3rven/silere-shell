@@ -1199,6 +1199,9 @@ ShellRoot {
         reply.input.keyClick(Qt.Key_Delete)
         root._check(field && field.text === "eply" && reply.card.enabled && reply.card._replyOpen,
             "Delete edits an inline reply without dismissing its notification")
+        reply.card.activatePrimary()
+        root._check(field && field.text === "eply" && reply.card.enabled && reply.card._replyOpen && reply.actions === 0,
+            "a click on a notification with a reply half typed keeps the draft instead of opening the app")
         reply.card.cancelReply()
         reply.card.forceActiveFocus(Qt.TabFocusReason)
         reply.input.keyClick(Qt.Key_Delete)

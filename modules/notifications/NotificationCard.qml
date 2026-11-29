@@ -294,6 +294,11 @@ Item {
     // snapshot focus and urgency before invoking, since the app cannot answer before this returns
     function activatePrimary(): void {
         if (!card._canInteract) return
+        // a click on the text with a reply half typed goes back to the reply: opening the app dismissed the card and the draft
+        if (card._replyOpen && _replyInput.text.length > 0) {
+            card.focusReplyInput()
+            return
+        }
         const click = SystemAlerts.clickOf(card.notification)
         if (click.length > 0) {
             card.dismiss()
