@@ -9845,6 +9845,25 @@ ShellRoot {
             hypr._acceptKeyboardSnapshot(keyboardSnapshot, hypr._keyboardRevision)
             root._check(hypr.keyboardLayout === "French",
                 "the keyboard snapshot selects the main keyboard and tolerates a missing entry")
+            {
+                const capsWas = { path: InputState._capsPath, caps: InputState.capsLock, shown: ShellSettings.barShowKeyboard }
+                InputState._capsPath = "/sys/class/leds/silere-probe::capslock/brightness"
+                InputState.capsLock = true
+                ShellSettings.barShowKeyboard = true
+                hypr._acceptKeyboardSnapshot(JSON.stringify({ keyboards: [{ main: true,
+                    active_keymap: "English (US, international with dead keys, alternative layout)" }] }), hypr._keyboardRevision)
+                const keys = Qt.createComponent("modules/bar/widgets/KeyboardWidget.qml").createObject(barFixtureHost)
+                // no wait: the fake LED path fails its first read, which turns Caps Lock off
+                keys.hoverActive = true
+                const shown = root._findTrayNode(keys, item => item.text === keys.text && item.truncated !== undefined)
+                root._check(keys.expanded && keys.text.endsWith("… CAPS") && shown && !shown.truncated,
+                    "hovering a long keyboard layout with Caps Lock on cuts the name, not the CAPS (" + keys.text + ")")
+                keys.destroy()
+                InputState._capsPath = capsWas.path
+                InputState.capsLock = capsWas.caps
+                ShellSettings.barShowKeyboard = capsWas.shown
+                hypr._acceptKeyboardSnapshot(keyboardSnapshot, hypr._keyboardRevision)
+            }
             let activations = 0
             const onActivated = () => activations++
             hypr.workspaceActivated.connect(onActivated)

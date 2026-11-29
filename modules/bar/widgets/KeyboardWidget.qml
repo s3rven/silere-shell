@@ -14,8 +14,20 @@ Pill {
     MotionBehavior on opacity { NumberAnimation { duration: Motion.fast } }
     glyph: InputState.capsLock ? "󰘲" : "󰌌"
     glyphColor: InputState.capsLock ? Theme.barWarning : Theme.barSubtext
-    text: [root.expanded ? InputState.layout : InputState.shortLayout, InputState.capsLock ? "CAPS" : ""]
+    text: [root.expanded ? root._hoverLayout : InputState.shortLayout, InputState.capsLock ? "CAPS" : ""]
         .filter(part => part.length > 0).join(" ")
+    // the hover cuts a long layout name, never the CAPS after it
+    readonly property string _hoverLayout: InputState.capsLock ? _layoutFit.elidedText : InputState.layout
+    TextMetrics {
+        id: _layoutFit
+        font.family: Settings.fontForText(InputState.layout)
+        font.pixelSize: Settings.fontSize
+        text: InputState.layout
+        elide: Text.ElideRight
+        // two px under the pill's own cut, which also counts the overhang an advance leaves out
+        elideWidth: Math.max(0, root.maxTextWidth - _capsAdvance.advanceWidth - 2)
+    }
+    TextMetrics { id: _capsAdvance; font: _layoutFit.font; text: " CAPS" }
     // the hover shows the full layout name, as long as the other widgets' details get
     maxTextWidth: Math.round((compact ? 150 : 260) * Metrics.typeGain)
     accessibleName: ["Keyboard", InputState.layout,
