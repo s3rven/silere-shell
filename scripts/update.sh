@@ -324,7 +324,7 @@ _recover_interrupted_apply() {
         elif [ "$JOURNAL_PHASE" = restart-failed ]; then
             echo "silere-update: the shell restart failed. Rollback remains available with silere update --rollback" >&2
         else
-            echo "silere-update: could not confirm that the updated shell started. Run silere update --rollback to restore $JOURNAL_FROM" >&2
+            echo "silere-update: could not confirm that the updated shell started. If it does not come back, silere update --rollback restores $JOURNAL_FROM" >&2
         fi
         return 0
     fi

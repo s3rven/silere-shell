@@ -778,7 +778,8 @@ print_transaction_status() {
         printf 'Update transaction: %s installed, but the shell restart failed; run silere restart or silere update --rollback\n' \
             "${tag:-release}"
     elif [ "$phase" = validated ]; then
-        printf 'Update transaction: %s validated; cleanup/restart was interrupted\n' "${tag:-release}"
+        # the normal state after an update until the next check sees the shell on it, which may be days without the timer
+        printf 'Update transaction: %s installed; its rollback stays until the next update check\n' "${tag:-release}"
     else
         printf 'Update transaction: %s interrupted during %s; the next update run will recover it\n' \
             "${tag:-release}" "${phase:-apply}"

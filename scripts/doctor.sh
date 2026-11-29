@@ -414,7 +414,12 @@ if [ "$git_install" -eq 1 ]; then
         elif printf '%s\n' "$transaction" | grep -q '^pending=1$'; then
             transaction_phase="$(printf '%s\n' "$transaction" | sed -n 's/^phase=//p')"
             transaction_tag="$(printf '%s\n' "$transaction" | sed -n 's/^tag=//p')"
-            warn "update recovery" "${transaction_tag:-release} interrupted at ${transaction_phase:-apply}; run silere update"
+            # validated is every update's state until the next check confirms the shell came up on it
+            if [ "$transaction_phase" = validated ]; then
+                ok "update recovery" "${transaction_tag:-release} installed; rollback kept until the next update check"
+            else
+                warn "update recovery" "${transaction_tag:-release} interrupted at ${transaction_phase:-apply}; run silere update"
+            fi
         else
             ok "update recovery" "no interrupted transaction"
         fi
