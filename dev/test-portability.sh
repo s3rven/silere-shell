@@ -3975,6 +3975,8 @@ STUB
     case "$out" in *"Did you mean: silere uninstall"*) ;; *) fail "no suggestion for uninstal: $out" ;; esac
     out="$(cli --restrat 2>&1)" && fail "a dashed mistyped command succeeded"
     case "$out" in *"Did you mean: silere restart"*) ;; *) fail "no suggestion for --restrat: $out" ;; esac
+    out="$(cli menu --help 2>&1)" && fail "menu --help opened the menu"
+    case "$out" in *"usage: silere menu"*) ;; *) fail "menu --help did not print its usage: $out" ;; esac
     out="$(cli stat 2>&1)" && fail "an unknown command succeeded"
     case "$out" in *"Did you mean: silere status"*) ;; *) fail "stat was not offered status: $out" ;; esac
     out="$(cli -v 2>&1)" || fail "-v did not print the version: $out"

@@ -410,6 +410,8 @@ print_level() { # output|input
 # menu tabs by name; any other word is a Settings page, which the shell resolves and corrects
 menu_command() {
     local w="${1:-}"
+    # --help would fold to a page name, and the menu opened on Theme saying it knew no page "--help"
+    [[ "$w" != -* ]] || bad_usage "menu [home|settings|notifications|playing|close|<settings page>]"
     w="${w,,}"; w="${w//[^a-z0-9]/}"
     if [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$w" != settings ]; }; then
         bad_usage "menu [home|settings|notifications|playing|close|<settings page>]"
