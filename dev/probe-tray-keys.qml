@@ -94,9 +94,12 @@ ShellRoot {
         root.check(ids.join(",") === "labapp,plainapp", "tray order follows registration (" + ids + ")")
         const lab = tiles[ids.indexOf("labapp")]
         const plain = tiles[ids.indexOf("plainapp")]
-        for (let i = 0; i < 60 && plain && plain.fallbackVisible; i++) root.wait(50)
-        root.check(plain && plain.iconSource.startsWith("file://") && plain.iconSource.indexOf("/silere-shell/tray-icons/") > 0
-                && plain.iconSource.endsWith(".svg") && !plain.fallbackVisible,
+        // the fallback stays hidden while the icon is being copied, so wait for the copied source itself
+        const iconReady = () => plain && plain.iconSource.startsWith("file://")
+            && plain.iconSource.indexOf("/silere-shell/tray-icons/") > 0
+            && plain.iconSource.endsWith(".svg") && !plain.fallbackVisible
+        for (let i = 0; i < 60 && !iconReady(); i++) root.wait(50)
+        root.check(!!iconReady(),
             "an icon in the app's own folder shows from Silere's copy, past a fifo under its bare name ("
                 + (plain ? plain.iconSource : "no tile") + ")")
 

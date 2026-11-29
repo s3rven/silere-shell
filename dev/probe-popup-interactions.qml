@@ -172,8 +172,9 @@ Item {
         const settingsH = panel.height
         MenuState.close()
         MenuState.keybindToggle()
-        root._check(MenuState.activeTab === MenuState.homeTab && Math.abs(panel.height - settingsH) < 1
-                && Math.abs(panel._resolvedPanelH - settingsH) > 1,
+        // a short output can cap both pages at the same height, so check the hold even when no glide is needed
+        root._check(MenuState.activeTab === MenuState.homeTab && panel._tabHeightHeld
+                && Math.abs(panel.height - settingsH) < 1,
             "the menu key pressed again during the fade keeps the card's size for Home to glide from")
         for (let i = 0; !settled() && i < 300; i++) input.wait(10)
         MenuState.showTab(MenuState.recentTab)
