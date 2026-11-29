@@ -235,8 +235,11 @@ Singleton {
             _pressureFile.reload()
         }
         if (root._cpuWanted) _statFile.reload()
-        if (root._topWanted) root._sampleTop()
+        // the process table on every other tick: a spawn and a ~100 KB parse, for a name that needs no 2 s cadence
+        root._topSkip = !root._topSkip
+        if (root._topWanted && !root._topSkip) root._sampleTop()
     }
+    property bool _topSkip: false
 
     property string _vmstat: ""
 
