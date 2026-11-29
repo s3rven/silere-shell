@@ -131,7 +131,9 @@ Singleton {
     readonly property Timer _pollTimer: Timer {
         // read back a light that exists and retry a failed read; a machine without one is rescanned at each open
         interval: root.ready ? 3000 : 15000
-        running: root._wanted && (root.ready || root._readError.length > 0)
+        // only where its slider shows: on any other page each read-back ran a handful of busctl calls for nothing
+        running: root._wanted && (MenuState.homeActive || (MenuState.settingsActive && MenuState.settingsSection === "devices"))
+            && (root.ready || root._readError.length > 0)
         repeat: true
         onTriggered: root.rescan()
     }

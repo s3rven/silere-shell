@@ -199,6 +199,7 @@ settings file carries its own `__version` and migrates separately.
 
 - A brightness key on a desktop searches for monitors again when the last search found none, so a monitor that wakes
   up later answers it.
+- The open menu reads a keyboard light back only on Home and Settings › System › Devices, where its slider is.
 - The bar's Wi-Fi glyph no longer flips between two strengths every few seconds while the signal hovers at a step.
 - With Wi-Fi switched off, the network widget says Wi-Fi off instead of pulsing Disconnected; on but not joined it
   draws an empty Wi-Fi fan, and a computer without Wi-Fi draws an unplugged cable. A cable lost while Wi-Fi is off
