@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 Singleton {
     id: root
@@ -55,17 +56,100 @@ Singleton {
     // the tray's icons come from Quickshell's own SystemTray service, not from raw sender
     // text, and image://icon is the only form it offers for an app shipping its own theme
     function trayIconSource(raw): string {
-        const value = String(raw ?? "").trim()
+        let value = String(raw ?? "").trim()
         if (value.length === 0 || value.length > root.maxSourceChars) return ""
         if (root._imageScheme.test(value)) {
             if (root._isSafeImageProvider(value)) return value
             if (!root._isSafeIconProvider(value)) return ""
+            const own = root._trayFolderIcon(value)
+            if (own) {
+                const copy = root._trayCopies[value]
+                if (copy === undefined) { root._wantTrayCopy(value); return "" }
+                if (copy !== false) return copy
+                // nothing regular to copy: Quickshell's provider then looks the name up in the theme, and so does this
+                value = "image://icon/" + own.name
+            }
             // a theme name the theme lacks loads Quickshell's magenta and black "missing" squares, not an error, so the
-            // app's own icon or its initial never took over. One the app ships in its own folder (?path=) is looked up there
+            // app's own icon or its initial never took over
             const bare = /^image:(?:\/\/)?icon\/([^?]+)$/i.exec(value)
             return bare && Quickshell.iconPath(bare[1], true).length === 0 ? "" : value
         }
         return root.iconSource(value)
+    }
+
+    // an icon in the app's own folder (?path=) is a moment away while its copy is made
+    function trayIconPending(raw): bool {
+        const value = String(raw ?? "").trim()
+        return root._trayFolderIcon(value) !== null && root._isSafeIconProvider(value)
+            && root._trayCopies[value] === undefined
+    }
+
+    // Quickshell opens <dir>/<name>, then <dir>/<name>.<format>, from a folder the tray app names, on the one image
+    // thread every icon and cover shares: a fifo there stalled them all and kept the shell from quitting. Such an icon
+    // shows only as Silere's own copy, so a file swapped in after a check blocks this bounded script instead
+    function _trayFolderIcon(value: string): var {
+        const match = /^image:(?:\/\/)?icon\/([^?\/]+)\?path=(.+)$/i.exec(value)
+        if (!match) return null
+        try { return { name: decodeURIComponent(match[1]), dir: decodeURIComponent(match[2]) } } catch (e) { return null }
+    }
+    readonly property string _trayCopyDir: XdgPaths.cacheHome.length > 0 ? XdgPaths.cacheHome + "/silere-shell/tray-icons" : ""
+    // source -> the copy's file url, or false when no regular file was there to copy
+    property var _trayCopies: ({})
+    property var _trayWanted: []
+    property var _trayCopying: []
+    property int _trayCopiesMade: 0
+    property bool _wipeTrayCopies: true
+    // called while a binding reads the source: the list grows in place and the copy starts a turn later
+    function _wantTrayCopy(value: string): void {
+        if (root._trayWanted.indexOf(value) >= 0 || root._trayCopying.indexOf(value) >= 0) return
+        root._trayWanted.push(value)
+        Qt.callLater(root._copyTrayIcons)
+    }
+    readonly property string _trayCopyScript: 'd=$1; w=$2; shift 2; [ "$w" = 1 ] && rm -rf -- "$d"; '
+        + 'mkdir -p -m 700 -- "$d" || exit 0; i=0; while [ $# -ge 3 ]; do i=$((i+1)); s=$1; n=$2; k=$3; shift 3; '
+        + 'for e in "" .png .svg .svgz .xpm .jpg .jpeg .gif .bmp .ico .webp; do [ -f "$s/$n$e" ] && [ -r "$s/$n$e" ] || continue; '
+        + 'head -c 4194305 -- "$s/$n$e" > "$d/.$k" 2>/dev/null && [ $(($(wc -c < "$d/.$k"))) -le 4194304 ] '
+        + '&& mv -f -- "$d/.$k" "$d/$k$e" && echo "$i $e"; rm -f -- "$d/.$k"; break; done; done; exit 0'
+    function _copyTrayIcons(): void {
+        if (_trayCopy.running || root._trayCopyDir.length === 0) return
+        // the folder starts over with each session and after 96 copies, and so do the sources pointing into it
+        if (root._trayCopiesMade >= 96) { root._trayCopiesMade = 0; root._wipeTrayCopies = true; root._trayCopies = ({}) }
+        const values = root._trayWanted.filter(v => root._trayCopies[v] === undefined).slice(0, 16)
+        root._trayWanted = root._trayWanted.filter(v => values.indexOf(v) < 0 && root._trayCopies[v] === undefined)
+        if (values.length === 0) return
+        root._trayCopying = values
+        const args = [root._trayCopyDir, root._wipeTrayCopies ? "1" : "0"]
+        root._wipeTrayCopies = false
+        for (const value of values) {
+            const own = root._trayFolderIcon(value)
+            args.push(own.dir, own.name, Qt.md5(value))
+        }
+        _trayCopy.exec(["sh", "-c", root._trayCopyScript, "silere-tray-icon"].concat(args))
+    }
+    function trayCopiesFrom(values, output: string, copies, dir: string): var {
+        const next = Object.keys(copies).length > 400 ? ({}) : Object.assign({}, copies)
+        const made = {}
+        for (const line of String(output ?? "").split("\n")) {
+            const match = /^(\d+)(?: (\.[a-z]+))?$/.exec(line.trim())
+            if (match) made[Number(match[1])] = match[2] ?? ""
+        }
+        for (let i = 0; i < values.length; i++)
+            next[values[i]] = made[i + 1] !== undefined
+                ? root._fileUrl(dir + "/" + Qt.md5(values[i]) + made[i + 1]) : false
+        return next
+    }
+    readonly property BoundedProcess _trayCopyProcess: BoundedProcess {
+        id: _trayCopy
+        timeoutMs: 3000
+        stdout: StdioCollector { id: _trayCopyOut }
+        onExited: {
+            const values = root._trayCopying
+            root._trayCopying = []
+            const next = root.trayCopiesFrom(values, _trayCopyOut.text, root._trayCopies, root._trayCopyDir)
+            for (const value of values) if (next[value] !== false) root._trayCopiesMade++
+            root._trayCopies = next
+            Qt.callLater(root._copyTrayIcons)
+        }
     }
 
     function trayAppIconSource(raw, identity): string {

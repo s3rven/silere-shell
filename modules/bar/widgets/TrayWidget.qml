@@ -161,10 +161,19 @@ Item {
                     String(modelData.tooltipTitle || "").length > 0 ? modelData.tooltipTitle
                     : String(modelData.title || "").length > 0 ? modelData.title
                     : modelData.id, 128)
-                readonly property string _providedIconSource: IconResolver.trayIconSource(modelData.icon)
+                // an icon in the app's own folder shows once Silere has its copy, a moment later: the last one stays up
+                // meanwhile, as a redrawn icon keeps its last frame, and neither the desktop file's icon nor the initial cuts in
+                readonly property bool _iconPending: IconResolver.trayIconPending(modelData.icon)
+                readonly property string _resolvedIconSource: IconResolver.trayIconSource(modelData.icon)
+                property string _providedIconSource: ""
+                function _takeIcon(): void { if (!_tile._iconPending) _tile._providedIconSource = _tile._resolvedIconSource }
+                on_IconPendingChanged: _tile._takeIcon()
+                on_ResolvedIconSourceChanged: _tile._takeIcon()
                 property bool _providedIconFailed: false
-                readonly property string iconSource: IconResolver.trayAppIconSource(_tile._providedIconFailed ? "" : _tile._providedIconSource, modelData.id)
-                readonly property bool fallbackVisible: !_icon.shown
+                readonly property bool _awaitingCopy: _tile._iconPending && _tile._providedIconSource.length === 0
+                readonly property string iconSource: _tile._awaitingCopy ? ""
+                    : IconResolver.trayAppIconSource(_tile._providedIconFailed ? "" : _tile._providedIconSource, modelData.id)
+                readonly property bool fallbackVisible: !_icon.shown && !_tile._awaitingCopy
                     && (_tile.iconSource.length === 0 || _icon.status === Image.Error || _tile._fallbackDue)
                 on_ProvidedIconSourceChanged: _tile._providedIconFailed = false
                 readonly property bool needsAttention: modelData.status === Status.NeedsAttention
@@ -197,6 +206,8 @@ Item {
                     _tile._dwelled = false
                     // another app's last frame is not this one's to hold
                     _icon._hadImage = false
+                    _tile._providedIconSource = ""
+                    _tile._takeIcon()
                     if (!_icon.shown) _fallbackTimer.restart()
                 }
 
@@ -240,6 +251,7 @@ Item {
                 }
                 // a turn later: the glide snaps to its target as it completes
                 Component.onCompleted: {
+                    _tile._takeIcon()
                     if (root._tilesLive && root.show && root._showProgress > 0.001) Qt.callLater(_tile._arrive)
                     _tile.syncMenuAnchor()
                 }

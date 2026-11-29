@@ -93,6 +93,12 @@ ShellRoot {
         const ids = tiles.map(t => String(t.modelData.id))
         root.check(ids.join(",") === "labapp,plainapp", "tray order follows registration (" + ids + ")")
         const lab = tiles[ids.indexOf("labapp")]
+        const plain = tiles[ids.indexOf("plainapp")]
+        for (let i = 0; i < 60 && plain && plain.fallbackVisible; i++) root.wait(50)
+        root.check(plain && plain.iconSource.startsWith("file://") && plain.iconSource.indexOf("/silere-shell/tray-icons/") > 0
+                && plain.iconSource.endsWith(".svg") && !plain.fallbackVisible,
+            "an icon in the app's own folder shows from Silere's copy, past a fifo under its bare name ("
+                + (plain ? plain.iconSource : "no tile") + ")")
 
         root.check(root.call() === "ok" && TrayMenuState.open && root.source() === "labapp",
             "tray toggle opens the first app's menu")

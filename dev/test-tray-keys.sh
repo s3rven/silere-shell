@@ -23,7 +23,12 @@ if [ "${1:-}" = --inner ]; then
     export SILERE_PROBE_SELF="$scratch/probe/probe-tray-keys.qml"
     ${SILERE_PROBE_WRAP:-} qs -p "$SILERE_PROBE_SELF" --no-color > "$scratch/probe.log" 2>&1 &
     probe_pid=$!
-    python3 -I "$ROOT/dev/fake-tray-menu.py" "$scratch/events.log" > "$scratch/tray.log" 2>&1 &
+    # Qt opens <folder>/<name> before <name>.svg: the fifo stalled every image in the shell until icons were copied
+    mkdir -p "$scratch/own-icons"
+    mkfifo "$scratch/own-icons/plain-own"
+    printf '%s' '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="#3a6ea5"/></svg>' \
+        > "$scratch/own-icons/plain-own.svg"
+    python3 -I "$ROOT/dev/fake-tray-menu.py" "$scratch/events.log" "$scratch/own-icons" > "$scratch/tray.log" 2>&1 &
     tray_pid=$!
     if ! _probe_wait "$scratch/probe.log" "$probe_pid" 'PROBE-TRAY-KEYS done' 900 0.1; then
         cat "$scratch/probe.log" "$scratch/tray.log" >&2

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Two tray apps for dev/test-tray-keys.sh, on its private bus: one with a real DBus menu that nests two levels
 # of submenus plus one it never fills, and one with KDE's "/NoMenu", which Quickshell still asks for a menu. Menu events go to argv[1].
+# The second names its icon from its own folder, argv[2], as Electron apps do, where a fifo sits under the bare name.
 import os
 import sys
 import time
@@ -12,6 +13,7 @@ from gi.repository import GLib
 
 dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
 LOG = sys.argv[1]
+ICON_FOLDER = sys.argv[2] if len(sys.argv) > 2 else ""
 Int32, String = dbus.Int32, dbus.String
 NO_PIXMAPS = dbus.Array([], signature="(iiay)")
 ICON = dbus.Array([dbus.Struct((Int32(32), Int32(32), dbus.ByteArray(b"\xff\x40\x80\xc0" * 1024)), signature="iiay")],
@@ -99,6 +101,9 @@ class Item(dbus.service.Object):
                       "OverlayIconName": String(""), "OverlayIconPixmap": NO_PIXMAPS,
                       "ToolTip": dbus.Struct((String(""), NO_PIXMAPS, String(title), String("")), signature="sa(iiay)ss"),
                       "ItemIsMenu": dbus.Boolean(False), "Menu": dbus.ObjectPath(menu)}
+        if ident == "plainapp" and ICON_FOLDER:
+            self.props.update({"IconName": String("plain-own"), "IconPixmap": NO_PIXMAPS,
+                               "IconThemePath": String(ICON_FOLDER)})
 
     @dbus.service.method(dbus.PROPERTIES_IFACE, in_signature="ss", out_signature="v")
     def Get(self, interface, name):
