@@ -603,6 +603,8 @@ PanelWindow {
                         onItemAdded: (index, item) => {
                             win._blurShapes = win._blurShapes.concat([item.blurShape])
                             win._slotsRevision++
+                            // with the bar above, a new card is drawn first: a stack scrolled down follows it up
+                            if (win._newestFirst && !_cardScroll.moving) _cardScroll.contentY = 0
                         }
                         onItemRemoved: (index, item) => {
                             win._slotsRevision++

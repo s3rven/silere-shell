@@ -76,6 +76,8 @@ settings file carries its own `__version` and migrates separately.
   instead of starting it over.
 - Clicking a notification while a reply to it is half typed goes back to the reply, instead of opening the app and
   losing the draft.
+- With the bar at the top, a notification stack scrolled down scrolls back up to a new card, as it already followed
+  one with the bar at the bottom.
 - Notification timeouts wait while the calendar or a tray menu is open too, not only the menu and quick actions.
 - A volume or brightness script replacing its notification no longer makes the cards below it dip and slide back.
 - A notification card you hovered stays open while the pointer is still on the stack, so the card below no longer
