@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../config"
 import "../../services"
 import "../common"
 
@@ -75,15 +76,18 @@ Row {
     // never read the fitted widths here: this feeds the budget that fits them
     readonly property var widthMetrics: {
         void zone.visibleKeys
-        let fixed = 0, flexible = 0, pendingWidth = 0
+        // the most a title counts toward tightening the bar: past it, the title shortens instead
+        const floor = Metrics.mediaTrackWidthFor(true)
+        let fixed = 0, flexible = 0, flexibleFloor = 0, pendingWidth = 0
         for (let i = 0; i < widgetRepeater.count; i++) {
             const slot = widgetRepeater.itemAt(i)
             if (!slot || (slot.flexible ? slot.flexibleWidth <= 0 : !slot.show)) continue
             fixed += slot.fixedWidth
             flexible += slot.flexibleWidth
+            flexibleFloor += Math.min(slot.flexibleWidth, floor)
             pendingWidth += slot.pendingWidth
         }
-        return { fixed: fixed, flexible: flexible, pendingWidth: pendingWidth }
+        return { fixed: fixed, flexible: flexible, flexibleFloor: flexibleFloor, pendingWidth: pendingWidth }
     }
     // what the system monitor's width budget leaves out, apart from widthMetrics: that one also adds up the monitor's
     // own width, which follows the budget, so reading it there looped on every resize while the bar mapped

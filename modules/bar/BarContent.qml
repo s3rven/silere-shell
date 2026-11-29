@@ -28,9 +28,9 @@ Item {
         centerZone.widthMetrics, rightZone.widthMetrics, centerHasWidgets,
         Math.max(0, _fitCapacity), gap, ShellSettings.barCenterInGap)
     readonly property real _preferredLayoutWidth: Metrics.barLayoutWidth(
-        leftZone.widthMetrics.fixed + leftZone.widthMetrics.flexible,
-        centerZone.widthMetrics.fixed + centerZone.widthMetrics.flexible,
-        rightZone.widthMetrics.fixed + rightZone.widthMetrics.flexible,
+        leftZone.widthMetrics.fixed + leftZone.widthMetrics.flexibleFloor,
+        centerZone.widthMetrics.fixed + centerZone.widthMetrics.flexibleFloor,
+        rightZone.widthMetrics.fixed + rightZone.widthMetrics.flexibleFloor,
         centerHasWidgets, gap, ShellSettings.barCenterInGap)
     readonly property real _widgetLayoutWidth: Metrics.barLayoutWidth(
         leftZone.implicitWidth, centerZone.implicitWidth, rightZone.implicitWidth,

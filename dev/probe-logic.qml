@@ -16340,6 +16340,18 @@ ShellRoot {
                 if (closingWidget) closingWidget.implicitWidth = 0
                 root._check(closingSlot !== undefined && !closingSlot.visible,
                     "the bar drops the closing slot once its width reaches zero")
+                s.zones[1].orderKeys = ["windowTitle"]
+                break
+            case 17:
+                // full, the 180 px title would ask 678 of 650; at its compact track width the widgets fit as they are
+                s.layout()
+                bar.width = 650
+                bar.fitWidth = 650
+                break
+            case 18:
+                s.layout()
+                root._check(!bar.effectiveCompact && bar.textFitScale < 1,
+                    "a long title shortens on a crowded bar before the bar tightens its widgets")
                 s.pill.destroy()
                 bar.destroy()
                 for (const key of Object.keys(s.settings)) ShellSettings[key] = s.settings[key]
