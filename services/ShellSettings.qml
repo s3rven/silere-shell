@@ -860,6 +860,7 @@ Singleton {
             return false
         }
         root._resetBackupText = previous
+        root._undoUnsaved = false
         if (unreadable) {
             _store.writePaused = true
             _store.writeAllowed = true
@@ -880,13 +881,20 @@ Singleton {
         return true
     }
 
+    // a restore whose save was held back (a reload, a retry) spends its backup when that save lands, or the backup could
+    // later put the old settings back over newer ones
+    property bool _undoUnsaved: false
     function undoReset(): void {
         const saved = root._resetBackupText
         if (saved.length === 0) return
         root._applyText(saved, false)
-        if (!_store.flush(false)) return
+        if (_store.flush(false)) root._spendResetBackup()
+        else root._undoUnsaved = true
+    }
+    // only once the restored settings have reached disk
+    function _spendResetBackup(): void {
+        root._undoUnsaved = false
         root._resetBackupText = ""
-        // only spend the on-disk backup once the restored settings have reached disk
         if (root._resetBackupPath.length > 0) Quickshell.execDetached(["rm", "-f", "--", root._resetBackupPath])
     }
 
@@ -975,6 +983,7 @@ Singleton {
             root._futureTouched = ({})
             root._readError = ""
             root._writeError = ""
+            if (root._undoUnsaved) root._spendResetBackup()
         }
         onSaveFailed: error => {
             root._writeError = "Could not save settings. Changes may be lost."

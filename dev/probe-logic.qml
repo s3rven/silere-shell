@@ -19159,6 +19159,14 @@ ShellRoot {
                 && !ShellSettings.canUndoReset
                 && ShellSettings._persistence.lastSavedText === ShellSettings._serialize(),
             "a successful undo saves every restored setting before spending its backup")
+        root._check(ShellSettings.resetToDefaults() === true && ShellSettings.canUndoReset, "a second restore keeps a way back")
+        ShellSettings._persistence.writePaused = true
+        ShellSettings.undoReset()
+        ShellSettings._persistence.writePaused = false
+        ShellSettings._persistence.flush(false)
+        root._check(!ShellSettings.canUndoReset && ShellSettings.dnd === true
+                && ShellSettings._persistence.lastSavedText === ShellSettings._serialize(),
+            "an undo whose save lands later spends its backup then, so it cannot restore over newer settings")
         if (root._failures === 0)
             console.warn("PROBE-LOGIC passed " + root._checks + " checks")
         else
