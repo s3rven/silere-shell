@@ -291,10 +291,11 @@ Item {
             if (!root._canInteract) return
             if (button === Qt.MiddleButton)
                 Media.focusPlayer()
-            else if (button === Qt.RightButton)
-                MenuState.toggleTabAt(MenuState.mediaTab, root, root.screen)
-            else
+            else if (button === Qt.RightButton) {
+                if (_tap.tapCount === 1) MenuState.toggleTabAt(MenuState.mediaTab, root, root.screen)
+            } else {
                 Media.togglePlay()
+            }
         }
     }
 

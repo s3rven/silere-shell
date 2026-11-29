@@ -81,7 +81,7 @@ Item {
     readonly property bool _calendarOpen: CalendarState.open
         && (CalendarState.anchorSource === root
             || (CalendarState.anchorSource === null && root._anchorFallbackBar))
-    readonly property bool _pressed: _calTap.pressed || _cycleTap.pressed
+    readonly property bool _pressed: _tap.pressed
     readonly property bool _missed: Notifications.missedShown > 0
     readonly property bool _hov: root.barActive && root.show
         && _hover.hovered && ShellSettings.barHoverHighlight
@@ -265,32 +265,23 @@ Item {
     KeyboardFocus { ringY: Metrics.barWidgetReach; ringHeight: height - 2 * Metrics.barWidgetReach; interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
 
     TapHandler {
-        id: _calTap
+        id: _tap
         enabled: root._canInteract
         gesturePolicy: TapHandler.ReleaseWithinBounds
-        acceptedButtons: Qt.LeftButton
-        onTapped: root._openCalendar()
-    }
-
-    // the missed bell sits here, so the clock is where its History opens
-    TapHandler {
-        enabled: root._canInteract
-        gesturePolicy: TapHandler.ReleaseWithinBounds
-        acceptedButtons: Qt.RightButton
-        onTapped: {
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        onTapped: (eventPoint, button) => {
             if (!root._canInteract) return
-            root._syncMenuAnchor()
-            MenuState.toggleTabAt(MenuState.recentTab, root, root.screen)
-        }
-    }
-
-    TapHandler {
-        id: _cycleTap
-        enabled: root._canInteract
-        gesturePolicy: TapHandler.ReleaseWithinBounds
-        acceptedButtons: Qt.MiddleButton
-        onTapped: {
-            if (!root._canInteract) return
+            if (button !== Qt.MiddleButton) {
+                if (_tap.tapCount !== 1) return
+                // the missed bell sits here, so the clock is where its History opens
+                if (button === Qt.RightButton) {
+                    root._syncMenuAnchor()
+                    MenuState.toggleTabAt(MenuState.recentTab, root, root.screen)
+                } else {
+                    root._openCalendar()
+                }
+                return
+            }
             // a peeked date would hide the step that turns the date off
             root._datePeek = false
             ShellSettings.batch(() => {

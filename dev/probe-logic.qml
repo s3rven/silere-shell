@@ -19288,6 +19288,31 @@ ShellRoot {
             f.input.mouseMove(f.contentItem, 390, 85)
             root._check(mediaText && mediaText.elide === Text.ElideRight,
                 "leaving the media title restores its beginning with reduced motion")
+            const clockWas = ShellSettings.barShowClock
+            const tabWas = MenuState.activeTab
+            ShellSettings.barShowClock = true
+            const clock = clockFactory.createObject(f.contentItem, { x: 215, y: 62, width: 160, height: 36 })
+            CalendarState.close()
+            MenuState.close()
+            for (let tap = 0; tap < 2; tap++) {
+                const touch = f.input.touchEvent(clock)
+                touch.press(0, clock, 28, 18).commit()
+                touch.release(0, clock, 28, 18).commit()
+            }
+            root._check(CalendarState.open && CalendarState.anchorSource === clock,
+                "a double tap on the clock opens the calendar once")
+            CalendarState.close()
+            f.input.mouseClick(clock, 28, 18, Qt.RightButton)
+            root._check(MenuState.open && MenuState.activeTab === MenuState.recentTab && MenuState.anchorSource === clock,
+                "a right click on the clock opens History")
+            MenuState.close()
+            f.input.mouseClick(f.media, f.media.width / 2, 18, Qt.RightButton)
+            root._check(MenuState.open && MenuState.activeTab === MenuState.mediaTab && MenuState.anchorSource === f.media,
+                "a right click on the media widget opens Now Playing")
+            MenuState.close()
+            MenuState.selectTab(tabWas)
+            clock.destroy()
+            ShellSettings.barShowClock = clockWas
             if (trayTile) root._checkBarWheelLifetimes(f, app, trayTile)
             f.media.forceActiveFocus(Qt.TabFocusReason)
             f.media.layoutWidthLimit = 0
