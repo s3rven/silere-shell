@@ -118,6 +118,8 @@ settings file carries its own `__version` and migrates separately.
 - At a large interface size, Settings no longer offers a Compact bar height that draws the same bar as Normal, tray
   icons grow to the Icon size you pick, and the popups' Show more chip grows with the text.
 - On a crowded bar, a long window or media title shortens before Auto tighten tightens the widgets.
+- On a tightened bar, a widget coming or going (a song, a call, the charger) no longer stretches the whole bar out and
+  back.
 - On a desktop, hovering the battery pill for a low mouse or keyboard names the device.
 - On a laptop without power modes (TLP, auto-cpufreq), clicking the battery opens its details in Home.
 - Off Arch, the package update widget draws a package, not the arrows the Silere update widget uses.

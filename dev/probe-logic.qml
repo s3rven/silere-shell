@@ -16340,6 +16340,7 @@ ShellRoot {
                 if (closingWidget) closingWidget.implicitWidth = 0
                 root._check(closingSlot !== undefined && !closingSlot.visible,
                     "the bar drops the closing slot once its width reaches zero")
+                s.clock = closingWidget
                 s.zones[1].orderKeys = ["windowTitle"]
                 break
             case 17:
@@ -16352,6 +16353,44 @@ ShellRoot {
                 s.layout()
                 root._check(!bar.effectiveCompact && bar.textFitScale < 1,
                     "a long title shortens on a crowded bar before the bar tightens its widgets")
+                bar.width = 560
+                bar.fitWidth = 560
+                break
+            case 19:
+                if ((s.tightenWaits || 0) < 3) {
+                    s.tightenWaits = (s.tightenWaits || 0) + 1
+                    s.step--
+                    restart()
+                    return
+                }
+                root._check(bar.effectiveCompact, "a bar too narrow for its widgets tightens")
+                s.flips = 0
+                s.countFlip = () => s.flips++
+                bar.effectiveCompactChanged.connect(s.countFlip)
+                if (s.clock) {
+                    s.clock.implicitWidth = 60
+                    s.clock.show = true
+                }
+                break
+            case 20:
+                if ((s.showWaits || 0) < 4) {
+                    s.showWaits = (s.showWaits || 0) + 1
+                    s.step--
+                    restart()
+                    return
+                }
+                if (s.clock) s.clock.show = false
+                break
+            case 21:
+                if ((s.hideWaits || 0) < 4) {
+                    s.hideWaits = (s.hideWaits || 0) + 1
+                    s.step--
+                    restart()
+                    return
+                }
+                bar.effectiveCompactChanged.disconnect(s.countFlip)
+                root._check(s.clock !== null && bar.effectiveCompact && s.flips === 0,
+                    "a widget showing or hiding on a tightened bar leaves its density alone (flips " + s.flips + ")")
                 s.pill.destroy()
                 bar.destroy()
                 for (const key of Object.keys(s.settings)) ShellSettings[key] = s.settings[key]

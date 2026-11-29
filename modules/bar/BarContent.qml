@@ -16,8 +16,8 @@ Item {
     property real maximumWidth: width
 
     property bool _autoCompact: false
-    property real _expandedWidthEstimate: 0
-    property real _lastCompactWidth: 0
+    property var _expandedZones: null
+    property var _lastCompactZones: null
     property bool _compactRemeasurePending: false
     readonly property bool effectiveCompact: ShellSettings.barCompact || _autoCompact
     readonly property int gap: Metrics.titleGapFor(effectiveCompact)
@@ -27,10 +27,13 @@ Item {
     readonly property real textFitScale: Metrics.barTextFit(leftZone.widthMetrics,
         centerZone.widthMetrics, rightZone.widthMetrics, centerHasWidgets,
         Math.max(0, _fitCapacity), gap, ShellSettings.barCenterInGap)
+    readonly property var _zoneDemand: ({
+        left: leftZone.widthMetrics.fixed + leftZone.widthMetrics.flexibleFloor,
+        center: centerZone.widthMetrics.fixed + centerZone.widthMetrics.flexibleFloor,
+        right: rightZone.widthMetrics.fixed + rightZone.widthMetrics.flexibleFloor
+    })
     readonly property real _preferredLayoutWidth: Metrics.barLayoutWidth(
-        leftZone.widthMetrics.fixed + leftZone.widthMetrics.flexibleFloor,
-        centerZone.widthMetrics.fixed + centerZone.widthMetrics.flexibleFloor,
-        rightZone.widthMetrics.fixed + rightZone.widthMetrics.flexibleFloor,
+        _zoneDemand.left, _zoneDemand.center, _zoneDemand.right,
         centerHasWidgets, gap, ShellSettings.barCenterInGap)
     readonly property real _widgetLayoutWidth: Metrics.barLayoutWidth(
         leftZone.implicitWidth, centerZone.implicitWidth, rightZone.implicitWidth,
@@ -84,14 +87,14 @@ Item {
 
     function _clearCompactMeasure(): void {
         _autoCompact = false
-        _expandedWidthEstimate = 0
-        _lastCompactWidth = 0
+        _expandedZones = null
+        _lastCompactZones = null
         _compactRemeasurePending = false
     }
 
-    // compact cannot measure what it is hiding: the expanded layout only exists while the
-    // bar is expanded. So it is captured on the way in and then carried by the change in
-    // compact width, never re-read directly
+    // compact cannot measure what it is hiding: the expanded layout only exists while the bar is expanded. So each
+    // zone's is captured on the way in, carried by that zone's change in compact width and never re-read; the layout
+    // formula reruns on the carried zones, so a widget joining or leaving the centre swaps it as it would expanded
     function _syncAutoCompact(): void {
         if (ShellSettings.barCompact || !ShellSettings.barAutoCompact || width <= 0) {
             _clearCompactMeasure()
@@ -111,13 +114,13 @@ Item {
         }
 
         // the title is a zone widget, so an empty centre needs no reserve of its own
-        const layoutW = _preferredLayoutWidth
+        const zones = _zoneDemand
         const capacity = _fitCapacity
 
-        if (!_autoCompact) {
-            _expandedWidthEstimate = layoutW
-            _lastCompactWidth = 0
-            if (layoutW > capacity) {
+        if (!_autoCompact || !_expandedZones) {
+            _expandedZones = zones
+            _lastCompactZones = null
+            if (_preferredLayoutWidth > capacity) {
                 _autoCompact = true
                 _compactModeSettle.restart()
             }
@@ -126,28 +129,33 @@ Item {
 
         // mid-transition widths are the animation, not the layout
         if (_compactModeSettle.running) {
-            _lastCompactWidth = layoutW
+            _lastCompactZones = zones
             return
         }
 
-        if (_lastCompactWidth > 0)
-            _expandedWidthEstimate = Math.max(layoutW,
-                _expandedWidthEstimate + (layoutW - _lastCompactWidth))
-        _lastCompactWidth = layoutW
+        const last = _lastCompactZones, was = _expandedZones
+        if (last) _expandedZones = {
+            left: Math.max(zones.left, was.left + zones.left - last.left),
+            center: Math.max(zones.center, was.center + zones.center - last.center),
+            right: Math.max(zones.right, was.right + zones.right - last.right)
+        }
+        _lastCompactZones = zones
 
-        if (_expandedWidthEstimate < capacity - _expandMargin) _clearCompactMeasure()
+        const estimate = Metrics.barLayoutWidth(_expandedZones.left, _expandedZones.center,
+            _expandedZones.right, centerHasWidgets, Metrics.titleGapFor(false), ShellSettings.barCenterInGap)
+        if (estimate < capacity - _expandMargin) _clearCompactMeasure()
     }
 
     onWidthChanged: _queueAutoCompact()
     onFitWidthChanged: _queueAutoCompact()
     on_PreferredLayoutWidthChanged: _queueAutoCompact()
 
-    // entering or leaving the centre swaps _widgetLayoutWidth to the other formula, and
-    // the delta estimate below would bank that step as if the content had resized
-    readonly property string layoutSignature: leftZone.visibleKeys.join(",")
-        + "/" + centerZone.visibleKeys.join(",") + "/" + rightZone.visibleKeys.join(",")
-    // settle first: a widget mid-move is briefly counted in both zones
-    onLayoutSignatureChanged: if (root._autoCompact) _layoutSettle.restart()
+    // a move takes a widget's expanded width out of one zone and puts its compact width in another, so the new order is
+    // measured afresh; a widget showing or hiding is carried by its zone, as a fresh measure bounced the whole bar out
+    // to full width and back on every charger plug, call or song. Settle first: mid-move, it counts in both zones
+    function _orderChanged(): void {
+        if (root._autoCompact) _layoutSettle.restart()
+    }
 
     Timer {
         id: _layoutSettle
@@ -239,6 +247,7 @@ Item {
         compact: root.effectiveCompact
         textFitScale: root.textFitScale
         onImplicitWidthChanged: root._queueAutoCompact()
+        onOrderKeysChanged: root._orderChanged()
     }
 
     readonly property bool _isOverlayBar: root.screen && root.screen.name === Monitors.overlayBarName
@@ -282,6 +291,7 @@ Item {
         visible: opacity > 0.001
         enabled: !root._osdBarShowing
         onImplicitWidthChanged: root._queueAutoCompact()
+        onOrderKeysChanged: root._orderChanged()
 
         MotionBehavior on opacity {
             NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
@@ -349,5 +359,6 @@ Item {
         compact: root.effectiveCompact
         textFitScale: root.textFitScale
         onImplicitWidthChanged: root._queueAutoCompact()
+        onOrderKeysChanged: root._orderChanged()
     }
 }
