@@ -1077,6 +1077,19 @@ ShellRoot {
                 && KeybindList.silereCall("silere lock sleep") === "session lockAndSleep"
                 && Session.ipcLockAndSleep().startsWith("error:") && !Session.busy,
             "silere lock and lock sleep read as their calls in Keybinds, and Lock & sleep refuses when it cannot confirm")
+        {
+            // ipcLock itself is never called here: this probe is not sandboxed, so it would lock the desktop
+            const scanIdle = Date.now() + 15000
+            while (SystemTools.checking && Date.now() < scanIdle) discoveryClock.wait(20)
+            SystemTools._lastScanMs = Date.now() - 60000
+            Session.ipcLockAndSleep()
+            const rescanned = SystemTools.checking
+            const scanDone = Date.now() + 15000
+            while (SystemTools.checking && Date.now() < scanDone) discoveryClock.wait(20)
+            Session.ipcLockAndSleep()
+            root._check(rescanned && !SystemTools.checking,
+                "a keybind lock rescans stale tools, so the next press finds a locker installed since, and not every press")
+        }
         const keysWantedWas = DisplayBrightness.keysWanted
         root._check(BrightnessKeys.setAll(0).startsWith("error:") && BrightnessKeys.setAll(101).startsWith("error:")
                 && DisplayBrightness.keysWanted
