@@ -107,13 +107,10 @@ if [ "${1:-}" = --inner ]; then
     runtime_rev="$("${home_env[@]}" timeout -k 1 3 qs ipc --any-display -p "$installed/shell.qml" \
         call runtime launchRevision 2>/dev/null)" || fail "the running shell did not answer the revision probe"
     [ "$runtime_rev" = "$launch_rev" ] || fail "the running shell lost its launch revision after HEAD moved"
-    # a new profile saves the tray switched on; an existing one keeps the default
-    tray_on=0
-    for _ in $(seq 1 50); do
-        grep -q '"trayWidget": true' "$home/.config/silere-shell/settings.json" 2>/dev/null && { tray_on=1; break; }
-        sleep 0.1
-    done
-    [ "$tray_on" = 1 ] || fail "a first login did not save the tray switched on"
+    # a new profile shows the tray, the shipped default
+    tray_on="$("${home_env[@]}" timeout -k 1 3 qs ipc --any-display -p "$installed/shell.qml" \
+        call settings get trayWidget 2>/dev/null)" || fail "the running shell did not answer the tray setting probe"
+    [ "$tray_on" = true ] || fail "a first login did not show the tray"
 
     # a login has no window to send a key to, so the bind is checked as registered and its command is run as written
     nested=""

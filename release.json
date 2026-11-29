@@ -1,6 +1,6 @@
 {
   "version": "1.10.0",
-  "settingsSchema": 5,
+  "settingsSchema": 6,
   "quickshellMin": "0.3.2",
   "compositors": ["hyprland", "niri"]
 }

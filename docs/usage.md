@@ -251,7 +251,7 @@ silere reset --undo             # put back what the last reset replaced
 
 A settings file that won't parse is saved aside, not discarded. A reset leaves hooks, the Matugen palette,
 autostart and the service alone. To reset by hand, stop Silere, back up `settings.json`, replace its contents
-with `{ "__version": 5 }` and start Silere again.
+with `{ "__version": 6 }` and start Silere again.
 
 ## Updates and diagnostics
 

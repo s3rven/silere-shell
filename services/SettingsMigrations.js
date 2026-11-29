@@ -45,12 +45,21 @@ function _v4ToV5(input) {
     return _copy(input)
 }
 
+// the tray is on by default from 1.11: someone coming from waybar has apps closed to it and no other way back.
+// A file written before saved no tray key when it was off, so pin that off rather than show a tray nobody chose
+function _v5ToV6(input) {
+    const out = _copy(input)
+    if (out.trayWidget === undefined) out.trayWidget = false
+    return out
+}
+
 const registry = [
     { from: 0, to: 1, apply: _v0ToV1 },
     { from: 1, to: 2, apply: _v1ToV2 },
     { from: 2, to: 3, apply: _v2ToV3 },
     { from: 3, to: 4, apply: _v3ToV4 },
-    { from: 4, to: 5, apply: _v4ToV5 }
+    { from: 4, to: 5, apply: _v4ToV5 },
+    { from: 5, to: 6, apply: _v5ToV6 }
 ]
 
 function migrate(input, fromVersion, targetVersion) {

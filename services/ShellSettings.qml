@@ -48,7 +48,7 @@ Singleton {
     property bool   showWindowTitleIcon: false
     property bool   updatesWidget:       false
     property bool   updatesIncludeAur:   false
-    property bool   trayWidget:          false
+    property bool   trayWidget:          true
     // the tray draws each app with the icon its windows have on the workspaces, not the one the app sends
     // uri-encoded ids, so a comma inside an id cannot split it
     property string trayHidden:          ""
@@ -373,7 +373,7 @@ Singleton {
     readonly property bool firstRun: _firstRun
     readonly property string settingsError: ConfigStore.error.length > 0
         ? ConfigStore.error : _writeError.length > 0 ? _writeError : _readError
-    readonly property int _settingsVersion: 5
+    readonly property int _settingsVersion: 6
     property var _defaults: ({})
     property real _loadedVersion: _settingsVersion
     property var _futureSettings: ({})
@@ -968,9 +968,6 @@ Singleton {
             root._readError = _store.writeAllowed ? ""
                 : "Could not read settings.json. Existing data was left untouched."
             root._loaded = true
-            // a new profile shows the tray: someone coming from waybar has apps closed to it and no other way back.
-            // Any settings file keeps the shipped default, so no install that already has one changes
-            if (root._firstRun) root.trayWidget = true
         }
         onSaved: {
             root._futureTouched = ({})

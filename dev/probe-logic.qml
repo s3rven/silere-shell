@@ -8322,8 +8322,12 @@ ShellRoot {
         ShellSettings._loaded = false
         settingsStore.loadFailed(FileViewError.FileNotFound)
         root._check(!deniedFirst && !deniedTray && !deniedWrites
-                && ShellSettings.firstRun && ShellSettings.trayWidget && settingsStore.writeAllowed,
-            "only a first start with no settings file turns the tray on, and an unreadable one saves nothing")
+                && ShellSettings.firstRun && settingsStore.writeAllowed,
+            "only a first start with no settings file is a new profile, and an unreadable one saves nothing")
+        root._check(ShellSettings._defaults.trayWidget === true
+                && SettingsMigrations.migrate({ barHeight: 40 }, 5, 6).value.trayWidget === false
+                && SettingsMigrations.migrate({ trayWidget: true }, 5, 6).value.trayWidget === true,
+            "the tray is on by default, so a new profile shows it unmarked, and a file from before keeps it off")
         ShellSettings._firstRun = false
         ShellSettings._readError = readErrorWas
         ShellSettings.trayWidget = trayWas
@@ -14460,8 +14464,8 @@ ShellRoot {
             "without page tables to compare, the pool assumes ordinary pages")
         root._check(SysInfo.gpuReclaimKb("nr_anon_pages 25\n", gpuMem) === 0,
             "a kernel that does not count the pool leaves the reading alone")
-        root._check(!ShellSettings.firstRun && !ShellSettings.trayWidget,
-            "a profile that already has a settings file is not greeted as a new one, and keeps the tray's default")
+        root._check(!ShellSettings.firstRun && ShellSettings.trayWidget,
+            "a profile that already has a settings file is not greeted as a new one, and shows the tray by default")
         ShellSettings._firstRun = true
         ShellSettings.markFirstRunSeen()
         root._check(!ShellSettings.firstRun,
