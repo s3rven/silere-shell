@@ -152,6 +152,14 @@ Row {
                 && (_loader.item.contentVisible !== undefined ? _loader.item.contentVisible
                     : _loader.item.show !== undefined ? wanted && _loader.item.show
                     : show)
+                && !squeezedOut
+            readonly property real fitLimit: Math.floor(flexibleWidth * zone.textFitScale)
+            // a text cut below two glyphs, or half a short one, leaves with its dividers and returns only past the room
+            // they free: that room alone would bring it straight back, then take it away again
+            property bool squeezedOut: false
+            onFitLimitChanged: squeezedOut = flexible && fitLimit < flexibleWidth
+                && fitLimit < Math.min(flexibleWidth / 2, 2 * Metrics.glyphSlotWidth)
+                    + (squeezedOut ? 2 * Metrics.dividerSpanFor(zone.compact) : 0)
             readonly property bool flexible: key === "windowTitle" || key === "media"
             readonly property real flexibleWidth: flexible && _loader.item
                 ? Math.ceil(_loader.item.preferredWidth) : 0
@@ -235,7 +243,7 @@ Row {
             Binding {
                 target: _slot.flexible ? _loader.item : null
                 property: "layoutWidthLimit"
-                value: Math.floor(_slot.flexibleWidth * zone.textFitScale)
+                value: _slot.squeezedOut ? 0 : _slot.fitLimit
                 when: _slot.flexible && _loader.item !== null
             }
 

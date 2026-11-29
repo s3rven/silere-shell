@@ -120,6 +120,7 @@ settings file carries its own `__version` and migrates separately.
 - On a crowded bar, a long window or media title shortens before Auto tighten tightens the widgets.
 - On a tightened bar, a widget coming or going (a song, a call, the charger) no longer stretches the whole bar out and
   back.
+- A title squeezed off a crowded bar takes its dividers with it instead of leaving two side by side.
 - On a desktop, hovering the battery pill for a low mouse or keyboard names the device.
 - On a laptop without power modes (TLP, auto-cpufreq), clicking the battery opens its details in Home.
 - Off Arch, the package update widget draws a package, not the arrows the Silere update widget uses.

@@ -6581,6 +6581,43 @@ ShellRoot {
                     "a bar widget folding away gives up its divider as the fold starts, not in one step after it")
                 foldZone.destroy()
             }
+            // a title cut to a sliver leaves with its dividers, and the room they free alone does not bring it back
+            {
+                const was = { mode: ShellSettings.barSeparatorMode, title: ShellSettings.showWindowTitle }
+                ShellSettings.barSeparatorMode = "widgets"
+                ShellSettings.showWindowTitle = true
+                const squeezeZone = Qt.createComponent("modules/bar/BarZone.qml").createObject(barFixtureHost, {
+                    orderKeys: ["network", "windowTitle", "volume"], compact: false, height: 36,
+                    widgetComponents: { network: barCenterFactory, windowTitle: barFlexibleFactory, volume: barCenterFactory }
+                })
+                const keysAre = keys => squeezeZone.visibleKeys.join(",") === keys
+                const settle = keys => {
+                    const deadline = Date.now() + 1000
+                    while (!keysAre(keys) && Date.now() < deadline) discoveryClock.wait(10)
+                    return keysAre(keys)
+                }
+                const all = "network,windowTitle,volume"
+                const whole = settle(all)
+                const title = root._findTrayNode(squeezeZone, item => item.preferredWidth !== undefined)
+                squeezeZone.textFitScale = 0.1
+                const out = settle("network,volume") && title.layoutWidthLimit === 0 && title.implicitWidth === 0
+                // inside the room the two dividers free: still out
+                squeezeZone.textFitScale = (2 * Metrics.glyphSlotWidth + Metrics.dividerSpanFor(false)) / 180
+                discoveryClock.wait(40)
+                const held = keysAre("network,volume") && title.layoutWidthLimit === 0
+                squeezeZone.textFitScale = 0.8
+                const back = settle(all) && title.layoutWidthLimit === 144
+                title.preferredWidth = 26
+                squeezeZone.textFitScale = 0.9
+                discoveryClock.wait(40)
+                const shortKept = keysAre(all) && title.layoutWidthLimit === 23
+                root._check(whole && out && held && back,
+                    "a title cut below two glyphs leaves the bar with its dividers and returns only past the room they free")
+                root._check(shortKept, "a short title trimmed a little keeps its place and dividers")
+                squeezeZone.destroy()
+                ShellSettings.barSeparatorMode = was.mode
+                ShellSettings.showWindowTitle = was.title
+            }
             const valuesWas = ShellSettings.valuesOnHover
             ShellSettings.valuesOnHover = false
             const zone = Qt.createComponent("modules/bar/BarZone.qml").createObject(barFixtureHost, {
