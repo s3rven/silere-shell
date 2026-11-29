@@ -170,7 +170,8 @@ settings file carries its own `__version` and migrates separately.
 - In the calendar, Tab skips the two back-to-today targets while today's month is already shown.
 - Quick actions shows Airplane Mode only with both Wi-Fi and Bluetooth; with one radio it repeated that radio's row
   in the opposite state.
-- Quick actions lights Power Mode for Power Saver as well as Performance, as Home does.
+- Quick actions lights Power Mode for Power Saver as well as Performance, as Home does. A failed switch keeps the
+  active mode visible in Home, Quick actions and the power list, with an error indication.
 - Show & order says Needs UPower for the battery without UPower, and that hiding the clock hides its status marks
   too.
 - Settings › System › Keybinds reads a hyprlang `workspace, -1` bind as going to the previous workspace, not to

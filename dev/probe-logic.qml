@@ -10931,6 +10931,26 @@ ShellRoot {
             Network.vpnAddress = ""
             home.active = true
             home.settleVisual(true)
+            {
+                const tools = SystemTools._tools
+                const lastError = PowerProfiles.lastError
+                SystemTools._tools = Object.assign({}, tools, { busctl: true, "@powerprofiles": true })
+                PowerProfiles.lastError = "Permission denied"
+                const mode = PowerProfiles.label || "Unavailable"
+                const modeRow = root._findTrayNode(home, item => item.title === "Power Mode")
+                root._check(modeRow && modeRow.status === mode + " · Permission denied",
+                    "Home keeps the active power mode beside the reason a change failed")
+                const railType = Qt.createComponent("modules/menu/PowerRailContent.qml")
+                const rail = railType.createObject(host.contentItem, { active: false, width: 142 })
+                const railRow = root._findTrayNode(rail, item => item.dangerous
+                    && (item.label === mode || item.label === "Failed"))
+                root._check(railRow && railRow.label === mode && railRow.Accessible.description === "Permission denied",
+                    "the power rail keeps the active mode and announces a failed change")
+                if (rail) rail.destroy()
+                railType.destroy()
+                SystemTools._tools = tools
+                PowerProfiles.lastError = lastError
+            }
             if (vpn) {
                 // The fixture has no NetworkManager; reveal its connectivity group explicitly.
                 for (let item = vpn; item && item !== home; item = item.parent) item.visible = true

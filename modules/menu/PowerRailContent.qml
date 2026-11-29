@@ -22,11 +22,6 @@ Item {
         : Battery.onAc ? "AC"
         : "Battery"
     readonly property string _batteryValue: Battery.label
-    // "Performance · throttled" overflows the rail at every size; degraded rides the row tint and the Now page says the word
-    readonly property string _profileValue: PowerProfiles.changing ? "Changing…"
-        : PowerProfiles.lastError.length > 0 ? "Failed"
-        : PowerProfiles.profile !== "" ? PowerProfiles.label
-        : "Unavailable"
 
     // the rail is built on each open with active already set, which runs no change handler
     Component.onCompleted: if (active) root._opened()
@@ -61,8 +56,9 @@ Item {
             PowerRailRow {
                 visible: PowerProfiles.available
                 width: parent.width
-                label: root._profileValue
-                glyph: PowerProfiles.glyph
+                label: PowerProfiles.controlLabel
+                glyph: PowerProfiles.lastError.length > 0 ? "󰀪" : PowerProfiles.glyph
+                Accessible.description: PowerProfiles.lastError
                 dangerous: PowerProfiles.degraded || PowerProfiles.lastError.length > 0
                 enabled: PowerProfiles.available && PowerProfiles.profile !== ""
                     && !PowerProfiles.changing

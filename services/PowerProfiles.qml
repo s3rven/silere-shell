@@ -56,6 +56,7 @@ Singleton {
         root.profile, UPower.PowerProfiles.degradationReason)
 
     readonly property string label: root.labelFor(root.profile)
+    readonly property string controlLabel: root.changing ? "Changing…" : root.label || "Unavailable"
     readonly property string glyph: root.glyphFor(root.profile)
 
     function labelFor(name: string): string {

@@ -319,10 +319,7 @@ FittedPopupWindow {
                 warning: PowerProfiles.degraded
                 detailText: PowerProfiles.lastError.length > 0 ? PowerProfiles.lastError
                     : PowerProfiles.degraded ? "Performance is limited by the system" : ""
-                stateText: PowerProfiles.changing ? "Changing…"
-                         : PowerProfiles.lastError.length > 0 ? "Failed"
-                         : PowerProfiles.label.length > 0 ? PowerProfiles.label
-                         : "Unavailable"
+                stateText: PowerProfiles.controlLabel
                 onTriggered: PowerProfiles.cycle()
             }
             GroupBreak { visible: _wifiRow.visible || _btRow.visible || _airRow.visible }

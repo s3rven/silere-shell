@@ -674,11 +674,9 @@ PageShell {
                     title: "Power Mode"
                     // the mode reads as a subtitle, as Bluetooth's device does: a value is wider than
                     // a switch and pushed this chevron out of the column the rows above share
-                    status: PowerProfiles.lastError.length > 0 ? PowerProfiles.lastError
-                          : PowerProfiles.changing ? "Changing…"
-                          : PowerProfiles.profile === "" ? "Unavailable"
-                          : PowerProfiles.degraded ? PowerProfiles.label + " · Throttled"
-                          : PowerProfiles.label
+                    status: PowerProfiles.controlLabel + (PowerProfiles.lastError.length > 0
+                          ? " · " + PowerProfiles.lastError
+                          : !PowerProfiles.changing && PowerProfiles.degraded ? " · Throttled" : "")
                     reserveSwitchSlot: true
                     accentColor: PowerProfiles.lastError.length > 0 || PowerProfiles.degraded
                         ? Theme.error : Theme.accent
