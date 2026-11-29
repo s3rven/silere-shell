@@ -185,6 +185,8 @@ settings file carries its own `__version` and migrates separately.
   view without scrolling the menu.
 - With the OSD shown in the bar, the mouse wheel over it keeps changing the volume, microphone or brightness it shows,
   instead of losing every notch after the first while it covers a centred Volume or Brightness widget.
+- When Hyprland's event socket goes quiet and nothing restarts Silere (it was started outside its service), a
+  notification says so and names `silere restart`, instead of the bar silently stopping at the last workspace.
 - A failed Matugen repair in Settings › System › Overview says what stopped it (Matugen not installed, a
   `[templates.silere-shell]` entry Silere did not write), instead of naming an installer path to run.
 - Settings no longer marks Devices as changed for a custom lock command or a display list that is folded out of sight.

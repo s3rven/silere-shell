@@ -116,6 +116,16 @@ Singleton {
         }
     }
 
+    // Quickshell never reconnects Hyprland's event socket, and a reload keeps the dead one: only a restart recovers
+    Connections {
+        target: Compositor
+        function onEventsLostChanged() {
+            if (Compositor.eventsLost) root._send("Silere lost track of Hyprland",
+                "Workspaces and window titles stop following until Silere restarts. Run silere restart.",
+                "normal", "dialog-warning")
+        }
+    }
+
     function _checkBattCrit(): void {
         if (Battery.available && Battery.critical && Battery.alertWarning === "critical"
                 && ShellSettings.osdBatteryWarn && !_battCritSent) {

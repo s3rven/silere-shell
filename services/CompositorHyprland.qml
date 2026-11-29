@@ -203,12 +203,15 @@ QtObject {
         timeoutMs: 5000
         command: ["systemctl", "--user", "--no-block", "try-restart", "silere-shell.service"]
     }
+    // set only where nothing restarts the shell: started outside the unit, it would stay blind with no word but the log
+    property bool eventsLost: false
     function _eventSocketDead(): void {
         root._socketDead = true
         const restart = root._unitRunsHere
         console.warn("silere-shell: the hyprland event socket went silent"
             + (restart ? "; restarting the shell" : "; restart the shell to recover"))
         if (restart) _socketRestart.running = true
+        else root.eventsLost = true
     }
 
     property Binding _luaDispatch: Binding {

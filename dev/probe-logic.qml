@@ -10089,8 +10089,11 @@ ShellRoot {
             hypr._socketConfirm.triggered()
             root._check(liveOk && armedOnly && lateOk && hypr._socketDead,
                 "focus flips with socket events stay healthy; events landing after three silent flips keep the shell up, silence after them marks the socket dead")
+            root._check(hypr.eventsLost === !hypr._unitRunsHere && Compositor.eventsLost === hypr.eventsLost,
+                "a dead event socket that no unit restarts is reported, so the shell can say so instead of only logging it")
             hypr._socketConfirm.stop()
             hypr._socketDead = false
+            hypr.eventsLost = false
             hypr._silentFlips = 0
             hypr._seqAtFlip = -1
             // the queued events land, then one more flip comes just before the deadline, its own event not yet read

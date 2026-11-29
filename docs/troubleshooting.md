@@ -70,6 +70,12 @@ a `git pull`, a local edit) can fail against the version still running. Press Re
 "A Silere panel could not load" notification, or run `silere restart`. If it fails again, `silere log` shows the
 error.
 
+### Workspaces and window titles stop following on Hyprland
+
+Hyprland can close the socket that tells Silere about workspaces and focus, and Quickshell does not reconnect it,
+so the bar stays where it was. Started by `silere-shell.service`, Silere restarts itself; started any other way, it
+says "Silere lost track of Hyprland". Run `silere restart`. A reload keeps the closed socket.
+
 ### A shell update is blocked by local edits
 
 `silere repair` previews the edited files. `silere repair --apply` saves the edits in a Git stash and restores the
