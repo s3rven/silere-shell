@@ -238,6 +238,7 @@ settings file carries its own `__version` and migrates separately.
 - An interrupted update blocked by local changes gives the repair command, instead of pointing at its journal.
 - `silere stat` suggests `silere status`, not `silere stop`.
 - `silere menu --help` prints its usage instead of opening Settings.
+- `silere set wifi ON` and `silere set wifi yes` work, as they do for a setting.
 - `silere indicator set` refuses a glyph of more than one character, which ran over the next widget; words go in the
   text.
 - A mistyped option to `silere update`, `status`, `log`, `stop`, `restart`, `use`, `link` or `uninstall` names that

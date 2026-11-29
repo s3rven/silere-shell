@@ -15195,6 +15195,7 @@ ShellRoot {
             "leaving airplane mode with nothing latched restores both radios")
         const awakeNow = QuickActionsState.stateOf("keepAwake")
         root._check(QuickActionsState.setState("keepAwake", awakeNow) === awakeNow
+                && QuickActionsState.setState("keepAwake", awakeNow === "on" ? " YES" : "No") === awakeNow
                 && QuickActionsState.stateOf("keepAwake") === awakeNow
                 && QuickActionsState.setState("keepAwake", "maybe").startsWith("error:")
                 && QuickActionsState.stateOf("teleport").indexOf("valid: dnd, presentation") >= 0

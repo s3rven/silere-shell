@@ -47,7 +47,10 @@ AnchoredPopupState {
             if (modes.indexOf(value) < 0) return "error: no power mode named " + value + "; valid: " + modes.join(", ")
             return PowerProfiles.setProfile(value) ? value : "error: a power profile change is already in flight"
         }
-        const want = value === "on" || value === "true" ? "on" : value === "off" || value === "false" ? "off" : ""
+        // as `silere set` takes a setting: ON, yes and true all mean on
+        const word = String(value).trim().toLowerCase()
+        const want = word === "on" || word === "yes" || word === "true" ? "on"
+            : word === "off" || word === "no" || word === "false" ? "off" : ""
         if (want.length === 0) return "error: " + name + " takes on or off"
         return want === now ? now : _ipc[name]()
     }
