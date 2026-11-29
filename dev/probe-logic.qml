@@ -9105,6 +9105,10 @@ ShellRoot {
                 && MenuState.searchSettings("   ").length === 0
                 && MenuState.searchSettings("!!!").length === 0,
             "empty and punctuation-only settings queries show no results")
+        root._check(MenuState.searchSettings("move widget").length > 0
+                && MenuState.searchSettings("move widget")[0].section === "widgets"
+                && MenuState.searchSettings("reactive").some(row => row.section === "underline"),
+            "settings search finds Widgets by the verbs people use to lay out the bar")
         root._check(MenuState.searchSettings("FONT").some(row => row.section === "interface")
                 && MenuState.searchSettings("transparency").some(row => row.section === "theme")
                 && MenuState.searchSettings("do not disturb").some(row => row.section === "popups")

@@ -120,7 +120,7 @@ AnchoredPopupState {
         surface: "bar position top bottom size shape corners rounded floating margin tooltip",
         underline: "underline glow screenshot pulse activity",
         separators: "spacing gaps padding dividers compact",
-        widgets: "widgets show hide arrange reorder left center right tray all apps layout caps lock",
+        widgets: "widgets show hide arrange reorder move drag add remove position place left center right tray all apps layout caps lock",
         workspaces: "workspaces desktops markers numbers apps icons",
         clock: "clock time date calendar week sunday monday seconds twelve hour twenty four hour 12h 24h am pm temperature forecast",
         media: "music now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
@@ -152,6 +152,8 @@ AnchoredPopupState {
         osdChargedNotify: "charging",
         uiScale: "scaling",
         trayWidget: "systray",
+        barIconSize: "tray",
+        underlineGlow: "reactive",
         systemRings: "rings circles gauges",
         weatherUnit: "celsius fahrenheit"
     })
