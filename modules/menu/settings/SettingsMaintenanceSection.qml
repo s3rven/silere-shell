@@ -134,6 +134,9 @@ Column {
             tool("󰕾", "Sound settings", "pwvucontrol")
         if (!SystemTools.hasCava)              tool("󰝚", "Audio visualizer", "cava")
         if (!PowerProfiles.available)          tool("󰾅", "Power profiles", "power-profiles-daemon")
+        // Quickshell reads networks through NetworkManager alone: under iwd or systemd-networkd the widget and Wi-Fi vanish
+        if (!Network.toolAvailable)
+            add(optional, "󰤭", "Network controls", "Not running; the network widget and Wi-Fi are hidden", "NetworkManager", true)
         // loginctl lock-session locks nothing itself: only an idle daemon can answer it with a locker
         if (Settings.lockCommand.length === 0
                 || ShellSettings.lockProvider === "auto" && Settings.autoLockProvider === "loginctl") {
