@@ -42,6 +42,8 @@ PageShell {
     readonly property bool _showAppsButton: (root._pageLoader?.compactNavigation ?? false)
         && Notifications.historyApps.length > 1
     signal appsRequested()
+    // the last entry was deleted from the keyboard and nothing on the page can take the keys
+    signal railFocusRequested()
 
     function focusAppsButton(): void {
         if (_appsButton.visible && _appsButton.enabled) _appsButton.forceActiveFocus(Qt.TabFocusReason)
@@ -107,6 +109,7 @@ PageShell {
             if (!root.active || !root.enabled || !root.visible || !MenuState.open) return
             if (root.rowCount > 0 && root._focusRow(Math.min(index, root.rowCount - 1))) return
             if (root.hasHistory) _searchInput.forceActiveFocus(Qt.TabFocusReason)
+            else root.railFocusRequested()
         }
     }
 

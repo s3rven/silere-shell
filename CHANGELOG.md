@@ -136,6 +136,7 @@ settings file carries its own `__version` and migrates separately.
 #### Menu, Home and settings fixes
 
 - Settings search finds the underline's strength slider, instead of landing on its Mode.
+- Deleting the last notification history entry from the keyboard hands the keys back to the side rail.
 - An Undo restore whose save had to wait (an outside edit being read, a write retried) spends its backup once saved, so
   it can no longer put the old settings back over newer ones later.
 - On a new install, Settings › Widgets no longer marks the system tray as changed, and resetting the widgets keeps it

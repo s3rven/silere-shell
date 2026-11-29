@@ -956,6 +956,7 @@ FittedPopupWindow {
                             target: recentLoader.item
                             function onContentReadyChanged() { panel._scheduleTabHeightRelease() }
                             function onAppsRequested() { panel.openNav() }
+                            function onRailFocusRequested() { Qt.callLater(rail.focusActiveTab) }
                         }
                     }
 
