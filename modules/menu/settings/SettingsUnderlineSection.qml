@@ -71,6 +71,8 @@ Column {
             SliderRow {
                 glyph: "󰃠"
                 label: ShellSettings.underlineGlow ? "Glow strength" : "Line strength"
+                // the row swaps its key with the mode, so search lands here rather than on the Mode chip
+                searchKey: ShellSettings.underlineGlow ? "glowStrength" : "barLineStrength"
                 value: ShellSettings.underlineGlow ? ShellSettings.glowStrength : ShellSettings.barLineStrength
                 // every glow layer is pinned by 1.75 (0.42/0.24 is the last to clamp), so the
                 // travel stops there; the static line's alpha has room to 4.09 and is capped by taste
