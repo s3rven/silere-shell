@@ -7,6 +7,7 @@ import Quickshell.Io
 import "config"
 import "services"
 import "modules/bar"
+import "modules/menu"
 import "modules/traymenu"
 
 // run through test-tray-keys.sh: a virtual KWin, a private bus and dev/fake-tray-menu.py's two apps.
@@ -21,6 +22,7 @@ ShellRoot {
 
     Bar { id: bar; targetScreen: root.screen0 }
     TrayMenuPopup { id: tray; targetScreen: root.screen0 }
+    MenuWindow { id: menu; targetScreen: root.screen0 }
 
     Process {
         id: ipc
@@ -211,6 +213,28 @@ ShellRoot {
         const hidden = root.call()
         root.check(hidden.indexOf("error:") === 0 && !TrayMenuState.open,
             "tray toggle with the tray hidden answers with an error (" + hidden + ")")
+
+        // Right on a rail tab, then Up before its page takes the keys: a page landing late leaves them on the rail
+        const railFocus = () => {
+            const item = menu.popupCard ? menu.popupCard.Window.activeFocusItem : null
+            return item && item.glyph !== undefined && item.label !== undefined ? String(item.label) : ""
+        }
+        MenuState.keybindToggle()
+        for (let i = 0; i < 60 && railFocus() === ""; i++) root.wait(50)
+        const start = railFocus()
+        root.key(Qt.Key_Down, 150)
+        const above = railFocus()
+        root.key(Qt.Key_Down, 150)
+        const next = railFocus()
+        // Settings' first open: its section list lands well after the Up
+        root.keys.keyClick(Qt.Key_Right)
+        root.keys.keyClick(Qt.Key_Up)
+        root.wait(900)
+        root.check(start === "Home" && next === "Settings" && railFocus() === above,
+            "Right on a tab then Up before its page shows leaves the keys on the rail ("
+                + [start, above, next, railFocus() || "the page"].join(" > ") + ")")
+        MenuState.close()
+        root.wait(300)
     }
 
     Timer {

@@ -152,6 +152,8 @@ settings file carries its own `__version` and migrates separately.
   the focus on its tab, so the arrow keys move at once, as in Quick actions and tray menus.
 - After Enter on the calendar's Today or month title, Escape out of the power list, or Ctrl+Tab to another page, the
   focus ring stays where you pressed or moves to the new tab, instead of going nowhere.
+- Right on a menu tab whose page is still loading no longer pulls the keys into it once you have moved on along the
+  rail.
 - Settings search finds the Roundness row, lands on the accent swatches for accent instead of flashing Source above
   them, and Enter hands the keyboard to the row it found.
 - A key or wheel step on the Night Light, display brightness or seek slider still applies when Escape or closing the

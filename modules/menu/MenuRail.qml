@@ -40,9 +40,12 @@ Item {
     function enterTab(index: int): void {
         if (rail.menu.activeTab !== index) rail.menu.switchTab(index)
         rail._enterTries = 0
+        rail._enterFrom = rail.Window.window ? rail.Window.window.activeFocusItem : null
         _enterRetry.restart()
     }
     property int _enterTries: 0
+    // where Right was pressed: a page landing after the keys moved on along the rail no longer pulls them in
+    property Item _enterFrom: null
     Timer {
         id: _enterRetry
         interval: 40
@@ -53,7 +56,8 @@ Item {
     }
     function _keysOnRail(): bool {
         const window = rail.Window.window
-        return window !== null && rail._within(window.activeFocusItem, _railNav)
+        return window !== null && window.activeFocusItem === rail._enterFrom
+            && rail._within(window.activeFocusItem, _railNav)
     }
     function _within(item, ancestor): bool {
         for (let it = item; it; it = it.parent) if (it === ancestor) return true
