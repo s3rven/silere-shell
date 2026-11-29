@@ -188,6 +188,8 @@ settings file carries its own `__version` and migrates separately.
   view without scrolling the menu.
 - With the OSD shown in the bar, the mouse wheel over it keeps changing the volume, microphone or brightness it shows,
   instead of losing every notch after the first while it covers a centred Volume or Brightness widget.
+- Settings › System › Overview says an unreadable notification history file stops history saving until it is moved
+  aside, and a failed save names a full or read-only disk.
 - A shell whose font is not installed (the default, or one carried over in a settings file) takes another installed
   Nerd Font from the start, instead of drawing boxes until Settings › Appearance › Interface was opened.
 - `silere doctor` says when an external monitor's brightness cannot work: no `/dev/i2c` devices (the i2c-dev module is

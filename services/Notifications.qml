@@ -599,16 +599,18 @@ Singleton {
         }
         onLoadFailed: error => {
             _diskStore.writeAllowed = error === FileViewError.FileNotFound
-            root.storeError = _diskStore.writeAllowed ? "" : "History file could not be read"
+            root.storeError = _diskStore.writeAllowed ? "" : root.unreadableHistory
         }
         onSaved: root.storeError = ""
         onSaveFailed: error => {
-            root.storeError = "History could not be saved"
+            root.storeError = "Could not save history; the disk may be full or read-only"
             console.warn("silere-shell: failed to save notifications.json:", error)
         }
     }
     // shown in Maintenance: history stops saving on either, and nothing else says so
     property string storeError: ""
+    // the file is kept, not saved over: it may still hold history, so the way out is the person's to take
+    readonly property string unreadableHistory: "Unreadable, so history is not saved; move the file aside to start anew"
 
     // seen and times describe notifications the server still owns, and no server outlives a
     // restart; persisting them only lets a reissued id inherit a dead session's flags
@@ -661,7 +663,7 @@ Singleton {
         } catch (e) {
             // a file we could not read may still hold history; writing this session over it loses it
             _diskStore.writeAllowed = false
-            root.storeError = "History file could not be read"
+            root.storeError = root.unreadableHistory
             console.warn("silere-shell: bad notifications.json, ignoring:", String(e))
         }
     }
