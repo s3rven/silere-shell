@@ -12144,6 +12144,22 @@ ShellRoot {
         SystemTools.checking = checkingWas
         SystemTools.lastError = lastErrorWas
         SystemTools._scanRevision = revisionWas
+        {
+            const idleDeadline = Date.now() + 15000
+            while (SystemTools.checking && Date.now() < idleDeadline) discoveryClock.wait(20)
+            const railType = Qt.createComponent("modules/menu/PowerRailContent.qml")
+            SystemTools._lastScanMs = Date.now() - 60000
+            const stale = railType.createObject(barFixtureHost, { active: true, width: 240 })
+            const rescanned = SystemTools.checking
+            const doneDeadline = Date.now() + 15000
+            while (SystemTools.checking && Date.now() < doneDeadline) discoveryClock.wait(20)
+            const fresh = railType.createObject(barFixtureHost, { active: true, width: 240 })
+            root._check(stale && rescanned && fresh && !SystemTools.checking,
+                "opening the power list rescans stale tools, so Lock finds a locker installed since, and leaves a fresh scan alone")
+            if (stale) stale.destroy()
+            if (fresh) fresh.destroy()
+            railType.destroy()
+        }
         const cpuActiveWas = SysInfo._active
         const cpuTotalWas = SysInfo._lastCpuTotal
         const cpuIdleWas = SysInfo._lastCpuIdle

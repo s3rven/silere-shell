@@ -29,12 +29,18 @@ Item {
         : "Unavailable"
 
     // the rail is built on each open with active already set, which runs no change handler
-    Component.onCompleted: if (active) Session.refresh()
+    Component.onCompleted: if (active) root._opened()
     onActiveChanged: {
-        if (active) { Session.refresh(); return }
+        if (active) { root._opened(); return }
         _powOut.disarm()
         _powReb.disarm()
         _powOff.disarm()
+    }
+
+    // the Lock row takes its locker from the tool scan: one installed after a "Nothing answered" alert is found on the next open
+    function _opened(): void {
+        Session.refresh()
+        SystemTools.refreshIfStale(10000)
     }
 
     function _runAction(command, title: string, session = true): void {

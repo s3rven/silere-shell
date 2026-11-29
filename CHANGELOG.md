@@ -234,6 +234,7 @@ settings file carries its own `__version` and migrates separately.
 - A keyboard light that was swapped while its level was being set says so, instead of blaming UPower permissions.
 - A computer with no CPU sensor Silere can read stops scanning for one every minute after five minutes.
 - On a computer without a keyboard light, the open menu no longer looks for one every 15 seconds.
+- Lock uses a locker installed while Silere runs from the next time the power list opens, instead of after a restart.
 
 #### Hooks, commands, install and updates fixes
 
