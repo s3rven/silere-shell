@@ -72,7 +72,8 @@ settings file carries its own `__version` and migrates separately.
   10 MB is skipped, as a web one already was.
 - A notification card cut off mid-exit (a monitor unplugged, nothing drawing) or dismissed before it finished
   appearing no longer stays open, slides back in or comes back on another monitor.
-- A card folded away behind newer ones and back keeps its countdown instead of starting it over.
+- A card that starts folding away behind newer ones and gets its place back before it is gone keeps its countdown
+  instead of starting it over.
 - Notification timeouts wait while the calendar or a tray menu is open too, not only the menu and quick actions.
 - A volume or brightness script replacing its notification no longer makes the cards below it dip and slide back.
 - A notification card you hovered stays open while the pointer is still on the stack, so the card below no longer
