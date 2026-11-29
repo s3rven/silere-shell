@@ -224,7 +224,7 @@ Singleton {
                 + " not answer DDC/CI. Switch off its control under Devices if it has none."
             : found.length > 0
             ? "Some external displays could not be read. Showing available brightness controls."
-            : "Could not read external displays. Check DDC/CI support and I2C permissions."
+            : "Could not read external displays. silere doctor checks DDC/CI access."
         root._lastScan = complete ? Date.now() : 0
     }
 

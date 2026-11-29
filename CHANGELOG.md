@@ -188,6 +188,8 @@ settings file carries its own `__version` and migrates separately.
   view without scrolling the menu.
 - With the OSD shown in the bar, the mouse wheel over it keeps changing the volume, microphone or brightness it shows,
   instead of losing every notch after the first while it covers a centred Volume or Brightness widget.
+- `silere doctor` says when an external monitor's brightness cannot work: no `/dev/i2c` devices (the i2c-dev module is
+  not loaded) or none that opens for you, and Settings points there when no external display could be read.
 - Settings says the config folder is read-only or another user's (after a `sudo` run) when that is why nothing saves,
   instead of "Could not create" a folder that is there.
 - When Hyprland's event socket goes quiet and nothing restarts Silere (it was started outside its service), a

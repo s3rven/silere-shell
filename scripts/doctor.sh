@@ -364,6 +364,23 @@ optional_any "network settings" "advanced Wi-Fi + VPN settings" nm-connection-ed
 # the order Settings.terminalPrefix tries: xdg-terminal-exec honours the user's own choice
 optional_any "terminal" "terminal tools such as nmtui open in it" xdg-terminal-exec kitty foot ghostty alacritty wezterm konsole
 optional_tool ddcutil "optional external monitor brightness"
+# with an external monitor plugged in, DDC/CI needs /dev/i2c-*: missing without the i2c-dev module, closed without
+# ddcutil's udev rule or the i2c group. A laptop panel alone needs neither
+external_display=0
+for drm_status in /sys/class/drm/card*-*/status; do
+    case "$drm_status" in *-eDP-*|*-LVDS-*|*-DSI-*) continue ;; esac
+    drm_state=""; read -r drm_state 2>/dev/null < "$drm_status" || true
+    [ "$drm_state" != connected ] || { external_display=1; break; }
+done
+if command -v ddcutil >/dev/null 2>&1 && [ "$external_display" -eq 1 ]; then
+    i2c_open=0
+    for i2c_dev in /dev/i2c-*; do [ -r "$i2c_dev" ] && [ -w "$i2c_dev" ] && { i2c_open=1; break; }; done
+    if ! compgen -G '/dev/i2c-*' >/dev/null; then
+        warn "DDC/CI" "no /dev/i2c devices, so external monitor brightness is off; load i2c-dev (sudo modprobe i2c-dev)"
+    elif [ "$i2c_open" -eq 0 ]; then
+        warn "DDC/CI" "no /dev/i2c device opens for you; see https://www.ddcutil.com/i2c_permissions/"
+    fi
+fi
 optional_tool busctl "notification daemon check"
 optional_any "power actions" "suspend, reboot, shut down" systemctl loginctl
 optional_any "updates" "update count widget" checkupdates apt dnf zypper xbps-install
