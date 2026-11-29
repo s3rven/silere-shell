@@ -13262,6 +13262,40 @@ ShellRoot {
         PowerProfiles.profileChanged()
         root._check(PowerProfiles.lastError === "",
             "a power mode that moves after a timed-out change, or by the mode key, clears the failure")
+        const preferenceKey = Battery.onBattery ? "powerProfileBattery" : "powerProfileAc"
+        const preferenceWas = ShellSettings[preferenceKey]
+        const outsideChoice = { name: "performance", onBattery: Battery.onBattery }
+        const request = { key: preferenceKey, name: "power-saver", previousOutsideChoice: outsideChoice }
+
+        ShellSettings.powerProfileRemember = true
+        PowerProfiles._outsidePending = outsideChoice
+        PowerProfiles._pendingPreference = request
+        PowerProfiles._acceptSetResult(0, false, "")
+        PowerProfiles._outsideHoldTimer.triggered()
+        root._check(ShellSettings[preferenceKey] === "power-saver",
+            "a successful power mode selection supersedes an earlier outside choice still settling")
+
+        PowerProfiles._outsidePending = outsideChoice
+        PowerProfiles._pendingPreference = request
+        PowerProfiles._acceptSetResult(1, false, "Permission denied")
+        PowerProfiles._outsideHoldTimer.triggered()
+        root._check(ShellSettings[preferenceKey] === "performance",
+            "a failed power mode selection leaves the earlier outside choice eligible to save")
+
+        PowerProfiles._outsidePending = { name: "balanced", onBattery: Battery.onBattery }
+        PowerProfiles._pendingPreference = request
+        PowerProfiles._acceptSetResult(0, false, "")
+        PowerProfiles._outsideHoldTimer.triggered()
+        root._check(ShellSettings[preferenceKey] === "balanced",
+            "an outside power mode choice made after a pending selection stays eligible to save")
+
+        ShellSettings.powerProfileRemember = false
+        PowerProfiles._outsidePending = outsideChoice
+        PowerProfiles._outsideHoldTimer.triggered()
+        root._check(ShellSettings[preferenceKey] === "balanced",
+            "a queued outside power mode choice does not save after remembering is disabled")
+        ShellSettings[preferenceKey] = preferenceWas
+        ShellSettings.powerProfileRemember = rememberProfileWas
         SystemTools._tools = { "@powerprofiles": true }
         root._check(!PowerProfiles.available, "a detected daemon without a write tool does not advertise a usable control")
         SystemTools._tools = { busctl: true, powerprofilesctl: true }

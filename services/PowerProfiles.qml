@@ -99,7 +99,8 @@ Singleton {
         if (want !== root.profile) root._apply(want, rememberFor)
         else {
             root.lastError = ""
-            if (rememberFor.length > 0) ShellSettings[rememberFor] = want
+            if (rememberFor.length > 0)
+                root._rememberExplicitChoice(rememberFor, want, root._outsidePending)
         }
         return true
     }
@@ -107,8 +108,20 @@ Singleton {
     function _apply(want: string, rememberFor: string): void {
         if (!SystemTools.writesDevices) return
         root.lastError = ""
-        root._pendingPreference = rememberFor.length > 0 ? { key: rememberFor, name: want } : null
+        root._pendingPreference = rememberFor.length > 0
+            ? { key: rememberFor, name: want, previousOutsideChoice: root._outsidePending } : null
         _set.exec(root.commandFor(want, SystemTools.hasPowerProfilesCtl, SystemTools.hasBusctl))
+    }
+
+    function _rememberExplicitChoice(key: string, name: string, previousOutsideChoice): void {
+        // keep a later mode-key change eligible to settle, and leave the other power source alone
+        const pending = root._outsidePending
+        if (pending && pending === previousOutsideChoice
+                && pending.onBattery === (key === "powerProfileBattery")) {
+            root._outsidePending = null
+            _outsideHold.stop()
+        }
+        ShellSettings[key] = name
     }
 
     function profileForSource(onBattery: bool, ac: string, battery: string, current: string): string {
@@ -140,7 +153,8 @@ Singleton {
         onTriggered: {
             const pending = root._outsidePending
             root._outsidePending = null
-            if (!pending || pending.onBattery !== Battery.onBattery || _sourceSettle.running) return
+            if (!pending || !ShellSettings.powerProfileRemember || !root.available
+                    || pending.onBattery !== Battery.onBattery || _sourceSettle.running) return
             const key = pending.onBattery ? "powerProfileBattery" : "powerProfileAc"
             if (ShellSettings[key] !== pending.name) ShellSettings[key] = pending.name
         }
@@ -214,7 +228,7 @@ Singleton {
             : code === 0 ? "" : SafeText.lastNonEmptyLine(
                 error, "Could not change the power mode", 160)
         if (!timedOut && code === 0 && preference && ShellSettings.powerProfileRemember)
-            ShellSettings[preference.key] = preference.name
+            root._rememberExplicitChoice(preference.key, preference.name, preference.previousOutsideChoice)
     }
 
     onAvailableChanged: if (!root.available) {

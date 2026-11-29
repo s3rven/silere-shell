@@ -247,6 +247,7 @@ settings file carries its own `__version` and migrates separately.
 - A computer with no CPU sensor Silere can read stops scanning for one every minute after five minutes.
 - On a computer without a keyboard light, the open menu no longer looks for one every 15 seconds.
 - Lock uses a locker installed while Silere runs from the next time the power list opens, instead of after a restart.
+- Power Mode remembers the latest successful choice when you use a laptop's mode key and Silere's picker in quick succession.
 
 #### Hooks, commands, install and updates fixes
 
