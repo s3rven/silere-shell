@@ -101,9 +101,11 @@ EOF
         printf 'SKIP: full niri startup needs a GPU render node\n'
         exit 0
     fi
-    # a hand-edited file: a value of the wrong type and a misspelt key are named, read as defaults and left on disk
+    # use the current schema so the hand-edited file is left on disk without a migration
     mkdir -p "$XDG_CONFIG_HOME/silere-shell"
-    printf '{"__version": 5, "notifDefaultTimeout": "soon", "notifMaxVisbile": 2}\n' > "$XDG_CONFIG_HOME/silere-shell/settings.json"
+    schema="$(sed -n 's/^[[:space:]]*"settingsSchema"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$ROOT/release.json")"
+    printf '{"__version": %s, "notifDefaultTimeout": "soon", "notifMaxVisbile": 2}\n' \
+        "${schema:?release.json has no settingsSchema}" > "$XDG_CONFIG_HOME/silere-shell/settings.json"
     cp "$XDG_CONFIG_HOME/silere-shell/settings.json" "$scratch/settings.hand"
     ${SILERE_PROBE_WRAP:-} qs -p "$ROOT/shell.qml" --no-duplicate --no-color > "$scratch/shell.log" 2>&1 &
     shell_pid=$!
