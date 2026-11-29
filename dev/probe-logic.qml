@@ -9294,6 +9294,16 @@ ShellRoot {
                 && MenuState._settingsSearchEntries.every(row => row.key === undefined),
             "a settings result names the setting it matched without touching the cached index")
         const labelHit = (query, section) => MenuState.searchSettings(query).find(row => row.section === section)
+        const neutralThemeWas = ShellSettings.neutralTheme
+        ShellSettings.neutralTheme = false
+        root._check(labelHit("accent", "theme")?.key === "matugenAccentRole"
+                && labelHit("neutralAccentAuto", "theme")?.key === "neutralAccentAuto",
+            "wallpaper accent search finds the role picker while the exact neutral key still finds its setting")
+        ShellSettings.neutralTheme = true
+        root._check(labelHit("accent", "theme")?.key === "neutralAccentAuto"
+                && labelHit("accent role", "theme")?.key === "matugenAccentRole",
+            "neutral accent search finds its swatches and an explicit role search keeps its match")
+        ShellSettings.neutralTheme = neutralThemeWas
         root._check(labelHit("keep after restart", "history")?.key === "notifHistoryPersistent"
                 && labelHit("shell shadows", "theme")?.key === "barShadow"
                 && labelHit("network speed", "indicators")?.key === "networkTrafficStats"

@@ -158,8 +158,8 @@ settings file carries its own `__version` and migrates separately.
   focus ring stays where you pressed or moves to the new tab, instead of going nowhere.
 - Right on a menu tab whose page is still loading no longer pulls the keys into it once you have moved on along the
   rail.
-- Settings search finds the Roundness row, lands on the accent swatches for accent instead of flashing Source above
-  them, and Enter hands the keyboard to the row it found.
+- Settings search finds the Roundness row, finds the accent swatches in Neutral mode or Accent role in Wallpaper
+  mode, and hands the keyboard to the matching row on Enter.
 - A key or wheel step on the Night Light, display brightness or seek slider still applies when Escape or closing the
   menu follows it at once.
 - Settings and notification history open at the height they closed at, instead of growing into place as the page

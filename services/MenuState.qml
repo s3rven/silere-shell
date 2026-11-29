@@ -301,7 +301,10 @@ AnchoredPopupState {
         return root._settingsSearchEntries.filter(row => terms.every(term => row.words.indexOf(term) >= 0))
             .sort((a, b) => rank(a) - rank(b) || a.order - b.order)
             .map(row => {
-                const hit = row.keys.find(k => k.labelWords === phrase) ?? root._matchedKey(row.keys, terms)
+                // a plain accent search follows the colour source; exact configuration names are resolved earlier
+                const hit = words === "accent" && row.section === "theme" && !ShellSettings.neutralTheme
+                    ? row.keys.find(k => k.key === "matugenAccentRole")
+                    : row.keys.find(k => k.labelWords === phrase) ?? root._matchedKey(row.keys, terms)
                 return Object.assign({}, row, { key: hit ? hit.key : "", keyLabel: hit ? hit.label : "" })
             })
     }
