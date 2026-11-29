@@ -488,8 +488,8 @@ Singleton {
         { k: "dotStyle",            t: "enum", vals: ["·", "•", "◦", "|", "slash", "line", "none"], sec: "separators", l: "Style" },
         { k: "barSeparatorMode",    t: "enum", vals: ["groups", "widgets"], sec: "separators", l: "Placement" },
         { k: "barSpacing",          t: "int",  min: 4, max: 12, step: 4, sec: "separators", l: "Widget gap" },
-        { k: "barAutoCompact",      t: "bool", sec: "separators", l: "Auto tighten" },
         { k: "barCompact",          t: "bool", sec: "separators", l: "Compact widgets" },
+        { k: "barAutoCompact",      t: "bool", sec: "separators", l: "Auto tighten" },
         { k: "barCenterInGap",      t: "bool", sec: "separators", l: "Center between widgets" },
         { k: "barHoverHighlight",   t: "bool", sec: "surface", l: "Hover highlight" },
         // stepped like their controls: the bar edge has to stay on the 4px grid for hairlines to land on whole pixels

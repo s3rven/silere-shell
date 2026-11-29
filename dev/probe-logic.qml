@@ -9155,6 +9155,8 @@ ShellRoot {
                 && MenuState.searchSettings("   ").length === 0
                 && MenuState.searchSettings("!!!").length === 0,
             "empty and punctuation-only settings queries show no results")
+        root._check(MenuState.searchSettings("compact")[0]?.key === "barCompact",
+            "searching compact lands on Compact widgets, not the Auto tighten row nested under it")
         root._check(MenuState.searchSettings("move widget").length > 0
                 && MenuState.searchSettings("move widget")[0].section === "widgets"
                 && MenuState.searchSettings("reactive").some(row => row.section === "underline"),
