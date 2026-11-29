@@ -244,14 +244,16 @@ Singleton {
     }
 
     function resetBarWidgets(): void {
-        root.setBarWidgetLayout(_defaults.barWidgetOrderLeft,
-            _defaults.barWidgetOrderCenter,
-            _defaults.barWidgetOrderRight)
-        for (const key in root.barWidgetMeta) {
-            const setting = root.barWidgetMeta[key].setting
-            if (setting.length > 0) root[setting] = _defaults[setting]
-        }
-        root.trayHidden = _defaults.trayHidden
+        root.batch(() => {
+            root.setBarWidgetLayout(_defaults.barWidgetOrderLeft,
+                _defaults.barWidgetOrderCenter,
+                _defaults.barWidgetOrderRight)
+            for (const key in root.barWidgetMeta) {
+                const setting = root.barWidgetMeta[key].setting
+                if (setting.length > 0) root[setting] = _defaults[setting]
+            }
+            root.trayHidden = _defaults.trayHidden
+        })
     }
 
     function _barWidgetsModified(): bool {
