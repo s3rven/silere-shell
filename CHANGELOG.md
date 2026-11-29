@@ -232,6 +232,7 @@ settings file carries its own `__version` and migrates separately.
 
 #### Hooks, commands, install and updates fixes
 
+- Moving the checkout by hand after an update no longer leaves every later update check failing on its rollback record.
 - `silere indicator set` refuses a glyph of more than one character, which ran over the next widget; words go in the
   text.
 - A mistyped option to `silere update`, `status`, `log`, `stop`, `restart`, `use`, `link` or `uninstall` names that

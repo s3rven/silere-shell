@@ -1527,6 +1527,22 @@ EOF
     git -C "$repo" show-ref --quiet --verify refs/silere/update-transaction \
         && fail "a cleared transaction left its release pin behind"
 
+    # moved past a completed update by hand: the record goes instead of failing every later check
+    _start_apply_transaction "$old_rev" "$new_rev" v1.0.1
+    _write_apply_journal validated "$old_rev" "$new_rev" v1.0.1
+    git -C "$repo" commit -q --allow-empty -m "a local commit"
+    ( PATH="$stub_dir:$PATH" SILERE_TEST_LAUNCH_REVISION="$old_rev" _recover_interrupted_apply 2>/dev/null ) \
+        || fail "a completed update moved past by hand failed every later check"
+    [ ! -e "$APPLY_JOURNAL" ] || fail "a completed update moved past by hand kept its rollback record"
+    git -C "$repo" reset --hard -q "$new_rev"
+    _start_apply_transaction "$old_rev" "$new_rev" v1.0.1
+    git -C "$repo" commit -q --allow-empty -m "a local commit"
+    if ( _recover_interrupted_apply 2>/dev/null ); then
+        fail "an update interrupted before validation accepted a moved checkout"
+    fi
+    _clear_apply_transaction
+    git -C "$repo" reset --hard -q "$new_rev"
+
     # --rollback consumes a retained validated journal to undo a release that
     # never came up in the live session. The stub answers as a unit running a
     # different checkout: the rollback must not restart whatever shell is live.

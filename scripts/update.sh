@@ -302,8 +302,17 @@ _recover_interrupted_apply() {
         echo "silere-update: cleared an interrupted update that had not changed the checkout" >&2
         return 0
     fi
-    [ "$head" = "$JOURNAL_TO" ] \
-        || _quiet_fail "checkout moved during an interrupted update — inspect $APPLY_JOURNAL"
+    if [ "$head" != "$JOURNAL_TO" ]; then
+        # moved past a completed update by hand: --rollback refuses a moved checkout, so the record has nothing left to
+        # do, and keeping it failed every later check and apply
+        if [ "$JOURNAL_PHASE" = validated ] || [ "$JOURNAL_PHASE" = restart-failed ]; then
+            _clear_apply_transaction \
+                || _quiet_fail "could not clear the completed update recovery journal"
+            echo "silere-update: the checkout moved after a completed update, so its rollback record was cleared" >&2
+            return 0
+        fi
+        _quiet_fail "checkout moved during an interrupted update — inspect $APPLY_JOURNAL"
+    fi
     if [ "$JOURNAL_PHASE" = validated ] || [ "$JOURNAL_PHASE" = restart-failed ]; then
         if _updated_shell_is_running; then
             # an update applied by an older updater (1.9 and before) left the service as it was; this release's first
