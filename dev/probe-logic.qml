@@ -4091,6 +4091,33 @@ ShellRoot {
         component.destroy()
         DateTime._update()
         ShellSettings.weatherEnabled = savedWeather
+        {
+            const was = { left: ShellSettings.barWidgetOrderLeft, center: ShellSettings.barWidgetOrderCenter,
+                right: ShellSettings.barWidgetOrderRight, title: ShellSettings.showWindowTitle,
+                osd: ShellSettings.osdEnabled, inBar: ShellSettings.osdBarIntegrated }
+            ShellSettings.setBarWidgetLayout(ShellSettings.barWidgetOrderLeftKeys.filter(k => k !== "windowTitle"),
+                ["windowTitle"], ShellSettings.barWidgetOrderRightKeys.filter(k => k !== "windowTitle"))
+            ShellSettings.showWindowTitle = false
+            ShellSettings.osdBarIntegrated = false
+            const spacing = Qt.createComponent("modules/menu/settings/SettingsSeparatorsSection.qml")
+                .createObject(barFixtureHost, { width: 340 })
+            const centre = spacing ? root._findTrayNode(spacing, item => item.key === "barCenterInGap") : null
+            const idle = centre && !centre.available
+            ShellSettings.showWindowTitle = true
+            const titled = centre && centre.available
+            ShellSettings.showWindowTitle = false
+            ShellSettings.osdEnabled = true
+            ShellSettings.osdBarIntegrated = true
+            root._check(idle && titled && centre.available,
+                "Center between widgets says it waits for a centre widget or the OSD in the bar, and comes back with either")
+            if (spacing) spacing.destroy()
+            ShellSettings.barWidgetOrderLeft = was.left
+            ShellSettings.barWidgetOrderCenter = was.center
+            ShellSettings.barWidgetOrderRight = was.right
+            ShellSettings.showWindowTitle = was.title
+            ShellSettings.osdEnabled = was.osd
+            ShellSettings.osdBarIntegrated = was.inBar
+        }
         ShellSettings.weatherUnit = savedUnits
         ShellSettings.clockShowDate = savedDate
         ShellSettings.clockShowWeather = savedBarWeather

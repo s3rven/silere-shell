@@ -44,6 +44,10 @@ Column {
         ToggleRow {
             glyph: "󰉠"; label: "Center between widgets"
             key: "barCenterInGap"
+            // with nothing in the centre it only places the OSD shown in the bar
+            available: ShellSettings.barWidgetOrderCenterKeys.some(k => ShellSettings.barWidgetConfiguredVisible(k))
+                || ShellSettings.osdEnabled && ShellSettings.osdBarIntegrated
+            dependsNote: "Nothing in the center"
         }
     }
 

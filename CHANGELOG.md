@@ -176,6 +176,7 @@ settings file carries its own `__version` and migrates separately.
 - Switch animation and Notification pulse say they are off while Reduce motion is on.
 - Icon size says it sizes the tray and workspace app icons.
 - Settings greys out weather on the bar while the clock is hidden in Show & order, where it cannot show.
+- Settings greys out Center between widgets while nothing is in the center, where it changes nothing.
 - Settings search for compact lands on Compact widgets, not on the Auto tighten row under it.
 - With Reduce motion on, Clear all in notification history and Reset in Show & order no longer show a ring that sits
   full and never drains, as the power actions already did.
