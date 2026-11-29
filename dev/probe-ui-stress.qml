@@ -401,6 +401,26 @@ ShellRoot {
         root.waitFor(() => Notifications.list.length === 0, 2000)
         root.check(notifStack.count === 0 && Notifications._withdrawals.length === 0,
             "with reduced motion a withdrawn card leaves at once, holding nothing")
+
+        const firstId = root.sendNotification("Under the pointer", "[]")
+        root.waitFor(() => notifStack.count === 1, 1000)
+        Notifications.stackHeld = true
+        const heldId = root.sendNotification("Arrives while the pointer rests", "[]")
+        input.wait(300)
+        root.check(notifStack.count === 1 && Notifications.list.some(e => e.id === heldId),
+            "a card arriving while the pointer rests on the stack waits instead of pushing the hovered one away")
+        root.check(root.waitFor(() => notifStack.count === 2, 3000),
+            "and comes in after a moment even if the pointer stays, so a parked pointer hides nothing")
+        const laterId = root.sendNotification("Arrives once more", "[]")
+        input.wait(200)
+        const waited = notifStack.count === 2
+        Notifications.stackHeld = false
+        root.check(waited && notifStack.count === 3, "a waiting card comes in as soon as the pointer leaves")
+        for (const id of [firstId, heldId, laterId]) {
+            root.closeNotification(id)
+            root.waitFor(() => !notifySend.running, 1000)
+        }
+        root.waitFor(() => notifStack.count === 0 && Notifications.list.length === 0, 2000)
         ShellSettings.reduceMotion = motionWas
         notifWindow.visible = false
     }

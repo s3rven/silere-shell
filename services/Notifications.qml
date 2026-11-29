@@ -345,9 +345,29 @@ Singleton {
         return out
     }
 
-    function _syncPopups(): void {
-        const next = root.popupsWithLeaving(root._popupValues,
-            notifServer.trackedNotifications.values, root._withdrawals.map(w => w.notification))
+    // the pointer on the stack: a new card waits for it to leave, two seconds at most (a pointer parked in the corner),
+    // rather than pushing the card about to be clicked out from under it. A critical one never waits
+    function heldPopups(live, shown): var {
+        return Array.from(live || []).filter(n => (shown || []).indexOf(n) >= 0
+            || n?.urgency === NotificationUrgency.Critical)
+    }
+    readonly property Timer _arrivalHoldTimer: Timer {
+        id: _arrivalHold
+        interval: 2000
+        onTriggered: root._syncPopups(true)
+    }
+    onStackHeldChanged: if (!root.stackHeld) { _arrivalHold.stop(); root._syncPopups() }
+
+    function _syncPopups(release: bool): void {
+        let live = notifServer.trackedNotifications.values
+        if (root.stackHeld && !release) {
+            const kept = root.heldPopups(live, root._popupValues)
+            if (kept.length < live.length) {
+                if (!_arrivalHold.running) _arrivalHold.start()
+                live = kept
+            }
+        }
+        const next = root.popupsWithLeaving(root._popupValues, live, root._withdrawals.map(w => w.notification))
         const current = root._popupValues
         if (next.length === current.length && next.every((n, i) => n === current[i])) return
         root._popupValues = next

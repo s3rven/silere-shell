@@ -41,6 +41,8 @@ settings file carries its own `__version` and migrates separately.
 - More notifications you never saw count on the bell as missed: one that came in your first minutes away and was still
   up when the session went idle, those Do Not Disturb files before they were shown, and those filed from behind Show
   more that came after your last input.
+- A notification that arrives while the pointer rests on the popup stack waits until the pointer leaves, two seconds
+  at most, instead of pushing the card you were about to click out from under it; a critical one comes in at once.
 - Notifications waiting behind Show more while you are away are filed at idle with the rest, instead of staying up
   while newer ones went to notification history.
 - A track you pause from the bar or Now Playing, or one paused as headphones disconnect, stays on the bar until you

@@ -3105,6 +3105,13 @@ ShellRoot {
         Notifications.stackHeld = true
         root._check(!Notifications._foldThread(a4) && a3.tracked,
             "a card under the pointer is never folded away before the click lands")
+        {
+            const shownCard = { urgency: 1 }, newCard = { urgency: 1 }, criticalCard = { urgency: 2 }
+            const held = Notifications.heldPopups([newCard, criticalCard, shownCard], [shownCard])
+            root._check(held.length === 2 && held[0] === criticalCard && held[1] === shownCard
+                    && Notifications._arrivalHoldTimer.interval > 0 && Notifications._arrivalHoldTimer.interval <= 3000,
+                "a new card waits while the pointer is on the stack, a moment at most, and a critical one never waits")
+        }
         Notifications.stackHeld = false
         foldedIn = []
         root._check(Notifications._foldThread(a4) && !a3.tracked
