@@ -7373,6 +7373,35 @@ ShellRoot {
             "two fingers sideways on a touchpad dismiss a card past a third of its width; a short swipe snaps back, "
                 + "and an upright gesture or a mouse wheel is left to the stack")
         wheelCard.destroy()
+        // the stack reflows mid-gesture: the card that moved away snaps back, the one that slid under the fingers stays
+        const movedCard = notificationCardFactory.createObject(root, {
+            width: 300, slideDir: 1,
+            notification: Object.assign({}, notificationCard.notification, { expireTimeout: 0 })
+        })
+        const slidUnder = notificationCardFactory.createObject(root, {
+            width: 300, slideDir: 1,
+            notification: Object.assign({}, notificationCard.notification, { expireTimeout: 0 })
+        })
+        let strayDismissals = 0
+        slidUnder.dismissRequested.connect((id, note, expired) => { if (!expired) strayDismissals++ })
+        // an upright gesture it saw earlier ends there: it is no claim on the next one
+        slidUnder.wheelSwipe(true, Qt.ScrollBegin, 0, 0, false)
+        slidUnder.wheelSwipe(true, Qt.ScrollUpdate, 0, -30, false)
+        slidUnder.wheelSwipe(true, Qt.ScrollEnd, 0, 0, false)
+        slidUnder.wheelSwipe(false, Qt.NoScrollPhase, 0, -120, false)
+        movedCard.wheelSwipe(true, Qt.ScrollBegin, 0, 0, false)
+        movedCard.wheelSwipe(true, Qt.ScrollUpdate, -40, 0, false)
+        const halfway = movedCard._swiping
+        movedCard._wheelLeft()
+        const settled = !movedCard._swiping && movedCard.enabled
+        const stray = slidUnder.wheelSwipe(true, Qt.ScrollUpdate, -200, 0, false)
+        slidUnder._swipeStamp = Date.now()
+        slidUnder.wheelSwipe(true, Qt.ScrollEnd, 0, 0, false)
+        root._check(halfway && settled && !stray && !slidUnder._swiping && strayDismissals === 0 && slidUnder.enabled,
+            "a card the stack moves out from under a touchpad swipe snaps back, and the card that slides under the fingers "
+                + "takes none of that gesture")
+        movedCard.destroy()
+        slidUnder.destroy()
         ShellSettings.reduceMotion = swipeMotionWas
 
         const idleMotionWas = ShellSettings.reduceMotion

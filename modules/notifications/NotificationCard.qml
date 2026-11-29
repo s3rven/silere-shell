@@ -261,9 +261,14 @@ Item {
     // upright, goes on to the stack, which scrolls when it overflows. Answers whether the card took the event
     property string _wheelAxis: ""
     property real _wheelX: 0
+    // a phased gesture is this card's only from its begin: one begun on a card the stack moved away reaches whatever
+    // slid under the fingers, and a flick's end there dismissed a card nobody swiped
+    property bool _wheelBegun: false
     function wheelSwipe(touchpad: bool, phase: int, dx: real, dy: real, inverted: bool): bool {
         if (phase === Qt.ScrollBegin || !touchpad) card._wheelAxis = ""
+        if (phase === Qt.ScrollBegin || phase === Qt.ScrollEnd) card._wheelBegun = phase === Qt.ScrollBegin
         if (!touchpad || !card._canInteract || phase === Qt.ScrollMomentum) return false
+        if (phase === Qt.ScrollUpdate && !card._wheelBegun) return false
         if (card._wheelAxis === "" && (dx !== 0 || dy !== 0)) card._wheelAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y"
         if (card._wheelAxis !== "x") return false
         // the end carries no delta: moving on it again halved a flick's speed below what lets the card go
@@ -285,7 +290,17 @@ Item {
     function _settleWheelSwipe(): void {
         _wheelSettle.stop()
         card._wheelAxis = ""
+        card._wheelBegun = false
         card._endSwipe(true)
+    }
+    // the stack moved the card out from under the fingers: the rest of the gesture goes elsewhere and nothing would
+    // settle it, so it snaps back instead of staying half swiped
+    function _wheelLeft(): void {
+        card._wheelBegun = false
+        if (card._wheelAxis !== "x") return
+        _wheelSettle.stop()
+        card._wheelAxis = ""
+        card._endSwipe(false)
     }
     // a compositor that sends no phases: the fingers lifted once the deltas stop
     Timer { id: _wheelSettle; interval: 150; onTriggered: card._settleWheelSwipe() }
@@ -616,7 +631,7 @@ Item {
         target: _cardHover
         function onHoveredChanged() {
             if (_cardHover.hovered) { _collapseHold.stop(); card._expanded = true }
-            else _collapseHold.restart()
+            else { _collapseHold.restart(); card._wheelLeft() }
         }
     }
     // closing the reply from the keyboard leaves no hover edge to collapse the card on
