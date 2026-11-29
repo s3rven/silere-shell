@@ -235,6 +235,7 @@ settings file carries its own `__version` and migrates separately.
 - Moving the checkout by hand after an update no longer leaves every later update check failing on its rollback record.
 - `silere status` and `silere doctor` no longer call a finished update interrupted while it waits for the next check;
   that check's note says a rollback is there if the shell does not come back, instead of telling you to roll back.
+- An interrupted update blocked by local changes gives the repair command, instead of pointing at its journal.
 - `silere indicator set` refuses a glyph of more than one character, which ran over the next widget; words go in the
   text.
 - A mistyped option to `silere update`, `status`, `log`, `stop`, `restart`, `use`, `link` or `uninstall` names that

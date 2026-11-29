@@ -296,7 +296,7 @@ _recover_interrupted_apply() {
     head="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)"
     if [ "$head" = "$JOURNAL_FROM" ]; then
         _has_local_changes \
-            && _quiet_fail "local changes appeared during an interrupted update — inspect $APPLY_JOURNAL"
+            && _quiet_fail "local changes appeared during an interrupted update — run: bash $(_silere_pasteable "$ROOT/scripts/repair.sh") --apply"
         _clear_apply_transaction \
             || _quiet_fail "could not clear the completed update recovery journal"
         echo "silere-update: cleared an interrupted update that had not changed the checkout" >&2
@@ -329,7 +329,7 @@ _recover_interrupted_apply() {
         return 0
     fi
     _has_local_changes \
-        && _quiet_fail "local changes prevent recovery of an interrupted update — inspect $APPLY_JOURNAL"
+        && _quiet_fail "local changes prevent recovery of an interrupted update — run: bash $(_silere_pasteable "$ROOT/scripts/repair.sh") --apply"
     _reset_preserving_user_files "$JOURNAL_FROM" \
         || _quiet_fail "could not restore the checkout after an interrupted update — reset to $JOURNAL_FROM manually"
     _clear_apply_transaction \
