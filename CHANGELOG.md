@@ -250,6 +250,7 @@ settings file carries its own `__version` and migrates separately.
 - With a Bluetooth adapter but bluetooth.service stopped, Home and Show & order say Bluetooth service off instead of
   leaving the row out or saying No adapter, `silere doctor` warns about it, and `silere toggle bluetooth` names the
   service or a missing adapter, whichever it is.
+- Bluetooth waits for pairing to finish before connecting a newly paired device.
 - Wi-Fi or Bluetooth blocked by the hardware switch keeps its row readable in Home; only the switch dims.
 - After the laptop wakes, the battery's time left starts from the current draw instead of reading about 2.5 times off
   for five minutes, and Night Light catches up with the sun even when the laptop wakes offline.

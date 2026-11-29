@@ -431,8 +431,9 @@ Singleton {
     function _attemptOutcome(kind: string, started: bool, connected: bool, paired: bool,
                              pairing: bool, state: int): string {
         if (kind === "pair") {
-            if (paired) return "ok"
+            // bluez can publish Paired while the Pair call still has service discovery to finish
             if (pairing) return ""
+            if (paired) return "ok"
             return started ? "failed" : ""
         }
         if (connected) return "ok"

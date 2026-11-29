@@ -16010,6 +16010,9 @@ ShellRoot {
                 && Bluetooth.deviceGlyph("multimedia-player") !== Bluetooth.deviceGlyph("unknown-device"),
             "less common bluetooth device types still resolve a glyph")
 
+        root._check(Bluetooth._attemptOutcome("pair", true, true, true, true, 0) === ""
+                && Bluetooth._attemptOutcome("pair", true, false, true, true, 0) === "",
+            "a paired device waits for the BlueZ Pair reply before the connection handoff")
         root._check(Bluetooth._attemptOutcome("pair", true, false, true, false, 0) === "ok",
             "a paired device settles a pair attempt as success")
         root._check(Bluetooth._attemptOutcome("pair", true, false, false, true, 0) === "",
