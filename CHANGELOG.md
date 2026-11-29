@@ -69,9 +69,9 @@ settings file carries its own `__version` and migrates separately.
 
 #### Notifications fixes
 
-- A window, tray app, audio stream, notification or player that points its icon or cover at a named pipe or another
-  file that is not a picture no longer stops every icon and cover from loading until a restart; a cover on disk over
-  10 MB is skipped, as a web one already was.
+- A window, tray app or audio stream whose id is a file path no longer gets that file as its icon.
+- A notification or player that points its icon or cover at a named pipe or a file that is not a picture no longer
+  stops every icon and cover from loading until a restart; a cover on disk over 10 MB is skipped, as a web one is.
 - A notification card cut off mid-exit (a monitor unplugged, nothing drawing) or dismissed before it finished
   appearing no longer stays open, slides back in or comes back on another monitor.
 - A card that starts folding away behind newer ones and gets its place back before it is gone keeps its countdown
@@ -149,8 +149,8 @@ settings file carries its own `__version` and migrates separately.
   as the other settings pages already did.
 - The menu opened from a keybind, also on a page (`silere menu notifications`, `silere menu settings theme`), puts
   the focus on its tab, so the arrow keys move at once, as in Quick actions and tray menus.
-- After Escape out of the power list, or Ctrl+Tab to another page, the focus ring stays on Power or moves to the new
-  tab, instead of going nowhere.
+- After Enter on the calendar's Today or month title, Escape out of the power list, or Ctrl+Tab to another page, the
+  focus ring stays where you pressed or moves to the new tab, instead of going nowhere.
 - Settings search finds the Roundness row, lands on the accent swatches for accent instead of flashing Source above
   them, and Enter hands the keyboard to the row it found.
 - A key or wheel step on the Night Light, display brightness or seek slider still applies when Escape or closing the
