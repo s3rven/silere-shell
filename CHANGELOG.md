@@ -174,6 +174,8 @@ settings file carries its own `__version` and migrates separately.
   (Super + Eacute).
 - Settings hints point at pages and commands that exist (the screenshot folder, a blocked update, Matugen repair,
   another notification daemon), and Night Light and Do Not Disturb are named in Settings as on Home.
+- `silere theme` on a picture Qt cannot read, or one with no colour, says so in `silere log`, and the same picture
+  can be tried again once it reads (after installing `qt6-imageformats` for WebP or AVIF) without a restart.
 - A failed Matugen repair in Settings › System › Overview says what stopped it (Matugen not installed, a
   `[templates.silere-shell]` entry Silere did not write), instead of naming an installer path to run.
 - Settings no longer marks Devices as changed for a custom lock command or a display list that is folded out of sight.

@@ -614,10 +614,16 @@ Singleton {
         depth: 3
         rescaleSize: 64
         onColorsChanged: {
-            if (root._themeImage.length === 0 || colors.length === 0) return
-            const accent = root.accentFrom(colors)
+            if (root._themeImage.length === 0) return
+            // a picture Qt cannot decode reports no colours; clearing lets the same path be tried again once it can
+            const accent = colors.length > 0 ? root.accentFrom(colors) : ""
+            const image = root._themeImage
             root._themeImage = ""
-            if (accent.length === 0) return
+            if (accent.length === 0) {
+                console.warn("silere-shell: theme: " + (colors.length === 0 ? "could not read " + image
+                    : image + " has no colour to take an accent from") + "; the accent is unchanged")
+                return
+            }
             // one write, not three
             ShellSettings.batch(() => {
                 ShellSettings.neutralAccent = accent

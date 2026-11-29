@@ -13880,6 +13880,16 @@ ShellRoot {
         Theme._themeImage = ""
         root._check(pictureUrl === "file:///nonexistent/wall %232 50%25.png",
             "a picture whose name holds # or % reaches the quantizer as that file: " + pictureUrl)
+        {
+            const accentWas = ShellSettings.neutralAccent
+            Theme._themeImage = "/nonexistent/unreadable.webp"
+            const deadline = Date.now() + 5000
+            while (Theme._themeImage.length > 0 && Date.now() < deadline) discoveryClock.wait(20)
+            const cleared = Theme._themeImage.length === 0
+            Theme._themeImage = ""
+            root._check(cleared && ShellSettings.neutralAccent === accentWas,
+                "a picture the quantizer cannot read leaves the accent alone and clears, so the same path can be tried again")
+        }
         const app = (binary, name) => ({ "application.process.binary": binary, "application.name": name })
         root._check(Audio.twoWay([app("firefox", "Firefox")], [app("firefox", "Firefox")])
                 && Audio.twoWay([app("", "Discord")], [app("", "discord")])
