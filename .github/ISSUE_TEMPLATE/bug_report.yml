@@ -9,6 +9,13 @@ body:
 
         `silere doctor` checks your setup, and `silere version` prints the installed version.
 
+  - type: textarea
+    id: report
+    attributes:
+      label: Diagnostic report
+      description: The output of `silere doctor --json`, or Copy diagnostic report in Settings › System › Overview. It holds versions, tools and device states, without names, paths or addresses, and works while the shell is stopped.
+      render: json
+
   - type: input
     id: silere
     attributes:
