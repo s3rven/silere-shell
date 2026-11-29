@@ -1137,7 +1137,8 @@ case "$command_name" in
                     return d[m, n]
                 }
                 { x = dist(w, $0); if (($0 == "uninstall" || $0 == "reset") && x > 1) next
-                  if (best == "" || x < bestd) { best = $0; bestd = x } }
+                  # a tie goes to the command the word starts: stat is status, not stop
+                  if (best == "" || x < bestd || (x == bestd && index($0, w) == 1 && index(best, w) != 1)) { best = $0; bestd = x } }
                 END { if (best != "" && bestd <= 2) print best }')"
         if [ -n "$near" ]; then
             printf 'Did you mean: silere %s\n' "$near" >&2
