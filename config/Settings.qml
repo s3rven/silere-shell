@@ -20,6 +20,13 @@ Singleton {
         if (installed.length === 0 || installed.indexOf(root.defaultFont) >= 0) return root.defaultFont
         return root.fallbackTextFont(FontScan.iconFamilies)
     }
+    // the scan waits for a page that lists fonts, so a missing default or chosen font left the whole shell in boxes until
+    // one was opened, itself in boxes. Qt's own list costs no process: only a family it lacks pays for the scan at start
+    readonly property bool _fontUnknownToQt: ShellSettings.ready && Qt.fontFamilies().indexOf(
+        ShellSettings.fontFamily.length > 0 ? ShellSettings.fontFamily : root.defaultFont) < 0
+    on_FontUnknownToQtChanged: if (root._fontUnknownToQt) FontScan.requestScan()
+    Component.onCompleted: if (root._fontUnknownToQt) FontScan.requestScan()
+
     function fallbackTextFont(nerdFonts): string {
         const found = (nerdFonts || []).find(f => !String(f).startsWith("Symbols Nerd Font"))
         return found || root.defaultFont

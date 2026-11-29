@@ -10431,6 +10431,19 @@ ShellRoot {
                 && Settings.fallbackTextFont(["Symbols Nerd Font Mono", "Hack Nerd Font"]) === "Hack Nerd Font"
                 && Settings.fallbackTextFont([]) === Settings.defaultFont,
             "without the default font another Nerd Font stands in, never the symbols-only one or the first font installed")
+        {
+            const fontWas = ShellSettings.fontFamily
+            const wantedWas = FontScan._wanted
+            const knownAtStart = !Settings._fontUnknownToQt
+                === (Qt.fontFamilies().indexOf(fontWas.length > 0 ? fontWas : Settings.defaultFont) >= 0)
+            FontScan._wanted = false
+            ShellSettings.fontFamily = "Silere No Such Font"
+            const asked = Settings._fontUnknownToQt && FontScan._wanted
+            ShellSettings.fontFamily = fontWas
+            FontScan._wanted = wantedWas || FontScan._wanted
+            root._check(knownAtStart && asked,
+                "a font Qt does not know makes the font list load at start, so the fallback to an installed font can act")
+        }
         // two real fonts or nothing to tell apart: a missing DejaVu Sans is substituted by fontconfig, as in a container
         // that carries only the Nerd Font, and the measurement then compares two routes to one face
         if (Qt.fontFamilies().indexOf("DejaVu Sans") >= 0) {
