@@ -585,7 +585,9 @@ PageShell {
                 }
 
                 Repeater {
-                    model: Media.playerList
+                    // keyed, as RecentNav's list is: an array model rebuilt every row when a player came or went, and the
+                    // row holding the keyboard went with it
+                    model: ScriptModel { values: Media.playerList }
 
                     InlineOptionRow {
                         required property var modelData
