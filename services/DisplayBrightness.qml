@@ -85,7 +85,8 @@ Singleton {
         if (!root._wanted || !(root._refreshPending || root._scanDue())) return false
         if (wasWanted) {
             if (root.controllableDisplays.length > 0) return false
-            Qt.callLater(root.refresh, false)
+            // one already under way answers: asking again would queue a second full scan behind it
+            if (!root.scanning) Qt.callLater(root.refresh, false)
         }
         return true
     }
