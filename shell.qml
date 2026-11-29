@@ -124,6 +124,8 @@ ShellRoot {
         // `silere media` answers a media key before the player card has ever shown, `silere brightness` with no widget
         void MediaKeys.armed
         void BrightnessKeys.armed
+        // `silere lock sleep` needs the session's lock state read before the key is pressed
+        void Session.armed
         // `silere osd` answers before anything has shown on the OSD
         void OsdBarState.armed
         void Indicators.armed

@@ -76,7 +76,7 @@ function __silere_setting_values --argument-names at
 end
 
 set -l commands try reset run stop restart use status log doctor ipc link update repair service version uninstall help \
-    menu calendar quick tray toggle volume mic brightness dismiss media osd theme indicator get set settings
+    menu calendar quick tray toggle volume mic brightness dismiss lock media osd theme indicator get set settings
 # Settings pages are the rail's ids in services/SettingsTree.js, which ci-lint holds this list to
 set -l pages clock devices history indicators interface keybinds media osd popups separators surface theme underline \
     updates warnings widgets workspaces
@@ -90,6 +90,8 @@ complete -c silere -n "not __fish_seen_subcommand_from $commands" -a toggle -d '
 complete -c silere -n "not __fish_seen_subcommand_from $commands" -a volume -d 'Output volume'
 complete -c silere -n "not __fish_seen_subcommand_from $commands" -a mic -d 'Microphone volume'
 complete -c silere -n "not __fish_seen_subcommand_from $commands" -a dismiss -d 'Dismiss the newest notification popup'
+complete -c silere -n "not __fish_seen_subcommand_from $commands" -a lock -d 'Lock as the power list does'
+complete -c silere -n '__silere_verb_at lock 0' -a sleep -d 'Suspend once the lock is confirmed'
 complete -c silere -n "not __fish_seen_subcommand_from $commands" -a media -d 'The player the bar shows'
 complete -c silere -n '__silere_verb_at media 0' -a 'play-pause next previous'
 complete -c silere -n "not __fish_seen_subcommand_from $commands" -a brightness -d 'Every display together'

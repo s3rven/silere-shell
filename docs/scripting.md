@@ -20,6 +20,7 @@ silere set osdTimeout 3000   # change a setting
 | `silere mic [up\|down\|mute\|next\|0-100]` | the same for the microphone |
 | `silere brightness [up\|down\|1-100]` | moves the backlight and every monitor External brightness reaches together, as the bar's wheel does; alone, it prints the level |
 | `silere dismiss [all]` | dismisses the newest notification popup, or every one |
+| `silere lock [sleep]` | locks with the locker the menu's power list uses, for a keybind; `sleep` suspends only once the session confirms the lock, as Lock & sleep does |
 | `silere media <play-pause\|next\|previous>` | plays, pauses or skips on the player the bar and Now Playing show, which a `playerctl` bind may not pick; a pause from here keeps the track on the bar, as its own button does |
 | `silere osd <glyph> <text> [0-100]` | shows your own message in the OSD: with a level it draws the bar volume uses, without one it stays up as long as a battery alert. Nothing shows while the OSD is off or the session is idle |
 | `silere indicator set <name> <glyph> [text]` | shows your own mark, one character, in the bar until `silere indicator clear <name>` or a restart; a script pushes it, nothing polls. Up to six, named in lowercase letters, digits and dashes |

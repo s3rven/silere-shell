@@ -72,6 +72,8 @@ var silereCalls = {
     "notifications dismiss": "Dismiss the newest notification",
     "notifications dismissAll": "Dismiss all notifications",
     "notifications invoke": "Open the newest notification",
+    "session lock": "Lock the screen",
+    "session lockAndSleep": "Lock, then sleep",
     "media playPause": "Play or pause",
     "brightness up": "Brightness up, every display",
     "brightness down": "Brightness down, every display",
@@ -95,6 +97,8 @@ var shortForms = {
     "audio toggleMute": "volume mute",
     "notifications dismiss": "dismiss",
     "notifications dismissAll": "dismiss all",
+    "session lock": "lock",
+    "session lockAndSleep": "lock sleep",
     "media playPause": "media play-pause",
     "brightness up": "brightness up",
     "brightness down": "brightness down",
@@ -143,6 +147,8 @@ function shortCall(verb, word, extra) {
         return level ? "audio " + fns[4] + " " + Number(level[1]) : ""
     case "dismiss":
         return !has ? "notifications dismiss" : String(word) === "all" ? "notifications dismissAll" : ""
+    case "lock":
+        return !has ? "session lock" : w === "sleep" ? "session lockAndSleep" : ""
     case "brightness":
         return w === "up" || w === "down" ? "brightness " + w : ""
     case "media":
@@ -158,7 +164,7 @@ function silereCall(command) {
     var c = String(command || "")
     var m = /(?:^|[\s;&|/("'])silere['"]?\s+ipc\s+(?!call\s)([A-Za-z]+)\s+([A-Za-z]+)(?:\s+([^\s;&|"')]+))?/.exec(c)
     if (!m) {
-        var s = /(?:^|[\s;&|/("'])silere['"]?\s+(menu|calendar|quick|quick-actions|tray|toggle|volume|mic|dismiss|media|brightness)(?=$|[\s;&|"')])(?:[ \t]+([^\s;&|"')]+))?(?:[ \t]+([^\s;&|"')]+))?/.exec(c)
+        var s = /(?:^|[\s;&|/("'])silere['"]?\s+(menu|calendar|quick|quick-actions|tray|toggle|volume|mic|dismiss|lock|media|brightness)(?=$|[\s;&|"')])(?:[ \t]+([^\s;&|"')]+))?(?:[ \t]+([^\s;&|"')]+))?/.exec(c)
         if (s) return shortCall(s[1], s[2], s[3])
     }
     // a quickshell call names Silere in its config or path; other shells' targets can share these names

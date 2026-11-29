@@ -52,6 +52,7 @@ Control the running shell
   volume <0-100|next>    Set the output level, or move to the next output
   mic [...]              The microphone, with the same words as volume
   dismiss [all]          Dismiss the newest notification popup, or all of them
+  lock [sleep]           Lock as the menu's power list does; sleep suspends once the lock is confirmed
   media <play-pause|next|previous>
                          Play, pause or skip on the player the bar shows
   brightness [up|down|1-100]
@@ -956,6 +957,13 @@ case "$command_name" in
     toggle)
         toggle_command "$@"
         ;;
+    lock)
+        case "$#:${1:-}" in
+            0:) ipc_call session lock ;;
+            1:sleep) ipc_call session lockAndSleep ;;
+            *) bad_usage "lock [sleep]" ;;
+        esac
+        ;;
     dismiss)
         case "$#:${1:-}" in
             0:) ipc_call notifications dismiss ;;
@@ -1120,7 +1128,7 @@ case "$command_name" in
         printf '%ssilere:%s unknown command: %s\n' "$ERED" "$ER" "$command_name" >&2
         # within two edits of a real command is a typo, not a guess; uninstall and reset only one edit away, or
         # "-install" was answered with uninstall
-        near="$(printf '%s\n' menu calendar quick tray toggle volume mic brightness dismiss media osd theme indicator get set settings ipc \
+        near="$(printf '%s\n' menu calendar quick tray toggle volume mic brightness dismiss lock media osd theme indicator get set settings ipc \
             try reset run stop restart use status log doctor link update repair service version uninstall help \
             | awk -v w="$command_name" '
                 BEGIN { sub(/^-+/, "", w) }

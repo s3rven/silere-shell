@@ -58,6 +58,29 @@ Singleton {
         target: SystemTools
         function onScanRevisionChanged() { root.refresh() }
     }
+    // `silere lock` answers before the menu has built its power list, with the session's lock state already read
+    readonly property bool armed: true
+    // the power list's Lock: its locker, or loginctl confirmed so that nothing answering says so
+    function ipcLock(): string {
+        const argv = Settings.lockCommand
+        if (argv.length === 0 || !SystemTools.commandAvailable(argv))
+            return "error: no locker; install hyprlock or swaylock, or set a lock command in Settings › System › Devices"
+        MenuState.close()
+        if (argv[0] !== "loginctl" || !root.lockConfirmed()) SystemAlerts.runOrNotify(argv, "Lock failed", false)
+        return "ok"
+    }
+    function ipcLockAndSleep(): string {
+        if (root.busy) return "error: already locking"
+        if (!root.canLockSleep) return "error: " + root.readiness
+        if (!root.lockAndSleep()) return "error: Lock & sleep could not start"
+        MenuState.close()
+        return "ok"
+    }
+    IpcHandler {
+        target: "session"
+        function lock(): string { return root.ipcLock() }
+        function lockAndSleep(): string { return root.ipcLockAndSleep() }
+    }
     function lockAndSleep(): bool { return root._lockThen(true) }
     // plain Lock through loginctl, which exits 0 whether or not a locker answers: confirmed the same way, no sleep after
     function lockConfirmed(): bool { return root._lockThen(false) }

@@ -30,6 +30,8 @@ settings file carries its own `__version` and migrates separately.
 - A `started` hook runs once Silere is up, after a restart too, so a script can put back the bar marks a restart
   cleared.
 - Settings › System › Keybinds suggests a key for opening the newest notification.
+- `silere lock` locks with the locker the menu's power list uses, and `silere lock sleep` suspends once the lock is
+  confirmed, as Lock & sleep does, so a keybind can do either.
 
 ### Changed
 

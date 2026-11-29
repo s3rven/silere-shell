@@ -47,7 +47,7 @@ Both example configs use SUPER + V (Mod+V) for floating windows, so these take C
 Silere draws no lock screen. Its Lock action, in the menu's power list, runs the first locker it finds:
 hyprlock, swaylock or gtklock (on niri, swaylock first). With none installed it asks `loginctl lock-session`,
 which locks only if an idle daemon answers it. Settings › System › Devices picks a locker or a command of your
-own.
+own. For a keybind, `silere lock` runs the same locker, and `silere lock sleep` is Lock & sleep.
 
 Silere doesn't dim, lock or suspend when you are idle; an idle daemon does, such as hypridle on Hyprland or
 swayidle on niri. Keep Awake and Presentation Mode hold the compositor's idle inhibitor while they are on, so

@@ -1070,6 +1070,13 @@ ShellRoot {
                 && KeybindList.silereCall("silere media prev") === "media previous"
                 && KeybindList.shortCall("media", "louder") === "",
             "a keybind running silere media reads as the media call it makes")
+        // sandboxed, so neither runs a locker or suspends: Lock & sleep refuses, as an unready session would
+        root._check(KeybindList.shortCall("lock") === "session lock"
+                && KeybindList.shortCall("lock", "sleep") === "session lockAndSleep"
+                && KeybindList.shortCall("lock", "now") === ""
+                && KeybindList.silereCall("silere lock sleep") === "session lockAndSleep"
+                && Session.ipcLockAndSleep().startsWith("error:") && !Session.busy,
+            "silere lock and lock sleep read as their calls in Keybinds, and Lock & sleep refuses when it cannot confirm")
         const keysWantedWas = DisplayBrightness.keysWanted
         root._check(BrightnessKeys.setAll(0).startsWith("error:") && BrightnessKeys.setAll(101).startsWith("error:")
                 && DisplayBrightness.keysWanted
