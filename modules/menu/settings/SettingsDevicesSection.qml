@@ -52,9 +52,8 @@ Column {
         return out
     }
 
-    // opening the page is the refresh: programs installed since the last visit and newly attached displays show up here
+    // opening the page is the refresh: newly attached displays show up here
     Component.onCompleted: {
-        SystemTools.refreshIfStale(60000)
         if (ShellSettings.ddcBrightnessEnabled) DisplayBrightness.refresh(false)
         Session.refresh()
     }

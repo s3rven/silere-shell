@@ -560,6 +560,8 @@ PageShell {
                 // yield while building sections even with reduced motion, so input stays responsive
                 asynchronous: true
                 sourceComponent: root._sectionComponents[root._shownSection] ?? _secTheme
+                // opening a section is the refresh: rows that name a missing tool see one installed since the last look
+                onLoaded: SystemTools.refreshIfStale(60000)
             }
         }
 
@@ -607,8 +609,6 @@ PageShell {
             id: _secWidgets
             Column {
                 width: _detailBody.width
-                // the rows' notes name missing tools (brightnessctl, UPower), which may have been installed since
-                Component.onCompleted: SystemTools.refreshIfStale(60000)
 
                 DraggableWidgetList { width: parent.width; scroller: root.scroller }
             }

@@ -9,8 +9,6 @@ Column {
     readonly property int _chipW: Math.max(_position.naturalChipWidth,
         _shape.naturalChipWidth, _preset.naturalChipWidth)
 
-    Component.onCompleted: SystemTools.refreshIfStale(60000)
-
     SectionLabel { label: "NOW PLAYING"; first: true }
     SettingsCard {
         ToggleRow {

@@ -35,11 +35,7 @@ Column {
         ? "Showing the last colors." : "Showing the built-in colors."
 
     // the blur row names what stops it, read fresh each visit since a compositor config can change underneath
-    // matugen installed while Silere runs is found when the page opens, as the other tool-reading pages do
-    Component.onCompleted: {
-        Compositor.checkBlur()
-        SystemTools.refreshIfStale(60000)
-    }
+    Component.onCompleted: Compositor.checkBlur()
 
     function _hex2(v): string {
         const s = Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16)

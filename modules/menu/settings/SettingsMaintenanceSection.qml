@@ -17,10 +17,8 @@ Column {
     property bool _armed: false
     property real _armedAtMs: 0
 
-    // reopening Diagnostics re-detects tools installed or removed while the shell is
-    // running, but a recent answer still stands; Refresh on the page forces one
+    // tools are re-detected as every section opens (SettingsPage); Refresh on the page forces one
     Component.onCompleted: {
-        SystemTools.refreshIfStale(60000)
         FontScan.requestScan()
         root._devicesExpanded = root._deviceWarnings > 0
     }

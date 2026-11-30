@@ -9,9 +9,6 @@ Column {
 
     width: parent ? parent.width : 0
 
-    // the screenshot pulse reads inotifywait, which may have been installed since the last probe
-    Component.onCompleted: SystemTools.refreshIfStale(60000)
-
     readonly property bool _enabled: ShellSettings.barBorderVisible || ShellSettings.underlineGlow
     readonly property string _style: ShellSettings.underlineGlow ? "glow" : "static"
     readonly property bool _hasReactiveSource:

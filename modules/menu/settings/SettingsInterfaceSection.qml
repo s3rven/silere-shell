@@ -11,10 +11,7 @@ Column {
     width: parent ? parent.width : 0
 
     // opening the page is the refresh: fonts installed since the last visit show up here
-    Component.onCompleted: {
-        SystemTools.refreshIfStale(60000)
-        FontScan.refreshIfStale(60000)
-    }
+    Component.onCompleted: FontScan.refreshIfStale(60000)
 
     SectionLabel { label: "TEXT & ACCESSIBILITY"; first: true }
     SettingsCard {
