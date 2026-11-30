@@ -24,7 +24,8 @@ no network listener, and no privileged helper. What's in scope:
   over HTTPS only when the calendar opens.
 
 Out of scope: Quickshell, the compositor, and anything requiring an attacker who
-already runs code as the user.
+already runs code as the user. That includes a program that plants a named pipe or
+swaps a file where the shell reads one: such a program could stop the shell outright.
 
 Notification icons and images accept Quickshell's in-memory image provider, icon names
 from the installed icon theme, and files under `/usr/share`, `/usr/lib`, `/usr/lib64`, the
