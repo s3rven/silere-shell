@@ -230,6 +230,15 @@ ShellRoot {
         }
         MenuState.keybindToggle()
         for (let i = 0; i < 60 && railFocus() === ""; i++) root.wait(50)
+        // with no window holding the keys a key press throws QtQuickTest::fail, which named nothing
+        if (railFocus() === "") {
+            if (barFrames.drawn === 0)
+                console.warn("PROBE-NOTE tray keys :: not checked: the menu took no keys either, the compositor still stalled")
+            else
+                root.check(false, "the menu key gives the rail the keys")
+            MenuState.close()
+            return
+        }
         const start = railFocus()
         root.key(Qt.Key_Down, 150)
         const above = railFocus()
