@@ -115,8 +115,7 @@ AnchoredPopupState {
         for (let i = 0; i < (entries?.length ?? 0); i++) {
             const entry = entries[i]
             if (!entry || entry.isSeparator) continue
-            if ((entry.buttonType ?? 0) !== 0 || IconResolver.trayIconSource(entry.icon).length > 0
-                    || IconResolver.trayIconPending(entry.icon)) return true
+            if ((entry.buttonType ?? 0) !== 0 || IconResolver.trayIconSource(entry.icon).length > 0) return true
         }
         return false
     }

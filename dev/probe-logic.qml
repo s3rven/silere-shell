@@ -5293,7 +5293,9 @@ ShellRoot {
             "a list's current row that never had the keyboard leaves the focus alone as it hides and returns")
         // the theme lacking it, Quickshell would draw its magenta "missing" squares; the initial takes over instead
         root._check(IconResolver.trayIconSource("image://icon/silere-no-such-icon-anywhere") === ""
-                && IconResolver.trayAppIconSource("image://icon/silere-no-such-icon-anywhere", "no-such-app-anywhere") === "",
+                && IconResolver.trayAppIconSource("image://icon/silere-no-such-icon-anywhere", "no-such-app-anywhere") === ""
+                && IconResolver.trayAppIconSource("image://icon/own-tray-icon?path=/opt/app/icons", "no-such-app-anywhere")
+                    === "image://icon/own-tray-icon?path=/opt/app/icons",
             "a tray icon named for a theme icon that does not exist falls back instead of drawing a missing pattern")
         host.close()
         host.destroy()
@@ -9671,30 +9673,10 @@ ShellRoot {
         root._check(IconResolver.senderIconSource("IMAGE://icon/x?path=/etc/passwd") === ""
                 && IconResolver.iconSource("Image://Icon/x?path=/etc/passwd") === "",
             "the icon provider guard holds when the sender varies the scheme's case")
-        {
-            // the folder a tray app names: Silere shows its own copy of the icon there, and never opens a fifo
-            const folder = ConfigStore.directory + "/tray-own-icons"
-            const setup = processFactory.createObject(root, { command: ["sh", "-c",
-                'mkdir -p "$1" && printf "%s" \'<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>\' > "$1/probe-own.svg"'
-                + ' && rm -f "$1/probe-stall.png" && mkfifo "$1/probe-stall.png"', "probe", folder] })
-            setup.running = true
-            for (let i = 0; i < 100 && setup.running; i++) discoveryClock.wait(20)
-            setup.destroy()
-            const own = "image://icon/probe-own?path=" + folder
-            const stall = "image://icon/probe-stall?path=" + folder
-            const firstLook = IconResolver.trayIconSource(own)
-            const waited = IconResolver.trayIconPending(own)
-            IconResolver.trayIconSource(stall)
-            const deadline = Date.now() + 5000
-            while ((IconResolver.trayIconPending(own) || IconResolver.trayIconPending(stall)) && Date.now() < deadline)
-                discoveryClock.wait(20)
-            const copy = IconResolver.trayIconSource(own)
-            root._check(firstLook === "" && waited && copy.startsWith("file://") && copy.endsWith(".svg")
-                    && copy.indexOf("/silere-shell/copies/") > 0 && IconResolver.trayIconSource(stall) === ""
-                    && !IconResolver.trayIconPending(stall),
-                "a tray icon in its app's own folder shows as Silere's copy, and a fifo named like one there is never opened: "
-                + copy)
-        }
+        root._check(IconResolver.trayIconSource(
+                "image://icon/spotify-linux-32?path=/usr/share/spotify/icons")
+                === "image://icon/spotify-linux-32?path=/usr/share/spotify/icons",
+            "a tray item keeps the icon directory its app ships")
         root._check(IconResolver.trayIconSource("image://icon/x?path=/usr/share/../../etc") === ""
                 && IconResolver.trayIconSource("image://icon/x?path=relative") === "",
             "a tray icon path cannot climb out of an absolute directory")
@@ -10757,7 +10739,7 @@ ShellRoot {
             + "mkdir \"$d/c\"; printf old > \"$d/c/stale\"; "
             + "out=$(timeout 5 sh -c \"$1\" check \"$d/c\" 1 \"$d/fifo\" f1 \"$d/ok\" f2 \"$d/dir\" f3 \"$d/locked\" f4 "
             + "\"$d/none\" f5 | tr '\\n' ,); [ \"$(cat \"$d/c/f2\")\" = x ] && [ ! -e \"$d/c/stale\" ] "
-            + "&& { [ \"$out\" = '2 ,' ] || { [ \"$(id -u)\" = 0 ] && [ \"$out\" = '2 ,4 ,' ]; }; }",
+            + "&& { [ \"$out\" = 2, ] || { [ \"$(id -u)\" = 0 ] && [ \"$out\" = 2,4, ]; }; }",
             "check", IconResolver._copyScript] })
         artRun.exited.connect(function(code) {
             root._check(code === 0, "the file copy check copies a regular file into a fresh folder and refuses a fifo, a directory and an unreadable file")

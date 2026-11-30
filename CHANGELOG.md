@@ -73,8 +73,6 @@ settings file carries its own `__version` and migrates separately.
 #### Notifications fixes
 
 - A window, tray app or audio stream whose id is a file path no longer gets that file as its icon.
-- A tray app that keeps its icon in its own folder, as Electron apps do, can no longer freeze every icon and cover in
-  the shell with a named pipe there: Silere shows its own copy of the icon.
 - A notification or player that points its icon or cover at a named pipe or a file that is not a picture no longer
   stops every icon and cover from loading until a restart; a cover on disk over 10 MB is skipped, as a web one is.
 - A notification card cut off mid-exit (a monitor unplugged, nothing drawing) or dismissed before it finished

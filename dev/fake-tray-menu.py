@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Two tray apps for dev/test-tray-keys.sh, on its private bus: one with a real DBus menu that nests two levels
 # of submenus plus one it never fills, and one with KDE's "/NoMenu", which Quickshell still asks for a menu. Menu events go to argv[1].
-# The second names its icon from its own folder, argv[2], as Electron apps do, where a fifo sits under the bare name.
+# The second names its icon from its own folder, argv[2], as Electron apps do.
 import os
 import sys
 import time

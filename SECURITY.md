@@ -50,10 +50,10 @@ players, which can reveal what you are playing. Player metadata is untrusted inp
 any app on the session bus can set a cover url. The shell never fetches it itself;
 `curl` downloads it over HTTPS only, capped at 10 MB and 10 seconds, into
 `~/.cache/silere-shell/art`, and the shell shows the saved file. Turning the setting
-off deletes that folder. A local cover a player names, or one beside its track, and a
-tray icon from its app's own folder are shown from Silere's own copy in
-`~/.cache/silere-shell/copies`, made only from a readable regular file, so the image
-the shell opens is never one another app can swap out.
+off deletes that folder. A local cover a player names, or one beside its track, is shown
+from Silere's own copy in `~/.cache/silere-shell/copies`, made only from a readable
+regular file, so a music folder on a network mount that stops answering cannot stall
+the shell's images.
 
 The first install is a different matter. `git clone` followed by
 `scripts/install.sh` runs code from `main` before any signature has been checked,

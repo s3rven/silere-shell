@@ -94,13 +94,11 @@ ShellRoot {
         root.check(ids.join(",") === "labapp,plainapp", "tray order follows registration (" + ids + ")")
         const lab = tiles[ids.indexOf("labapp")]
         const plain = tiles[ids.indexOf("plainapp")]
-        // the fallback stays hidden while the icon is being copied, so wait for the copied source itself
-        const iconReady = () => plain && plain.iconSource.startsWith("file://")
-            && plain.iconSource.indexOf("/silere-shell/copies/") > 0
-            && plain.iconSource.endsWith(".svg") && !plain.fallbackVisible
-        for (let i = 0; i < 60 && !iconReady(); i++) root.wait(50)
-        root.check(!!iconReady(),
-            "an icon in the app's own folder shows from Silere's copy, past a fifo under its bare name ("
+        const ownIcon = () => root.find(plain, item => item.status === Image.Ready
+            && String(item.source ?? "").startsWith("image://icon/plain-own?path="))
+        for (let i = 0; i < 60 && !ownIcon(); i++) root.wait(50)
+        root.check(!!ownIcon() && !plain.fallbackVisible,
+            "an icon in the app's own folder loads from there, as Electron apps ship theirs ("
                 + (plain ? plain.iconSource : "no tile") + ")")
 
         root.check(root.call() === "ok" && TrayMenuState.open && root.source() === "labapp",

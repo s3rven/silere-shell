@@ -56,45 +56,23 @@ Singleton {
     // the tray's icons come from Quickshell's own SystemTray service, not from raw sender
     // text, and image://icon is the only form it offers for an app shipping its own theme
     function trayIconSource(raw): string {
-        let value = String(raw ?? "").trim()
+        const value = String(raw ?? "").trim()
         if (value.length === 0 || value.length > root.maxSourceChars) return ""
         if (root._imageScheme.test(value)) {
             if (root._isSafeImageProvider(value)) return value
             if (!root._isSafeIconProvider(value)) return ""
-            const own = root._trayFolderIcon(value)
-            if (own) {
-                // Quickshell opens <dir>/<name>, then <dir>/<name>.<format>, as fileCopy looks
-                const copy = root.fileCopy(own.dir + "/" + own.name)
-                if (copy === undefined) return ""
-                if (copy !== false) return copy
-                // nothing regular to copy: Quickshell's provider then looks the name up in the theme, and so does this
-                value = "image://icon/" + own.name
-            }
             // a theme name the theme lacks loads Quickshell's magenta and black "missing" squares, not an error, so the
-            // app's own icon or its initial never took over
+            // app's own icon or its initial never took over. One the app ships in its own folder (?path=) is looked up there
             const bare = /^image:(?:\/\/)?icon\/([^?]+)$/i.exec(value)
             return bare && Quickshell.iconPath(bare[1], true).length === 0 ? "" : value
         }
         return root.iconSource(value)
     }
 
-    // an icon in the app's own folder (?path=) is a moment away while its copy is made
-    function trayIconPending(raw): bool {
-        const value = String(raw ?? "").trim()
-        const own = root._trayFolderIcon(value)
-        return own !== null && root._isSafeIconProvider(value) && root.fileCopy(own.dir + "/" + own.name, false) === undefined
-    }
-
-    function _trayFolderIcon(value: string): var {
-        const match = /^image:(?:\/\/)?icon\/([^?\/]+)\?path=(.+)$/i.exec(value)
-        if (!match) return null
-        try { return { name: decodeURIComponent(match[1]), dir: decodeURIComponent(match[2]) } } catch (e) { return null }
-    }
-
-    // a file another process names (a tray app's own icon, a player's cover) reaches an Image only as Silere's copy: Qt
-    // opens it on the one image thread every icon and cover shares, and a fifo or a hung mount there stalled them all and
-    // kept the shell from quitting. A file swapped in after the check blocks this bounded script instead.
-    // path -> the copy's file url, false when no regular file was there (nor path.<format>), undefined until looked at
+    // a player's local cover reaches an Image only as Silere's copy: Qt opens it on the one image thread every icon and
+    // cover shares, and a music folder on a network mount that stopped answering stalled them all and kept the shell from
+    // quitting. A mount that hangs blocks this bounded script instead.
+    // path -> the copy's file url, false when no regular file was there, undefined until looked at
     function fileCopy(path: string, ask = true): var {
         if (!path.startsWith("/")) return false
         const copy = root._copies[path]
@@ -117,12 +95,11 @@ Singleton {
     property var _copying: []
     property int _copiesMade: 0
     property bool _wipeCopies: true
-    // pairs of path and copy name; prints "<1-based index> <suffix>" for each copy made
+    // pairs of path and copy name; prints the 1-based index of each copy made
     readonly property string _copyScript: 'd=$1; w=$2; shift 2; [ "$w" = 1 ] && rm -rf -- "$d"; '
         + 'mkdir -p -m 700 -- "$d" || exit 0; i=0; while [ $# -ge 2 ]; do i=$((i+1)); p=$1; k=$2; shift 2; '
-        + 'for e in "" .png .svg .svgz .xpm .jpg .jpeg .gif .bmp .ico .webp; do [ -f "$p$e" ] && [ -r "$p$e" ] || continue; '
-        + 'head -c 10485761 -- "$p$e" > "$d/.$k" 2>/dev/null && [ $(($(wc -c < "$d/.$k"))) -le 10485760 ] '
-        + '&& mv -f -- "$d/.$k" "$d/$k$e" && echo "$i $e"; rm -f -- "$d/.$k"; break; done; done; exit 0'
+        + '[ -f "$p" ] && [ -r "$p" ] && head -c 10485761 -- "$p" > "$d/.$k" 2>/dev/null '
+        + '&& [ $(($(wc -c < "$d/.$k"))) -le 10485760 ] && mv -f -- "$d/.$k" "$d/$k" && echo "$i"; rm -f -- "$d/.$k"; done; exit 0'
     function _copyFiles(): void {
         if (_copyProc.running || root._copyDir.length === 0) return
         // the folder starts over with each session and after 96 copies, and so do the urls pointing into it
@@ -144,16 +121,12 @@ Singleton {
             const paths = root._copying
             root._copying = []
             // a printed index is a finished copy (moved before the echo), kept even when a slow mount ran out the bound
-            const made = {}
-            for (const line of _copyOut.text.split("\n")) {
-                const match = /^(\d+)(?: (\.[a-z]+))?$/.exec(line.trim())
-                if (match) made[Number(match[1])] = match[2] ?? ""
-            }
+            const made = _copyOut.text.trim().split(/\s+/)
             const next = Object.keys(root._copies).length > 400 ? ({}) : Object.assign({}, root._copies)
             for (let i = 0; i < paths.length; i++) {
-                const suffix = made[i + 1]
-                next[paths[i]] = suffix !== undefined ? root._fileUrl(root._copyDir + "/" + Qt.md5(paths[i]) + suffix) : false
-                if (suffix !== undefined) root._copiesMade++
+                const copied = made.indexOf(String(i + 1)) >= 0
+                next[paths[i]] = copied ? root._fileUrl(root._copyDir + "/" + Qt.md5(paths[i])) : false
+                if (copied) root._copiesMade++
             }
             root._copies = next
             Qt.callLater(root._copyFiles)
