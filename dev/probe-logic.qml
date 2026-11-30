@@ -10443,6 +10443,25 @@ ShellRoot {
                 "a cut-short title's ellipsis takes the title's ink, or the app name's when only the app shows")
             cut.destroy()
         }
+        {
+            const rtl = windowTitleFactory.createObject(root, { widthBudget: 10000 })
+            rtl.layoutWidthLimit = 120
+            rtl._shownVisible = true
+            rtl._shownShowApp = false
+            rtl._shownTitle = "عنوان نافذة طويل جدا لا يتسع له الشريط كاملا أبدا"
+            rtl._widthGlide._snap()
+            rtl._op = 1
+            const drawn = root._findTrayNode(rtl, item => item.textFormat === Text.StyledText)
+            const rest = drawn && drawn.x === 0
+            rtl._scrollX = -1
+            const start = drawn && rtl._marqueeLive && Math.abs(drawn.x - (1 - rtl._overflow)) < 0.5
+            rtl._scrollX = -rtl._overflow
+            const end = drawn && Math.abs(drawn.x) < 0.5
+            rtl._scrollX = 0
+            root._check(rtl._overflow > 2 && rtl._rtl && rest && start && end,
+                "a cut-short Hebrew or Arabic title scrolls from its start at the right edge toward its end")
+            rtl.destroy()
+        }
         }
         root._check(Settings.fallbackTextFont(["Hack Nerd Font", "Symbols Nerd Font"]) === "Hack Nerd Font"
                 && Settings.fallbackTextFont(["Symbols Nerd Font"]) === Settings.defaultFont
@@ -10548,6 +10567,22 @@ ShellRoot {
             contentRow.forceLayout()
             root._check(waits && whole && !clip._sliding && track.elide === Text.ElideRight,
                 "a long media title waits elided rather than cut mid-letter, and a new title starts from rest")
+            clip._shown = "ليلة على الطريق الطويل نحو البحر، النسخة الكاملة الممتدة"
+            contentRow.forceLayout()
+            const shifted = root._findTrayNode(clip, item => item._shift !== undefined)
+            clip._sliding = true
+            const fromRight = shifted && clip._overflow > 2 && Math.abs(shifted.x + clip._overflow) < 0.5
+            shifted._shift = clip._overflow
+            const toLeft = shifted && Math.abs(shifted.x) < 0.5
+            clip._shown = "A long track title for a crowded bar, long enough to slide past its cap"
+            contentRow.forceLayout()
+            clip._sliding = true
+            shifted._shift = 5
+            const ltr = Math.abs(shifted.x + 5) < 0.5
+            clip._sliding = false
+            shifted._shift = 0
+            root._check(fromRight && toLeft && ltr,
+                "a Hebrew or Arabic media title slides from its start at the right, a Latin one from the left")
             mediaWidget.destroy()
         }
         mediaComponent.destroy()

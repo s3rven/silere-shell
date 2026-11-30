@@ -200,10 +200,12 @@ Item {
             property string _shown: ""
             // whole only while it moves: through the holds at its start it elides, not cut mid-letter by the clip
             property bool _sliding: false
+            // a Hebrew or Arabic title starts at the right edge, so its slide runs the other way
+            readonly property bool _rtl: SafeText.startsRightToLeft(textClip._shown)
             // a running NumberAnimation ignores a changed to:, and the running binding below
             // can't see the distance move — restart by hand so a font or budget change re-aims it
             on_OverflowChanged: {
-                trackText.x = 0
+                trackText._shift = 0
                 textClip._sliding = false
                 if (_scroll.running) _scroll.restart()
             }
@@ -213,6 +215,9 @@ Item {
             ShellText {
                 id: trackText
                 text:           textClip._shown
+                // how far the slide has gone from the title's start
+                property real _shift: 0
+                x: !textClip._sliding ? 0 : textClip._rtl ? _shift - textClip._overflow : -_shift
                 readonly property color _base: Media.playing ? Theme.barText
                                                               : Theme.mix(Theme.barText, Theme.barSubtext, 0.55)
                 color:          ((_rootHover.hovered && ShellSettings.barHoverHighlight)) ? Theme.mix(_base, Theme.barAccent, 0.30) : _base
@@ -244,20 +249,20 @@ Item {
                     && textClip.needsScroll && !_trackTransition.running
                 // hover to read: the slide would otherwise walk out from under the pointer
                 paused: _scroll.running && _rootHover.hovered
-                onRunningChanged: if (!running) { trackText.x = 0; textClip._sliding = false }
+                onRunningChanged: if (!running) { trackText._shift = 0; textClip._sliding = false }
                 // two passes per title, then rest: any running animation redraws every window each frame
                 loops: 2
                 PauseAnimation  { duration: root._scrollHoldStart }
                 ScriptAction { script: textClip._sliding = true }
                 // linear, or _scrollSpeed is a lie: an eased slide covers half the distance in the first fifth of _slideMs and then crawls, which is unreadable
                 NumberAnimation {
-                    target: trackText; property: "x"
-                    from: 0; to: -textClip._overflow
+                    target: trackText; property: "_shift"
+                    from: 0; to: textClip._overflow
                     duration: textClip._slideMs; easing.type: Easing.Linear
                 }
                 PauseAnimation  { duration: root._scrollHoldEnd }
                 NumberAnimation {
-                    target: trackText; property: "x"
+                    target: trackText; property: "_shift"
                     to: 0
                     duration: textClip._returnMs; easing.type: Easing.InOutSine
                 }
@@ -268,7 +273,7 @@ Item {
             SequentialAnimation {
                 id: _trackTransition
                 NumberAnimation { target: textClip; property: "opacity"; to: 0;   duration: Motion.ms(100); easing.type: Easing.InCubic  }
-                ScriptAction    { script: { textClip._shown = Media.label; trackText.x = 0 } }
+                ScriptAction    { script: { textClip._shown = Media.label; trackText._shift = 0 } }
                 NumberAnimation { target: textClip; property: "opacity"; to: 1.0; duration: Motion.ms(150); easing.type: Easing.OutCubic }
             }
         }

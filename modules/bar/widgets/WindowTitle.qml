@@ -498,6 +498,7 @@ Item {
     readonly property bool _showsEnd: _titleHover.hovered && root._overflow > 2 && root.barActive
         && ShellSettings.reduceMotion && !Idle.isIdle
     property real _scrollX: 0
+    readonly property bool _rtl: SafeText.startsRightToLeft(root._displayText)
     readonly property bool _marqueeLive: root._scrolling || root._scrollX < -0.5
     on_ScrollingChanged: {
         if (root._scrolling) {
@@ -576,7 +577,8 @@ Item {
                 clip: root._marqueeLive
 
                 ShellText {
-                    x: root._scrollX
+                    // a Hebrew or Arabic title starts at the right edge, so its scroll runs the other way
+                    x: !root._marqueeLive ? 0 : root._rtl ? -root._overflow - root._scrollX : root._scrollX
                     anchors.verticalCenter: parent.verticalCenter
                     text:           root._formatted
                     textFormat:     Text.StyledText

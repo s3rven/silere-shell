@@ -137,6 +137,7 @@ settings file carries its own `__version` and migrates separately.
   back.
 - A title squeezed off a crowded bar takes its dividers with it instead of leaving two side by side.
 - A window title cut short ends in an ellipsis you can see instead of a black one.
+- A Hebrew or Arabic window or media title scrolls from its start, at the right, toward its end.
 - Hovering the keyboard widget with Caps Lock on cuts a long layout name instead of the CAPS after it.
 - On a desktop, hovering the battery pill for a low mouse or keyboard names the device.
 - On a laptop without power modes (TLP, auto-cpufreq), clicking the battery opens its details in Home.
