@@ -9690,7 +9690,7 @@ ShellRoot {
                 discoveryClock.wait(20)
             const copy = IconResolver.trayIconSource(own)
             root._check(firstLook === "" && waited && copy.startsWith("file://") && copy.endsWith(".svg")
-                    && copy.indexOf("/silere-shell/tray-icons/") > 0 && IconResolver.trayIconSource(stall) === ""
+                    && copy.indexOf("/silere-shell/copies/") > 0 && IconResolver.trayIconSource(stall) === ""
                     && !IconResolver.trayIconPending(stall),
                 "a tray icon in its app's own folder shows as Silere's copy, and a fifo named like one there is never opened: "
                 + copy)
@@ -10732,17 +10732,24 @@ ShellRoot {
             "media artwork resolves a local album directory without climbing out of it")
         const offered = [{ source: "file:///a.jpg", check: true }, { source: "file:///b.jpg", check: true },
             { source: "file:///saved.img", check: false }, { source: "image://qsimage/1", check: false }]
-        root._check(JSON.stringify(Media.shownArt(offered, { "file:///a.jpg": "file:///covers/a", "file:///b.jpg": false }))
+        const copied = { "file:///a.jpg": "file:///covers/a", "file:///b.jpg": false }
+        root._check(JSON.stringify(Media.shownArt(offered, s => copied[s]))
                 === JSON.stringify(["file:///covers/a", "file:///saved.img", "image://qsimage/1"])
-                && Media.shownArt(offered, {}).indexOf("file:///b.jpg") < 0,
+                && Media.shownArt(offered, s => undefined).indexOf("file:///b.jpg") < 0,
             "a player's local cover shows only as Silere's own copy of a regular file; saved downloads need no check")
         root._check(Media.localArtPath("file:///home/u/A%20B/cover.jpg") === "/home/u/A B/cover.jpg"
                 && Media.localArtPath("file:/x.png") === "/x.png" && Media.localArtPath("file:///bad%E0") === ""
                 && Media.localArtPath("image://qsimage/1") === "",
             "a local cover url maps back to the path that is checked")
-        root._check(JSON.stringify(Media.keptLocalArt({ "file:///a.jpg": "file:///covers/a", "file:///b.jpg": false }))
-                === '{"file:///a.jpg":"file:///covers/a"}',
-            "a cover found missing is looked at again on the next opening, a copied one is kept")
+        {
+            const before = IconResolver._copies
+            IconResolver._copies = { "/a.jpg": "file:///copies/a", "/b.jpg": false }
+            IconResolver.recheckMissingCopies()
+            const kept = JSON.stringify(IconResolver._copies)
+            IconResolver._copies = before
+            root._check(kept === '{"/a.jpg":"file:///copies/a"}' && IconResolver.fileCopy("relative", false) === false,
+                "a file found missing is looked at again on the next opening, a copied one is kept")
+        }
         // the check, run as written: a regular file is copied; a fifo, a directory, an unreadable or missing file are not
         const artRun = processFactory.createObject(root, { command: ["bash", "-c",
             "d=$(mktemp -d) || exit 1; trap 'chmod 600 \"$d/locked\" 2>/dev/null; rm -rf \"$d\"' EXIT; "
@@ -10750,10 +10757,10 @@ ShellRoot {
             + "mkdir \"$d/c\"; printf old > \"$d/c/stale\"; "
             + "out=$(timeout 5 sh -c \"$1\" check \"$d/c\" 1 \"$d/fifo\" f1 \"$d/ok\" f2 \"$d/dir\" f3 \"$d/locked\" f4 "
             + "\"$d/none\" f5 | tr '\\n' ,); [ \"$(cat \"$d/c/f2\")\" = x ] && [ ! -e \"$d/c/stale\" ] "
-            + "&& { [ \"$out\" = 2, ] || { [ \"$(id -u)\" = 0 ] && [ \"$out\" = 2,4, ]; }; }",
-            "check", Media._localArtScript] })
+            + "&& { [ \"$out\" = '2 ,' ] || { [ \"$(id -u)\" = 0 ] && [ \"$out\" = '2 ,4 ,' ]; }; }",
+            "check", IconResolver._copyScript] })
         artRun.exited.connect(function(code) {
-            root._check(code === 0, "the cover check copies a regular file into a fresh folder and refuses a fifo, a directory and an unreadable file")
+            root._check(code === 0, "the file copy check copies a regular file into a fresh folder and refuses a fifo, a directory and an unreadable file")
             root._localArtDone = true
             artRun.destroy()
         })
@@ -19524,7 +19531,7 @@ ShellRoot {
         root._check(root._zoneLinkDone, "the time zone link check completes")
         root._check(root._trayScanDone, "the tray orphan scan check completes")
         root._check(root._zonePrefixDone, "the time zone prefix check completes")
-        root._check(root._localArtDone, "the cover file check completes")
+        root._check(root._localArtDone, "the file copy check completes")
         root._check(root._launchFailDone, "the launch failure check completes")
         root._check(root._paletteWatchDone, "the palette watch check completes")
         root._check(Motion.layoutGlides === 0 && !Motion.layoutGliding,

@@ -63,8 +63,9 @@ Singleton {
             if (!root._isSafeIconProvider(value)) return ""
             const own = root._trayFolderIcon(value)
             if (own) {
-                const copy = root._trayCopies[value]
-                if (copy === undefined) { root._wantTrayCopy(value); return "" }
+                // Quickshell opens <dir>/<name>, then <dir>/<name>.<format>, as fileCopy looks
+                const copy = root.fileCopy(own.dir + "/" + own.name)
+                if (copy === undefined) return ""
                 if (copy !== false) return copy
                 // nothing regular to copy: Quickshell's provider then looks the name up in the theme, and so does this
                 value = "image://icon/" + own.name
@@ -80,75 +81,82 @@ Singleton {
     // an icon in the app's own folder (?path=) is a moment away while its copy is made
     function trayIconPending(raw): bool {
         const value = String(raw ?? "").trim()
-        return root._trayFolderIcon(value) !== null && root._isSafeIconProvider(value)
-            && root._trayCopies[value] === undefined
+        const own = root._trayFolderIcon(value)
+        return own !== null && root._isSafeIconProvider(value) && root.fileCopy(own.dir + "/" + own.name, false) === undefined
     }
 
-    // Quickshell opens <dir>/<name>, then <dir>/<name>.<format>, from a folder the tray app names, on the one image
-    // thread every icon and cover shares: a fifo there stalled them all and kept the shell from quitting. Such an icon
-    // shows only as Silere's own copy, so a file swapped in after a check blocks this bounded script instead
     function _trayFolderIcon(value: string): var {
         const match = /^image:(?:\/\/)?icon\/([^?\/]+)\?path=(.+)$/i.exec(value)
         if (!match) return null
         try { return { name: decodeURIComponent(match[1]), dir: decodeURIComponent(match[2]) } } catch (e) { return null }
     }
-    readonly property string _trayCopyDir: XdgPaths.cacheHome.length > 0 ? XdgPaths.cacheHome + "/silere-shell/tray-icons" : ""
-    // source -> the copy's file url, or false when no regular file was there to copy
-    property var _trayCopies: ({})
-    property var _trayWanted: []
-    property var _trayCopying: []
-    property int _trayCopiesMade: 0
-    property bool _wipeTrayCopies: true
-    // called while a binding reads the source: the list grows in place and the copy starts a turn later
-    function _wantTrayCopy(value: string): void {
-        if (root._trayWanted.indexOf(value) >= 0 || root._trayCopying.indexOf(value) >= 0) return
-        root._trayWanted.push(value)
-        Qt.callLater(root._copyTrayIcons)
+
+    // a file another process names (a tray app's own icon, a player's cover) reaches an Image only as Silere's copy: Qt
+    // opens it on the one image thread every icon and cover shares, and a fifo or a hung mount there stalled them all and
+    // kept the shell from quitting. A file swapped in after the check blocks this bounded script instead.
+    // path -> the copy's file url, false when no regular file was there (nor path.<format>), undefined until looked at
+    function fileCopy(path: string, ask = true): var {
+        if (!path.startsWith("/")) return false
+        const copy = root._copies[path]
+        // called while a binding reads it: the list grows in place and the copy starts a turn later
+        if (copy === undefined && ask && root._copyWanted.indexOf(path) < 0 && root._copying.indexOf(path) < 0) {
+            root._copyWanted.push(path)
+            Qt.callLater(root._copyFiles)
+        }
+        return copy
     }
-    readonly property string _trayCopyScript: 'd=$1; w=$2; shift 2; [ "$w" = 1 ] && rm -rf -- "$d"; '
-        + 'mkdir -p -m 700 -- "$d" || exit 0; i=0; while [ $# -ge 3 ]; do i=$((i+1)); s=$1; n=$2; k=$3; shift 3; '
-        + 'for e in "" .png .svg .svgz .xpm .jpg .jpeg .gif .bmp .ico .webp; do [ -f "$s/$n$e" ] && [ -r "$s/$n$e" ] || continue; '
-        + 'head -c 4194305 -- "$s/$n$e" > "$d/.$k" 2>/dev/null && [ $(($(wc -c < "$d/.$k"))) -le 4194304 ] '
+    // one found missing may be there now: a cover written after it was named, a mount that came back
+    function recheckMissingCopies(): void {
+        const kept = {}
+        for (const path in root._copies) if (root._copies[path] !== false) kept[path] = root._copies[path]
+        root._copies = kept
+    }
+    readonly property string _copyDir: XdgPaths.cacheHome.length > 0 ? XdgPaths.cacheHome + "/silere-shell/copies" : ""
+    property var _copies: ({})
+    property var _copyWanted: []
+    property var _copying: []
+    property int _copiesMade: 0
+    property bool _wipeCopies: true
+    // pairs of path and copy name; prints "<1-based index> <suffix>" for each copy made
+    readonly property string _copyScript: 'd=$1; w=$2; shift 2; [ "$w" = 1 ] && rm -rf -- "$d"; '
+        + 'mkdir -p -m 700 -- "$d" || exit 0; i=0; while [ $# -ge 2 ]; do i=$((i+1)); p=$1; k=$2; shift 2; '
+        + 'for e in "" .png .svg .svgz .xpm .jpg .jpeg .gif .bmp .ico .webp; do [ -f "$p$e" ] && [ -r "$p$e" ] || continue; '
+        + 'head -c 10485761 -- "$p$e" > "$d/.$k" 2>/dev/null && [ $(($(wc -c < "$d/.$k"))) -le 10485760 ] '
         + '&& mv -f -- "$d/.$k" "$d/$k$e" && echo "$i $e"; rm -f -- "$d/.$k"; break; done; done; exit 0'
-    function _copyTrayIcons(): void {
-        if (_trayCopy.running || root._trayCopyDir.length === 0) return
-        // the folder starts over with each session and after 96 copies, and so do the sources pointing into it
-        if (root._trayCopiesMade >= 96) { root._trayCopiesMade = 0; root._wipeTrayCopies = true; root._trayCopies = ({}) }
-        const values = root._trayWanted.filter(v => root._trayCopies[v] === undefined).slice(0, 16)
-        root._trayWanted = root._trayWanted.filter(v => values.indexOf(v) < 0 && root._trayCopies[v] === undefined)
-        if (values.length === 0) return
-        root._trayCopying = values
-        const args = [root._trayCopyDir, root._wipeTrayCopies ? "1" : "0"]
-        root._wipeTrayCopies = false
-        for (const value of values) {
-            const own = root._trayFolderIcon(value)
-            args.push(own.dir, own.name, Qt.md5(value))
-        }
-        _trayCopy.exec(["sh", "-c", root._trayCopyScript, "silere-tray-icon"].concat(args))
+    function _copyFiles(): void {
+        if (_copyProc.running || root._copyDir.length === 0) return
+        // the folder starts over with each session and after 96 copies, and so do the urls pointing into it
+        if (root._copiesMade >= 96) { root._copiesMade = 0; root._wipeCopies = true; root._copies = ({}) }
+        const paths = root._copyWanted.filter(p => root._copies[p] === undefined).slice(0, 16)
+        root._copyWanted = root._copyWanted.filter(p => paths.indexOf(p) < 0 && root._copies[p] === undefined)
+        if (paths.length === 0) return
+        root._copying = paths
+        const args = [root._copyDir, root._wipeCopies ? "1" : "0"]
+        root._wipeCopies = false
+        for (const path of paths) args.push(path, Qt.md5(path))
+        _copyProc.exec(["sh", "-c", root._copyScript, "silere-copy"].concat(args))
     }
-    function trayCopiesFrom(values, output: string, copies, dir: string): var {
-        const next = Object.keys(copies).length > 400 ? ({}) : Object.assign({}, copies)
-        const made = {}
-        for (const line of String(output ?? "").split("\n")) {
-            const match = /^(\d+)(?: (\.[a-z]+))?$/.exec(line.trim())
-            if (match) made[Number(match[1])] = match[2] ?? ""
-        }
-        for (let i = 0; i < values.length; i++)
-            next[values[i]] = made[i + 1] !== undefined
-                ? root._fileUrl(dir + "/" + Qt.md5(values[i]) + made[i + 1]) : false
-        return next
-    }
-    readonly property BoundedProcess _trayCopyProcess: BoundedProcess {
-        id: _trayCopy
+    readonly property BoundedProcess _copyProcess: BoundedProcess {
+        id: _copyProc
         timeoutMs: 3000
-        stdout: StdioCollector { id: _trayCopyOut }
+        stdout: StdioCollector { id: _copyOut }
         onExited: {
-            const values = root._trayCopying
-            root._trayCopying = []
-            const next = root.trayCopiesFrom(values, _trayCopyOut.text, root._trayCopies, root._trayCopyDir)
-            for (const value of values) if (next[value] !== false) root._trayCopiesMade++
-            root._trayCopies = next
-            Qt.callLater(root._copyTrayIcons)
+            const paths = root._copying
+            root._copying = []
+            // a printed index is a finished copy (moved before the echo), kept even when a slow mount ran out the bound
+            const made = {}
+            for (const line of _copyOut.text.split("\n")) {
+                const match = /^(\d+)(?: (\.[a-z]+))?$/.exec(line.trim())
+                if (match) made[Number(match[1])] = match[2] ?? ""
+            }
+            const next = Object.keys(root._copies).length > 400 ? ({}) : Object.assign({}, root._copies)
+            for (let i = 0; i < paths.length; i++) {
+                const suffix = made[i + 1]
+                next[paths[i]] = suffix !== undefined ? root._fileUrl(root._copyDir + "/" + Qt.md5(paths[i]) + suffix) : false
+                if (suffix !== undefined) root._copiesMade++
+            }
+            root._copies = next
+            Qt.callLater(root._copyFiles)
         }
     }
 

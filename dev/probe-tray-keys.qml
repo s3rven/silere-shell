@@ -96,7 +96,7 @@ ShellRoot {
         const plain = tiles[ids.indexOf("plainapp")]
         // the fallback stays hidden while the icon is being copied, so wait for the copied source itself
         const iconReady = () => plain && plain.iconSource.startsWith("file://")
-            && plain.iconSource.indexOf("/silere-shell/tray-icons/") > 0
+            && plain.iconSource.indexOf("/silere-shell/copies/") > 0
             && plain.iconSource.endsWith(".svg") && !plain.fallbackVisible
         for (let i = 0; i < 60 && !iconReady(); i++) root.wait(50)
         root.check(!!iconReady(),

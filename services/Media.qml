@@ -373,70 +373,20 @@ Singleton {
                 offer(directory + "/" + root.sidecarArtNames[i])
         return out
     }
-    // a player's local cover reaches an Image only as Silere's own copy: a fifo behind one held Qt's single image
-    // thread, so no icon in the shell loaded again and the shell could not quit, and a file checked before Qt opened it
-    // could be swapped for one. A hung mount did the same
-    function shownArt(offers, checked): var {
-        return offers.map(o => !o.check ? o.source : typeof checked[o.source] === "string" ? checked[o.source] : "")
-            .filter(source => source.length > 0)
+    // a player's local cover reaches an Image only as Silere's own copy (IconResolver.fileCopy), made while art is wanted
+    function shownArt(offers, copyOf): var {
+        return offers.map(o => {
+            if (!o.check) return o.source
+            const copy = copyOf(o.source)
+            return typeof copy === "string" ? copy : ""
+        }).filter(source => source.length > 0)
     }
-    readonly property var artCandidates: root.shownArt(root._artOffers, root._localArt)
-    property var _localArt: ({})
-    function keptLocalArt(checked): var {
-        const out = {}
-        for (const source in checked) if (typeof checked[source] === "string") out[source] = checked[source]
-        return out
-    }
-    property var _localArtChecking: []
-    readonly property var _localArtUnchecked: root._artOffers
-        .filter(o => o.check && root._localArt[o.source] === undefined).map(o => o.source)
-    // a turn later: set from the check's own exit, a direct call would start the next run inside that handler
-    on_LocalArtUncheckedChanged: Qt.callLater(root._checkLocalArt)
+    readonly property var artCandidates: root.shownArt(root._artOffers,
+        source => IconResolver.fileCopy(root.localArtPath(source), root._artWanted))
     function localArtPath(source): string {
         const match = /^file:(?:\/\/)?(\/.*)$/i.exec(String(source ?? ""))
         if (!match) return ""
         try { return decodeURIComponent(match[1]) } catch (error) { return "" }
-    }
-    // copies each readable regular file into Silere's own folder, the only file Qt then opens: a fifo swapped in after
-    // the test blocks head here, inside the bounded check. Prints the 1-based index of each copy made
-    readonly property string _localArtScript: 'd=$1; w=$2; shift 2; [ "$w" = 1 ] && rm -rf -- "$d"; '
-        + 'mkdir -p -m 700 -- "$d" || exit 0; i=0; while [ $# -ge 2 ]; do i=$((i+1)); p=$1; n=$2; shift 2; '
-        + '[ -f "$p" ] && [ -r "$p" ] && head -c 10485761 -- "$p" > "$d/.$n" 2>/dev/null '
-        + '&& [ $(($(wc -c < "$d/.$n"))) -le 10485760 ] '
-        + '&& mv -f -- "$d/.$n" "$d/$n" && echo "$i"; rm -f -- "$d/.$n"; done; exit 0'
-    readonly property string _coverDir: XdgPaths.cacheHome.length > 0 ? XdgPaths.cacheHome + "/silere-shell/covers" : ""
-    // the folder starts over with each session and after 96 copies, and so do the verdicts pointing into it
-    property int _coversMade: 0
-    property bool _wipeCovers: true
-    function _checkLocalArt(): void {
-        if (!root._artWanted || _localArtCheck.running || root._coverDir.length === 0) return
-        if (root._coversMade >= 96) { root._coversMade = 0; root._wipeCovers = true; root._localArt = ({}) }
-        const sources = root._localArtUnchecked
-        if (sources.length === 0) return
-        root._localArtChecking = sources
-        const args = [root._coverDir, root._wipeCovers ? "1" : "0"]
-        root._wipeCovers = false
-        for (const source of sources) args.push(root.localArtPath(source), Qt.md5(source))
-        _localArtCheck.exec(["sh", "-c", root._localArtScript, "silere-art-check"].concat(args))
-    }
-    readonly property BoundedProcess _localArtProbe: BoundedProcess {
-        id: _localArtCheck
-        timeoutMs: 3000
-        stdout: StdioCollector { id: _localArtOut }
-        onExited: code => {
-            const checked = root._localArtChecking
-            root._localArtChecking = []
-            const regular = _localArtOut.text.trim().split(/\s+/)
-            const next = Object.keys(root._localArt).length > 200 ? ({}) : Object.assign({}, root._localArt)
-            for (let i = 0; i < checked.length; i++) {
-                // a printed index is a finished copy (moved before the echo), kept even when a slow mount ran out the bound
-                const copied = regular.indexOf(String(i + 1)) >= 0
-                next[checked[i]] = copied ? IconResolver.safeLocalSource(root._coverDir + "/" + Qt.md5(checked[i])) : false
-                if (copied) root._coversMade++
-            }
-            root._localArt = next
-            Qt.callLater(root._checkLocalArt)
-        }
     }
 
     readonly property bool remoteArtAvailable: SystemTools.hasCurl && root._artCacheDir.length > 0
@@ -450,8 +400,7 @@ Singleton {
     on_ArtWantedChanged: if (root._artWanted) {
         root._fetchNextArt()
         // a cover a player wrote after naming it, or a mount that came back, gets another look at each opening
-        root._localArt = root.keptLocalArt(root._localArt)
-        root._checkLocalArt()
+        IconResolver.recheckMissingCopies()
     }
     readonly property string _artCacheDir: XdgPaths.cacheHome.length > 0
         ? XdgPaths.cacheHome + "/silere-shell/art" : ""
