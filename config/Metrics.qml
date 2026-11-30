@@ -148,6 +148,20 @@ Singleton {
             4 * Math.ceil(ShellSettings.barGap / 4))
     }
 
+    // a crowded bar grows past its width by narrowing the gaps (Bar.surfaceWidth); cards keep to the ends it has
+    property var _grownSideGaps: ({})
+    function setGrownSideGap(name: string, gap: int): void {
+        if (name.length === 0 || (root._grownSideGaps[name] ?? -1) === gap) return
+        const next = Object.assign({}, root._grownSideGaps)
+        if (gap < 0) delete next[name]
+        else next[name] = gap
+        root._grownSideGaps = next
+    }
+    function barSideGapOn(screen, screenWidth: real): int {
+        const grown = screen ? root._grownSideGaps[screen.name] : undefined
+        return Math.min(root.barSideGap(screenWidth), grown ?? Infinity)
+    }
+
     function popupClearance(extraGap: real): real {
         return root.barEdgeInset + root.barHeight + Math.max(0, extraGap)
     }

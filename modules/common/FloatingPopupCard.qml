@@ -103,7 +103,7 @@ Rectangle {
     // a floating bar stops short of the screen, and a card hanging past its end reads as detached from it.
     // A card wider than the bar has only the screen to keep to. Applied when placing, never live:
     // a card that chases the bar's ends slides away from the width slider being dragged
-    readonly property int _barSide: Metrics.barPresent(win.screen) ? Metrics.barSideGap(winW) : 0
+    readonly property int _barSide: Metrics.barPresent(win.screen) ? Metrics.barSideGapOn(win.screen, winW) : 0
 
     // bounds come from the width being placed, never a binding on targetWidth: onTargetWidthChanged runs before
     // such a binding catches up, and a widened card was placed against its old width, on the screen's edge

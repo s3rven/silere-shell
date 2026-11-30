@@ -8355,6 +8355,17 @@ ShellRoot {
         const sideFull = Metrics.barSideGap(2048)
         ShellSettings.barFloating = false
         const sideDocked = Metrics.barSideGap(2048)
+        ShellSettings.barFloating = true
+        ShellSettings.barWidth = 0.72
+        const crowded = { name: "PROBE-1" }
+        Metrics.setGrownSideGap(crowded.name, 200)
+        const grownOn = Metrics.barSideGapOn(crowded, 2048)
+        const otherOn = Metrics.barSideGapOn({ name: "PROBE-2" }, 2048)
+        Metrics.setGrownSideGap(crowded.name, -1)
+        const releasedOn = Metrics.barSideGapOn(crowded, 2048)
+        root._check(grownOn === 200 && otherOn === 288 && releasedOn === 288,
+            "popups keep to a crowded bar's grown ends on its own screen only, and to the set width once it fits again (got "
+                + grownOn + ", " + otherOn + ", " + releasedOn + ")")
         ShellSettings.barFloating = savedSide[0]
         ShellSettings.barWidth = savedSide[1]
         ShellSettings.barGap = savedSide[2]

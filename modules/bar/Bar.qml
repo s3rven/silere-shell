@@ -41,6 +41,14 @@ PanelWindow {
         const gap8 = 8 * Math.floor(Math.max(0, width - _contentFloorWidth) / 8)
         return Math.max(configuredSurfaceWidth, width - gap8)
     }
+    readonly property int _grownSideGap: surfaceWidth > configuredSurfaceWidth ? Math.round((width - surfaceWidth) / 2) : -1
+    property string _grownOn: ""
+    on_GrownSideGapChanged: {
+        Metrics.setGrownSideGap(bar._grownOn, -1)
+        bar._grownOn = bar._grownSideGap >= 0 ? (bar.targetScreen?.name ?? "") : ""
+        Metrics.setGrownSideGap(bar._grownOn, bar._grownSideGap)
+    }
+    Component.onDestruction: Metrics.setGrownSideGap(bar._grownOn, -1)
 
     // published out of band: some widget widths respond to bar width, so a direct parent-child binding loops
     Timer {
