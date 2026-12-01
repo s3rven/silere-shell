@@ -12,6 +12,9 @@ Item {
     property color color: Theme.popup
     property real radius: Theme.surfaceRadius
     readonly property Item surface: _surface
+    // what a popup declares inside the card lands here, clipped to the surface while it grows or shrinks
+    default property alias content: _inner.data
+    readonly property Item contentItem: _inner
     required property var win
     required property bool open
     required property real anchorX
@@ -284,6 +287,27 @@ Item {
         }
     }
 
+    // the surface's box in the card's own coordinates while it is smaller than the card; the content inside it stays
+    // where it rests, so it shows early without spilling past the growing surface. Only while morphing: a standing clip
+    // node costs batching
+    Item {
+        id: _clipBox
+        readonly property bool _active: root._morphing && root.morph < 0.999
+        x: _active ? _surface.x - root.x : 0
+        y: _active ? _surface.y - root.y : 0
+        width: _active ? _surface.width : root.width
+        height: _active ? _surface.height : root.height
+        clip: _active
+
+        Item {
+            id: _inner
+            x: -_clipBox.x
+            y: -_clipBox.y
+            width: root.width
+            height: root.height
+        }
+    }
+
     // a transform never refreshes a blur region, so the region follows this box around the drawn surface
     Item {
         id: _blurBox
@@ -407,20 +431,20 @@ Item {
         NumberAnimation { target: root; property: "opacity";   to: 1.0; duration: Motion.popInFade; easing.type: Easing.OutQuad }
     }
 
-    // the surface grows out of the widget; the content fades in once it is nearly there, so text never scales
+    // the surface grows out of the widget and uncovers the content as it fades in, so text never scales
     ParallelAnimation {
         id: _morphIn
         NumberAnimation { target: root; property: "morph"; to: 1.0; duration: Motion.popIn; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasizedDecel }
         SequentialAnimation {
-            PauseAnimation { duration: Math.round(Motion.popIn * 0.4) }
-            NumberAnimation { target: root; property: "opacity"; to: 1.0; duration: Math.round(Motion.popIn * 0.6); easing.type: Easing.OutQuad }
+            PauseAnimation { duration: Math.round(Motion.popIn * 0.15) }
+            NumberAnimation { target: root; property: "opacity"; to: 1.0; duration: Math.round(Motion.popIn * 0.55); easing.type: Easing.OutQuad }
         }
     }
 
-    // the content leaves first, then the surface shrinks back into the widget
+    // the content fades as the surface closes over it back into the widget
     ParallelAnimation {
         id: _morphOut
-        NumberAnimation { target: root; property: "opacity"; to: 0.0; duration: Math.round(Motion.popOut * 0.6); easing.type: Easing.InQuad }
+        NumberAnimation { target: root; property: "opacity"; to: 0.0; duration: Motion.popOut; easing.type: Easing.InQuad }
         NumberAnimation { target: root; property: "morph"; to: 0.0; duration: Motion.popOutFade; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasizedAccel }
         onFinished: {
             if (root.open || !root._closing) return

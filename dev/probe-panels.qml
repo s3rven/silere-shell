@@ -176,7 +176,7 @@ ShellRoot {
                 console.warn("PROBE-FAIL MenuWindow :: incoming page revealed before its viewport widened")
                 root._failed++
             }
-            const glides = panel.data.filter(item => typeof item._advance === "function")
+            const glides = (panel.contentItem ?? panel).data.filter(item => typeof item._advance === "function")
             for (let frame = 0; frame < 12; frame++)
                 for (const glide of glides) glide._advance(1 / 240)
             MenuState.selectTab(MenuState.homeTab)

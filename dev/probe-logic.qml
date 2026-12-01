@@ -3892,6 +3892,9 @@ ShellRoot {
             "a popup card opened from a widget starts as the widget's capsule with its content hidden ("
                 + s.x + "," + s.y + " " + s.width + "x" + s.height + ", content " + card.opacity + ")")
         card.morph = 0.5
+        const clipBox = card.contentItem.parent
+        root._check(clipBox.clip && clipBox.width < card.width && card.contentItem.x === -clipBox.x,
+            "a growing card clips its content to the surface, the content held where it rests")
         card.open = false
         root._check(card._closing && card._morphing && card.drawn,
             "a card closing mid-growth shrinks back into its widget, still drawn")
