@@ -65,7 +65,7 @@ Column {
         status: Settings.networkSettingsCommand.length > 0 ? "Open" : "Needs network editor"
         interactive: Settings.networkSettingsCommand.length > 0
         onTriggered: {
-            MenuState.close()
+            OverlayCoordinator.closeAll()
             SystemAlerts.runOrNotify(Settings.networkSettingsCommand, "Network settings failed")
         }
     }
