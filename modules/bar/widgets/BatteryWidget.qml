@@ -10,10 +10,7 @@ Pill {
 
     readonly property bool autoHidden: ShellSettings.batteryAutoHide && !Battery.onBattery
     readonly property var _device: Battery.lowPeripheral
-    readonly property bool show: ShellSettings.barShowBattery && (Battery.available ? !autoHidden : _device !== null)
-    property real _baseOpacity: show ? 1.0 : 0.0
-    readonly property bool layoutVisible: show || _baseOpacity > 0.001
-    collapsed: !show
+    show: ShellSettings.barShowBattery && (Battery.available ? !autoHidden : _device !== null)
 
     glyph:          _device ? _device.glyph : Battery.icon
     accessibleName: {
@@ -32,9 +29,8 @@ Pill {
     reserveText:    "00%"
     levelValue:     Battery.pct > 0 ? Battery.pct / 100 : -1
     levelColor:     Qt.colorEqual(Battery.barIconColor, Theme.barText) ? Theme.barAccentMark : Battery.barIconColor
-    opacity: _baseOpacity * (Battery.critical ? 1.0 - Battery.alertPulse * 0.60
+    opacity: shownOpacity * (Battery.critical ? 1.0 - Battery.alertPulse * 0.60
                            : (Battery.low     ? 1.0 - Battery.alertPulse * 0.18 : 1.0))
-    visible: layoutVisible
     interactive: show && !_device
     pressed: _tap.pressed
     onActivated: if (batteryPill.canActivate) MenuState.showHomeAt("power", batteryPill, batteryPill.screen)
@@ -45,7 +41,6 @@ Pill {
         onTapped: batteryPill.activated()
     }
 
-    MotionBehavior on _baseOpacity {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
 
     text: {
         // the reading first, as the laptop's own is: a long device name is cut, not the percent

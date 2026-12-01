@@ -6,14 +6,8 @@ import "../../common"
 Pill {
     id: root
 
-    readonly property bool show: ShellSettings.barShowVolume
-    property real _baseOpacity: show ? 1.0 : 0.0
-    readonly property bool layoutVisible: show || _baseOpacity > 0.001
-    collapsed: !show
-    opacity: _baseOpacity
-    visible: layoutVisible
+    show: ShellSettings.barShowVolume
 
-    MotionBehavior on _baseOpacity {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
 
     readonly property bool _canSwitch: Audio.sinkCount > 1
 

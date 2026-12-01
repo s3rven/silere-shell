@@ -8,14 +8,13 @@ Pill {
 
     property var screen: null
 
-    readonly property bool show: ShellSettings.barShowBluetooth && Bluetooth.available
-    readonly property bool layoutVisible: show || opacity > 0.001
+    show: ShellSettings.barShowBluetooth && Bluetooth.available
     readonly property bool _linked: Bluetooth.enabled && Bluetooth.connectedCount > 0
 
-    collapsed: !show
-    visible:   layoutVisible
-    opacity:   !show ? 0.0 : Bluetooth.enabled ? 1.0 : 0.45
-    MotionBehavior on opacity {
+    // dimmed while the radio is off; the base fades it in and out
+    property real _dim: Bluetooth.enabled ? 1.0 : 0.45
+    opacity: shownOpacity * _dim
+    MotionBehavior on _dim {
         NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic }
     }
 

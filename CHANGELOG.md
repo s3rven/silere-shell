@@ -80,6 +80,8 @@ settings file carries its own `__version` and migrates separately.
 - On a computer without a backlight, Silere no longer suggests installing brightnessctl in Settings, Show & order,
   `silere doctor` or the installer; without a Bluetooth adapter, `silere doctor` and the installer no longer suggest
   blueman.
+- Every bar pill fades in and out at the same pace, the keyboard, system monitor, update and keyboard mode pills
+  included.
 
 ### Fixed
 

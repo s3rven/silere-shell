@@ -14,12 +14,7 @@ Pill {
     readonly property bool _memOn: ShellSettings.systemShowMemory
     // no sensor means no reading ever: drop the slot rather than hold a dash, and the pill when it was the only one
     readonly property bool _tempOn: ShellSettings.systemShowTemp && !CpuTemp.sensorMissing
-    readonly property bool show: ShellSettings.barShowSystem && SysInfo.monitorHasReadings
-    readonly property bool layoutVisible: show || opacity > 0.001
-    collapsed: !show
-    visible: layoutVisible
-    opacity: show ? 1 : 0
-    MotionBehavior on opacity { NumberAnimation { duration: Motion.fast } }
+    show: ShellSettings.barShowSystem && SysInfo.monitorHasReadings
 
     readonly property real _cpu: root._cpuOn && SysInfo.cpuReady ? SysInfo.cpuPct : -1
     readonly property real _mem: root._memOn && SysInfo.memTotalKb > 0 ? SysInfo.memPct : -1

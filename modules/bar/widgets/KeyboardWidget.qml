@@ -6,12 +6,7 @@ import "../../common"
 Pill {
     id: root
     property var screen: null
-    readonly property bool show: ShellSettings.barShowKeyboard && InputState.available
-    readonly property bool layoutVisible: show || opacity > 0.001
-    collapsed: !show
-    visible: layoutVisible
-    opacity: show ? 1 : 0
-    MotionBehavior on opacity { NumberAnimation { duration: Motion.fast } }
+    show: ShellSettings.barShowKeyboard && InputState.available
     glyph: InputState.capsLock ? "󰘲" : "󰌌"
     glyphColor: InputState.capsLock ? Theme.barWarning : Theme.barSubtext
     text: [root.expanded ? root._hoverLayout : InputState.shortLayout, InputState.capsLock ? "CAPS" : ""]

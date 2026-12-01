@@ -495,7 +495,7 @@ ShellRoot {
         }
     }
     Component { id: pillFactory; Pill { visible: true; glyph: "a" } }
-    Component { id: detailPillFactory; Pill { readonly property bool layoutVisible: true; glyph: "a"; text: expanded ? "45% · A long detail" : "45%" } }
+    Component { id: detailPillFactory; Pill { glyph: "a"; text: expanded ? "45% · A long detail" : "45%" } }
     Component { id: holdingWidgetFactory; Item { property bool holdOpen: false; readonly property bool layoutVisible: true; implicitWidth: 20; height: 36 } }
     Component { id: foldingWidgetFactory; Item { property bool show: true; property bool fading: false; readonly property bool layoutVisible: show || fading; implicitWidth: 20; height: 36 } }
     Component { id: rollingTextFactory; RollingText { visible: true; text: "one" } }
@@ -6947,15 +6947,15 @@ ShellRoot {
         updateBadge.destroy()
 
         {
-            // a write through the opacity behaviour would only start a fade
+            // a write through the fade's behaviour would only start a fade
             const reduceWas = ShellSettings.reduceMotion
             ShellSettings.reduceMotion = true
             for (const name of ["SystemWidget", "KeyboardWidget"]) {
                 const pill = Qt.createComponent("modules/bar/widgets/" + name + ".qml").createObject(barFixtureHost)
-                pill.opacity = 0.5
-                const fading = !pill.show && pill.layoutVisible === true
-                pill.opacity = 0
-                root._check(fading && pill.layoutVisible === false,
+                pill.shownOpacity = 0.5
+                const fading = !pill.show && pill.layoutVisible === true && pill.visible && pill.opacity === 0.5
+                pill.shownOpacity = 0
+                root._check(fading && pill.layoutVisible === false && !pill.visible,
                     name + " keeps its bar slot while it fades out, as the other pills do, and gives it up once faded")
                 pill.destroy()
             }

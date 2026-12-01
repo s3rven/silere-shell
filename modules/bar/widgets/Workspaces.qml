@@ -765,8 +765,7 @@ Item {
         barActive: root.barActive
         compact: root.compact
         property string _lastMode: ""
-        readonly property bool show: root._mode.length > 0
-        collapsed: !show
+        show: root._mode.length > 0
         visible: root._modeShown
         glyph: "󰌌"
         glyphColor: Theme.barAccentMark

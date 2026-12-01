@@ -10,11 +10,8 @@ Pill {
 
     readonly property bool canRead: Network.toolAvailable
     // Quickshell reads networks through NetworkManager only: under iwd or systemd-networkd a dimmed glyph read as offline
-    readonly property bool show: ShellSettings.barShowNetwork && canRead && Network.available
+    show: ShellSettings.barShowNetwork && canRead && Network.available
     property real _pulseOpacity: 1.0
-    readonly property real _baseOpacity: show ? 1.0 : 0.0
-    readonly property bool layoutVisible: show || opacity > 0.001
-    collapsed: !show
 
     // a radio switched off on purpose is not a lost connection: no alarm pulse, and the hover says so
     readonly property bool _radioOff: Network.radioOff
@@ -61,8 +58,7 @@ Pill {
         return root._join(parts)
     }
 
-    opacity:        _baseOpacity * _pulseOpacity
-    visible:        layoutVisible
+    opacity:        shownOpacity * _pulseOpacity
     // the icon cell is a fixed width: one glyph fits, two overflow it
     glyph:          Network.icon
     accessibleName: "Network, " + root._accessibleDetail
@@ -81,7 +77,6 @@ Pill {
     // above the 2s traffic-stats poll: shrinkDelay:0 re-animated the pill's width on every single tick
     shrinkDelay:    2400
 
-    MotionBehavior on opacity { gate: !root._isPulsing; NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
     glyphColor:  Network.connected ? Theme.barText : Theme.barSubtext
     textColor:   Theme.barSubtext
 

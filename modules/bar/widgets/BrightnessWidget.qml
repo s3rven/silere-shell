@@ -14,13 +14,8 @@ Pill {
     readonly property int _percent: Brightness.controllable ? Brightness.percent
         : root._externalDisplay ? DisplayBrightness.levelFor(root._externalDisplay.key) : 0
     readonly property string _label: root._percent + "%"
-    readonly property bool show: ShellSettings.barShowBrightness && canControl
+    show: ShellSettings.barShowBrightness && canControl
 
-    property real _baseOpacity: show ? 1.0 : 0.0
-    readonly property bool layoutVisible: show || _baseOpacity > 0.001
-    collapsed: !show
-    opacity: _baseOpacity
-    visible: layoutVisible
     glyph:           Brightness.controllable ? Brightness.icon : Brightness.iconFor(root._percent / 100)
     // the sun's rays fill its whole em, a quarter more ink than the bar's other glyphs at the same size
     glyphPixelSize:  Settings.iconSize
@@ -44,7 +39,6 @@ Pill {
     levelValue: Brightness.controllable ? Brightness.pct : (canControl ? root._percent / 100 : -1)
     levelColor: Theme.barAccentMark
 
-    MotionBehavior on _baseOpacity {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
 
     wheelKey: "brightness:" + root + ":" + (Brightness.controllable ? Brightness.deviceName : (root._externalDisplay?.key ?? ""))
 

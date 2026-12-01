@@ -6,19 +6,13 @@ import "../../common"
 Pill {
     id: root
 
-    readonly property bool show: ShellSettings.barShowMic && Audio.micActive
-    property real _baseOpacity: show ? 1.0 : 0.0
-    readonly property bool layoutVisible: show || _baseOpacity > 0.001
+    show: ShellSettings.barShowMic && Audio.micActive
     // muted as the apps hear it while one records; with none, the default's own mute
     readonly property bool _heardMuted: Audio.micActive ? !Audio.micHeard : Audio.micMuted
     readonly property bool _live: Audio.micActive && Audio.micHeard
     readonly property bool _canSwitch: Audio.sourceCount > 1
 
-    collapsed: !show
-    opacity: _baseOpacity
-    visible: layoutVisible
 
-    MotionBehavior on _baseOpacity { NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
 
     scale: root.show ? 1.0 : 0.88
     transformOrigin: Item.Center

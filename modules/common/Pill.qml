@@ -89,7 +89,15 @@ Item {
     readonly property int  pillH:   Metrics.barRowHeight
     readonly property bool hasText: text.length > 0
 
-    property bool collapsed: false
+    // a widget folds out of the bar as one: it fades, and leaves the layout once faded. Widgets bind show (the type
+    // check refuses a redeclared one, which would shadow these) and multiply opacity for a pulse or a dim
+    property bool show: true
+    property real shownOpacity: root.show ? 1.0 : 0.0
+    MotionBehavior on shownOpacity { NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
+    readonly property bool layoutVisible: root.show || root.shownOpacity > 0.001
+    visible: root.layoutVisible
+    opacity: root.shownOpacity
+    property bool collapsed: !root.show
     property int  shrinkDelay: 600
     property real _minW: 0
     // a reading inside the row (the system monitor's, between its glyphs) changes width on hover. Its box glides

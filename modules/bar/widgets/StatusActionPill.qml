@@ -6,16 +6,11 @@ import "../../common"
 Pill {
     id: root
 
-    property bool show: false
+    show: false
     property bool busy: false
-    readonly property bool layoutVisible: show || opacity > 0.01
 
-    visible: layoutVisible
-    collapsed: !show
-    opacity: show ? 1.0 : 0.0
     scale:   show ? 1.0 : 0.7
     transformOrigin: Item.Center
-    MotionBehavior on opacity {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
     MotionBehavior on scale   {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutQuart } }
 
     glyphPixelSize: Settings.iconSize + 1
