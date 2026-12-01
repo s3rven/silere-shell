@@ -291,6 +291,19 @@ EOF
             grep 'PROBE-MONITORS' "$scratch/monitors.log" >&2; cat "$scratch/window.log" >&2
             exit 1
         }
+        # a shell started over a focused window names it: quickshell learns focus only from the next change
+        _probe_stop "$monitors_pid"
+        printf 'restart\n' > "$scratch/phase"
+        SILERE_PROBE_PHASE="$scratch/phase" qs -p "$scratch/monitors/probe-hypr-monitors.qml" --no-color \
+            >> "$scratch/monitors.log" 2>&1 &
+        monitors_pid=$!
+        for _ in $(seq 1 100); do grep -q 'PROBE-MONITORS restart ' "$scratch/monitors.log" && break; sleep 0.1; done
+        step restarted
+        grep -q "PROBE-MONITORS restarted .*window=silere-probe-window special=" "$scratch/monitors.log" || {
+            printf 'FAIL: a window focused before the shell started has no title\n' >&2
+            grep 'PROBE-MONITORS restart' "$scratch/monitors.log" >&2
+            exit 1
+        }
         # a workspace display name can be another workspace's number; names must not overwrite id lookups
         if [[ "$hypr_config" = *.lua ]]; then
             hyprctl dispatch 'hl.dsp.workspace.rename({ workspace = 2, name = "1" })' > /dev/null
@@ -358,7 +371,7 @@ EOF
         done
         errors="$(_probe_errors "$scratch/monitors.log")"
         [ -z "$errors" ] || { printf '%s\n' "$errors" >&2; exit 1; }
-        checked="$checked, a special workspace open at start, a second monitor's named workspace, a window opened while busy, numeric workspace names, a monitor unplugged and plugged back, a config reload, a submap, the menu on each monitor"
+        checked="$checked, a special workspace open at start, a second monitor's named workspace, a window opened while busy, a shell started over a focused window, numeric workspace names, a monitor unplugged and plugged back, a config reload, a submap, the menu on each monitor"
         # last, as it locks this session: hyprlock never sets LockedHint, so Lock & sleep waits on Hyprland's own word
         # (broken from 1.5.0 to 1.8.0); a session id logind does not know leaves Hyprland the only one to answer
         if command -v hyprlock >/dev/null 2>&1; then

@@ -352,9 +352,26 @@ QtObject {
         root._liveTitles = next
     }
 
+    // quickshell learns the focused window only from activewindowv2, which a window focused before the shell started
+    // never sends: until the first one, the client list's focusHistoryID 0 stands in, if it is on the focused workspace
+    property bool _focusHeard: false
+    readonly property var _activeTl: {
+        const active = Hyprland.activeToplevel
+        if (active || root._focusHeard) return active
+        const copies = root._ipcCopies
+        const tops = root._liveToplevels()
+        for (let i = 0; i < tops.length; i++) {
+            const c = copies[root._addr(tops[i])]
+            if (c && c.focusHistoryID === 0 && root._workspaceId({ id: root._wsNumber(c.workspace),
+                    name: String(c.workspace?.name ?? "") }) === root.focusedWorkspaceRef) return tops[i]
+        }
+        return null
+    }
+    on_ActiveTlChanged: root._syncActiveTitle()
+
     // a background window can retitle many times a second; only the focused title is painted
     function _syncActiveTitle(): void {
-        const t = Hyprland.activeToplevel
+        const t = root._activeTl
         if (!t || !t.address || root._unfocused) {
             if (root._activeTitle.length > 0) root._activeTitle = ""
             return
@@ -373,7 +390,7 @@ QtObject {
     function _queueTitleSync(data): void {
         if (!root._liveTitlesWanted || Idle.isIdle) return
         const eventAddress = root._titleEventAddress(data)
-        const active = Hyprland.activeToplevel
+        const active = root._activeTl
         const activeAddress = active && active.address
             ? String(active.address) : root._activeAddr
         if (eventAddress.length > 0 && activeAddress.length > 0
@@ -676,7 +693,7 @@ QtObject {
             const address = root._addr(t)
             const c = address ? copies[address] : null
             if (!c || !c.address) continue
-            const focused = !root._unfocused && !!(Hyprland.activeToplevel && Hyprland.activeToplevel === t)
+            const focused = !root._unfocused && !!(root._activeTl && root._activeTl === t)
             const wsName = c.workspace ? String(c.workspace.name ?? "") : ""
             // -1 is reserved for a window with no workspace, which window matching skips
             const wsId = root._workspaceId({ id: root._wsNumber(c.workspace), name: wsName })
@@ -734,7 +751,7 @@ QtObject {
     // quickshell never clears activeToplevel: hyprland reports unfocus as an empty activewindowv2 address and its parser bails out before the assignment
     readonly property var activeToplevel: {
         if (root._unfocused) return null
-        const t = Hyprland.activeToplevel
+        const t = root._activeTl
         void root._addressRev
         const bare = root._addr(t)
         if (!bare) return null
@@ -871,6 +888,7 @@ QtObject {
             // activewindow refires per title frame; only v2's address distinguishes a real focus change
             if (n === "activewindowv2") {
                 const addr = String(event.data ?? "")
+                root._focusHeard = true
                 root._unfocused = addr.length === 0
                 if (addr === root._activeAddr) {
                     if (root._liveTitlesWanted && !Idle.isIdle && !_titleSync.running)

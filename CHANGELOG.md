@@ -113,6 +113,8 @@ settings file carries its own `__version` and migrates separately.
 
 #### Bar, workspaces and tray fixes
 
+- On Hyprland, the window title shows the focused window right after Silere starts, restarts or applies an
+  update; it used to stay empty until focus moved to another window.
 - A double-click opens the bar's Calendar, History, or Now Playing once. Tapping the clock on a touchscreen opens
   Calendar.
 - Hovering the battery for a mouse or keyboard running low shows its percent before its name, so a long device name
