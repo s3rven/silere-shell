@@ -14,6 +14,8 @@ internal HomeHeader HomeHeader.qml
 internal MediaPage MediaPage.qml
 internal MenuRail MenuRail.qml
 internal NavDrawerScroll NavDrawerScroll.qml
+internal NightLightOptions NightLightOptions.qml
+internal NightLightRow NightLightRow.qml
 internal PowerRailContent PowerRailContent.qml
 internal PowerRailRow PowerRailRow.qml
 internal RailLabelGroup RailLabelGroup.qml

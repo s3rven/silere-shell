@@ -147,10 +147,12 @@ FittedPopupWindow {
             }
         }
 
-        // as Home's Audio & display card, without the volume
+        // as Home's Audio & display card without the volume, then Night Light, as a desktop's brightness applet has it
         Component {
             id: _brightness
             SettingsCard {
+                id: _lightCard
+                property bool nightOpen: false
                 dividerIndent: win._rowTextX
                 BrightnessRow { visible: Brightness.controllable }
                 HintText {
@@ -192,6 +194,16 @@ FittedPopupWindow {
                     visible: KeyboardBrightness.lastError.length > 0
                     text: KeyboardBrightness.lastError
                     textColor: Theme.menuTextWarning
+                }
+                InlinePicker { id: _nightAbove; mirror: _nightPicker }
+                NightLightRow {
+                    expanded: _lightCard.nightOpen
+                    onExpandToggled: _lightCard.nightOpen = !_lightCard.nightOpen
+                }
+                InlinePicker {
+                    id: _nightPicker
+                    open: _lightCard.nightOpen && NightLight.enabled
+                    content: Component { NightLightOptions {} }
                 }
             }
         }

@@ -432,22 +432,9 @@ PageShell {
                 dividerIndent: root._rowTextX
 
                 InlinePicker { id: _nightAbove; mirror: _nightPicker }
-                ControlRow {
+                NightLightRow {
                     id: _nightRow
-                    visible: NightLight.toolAvailable
-                    active: NightLight.enabled
-                    glyph: NightLight.enabled ? "󰖔" : "󰖙"
-                    title: "Night Light"
-                    status: NightLight.lastError.length > 0 ? NightLight.lastError
-                          : NightLight.enabled ? (ShellSettings.nightLightAuto ? "Auto · " : "")
-                              + (NightLight.whiteUntilSunset ? "Sunset " + NightLight.sunsetLabel : NightLight.temperature + "K")
-                          : NightLight.offStatus
-                    accentColor: NightLight.lastError.length > 0 ? Theme.error : Theme.warning
-                    statusColor: NightLight.lastError.length > 0 ? Theme.error : "transparent"
-                    showSwitch: true
-                    expandable: NightLight.enabled
                     expanded: root._picker === "nightlight"
-                    onActivated: NightLight.toggle()
                     onExpandToggled: root._togglePicker("nightlight")
                 }
 
@@ -456,29 +443,7 @@ PageShell {
                     open: root._listOpen("nightlight")
                     symmetric: root._swapFold
                     content: Component {
-                        Column {
-                            width: parent ? parent.width : 0
-
-                            ToggleRow {
-                                glyph: "󰖙"
-                                label: "Follow sun position"
-                                description: ShellSettings.nightLightAuto ? NightLight.locationLabel : ""
-                                checked: ShellSettings.nightLightAuto
-                                onToggled: nextChecked => ShellSettings.nightLightAuto = nextChecked
-                            }
-                            SliderRow {
-                                id: _nightTemp
-                                glyph: "󰔄"
-                                // following the sun, this is where dusk ends
-                                label: ShellSettings.nightLightAuto ? "Night temperature" : "Temperature"
-                                displayValue: Math.round(_nightTemp.shownValue) + "K"
-                                value: ShellSettings.nightLightTemp
-                                min: 1000; max: 6500; step: 100
-                                // each value relaunches the gamma tool, which drops to white in between
-                                commitOnRelease: true
-                                glyphColor: Theme.withAlpha(Theme.warning, 0.85)
-                                onChanged: (v) => ShellSettings.nightLightTemp = v
-                            }
+                        NightLightOptions {
                             SunArc {
                                 // not the picker's own state: the arc stays drawn while its picker folds away
                                 shown: MenuState.open

@@ -32,7 +32,7 @@ other keybind can run `silere menu`.
 | Keyboard layout | Next layout on every keyboard | | | | Full layout name |
 | Volume | Mute | pwvucontrol or pavucontrol | Next output | Volume | Level, and a low Bluetooth battery |
 | Microphone | Mute | pwvucontrol or pavucontrol | Next input | Input level | Level, and the apps listening |
-| Brightness | Brightness sliders, the keyboard light | | | Every controllable display | |
+| Brightness | Brightness sliders, the keyboard light, Night Light | | | Every controllable display | |
 | Battery | Power mode in Home, or the battery details where there are no power modes | | | | Time left or charging state |
 | Script indicators | | | | | Shown only while a script has set one with `silere indicator set` |
 | Package updates | Settings › System › Overview | Check again | | | Status, or why the last check failed |
