@@ -387,7 +387,7 @@ AnchoredPopupState {
         root.tabRequested(tab)
     }
 
-    // the drawer a bar icon stands for (the network icon's Wi-Fi list), for Home to open as it shows;
+    // the control a bar icon stands for (the battery's power modes), for Home to reveal as it shows;
     // one-shot, and dropped with the menu so a later plain open cannot inherit it
     property string homePicker: ""
     function showHomeAt(picker: string, source, screen): void {

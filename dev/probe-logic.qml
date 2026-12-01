@@ -2780,11 +2780,6 @@ ShellRoot {
         Brightness.currentBrightness = 50
         Brightness.ready = true
         Brightness.devices = [{ name: "__silere_widget_probe__" }]
-        requested = null
-        MenuState.homePicker = "brightness"
-        const slider = requested ? root._findTrayNode(requested, item => item.accessibleName === "Brightness") : null
-        root._check(home._picker === "" && requested && !requested.open && slider,
-            "the brightness shortcut closes the other picker and reveals its single-backlight slider")
         const presentationWas = Audio._profilePresentation
         Audio._profilePresentation = { ready: true, micReady: true, volume: 0.5, effectiveVolume: 0.5, muted: false,
             name: "Probe output", micVolume: 0.5, micEffectiveVolume: 0.5, micMuted: false, sourceName: "Probe input" }
@@ -2795,48 +2790,10 @@ ShellRoot {
                 && !brightnessRow.expandable && brightnessRow.reserveExpandSlot && !volumeRow.reserveExpandSlot,
             "a volume chevron that only a microphone opens keeps the brightness track the same length")
         Audio._profilePresentation = presentationWas
-        Brightness.devices = [{ name: "__silere_widget_probe__" }, { name: "__silere_second_backlight__" }]
-        MenuState.homePicker = "brightness"
-        root._check(requested && requested.open && Brightness.currentBrightness === 50,
-            "multiple backlights open the device choices without changing the brightness")
 
         let requestedChoices = null
         const noteChoices = (control, choices) => requestedChoices = choices
         home.controlRequested.connect(noteChoices)
-        home._wiredShown = true
-        home._togglePicker("wifi")
-        MenuState.homePicker = "wired"
-        root._check(home._connShown && home._picker === "" && requested && requested.title === "Ethernet"
-                && requested.visible && requestedChoices === null,
-            "the wired shortcut closes other pickers and reveals the dedicated Ethernet row")
-        const radios = [
-            { picker: "wifi", title: "Wi-Fi", visibleKey: "_wifiAvailable", expands: () => Network.wifiEnabled },
-            { picker: "bt", title: "Bluetooth", visibleKey: "_btAvailable", expands: () => Bluetooth.enabled }
-        ]
-        for (const radio of radios) {
-            const available = home[radio.visibleKey]
-            home[radio.visibleKey] = true
-            const row = root._findTrayNode(home, item => item.title === radio.title && item.expandable !== undefined)
-            if (row) row.expandable = false
-            home._togglePicker("power")
-            requested = null
-            MenuState.homePicker = radio.picker
-            root._check(requested === row && requested !== null && requestedChoices === null && home._picker === "",
-                "the " + radio.title + " shortcut reveals the switch when its radio is off")
-            const waited = home._waitingPicker === radio.picker
-            home._takeWaiting(radio.picker)
-            const opened = home._picker === radio.picker && home._waitingPicker === ""
-            home._closePicker()
-            home._takeWaiting(radio.picker)
-            MenuState.homePicker = radio.picker
-            home._togglePicker("power")
-            home._takeWaiting(radio.picker)
-            root._check(waited && opened && home._picker === "power",
-                "the " + radio.title + " list a bar click asked for opens once the radio comes on, once, and not after another list")
-            home._closePicker()
-            if (row) row.expandable = Qt.binding(radio.expands)
-            home[radio.visibleKey] = available
-        }
         home._closePicker()
         requested = null
         home._togglePicker("power")
@@ -11151,13 +11108,6 @@ ShellRoot {
                 "an external-only brightness widget's sun follows the display's level, as the backlight's does")
             DisplayBrightness.values = scanStateWas.values
             DisplayBrightness._lastScan = scanStateWas.lastScan
-            let requestedDisplay = null
-            const noteDisplay = control => requestedDisplay = control
-            home.controlRequested.connect(noteDisplay)
-            MenuState.homePicker = "brightness"
-            root._check(requestedDisplay === ddc && ddc !== null,
-                "the brightness shortcut reveals its external slider when there is no system backlight")
-            home.controlRequested.disconnect(noteDisplay)
             if (widget) widget.destroy()
             ShellSettings.ddcDisabledDisplays = ddcKey
             const ddcOffHidden = !home._displayShown
@@ -11188,6 +11138,7 @@ ShellRoot {
             Vpn.profiles = []
             Vpn._listError = ""
             Vpn._actionError = ""
+            home._wiredShown = true
             const wiredOnlyShown = home._connShown && home._wiredShown
             home._wiredShown = false
             const cardHasRow = Network.hasVpn || home._signInShown

@@ -20,19 +20,11 @@ PageShell {
     onPageHidden: {
         _vpnRow.copied = false
         _picker = ""
-        _waitingPicker = ""
         _volumeRow.open = false
         _brightnessRow.open = false
     }
 
     property string _picker: ""
-    // a bar click asked for the Wi-Fi or Bluetooth list while that radio was off: it opens once the switch turns it on
-    property string _waitingPicker: ""
-    function _takeWaiting(which: string): void {
-        if (root._waitingPicker !== which) return
-        root._waitingPicker = ""
-        if (root._picker === "") root._togglePicker(which)
-    }
     signal controlRequested(Item control, Item choices)
     // a light or display that stopped answering keeps its place, or its error has nowhere to show; one switched off has no row
     readonly property bool _displayShown: _brightnessAvailable || KeyboardBrightness.ready
@@ -85,7 +77,6 @@ PageShell {
     Timer { id: _swapFoldEnd; interval: Motion.medium + 60; onTriggered: root._swapFold = false }
 
     function _togglePicker(which: string): void {
-        root._waitingPicker = ""
         if (_picker === which) {
             root._closePicker()
             return
@@ -124,53 +115,23 @@ PageShell {
         return [null, null]
     }
 
-    // a bar shortcut reveals its control; device choices open only when available
+    // the battery and system monitor icons reveal their control; Wi-Fi, Bluetooth and brightness have their own dropdown
     function _takePicker(): void {
         const want = MenuState.homePicker
         if (want.length === 0) return
         MenuState.homePicker = ""
-        root._waitingPicker = ""
-        if (want === "wired") {
-            if (!root._wiredShown) return
-            root.dismissInline()
-            root.controlRequested(_wiredRow, null)
-            return
-        }
-        if (want === "system") {
-            root.dismissInline()
-            root.controlRequested(_vitals, null)
-            return
-        }
-        if (want === "brightness") {
-            const slider = root._brightnessAvailable ? _brightnessRow : _externalBrightnessRows.itemAt(0)
-            if (!slider) return
-            root._armSwapFold()
-            root._closePicker()
-            _volumeRow.closeInline()
-            _brightnessRow.open = root._brightnessAvailable && _brightnessRow.expandable
-            root.controlRequested(slider, null)
-            return
-        }
-        const radioRow = want === "wifi" && root._wifiAvailable ? _wifiRow
-            : want === "bt" && root._btAvailable ? _btRow : null
-        const allowed = radioRow ? radioRow.expandable
-            : want === "power" && PowerProfiles.available && PowerProfiles.choices.length > 1
+        const choices = want === "power" && PowerProfiles.available && PowerProfiles.choices.length > 1
         // no power modes to pick (TLP, auto-cpufreq): the battery's own details are what the click was for
-        if (!allowed && want === "power" && _vitals.batteryOpenable) {
+        if (want === "power" && !choices && _vitals.batteryOpenable) {
             if (root._picker !== "battery") root._togglePicker("battery")
             else root.controlRequested(_vitals, null)
-            return
         }
         // an already open picker is still brought into view
-        if (allowed && root._picker !== want) root._togglePicker(want)
-        else if (allowed) {
-            const parts = root._pickerParts(want)
-            root.controlRequested(parts[0], parts[1])
-        }
-        else if (radioRow || want === "power") {
+        else if (choices && root._picker !== "power") root._togglePicker("power")
+        else if (choices) root.controlRequested(_powerRow, root._pickerParts("power")[1])
+        else {
             root.dismissInline()
-            root._waitingPicker = radioRow ? want : ""
-            root.controlRequested(radioRow || _vitals, null)
+            root.controlRequested(_vitals, null)
         }
     }
     Connections {
@@ -210,7 +171,6 @@ PageShell {
         enabled: root.active
         function onWifiEnabledChanged() {
             if (root._picker === "wifi" && !Network.wifiEnabled) root._closePicker()
-            else if (Network.wifiEnabled) root._takeWaiting("wifi")
         }
     }
     on_WifiAvailableChanged: if (root._picker === "wifi" && !root._wifiAvailable) root._closePicker()
@@ -220,7 +180,6 @@ PageShell {
         enabled: root.active
         function onEnabledChanged() {
             if (root._picker === "bt" && !Bluetooth.enabled) root._closePicker()
-            else if (Bluetooth.enabled) root._takeWaiting("bt")
         }
         function onAvailableChanged() {
             if (root._picker === "bt" && !Bluetooth.available) root._closePicker()
@@ -313,7 +272,6 @@ PageShell {
                     textColor: Theme.menuTextWarning
                 }
                 Repeater {
-                    id: _externalBrightnessRows
                     // with a backlight they fold under its slider; without the scanned level, so a rescan that only read a
                     // new level does not rebuild a slider in use
                     model: root._brightnessAvailable ? []
