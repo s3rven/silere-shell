@@ -269,7 +269,8 @@ Column {
             expanded: ShellSettings.updatesWidget
             UpdateStatusCard {
                 animationActive: root.animationActive
-                glyph: Updates.isChecking ? "󰓦" : Updates.lastFailed ? "󰀦" : Updates.icon
+                glyph: Updates.isChecking ? "󰓦"
+                    : Updates.lastFailed || Updates.upgradeError.length > 0 ? "󰀦" : Updates.icon
                 title: "Packages"
                 status: Updates.statusText
                 meta: Updates.managerLabel
@@ -279,8 +280,8 @@ Column {
                         ? Updates.sourcesText + (Updates.lastCheckLabel.length > 0 ? " · " + Updates.lastCheckLabel : "")
                         : Updates.lastCheckLabel
                 detailError: Updates.lastFailed
-                statusColor: Updates.lastFailed ? Theme.warning
-                    : Updates.isChecking ? Theme.accent
+                statusColor: Updates.lastFailed || Updates.upgradeError.length > 0 ? Theme.warning
+                    : Updates.isChecking || Updates.upgrading ? Theme.accent
                     : Updates.enabled && Updates.ready && Updates.count === 0 ? Theme.success
                     : Updates.count > 0 ? Theme.accent : Theme.subtext
                 busy: Updates.isChecking
@@ -291,8 +292,14 @@ Column {
                     : Updates.isChecking ? "Checking…" : "Check"
                 primaryGlyph: "󰓦"
                 primaryEnabled: SystemTools.ready && Updates.supported
-                    && ShellSettings.updatesWidget && !Updates.isChecking
+                    && ShellSettings.updatesWidget && !Updates.isChecking && !Updates.upgrading
                 onPrimaryTriggered: Updates.refresh()
+
+                secondaryText: "Update"
+                secondaryGlyph: "󰅢"
+                secondaryShown: Updates.count > 0 && Settings.terminalPrefix.length > 0 && Updates.upgradeArgv.length > 0
+                secondaryEnabled: !Updates.upgrading && !Updates.isChecking
+                onSecondaryTriggered: Updates.startUpgrade(Settings.inTerminal(Updates.upgradeArgv))
             }
             ControlRow {
                 glyph: "󰏗"

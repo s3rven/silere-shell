@@ -11974,6 +11974,16 @@ ShellRoot {
         ShellSettings.updatesWidget = true
         root._check(foldedOff && repoFold.expanded === true,
             "with a repository checker, the AUR option folds under tracking like other dependent rows")
+        const updateButton = root._findTrayNode(repoSection, item => item.accessibleName === "Update")
+        const countWas = Updates.count
+        Updates.count = 3
+        root._check(updateButton && !updateButton.visible && Settings.terminalPrefix.length === 0,
+            "the package Update button hides when no terminal is available")
+        SystemTools._tools = { checkupdates: true, paru: true, kitty: true }
+        root._check(updateButton?.visible, "the package Update button appears with a terminal and pending packages")
+        Updates.count = 0
+        root._check(updateButton && !updateButton.visible, "the package Update button hides at zero packages")
+        Updates.count = countWas
         ShellSettings.updatesWidget = false
         if (repoSection) repoSection.destroy()
         // a list closing under its row keeps its entries while it folds: emptied first, the fold animated a blank card
@@ -12026,6 +12036,41 @@ ShellRoot {
             "package updates build the zypper command")
         root._check(updateCommand("xbps", { "xbps-install": true }).includes("xbps-install -Mun"),
             "package updates build the XBPS command")
+        const parseUpgrade = (events, total, state = Updates._emptyUpgrade) => events.reduce((next, event) =>
+            Updates.parseUpgradeLine("[2026-01-01T10:00:00+0000] " + event, next, total), state)
+        const sync = "[PACMAN] synchronizing package lists"
+        const prepare = "[PACMAN] starting full system upgrade"
+        const install = "[ALPM] transaction started"
+        const complete = "[ALPM] transaction completed"
+        const hook = "[ALPM] running 'example.hook'..."
+        const syncing = parseUpgrade([sync], 3)
+        root._check(syncing.phase === "Syncing" && !syncing.transaction, "a pacman sync reports Syncing")
+        const aborted = parseUpgrade([sync, prepare], 3)
+        root._check(aborted.phase === "Preparing" && aborted.total === 3 && !aborted.transaction,
+            "a full upgrade aborted at its prompt remains in Preparing without a transaction")
+        const single = parseUpgrade([install, "[ALPM] installed alpha (1.0)"], 3)
+        root._check(single.phase === "Installing" && single.done === 1 && single.total === 0,
+            "a standalone install counts packages without a full-upgrade total")
+        const repoEvents = [install, "[ALPM] upgraded alpha (1.0 -> 2.0)",
+            "[ALPM] installed beta (1.0)", "[ALPM] removed gamma (1.0)"]
+        const repo = parseUpgrade([sync, prepare].concat(repoEvents), 3)
+        root._check(repo.phase === "Installing" && repo.done === 3 && repo.total === 3 && repo.name === "gamma",
+            "a repository upgrade counts three package operations and records the last package name")
+        const hooked = parseUpgrade([hook], 3, repo)
+        root._check(hooked.phase === "Finishing" && hooked.done === 3
+                && parseUpgrade([complete, hook], 3, hooked).phase === "Completed",
+            "hooks after the last package show Finishing and leave the completed transaction intact")
+        const helper = parseUpgrade([sync, prepare].concat(repoEvents, [hook, complete, install,
+            "[ALPM] reinstalled delta (1.0)", "[ALPM] downgraded epsilon (2.0 -> 1.0)", complete]), 5)
+        root._check(helper.phase === "Completed" && helper.done === 5 && helper.total === 5,
+            "a paru upgrade keeps counting across its repository and AUR transactions")
+        const success = Updates.upgradeOutcome(0, true)
+        root._check(success.refresh && success.error === "", "exit zero requests a package refresh")
+        const failed = Updates.upgradeOutcome(7, repo.transaction)
+        root._check(!failed.refresh && failed.error === "Update failed (exit 7)",
+            "a nonzero exit after a transaction reports the upgrade failure")
+        const cancelled = Updates.upgradeOutcome(1, aborted.transaction)
+        root._check(!cancelled.refresh && cancelled.error === "", "an exit at the upgrade prompt returns quietly")
         root._check(Updates._countFrom("42\npackage") === 42
                 && Updates._countFrom("42oops") === -1
                 && Updates._countFrom("-1") === -1

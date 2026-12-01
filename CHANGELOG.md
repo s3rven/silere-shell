@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Update your packages in your terminal from Settings › System › Overview. The bar pill shows progress for pacman,
+  paru and yay.
 - Right-click the clock to open notification history, where its missed-notification bell leads, and again to close
   it; the clock stays marked while notification history is open, as it does for the calendar.
 - Ctrl+C on a focused notification history entry copies its title and text.

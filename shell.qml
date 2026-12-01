@@ -399,7 +399,8 @@ ShellRoot {
     // Presentation Mode holds it too: a talk can run longer than the lock stage without touching the keyboard
     Variants {
         id: _keepAwakeSurfaces
-        model: (Idle.keepAwake || Notifications.presentationMode) && !root.smokeTest && Quickshell.screens.length > 0
+        model: !root.smokeTest && Quickshell.screens.length > 0
+            && (Idle.keepAwake || Notifications.presentationMode || Updates.upgrading)
             ? [Quickshell.screens[0]] : []
         delegate: KeepAwakeSurface {
             required property ShellScreen modelData

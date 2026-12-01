@@ -50,8 +50,9 @@ check. Package checks retry after a network change or within five minutes while 
 release timer on its next daily run, and Check in Overview checks at once.
 
 The bar's package update count covers your distribution, Flatpak and AUR packages, apart from Silere's own
-releases; install those updates with your package manager. On Arch with `paru` or `yay` as the only checker,
-turn on Include AUR packages in Settings › System › Overview before Track package updates.
+releases. The Update button on the Packages card in Settings › System › Overview runs the update in your terminal.
+The bar pill shows progress for `pacman`, `paru` and `yay`. On Arch with `paru` or `yay` as the only checker,
+turn on Include AUR packages before Track package updates.
 
 ## Interrupted updates
 

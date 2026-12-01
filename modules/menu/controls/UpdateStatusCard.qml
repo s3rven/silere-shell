@@ -23,7 +23,8 @@ Rectangle {
     property bool primaryEmphasis: false
     property color primaryColor: Theme.accent
     property string secondaryGlyph: "󰑐"
-    property string secondaryLabel: "Refresh"
+    property string secondaryText: ""
+    property string secondaryLabel: secondaryText || "Refresh"
     property bool secondaryEnabled: true
     property bool secondaryShown: false
     readonly property bool layoutPresent: visible
@@ -147,6 +148,7 @@ Rectangle {
                     id: _refresh
                     visible: root.secondaryShown
                     height: Metrics.rowHeightFor(28)
+                    label: root.secondaryText
                     glyph: root.secondaryGlyph
                     accessibleName: root.secondaryLabel
                     enabled: root.secondaryEnabled

@@ -6,19 +6,28 @@ StatusActionPill {
     id: root
     property var screen: null
 
-    show: Updates.available || Updates.manualCheck || Updates.checkBroken
-    busy: Updates.isChecking
+    readonly property bool _warning: !Updates.upgrading && (Updates.checkBroken || Updates.upgradeError.length > 0)
+
+    show: Updates.available || Updates.manualCheck || Updates.upgrading || root._warning
+    busy: Updates.isChecking && !Updates.upgrading
     // a running check blocks another refresh, not the package details
     interactive: show
 
-    glyph: Updates.checkBroken ? "󰀦" : Updates.icon
+    glyph: root._warning ? "󰀦" : Updates.icon
     accessibleName: Updates.statusText.length > 0
         ? "System updates, " + Updates.statusText : "System updates"
-    glyphColor: Updates.checkBroken ? Theme.barWarning : Theme.barAccentMark
-    text: expanded ? (Updates.lastFailed ? Updates.statusText + " · " + Updates.lastError : Updates.statusText)
+    glyphColor: root._warning ? Theme.barWarning : Theme.barAccentMark
+    text: Updates.upgrading ? (expanded || Updates.upgradeFraction.length === 0
+            ? Updates.upgradeText : Updates.upgradeFraction)
+        : expanded ? Updates.statusText
+            + (Updates.lastFailed && Updates.upgradeError.length === 0 ? " · " + Updates.lastError : "")
         : Updates.count > 0 ? String(Updates.count) : ""
 
+    // how far an update has got, on the track the volume and battery pills draw their level on
+    levelValue: Updates.upgrading && Updates.upgradeFraction.length > 0 ? Updates.upgradeProgress : -1
+    levelVisible: true
+
     onActivated: if (root.canActivate) MenuState.showSettingsAt("updates", root, root.screen)
-    hasSecondary: !root.busy
-    onSecondaryActivated: if (!root.busy) Updates.refresh()
+    hasSecondary: !root.busy && !Updates.upgrading
+    onSecondaryActivated: if (root.hasSecondary) Updates.refresh()
 }

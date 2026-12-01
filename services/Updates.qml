@@ -86,7 +86,9 @@ Singleton {
         }
         return SystemTools.ready ? "Unsupported" : "Detecting…"
     }
-    readonly property string statusText: isChecking ? "Checking"
+    readonly property string statusText: upgrading ? upgradeText
+        : upgradeError.length > 0 ? upgradeError
+        : isChecking ? "Checking"
         : lastFailed ? "Check failed"
         : !enabled ? "Disabled"
         : !SystemTools.ready ? "Detecting"
@@ -306,13 +308,14 @@ Singleton {
 
     function _refresh(automatic: bool): void {
         // read the setting directly — on a manual toggle the `enabled` alias may not have re-evaluated yet
-        if (!ShellSettings.updatesWidget || !supported || _proc.running
+        if (!ShellSettings.updatesWidget || !supported || _proc.running || root.upgrading
                 || root._discardResult) return
         // a manual check supersedes startup and recovery work too
         _initDelay.stop()
         _sourceRefresh.stop()
         _retry.stop()
         _reconnect.stop()
+        root.upgradeError = ""
         root._automaticCheck = automatic
         _proc.exec(root._checkCommand(automatic))
     }
@@ -384,6 +387,7 @@ Singleton {
         root.lastCheckMs = 0
         root.lastFailed = false
         root.lastError = ""
+        root.upgradeError = ""
         root._failStreak = 0
         root.flatpakCount = 0
         root._flatpakRows = []
@@ -561,8 +565,9 @@ Singleton {
     // an update run outside Silere (pacman or an AUR helper in a terminal, apt, flatpak update) left the count up to an
     // hour behind, Flatpak's six. The files those runs write are watched, never read (no preload; pacman.log runs to
     // megabytes), and one check follows once the run has gone quiet. Silere's own checks write neither
+    readonly property string _pacmanLog: "/var/log/pacman.log"
     readonly property string _localLog: !root.enabled ? ""
-        : root.manager === "pacman" || root.manager === "aur" ? "/var/log/pacman.log"
+        : root.manager === "pacman" || root.manager === "aur" ? root._pacmanLog
         : root.manager === "apt" ? "/var/log/dpkg.log" : ""
     readonly property string _dataHome: XdgPaths.resolveHome(
         Quickshell.env("XDG_DATA_HOME"), Quickshell.env("HOME"), ".local/share")
@@ -582,7 +587,14 @@ Singleton {
         preload: false
         watchChanges: true
         printErrors: false
-        onFileChanged: root._noteLocalChange(false)
+        onFileChanged: {
+            root._noteLocalChange(false)
+            if (root._localLog !== root._pacmanLog || _upgradeLog.running) return
+            // the append that woke the watcher is already in the file when tail starts
+            root._upgradeSince = Math.max(root._upgradeSince, Math.floor(Date.now() / 1000) * 1000 - 1000)
+            _upgradeLog.running = true
+            if (!root._terminalUpgrade) _upgradeQuiet.restart()
+        }
     }
     FileView {
         path: root.enabled ? "/var/lib/flatpak/.changed" : ""
@@ -597,6 +609,150 @@ Singleton {
         watchChanges: true
         printErrors: false
         onFileChanged: root._noteLocalChange(true)
+    }
+
+    readonly property string _upgradeStatusPath: XdgPaths.runtimeDir.length > 0
+        ? XdgPaths.runtimeDir + "/silere/upgrade.status" : ""
+    readonly property var upgradeArgv: {
+        const helper = root._sourceIdentity().split("|")[1]
+        const command = ({
+            pacman: helper || "sudo pacman -Syu", aur: helper,
+            apt: "sudo apt update && sudo apt upgrade", dnf: "sudo dnf upgrade", xbps: "sudo xbps-install -Su"
+        })[root.manager]
+        if (!command || !root._upgradeStatusPath) return []
+        return ["sh", "-c", 'printf running > "$1" || exit; '
+            + 'trap \'printf %s "$?" > "$1"\' EXIT; trap "exit 129" HUP; trap "exit 130" INT; trap "exit 143" TERM; '
+            + command + (root.flatpakCount > 0 ? " && flatpak update" : "")
+            + '; s=$?; trap - EXIT; printf %s "$s" > "$1"; read -r _',
+            "silere-package-upgrade", root._upgradeStatusPath]
+    }
+
+    readonly property var _emptyUpgrade: ({ phase: "", total: 0, done: 0, name: "", transaction: false })
+    property var _upgrade: _emptyUpgrade
+    property real _upgradeSince: 0
+    property var _terminalArgv: []
+    readonly property bool _terminalUpgrade: root._terminalArgv.length > 0
+    property int _upgradeExitCode: -1
+    property string upgradeError: ""
+    readonly property bool upgrading: root._terminalUpgrade || root._upgrade.phase.length > 0
+    readonly property string upgradeFraction: root._upgrade.transaction && root._upgrade.total > 0
+        ? root._upgrade.done + "/" + root._upgrade.total : ""
+    readonly property real upgradeProgress: root.upgradeFraction.length > 0
+        ? root._upgrade.done / root._upgrade.total : 0
+    readonly property string upgradeText: root._upgrade.phase === "Installing"
+        ? "Installing" + (root.upgradeFraction.length > 0
+            ? " " + root._upgrade.done + " of " + root._upgrade.total : "")
+            + (root._upgrade.name.length > 0 ? " · " + root._upgrade.name : "")
+        : root._upgrade.phase === "Completed" ? "Finishing" : root._upgrade.phase || "Updating"
+
+    function parseUpgradeLine(line: string, state, total: int): var {
+        const event = line.slice(line.indexOf("] ") + 2)
+        if (event === "[PACMAN] synchronizing package lists")
+            return Object.assign({}, root._emptyUpgrade, { phase: "Syncing" })
+        if (event === "[PACMAN] starting full system upgrade")
+            return Object.assign({}, root._emptyUpgrade, { phase: "Preparing", total: total })
+        if (event === "[ALPM] transaction started")
+            return Object.assign({}, state, { phase: "Installing", name: "", transaction: true })
+        if (event === "[ALPM] transaction completed")
+            return Object.assign({}, state, { phase: "Completed", name: "" })
+        if (state.phase !== "Installing") return state
+        const pkg = /^\[ALPM\] (?:upgraded|installed|removed|reinstalled|downgraded) (\S+)/.exec(event)
+        if (pkg) return Object.assign({}, state, { done: state.done + 1, name: SafeText.singleLineText(pkg[1], 256) })
+        if (state.name.length > 0 && event.startsWith("[ALPM] running '"))
+            return Object.assign({}, state, { phase: "Finishing", name: "" })
+        return state
+    }
+
+    function upgradeOutcome(code: int, transaction: bool): var {
+        return { refresh: code === 0, error: code > 0 && transaction ? "Update failed (exit " + code + ")" : "" }
+    }
+
+    function startUpgrade(argv): void {
+        if (!root.available || root.upgrading || root.isChecking || argv.length === 0) return
+        root.upgradeError = ""
+        root._terminalArgv = argv
+        _upgradeQuiet.restart()
+        _upgradeStatus.setText("pending")
+    }
+
+    function _finishUpgrade(code: int): void {
+        const outcome = root.upgradeOutcome(code, root._upgrade.transaction)
+        const recount = code < 0 && root._upgrade.transaction
+        _upgradeQuiet.stop()
+        root._upgradeSince = Math.ceil(Date.now() / 1000) * 1000
+        root._upgrade = root._emptyUpgrade
+        root._terminalArgv = []
+        root._upgradeExitCode = -1
+        _upgradeStatus.watchChanges = false
+        _upgradeLog.running = false
+        if (code >= 0) root.upgradeError = outcome.error
+        if (code >= 0 || recount) _localChange.stop()
+        if (outcome.refresh || recount) root.checkRestart()
+        if (outcome.refresh) root.refresh()
+        else if (recount) root._refreshBackground()
+    }
+
+    Timer {
+        id: _upgradeQuiet
+        interval: root._upgradeExitCode >= 0 ? 1500
+            : root._terminalUpgrade || root._upgrade.phase === "Syncing" || root._upgrade.phase === "Preparing"
+                ? 120000 : root._upgrade.phase === "Completed" ? 15000 : 2000
+        onTriggered: root._finishUpgrade(root._upgradeExitCode)
+    }
+    BoundedProcess {
+        id: _upgradeLog
+        command: ["tail", "-n", "128", "-F", root._pacmanLog]
+        timeoutMs: 14400000
+        environment: ({ "LC_ALL": "C" })
+        stdout: SplitParser {
+            onRead: line => {
+                const timestamp = Date.parse(line.slice(1, line.indexOf("]")))
+                if (!_upgradeLog.running || !isFinite(timestamp) || timestamp < root._upgradeSince) return
+                root._upgrade = root.parseUpgradeLine(line, root._upgrade, root.repoCount + root.aurCount)
+                if (root._terminalUpgrade) return
+                if (root._upgrade.transaction && root._upgrade.phase !== "Completed") _upgradeQuiet.stop()
+                else _upgradeQuiet.restart()
+            }
+        }
+        onExited: if (!root._terminalUpgrade && root.upgrading) root._finishUpgrade(-1)
+    }
+    FileView {
+        id: _upgradeStatus
+        path: root._upgradeStatusPath
+        preload: false
+        watchChanges: false
+        printErrors: false
+        onSaved: {
+            if (!root._terminalUpgrade) return
+            // the watcher needs the directory to exist when it is armed
+            watchChanges = true
+            Compositor.launch(root._terminalArgv)
+        }
+        onSaveFailed: {
+            root._finishUpgrade(-1)
+            root.upgradeError = "Could not open the update status file"
+        }
+        onFileChanged: {
+            reload()
+            text()
+        }
+        onLoaded: {
+            if (!root._terminalUpgrade) return
+            const value = text().trim()
+            if (value === "running") {
+                _upgradeQuiet.stop()
+                return
+            }
+            if (!/^[0-9]{1,3}$/.test(value)) return
+            const code = Number(value)
+            if (code === 0 || root._upgrade.transaction || root._localLog !== root._pacmanLog) {
+                root._finishUpgrade(code)
+            } else {
+                // a fast exit can reach the status watcher before the log follower has read the transaction
+                root._upgradeExitCode = code
+                _upgradeQuiet.restart()
+            }
+        }
     }
 
     // behind a sign-in page or with no internet the network pill already says so: the checker is not called broken,
