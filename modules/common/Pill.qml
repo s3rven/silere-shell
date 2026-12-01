@@ -298,7 +298,8 @@ Item {
         hot: root.hovered && (root.interactive || root.adjustable) && ShellSettings.barHoverHighlight
         pressed: root.visualPressed
         // the page it opened is showing, as the clock marks its calendar and the tray its menu
-        selected: MenuState.open && MenuState.anchorSource === root
+        selected: (MenuState.open && MenuState.anchorSource === root)
+            || (ControlPopupState.open && ControlPopupState.anchorSource === root)
     }
 
     Item {
