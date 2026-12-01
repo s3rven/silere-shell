@@ -309,6 +309,12 @@ QtObject {
         HyprDispatch.dispatch("movetoworkspacesilent", wsId)
     }
 
+    // the toggle acts on the focused monitor, so the bar's own goes first, as a workspace click does
+    function hideSpecial(output): void {
+        const name = String(root._specialOn[output] ?? "").replace(/^special:/, "")
+        if (name.length > 0) HyprDispatch.dispatchPair("focusmonitor", output, "togglespecialworkspace", name)
+    }
+
     function focusToplevel(c): void {
         // a special workspace has a negative id and is reachable only by its name
         const special = String(c.wsName ?? "").startsWith("special:")
@@ -769,8 +775,9 @@ QtObject {
         const output = parts.length >= 2 ? String(parts[parts.length - 1]) : ""
         if (output.length === 0) return
         root._specialHeard[output] = true
+        const name = parts.slice(0, -1).join(",")
         const next = Object.assign({}, root._specialOn)
-        if (String(parts[parts.length - 2]).length > 0) next[output] = true
+        if (name.length > 0) next[output] = name
         else delete next[output]
         root._specialOn = next
     }
@@ -779,7 +786,7 @@ QtObject {
         if (output.length === 0) return
         // a monitor snapshot already in flight can still name the disconnected output
         root._specialHeard[output] = true
-        if (root._specialOn[output] !== true) return
+        if (root._specialOn[output] === undefined) return
         const next = Object.assign({}, root._specialOn)
         delete next[output]
         root._specialOn = next
@@ -796,7 +803,7 @@ QtObject {
             const m = mons[i]
             const name = m && m.lastIpcObject && m.lastIpcObject.specialWorkspace
                 ? m.lastIpcObject.specialWorkspace.name : ""
-            if (m && m.name && !heard[m.name] && typeof name === "string" && name.length > 0) on[m.name] = true
+            if (m && m.name && !heard[m.name] && typeof name === "string" && name.length > 0) on[m.name] = name
         }
         return on
     }

@@ -263,10 +263,10 @@ EOF
             grep 'PROBE-MONITORS' "$scratch/monitors.log" >&2 || cat "$scratch/monitors.log" >&2
             exit 1
         fi
-        toggle_special
+        step hide-special
         step special-closed
         grep -q "PROBE-MONITORS special-closed .*special=\$" "$scratch/monitors.log" \
-            || { printf 'FAIL: closing the special workspace left it marked\n' >&2; exit 1; }
+            || { printf 'FAIL: the shell did not close the special workspace, or left it marked\n' >&2; exit 1; }
         hyprctl output create headless SILERE-2 > /dev/null
         focus SILERE-2 2; step second
         focus "$first_output"; step first

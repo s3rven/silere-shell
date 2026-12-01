@@ -150,6 +150,7 @@ QtObject {
     // niri hands a click outside a popup to whatever is under it, so popups keep their full-screen dismiss windows
     readonly property Component popupGrab: null
     readonly property var specialOutputs: []
+    function hideSpecial(output): void {}
 
     readonly property var workspaces: {
         const src = root._wsRaw

@@ -717,7 +717,11 @@ Item {
 
                 onActivateRequested:      root.activate(wsId)
                 onMoveWindowRequested:     root.moveWindowTo(wsId)
-                onAnchorMenuRequested:     root.openAnchorMenu()
+                // with the scratchpad open over this workspace, its ringed cell closes it rather than opening the menu
+                onAnchorMenuRequested: {
+                    if (root.inSpecial) Compositor.hideSpecial(root.monitorName)
+                    else root.openAnchorMenu()
+                }
                 onQuickActionsRequested:   root.openQuickActions()
                 onMarkerPulseRequested:    marker.pulse()
                 onHoverReported:           (id, on) => {

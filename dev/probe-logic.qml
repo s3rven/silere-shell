@@ -10153,7 +10153,7 @@ ShellRoot {
                     { lastIpcObject: { name: "DP-1", serial: "" } }, { lastIpcObject: { name: "DP-2" } },
                     { lastIpcObject: null }, null])) === '{"eDP-1":"0x00001234"}',
                 "hyprland's monitor replies give a serial only where one was reported")
-            root._check(JSON.stringify(hypr.specialFromMonitors(specialMons, { "DP-3": true })) === '{"DP-1":true}',
+            root._check(JSON.stringify(hypr.specialFromMonitors(specialMons, { "DP-3": true })) === '{"DP-1":"special:magic"}',
                 "the first monitor read marks a special workspace shown before startup, unless an event spoke since")
             const specialWas = hypr._specialOn
             const heardWas = Object.assign({}, hypr._specialHeard)
@@ -15209,6 +15209,9 @@ ShellRoot {
             "a Lua launch escapes quotes, backslashes and line breaks for the Lua string")
         root._check(HyprDispatch._text("submap", "reset") === "hl.dsp.submap(\"reset\")",
             "a Lua config leaves a submap with the Lua submap dispatcher")
+        root._check(HyprDispatch._text("togglespecialworkspace", "magic")
+                === "hl.dsp.workspace.toggle_special(\"magic\")",
+            "a Lua config closes the scratchpad with the Lua toggle dispatcher")
         HyprDispatch.useLua = false
         root._check(HyprDispatch._text("submap", "reset") === "submap reset",
             "a classic config leaves a submap with the submap dispatcher")

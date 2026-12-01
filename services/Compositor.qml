@@ -145,6 +145,10 @@ Singleton {
         root._be.moveActiveToWorkspace(wsId, output || "")
     }
 
+    function hideSpecial(output): void {
+        if (root._be) root._be.hideSpecial(output || "")
+    }
+
     function focusToplevel(c): void {
         if (!c || !root._be) return
         root._be.focusToplevel(c)

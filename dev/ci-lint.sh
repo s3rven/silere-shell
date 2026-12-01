@@ -545,7 +545,7 @@ section "compositor backend contract"
 compositor_contract_missing=""
 for member in workspaces toplevels workspaceToplevels activeToplevel focusedMonitor \
               focusedWorkspaceRef overviewActive specialOutputs monitorName focusWorkspace \
-              moveActiveToWorkspace focusToplevel refreshToplevels popupGrab; do
+              moveActiveToWorkspace hideSpecial focusToplevel refreshToplevels popupGrab; do
   grep -qE "^[[:space:]]*(readonly[[:space:]]+)?(property[[:space:]]+[A-Za-z<>]+[[:space:]]+|function[[:space:]]+)${member}\b" \
     services/Compositor.qml || { compositor_contract_missing="$compositor_contract_missing services/Compositor.qml:$member"; continue; }
   for adapter in services/CompositorHyprland.qml services/CompositorNiri.qml; do
