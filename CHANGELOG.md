@@ -259,6 +259,8 @@ settings file carries its own `__version` and migrates separately.
 
 #### Sound and media fixes
 
+- With the visualizer under the bar or in its centre, Playback status no longer draws a progress line under the media
+  widget as well; the wave already dims past the play position, as it does in the media widget.
 - A long media title shows an ellipsis while it waits to scroll, not a letter cut in half.
 - Now Playing's list of players keeps the keyboard on its row when another player comes or goes.
 - Now Playing says Stopped, not Paused, for a player that stopped with its track still loaded.

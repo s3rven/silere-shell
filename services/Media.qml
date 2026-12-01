@@ -614,6 +614,8 @@ Singleton {
         : _cavaProc.gaveUp ? "Cava failed. Check PipeWire."
         : ""
     property int _visualizerClients: 0
+    // a visualizer only registers while it paints, and only on the active bar
+    readonly property bool visualizerDrawn: _visualizerClients > 0 && cavaHasFrame
     property int _visualizerDemand: 0
     readonly property bool _visualizerLowPowerOnly: _visualizerClients > 0 && _visualizerDemand <= _visualizerClients
     readonly property string _cavaProfileKey: [

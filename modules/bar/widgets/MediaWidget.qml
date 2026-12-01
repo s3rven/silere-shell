@@ -88,7 +88,8 @@ Item {
         anchors.left:   parent.left
         anchors.right:  parent.right
         height: 2
-        opacity: !root.show || !root._helperEnabled || root._vizVisible ? 0.0
+        // under the bar or across its centre too, the wave dims past the play position, so the line would say it twice
+        opacity: !root.show || !root._helperEnabled || (root._onActiveBar && Media.visualizerDrawn) ? 0.0
             : Media.lengthKnown ? 0.72
             : Media.playing ? 0.54 : 0.22
         visible: opacity > 0.01
