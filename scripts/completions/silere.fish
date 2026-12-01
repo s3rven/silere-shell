@@ -78,7 +78,7 @@ end
 set -l commands try reset run stop restart use status log doctor ipc link update repair service version uninstall help \
     menu calendar quick tray toggle volume mic brightness dismiss lock media osd theme indicator get set settings
 # Settings pages are the rail's ids in services/SettingsTree.js, which ci-lint holds this list to
-set -l pages clock devices history indicators interface keybinds media osd popups separators surface theme underline \
+set -l pages clock devices history interface keybinds media osd popups separators surface theme underline \
     updates warnings widgets workspaces
 
 complete -c silere -f

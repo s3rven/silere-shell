@@ -27,15 +27,29 @@ Item {
     signal flipsArmed()
 
     readonly property int _traySubH: Metrics.rowHeightFor(28)
-    readonly property int _trayPadBottom: 4
-    property bool _trayOpen: false
-    property real _trayReveal: 0
-    readonly property bool _trayMotionAllowed: Motion.allowsMotion(
+    readonly property int _panelPadBottom: 4
+
+    // a widget's own options unfold under its row; one with a settings page of its own links there instead.
+    // keys: the settings each panel holds, so a search result can unfold the row that has it
+    readonly property var _panels: ({
+        tray:        { panel: _trayPanel,        keys: ["trayCollapsed"] },
+        windowTitle: { panel: _windowTitlePanel, keys: ["showWindowTitleApp", "showWindowTitleIcon"] },
+        system:      { panel: _systemPanel,      keys: ["systemShowCpu", "systemShowMemory", "systemShowTemp", "systemRings"] },
+        network:     { panel: _networkPanel,     keys: ["networkTrafficStats", "networkSpeedInline", "netVpnShowLink"] },
+        battery:     { panel: _batteryPanel,     keys: ["batteryAutoHide"] }
+    })
+    readonly property var _pages: ({ workspaces: "workspaces", updates: "updates", media: "media", clock: "clock" })
+
+    // one row unfolds at a time. Its key stays while it folds, so the panel stays loaded until another opens
+    property string _panelKey: ""
+    property bool _panelOpen: false
+    // the row that unfolds once the open one has folded
+    property string _panelNext: ""
+    property real _panelReveal: 0
+    readonly property bool _panelMotionAllowed: Motion.allowsMotion(
         Idle.isIdle, ShellSettings.reduceMotion)
-    on_TrayMotionAllowedChanged: if (!root._trayMotionAllowed) {
-        _trayRevealAnim.stop()
-        root._trayReveal = root._trayOpen ? 1 : 0
-    }
+    on_PanelMotionAllowedChanged: if (!root._panelMotionAllowed)
+        root._showPanel(root._panelNext.length > 0 ? root._panelNext : root._panelOpen ? root._panelKey : "", true)
     // ids toggled while open stay listed, so un-hiding an app that is not running cannot pull its row out from under the pointer
     property var _trayStickyIds: []
     readonly property var _trayItemById: {
@@ -60,13 +74,13 @@ Item {
             if (out.indexOf(extra[i]) < 0 && !out.some(id => id.startsWith(extra[i] + "|"))) out.push(extra[i])
         return out
     }
-    readonly property int _trayPanelH: root._trayIds.length > 0
-        ? root._trayIds.length * root._traySubH + root._trayPadBottom
-            + (ShellSettings.trayHiddenIds.length > 0 ? root._traySubH : 0)
-        : root._emptyH
-    readonly property real _trayExtra: root._trayPanelH * root._trayReveal
-    readonly property string _trayZone: root._locate("tray").zone
-    readonly property int _traySlot: root._combinedSlotOf("tray")
+    readonly property real _panelH: {
+        const row = _rows.count > 0 ? _rows.itemAt(root._allKeys.indexOf(root._panelKey)) : null
+        return row ? row.panelHeight : 0
+    }
+    readonly property real _panelExtra: root._panelH * root._panelReveal
+    readonly property string _panelZone: root._locate(root._panelKey).zone
+    readonly property int _panelSlot: root._combinedSlotOf(root._panelKey)
 
     property var _previewLayout: ({ left: [], center: [], right: [], loc: ({}) })
     property string _draggingKey: ""
@@ -89,10 +103,10 @@ Item {
     readonly property int _rightPad: _rightEmpty ? _emptyH : 0
     readonly property int _leftListTop: _topPad + _zoneHeaderH
     readonly property real _leftBottom: _leftListTop + _leftCount * _rowH + _leftPad
-        + (_trayZone === "left" ? _trayExtra : 0)
+        + (_panelZone === "left" ? _panelExtra : 0)
     readonly property real _centerListTop: _leftBottom + _zoneHeaderH
     readonly property real _centerBottom: _centerListTop + _centerCount * _rowH + _centerPad
-        + (_trayZone === "center" ? _trayExtra : 0)
+        + (_panelZone === "center" ? _panelExtra : 0)
     readonly property real _rightListTop: _centerBottom + _zoneHeaderH
     readonly property string _dragZone: _draggingKey.length > 0
         ? _zoneForY(_dragY) : ""
@@ -100,12 +114,12 @@ Item {
 
     width: parent ? parent.width : 0
     readonly property real _rowsBottom: _rightListTop + _rightCount * _rowH + _rightPad
-        + (_trayZone === "right" ? _trayExtra : 0)
+        + (_panelZone === "right" ? _panelExtra : 0)
     height: _rowsBottom + _footerGap + _footerH
     implicitHeight: height
 
     MotionBehavior on height {
-        gate: !_trayRevealAnim.running
+        gate: !_panelRevealAnim.running
         NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
     }
 
@@ -166,27 +180,27 @@ Item {
     }
 
     function _yForSlot(slot: real): real {
-        const below = slot > root._traySlot ? root._trayExtra : 0
+        const below = slot > root._panelSlot ? root._panelExtra : 0
         if (slot < root._leftCount)
             return root._leftListTop + slot * root._rowH
-                + (root._trayZone === "left" ? below : 0)
+                + (root._panelZone === "left" ? below : 0)
         if (slot < root._leftCount + root._centerCount)
             return root._centerListTop + (slot - root._leftCount) * root._rowH
-                + (root._trayZone === "center" ? below : 0)
+                + (root._panelZone === "center" ? below : 0)
         return root._rightListTop
             + (slot - root._leftCount - root._centerCount) * root._rowH
-            + (root._trayZone === "right" ? below : 0)
+            + (root._panelZone === "right" ? below : 0)
     }
 
-    // index the dragged row would take in a zone; an open tray panel sits between the tray and the row after it
+    // index the dragged row would take in a zone; an open panel sits between its row and the row after it
     function _zoneIndexForY(zone: string, keys: var, rel: real): int {
         let idx = Math.round(rel / root._rowH)
-        if (zone === root._trayZone && root._trayExtra > 0) {
-            const t = keys.filter(k => k !== root._draggingKey).indexOf("tray")
+        if (zone === root._panelZone && root._panelExtra > 0) {
+            const t = keys.filter(k => k !== root._draggingKey).indexOf(root._panelKey)
             if (t >= 0)
-                idx = rel < (t + 0.5) * root._rowH + root._trayExtra / 2
+                idx = rel < (t + 0.5) * root._rowH + root._panelExtra / 2
                     ? Math.min(t, idx)
-                    : Math.max(t + 1, Math.round((rel - root._trayExtra) / root._rowH))
+                    : Math.max(t + 1, Math.round((rel - root._panelExtra) / root._rowH))
         }
         return Math.max(0, Math.min(keys.length, idx))
     }
@@ -208,20 +222,38 @@ Item {
             + root._zoneIndexForY("right", root._rightKeys, y - root._rightListTop)
     }
 
-    function _setTrayOpen(open: bool): void {
-        if (root._trayOpen === open) return
-        root._trayOpen = open
-        if (open) root._trayStickyIds = []
-        _trayRevealAnim.stop()
-        if (!root._trayMotionAllowed) {
-            root._trayReveal = open ? 1 : 0
+    // "" folds the open row; instant skips the motion, as a search result landing on an option does
+    function _showPanel(key: string, instant: bool): void {
+        _panelRevealAnim.stop()
+        const animate = root._panelMotionAllowed && !instant
+        // another row's options fold first, then these unfold, so the rows between never jump
+        if (animate && key.length > 0 && key !== root._panelKey && root._panelReveal > 0) {
+            root._panelNext = key
+            root._panelOpen = false
+            root._animatePanel(0)
             return
         }
-        _trayRevealAnim.to = open ? 1 : 0
-        _trayRevealAnim.duration = open ? Motion.medium : Motion.fast
+        root._panelNext = ""
+        if (key.length > 0) {
+            if (key === "tray" && (root._panelKey !== "tray" || !root._panelOpen)) root._trayStickyIds = []
+            root._panelKey = key
+        }
+        root._panelOpen = key.length > 0
+        if (animate) root._animatePanel(root._panelOpen ? 1 : 0)
+        else root._panelReveal = root._panelOpen ? 1 : 0
+    }
+
+    function _animatePanel(to: real): void {
+        _panelRevealAnim.to = to
+        _panelRevealAnim.duration = to > 0 ? Motion.medium : Motion.fast
         // the rows below ride the fold both ways, so both ease into rest, as a Disclosure does
-        _trayRevealAnim.easing.bezierCurve = Motion.emphasizedDecel
-        _trayRevealAnim.start()
+        _panelRevealAnim.easing.bezierCurve = Motion.emphasizedDecel
+        _panelRevealAnim.start()
+    }
+
+    function revealOptions(setting: string): void {
+        for (const key in root._panels)
+            if (root._panels[key].keys.indexOf(setting) >= 0) root._showPanel(key, true)
     }
 
     function _setTrayItemShown(id: string, shown: bool): void {
@@ -248,10 +280,11 @@ Item {
 
     // rows, headers and the card height read the reveal every frame; their own Behaviors stand down while it runs
     NumberAnimation {
-        id: _trayRevealAnim
+        id: _panelRevealAnim
         target: root
-        property: "_trayReveal"
+        property: "_panelReveal"
         easing.type: Easing.BezierSpline
+        onFinished: if (root._panelNext.length > 0) root._showPanel(root._panelNext, false)
     }
 
     function _beginDrag(key: string): void {
@@ -263,11 +296,7 @@ Item {
         root._dragScrollOffset = 0
         root._autoScrollDir = 0
         root._draggingKey = key
-        if (key === "tray" && root._trayReveal > 0) {
-            _trayRevealAnim.stop()
-            root._trayOpen = false
-            root._trayReveal = 0
-        }
+        if (key === root._panelKey && root._panelReveal > 0) root._showPanel("", true)
     }
 
     function _previewMove(key: string, zone: string, atIndex: int): void {
@@ -284,7 +313,7 @@ Item {
     function _clampDragY(y: real): real {
         const maxY = root._rightEmpty ? root._rightListTop
             : root._rightListTop + (root._rightCount - 1) * root._rowH
-                + (root._trayZone === "right" ? root._trayExtra : 0)
+                + (root._panelZone === "right" ? root._panelExtra : 0)
         return Math.max(root._leftListTop, Math.min(maxY, y))
     }
 
@@ -464,7 +493,7 @@ Item {
             }
 
             MotionBehavior on y {
-                gate: !_trayRevealAnim.running
+                gate: !_panelRevealAnim.running
                 NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
             }
         }
@@ -517,11 +546,14 @@ Item {
             readonly property bool checked: ShellSettings.barWidgetConfiguredVisible(key)
             // the clock carries the status marks (screen sharing, Do Not Disturb, missed, Keep Awake), so they go with it
             readonly property string note: checked ? root._noteFor(key) : key === "clock" ? "Status marks hide too" : ""
-            readonly property bool isTray: key === "tray"
+            readonly property var panel: root._panels[key] ?? null
+            readonly property string page: root._pages[key] ?? ""
+            readonly property bool unfolded: root._panelKey === key
+            readonly property real panelHeight: _panelLoader.item ? _panelLoader.item.implicitHeight + root._panelPadBottom : 0
             readonly property Item toggleControl: _toggleTarget
             function tabStops(): var {
                 const stops = [_chevron, _dragGrip, _toggleTarget]
-                const panel = _trayLoader.item
+                const panel = _panelLoader.item
                 const walk = it => {
                     if (!it || !it.visible) return
                     if (it.activeFocusOnTab) stops.push(it)
@@ -538,7 +570,7 @@ Item {
             y: dragging ? root._dragY : root._yForSlot(combinedSlot)
 
             MotionBehavior on y {
-                gate: !_row.dragging && !_trayRevealAnim.running
+                gate: !_row.dragging && !_panelRevealAnim.running
                 NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
             }
 
@@ -548,10 +580,9 @@ Item {
             }
 
             TapHandler {
-                enabled: _row.isTray
+                enabled: _chevron.shown
                 onTapped: (point) => {
-                    if (point.position.x < _toggleTarget.x)
-                        root._setTrayOpen(!root._trayOpen)
+                    if (point.position.x < _toggleTarget.x) _chevron.activate()
                 }
             }
             RowHoverBg {
@@ -633,15 +664,23 @@ Item {
 
             Item {
                 id: _chevron
-                visible: _row.isTray
+                readonly property bool shown: _row.panel !== null || _row.page.length > 0
+                visible: shown
                 anchors.right: _dragGrip.left
-                width: _row.isTray ? 22 : 0
+                width: shown ? 22 : 0
                 height: parent.height
 
+                readonly property bool opened: root._panelOpen && _row.unfolded
+                function activate(): void {
+                    if (_row.page.length > 0) MenuState.setSettingsSection(_row.page)
+                    else root._showPanel(opened ? "" : _row.key, false)
+                }
+
                 Accessible.role: Accessible.Button
-                Accessible.name: (root._trayOpen ? "Hide " : "Show ") + "tray apps"
+                Accessible.name: _row.page.length > 0 ? _row.meta.label + " settings"
+                    : (opened ? "Hide " : "Show ") + _row.meta.label + " options"
                 Accessible.focusable: visible && root._draggingKey.length === 0
-                Accessible.onPressAction: if (Accessible.focusable) root._setTrayOpen(!root._trayOpen)
+                Accessible.onPressAction: if (Accessible.focusable) activate()
                 KeyboardFocus {
                     interactive: control ? control.Accessible.focusable : false
                     onActivated: { if (control) control.Accessible.pressAction() }
@@ -650,11 +689,11 @@ Item {
 
                 ShellText {
                     anchors.centerIn: parent
-                    text: "󰅀"
-                    rotation: root._trayOpen ? 180 : 0
+                    text: _row.page.length > 0 ? "󰅂" : "󰅀"
+                    rotation: _chevron.opened ? 180 : 0
                     transformOrigin: Item.Center
                     color: _chevHover.hovered ? Theme.text
-                        : root._trayOpen ? Theme.menuTextDetail : Theme.menuTextQuiet
+                        : _chevron.opened ? Theme.menuTextDetail : Theme.menuTextQuiet
                     font.pixelSize: Settings.fontSize
                     Disclosure on rotation {}
                     ColorFade on color {}
@@ -663,18 +702,6 @@ Item {
                 HoverHandler { id: _chevHover; cursorShape: Qt.PointingHandCursor }
             }
 
-            Loader {
-                id: _trayLoader
-                active: _row.isTray
-                y: root._rowH
-                width: parent.width
-                height: root._trayExtra
-                visible: root._trayExtra > 0.5
-                enabled: root._trayOpen && root._draggingKey.length === 0
-                clip: true
-                opacity: root._trayReveal
-                sourceComponent: _trayPanel
-            }
 
             Item {
                 id: _dragGrip
@@ -763,6 +790,30 @@ Item {
                 }
             }
 
+            Loader {
+                id: _panelLoader
+                objectName: "widget-options"
+                active: _row.panel !== null && _row.unfolded
+                y: root._rowH
+                width: parent.width
+                height: _row.unfolded ? root._panelExtra : 0
+                visible: height > 0.5
+                enabled: _chevron.opened && root._draggingKey.length === 0
+                clip: true
+                opacity: root._panelReveal
+                sourceComponent: _row.panel ? _row.panel.panel : null
+            }
+
+            // options sit after the switch, so Shift+Tab from the first reaches it; past the last, the focus chain would
+            // run on in build order, so this stop hands Tab on to the next row as drawn
+            Item {
+                activeFocusOnTab: _chevron.opened && root._draggingKey.length === 0
+                onActiveFocusChanged: if (activeFocus) {
+                    const stops = _row.tabStops()
+                    const next = root._tabTarget(stops[stops.length - 1], true)
+                    if (next) next.forceActiveFocus(Qt.TabFocusReason)
+                }
+            }
         }
     }
 
@@ -803,7 +854,7 @@ Item {
 
             ColorFade on color {}
             MotionBehavior on y {
-                gate: !_trayRevealAnim.running
+                gate: !_panelRevealAnim.running
                 NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
             }
         }
@@ -813,12 +864,23 @@ Item {
         id: _trayPanel
 
         Item {
+            implicitHeight: _trayList.y + (root._trayIds.length > 0 ? _trayList.implicitHeight : root._emptyH)
             opacity: ShellSettings.trayWidget ? 1.0 : Theme.disabledOpacity
             MotionBehavior on opacity {NumberAnimation { duration: Motion.color } }
+
+            OptionsCard {
+                id: _trayOptions
+                ToggleRow {
+                    glyph: "󰇘"; label: "Collapse tray"
+                    description: "Right-click an app to pin it on the bar"
+                    key: "trayCollapsed"
+                }
+            }
 
             ShellText {
                 visible: root._trayIds.length === 0
                 x: 38
+                y: _trayList.y
                 height: root._emptyH
                 verticalAlignment: Text.AlignVCenter
                 text: "No tray apps running"
@@ -827,6 +889,8 @@ Item {
             }
 
             Column {
+                id: _trayList
+                y: _trayOptions.height + root._panelPadBottom
                 width: parent.width
 
                 Repeater {
@@ -984,13 +1048,114 @@ Item {
         }
     }
 
+    // a card under the row it belongs to: its glyphs line up with the row's label, its switches with the list's
+    component OptionsCard: SettingsCard {
+        x: 24
+        width: parent ? parent.width - 20 : 0
+    }
+    // an options panel greys out with its widget, as the tray's apps do
+    component OptionsPanel: Item {
+        id: _options
+        required property string widget
+        default property alias rows: _optionsCard.rows
+        implicitHeight: _optionsCard.height
+        opacity: ShellSettings.barWidgetConfiguredVisible(_options.widget) ? 1.0 : Theme.disabledOpacity
+        MotionBehavior on opacity {NumberAnimation { duration: Motion.color } }
+        OptionsCard { id: _optionsCard }
+    }
+
+    Component {
+        id: _windowTitlePanel
+        OptionsPanel {
+            widget: "windowTitle"
+            ToggleRow {
+                glyph: "󰀻"; label: "App name"
+                key: "showWindowTitleApp"
+            }
+            ToggleRow {
+                glyph: "󰋩"; label: "App icon"
+                key: "showWindowTitleIcon"
+            }
+        }
+    }
+
+    Component {
+        id: _systemPanel
+        OptionsPanel {
+            widget: "system"
+            ToggleRow {
+                glyph: "󰍛"; label: "CPU usage"
+                key: "systemShowCpu"
+            }
+            ToggleRow {
+                glyph: "󰘚"; label: "Memory in use"
+                key: "systemShowMemory"
+            }
+            ToggleRow {
+                glyph: "󰔏"; label: "CPU temperature"
+                key: "systemShowTemp"
+                available: !CpuTemp.sensorMissing
+                dependsNote: "No sensor"
+            }
+            ChoiceChipRow {
+                glyph: "󰞯"; label: "Style"
+                searchKey: "systemRings"
+                currentValue: ShellSettings.systemRings ? "rings" : "plain"
+                model: [
+                    { value: "plain", label: "Plain" },
+                    { value: "rings", label: "Rings" }
+                ]
+                onChosen: (v) => ShellSettings.systemRings = v === "rings"
+            }
+        }
+    }
+
+    Component {
+        id: _networkPanel
+        OptionsPanel {
+            widget: "network"
+            ToggleRow {
+                key: "networkTrafficStats"
+                glyph: "󰓅"; label: "Network speed"
+                available: Network.toolAvailable
+                dependsNote: "No NetworkManager"
+            }
+            CollapsibleSection {
+                expanded: ShellSettings.networkTrafficStats && Network.toolAvailable
+                ToggleRow {
+                    glyph: "󰐃"; label: "Always show speed"
+                    key: "networkSpeedInline"
+                }
+            }
+            ToggleRow {
+                key: "netVpnShowLink"
+                glyph: "󰦝"; label: "Connection beside VPN"
+                available: Network.toolAvailable
+                dependsNote: "No NetworkManager"
+            }
+        }
+    }
+
+    Component {
+        id: _batteryPanel
+        OptionsPanel {
+            widget: "battery"
+            ToggleRow {
+                glyph: "󱟢"; label: "Hide while plugged in"
+                key: "batteryAutoHide"
+                available: Battery.available
+                dependsNote: "No battery"
+            }
+        }
+    }
+
     Item {
         y: root._rowsBottom + root._footerGap
         width: parent.width
         height: root._footerH
 
         MotionBehavior on y {
-            gate: !_trayRevealAnim.running
+            gate: !_panelRevealAnim.running
             NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
         }
 
@@ -1001,7 +1166,7 @@ Item {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             // pointer words: the grip's arrow keys are in its accessible description and the usage guide
-            text: "Drag to reorder · toggle to show or hide"
+            text: "Drag to reorder · click a row for its options"
             elide: Text.ElideRight
             color: Theme.menuTextQuiet
             font.pixelSize: Settings.fontCaption

@@ -90,10 +90,5 @@ Column {
                 glyph: "󰡵"; label: "Level bars"
             }
         }
-        ToggleRow {
-            glyph: "󰇘"; label: "Collapse tray"
-            description: "Right-click an app to pin it on the bar"
-            key: "trayCollapsed"
-        }
     }
 }

@@ -2,7 +2,7 @@
 
 # ipc targets, functions and settings come from the running shell, so they match its version; Settings pages are
 # SettingsTree.js's sections, which ci-lint holds this list to
-_silere_pages=(clock devices history indicators interface keybinds media osd popups separators surface theme underline
+_silere_pages=(clock devices history interface keybinds media osd popups separators surface theme underline
     updates warnings widgets workspaces)
 
 _silere() {

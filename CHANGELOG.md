@@ -13,7 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
-- Collapse tray, under Settings › Bar › Layout, folds the tray's icons behind an arrow that opens them on hover. Pin
+- Collapse tray, under the System tray row in Settings › Widgets › Show & order, folds the tray's icons behind an
+  arrow that opens them on hover. Pin
   to bar, in an app's tray menu, keeps its icon out beside the arrow; the arrow lights up when a folded app asks for
   attention.
 - Update your packages in your terminal from Settings › System › Overview. The bar pill shows progress for pacman,
@@ -43,6 +44,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- In Settings › Widgets › Show & order, a click on a widget's row opens its options under it (window title, system
+  monitor, network, battery, tray); Workspaces, Clock, Media and Package updates lead to their pages. The
+  Indicators page is gone, and `silere settings indicators` opens Show & order.
 - The network, Bluetooth and brightness bar widgets open a small dropdown with just their own controls, not the whole
   menu; brightness's also holds Night Light. Battery and the system monitor still open Home.
 - The menu, calendar, quick actions and tray menus grow out of the bar widget you clicked and shrink back into it as

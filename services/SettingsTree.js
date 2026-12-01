@@ -18,15 +18,13 @@ var tree = [
     ]},
     { glyph: "󰀻", label: "Widgets", children: [
         { glyph: "󰀻", label: "Show & order", section: "widgets",
-          description: "Choose and reorder bar widgets" },
+          description: "Choose, reorder and set up bar widgets" },
         { glyph: "󰕰", label: "Workspaces", section: "workspaces",
           description: "Markers, labels, and app icons" },
         { glyph: "󰅐", label: "Clock",      section: "clock",
           description: "Date, time, calendar, and weather" },
         { glyph: "󰝚", label: "Media",      section: "media",
-          description: "Track details and visualizer" },
-        { glyph: "󰈈", label: "Indicators", section: "indicators",
-          description: "Window title, status, and system" }
+          description: "Track details and visualizer" }
     ]},
     { glyph: "󰂚", label: "Feedback", children: [
         { glyph: "󰂚", label: "Notifications", section: "popups",
@@ -63,6 +61,8 @@ function ipcSection(name) {
     var fold = foldName(name)
     if (fold.length === 0) return name
     if (fold === "maintenance" || fold === "diagnostics" || fold === "system") return "updates"
+    // the window title, status and system monitor options moved into their rows in Show & order
+    if (fold === "indicators") return "widgets"
     for (var i = 0; i < flatSections.length; i++)
         if (foldName(flatSections[i]) === fold) return flatSections[i]
     for (var g = 0; g < tree.length; g++) {

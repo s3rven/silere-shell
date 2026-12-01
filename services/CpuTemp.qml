@@ -18,7 +18,7 @@ Singleton {
         || (MenuState.settingsActive
             && (MenuState.settingsSection === "warnings"
                 || MenuState.settingsSection === "underline"
-                || MenuState.settingsSection === "indicators"))
+                || MenuState.settingsSection === "widgets"))
     function temperatureDemand(backgroundAlert: bool, underlineAlert: bool,
             overview: bool, surfaceNeed: bool): bool {
         return backgroundAlert || surfaceNeed || (underlineAlert && !overview)

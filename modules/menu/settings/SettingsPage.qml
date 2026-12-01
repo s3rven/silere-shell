@@ -165,6 +165,8 @@ PageShell {
         const keyed = root._revealKeyed
         root._revealKey = ""
         root._revealKeyed = false
+        // an option inside a widget's row in Show & order unfolds that row first
+        if (typeof top.revealOptions === "function") top.revealOptions(key)
         let row = root._keyRow(top, key)
         for (let hops = 0; hops < 3 && (!row || !root._shownWithin(row, top)); hops++) {
             key = root.revealRowFor(root._revealSection, key)
@@ -271,8 +273,7 @@ PageShell {
     readonly property var _sectionComponents: ({
         theme: _secTheme, surface: _secSurface,
         separators: _secSeparators, underline: _secUnderline, clock: _secClock,
-        workspaces: _secWorkspaces, media: _secMedia, indicators: _secIndicators,
-        widgets: _secWidgets,
+        workspaces: _secWorkspaces, media: _secMedia, widgets: _secWidgets,
         popups: _secPopups, history: _secHistory, osd: _secOsd, warnings: _secWarnings,
         interface: _secInterface, devices: _secDevices, updates: _secUpdates, keybinds: _secKeybinds
     })
@@ -601,16 +602,12 @@ PageShell {
         }
 
         Component {
-            id: _secIndicators
-            SettingsIndicatorsSection {}
-        }
-
-        Component {
             id: _secWidgets
             Column {
                 width: _detailBody.width
+                function revealOptions(key: string): void { _widgetList.revealOptions(key) }
 
-                DraggableWidgetList { width: parent.width; scroller: root.scroller }
+                DraggableWidgetList { id: _widgetList; width: parent.width; scroller: root.scroller }
             }
         }
 

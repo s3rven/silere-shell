@@ -3784,10 +3784,8 @@ ShellRoot {
                 && !ShellSettings.gateFolded({ master: "lockProvider", on: ShellSettings.lockProvider })
                 && ShellSettings.sectionGates.devices.some(g => g.hides.indexOf("lockCommandCustom") >= 0),
             "a custom lock command folded away with Automatic chosen no longer dots Devices")
-        root._check(entry && entry.t === "bool" && entry.sec === "indicators"
-                && ShellSettings.sectionGates.indicators.some(g => g.master === "barShowSystem"
-                    && g.hides.indexOf("systemRings") !== -1)
-                && ["ring", "circle", "gauge"].every(q => MenuState.searchSettings(q).some(row => row.section === "indicators")),
+        root._check(entry && entry.t === "bool" && entry.sec === "widgets"
+                && ["ring", "circle", "gauge"].every(q => MenuState.searchSettings(q).some(row => row.section === "widgets")),
             "the monitor's style is a setting under the monitor, found by ring, circle or gauge")
         ShellSettings.valuesOnHover = was.hoverValues
         ShellSettings.systemRings = was.rings
@@ -9307,7 +9305,7 @@ ShellRoot {
         const lockHits = MenuState.searchSettings("lock")
         root._check(lockHits[0]?.section === "devices" && !lockHits.some(row => row.section === "clock")
                 && !MenuState.searchSettings("light").some(row => row.section === "surface")
-                && MenuState.searchSettings("wi-fi").some(row => row.section === "indicators")
+                && MenuState.searchSettings("wi-fi").some(row => row.section === "widgets")
                 && MenuState.searchSettings("12h")[0]?.key === "clock12h",
             "settings search matches word starts, so lock finds the screen lock rather than the clock")
         root._check(MenuState.searchSettings(" ".repeat(256) + "font").length === 0,
@@ -9341,7 +9339,7 @@ ShellRoot {
         ShellSettings.neutralTheme = neutralThemeWas
         root._check(labelHit("keep after restart", "history")?.key === "notifHistoryPersistent"
                 && labelHit("shell shadows", "theme")?.key === "barShadow"
-                && labelHit("network speed", "indicators")?.key === "networkTrafficStats"
+                && labelHit("network speed", "widgets")?.key === "networkTrafficStats"
                 && labelHit("switch animation", "workspaces")?.key === "workspaceShift",
             "settings search finds a row by the label it shows, not only by its configuration name")
         root._check(labelHit("track package updates", "updates")?.key === "updatesWidget"
@@ -9370,6 +9368,8 @@ ShellRoot {
             ?? (builtSections[sec] = revealPage._sectionComponents[sec].createObject(barFixtureHost, { width: 320 }))
         const rowsFor = (sec, key) => {
             const out = []
+            // as the page does before it looks: an option in Show & order unfolds its widget's row
+            if (typeof sectionFor(sec).revealOptions === "function") sectionFor(sec).revealOptions(key)
             root._findTrayNode(sectionFor(sec), it => {
                 if ((it.key === key || it.searchKey === key) && it.topRadius !== undefined) out.push(it)
                 return false
@@ -9468,8 +9468,9 @@ ShellRoot {
         root._check(MenuState.settingsSection === "theme",
             "a settings page renamed since a keybind was written falls back to theme")
         root._check(SettingsTree.ipcSection("Surface") === "surface"
-                && SettingsTree.ipcSection("INDICATORS") === "indicators",
-            "a settings page typed over ipc matches without case")
+                && SettingsTree.ipcSection("SHOW & ORDER") === "widgets"
+                && SettingsTree.ipcSection("Indicators") === "widgets",
+            "a settings page typed over ipc matches without case, and the old Indicators page opens Show & order")
         root._check(SettingsTree.ipcSection("Alerts") === "warnings"
                 && SettingsTree.ipcSection("show-order") === "widgets"
                 && SettingsTree.ipcSection("layout") === "surface",
@@ -17108,11 +17109,11 @@ ShellRoot {
         appToggle.Accessible.toggleAction()
         root._check(!ShellSettings.trayItemHidden("probe-a"),
             "accessible per-app checkbox toggle shows its tray icon")
-        settings._setTrayOpen(false)
+        settings._showPanel("", true)
         appToggle.Accessible.toggleAction()
         root._check(!ShellSettings.trayItemHidden("probe-a"),
             "a closed tray disclosure rejects retained accessible checkbox actions")
-        settings._setTrayOpen(true)
+        settings._showPanel("tray", true)
         settings._beginDrag("clock")
         parentToggle.Accessible.toggleAction()
         appToggle.Accessible.toggleAction()
@@ -17188,11 +17189,19 @@ ShellRoot {
         root._check(switchless.length >= 2 && switchless.every(k => settings._noteFor(k).length > 0),
             "every widget row without a switch says why: " + switchless.join(", "))
         const secondRight = ShellSettings.barWidgetOrderRightKeys[1]
-        root._check(settings._tabTarget(toggleOf("clock"), true) === gripOf(secondRight)
-                && settings._tabTarget(gripOf(secondRight), false) === toggleOf("clock")
+        // a row's first stop is its options disclosure where it has one, else its grip
+        const firstStop = (list, key) => {
+            const row = root._findTrayNode(list, item => item.key === key && typeof item.tabStops === "function")
+            return row ? row.tabStops().find(stop => stop && stop.activeFocusOnTab) ?? null : null
+        }
+        const collapseRow = root._findTrayNode(settings, item => item.key === "trayCollapsed" && item.visible)
+        root._check(firstStop(settings, secondRight) !== null
+                && settings._tabTarget(toggleOf("clock"), true) === firstStop(settings, secondRight)
+                && settings._tabTarget(firstStop(settings, secondRight), false) === toggleOf("clock")
                 && settings._tabTarget(gripOf("clock"), true) === toggleOf("clock")
-                && settings._tabTarget(toggleOf("tray"), true) === appToggle,
-            "Tab walks each row's grip, switch and tray apps in the order drawn, not the order the rows were built")
+                && collapseRow !== null && settings._tabTarget(toggleOf("tray"), true) === collapseRow
+                && settings._tabTarget(collapseRow, true) === appToggle,
+            "Tab walks each row's grip, switch, options and tray apps in the order drawn, not the order the rows were built")
         // a list of its own in a real window: the shared fixture has none, and moving it into one upsets the tray checks
         const keyHost = keyboardFixtureFactory.createObject(root)
         const keyList = Qt.createComponent("modules/menu/settings/DraggableWidgetList.qml")
@@ -17204,10 +17213,10 @@ ShellRoot {
         const label = key => ShellSettings.barWidgetMeta[key].label
         inList(label("clock"), Accessible.CheckBox).forceActiveFocus(Qt.TabFocusReason)
         keyHost.input.keyClick(Qt.Key_Tab)
-        const tabbed = inList("Move " + label(secondRight)).activeFocus
+        const tabbed = firstStop(keyList, secondRight).activeFocus
         keyHost.input.keyClick(Qt.Key_Backtab, Qt.ShiftModifier)
         const backtabbed = inList(label("clock"), Accessible.CheckBox).activeFocus
-        inList("Move " + label(ShellSettings.barWidgetOrderLeftKeys[0])).forceActiveFocus(Qt.TabFocusReason)
+        firstStop(keyList, ShellSettings.barWidgetOrderLeftKeys[0]).forceActiveFocus(Qt.TabFocusReason)
         keyHost.input.keyClick(Qt.Key_Backtab, Qt.ShiftModifier)
         const leftList = keyHost.activeFocusItem !== null && keyList._rowOf(keyHost.activeFocusItem) === null
         // clock is built last: drawn first, the row Shift+Tab reaches from Reset below the list is not the last one built
@@ -17215,7 +17224,7 @@ ShellRoot {
         ShellSettings.setBarWidgetLayout(["clock"].concat(drawnWas[0].filter(k => k !== "clock")),
             drawnWas[1].filter(k => k !== "clock"), drawnWas[2].filter(k => k !== "clock"))
         ShellSettings.setTrayItemHidden("probe-a", true)
-        keyList._setTrayOpen(true)
+        keyList._showPanel("tray", true)
         keyHost.input.wait(80)
         const resetButton = inList("Reset", Accessible.Button)
         if (resetButton) resetButton.forceActiveFocus(Qt.TabFocusReason)
@@ -17231,10 +17240,23 @@ ShellRoot {
         const drawn = ShellSettings.barWidgetOrderLeftKeys.concat(ShellSettings.barWidgetOrderCenterKeys, ShellSettings.barWidgetOrderRightKeys)
         const afterTray = drawn[drawn.indexOf("tray") + 1]
         const pastTray = showAllApps !== null && keyHost.activeFocusItem !== null && (afterTray
-            ? inList("Move " + label(afterTray)).activeFocus : keyList._rowOf(keyHost.activeFocusItem) === null)
+            ? firstStop(keyList, afterTray).activeFocus : keyList._rowOf(keyHost.activeFocusItem) === null)
+        keyList._showPanel("windowTitle", true)
+        keyHost.input.wait(40)
+        const iconRow = root._findTrayNode(keyList, item => item.key === "showWindowTitleIcon" && item.visible)
+        if (iconRow) iconRow.forceActiveFocus(Qt.TabFocusReason)
+        keyHost.input.keyClick(Qt.Key_Tab)
+        const afterTitle = drawn[drawn.indexOf("windowTitle") + 1]
+        const pastOptions = iconRow !== null && afterTitle !== undefined && firstStop(keyList, afterTitle)?.activeFocus === true
+        const nameRow = root._findTrayNode(keyList, item => item.key === "showWindowTitleApp" && item.visible)
+        if (nameRow) nameRow.forceActiveFocus(Qt.TabFocusReason)
+        keyHost.input.keyClick(Qt.Key_Backtab, Qt.ShiftModifier)
+        const backToSwitch = nameRow !== null && inList(label("windowTitle"), Accessible.CheckBox)?.activeFocus === true
         ShellSettings.setTrayItemHidden("probe-a", false)
         ShellSettings.setBarWidgetLayout(drawnWas[0], drawnWas[1], drawnWas[2])
         keyHost.destroy()
+        root._check(pastOptions && backToSwitch,
+            "Tab from a widget's last option moves on to the next widget, and Shift+Tab from its first returns to its switch")
         root._check(fromReset,
             "Reset sits below the list: Shift+Tab from it reaches the last widget drawn, and Tab from there returns to it")
         root._check(pastTray,
@@ -17242,13 +17264,51 @@ ShellRoot {
         root._check(tabbed && backtabbed && leftList,
             "real Tab and Shift+Tab keys follow the drawn order and leave the list past its first row")
         const chevron = root._findTrayNode(settings, item => item.visible
-            && /^(Show|Hide) tray apps$/.test(String(item.Accessible.name)))
-        const trayWasOpen = settings._trayOpen
+            && /^(Show|Hide) System tray options$/.test(String(item.Accessible.name)))
+        const trayOpen = () => settings._panelOpen && settings._panelKey === "tray"
+        const trayWasOpen = trayOpen()
         if (chevron) chevron.Accessible.pressAction()
         root._check(chevron !== null && chevron.Accessible.role === Accessible.Button && chevron.activeFocusOnTab
-                && settings._trayOpen !== trayWasOpen,
+                && trayOpen() !== trayWasOpen,
             "the tray's app list opens and closes from the keyboard")
-        settings._setTrayOpen(trayWasOpen)
+        // each row's options are the settings its panel lists, so a search result unfolds the row that holds it
+        const keyedIn = item => {
+            const found = []
+            const walk = it => {
+                if (!it) return
+                const k = it.key || it.searchKey
+                if (it.topRadius !== undefined && typeof k === "string" && k.length > 0) found.push(k)
+                for (let i = 0; i < it.children.length; i++) walk(it.children[i])
+            }
+            walk(item)
+            return found.sort().join(",")
+        }
+        const rowOf = key => root._findTrayNode(settings, item => item.key === key && item.panelHeight !== undefined)
+        const panelsMatch = Object.keys(settings._panels).every(key => {
+            settings._showPanel(key, true)
+            const row = rowOf(key)
+            const loader = row ? root._findTrayNode(row, item => item.objectName === "widget-options") : null
+            const panel = loader ? loader.item : null
+            return panel && row.panelHeight > 0 && settings._panelExtra === row.panelHeight
+                && keyedIn(panel) === settings._panels[key].keys.slice().sort().join(",")
+        })
+        root._check(panelsMatch,
+            "every widget's options panel holds exactly the settings it lists, and unfolds to its own height")
+        settings._showPanel("", true)
+        settings.revealOptions("networkSpeedInline")
+        const revealed = settings._panelOpen && settings._panelKey === "network" && settings._panelReveal === 1
+        settings.revealOptions("barHeight")
+        root._check(revealed && settings._panelKey === "network",
+            "a search result inside a widget's options unfolds that row at once; another page's setting unfolds none")
+        settings._showPanel("", true)
+        const sectionWas = MenuState.settingsSection
+        const clockLink = root._findTrayNode(settings, item => item.visible && item.Accessible.name === "Clock settings")
+        if (clockLink) clockLink.Accessible.pressAction()
+        root._check(clockLink !== null && MenuState.settingsSection === "clock"
+                && MenuState.flatSections.indexOf("indicators") < 0,
+            "a widget with a settings page of its own links there from its row")
+        MenuState.setSettingsSection(sectionWas)
+        settings._showPanel(trayWasOpen ? "tray" : "", true)
         ShellSettings.setBarWidgetLayout(layoutWas[0], layoutWas[1], layoutWas[2])
     }
 
@@ -17409,7 +17469,7 @@ ShellRoot {
         state.settings = settingsComponent.createObject(root, {
             width: 320, trayItems: Qt.binding(() => root._trayProbeItems)
         })
-        state.settings._setTrayOpen(true)
+        state.settings._showPanel("tray", true)
         _trayProbeSettle.restart()
     }
 

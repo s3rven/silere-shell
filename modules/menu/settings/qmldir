@@ -9,7 +9,6 @@ internal DraggableWidgetList DraggableWidgetList.qml
 internal SettingsClockSection SettingsClockSection.qml
 internal SettingsDevicesSection SettingsDevicesSection.qml
 internal SettingsHistorySection SettingsHistorySection.qml
-internal SettingsIndicatorsSection SettingsIndicatorsSection.qml
 internal SettingsKeybindsSection SettingsKeybindsSection.qml
 internal SettingsInterfaceSection SettingsInterfaceSection.qml
 internal SettingsMaintenanceSection SettingsMaintenanceSection.qml

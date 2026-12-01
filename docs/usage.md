@@ -39,12 +39,11 @@ other keybind can run `silere menu`.
 | Shell update | Settings › System › Overview | | | | |
 | Tray | The app's menu or window | Its menu, with Hide from bar | The app's secondary action | Passed to the app | App name, unless widgets are compact |
 
-- Settings › Widgets › Show & order picks the widgets and their order. The window title, system monitor,
-  Bluetooth, keyboard layout and package update widgets start off, and Settings › Widgets › Indicators sets what
-  the first two show. The microphone appears while an app is listening; on a desktop the battery shows only
+- Settings › Widgets › Show & order picks the widgets and their order; click a widget's row for its options. The
+  window title, system monitor, Bluetooth, keyboard layout and package update widgets start off. The microphone appears while an app is listening; on a desktop the battery shows only
   while a wireless mouse or keyboard runs low, and names it.
 - A tray app you hide with Hide from bar comes back under Settings › Widgets › Show & order, in the tray's list.
-- With Collapse tray on (Settings › Bar › Layout), the tray is an arrow until you rest the pointer on it; its icons
+- With Collapse tray on (the System tray row in Settings › Widgets › Show & order), the tray is an arrow until you rest the pointer on it; its icons
   stay out while the pointer is on that part of the bar or one of their menus is open. Pin to bar, in an app's tray
   menu, keeps that app's icon beside the arrow.
 - Hover a widget for the detail in the table's last column. With Reveal values on hover (Settings › Bar › Layout,
