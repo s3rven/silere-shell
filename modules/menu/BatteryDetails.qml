@@ -65,9 +65,19 @@ Column {
                 visible: device.limit !== null
                 glyph: "󱈑"
                 label: "Charge limit"
-                description: BatteryLimit.describe(device.limit)
+                description: device.limit !== null && !device.limit.on && BatteryLimit.fullOnce.includes(device.nativePath)
+                    ? "Off until you unplug" : BatteryLimit.describe(device.limit)
                 checked: device._writing ? BatteryLimit.pendingOn : device.limit !== null && device.limit.on
                 onToggled: nextChecked => BatteryLimit.setEnabled(device.nativePath, nextChecked)
+            }
+            ControlRow {
+                // a trip day: full this once, with no limit to remember to turn back on. Only plugged in, as it
+                // returns the moment the laptop runs on battery
+                visible: _limitRow.visible && device.limit.on && !device._writing && Battery.onAc
+                glyph: "󰂅"
+                title: "Charge to full once"
+                status: "The limit returns when you unplug"
+                onActivated: BatteryLimit.chargeFullOnce(device.nativePath)
             }
             HintText {
                 visible: _limitRow.visible && BatteryLimit.lastError.length > 0

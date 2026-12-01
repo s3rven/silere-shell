@@ -151,7 +151,7 @@ that need a PIN, and Controller picks one of several Bluetooth adapters.
 | Keyboard light | Appears when UPower exposes one. |
 | CPU, memory and disk | The CPU row names the busiest process while the CPU is busy. Click any of the three to open your system monitor. |
 | Battery | Click it for health, stored energy and power draw, per battery or UPS. |
-| Charge limit | In the battery details when UPower supports it. Needs `busctl`; Lenovo's conservation mode needs UPower 1.90.10 or newer. |
+| Charge limit | In the battery details when UPower supports it; Charge to full once, offered while plugged in, turns it off until you unplug. Needs `busctl`; Lenovo's conservation mode needs UPower 1.90.10 or newer. |
 
 None of these ask for administrator rights.
 

@@ -14674,6 +14674,16 @@ ShellRoot {
         root._check(focusedBefore && limitControl() === limit && limit.activeFocus
                 && powerRow && powerRow.valueText === "8.5 W",
             "live battery power updates preserve the same focused charge limit switch")
+        BatteryLimit.devices = [Object.assign({}, limitRows[0], { on: false })]
+        BatteryLimit._setFullOnce(["BAT1"])
+        batteryHost.input.wait(15)
+        const onceText = limitControl() ? limitControl().description : ""
+        BatteryLimit.restoreOnce(false)
+        const onceKeptPlugged = BatteryLimit.fullOnce.length === 1
+        BatteryLimit._setFullOnce(["GONE", "BAT1"])
+        BatteryLimit.restoreOnce(true)
+        root._check(onceText === "Off until you unplug" && onceKeptPlugged && BatteryLimit.fullOnce.length === 0,
+            "a charge to full once says the limit is off until the unplug, which brings it back and forgets a battery that is gone")
         detailsPage.destroy()
         detailsComponent.destroy()
         batteryHost.close()

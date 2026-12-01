@@ -12,8 +12,8 @@ Singleton {
     readonly property bool toolAvailable: SystemTools.hasBusctl && !SystemTools.preview
     // read once Home first shows a battery: a limit moves only from here or the firmware, so the
     // details read it again as they open instead of each opening of Home
-    readonly property bool _wanted: root.toolAvailable && Battery.available && MenuState.open
-        && MenuState.homeActive && !Idle.isIdle
+    readonly property bool _wanted: root.toolAvailable && Battery.available && (root.fullOnce.length > 0
+        || MenuState.open && MenuState.homeActive && !Idle.isIdle)
     property bool _listed: false
     property var devices: []
     property string pendingNative: ""
@@ -71,6 +71,7 @@ Singleton {
         const limit = root.forNative(nativePath)
         if (!root.toolAvailable || !limit || limit.on === on || root.pendingNative.length > 0
                 || Quickshell.env("SILERE_SANDBOX") === "1") return
+        if (on) root._setFullOnce(root.fullOnce.filter(n => n !== nativePath))
         root._revision++
         root.lastError = ""
         root.errorNative = ""
@@ -80,6 +81,38 @@ Singleton {
         _write.nativePath = nativePath
         _write.exec(["bash", Quickshell.shellDir + "/scripts/battery-limit.sh", "write",
             limit.path, on ? "on" : "off", nativePath])
+    }
+
+    // charge to full once: these batteries' limits come back on as soon as the laptop runs on battery. On disk,
+    // since a shutdown while it charges and a boot unplugged would otherwise leave the limit off for good
+    property var fullOnce: []
+    function chargeFullOnce(nativePath: string): void {
+        root.setEnabled(nativePath, false)
+        if (root.pendingNative === nativePath && !root.fullOnce.includes(nativePath))
+            root._setFullOnce(root.fullOnce.concat([nativePath]))
+    }
+    function _setFullOnce(list): void {
+        if (list.join("\n") === root.fullOnce.join("\n")) return
+        root.fullOnce = list
+        if (_onceFile.path.length > 0) _onceFile.setText(list.join("\n"))
+    }
+    // one write at a time: each write's end comes back here for the next battery
+    function restoreOnce(onBattery: bool): void {
+        if (!onBattery || root.fullOnce.length === 0 || root.pendingNative.length > 0 || !root._listed) return
+        // a limit turned back on meanwhile, or a battery that is gone, needs nothing more
+        const left = root.fullOnce.filter(n => root.forNative(n)?.on === false)
+        root._setFullOnce(left.slice(1))
+        if (left.length > 0) root.setEnabled(left[0], true)
+    }
+    Connections {
+        target: Battery
+        function onOnBatteryChanged() { root.restoreOnce(Battery.onBattery) }
+    }
+    FileView {
+        id: _onceFile
+        path: ConfigStore.ready && ConfigStore.stateDirectory.length > 0 ? ConfigStore.stateDirectory + "/charge-once" : ""
+        printErrors: false
+        onLoaded: root.fullOnce = _onceFile.text().split("\n").filter(n => /^[A-Za-z0-9_.:-]{1,64}$/.test(n))
     }
 
     function _publish(row): void {
@@ -126,6 +159,7 @@ Singleton {
                     root.devices = found
                     root._listed = true
                     root._followStops(found)
+                    Qt.callLater(() => root.restoreOnce(Battery.onBattery))
                 }
                 // readback refreshes the state without discarding a write failure attached to a battery
                 if (root.errorNative.length === 0)
@@ -159,6 +193,7 @@ Singleton {
             root.pendingNative = ""
             root._revision++
             if (root._rescanQueued) Qt.callLater(root.rescan)
+            else Qt.callLater(() => root.restoreOnce(Battery.onBattery))
         }
     }
 }
