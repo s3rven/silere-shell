@@ -3876,6 +3876,35 @@ ShellRoot {
         card.destroy(); host.destroy()
     }
 
+    // W1.3: a card opened from a widget grows out of its hover capsule with the content hidden, a keybind open keeps
+    // the scale and slide, and a close reverses into the widget, still drawn while the content has gone
+    function _checkCardGrowsFromWidget(): void {
+        const host = Qt.createQmlObject("import QtQuick; Item { width: 1536; height: 960 }", root)
+        const motionWas = ShellSettings.reduceMotion, unseenWas = Motion.unseen
+        ShellSettings.reduceMotion = false
+        Motion.unseen = false
+        const card = popupCardFactory.createObject(root, { win: host, open: false, anchorX: 900, anchorWidth: 60, barBottom: false, width: 232 })
+        card._transitionReady = true
+        card.open = true
+        const s = card.surface
+        root._check(card._morphing && s.x === 870 && s.width === 60 && s.height === Metrics.barRowHeight
+                && s.y < card.y && card.opacity === 0,
+            "a popup card opened from a widget starts as the widget's capsule with its content hidden ("
+                + s.x + "," + s.y + " " + s.width + "x" + s.height + ", content " + card.opacity + ")")
+        card.morph = 0.5
+        card.open = false
+        root._check(card._closing && card._morphing && card.drawn,
+            "a card closing mid-growth shrinks back into its widget, still drawn")
+        card._snapClosed(false)
+        card.anchorWidth = 0
+        card.open = true
+        root._check(!card._morphing && s.x === card.x && s.width === card.width && s.opacity === card.opacity,
+            "a keybind open keeps today's scale and slide: the surface is the card's own box")
+        ShellSettings.reduceMotion = motionWas
+        Motion.unseen = unseenWas
+        card.destroy(); host.destroy()
+    }
+
     function _checkPageBuildHidden(): void {
         const openWas = MenuState.open
         const reduceWas = ShellSettings.reduceMotion
@@ -5504,6 +5533,7 @@ ShellRoot {
         root._checkPageBuildHidden()
         root._checkCardWidenKeepsMargin()
         root._checkCardHoldsWhileClosing()
+        root._checkCardGrowsFromWidget()
         root._checkAppHandoffs()
         root._checkBluetoothPairing()
         root._checkConnectivityConfirmations()

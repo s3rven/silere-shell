@@ -6,6 +6,8 @@ Singleton {
 
     property bool open: false
     property real anchorX: 0
+    // the clicked widget's width at open, for a popup that grows out of it; 0 for a keybind or IPC open
+    property real anchorWidth: 0
     property QtObject anchorSource: null
     property ShellScreen triggerScreen: null
     // rows that services key off live in the menu and quick actions; calendar and tray do not host them
@@ -30,6 +32,11 @@ Singleton {
     readonly property real effectiveAnchorX: {
         const live = root._followsSource ? Number(root.anchorSource?.menuAnchorX) : NaN
         return isFinite(live) ? live : root.anchorX
+    }
+    readonly property real effectiveAnchorWidth: {
+        const s = root._followsSource ? root.anchorSource : null
+        const live = Number(s?.menuAnchorWidth ?? s?.width)
+        return isFinite(live) && live > 0 ? live : root.anchorWidth
     }
 
     // a destroyed widget nulls this with no assignment behind it. Reordering bar widgets
@@ -64,6 +71,7 @@ Singleton {
 
     // keybind and IPC opens have no widget to anchor to; a live one adopts on the next turn
     function _unanchor(): void {
+        root.anchorWidth = 0
         root.triggerScreen = null
         root._setAnchor(null)
     }
@@ -75,6 +83,7 @@ Singleton {
 
     function openAt(x: real, screen, source): void {
         root.anchorX = x
+        root.anchorWidth = Math.max(0, Number(source?.menuAnchorWidth ?? source?.width) || 0)
         root._followsSource = !source || isFinite(Number(source.menuAnchorX))
         root._setAnchor(source)
         root.triggerScreen = screen ?? null

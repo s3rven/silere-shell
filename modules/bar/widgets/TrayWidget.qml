@@ -178,6 +178,7 @@ Item {
                 readonly property bool keyboardStop: !_tile.hidden
                 function stepMenu(direction: int): bool { return root._stepMenu(_tile, direction) }
                 property real menuAnchorX: 0
+                readonly property real menuAnchorWidth: root.cellWidth
                 property real attnPulse: 1.0
                 property bool _attentionSettled: false
                 property bool _dwelled: false

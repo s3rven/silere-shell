@@ -189,6 +189,7 @@ FittedPopupWindow {
         win: win
         open: QuickActionsState.open
         anchorX: QuickActionsState.effectiveAnchorX
+        anchorWidth: QuickActionsState.effectiveAnchorWidth
         barBottom: QuickActionsState.barBottom
 
         readonly property int pad: 6

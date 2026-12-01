@@ -40,6 +40,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- The menu, calendar, quick actions and tray menus grow out of the bar widget you clicked and shrink back into it as
+  they close, their content fading in once the card has nearly reached its size. Opened from a key, they still drop
+  in from the bar as before.
 - A notification that waited while you were away for more than half a minute stays eight seconds once you are back,
   not two, so one that waited behind the lock screen is still there after you type your password.
 - A volume boost above 100% set in another mixer, such as pavucontrol, stays on the speakers too; Silere's own

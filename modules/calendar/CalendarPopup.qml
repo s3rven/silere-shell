@@ -24,6 +24,7 @@ FittedPopupWindow {
         win: win
         open: CalendarState.open
         anchorX: CalendarState.effectiveAnchorX
+        anchorWidth: CalendarState.effectiveAnchorWidth
         barBottom: Metrics.barAtBottom
 
         readonly property int  _preferredCell: Metrics.rowHeightFor(32) + 4

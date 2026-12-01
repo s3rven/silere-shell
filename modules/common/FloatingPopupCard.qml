@@ -4,12 +4,19 @@ import QtQuick
 import "../../config"
 import "../../services"
 
-Rectangle {
+// the content of a popup over its surface: the surface is a sibling drawn under it, so it can grow out of the
+// clicked widget while the content waits, and the content never scales
+Item {
     id: root
 
+    property color color: Theme.popup
+    property real radius: Theme.surfaceRadius
+    readonly property Item surface: _surface
     required property var win
     required property bool open
     required property real anchorX
+    // the clicked widget's width; 0 for a keybind or IPC open, which keeps the scale and slide
+    property real anchorWidth: 0
     required property bool barBottom
     // clamp against the width the card is headed for, not the live one, or an animating width fights the x Behavior every frame
     property real targetWidth: width
@@ -27,9 +34,11 @@ Rectangle {
     property bool _hardClamping: false
     property bool _closing: false
     readonly property bool fullyShown: root.open && root._transitionReady
-        && !_enterAnimation.running && root.opacity >= 0.999
+        && !_enterAnimation.running && !_morphIn.running && root.opacity >= 0.999
+    // the content, or the surface still growing in or shrinking back into its widget
+    readonly property bool drawn: root.opacity > 0.001 || _surface.opacity > 0.001
     // null while opaque: an empty region still overrides compositor blur rules
-    readonly property Item blurItem: Theme.frosted && root.color.a < 1 && root.opacity > 0 ? _blurBox : null
+    readonly property Item blurItem: Theme.frosted && root.color.a < 1 && _surface.opacity > 0 ? _blurBox : null
     // a card that resizes while open gates its height motion on this: placed, revealed, and past
     // the settle, so the open itself is never animated as a resize
     readonly property bool geometryMotionReady: root.open && root._transitionReady
@@ -54,6 +63,22 @@ Rectangle {
     property real edgeOffset: 0
     opacity: 0
 
+    // 0 is the widget's hover capsule, 1 the card; only an open from a widget runs it
+    property real morph: 1
+    property bool _morphing: false
+    property real _srcX: 0
+    property real _srcW: 0
+    function _captureSource(): void {
+        if (root.anchorWidth <= 0) return
+        root._srcW = root.anchorWidth
+        root._srcX = root.anchorX - root.anchorWidth / 2
+    }
+    readonly property real _srcH: Metrics.barRowHeight
+    readonly property real _srcY: root.barBottom
+        ? winH - root._barInset - (Metrics.barHeight + root._srcH) / 2
+        : root._barInset + (Metrics.barHeight - root._srcH) / 2
+    function _lerp(a: real, b: real, t: real): real { return a + (b - a) * t }
+
     function _hiddenScale(): real {
         return root.animateScale ? Motion.popScaleFrom : 1.0
     }
@@ -65,6 +90,10 @@ Rectangle {
     function _snapOpen(): void {
         _enterAnimation.stop()
         _exitAnimation.stop()
+        _morphIn.stop()
+        _morphOut.stop()
+        root._morphing = false
+        root.morph = 1
         root._closing = false
         root.scaleAmt = 1.0
         root.edgeOffset = 0.0
@@ -72,9 +101,13 @@ Rectangle {
     }
 
     function _snapClosed(notify: bool): void {
-        const shouldNotify = notify && (root._closing || root.opacity > 0.001)
+        const shouldNotify = notify && (root._closing || root.drawn)
         _enterAnimation.stop()
         _exitAnimation.stop()
+        _morphIn.stop()
+        _morphOut.stop()
+        root._morphing = false
+        root.morph = 1
         root.scaleAmt = root._hiddenScale()
         root.edgeOffset = root._hiddenEdge()
         root.opacity = 0.0
@@ -84,20 +117,43 @@ Rectangle {
 
     function _startOpen(): void {
         _exitAnimation.stop()
+        _morphOut.stop()
         root._closing = false
-        if (!Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)) root._snapOpen()
+        if (!Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)) {
+            root._snapOpen()
+            return
+        }
+        // the way it opens is chosen only from fully closed; a reopen mid-exit reverses the motion it is in
+        if (!root.drawn) {
+            root._morphing = root.anchorWidth > 0
+            if (root._morphing) {
+                root._captureSource()
+                root.morph = 0
+                root.scaleAmt = 1
+                root.edgeOffset = 0
+            }
+        }
+        if (root._morphing) _morphIn.restart()
         else _enterAnimation.restart()
     }
 
     function _startClose(): void {
         _enterAnimation.stop()
-        if (root.opacity <= 0.001 && !_exitAnimation.running) {
+        _morphIn.stop()
+        if (!root.drawn && !_exitAnimation.running && !_morphOut.running) {
             root._snapClosed(false)
             return
         }
         root._closing = true
-        if (!Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)) root._snapClosed(true)
-        else _exitAnimation.restart()
+        if (!Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)) {
+            root._snapClosed(true)
+        } else if (root._morphing) {
+            // back into the widget where it stands now: the bar may have reflowed while the card was open
+            root._captureSource()
+            _morphOut.restart()
+        } else {
+            _exitAnimation.restart()
+        }
     }
 
     // a floating bar stops short of the screen, and a card hanging past its end reads as detached from it.
@@ -191,29 +247,53 @@ Rectangle {
         else root._startClose()
     }
 
-    onBarBottomChanged: if (!root.open && !_exitAnimation.running)
+    onBarBottomChanged: if (!root.open && !_exitAnimation.running && !_morphOut.running)
         root.edgeOffset = root._hiddenEdge()
 
     y: Metrics.popupY(winH, height, barBottom, _edgeY)
-    radius: Theme.surfaceRadius
-    antialiasing: true
-    color: Theme.popup
 
-    OutlineBorder {
-        radius: root.radius
-        outlineColor: Theme.outline
+    // the card's fill and outline: the card's own box once it has grown, with the card's scale and slide otherwise
+    Rectangle {
+        id: _surface
+        parent: root.parent
+        z: root.z - 0.5
+        readonly property real _m: root._morphing ? root.morph : 1
+        x: root._lerp(root._srcX, root.x, _m)
+        y: root._lerp(root._srcY, root.y, _m)
+        width: root._lerp(root._srcW, root.width, _m)
+        height: root._lerp(root._srcH, root.height, _m)
+        radius: root._lerp(Metrics.hoverRadiusFor(root._srcH), root.radius, _m)
+        antialiasing: true
+        color: root.color
+        // in over the first quarter of the growth, so a filled capsule never blinks onto the bar
+        opacity: root._morphing ? Math.min(1, root.morph * 4) : root.opacity
+        visible: opacity > 0.001
+        transform: [
+            Translate { y: root.edgeOffset },
+            Scale {
+                origin.x: root._originX
+                origin.y: root.barBottom ? _surface.height : 0
+                xScale: root.scaleUniform ? root.scaleAmt : 1
+                yScale: root.scaleAmt
+            }
+        ]
+
+        OutlineBorder {
+            radius: _surface.radius
+            outlineColor: Theme.outline
+        }
     }
 
-    // a transform never refreshes a blur region, so the region follows this box around the drawn card
+    // a transform never refreshes a blur region, so the region follows this box around the drawn surface
     Item {
         id: _blurBox
         parent: root.parent
         readonly property real _sx: root.scaleUniform ? root.scaleAmt : 1
-        readonly property real _oy: root.barBottom ? root.height : 0
-        x: root.x + root._originX * (1 - _sx)
-        y: root.y + _oy + (root.edgeOffset - _oy) * root.scaleAmt
-        width: root.width * _sx
-        height: root.height * root.scaleAmt
+        readonly property real _oy: root.barBottom ? _surface.height : 0
+        x: _surface.x + root._originX * (1 - _sx)
+        y: _surface.y + _oy + (root.edgeOffset - _oy) * root.scaleAmt
+        width: _surface.width * _sx
+        height: _surface.height * root.scaleAmt
     }
 
     transform: [
@@ -325,6 +405,27 @@ Rectangle {
         NumberAnimation { target: root; property: "edgeOffset"; to: 0.0; duration: Motion.popIn; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasizedDecel }
         // OutQuad, not standardDecel: that curve is 12% opaque in the first 1% of the fade, so the card blinks into existence instead of resolving
         NumberAnimation { target: root; property: "opacity";   to: 1.0; duration: Motion.popInFade; easing.type: Easing.OutQuad }
+    }
+
+    // the surface grows out of the widget; the content fades in once it is nearly there, so text never scales
+    ParallelAnimation {
+        id: _morphIn
+        NumberAnimation { target: root; property: "morph"; to: 1.0; duration: Motion.popIn; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasizedDecel }
+        SequentialAnimation {
+            PauseAnimation { duration: Math.round(Motion.popIn * 0.4) }
+            NumberAnimation { target: root; property: "opacity"; to: 1.0; duration: Math.round(Motion.popIn * 0.6); easing.type: Easing.OutQuad }
+        }
+    }
+
+    // the content leaves first, then the surface shrinks back into the widget
+    ParallelAnimation {
+        id: _morphOut
+        NumberAnimation { target: root; property: "opacity"; to: 0.0; duration: Math.round(Motion.popOut * 0.6); easing.type: Easing.InQuad }
+        NumberAnimation { target: root; property: "morph"; to: 0.0; duration: Motion.popOutFade; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasizedAccel }
+        onFinished: {
+            if (root.open || !root._closing) return
+            root._snapClosed(true)
+        }
     }
 
     ParallelAnimation {

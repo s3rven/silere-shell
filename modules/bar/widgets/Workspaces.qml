@@ -28,6 +28,8 @@ Item {
     readonly property int gap:        3
     // updated imperatively because mapToItem() does not expose ancestor geometry dependencies to the QML binding engine
     property real menuAnchorX: 0
+    // the active workspace's cell, which a popup opened here grows out of
+    readonly property real menuAnchorWidth: marker.cellWidth
 
     // a keybind opens with no trigger widget, so the states' fallback x has to stay fresh
     readonly property bool _anchorFallbackBar: !!root.screen && root.screen.name === Monitors.overlayBarName

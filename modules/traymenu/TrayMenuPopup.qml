@@ -543,6 +543,7 @@ FittedPopupWindow {
         win: win
         open: TrayMenuState.open
         anchorX: TrayMenuState.effectiveAnchorX
+        anchorWidth: TrayMenuState.effectiveAnchorWidth
         barBottom: TrayMenuState.barBottom
 
         readonly property int pad: 6

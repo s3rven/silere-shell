@@ -8,9 +8,10 @@ Loader {
 
     required property FloatingPopupCard card
 
-    active: (card.open || card.opacity > 0.001) && ShellSettings.barShadow
-    anchors.fill: card
-    opacity: card.opacity
+    active: (card.open || card.drawn) && ShellSettings.barShadow
+    // the surface, which grows out of the widget ahead of the content
+    anchors.fill: card.surface
+    opacity: card.surface.opacity
     z: -1
     // this is a sibling of the card, so transforms are not inherited. Mirror the card's motion or its shadow visibly lags at the final geometry
     transform: [
@@ -24,7 +25,7 @@ Loader {
     ]
     sourceComponent: FloatingShadow {
         hollow: root.card.color.a < 0.999
-        radius: root.card.radius
+        radius: root.card.surface.radius
         atBottom: root.card.barBottom
     }
 }

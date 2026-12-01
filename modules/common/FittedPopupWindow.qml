@@ -136,10 +136,13 @@ PanelWindow {
         readonly property real _screenW: win.screen ? win.screen.width : 0
         readonly property point _span: win.popupCard ? win.popupCard.placementSpan : Qt.point(0, 0)
         readonly property real _targetW: win.popupCard ? win.popupCard.targetWidth : 0
-        readonly property int _left: Math.max(0,
-            64 * Math.floor((cardWin._span.x - _slack - win.reachLeft) / 64))
-        readonly property int _right: Math.min(Math.ceil(_screenW),
-            64 * Math.ceil((cardWin._span.y + cardWin._targetW + _slack + win.reachRight) / 64))
+        // the widget a card grows out of, which a wide one can stretch past the card's slack
+        readonly property real _srcHalf: win.popupCard ? win.popupCard.anchorWidth / 2 : 0
+        readonly property int _left: Math.max(0, 64 * Math.floor(Math.min(cardWin._span.x - _slack - win.reachLeft,
+            _srcHalf > 0 ? win.popupCard.anchorX - _srcHalf - 8 : Infinity) / 64))
+        readonly property int _right: Math.min(Math.ceil(_screenW), 64 * Math.ceil(Math.max(
+            cardWin._span.y + cardWin._targetW + _slack + win.reachRight,
+            _srcHalf > 0 ? win.popupCard.anchorX + _srcHalf + 8 : -Infinity) / 64))
 
         screen:        win.screen
         color:         "transparent"
@@ -148,7 +151,7 @@ PanelWindow {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: win.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-        visible: (win.open || (win.popupCard !== null && win.popupCard.opacity > 0.001))
+        visible: (win.open || (win.popupCard !== null && win.popupCard.drawn))
             && (win._grabsClicks || win._cardMayMap)
 
         ContextMenuGuard {}
@@ -166,7 +169,7 @@ PanelWindow {
         }
         BackgroundEffect.blurRegion: Region {
             item: win.popupCard ? win.popupCard.blurItem : null
-            radius: win.popupCard ? Math.round(win.popupCard.radius) : 0
+            radius: win.popupCard ? Math.round(win.popupCard.surface.radius) : 0
             regions: win._surfaceBlurShapes.concat([_stageClip])
         }
         // a region rebuilds only when one of its own items moves, and the stage carries every card x shift
