@@ -367,36 +367,10 @@ PageShell {
                 }
 
                 InlinePicker { id: _wifiAbove; mirror: _wifiPicker }
-                ControlRow {
+                WifiRow {
                     id: _wifiRow
                     visible: root._wifiAvailable
-                    readonly property string _issue: Network.isWifi ? Network.connectivityText : ""
-                    active: Network.wifiEnabled
-                    glyph: Network.wifiEnabled
-                        ? (!Network.wifiConnected ? "󰤨"
-                            : _issue.length > 0 ? Network.issueGlyph(true, Network.wifiSignalStrength)
-                            : Network.signalGlyph(Network.wifiSignalStrength))
-                        : "󰤭"
-                    title: "Wi-Fi"
-                    status: Network.wifiHardBlocked ? "Blocked by the hardware switch"
-                          : Network.wifiConnecting.length > 0 ? "Connecting to " + SafeText.singleLineText(Network.wifiConnecting, 128)
-                          : Network.wifiError.length > 0 ? "Could not connect to " + SafeText.singleLineText(Network.wifiError, 128)
-                          : Network.wifiEnabled && Network.wifiConnected
-                              ? [Network.wifiConnectionName || "Connected", _issue].filter(s => s.length > 0).join(" · ")
-                          : Network.wifiEnabled ? "Not connected"
-                          : ""
-                    statusColor: Network.wifiHardBlocked ? Theme.warning
-                        : Network.wifiConnecting.length > 0 ? Theme.accent
-                        : Network.wifiError.length > 0 ? Theme.error
-                        : _issue.length > 0 ? Theme.warning
-                        // the accent is for a live connection: on with nothing joined, the line is a plain detail
-                        : Network.wifiEnabled && !Network.wifiConnected ? Theme.menuTextDetail
-                        : "transparent"
-                    showSwitch: true
-                    available: !Network.wifiHardBlocked
-                    expandable: Network.wifiEnabled
                     expanded: root._wifiPickerOpen
-                    onActivated: Network.toggleWifi()
                     onExpandToggled: root._togglePicker("wifi")
                 }
 
@@ -460,24 +434,11 @@ PageShell {
                 }
 
                 InlinePicker { id: _btAbove; mirror: _btPicker }
-                ControlRow {
+                BluetoothRow {
                     id: _btRow
                     visible: root._btAvailable || root._btServiceOff
-                    active: Bluetooth.enabled
-                    glyph: !Bluetooth.enabled ? "󰂲"
-                        : Bluetooth.connectedCount === 1 && Bluetooth.connectedGlyph.length > 0
-                            ? Bluetooth.connectedGlyph : "󰂯"
-                    title: "Bluetooth"
-                    status: root._btServiceOff ? "Bluetooth service off"
-                        : Bluetooth.hardBlocked ? "Blocked by the hardware switch"
-                        : Bluetooth.enabled ? Bluetooth.statusText : ""
-                    statusColor: Bluetooth.hardBlocked || root._btServiceOff ? Theme.warning
-                        : Bluetooth.enabled && Bluetooth.connectedCount === 0 ? Theme.menuTextDetail : "transparent"
-                    showSwitch: true
-                    available: !Bluetooth.hardBlocked && !root._btServiceOff
-                    expandable: Bluetooth.enabled
+                    serviceOff: root._btServiceOff
                     expanded: root._btPickerOpen
-                    onActivated: Bluetooth.toggle()
                     onExpandToggled: root._togglePicker("bt")
                 }
 

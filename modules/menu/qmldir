@@ -4,6 +4,7 @@ MenuWindow 1.0 MenuWindow.qml
 # menu-only implementation types
 internal BatteryDetails BatteryDetails.qml
 internal BluetoothList BluetoothList.qml
+internal BluetoothRow BluetoothRow.qml
 internal BrightnessRow BrightnessRow.qml
 internal FilteredHistory FilteredHistory.qml
 internal HomePage HomePage.qml
@@ -24,4 +25,5 @@ internal SunArc SunArc.qml
 internal VitalsStrip VitalsStrip.qml
 internal VolumeRow VolumeRow.qml
 internal WifiList WifiList.qml
+internal WifiRow WifiRow.qml
 internal VpnList VpnList.qml
