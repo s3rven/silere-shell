@@ -129,7 +129,14 @@ FittedPopupWindow {
                 InlinePicker {
                     id: _vpnPicker
                     open: _netCard.vpnOpen && _vpn.expandable
-                    content: Component { VpnList { open: _netCard.vpnOpen } }
+                    content: Component {
+                        VpnList {
+                            id: _vpnList
+                            open: _netCard.vpnOpen
+                            // the card's last thing when it opens below its row, as the Wi-Fi list's last row is
+                            EdgeRadius { column: _vpnList; radius: Metrics.barAtBottom ? 0 : Theme.radiusCard }
+                        }
+                    }
                 }
             }
         }
@@ -218,7 +225,12 @@ FittedPopupWindow {
                 InlinePicker {
                     id: _nightPicker
                     open: _lightCard.nightOpen && NightLight.enabled
-                    content: Component { NightLightOptions {} }
+                    content: Component {
+                        NightLightOptions {
+                            id: _nightOptions
+                            EdgeRadius { column: _nightOptions; radius: Metrics.barAtBottom ? 0 : Theme.radiusCard }
+                        }
+                    }
                 }
             }
         }

@@ -278,6 +278,21 @@ ShellRoot {
     Component { id: ringGaugeFactory; RingGauge {} }
     Component { id: controlRowFactory; ControlRow { width: 320; title: "Probe control" } }
     Component { id: inlineOptionFactory; InlineOptionRow { width: 320; label: "Probe option" } }
+    Component {
+        id: edgeColumnFactory
+        Column {
+            id: _edgeColumn
+            width: 320
+            property alias tool: _edgeTool
+            property alias label: _edgeLabel
+            property alias first: _edgeFirst
+            property alias last: _edgeLast
+            Text { id: _edgeLabel; text: "Probe label" }
+            InlineOptionRow { id: _edgeFirst; width: 320; label: "First" }
+            InlineOptionRow { id: _edgeLast; width: 320; label: "Last" }
+            EdgeRadius { id: _edgeTool; column: _edgeColumn; radius: 12 }
+        }
+    }
     Component { id: updateStatusFactory; UpdateStatusCard { width: 320; title: "Probe update" } }
     Component { id: swatchRowFactory; SwatchRow { options: [{ name: "Probe accent" }] } }
     Component {
@@ -978,6 +993,17 @@ ShellRoot {
                 && pinnedSlider !== null && !pinnedSlider.expandable,
             "a volume row that does not fold keeps its choices out and offers no chevron")
         if (pinnedRow) pinnedRow.destroy()
+        // the options a volume or brightness row opens: only the row at the card's edge takes its corner
+        const edged = edgeColumnFactory.createObject(barFixtureHost)
+        const bottomEdge = edged.last.bottomRadius === 12 && edged.first.bottomRadius === 0 && edged.first.topRadius === 0
+        edged.last.visible = false
+        const movedUp = edged.first.bottomRadius === 12 && edged.last.bottomRadius === 0
+        edged.tool.top = true
+        const labelLeads = edged.tool.edge === null && edged.first.topRadius === 0 && edged.first.bottomRadius === 0
+        edged.label.visible = false
+        root._check(bottomEdge && movedUp && labelLeads && edged.first.topRadius === 12 && edged.first.bottomRadius === 0,
+            "an opened row's choices round only the fill at the card's edge, and none behind a label there")
+        edged.destroy()
         ShellSettings.reduceMotion = volumeReduceWas
 
         const quick = quickSliderFactory.createObject(root, { expandable: true })

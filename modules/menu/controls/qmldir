@@ -27,6 +27,7 @@ SwatchRow       1.0 SwatchRow.qml
 UpdateStatusCard 1.0 UpdateStatusCard.qml
 
 # presentation helpers
+EdgeRadius      1.0 EdgeRadius.qml
 HintText        1.0 HintText.qml
 MenuScrollThumb 1.0 MenuScrollThumb.qml
 RowHoverBg      1.0 RowHoverBg.qml

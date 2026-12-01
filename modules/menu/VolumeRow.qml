@@ -176,10 +176,17 @@ Item {
         // built while they show, as InlinePicker's are: Home builds this row closed on nearly every
         // open, and the options were 90 of its 129 items
         Loader {
+            id: _optionsLoader
             width: parent.width
             active: root._optionsShown
             sourceComponent: _optionsComponent
         }
+    }
+
+    EdgeRadius {
+        column: _optionsLoader.item
+        top: root._optionsAbove
+        radius: root._optionsAbove ? root.topRadius : root.bottomRadius
     }
 
     Component {

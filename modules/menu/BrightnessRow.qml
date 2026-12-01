@@ -66,6 +66,12 @@ Item {
         onMoved: value => Brightness.setPercent(Math.round(value * 100))
     }
 
+    EdgeRadius {
+        column: _optionColumn
+        top: root._optionsAbove
+        radius: root._optionsAbove ? root.topRadius : root.bottomRadius
+    }
+
     CollapsibleSection {
         id: _options
         y: root._optionsAbove ? 0 : _slider.height
