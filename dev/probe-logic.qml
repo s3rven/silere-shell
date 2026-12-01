@@ -13831,6 +13831,10 @@ ShellRoot {
         root._check(invalidDurations.every(value => QuickActionsState.setState("keepAwake", value).startsWith("error:"))
                 && Idle.keepAwakeUntil === twoHourEnd,
             "invalid Keep Awake durations leave the active deadline in place")
+        root._check(QuickActionsState.setState("keepAwake", "on") === "on"
+                && Idle.keepAwake && Idle.keepAwakeUntil === 0,
+            "setting Keep Awake on replaces a timed hold with an open-ended hold")
+        QuickActionsState.setState("keepAwake", "30m")
         root._check(QuickActionsState.stateOf("keepAwake") === "on"
                 && QuickActionsState.setState("keepAwake", "off") === "off"
                 && Idle.keepAwakeUntil === 0,

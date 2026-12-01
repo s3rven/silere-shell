@@ -64,6 +64,10 @@ AnchoredPopupState {
             : word === "off" || word === "no" || word === "false" ? "off" : ""
         if (want.length === 0)
             return "error: " + name + " takes on or off" + (name === "keepAwake" ? ", or a duration like 30m or 2h" : "")
+        if (name === "keepAwake") {
+            Idle.setKeepAwake(want === "on", 0)
+            return want
+        }
         return want === now ? now : _ipc[name]()
     }
 

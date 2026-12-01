@@ -92,8 +92,8 @@ set one without flipping it (`silere set keep-awake on`, `silere set power-mode 
 Do Not Disturb setting, which takes `on` and `off` too.
 
 Use `silere set keep-awake 30m` or `silere set keep-awake 2h` to keep the screen awake for a set duration.
-A new duration replaces the current deadline, and `silere set keep-awake off` clears it. Timed Keep Awake is
-session-only, like the duration controls in Home.
+A new duration replaces the current deadline. `silere set keep-awake on` keeps the screen awake until you
+turn it off or restart the shell. `silere set keep-awake off` ends either kind of hold.
 
 | call | does |
 |---|---|
