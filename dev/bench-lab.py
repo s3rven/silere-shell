@@ -336,7 +336,8 @@ context.objects = [
             shell.wait(3)
 
     def ipc(self, *args):
-        return self.run("qs", "ipc", "-p", self.tree + "/shell.qml", "call", *args).stdout.strip()
+        # after --, as silere's ipc_ask passes them: a call named like a qs subcommand (osd show) otherwise fails to parse
+        return self.run("qs", "ipc", "-p", self.tree + "/shell.qml", "call", "--", *args).stdout.strip()
 
     def timed_open(self, namespace, *call):
         # from starting the ipc client, as a keybind does, to the surface's first mapped frame
