@@ -90,5 +90,10 @@ Column {
                 glyph: "󰡵"; label: "Level bars"
             }
         }
+        ToggleRow {
+            glyph: "󰇘"; label: "Collapse tray"
+            description: "Its icons open from an arrow on hover"
+            key: "trayCollapsed"
+        }
     }
 }

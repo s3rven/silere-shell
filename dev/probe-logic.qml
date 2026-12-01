@@ -17329,6 +17329,40 @@ ShellRoot {
         ShellSettings.valuesOnHover = hoverWas
     }
 
+    // the tray folded behind its arrow: only the arrow in the bar until the pointer settles on it, the arrow is pressed or
+    // a menu or the keyboard is inside it; the arrow keeps the zone's outer side
+    function _checkTrayFold(s, widget, tile): void {
+        const openW = widget.implicitWidth
+        const collapsedWas = ShellSettings.trayCollapsed
+        ShellSettings.trayCollapsed = true
+        const arrow = root._findTrayNode(widget, item => item.Accessible.name === "Show tray icons")
+        const folded = !widget.unfolded && widget.implicitWidth === widget._arrowW && !tile.visible
+        widget.holdOpen = true
+        const held = widget.unfolded && tile.visible
+            && Math.abs(widget.implicitWidth - (widget._arrowW + widget.itemGap + openW)) < 0.5
+        const outer = arrow !== null && (widget.labelLeads ? Math.abs(arrow.x + arrow.width - widget.width) < 1 : arrow.x === 0)
+        widget.holdOpen = false
+        const refolded = !widget.unfolded && widget.implicitWidth === widget._arrowW
+        root._check(arrow !== null && folded && held && outer && refolded,
+            "a collapsed tray shows only its arrow, on the zone's outer side, and unfolds while the pointer holds the zone")
+        if (arrow) arrow.Accessible.pressAction()
+        const pressed = widget.unfolded
+        if (arrow) arrow.Accessible.pressAction()
+        root._check(pressed && !widget.unfolded, "the tray's arrow opens and folds it from the keyboard")
+        s.first.status = St.Status.NeedsAttention
+        const lit = widget._attentionFolded
+        widget.holdOpen = true
+        const litOpen = widget._attentionFolded
+        widget.holdOpen = false
+        s.first.status = St.Status.Active
+        root._check(lit && !litOpen && !widget._attentionFolded,
+            "an app asking for attention behind the fold lights the arrow, and only while folded")
+        ShellSettings.trayCollapsed = false
+        root._check(widget.implicitWidth === openW && arrow && !arrow.visible,
+            "turning the collapse off gives the tray back its width with no arrow")
+        ShellSettings.trayCollapsed = collapsedWas
+    }
+
     function _startTrayProbe(): void {
         const state = {
             step: 0, enabled: ShellSettings.trayWidget, hidden: ShellSettings.trayHidden,
@@ -17382,6 +17416,7 @@ ShellRoot {
                 root._check(tile && icon && icon.status === Image.Ready && s.zone.implicitWidth > 0,
                     "a tray icon renders in its real bar zone")
                 root._checkTrayCell(s, widget, tile, icon)
+                root._checkTrayFold(s, widget, tile)
                 root._checkWidgetAccessibility(s.settings)
                 s.settings._setTrayItemShown("probe-a", false)
                 break

@@ -52,6 +52,7 @@ Singleton {
     // the tray draws each app with the icon its windows have on the workspaces, not the one the app sends
     // uri-encoded ids, so a comma inside an id cannot split it
     property string trayHidden:          ""
+    property bool   trayCollapsed:       false
     property bool   valuesOnHover:       true
     property bool   hoverLevelBar:       false
     property bool   batteryAutoHide:     true
@@ -422,6 +423,7 @@ Singleton {
         { k: "updatesIncludeAur",   t: "bool", sec: "updates", l: "Include AUR packages" },
         { k: "trayWidget",          t: "bool", sec: "widgets" },
         { k: "trayHidden",          t: "re",   re: /^[A-Za-z0-9%._~!*'()-]*(,[A-Za-z0-9%._~!*'()-]+)*$/, sec: "widgets" },
+        { k: "trayCollapsed",       t: "bool", sec: "surface", l: "Collapse tray" },
         { k: "valuesOnHover",       t: "bool", sec: "surface", l: "Reveal values on hover" },
         { k: "hoverLevelBar",       t: "bool", sec: "surface", l: "Level bars" },
         { k: "batteryAutoHide",     t: "bool", sec: "indicators", l: "Hide while plugged in" },

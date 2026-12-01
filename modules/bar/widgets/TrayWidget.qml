@@ -16,7 +16,28 @@ Item {
     property bool holdOpen: false
     // as across the bar: the hold keeps the last icon rested on named, and resting on the next one closes it
     property Item _heldTile: null
-    onHoldOpenChanged: if (!root.holdOpen) root._heldTile = null
+    onHoldOpenChanged: if (!root.holdOpen) {
+        root._heldTile = null
+        if (!root._focusInside) root._opened = false
+    }
+
+    // folded behind an arrow until the pointer settles on it, as a pill's detail opens, and held open while the pointer
+    // stays in the zone, a menu from it is up, or the keyboard is inside it
+    readonly property bool folds: ShellSettings.trayCollapsed
+    // the arrow clicked or pressed: open until the pointer and the keyboard have both left
+    property bool _opened: false
+    readonly property bool _menuHere: TrayMenuState.open && TrayMenuState.anchorSource?.parent === _row
+    readonly property bool _focusInside: {
+        for (let i = root.Window.activeFocusItem; i; i = i.parent) if (i === root) return true
+        return false
+    }
+    on_FocusInsideChanged: if (!root._focusInside && !root.holdOpen) root._opened = false
+    readonly property bool unfolded: !root.folds || root.holdOpen || root._opened || root._menuHere || root._focusInside
+    property real _unfold: root.unfolded ? 1 : 0
+    MotionBehavior on _unfold {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+    // an app asking for attention behind the fold lights the arrow instead
+    readonly property bool _attentionFolded: root.folds && !root.unfolded
+        && root._trayItems.some(i => i && i.status === Status.NeedsAttention && !ShellSettings.trayItemHidden(ShellSettings.trayKey(i)))
     // and, as in a bar zone, a name whose fold would slide the icon now rested on stays out until the hold ends:
     // hung from the right, folding a name moves the icons left of it; from the left, those right of it; centred, all
     readonly property bool _centred: ShellSettings.barWidgetOrderCenterKeys.indexOf("tray") >= 0
@@ -70,10 +91,14 @@ Item {
     property real _showProgress: show ? 1.0 : 0.0
     // the last icon leaves with its tile, so the fold works from the width the row last had
     property real _foldWidth: 0
-    implicitWidth:  (_row.implicitWidth > 0 ? _row.implicitWidth : _foldWidth) * _showProgress
+    // the chevron's ink is a quarter of an icon's: in a whole cell it stood 26 px from the divider where an icon stands 19
+    readonly property real _arrowW: root.folds ? Math.round(root.iconSize / 2) + root._pad * 2 : 0
+    readonly property real _arrowGap: root.folds ? root.itemGap * root._unfold : 0
+    readonly property real _iconsW: (_row.implicitWidth > 0 ? _row.implicitWidth : _foldWidth) * (root.folds ? root._unfold : 1)
+    implicitWidth:  (root._arrowW + root._arrowGap + root._iconsW) * _showProgress
     implicitHeight: parent ? parent.height : 24
     visible: layoutVisible
-    clip: _showProgress < 0.999
+    clip: _showProgress < 0.999 || (root.folds && root._unfold > 0.001 && root._unfold < 0.999)
 
     MotionBehavior on _showProgress {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
 
@@ -138,8 +163,43 @@ Item {
             item.activate()
     }
 
+    // the arrow keeps the zone's outer side, so unfolding never moves it from under the pointer
+    Item {
+        id: _arrow
+        readonly property bool _canActivate: root._canInteract && root.folds
+        visible: root.folds
+        x: root.labelLeads ? root.width - width : 0
+        width: root._arrowW
+        height: root.height
+
+        Accessible.role: Accessible.Button
+        Accessible.name: root.unfolded ? "Fold the tray" : "Show tray icons"
+        Accessible.focusable: _arrow._canActivate
+        Accessible.onPressAction: if (_arrow._canActivate) root._opened = !root._opened
+        KeyboardFocus { ringY: Metrics.barWidgetReach; ringHeight: height - 2 * Metrics.barWidgetReach; interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
+
+        HoverCap {
+            hot: _arrowHover.hovered && _arrow._canActivate && ShellSettings.barHoverHighlight
+            pressed: _arrowTap.pressed
+        }
+        ShellText {
+            anchors.centerIn: parent
+            // closed it points where the icons will open, open back the way they fold
+            text: root.labelLeads ? "󰅁" : "󰅂"
+            rotation: 180 * root._unfold
+            color: root._attentionFolded ? Theme.barAccentMark : Theme.barSubtext
+            font.pixelSize: Settings.iconSize + 2
+            ColorFade on color {}
+        }
+        HoverHandler { id: _arrowHover; enabled: _arrow._canActivate; cursorShape: Qt.PointingHandCursor }
+        TapHandler { id: _arrowTap; enabled: _arrow._canActivate; onTapped: _arrow.Accessible.pressAction() }
+    }
+
     Row {
         id: _row
+        // beside the arrow, the icons nearest it first; what the fold has not reached is clipped
+        x: !root.folds ? 0 : root.labelLeads ? _arrow.x - root._arrowGap - width : root._arrowW + root._arrowGap
+        visible: !root.folds || root._unfold > 0.001
         anchors.verticalCenter: parent.verticalCenter
         height: root.height
         spacing: root.itemGap
