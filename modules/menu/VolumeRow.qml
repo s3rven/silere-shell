@@ -18,6 +18,8 @@ Item {
     property real cardInset:    1
     property real cardLeftBleed: 0
     property bool reserveExpandSlot: false
+    // the volume pill's dropdown keeps the choices out: they are what it opens for
+    property bool foldable: true
 
     property string tab: "output"
 
@@ -106,7 +108,7 @@ Item {
     }
 
     function closeInline(): bool {
-        if (!root.open) return false
+        if (!root.open || !root.foldable) return false
         _slider.restorePickerFocus(_options)
         root.open = false
         return true
@@ -156,7 +158,7 @@ Item {
         adjustable: Audio.ready && !Audio.profileSwitching
         glyphClickable: Audio.ready && !Audio.profileSwitching
         muted: Audio.muted
-        expandable: root._canExpand
+        expandable: root.foldable && root._canExpand
         expanded: root.open
         reserveExpandSlot: root.reserveExpandSlot
         onGlyphClicked: Audio.toggleMute()
@@ -359,8 +361,8 @@ Item {
                 status: Audio.soundSettingsName
                 onTriggered: {
                     Audio.openSoundSettings()
-                    root.open = false
-                    MenuState.close()
+                    root.closeInline()
+                    OverlayCoordinator.closeAll()
                 }
             }
 

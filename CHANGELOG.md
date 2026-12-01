@@ -49,6 +49,8 @@ settings file carries its own `__version` and migrates separately.
   Indicators page is gone, and `silere settings indicators` opens Show & order.
 - The network, Bluetooth and brightness bar widgets open a small dropdown with just their own controls, not the whole
   menu; brightness's also holds Night Light. Battery and the system monitor still open Home.
+- A click on the volume widget opens its dropdown: the volume, outputs, input and each app's volume. Middle-click now
+  mutes, as in Plasma; pick another output from the dropdown.
 - The menu, calendar, quick actions and tray menus grow out of the bar widget you clicked and shrink back into it as
   they close, their content fading in once the card has nearly reached its size. Opened from a key, they still drop
   in from the bar as before.

@@ -6,7 +6,7 @@ import "../../services"
 import "../common"
 import "controls"
 
-// a bar pill's own dropdown: the network, Bluetooth or the display's light, built from Home's rows, without the menu
+// a bar pill's own dropdown: the network, Bluetooth, sound or the display's light, built from Home's rows, without the menu
 FittedPopupWindow {
     id: win
 
@@ -97,7 +97,7 @@ FittedPopupWindow {
             parent: _viewport.contentItem
             width: _viewport.width
             sourceComponent: win._kind === "network" ? _network : win._kind === "bt" ? _bt
-                : win._kind === "brightness" ? _brightness : null
+                : win._kind === "volume" ? _volume : win._kind === "brightness" ? _brightness : null
         }
 
         // as Home's Connectivity card, without Bluetooth; the Wi-Fi list is always out here, so its row is only the switch
@@ -143,6 +143,21 @@ FittedPopupWindow {
                     visible: Bluetooth.enabled
                     open: ControlPopupState.open && Bluetooth.enabled
                     lastRowRadius: Theme.radiusCard
+                }
+            }
+        }
+
+        // the volume row Home folds, with its Output, Input and Apps choices out
+        Component {
+            id: _volume
+            SettingsCard {
+                dividerIndent: win._rowTextX
+                VolumeRow {
+                    id: _volumeRow
+                    visible: Audio.ready
+                    // with no choice to make and no mixer to open, the slider alone, without an empty fold under it
+                    open: _volumeRow.expandable || Audio.hasSoundSettings
+                    foldable: false
                 }
             }
         }

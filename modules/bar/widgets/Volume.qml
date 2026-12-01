@@ -6,10 +6,9 @@ import "../../common"
 Pill {
     id: root
 
+    property var screen: null
+
     show: ShellSettings.barShowVolume
-
-
-    readonly property bool _canSwitch: Audio.sinkCount > 1
 
     // a Bluetooth output about to run out warns here at its desktop alert's mark; a shown Bluetooth pill does only for a lone device
     function warnsForOutput(bluetoothShown: bool, connected: int): bool {
@@ -56,7 +55,8 @@ Pill {
     }
 
     pressed: _tap.pressed && Audio.ready
-    onActivated: if (root.canActivate) Audio.toggleMute()
+    // outputs, input and app volumes, as the Wi-Fi and brightness pills drop theirs; mute moves to the middle button, as Plasma's
+    onActivated: if (root.canActivate) ControlPopupState.toggleAt("volume", root, root.screen)
 
     TapHandler {
         id: _tap
@@ -66,12 +66,11 @@ Pill {
     }
 
     TapHandler {
-        enabled: root.canActivate && (Audio.hasSoundSettings || root._canSwitch)
-        acceptedButtons: (Audio.hasSoundSettings ? Qt.RightButton : Qt.NoButton)
-            | (root._canSwitch ? Qt.MiddleButton : Qt.NoButton)
+        enabled: root.canActivate
+        acceptedButtons: Qt.MiddleButton | (Audio.hasSoundSettings ? Qt.RightButton : Qt.NoButton)
         gesturePolicy: TapHandler.ReleaseWithinBounds
-        // every middle click steps once, a quick second one included; a double right click opens one window
-        onTapped: (point, button) => { if (root.canActivate && button === Qt.MiddleButton) Audio.cycleSink() }
+        // every middle click toggles once, a quick second one included; a double right click opens one window
+        onTapped: (point, button) => { if (root.canActivate && button === Qt.MiddleButton) Audio.toggleMute() }
         onSingleTapped: (point, button) => { if (root.canActivate && button === Qt.RightButton) Audio.openSoundSettings() }
     }
 }

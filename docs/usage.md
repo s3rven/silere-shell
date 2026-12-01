@@ -30,7 +30,7 @@ other keybind can run `silere menu`.
 | Network | Wi-Fi, Ethernet and VPN | nm-connection-editor, or nmtui | | | Network, signal, VPN, problems, traffic |
 | Bluetooth | The Bluetooth list | blueman-manager | | | Connected device and its battery |
 | Keyboard layout | Next layout on every keyboard | | | | Full layout name |
-| Volume | Mute | pwvucontrol or pavucontrol | Next output | Volume | Level, and a low Bluetooth battery |
+| Volume | Volume, outputs, input and app volumes | pwvucontrol or pavucontrol | Mute | Volume | Level, and a low Bluetooth battery |
 | Microphone | Mute | pwvucontrol or pavucontrol | Next input | Input level | Level, and the apps listening |
 | Brightness | Brightness sliders, the keyboard light, Night Light | | | Every controllable display | |
 | Battery | Power mode in Home, or the battery details where there are no power modes | | | | Time left or charging state |

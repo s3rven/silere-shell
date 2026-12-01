@@ -970,6 +970,14 @@ ShellRoot {
         root._check(volumeRow !== null && closedChips === null && openChips !== null && chipsIn(volumeRow) === null,
             "the volume row builds its options only while they show")
         volumeRow.destroy()
+        // the volume pill's dropdown: its choices stay out after a pick, and no chevron offers to fold them
+        const pinnedRow = Qt.createComponent(Qt.resolvedUrl("modules/menu/VolumeRow.qml")).createObject(barFixtureHost,
+            { width: 320, open: true, foldable: false })
+        const pinnedSlider = pinnedRow ? root._findTrayNode(pinnedRow, item => item.expandToggled !== undefined) : null
+        root._check(pinnedRow !== null && !pinnedRow.closeInline() && pinnedRow.open && chipsIn(pinnedRow) !== null
+                && pinnedSlider !== null && !pinnedSlider.expandable,
+            "a volume row that does not fold keeps its choices out and offers no chevron")
+        if (pinnedRow) pinnedRow.destroy()
         ShellSettings.reduceMotion = volumeReduceWas
 
         const quick = quickSliderFactory.createObject(root, { expandable: true })
@@ -6972,11 +6980,28 @@ ShellRoot {
             InputState.capsLock = capsWas.caps
         }
         {
-            const vol = Qt.createComponent("modules/bar/widgets/Volume.qml").createObject(barFixtureHost)
+            const screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
+            const vol = Qt.createComponent("modules/bar/widgets/Volume.qml").createObject(barFixtureHost, { screen: screen })
             root._check(vol !== null && vol.warnsForOutput(false, 1) && vol.warnsForOutput(true, 2)
                     && !vol.warnsForOutput(true, 1),
                 "the volume glyph warns for a dying headset unless a shown Bluetooth pill reads that lone device's charge")
-            if (vol) vol.destroy()
+            if (vol) {
+                // routing only: no PipeWire is needed for the click to reach the dropdown
+                const mutedWas = Audio.muted
+                vol.interactive = true
+                vol.collapsed = false
+                vol.visible = true
+                MenuState.close()
+                ControlPopupState.close()
+                vol.Accessible.pressAction()
+                root._check(ControlPopupState.open && ControlPopupState.kind === "volume" && !MenuState.open
+                        && ControlPopupState.anchorSource === vol && ControlPopupState.triggerScreen === screen
+                        && Audio.muted === mutedWas,
+                    "a click on the volume pill drops down its sound controls on its own screen and mutes nothing")
+                vol.Accessible.pressAction()
+                root._check(!ControlPopupState.open, "a second click on the volume pill closes its dropdown")
+                vol.destroy()
+            }
         }
     }
 
