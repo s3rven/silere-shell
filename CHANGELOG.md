@@ -40,6 +40,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- A notification that waited while you were away for more than half a minute stays eight seconds once you are back,
+  not two, so one that waited behind the lock screen is still there after you type your password.
 - While a web browser plays video or music, a notification keeps its usual timer however long since your last input,
   instead of waiting over the video for the pointer to move; one that times out while you are away counts on the bell
   as missed.

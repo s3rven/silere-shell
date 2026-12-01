@@ -525,16 +525,18 @@ Item {
         if (card._paused) {
             card._hoverStartMs = Date.now()
         } else if (card._hoverStartMs > 0) {
-            card._hoverPausedMs += Math.max(0, Date.now() - card._hoverStartMs)
+            const waitedMs = Math.max(0, Date.now() - card._hoverStartMs)
+            card._hoverPausedMs += waitedMs
             card._hoverStartMs = 0
             card._hoverPausedMs += card._returnTopUp(_autoClose.fullInterval, card._shownMs(), card._hoverPausedMs,
-                card._waitedForReturn)
+                card._waitedForReturn, waitedMs)
             card._waitedForReturn = false
         }
     }
 
     // arrived while nobody touched the keyboard or pointer (GNOME's banners do the same): the card waits for the next
-    // input, then stays at least two seconds, so it is seen rather than gone by the time someone looks up
+    // input, then stays at least two seconds, so it is seen rather than gone by the time someone looks up. Eight after
+    // a longer absence: that first input can be a key on the lock screen, with a password still to type
     // not while a browser plays: its video holds a wake lock Silere cannot see (Media.browserPlaying), and a card would
     // otherwise sit over the video until the pointer moved
     property bool _browserPlaying: Media.browserPlaying
@@ -543,8 +545,8 @@ Item {
     property bool _waitedForReturn: false
     readonly property bool _handsOff: Idle.handsOff && card._wantsHandsOff
     on_HandsOffChanged: if (card._handsOff) card._waitedForReturn = true
-    function _returnTopUp(full: real, shown: real, paused: real, waited: bool): real {
-        return waited ? Math.max(0, 2000 - (full - shown + paused)) : 0
+    function _returnTopUp(full: real, shown: real, paused: real, waited: bool, waitedMs: real): real {
+        return waited ? Math.max(0, (waitedMs > 30000 ? 8000 : 2000) - (full - shown + paused)) : 0
     }
 
     Timer {
