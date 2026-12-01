@@ -13868,6 +13868,16 @@ ShellRoot {
             const hiddenAfterLeave = !railPill._show
             root._check(shownByTab && hiddenInDrawer && hiddenAfterLeave,
                 "a rail icon reached by keyboard names itself, unless the drawer already does")
+            railItem.labels = Qt.createComponent("file://" + Quickshell.shellDir + "/modules/menu/RailLabelGroup.qml").createObject(railItem)
+            railItem.labels.quietItem = railItem
+            railItem.forceActiveFocus(Qt.TabFocusReason)
+            const quietOnEntry = railItem.activeFocus && !railPill._show
+            keyboard.toggle.forceActiveFocus(Qt.TabFocusReason)
+            railItem.forceActiveFocus(Qt.TabFocusReason)
+            root._check(quietOnEntry && railItem.labels.quietItem === null && railPill._show,
+                "a keyboard open's first rail focus leaves the page heading clear, and the label returns once keys move")
+            keyboard.toggle.forceActiveFocus(Qt.TabFocusReason)
+            railItem.labels = null
             keyboard.input.mouseMove(railItem, 10, 10)
             keyboard.input.wait(120)
             const railHoverWorked = railItem.hovered

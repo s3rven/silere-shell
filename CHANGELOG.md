@@ -156,6 +156,8 @@ settings file carries its own `__version` and migrates separately.
 
 #### Menu, Home and settings fixes
 
+- Opening the menu from a key no longer covers the date at the top of Home with the side rail's label; the
+  focused icon keeps its ring, and the label shows once you move with the keys.
 - Settings search finds the underline's strength slider, instead of landing on its Mode.
 - Deleting the last notification history entry from the keyboard hands the keys back to the side rail.
 - An Undo restore whose save had to wait (an outside edit being read, a write retried) spends its backup once saved, so

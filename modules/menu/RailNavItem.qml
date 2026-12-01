@@ -22,7 +22,10 @@ Item {
     property bool _hoverReady: false
     // a plain Item has no focus reason, so read it from where the pointer was as focus arrived
     property bool _pointerFocus: false
-    onActiveFocusChanged: root._pointerFocus = root.activeFocus && (_hover.hovered || _tap.pressed)
+    onActiveFocusChanged: {
+        root._pointerFocus = root.activeFocus && (_hover.hovered || _tap.pressed)
+        if (!root.activeFocus && root.labels && root.labels.quietItem === root) root.labels.quietItem = null
+    }
 
     readonly property alias hovered: _hover.hovered
     readonly property bool _hot: _hover.hovered
@@ -128,6 +131,7 @@ Item {
         id: _pill
         // keyboard focus only: focus won by the pointer would pin the label open after it leaves
         readonly property bool _keyboardFocus: root.activeFocus && !root._pointerFocus
+            && !(root.labels && root.labels.quietItem === root)
         readonly property bool _show: root.labelPillEnabled
             && ((_hover.hovered && root._hoverReady) || _keyboardFocus)
         on_ShowChanged: if (_show && root.labels) root.labels.engage()

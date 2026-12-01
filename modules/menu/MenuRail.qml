@@ -75,10 +75,18 @@ Item {
         return window !== null && rail._within(window.activeFocusItem, drawer.item)
     }
 
-    function focusActiveTab(): void {
+    function _activeTabItem(): Item {
         const tab = MenuState.activeTab
-        const item = tab === MenuState.settingsTab ? _railSettings : tab === MenuState.recentTab ? _railRecent
+        return tab === MenuState.settingsTab ? _railSettings : tab === MenuState.recentTab ? _railRecent
             : tab === MenuState.mediaTab ? _railMedia : _railHome
+    }
+    function focusActiveTab(): void {
+        rail._activeTabItem().forceActiveFocus(Qt.TabFocusReason)
+    }
+    // a keyboard open: the ring marks where keys start, the label shows once they move
+    function focusEntryTab(): void {
+        const item = rail._activeTabItem()
+        _railLabels.quietItem = item
         item.forceActiveFocus(Qt.TabFocusReason)
     }
 
