@@ -87,7 +87,9 @@ _silere() {
                 elif [ "${COMP_WORDS[2]}" = settings ]; then
                     while IFS= read -r line; do
                         if [ "$COMP_CWORD" -eq 4 ]; then
-                            case "${COMP_WORDS[3]}" in get|set|toggle) words+=("${line%%=*}") ;; esac
+                            case "${COMP_WORDS[3]}:$line" in
+                                get:*|set:*|toggle:*"  [true|false]") words+=("${line%%=*}") ;;
+                            esac
                         elif [ "$COMP_CWORD" -eq 5 ] && [ "${COMP_WORDS[3]}" = set ] \
                                 && [ "${line%%=*}" = "${COMP_WORDS[4]}" ] \
                                 && [[ "$line" =~ \ \ \[([^/][^]]*[|][^]]*)\]$ ]]; then

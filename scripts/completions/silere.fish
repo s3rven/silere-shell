@@ -12,7 +12,7 @@ end
 function __silere_setting_key
     set -l args (__silere_args)
     test (count $args) -eq 4; and test "$args[2]" = ipc; and test "$args[3]" = settings
-    and contains -- "$args[4]" get set toggle
+    and contains -- "$args[4]" $argv
 end
 
 function __silere_setting_value
@@ -138,7 +138,8 @@ complete -c silere -n '__fish_seen_subcommand_from repair; and __fish_seen_subco
 
 complete -c silere -n '__silere_ipc_at 0' -a '(__silere_ipc_targets)'
 complete -c silere -n '__silere_ipc_at 1' -a '(__silere_ipc_functions)'
-complete -c silere -n __silere_setting_key -a '(__silere_setting_keys)'
+complete -c silere -n '__silere_setting_key get set' -a '(__silere_setting_keys)'
+complete -c silere -n '__silere_setting_key toggle' -a '(__silere_bool_keys)'
 complete -c silere -n __silere_setting_value -a '(__silere_setting_values)'
 
 complete -c silere -n '__fish_seen_subcommand_from run' -l supervised -d 'Start through the user service'
