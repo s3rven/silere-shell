@@ -93,17 +93,26 @@ Item {
         _syncNetworks()
     }
     onOpenChanged: {
-        if (root.open) root._searched = false
-        _syncScanState()
-        if (!open) {
+        if (root.open) {
+            root._searched = false
+            root._scanStart.restart()
+            _syncNetworks()
+        } else {
+            root._scanStart.stop()
+            _syncScanState()
             _selected = ""
             root._confirm.clear()
             _focusRestore.stop()
-        } else {
-            _syncNetworks()
         }
     }
-    Component.onCompleted: { _syncScanState(); _syncNetworks() }
+    // asked for as the list opens, the scan held its window's first frame back 30-50 ms (the network dropdown,
+    // measured): the rows the last scan left show at once and the scan follows once they are on screen; a close
+    // releases it at once
+    readonly property Timer _scanStart: Timer { interval: 200; onTriggered: root._syncScanState() }
+    Component.onCompleted: {
+        if (root.open) root._scanStart.start()
+        _syncNetworks()
+    }
     Component.onDestruction: {
         Network.requestWifiScan(root, false)
     }
@@ -164,7 +173,7 @@ Item {
             text: !Network.toolAvailable ? "Wi-Fi unavailable"
                 : Network.wifiHardBlocked ? "Blocked by the hardware switch"
                 : !Network.wifiEnabled   ? "Wi-Fi is off"
-                : Network.wifiScanning && !root._searched ? "Searching for networks…"
+                : (Network.wifiScanning || root._scanStart.running) && !root._searched ? "Searching for networks…"
                 :                          "No networks found"
             color: Theme.menuTextDetail
             font.pixelSize: Settings.fontLabel

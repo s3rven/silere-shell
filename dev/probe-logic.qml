@@ -1999,9 +1999,11 @@ ShellRoot {
         const component = Qt.createComponent("modules/menu/WifiList.qml")
         const wifi = component.createObject(host.contentItem, { width: 440, open: true })
         // an open list starts the machine's real scanner (the system bus is not the probe's), and nearby networks replaced
-        // these mid-check; dropping the request before that deferred start leaves the published list to the probe, and the
-        // fixture hold keeps any other access point change (a signal update) from publishing over it
-        Network.requestWifiScan(wifi, false)
+        // these mid-check; stopping that deferred start leaves the published list to the probe, and the fixture hold
+        // keeps any other access point change (a signal update) from publishing over it
+        root._check(wifi._scanStart.running && Network._scanRequests._owners.indexOf(wifi) < 0,
+            "an open Wi-Fi list shows the last scan's rows at once and asks for a new scan only once it is on screen")
+        wifi._scanStart.stop()
         Network._wifiFixture = true
         Network._publishedWifiNetworks = networks
         const list = root._findTrayNode(wifi, item => item.currentIndex !== undefined && typeof item.forceLayout === "function")
