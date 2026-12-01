@@ -70,23 +70,10 @@ Item {
         function onWsNotifPulseChanged() {
             if (!ShellSettings.wsNotifPulse) root._settle()
         }
-        function onReduceMotionChanged() {
-            if (ShellSettings.reduceMotion) root._settle()
-        }
     }
-    Connections {
-        target: Motion
-        function onUnseenChanged() {
-            if (Motion.unseen) root._settle()
-        }
-    }
-
-    Connections {
-        target: Idle
-        function onIsIdleChanged() {
-            if (Idle.isIdle) root._settle()
-        }
-    }
+    // reduce motion, an idle session or an unseen bar stops whatever is moving
+    readonly property bool _motionGlobal: Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)
+    on_MotionGlobalChanged: if (!root._motionGlobal) root._settle()
 
     SequentialAnimation {
         id: _pulseAnim

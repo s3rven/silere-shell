@@ -6313,6 +6313,17 @@ ShellRoot {
             "retiring workspace effects restores every animated marker value")
         workspaceMarker.destroy()
 
+        const unseenMarker = workspaceMarkerFactory.createObject(root)
+        const markerUnseenWas = Motion.unseen, markerReduceWas = ShellSettings.reduceMotion
+        ShellSettings.reduceMotion = false
+        Motion.unseen = false
+        unseenMarker._glint = 0.4
+        Motion.unseen = true
+        root._check(unseenMarker._glint === -1.15, "a bar going unseen settles the workspace marker's motion")
+        Motion.unseen = markerUnseenWas
+        ShellSettings.reduceMotion = markerReduceWas
+        unseenMarker.destroy()
+
         const glideMarker = workspaceMarkerFactory.createObject(root)
         const travel = glideMarker._travel
         glideMarker.targetX = 100

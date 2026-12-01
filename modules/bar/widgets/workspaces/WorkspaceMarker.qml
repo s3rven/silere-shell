@@ -307,22 +307,7 @@ Item {
         peak: 1.14
     }
 
-    Connections {
-        target: ShellSettings
-        function onReduceMotionChanged() {
-            if (ShellSettings.reduceMotion) root._settleMotion()
-        }
-    }
-    Connections {
-        target: Motion
-        function onUnseenChanged() {
-            if (Motion.unseen) root._settleMotion()
-        }
-    }
-    Connections {
-        target: Idle
-        function onIsIdleChanged() {
-            if (Idle.isIdle) root._settleMotion()
-        }
-    }
+    // reduce motion, an idle session or an unseen bar stops whatever is moving
+    readonly property bool _motionGlobal: Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)
+    on_MotionGlobalChanged: if (!root._motionGlobal) root._settleMotion()
 }

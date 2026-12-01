@@ -197,24 +197,9 @@ Item {
     onBarActiveChanged: if (!root.barActive) root._settleMotion()
     onVisibleChanged: if (!root.visible) root._settleMotion()
 
-    Connections {
-        target: ShellSettings
-        function onReduceMotionChanged() {
-            if (ShellSettings.reduceMotion) root._settleMotion()
-        }
-    }
-    Connections {
-        target: Motion
-        function onUnseenChanged() {
-            if (Motion.unseen) root._settleMotion()
-        }
-    }
-    Connections {
-        target: Idle
-        function onIsIdleChanged() {
-            if (Idle.isIdle) root._settleMotion()
-        }
-    }
+    // reduce motion, an idle session or an unseen bar stops whatever is moving
+    readonly property bool _motionGlobal: Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)
+    on_MotionGlobalChanged: if (!root._motionGlobal) root._settleMotion()
 
     readonly property real _pulseOpacity: _urgentFx.item ? _urgentFx.item.pulseOpacity : 1.0
     readonly property real _shakeX: _urgentFx.item ? _urgentFx.item.shakeX : 0
