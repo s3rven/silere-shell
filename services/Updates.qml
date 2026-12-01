@@ -694,9 +694,10 @@ Singleton {
 
     Timer {
         id: _upgradeQuiet
+        // allow quiet ALPM hooks before expiring an external transaction without a completion line
         interval: root._upgradeExitCode >= 0 ? 1500
             : root._terminalUpgrade || root._upgrade.phase === "Syncing" || root._upgrade.phase === "Preparing"
-                ? 120000 : root._upgrade.phase === "Completed" ? 15000 : 2000
+                ? 120000 : root._upgrade.phase === "Completed" ? 15000 : root._upgrade.transaction ? 300000 : 2000
         onTriggered: root._finishUpgrade(root._upgradeExitCode)
     }
     BoundedProcess {
@@ -709,9 +710,7 @@ Singleton {
                 const timestamp = Date.parse(line.slice(1, line.indexOf("]")))
                 if (!_upgradeLog.running || !isFinite(timestamp) || timestamp < root._upgradeSince) return
                 root._upgrade = root.parseUpgradeLine(line, root._upgrade, root.repoCount + root.aurCount)
-                if (root._terminalUpgrade) return
-                if (root._upgrade.transaction && root._upgrade.phase !== "Completed") _upgradeQuiet.stop()
-                else _upgradeQuiet.restart()
+                if (!root._terminalUpgrade) _upgradeQuiet.restart()
             }
         }
         onExited: if (!root._terminalUpgrade && root.upgrading) root._finishUpgrade(-1)
