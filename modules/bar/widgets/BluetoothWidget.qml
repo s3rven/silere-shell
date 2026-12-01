@@ -51,7 +51,7 @@ Pill {
     accessibleName: "Bluetooth, " + Bluetooth.statusText
     interactive: root.show
     pressed: _tap.pressed
-    onActivated: if (root.canActivate) MenuState.showHomeAt("bt", root, root.screen)
+    onActivated: if (root.canActivate) ControlPopupState.toggleAt("bt", root, root.screen)
     hasSecondary: Settings.bluetoothSettingsCommand.length > 0
     onSecondaryActivated: SystemAlerts.runOrNotify(Settings.bluetoothSettingsCommand, "Bluetooth manager failed")
 

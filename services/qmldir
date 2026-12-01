@@ -30,6 +30,7 @@ singleton Screenshot    1.0 Screenshot.qml
 
 # shell
 BoundedProcess          1.0 BoundedProcess.qml
+singleton ControlPopupState 1.0 ControlPopupState.qml
 singleton CalendarState 1.0 CalendarState.qml
 singleton ConfigStore    1.0 ConfigStore.qml
 singleton ControlSurfaces 1.0 ControlSurfaces.qml

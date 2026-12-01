@@ -1083,7 +1083,7 @@ fi
 
 section "lazy compile"
 # a parent naming one of these compiles its whole tree at shell start, opened or not: ~15 bytes of heap per source byte
-if grep -qE '(^|[^A-Za-z0-9_])(MenuWindow|NotificationPopups|CalendarPopup|TrayMenuPopup|QuickActionsPopup)[[:space:]]*\{' shell.qml \
+if grep -qE '(^|[^A-Za-z0-9_])(MenuWindow|NotificationPopups|CalendarPopup|TrayMenuPopup|QuickActionsPopup|ControlPopup)[[:space:]]*\{' shell.qml \
     || grep -qE '(^|[^A-Za-z0-9_])(SettingsPage|RecentPage|MediaPage)[[:space:]]*\{' modules/menu/MenuWindow.qml \
     || grep -qE 'setSource\(' modules/menu/MenuWindow.qml; then
   fail "popups and large menu pages must load from files, and without setSource(), which leaks per open"
@@ -2416,7 +2416,7 @@ section "control surface gating"
 # The power profile row shipped stuck on "..." inside quick actions because PowerProfiles
 # gated its reads on the menu alone. ControlSurfaces is the one place that enumerates the
 # panels hosting shared rows, so a service naming two of them is that regression returning.
-surface_state_singletons="MenuState QuickActionsState TrayMenuState"
+surface_state_singletons="MenuState QuickActionsState TrayMenuState ControlPopupState"
 multi_surface_services=""
 for f in services/*.qml; do
   case "$f" in
@@ -2612,7 +2612,7 @@ done
 # every popup's screen
 open_screen_binding="$(awk '/readonly property ShellScreen openPopupScreen:/{take=1} take{print} take && /: null[[:space:]]*$/{exit}' shell.qml)"
 unscreened_popups=""
-for popup_state in MenuState CalendarState TrayMenuState QuickActionsState; do
+for popup_state in MenuState CalendarState TrayMenuState QuickActionsState ControlPopupState; do
   grep -qE "${popup_state}\.open \?" <<< "$open_screen_binding" \
     || unscreened_popups="$unscreened_popups $popup_state"
 done

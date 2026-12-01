@@ -43,6 +43,7 @@ ShellRoot {
         : CalendarState.open ? _calendarPopup.latchedScreen
         : TrayMenuState.open ? _trayPopup.latchedScreen
         : QuickActionsState.open ? _quickActionsPopup.latchedScreen
+        : ControlPopupState.open ? _controlPopup.latchedScreen
         : null
 
     IpcHandler {
@@ -114,6 +115,7 @@ ShellRoot {
         void CalendarState.armed
         void TrayMenuState.armed
         void QuickActionsState.armed
+        void ControlPopupState.armed
         // audio shortcuts must work even when every audio widget is hidden
         void Audio.armed
         void DeviceDiagnostics.armed
@@ -383,6 +385,15 @@ ShellRoot {
         surfaceFile: "modules/quickactions/QuickActionsPopup.qml"
     }
 
+    PopupLoader {
+        id: _controlPopup
+        onUnloaded: _collectAfterUnload.restart()
+        wantOpen: !root.smokeTest && ControlPopupState.open
+        requestedScreen: root.smokeTest ? null : ControlPopupState.triggerScreen ?? root.anchoredPopupScreen
+        onLatchedScreenChanged: ControlPopupState.surfaceScreen = latchedScreen
+        surfaceFile: "modules/menu/ControlPopup.qml"
+    }
+
     // a closed surface frees its objects, but the JS heap keeps their pages until the next
     // collection. One pass after the large popups unload returned ~3 MB of PSS in testing;
     // the OSD and notification popups come and go too often to be worth one each
@@ -390,7 +401,8 @@ ShellRoot {
         id: _collectAfterUnload
         interval: 1500
         onTriggered: {
-            if (MenuState.open || CalendarState.open || TrayMenuState.open || QuickActionsState.open) return
+            if (MenuState.open || CalendarState.open || TrayMenuState.open || QuickActionsState.open
+                || ControlPopupState.open) return
             gc()
         }
     }

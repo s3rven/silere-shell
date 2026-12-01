@@ -27,12 +27,12 @@ other keybind can run `silere menu`.
 | Window title | | | | | Scroll a title that is cut short |
 | System monitor | System readings in Home | Your system monitor app | | | Busiest process and its ID, while the CPU is busy |
 | Media | Play or pause | Now Playing | Jump to the player | Change track | The end of a cut title |
-| Network | Ethernet status or the Wi-Fi list | nm-connection-editor, or nmtui | | | Network, signal, VPN, problems, traffic |
-| Bluetooth | Bluetooth list | blueman-manager | | | Connected device and its battery |
+| Network | The Wi-Fi list, or Ethernet status in Home | nm-connection-editor, or nmtui | | | Network, signal, VPN, problems, traffic |
+| Bluetooth | The Bluetooth list | blueman-manager | | | Connected device and its battery |
 | Keyboard layout | Next layout on every keyboard | | | | Full layout name |
 | Volume | Mute | pwvucontrol or pavucontrol | Next output | Volume | Level, and a low Bluetooth battery |
 | Microphone | Mute | pwvucontrol or pavucontrol | Next input | Input level | Level, and the apps listening |
-| Brightness | Brightness in Home | | | Every controllable display | |
+| Brightness | Brightness sliders, the keyboard light | | | Every controllable display | |
 | Battery | Power mode in Home, or the battery details where there are no power modes | | | | Time left or charging state |
 | Script indicators | | | | | Shown only while a script has set one with `silere indicator set` |
 | Package updates | Settings › System › Overview | Check again | | | Status, or why the last check failed |

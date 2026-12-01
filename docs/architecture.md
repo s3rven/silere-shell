@@ -34,7 +34,7 @@ opened or not, so load anything large or rare from a file when it is first wante
 |---|---|---|
 | Base | `XdgPaths`, `ConfigStore`, `SafeText`, `ShellSettings`, `SystemTools`, `DateTime`, `Idle` | each other |
 | Services | `Audio`, `Network`, `Bluetooth`, `Battery`, `Media`, `Notifications`, `Updates`, `Compositor`... | the base and each other |
-| Surface state | `MenuState`, `CalendarState`, `TrayMenuState`, `QuickActionsState`, `OverlayCoordinator` | anything below |
+| Surface state | `MenuState`, `CalendarState`, `TrayMenuState`, `QuickActionsState`, `ControlPopupState`, `OverlayCoordinator` | anything below |
 
 A lower layer reading an upper one ties them into one cycle, where any of them can pull in all the others, so
 keep new references pointing down; ci-lint fails a base service that reads above it. Data both sides need goes

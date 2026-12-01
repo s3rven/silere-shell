@@ -31,7 +31,7 @@ Item {
 
     function _openNetworkSettings(): void {
         if (!root._canSetUp) return
-        MenuState.close()
+        OverlayCoordinator.closeAll()
         SystemAlerts.runOrNotify(Settings.networkSettingsCommand, "Network settings failed")
     }
 

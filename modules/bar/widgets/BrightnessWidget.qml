@@ -34,7 +34,7 @@ Pill {
     interactive: root.show
     adjustable: canControl
     pressed: _tap.pressed
-    onActivated: if (root.canActivate) MenuState.showHomeAt("brightness", root, root.screen)
+    onActivated: if (root.canActivate) ControlPopupState.toggleAt("brightness", root, root.screen)
 
     TapHandler {
         id: _tap

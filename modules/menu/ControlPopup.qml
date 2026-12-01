@@ -1,0 +1,179 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import "../../config"
+import "../../services"
+import "../common"
+import "controls"
+
+// a bar pill's own dropdown: Wi-Fi, Bluetooth or the display's light, built from Home's rows, without the menu around it
+FittedPopupWindow {
+    id: win
+
+    targetScreen: ControlPopupState.surfaceScreen
+    open: ControlPopupState.open
+    layerNamespace: "silere-control"
+    popupCard: card
+    onDismissed: ControlPopupState.close()
+    onEscapePressed: ControlPopupState.close()
+
+    Connections {
+        target: ShellSettings
+        function onBarPositionChanged() { if (ControlPopupState.open) ControlPopupState.close() }
+    }
+    Connections {
+        target: ControlPopupState
+        function onOpenChanged() { if (ControlPopupState.open) card.takeFocus() }
+    }
+
+    readonly property string _kind: ControlPopupState.kind
+    readonly property int _rowTextX: 14 + Metrics.glyphSlotWidth + 10
+
+    PopupShadow { card: card }
+
+    FloatingPopupCard {
+        id: card
+        win: win
+        open: ControlPopupState.open
+        anchorX: ControlPopupState.effectiveAnchorX
+        anchorWidth: ControlPopupState.effectiveAnchorWidth
+        barBottom: ControlPopupState.barBottom
+
+        readonly property int pad: 8
+        // as wide as Home's page at 100% type, so a network name and its signal fit as they do there
+        readonly property int contentW: Math.max(320, Metrics.snap4(320 * Settings.fontSize / 12))
+        readonly property int _heightLimit: Math.max(1,
+            Metrics.snap4Down(winH - Metrics.snap4Up(_edgeY) - 8))
+        width: Math.max(1, Math.min(contentW + pad * 2, Metrics.snap4Down(winW - 2 * _minX)))
+        height: Math.min(_heightGlide.value, _heightLimit)
+        SmoothGlide {
+            id: _heightGlide
+            target: Math.min(card._heightLimit, Metrics.snap4Up(_content.implicitHeight + card.pad * 2))
+            gate: card.geometryMotionReady
+            duration: Motion.normal
+        }
+
+        Component.onCompleted: if (open) takeFocus()
+        function takeFocus(): void {
+            _viewport.scrollToTop()
+            card.forceActiveFocus()
+        }
+        // the card holds the focus as it opens, so the arrows reach the first or last row from here
+        Keys.onPressed: (e) => {
+            if (e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
+            if (e.key !== Qt.Key_Down && e.key !== Qt.Key_Up) return
+            e.accepted = true
+            const next = card.nextItemInFocusChain(e.key === Qt.Key_Down)
+            if (next && next !== card) next.forceActiveFocus(Qt.TabFocusReason)
+        }
+        // a control that turns itself off under the focus leaves it on the window root, where no keys are handled
+        Connections {
+            target: card.Window.window
+            enabled: card.open
+            function onActiveFocusItemChanged() { if (card.Window.activeFocusItem === card.Window.contentItem) card.forceActiveFocus() }
+        }
+
+        ShellFlickable {
+            id: _viewport
+            x: card.pad; y: card.pad
+            width: Math.max(0, card.width - card.pad * 2)
+            height: Math.max(0, card.height - card.pad * 2)
+            contentWidth: width
+            contentHeight: _content.implicitHeight
+            followFocusOnLayout: true
+            interactive: card.open && contentHeight > height
+        }
+
+        MenuScrollThumb {
+            list: _viewport
+            shown: card.open
+            rightInset: -2
+            trackInset: 4
+        }
+
+        // only the open kind's rows exist, so a brightness dropdown never starts a Wi-Fi scan
+        Loader {
+            id: _content
+            parent: _viewport.contentItem
+            width: _viewport.width
+            sourceComponent: win._kind === "wifi" ? _wifi : win._kind === "bt" ? _bt
+                : win._kind === "brightness" ? _brightness : null
+        }
+
+        Component {
+            id: _wifi
+            SettingsCard {
+                dividerIndent: win._rowTextX
+                // the list is always out here, so the row is only the switch
+                WifiRow { expandable: false }
+                WifiList {
+                    visible: Network.wifiEnabled
+                    open: ControlPopupState.open && Network.wifiEnabled
+                    lastRowRadius: Theme.radiusCard
+                }
+            }
+        }
+
+        Component {
+            id: _bt
+            SettingsCard {
+                dividerIndent: win._rowTextX
+                BluetoothRow { expandable: false }
+                BluetoothList {
+                    visible: Bluetooth.enabled
+                    open: ControlPopupState.open && Bluetooth.enabled
+                    lastRowRadius: Theme.radiusCard
+                }
+            }
+        }
+
+        // as Home's Audio & display card, without the volume
+        Component {
+            id: _brightness
+            SettingsCard {
+                dividerIndent: win._rowTextX
+                BrightnessRow { visible: Brightness.controllable }
+                HintText {
+                    visible: Brightness.controllable && Brightness.lastError.length > 0
+                    text: Brightness.lastError
+                    textColor: Theme.withAlpha(Theme.error, 0.90)
+                }
+                Repeater {
+                    // without a backlight, one slider per external display; with one they fold under its slider
+                    model: Brightness.controllable ? []
+                        : DisplayBrightness.controllableDisplays.map(d => ({ key: d.key, label: d.label }))
+                    SliderRow {
+                        required property var modelData
+                        glyph: "󰍹"
+                        label: modelData.label + " brightness"
+                        min: 1; max: 100; step: 1
+                        value: DisplayBrightness.levelFor(modelData.key)
+                        displayValue: Math.round(shownValue) + "%"
+                        interactionKey: modelData.key
+                        commitOnRelease: true
+                        onChanged: value => DisplayBrightness.setPercent(modelData.key, value)
+                    }
+                }
+                HintText {
+                    visible: ShellSettings.ddcBrightnessEnabled && DisplayBrightness.lastError.length > 0
+                    text: DisplayBrightness.lastError
+                }
+                SliderRow {
+                    visible: KeyboardBrightness.ready
+                    glyph: "󰌌"
+                    label: "Keyboard light"
+                    min: 0; max: KeyboardBrightness.maximum; step: 1
+                    value: KeyboardBrightness.currentLevel
+                    displayValue: value === 0 ? "Off" : Math.round(100 * value / Math.max(1, max)) + "%"
+                    interactionKey: KeyboardBrightness.key
+                    onChanged: value => KeyboardBrightness.setLevel(value)
+                }
+                HintText {
+                    visible: KeyboardBrightness.lastError.length > 0
+                    text: KeyboardBrightness.lastError
+                    textColor: Theme.menuTextWarning
+                }
+            }
+        }
+    }
+}

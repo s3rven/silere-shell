@@ -94,7 +94,7 @@ Item {
             status: Settings.bluetoothSettingsCommand.length > 0 ? "Open manager" : "Needs blueman"
             interactive: Settings.bluetoothSettingsCommand.length > 0
             onTriggered: {
-                MenuState.close()
+                OverlayCoordinator.closeAll()
                 SystemAlerts.runOrNotify(Settings.bluetoothSettingsCommand, "Bluetooth manager failed")
             }
         }

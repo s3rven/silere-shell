@@ -2634,37 +2634,49 @@ ShellRoot {
         const screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
         const wifiWas = Network.wifiEnabled
         const btWas = Bluetooth.enabled
-        const pickers = { NetworkWidget: Network.deviceType === "ethernet" || !Network.hasWifiDevice ? "wired" : "wifi",
-            BluetoothWidget: "bt", BrightnessWidget: "brightness", BatteryWidget: "power", SystemWidget: "system" }
-        for (const name of Object.keys(pickers)) {
+        // "home:<picker>" opens Home at that control; "drop:<kind>" opens the pill's own dropdown
+        const targets = { NetworkWidget: Network.deviceType === "ethernet" || !Network.hasWifiDevice ? "home:wired" : "drop:wifi",
+            BluetoothWidget: "drop:bt", BrightnessWidget: "drop:brightness", BatteryWidget: "home:power", SystemWidget: "home:system" }
+        for (const name of Object.keys(targets)) {
+            const [where, what] = targets[name].split(":")
             const component = Qt.createComponent("modules/bar/widgets/" + name + ".qml")
             const widget = component.status === Component.Ready
                 ? component.createObject(barFixtureHost, { screen: screen }) : null
             root._check(widget !== null && widget.interactive === widget.show,
-                name + " offers its Home action whenever its status is shown")
+                name + " offers its click whenever its status is shown")
             if (widget) {
                 // exercise routing without requiring physical devices in CI
                 widget.interactive = true
                 widget.collapsed = false
                 widget.visible = true
                 MenuState.close()
+                ControlPopupState.close()
                 MenuState.selectTab(MenuState.settingsTab)
                 widget.Accessible.pressAction()
-                root._check(MenuState.open && MenuState.homeActive
-                        && MenuState.anchorSource === widget && MenuState.triggerScreen === screen
-                        && Network.wifiEnabled === wifiWas && Bluetooth.enabled === btWas,
-                    name + " opens Home on its own screen without changing either radio")
-                root._check(MenuState.homePicker === pickers[name],
-                    name + " asks Home for its own picker")
-                MenuState.close()
-                root._check(MenuState.homePicker === "", name + "'s picker request goes with the menu")
+                if (where === "home") {
+                    root._check(MenuState.open && MenuState.homeActive && !ControlPopupState.open
+                            && MenuState.anchorSource === widget && MenuState.triggerScreen === screen
+                            && Network.wifiEnabled === wifiWas && Bluetooth.enabled === btWas,
+                        name + " opens Home on its own screen without changing either radio")
+                    root._check(MenuState.homePicker === what,
+                        name + " asks Home for its own picker")
+                    MenuState.close()
+                    root._check(MenuState.homePicker === "", name + "'s picker request goes with the menu")
+                } else {
+                    root._check(ControlPopupState.open && ControlPopupState.kind === what && !MenuState.open
+                            && ControlPopupState.anchorSource === widget && ControlPopupState.triggerScreen === screen
+                            && Network.wifiEnabled === wifiWas && Bluetooth.enabled === btWas,
+                        name + " drops down its own controls on its own screen without changing either radio")
+                    widget.Accessible.pressAction()
+                    root._check(!ControlPopupState.open, name + " closes its dropdown on a second click")
+                }
                 widget.barActive = false
                 widget.activated()
-                root._check(!MenuState.open, name + " rejects activation while its bar is inactive")
+                root._check(!MenuState.open && !ControlPopupState.open, name + " rejects activation while its bar is inactive")
                 widget.barActive = true
                 widget.visible = false
                 widget.activated()
-                root._check(!MenuState.open, name + " rejects activation after it is hidden")
+                root._check(!MenuState.open && !ControlPopupState.open, name + " rejects activation after it is hidden")
                 widget.destroy()
             }
             component.destroy()

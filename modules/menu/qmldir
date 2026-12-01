@@ -6,6 +6,7 @@ internal BatteryDetails BatteryDetails.qml
 internal BluetoothList BluetoothList.qml
 internal BluetoothRow BluetoothRow.qml
 internal BrightnessRow BrightnessRow.qml
+internal ControlPopup ControlPopup.qml
 internal FilteredHistory FilteredHistory.qml
 internal HomePage HomePage.qml
 internal HomeHeader HomeHeader.qml
