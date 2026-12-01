@@ -177,7 +177,7 @@ AnchoredPopupState {
             barBottom = bottom
             menuHandle = handle
             keyboardEntry = keyboard === true
-            openAt(x, screen, anchor)
+            openAt(x, screen, anchor, keyboardEntry)
         })
     }
 }

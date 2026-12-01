@@ -101,8 +101,9 @@ ShellRoot {
             "an icon in the app's own folder loads from there, as Electron apps ship theirs ("
                 + (plain ? plain.iconSource : "no tile") + ")")
 
-        root.check(root.call() === "ok" && TrayMenuState.open && root.source() === "labapp",
-            "tray toggle opens the first app's menu")
+        root.check(root.call() === "ok" && TrayMenuState.open && root.source() === "labapp"
+                && TrayMenuState.effectiveAnchorWidth === 0,
+            "tray toggle opens the first app's menu with the keyboard animation")
         root.waitFocus(f => f === "Open")
         root.check(root.focused() === "Open", "a menu opened from the keyboard lands on its first entry")
         root.key(Qt.Key_Down)
@@ -144,7 +145,9 @@ ShellRoot {
         // mapped first, then long enough for a first-entry focus that should not come
         root.waitFocus(f => f !== "nothing")
         root.wait(400)
-        root.check(TrayMenuState.open && root.focused() === "the card", "a menu opened by pointer focuses no entry")
+        root.check(TrayMenuState.open && root.focused() === "the card"
+                && TrayMenuState.effectiveAnchorWidth === lab.menuAnchorWidth,
+            "a menu opened by pointer grows from its icon and focuses no entry")
         root.key(Qt.Key_Down)
         root.check(root.focused() === "Open", "Down from a pointer-opened menu reaches its first entry")
         root.key(Qt.Key_Up)

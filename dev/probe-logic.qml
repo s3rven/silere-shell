@@ -50,6 +50,7 @@ ShellRoot {
     QtObject {
         id: probeAnchor
         property real menuAnchorX: 42
+        property real menuAnchorWidth: 26
     }
     // Controls that start hidden need a graphical parent for Qt's effective
     // visibility to update when the probe reveals them.
@@ -18445,8 +18446,9 @@ ShellRoot {
         root._check(popup.effectiveAnchorX === 17,
             "a popup opened from a widget with no live x keeps its x when a live one takes the anchor")
         popup.openAt(17, null, probeAnchor)
-        root._check(popup.effectiveAnchorX === probeAnchor.menuAnchorX,
-            "a popup reads the current x from its live anchor")
+        root._check(popup.effectiveAnchorX === probeAnchor.menuAnchorX
+                && popup.effectiveAnchorWidth === probeAnchor.menuAnchorWidth,
+            "a popup opened from a widget reads its current position and width")
         popup.adoptAnchor(invalidProbeAnchor)
         root._check(popup.anchorSource === probeAnchor,
             "a second widget cannot steal an adopted popup anchor")
@@ -18458,8 +18460,9 @@ ShellRoot {
                 && popup.triggerScreen === null && popup.effectiveAnchorX === 23,
             "an unanchored popup opens on its retained fallback without a trigger screen")
         popup.adoptAnchor(probeAnchor)
-        root._check(popup.anchorSource === probeAnchor,
-            "the first live widget can adopt an unanchored open popup")
+        root._check(popup.anchorSource === probeAnchor && popup.effectiveAnchorX === probeAnchor.menuAnchorX
+                && popup.effectiveAnchorWidth === 0,
+            "a widget can give a keyboard-opened popup its position without changing its animation")
         // Simulate QObject destruction, which clears the property without calling _setAnchor().
         popup.anchorSource = null
         _directAnchorRegrabSettle.restart()

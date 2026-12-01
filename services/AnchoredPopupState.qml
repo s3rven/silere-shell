@@ -34,6 +34,7 @@ Singleton {
         return isFinite(live) ? live : root.anchorX
     }
     readonly property real effectiveAnchorWidth: {
+        if (root.anchorWidth === 0) return 0
         const s = root._followsSource ? root.anchorSource : null
         const live = Number(s?.menuAnchorWidth ?? s?.width)
         return isFinite(live) && live > 0 ? live : root.anchorWidth
@@ -81,9 +82,9 @@ Singleton {
         root.open = true
     }
 
-    function openAt(x: real, screen, source): void {
+    function openAt(x: real, screen, source, keyboard = false): void {
         root.anchorX = x
-        root.anchorWidth = Math.max(0, Number(source?.menuAnchorWidth ?? source?.width) || 0)
+        root.anchorWidth = keyboard ? 0 : Math.max(0, Number(source?.menuAnchorWidth ?? source?.width) || 0)
         root._followsSource = !source || isFinite(Number(source.menuAnchorX))
         root._setAnchor(source)
         root.triggerScreen = screen ?? null
