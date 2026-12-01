@@ -6,7 +6,7 @@ import "../../services"
 import "../common"
 import "controls"
 
-// a bar pill's own dropdown: Wi-Fi, Bluetooth or the display's light, built from Home's rows, without the menu around it
+// a bar pill's own dropdown: the network, Bluetooth or the display's light, built from Home's rows, without the menu
 FittedPopupWindow {
     id: win
 
@@ -96,20 +96,40 @@ FittedPopupWindow {
             id: _content
             parent: _viewport.contentItem
             width: _viewport.width
-            sourceComponent: win._kind === "wifi" ? _wifi : win._kind === "bt" ? _bt
+            sourceComponent: win._kind === "network" ? _network : win._kind === "bt" ? _bt
                 : win._kind === "brightness" ? _brightness : null
         }
 
+        // as Home's Connectivity card, without Bluetooth; the Wi-Fi list is always out here, so its row is only the switch
         Component {
-            id: _wifi
+            id: _network
             SettingsCard {
+                id: _netCard
+                property bool vpnOpen: false
+                readonly property bool _wifi: Network.hasWifiDevice
                 dividerIndent: win._rowTextX
-                // the list is always out here, so the row is only the switch
-                WifiRow { expandable: false }
+
+                EthernetRow {}
+                WifiRow {
+                    visible: _netCard._wifi
+                    expandable: false
+                }
                 WifiList {
-                    visible: Network.wifiEnabled
-                    open: ControlPopupState.open && Network.wifiEnabled
-                    lastRowRadius: Theme.radiusCard
+                    visible: _netCard._wifi && Network.wifiEnabled
+                    open: ControlPopupState.open && visible
+                    lastRowRadius: !_signIn.wanted && !_vpn.wanted ? Theme.radiusCard : 0
+                }
+                SignInRow { id: _signIn }
+                InlinePicker { id: _vpnAbove; mirror: _vpnPicker }
+                VpnRow {
+                    id: _vpn
+                    expanded: _netCard.vpnOpen
+                    onExpandToggled: _netCard.vpnOpen = !_netCard.vpnOpen
+                }
+                InlinePicker {
+                    id: _vpnPicker
+                    open: _netCard.vpnOpen && _vpn.expandable
+                    content: Component { VpnList { open: _netCard.vpnOpen } }
                 }
             }
         }

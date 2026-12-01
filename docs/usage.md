@@ -27,7 +27,7 @@ other keybind can run `silere menu`.
 | Window title | | | | | Scroll a title that is cut short |
 | System monitor | System readings in Home | Your system monitor app | | | Busiest process and its ID, while the CPU is busy |
 | Media | Play or pause | Now Playing | Jump to the player | Change track | The end of a cut title |
-| Network | The Wi-Fi list, or Ethernet status in Home | nm-connection-editor, or nmtui | | | Network, signal, VPN, problems, traffic |
+| Network | Wi-Fi, Ethernet and VPN | nm-connection-editor, or nmtui | | | Network, signal, VPN, problems, traffic |
 | Bluetooth | The Bluetooth list | blueman-manager | | | Connected device and its battery |
 | Keyboard layout | Next layout on every keyboard | | | | Full layout name |
 | Volume | Mute | pwvucontrol or pavucontrol | Next output | Volume | Level, and a low Bluetooth battery |

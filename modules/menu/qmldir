@@ -7,6 +7,7 @@ internal BluetoothList BluetoothList.qml
 internal BluetoothRow BluetoothRow.qml
 internal BrightnessRow BrightnessRow.qml
 internal ControlPopup ControlPopup.qml
+internal EthernetRow EthernetRow.qml
 internal FilteredHistory FilteredHistory.qml
 internal HomePage HomePage.qml
 internal HomeHeader HomeHeader.qml
@@ -22,9 +23,11 @@ internal RailSelection RailSelection.qml
 internal RecentNav RecentNav.qml
 internal RecentPage RecentPage.qml
 internal SettingsNav SettingsNav.qml
+internal SignInRow SignInRow.qml
 internal SunArc SunArc.qml
 internal VitalsStrip VitalsStrip.qml
 internal VolumeRow VolumeRow.qml
 internal WifiList WifiList.qml
 internal WifiRow WifiRow.qml
 internal VpnList VpnList.qml
+internal VpnRow VpnRow.qml

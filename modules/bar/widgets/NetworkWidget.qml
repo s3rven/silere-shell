@@ -68,12 +68,7 @@ Pill {
     accessibleName: "Network, " + root._accessibleDetail
     interactive: root.show
     pressed: _tap.pressed
-    onActivated: {
-        if (!root.canActivate) return
-        // Ethernet has no list to drop down: its status stays a row in Home
-        if (Network.deviceType === "ethernet" || !Network.hasWifiDevice) MenuState.showHomeAt("wired", root, root.screen)
-        else ControlPopupState.toggleAt("wifi", root, root.screen)
-    }
+    onActivated: if (root.canActivate) ControlPopupState.toggleAt("network", root, root.screen)
     hasSecondary: Settings.networkSettingsCommand.length > 0
     onSecondaryActivated: SystemAlerts.runOrNotify(Settings.networkSettingsCommand, "Network settings failed")
 

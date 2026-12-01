@@ -2635,7 +2635,7 @@ ShellRoot {
         const wifiWas = Network.wifiEnabled
         const btWas = Bluetooth.enabled
         // "home:<picker>" opens Home at that control; "drop:<kind>" opens the pill's own dropdown
-        const targets = { NetworkWidget: Network.deviceType === "ethernet" || !Network.hasWifiDevice ? "home:wired" : "drop:wifi",
+        const targets = { NetworkWidget: "drop:network",
             BluetoothWidget: "drop:bt", BrightnessWidget: "drop:brightness", BatteryWidget: "home:power", SystemWidget: "home:system" }
         for (const name of Object.keys(targets)) {
             const [where, what] = targets[name].split(":")

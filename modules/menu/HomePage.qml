@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import "../../config"
 import "../../services"
 import "controls"
@@ -44,8 +43,7 @@ PageShell {
     // where the volume and brightness sliders end, for the menu window's "still in view" (MenuState.homeLevelsShown)
     readonly property real levelsBottom: _avShown ? _avGroup.y + _avGroup.height : 0
     // nothing to pick without a saved profile, so the row waits for one; a failed read leaves none, and the picker shows that error
-    readonly property bool _vpnShown: Network.hasVpn
-        || (Vpn.available && (Vpn.profiles.length > 0 || Vpn.lastError.length > 0))
+    readonly property bool _vpnShown: _vpnRow.wanted
     readonly property bool _connShown: _wiredShown || _wifiAvailable || _btAvailable || _btServiceOff || _signInShown
         || _vpnShown
     function _bottom(item, shown: bool): real {
@@ -57,9 +55,8 @@ PageShell {
     property bool _btAvailable: Bluetooth.available
     // the row stays and says why rather than going missing
     property bool _btServiceOff: Bluetooth.serviceOff
-    // a machine with no Wi-Fi keeps its Ethernet row unplugged too: the network icon had nothing to open to
-    property bool _wiredShown: Network.deviceType === "ethernet" || (Network.available && !Network.hasWifiDevice)
-    readonly property bool _signInShown: Network.signInNeeded && Network.canOpenSignIn
+    property bool _wiredShown: _wiredRow.wanted
+    readonly property bool _signInShown: _signInRow.wanted
     readonly property bool _brightnessAvailable: Brightness.controllable
     readonly property bool _wifiPickerOpen: _picker === "wifi"
     readonly property bool _btPickerOpen: _picker === "bt"
@@ -350,20 +347,9 @@ PageShell {
             SettingsCard {
                 dividerIndent: root._rowTextX
 
-                ControlRow {
+                EthernetRow {
                     id: _wiredRow
                     visible: root._wiredShown
-                    active: Network.connected
-                    glyph: Network.connectivityText.length > 0 ? Network.issueGlyph(false, 0) : "󰈀"
-                    title: "Ethernet"
-                    status: !Network.connected ? "Disconnected"
-                        : Network.connectivityText || Network.connectionName || "Connected"
-                    statusColor: Network.connectivityText.length > 0 ? Theme.warning : "transparent"
-                    passive: Settings.networkSettingsCommand.length === 0
-                    onActivated: {
-                        MenuState.close()
-                        SystemAlerts.runOrNotify(Settings.networkSettingsCommand, "Network settings failed")
-                    }
                 }
 
                 InlinePicker { id: _wifiAbove; mirror: _wifiPicker }
@@ -389,41 +375,18 @@ PageShell {
                     }
                 }
 
-                ControlRow {
+                SignInRow {
+                    id: _signInRow
                     visible: root._signInShown
-                    glyph: "󰖟"
-                    title: "Sign in to this network"
-                    onActivated: {
-                        MenuState.close()
-                        Network.openSignIn()
-                    }
                 }
 
                 InlinePicker { id: _vpnAbove; mirror: _vpnPicker }
-                ControlRow {
+                VpnRow {
                     id: _vpnRow
                     visible: root._vpnShown
-                    property bool copied: false
-                    active: Network.hasVpn
-                    glyph: "󰦝"
-                    title: "VPN"
-                    status: copied ? "Address copied" : Network.vpnName
-                    valueText: Network.vpnAddress
-                    passive: !expandable && Network.vpnAddress.length === 0
-                    expandable: SystemTools.hasNmcli && Network.toolAvailable
                     expanded: root._picker === "vpn"
                     onExpandableChanged: if (!expandable && expanded) root._closePicker()
                     onExpandToggled: root._togglePicker("vpn")
-                    onActivated: {
-                        if (Network.vpnAddress.length === 0) {
-                            root._togglePicker("vpn")
-                            return
-                        }
-                        Quickshell.clipboardText = Network.vpnAddress
-                        copied = true
-                        _copiedHold.restart()
-                    }
-                    Timer { id: _copiedHold; interval: 1600; onTriggered: _vpnRow.copied = false }
                 }
 
                 InlinePicker {
