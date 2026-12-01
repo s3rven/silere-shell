@@ -6,6 +6,7 @@ import Quickshell.Widgets
 import "../../config"
 import "../../services"
 import "../common"
+import "controls"
 
 // the panel's left edge: the tab strip, the drawers that slide out of it and the power slot.
 // The panel owns tabs and geometry; this owns what is drawn in that strip
@@ -415,7 +416,7 @@ Item {
             }
         }
 
-        Item {
+        ShellFlickable {
             id: _powerRailSurface
             x: rail.menu.railCollapsedW
             // the closing rows keep their open width while the rail clips them away, as the drawers keep their labels:
@@ -424,13 +425,17 @@ Item {
             Connections {
                 target: rail.menu
                 function onNavWChanged() { if (rail.menu.powerOpen) _powerRailSurface._openW = rail.menu.navW }
+                function onPowerOpenChanged() { if (rail.menu.powerOpen) _powerRailSurface.scrollToTop() }
             }
             width: rail.menu.powerOpen ? rail.menu.navW : _powerRailSurface._openW
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 10
             height: rail.menu.powerOpen
-                ? (_powerRailLoader.item?.implicitHeight ?? 0) : 0
-            clip: true
+                ? Math.max(0, Math.min(contentHeight, rail.height - 20)) : 0
+            contentWidth: width
+            contentHeight: _powerRailLoader.height
+            followFocusOnLayout: true
+            interactive: rail.menu.powerOpen && contentHeight > height
             opacity: rail.menu.powerOpen ? 1 : 0
             visible: height > 0.5 || opacity > 0.001
             enabled: rail.menu.powerOpen
@@ -460,7 +465,6 @@ Item {
                 anchors.right: parent.right
                 anchors.leftMargin: 9
                 anchors.rightMargin: 9
-                anchors.bottom: parent.bottom
                 height: item ? item.implicitHeight : 0
                 active: rail.menu.powerOpen || _powerRailSurface.height > 0.5
                 sourceComponent: Component {
@@ -468,6 +472,7 @@ Item {
                 }
             }
         }
+        MenuScrollThumb { list: _powerRailSurface; shown: rail.menu.powerOpen; rightInset: 2 }
 
     }
 }

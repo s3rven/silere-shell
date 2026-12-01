@@ -147,6 +147,46 @@ Item {
         ShellSettings.reduceMotion = previousMotion
     }
 
+    function _checkShortPowerRail(): void {
+        const panel = menu.popupCard
+        const savedWin = panel.win
+        const savedTab = MenuState.activeTab
+        const savedMotion = ShellSettings.reduceMotion
+        const savedScale = ShellSettings.uiScale
+        const savedTools = SystemTools._tools
+        const savedHibernate = Session.canHibernate
+        ShellSettings.reduceMotion = true
+        ShellSettings.uiScale = ShellSettings.schemaFor("uiScale").max
+        panel.win = { screen: null, width: 640, height: 360 }
+        MenuState.selectTab(MenuState.homeTab)
+        MenuState.open = true
+        panel.powerOpen = true
+        input.wait(100)
+        SystemTools._tools = Object.assign({}, SystemTools._tools, { busctl: true, "@powerprofiles": true })
+        Session.canHibernate = true
+        const profile = root._find(panel, item => item.label === PowerProfiles.controlLabel && item.confirm !== undefined)
+        const off = root._find(panel, item => item.label === "Power off" && item.confirm === true)
+        let viewport = profile?.parent
+        while (viewport && viewport.followFocusOnLayout !== true) viewport = viewport.parent
+        root._check(profile && off && viewport && viewport.interactive
+                && viewport.y >= 10 && profile.mapToItem(viewport, 0, 0).y >= 0,
+            "the power rail starts with Power Mode in reach on a 360px-tall display (button y = "
+                + (profile?.mapToItem(panel, 0, 0).y ?? "missing") + ")")
+        if (viewport && off) {
+            viewport.contentY = viewport.originY + viewport.contentHeight - viewport.height
+            root._check(off.mapToItem(viewport, 0, off.height).y <= viewport.height + 0.5,
+                "the power rail scrolls to the last action on a short display")
+        }
+        panel.powerOpen = false
+        MenuState.close()
+        MenuState.selectTab(savedTab)
+        panel.win = savedWin
+        SystemTools._tools = savedTools
+        Session.canHibernate = savedHibernate
+        ShellSettings.uiScale = savedScale
+        ShellSettings.reduceMotion = savedMotion
+    }
+
     // the card stays on screen until its close fade ends: a reopen onto another tab, or a close mid-resize, glides from the size it shows
     function _checkReopenDuringFade(): void {
         const panel = menu.popupCard
@@ -1063,6 +1103,7 @@ Item {
         root._checkPopupOpacity()
         root._checkResponsiveSettings()
         root._checkResponsiveHistory()
+        root._checkShortPowerRail()
         root._checkReopenDuringFade()
         console.warn("PROBE-POPUP-INTERACTIONS checked " + root._checks + " behaviors")
     }
