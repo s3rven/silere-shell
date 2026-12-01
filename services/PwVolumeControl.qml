@@ -12,8 +12,6 @@ QtObject {
     property PwNode node: null
     readonly property PwNodeAudio audio: node ? node.audio : null
     property bool enabled: true
-    // off for app streams: another mixer's boost there is the user's own choice
-    property bool capExternal: true
     readonly property bool ready: enabled && node !== null && node.ready && audio !== null
 
     readonly property real stepPct: 0.05
@@ -51,13 +49,6 @@ QtObject {
         return isFinite(actual) && Math.abs(actual - wanted) < _volumeEpsilon
     }
 
-    function _enforceVolumeLimit(): void {
-        const a = ready ? audio : null
-        if (!a) return
-        const clamped = _clampVolume(a.volume)
-        if (!_volumeMatches(a.volume, clamped)) _writeVolume(clamped)
-    }
-
     function _acceptVolume(actual: real): void {
         targetVolume = _clampVolume(actual)
         pendingApply = false
@@ -78,7 +69,6 @@ QtObject {
         _muteWritePending = false
         _volRetries = 0
         _muteRetries = 0
-        if (a && capExternal) Qt.callLater(ctl._enforceVolumeLimit)
     }
     onAudioChanged: sync()
     onReadyChanged: sync()
@@ -94,11 +84,8 @@ QtObject {
             const a = ctl.audio
             if (!a) return
             const actual = a.volume
+            // a boost set in another mixer is the user's: Silere's own controls stop at 100% and leave it alone
             const clamped = ctl._clampVolume(actual)
-            if (ctl.capExternal && !ctl._volumeMatches(actual, clamped)) {
-                ctl._writeVolume(clamped)
-                return
-            }
             if (ctl.pendingApply
                     && Math.abs(clamped - ctl.targetVolume) <= ctl._confirmTolerance)
                 ctl._acceptVolume(clamped)

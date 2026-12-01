@@ -314,7 +314,7 @@ Item {
                         id: _app
                         required property var modelData
                         readonly property string label: Audio.streamLabel(_app.modelData)
-                        readonly property PwVolumeControl ctl: PwVolumeControl { node: _app.modelData; capExternal: false }
+                        readonly property PwVolumeControl ctl: PwVolumeControl { node: _app.modelData }
                         readonly property string icon: Audio.streamIcon(_app.modelData)
 
                         width: _optCol.width
