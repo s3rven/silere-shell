@@ -6783,7 +6783,7 @@ ShellRoot {
             root._check(rightKept && rightLeft && !netPill.holdOpen && !volPill.holdOpen,
                 "in a zone hung from the right, a detail folding never slides the widget settled on; the rest close on leaving")
             // a popup opened from the zone takes the pointer; the details it found open wait for it to close
-            let popupHeld = false, popupReleased = false, elsewhere = false
+            let popupHeld = false, popupBridged = false, popupReleased = false, elsewhere = false
             if (netPill && volPill && netPill !== volPill) {
                 const openWas = OverlayCoordinator._openCount
                 zone.pointerInside = true
@@ -6794,14 +6794,17 @@ ShellRoot {
                 volPill._pointerChanged(false)
                 popupHeld = volPill.expanded && zone.holding
                 OverlayCoordinator._openCount = 0
+                // the pointer is heard again only after the popup lets go: the detail waits that gap out
+                popupBridged = volPill.expanded && zone.holding && zone._popupRelease.running
+                zone._popupRelease.stop()
                 popupReleased = !volPill.expanded && !zone.holding
                 // a popup opened while the pointer was elsewhere holds nothing here
                 OverlayCoordinator._openCount = 1
                 elsewhere = !zone.holding
                 OverlayCoordinator._openCount = openWas
             }
-            root._check(popupHeld && popupReleased && elsewhere,
-                "a popup opened from a bar zone keeps the details it found open until it closes, and one opened elsewhere holds none")
+            root._check(popupHeld && popupBridged && popupReleased && elsewhere,
+                "a popup opened from a bar zone keeps the details it found open until the pointer is back after it closes, and one opened elsewhere holds none")
             zone?.destroy()
             ShellSettings.valuesOnHover = valuesWas
             ShellSettings.reduceMotion = motionWas

@@ -129,6 +129,8 @@ settings file carries its own `__version` and migrates separately.
 
 #### Bar, workspaces and tray fixes
 
+- A widget's hover detail, such as the clock's date, no longer folds and reopens as a calendar or menu opened from it
+  closes under the pointer.
 - On Hyprland, the window title shows the focused window right after Silere starts, restarts or applies an
   update; it used to stay empty until focus moved to another window.
 - A double-click opens the bar's Calendar, History, or Now Playing once. Tapping the clock on a touchscreen opens

@@ -27,11 +27,17 @@ Row {
     // a popup opened from here takes the pointer (Hyprland's grab lets only the popup hear it), and the details folding
     // then shifted the whole zone sideways under it as it faded in; they wait for it to close instead
     property bool _popupHold: false
+    // the bar hears the pointer again only once the closed popup lets go of it (2 ms after a click in the nested lab):
+    // without this the details folded in that gap and opened again 80 ms later
+    property Timer _popupRelease: Timer { interval: 200 }
     Connections {
         target: OverlayCoordinator
-        function onAnyOpenChanged() { zone._popupHold = OverlayCoordinator.anyOpen && zone.pointerInside }
+        function onAnyOpenChanged() {
+            if (zone._popupHold && !OverlayCoordinator.anyOpen) zone._popupRelease.restart()
+            zone._popupHold = OverlayCoordinator.anyOpen && zone.pointerInside
+        }
     }
-    readonly property bool holding: zone.pointerInside || zone._popupHold
+    readonly property bool holding: zone.pointerInside || zone._popupHold || zone._popupRelease.running
     // settling on a widget closes the details left behind, unless one folding would slide that widget out from under the
     // pointer: in a zone hung from the right, a detail folding moves everything left of it (battery to brightness: 64 px,
     // onto Wi-Fi). Those stay open until the pointer leaves the zone
