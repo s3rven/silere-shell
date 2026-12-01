@@ -23,6 +23,9 @@ Item {
     CalendarPopup { id: calendar; targetScreen: root.targetScreen; visible: false }
     MenuWindow { id: menu; targetScreen: root.targetScreen; visible: false }
     QuickActionsPopup { id: actions; targetScreen: root.targetScreen; visible: false }
+    // internal to the menu module, so built from its file as the shell's loader does
+    readonly property var control: Qt.createComponent("../modules/menu/ControlPopup.qml")
+        .createObject(root, { targetScreen: root.targetScreen, visible: false })
     TrayMenuPopup { id: tray; targetScreen: root.targetScreen; visible: false }
     NotificationPopups { id: notificationPopups; targetScreen: root.targetScreen; visible: false }
     OsdWindow { id: osd; targetScreen: root.targetScreen; visible: false }
@@ -791,10 +794,35 @@ Item {
         root._check(clicked > 0 || Compositor.isNiri, "the origin right click reached at least one sized window")
     }
 
+    // a pill's dropdown builds its own kind's rows and no other's, so a brightness dropdown never scans for Wi-Fi
+    function _checkControlDropdown(): void {
+        const card = root.control ? root.control.popupCard : null
+        const rows = kind => {
+            ControlPopupState.kind = kind
+            ControlPopupState.open = true
+            const titles = []
+            root._find(card, item => { if (item.showSwitch !== undefined && item.title) titles.push(item.title); return false })
+            const wifiList = root._find(card, item => item._networks !== undefined)
+            ControlPopupState.open = false
+            return { titles: titles, wifiList: wifiList !== null }
+        }
+        const network = card ? rows("network") : null
+        const bt = card ? rows("bt") : null
+        const light = card ? rows("brightness") : null
+        root._check(card !== null && ["Ethernet", "Wi-Fi", "Sign in to this network", "VPN"].every(t => network.titles.includes(t))
+                && !network.titles.includes("Bluetooth") && bt.titles.join() === "Bluetooth"
+                && light.titles.join() === "Night Light",
+            "the network, Bluetooth and brightness dropdowns each build their own rows and none of another's")
+        root._check(card !== null && network.wifiList && !bt.wifiList && !light.wifiList,
+            "only the network dropdown builds a Wi-Fi list")
+        ControlPopupState.kind = "network"
+    }
+
     function _checkDismissal(): void {
         const fitted = [
             { name: "calendar", popup: calendar, state: CalendarState },
             { name: "quick actions", popup: actions, state: QuickActionsState },
+            { name: "control dropdown", popup: root.control, state: ControlPopupState },
             { name: "tray menu", popup: tray, state: TrayMenuState }
         ]
         for (const f of fitted) {
@@ -1096,6 +1124,7 @@ Item {
         root._checkActions()
         root._checkTray()
         root._checkOriginRightClick()
+        root._checkControlDropdown()
         root._checkDismissal()
         root._checkTraySubmenus()
         root._checkHoldsPlace()
