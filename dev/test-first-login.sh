@@ -117,6 +117,9 @@ if [ "${1:-}" = --inner ]; then
     for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
         [ -S "$socket" ] && nested="${socket##*/}"
     done
+    status_text="$("${home_env[@]}" WAYLAND_DISPLAY="$nested" bash "$installed/scripts/silere" status)"
+    grep -Fxq "Shell started at revision #${launch_rev:0:8}. Run silere restart to load this checkout." <<< "$status_text" \
+        || fail "silere status did not distinguish the running revision from the checkout"
     binds="$(hyprctl binds 2>/dev/null || true)"
     case "$binds" in
         *"key: slash"*) ;;

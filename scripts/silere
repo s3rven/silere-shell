@@ -878,6 +878,12 @@ case "$command_name" in
             # the figure docs/performance.md quotes; top's RSS also counts the Qt and GPU libraries every process shares
             pss="$(sed -n 's/^Pss: *\([0-9][0-9]*\) kB$/\1/p' "/proc/$shell_pid/smaps_rollup" 2>/dev/null || true)"
             printf 'Shell: %srunning%s (pid %s%s)\n' "$GREEN" "$R" "$shell_pid" "${pss:+, $((pss / 1024)) MB PSS}"
+            if [ -e "$ROOT/.git" ] && checkout_revision="$(git -C "$ROOT" rev-parse --verify HEAD 2>/dev/null)" \
+                    && launch_revision="$(timeout -k 1 3 env -u LC_ALL qs ipc --pid "$shell_pid" \
+                        call runtime launchRevision 2>/dev/null)" \
+                    && [[ "$launch_revision" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ && "$launch_revision" != "$checkout_revision" ]]; then
+                printf 'Shell started at revision #%s. Run silere restart to load this checkout.\n' "${launch_revision:0:8}"
+            fi
         elif other="$(other_shell)"; then
             printf 'Shell: %srunning from another copy%s, %s; silere use switches to this one\n' \
                 "$YELLOW" "$R" "$(dirname "$other")"
