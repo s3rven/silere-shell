@@ -697,6 +697,61 @@ FittedPopupWindow {
                         ColorFade on color {}
                     }
                 }
+
+                // a collapsed tray keeps a pinned app beside its arrow; after Hide, which holds the focus while the
+                // app's own entries load
+                Item {
+                    id: _pinRow
+                    readonly property bool pinned: ShellSettings.trayItemPinned(_hideRow.trayId)
+                    visible: ShellSettings.trayCollapsed && _hideRow.visible
+                    width: card.rowWidth
+                    height: Metrics.rowHeightFor(32)
+                    enabled: TrayMenuState.open
+                    readonly property bool keyboardStop: _pinRow.visible && _pinRow.enabled
+                    readonly property string label: _pinRow.pinned ? "Unpin from bar" : "Pin to bar"
+
+                    function toggle(): void {
+                        if (!_pinRow.enabled || _hideRow._liveId.length === 0
+                                || _hideRow.trayId !== _hideRow._liveId) return
+                        const id = _hideRow.trayId
+                        const pin = !_pinRow.pinned
+                        TrayMenuState.close()
+                        ShellSettings.setTrayItemPinned(id, pin)
+                    }
+
+                    Accessible.role: Accessible.MenuItem
+                    Accessible.name: _pinRow.label
+                    Accessible.focusable: _pinRow.enabled
+                    Accessible.onPressAction: _pinRow.toggle()
+                    KeyboardFocus {
+                        listNavigation: true
+                        customNavigation: true
+                        onNavigated: (direction) => win._stepFocus(_pinRow, direction)
+                        onActivated: _pinRow.toggle()
+                    }
+
+                    HoverFill {
+                        anchors.fill: parent
+                        hovered: _pinHover.hovered
+                        pressed: _pinTap.pressed
+                    }
+                    HoverHandler { id: _pinHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { id: _pinTap; onTapped: _pinRow.toggle() }
+
+                    ShellText {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10 + (TrayMenuState.menuHasLead(_opener.children?.values ?? [])
+                            ? win.leadWidth + 8 : 0)
+                        anchors.right: parent.right
+                        anchors.rightMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: _pinRow.label
+                        color: _pinHover.hovered ? Theme.text : Theme.menuTextDetail
+                        font.pixelSize: Settings.fontSize
+                        elide: Text.ElideRight
+                        ColorFade on color {}
+                    }
+                }
             }
         }
 

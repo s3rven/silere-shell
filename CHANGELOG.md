@@ -13,8 +13,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
-- Collapse tray, under Settings › Bar › Layout, folds the tray's icons behind an arrow that opens them on hover. The
-  arrow lights up when a folded app asks for attention.
+- Collapse tray, under Settings › Bar › Layout, folds the tray's icons behind an arrow that opens them on hover. Pin
+  to bar, in an app's tray menu, keeps its icon out beside the arrow; the arrow lights up when a folded app asks for
+  attention.
 - Update your packages in your terminal from Settings › System › Overview. The bar pill shows progress for pacman,
   paru and yay.
 - Right-click the clock to open notification history, where its missed-notification bell leads, and again to close

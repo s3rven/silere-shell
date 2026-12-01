@@ -218,6 +218,24 @@ ShellRoot {
         root.call()
         root.check(TrayMenuState.open, "tray toggle opens the menu again")
         root.check(root.call() === "ok" && !TrayMenuState.open, "a second tray toggle closes it")
+
+        // a collapsed tray's menu offers Pin after Hide, and a pinned app stays out on the bar while the tray folds
+        ShellSettings.trayCollapsed = true
+        root.wait(200)
+        root.call()
+        root.waitFocus(f => f !== "nothing" && f !== "the card")
+        root.key(Qt.Key_Up)
+        root.check(TrayMenuState.open && root.focused() === "Pin to bar",
+            "Up from a collapsed tray's first entry wraps to Pin to bar, after Hide (" + root.focused() + ")")
+        const pinnedId = root.source()
+        root.key(Qt.Key_Return, 300)
+        const pinnedTile = root.trayWidget._tiles().find(t => String(t.modelData.id) === pinnedId)
+        root.check(!TrayMenuState.open && !!pinnedTile && pinnedTile.pinned && pinnedTile.visible
+                && !root.trayWidget.unfolded,
+            "Pin to bar keeps that app on the bar while the rest of the tray folds")
+        ShellSettings.trayPinned = ""
+        ShellSettings.trayCollapsed = false
+        root.wait(200)
         ShellSettings.trayWidget = false
         root.wait(200)
         const hidden = root.call()

@@ -844,7 +844,8 @@ Item {
                         readonly property bool checked: !ShellSettings.trayItemHidden(modelData)
                         readonly property string statusText: !_sub.running ? "Not running"
                             : !_sub.checked ? "Hidden"
-                            : !ShellSettings.trayWidget ? "Tray off" : "Shown"
+                            : !ShellSettings.trayWidget ? "Tray off"
+                            : ShellSettings.trayCollapsed && ShellSettings.trayItemPinned(modelData) ? "Pinned" : "Shown"
                         readonly property string label: !running ? ShellSettings.trayKeyLabel(modelData)
                             : SafeText.singleLineText(
                                 String(item.title || "").length > 0 ? item.title

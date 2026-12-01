@@ -92,7 +92,7 @@ Column {
         }
         ToggleRow {
             glyph: "󰇘"; label: "Collapse tray"
-            description: "Its icons open from an arrow on hover"
+            description: "Right-click an app to pin it on the bar"
             key: "trayCollapsed"
         }
     }

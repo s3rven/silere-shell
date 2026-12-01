@@ -45,7 +45,8 @@ other keybind can run `silere menu`.
   while a wireless mouse or keyboard runs low, and names it.
 - A tray app you hide with Hide from bar comes back under Settings › Widgets › Show & order, in the tray's list.
 - With Collapse tray on (Settings › Bar › Layout), the tray is an arrow until you rest the pointer on it; its icons
-  stay out while the pointer is on that part of the bar or one of their menus is open.
+  stay out while the pointer is on that part of the bar or one of their menus is open. Pin to bar, in an app's tray
+  menu, keeps that app's icon beside the arrow.
 - Hover a widget for the detail in the table's last column. With Reveal values on hover (Settings › Bar › Layout,
   on by default), plain readings such as the volume and battery percentages also wait for the pointer; turn it
   off to show them all the time, and the clock's date, the tray's app names and the workspace numbers no longer

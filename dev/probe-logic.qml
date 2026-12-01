@@ -17360,6 +17360,24 @@ ShellRoot {
         s.first.status = St.Status.Active
         root._check(lit && !litOpen && !widget._attentionFolded,
             "an app asking for attention behind the fold lights the arrow, and only while folded")
+        const second = root._findTrayNode(widget, item => item.modelData === s.second && item.pinned !== undefined)
+        const rowOf = t => t.parent.children.filter(c => c.pinned !== undefined)
+        ShellSettings.setTrayItemPinned("probe-a", true)
+        // a row lays its icons out in the next frame
+        tile.parent.forceLayout()
+        const pinnedOut = tile.visible && tile.parent !== second.parent && !widget.unfolded && !second.visible
+            && Math.abs(widget.implicitWidth - (tile.width + widget.itemGap + widget._arrowW)) < 0.5
+        s.first.status = St.Status.NeedsAttention
+        const pinnedQuiet = !widget._attentionFolded
+        s.first.status = St.Status.Active
+        ShellSettings.setTrayItemPinned("probe-b", true)
+        const noArrow = widget._arrowW === 0 && !arrow.visible && second.visible
+        ShellSettings.setTrayItemPinned("probe-b", false)
+        ShellSettings.setTrayItemPinned("probe-a", false)
+        const order = rowOf(tile)
+        root._check(pinnedOut && pinnedQuiet && noArrow && tile.parent === second.parent
+                && order.indexOf(tile) >= 0 && order.indexOf(tile) < order.indexOf(second),
+            "a pinned app stays on the bar beside the folded arrow, no arrow when all are pinned, back in order unpinned")
         ShellSettings.trayCollapsed = false
         root._check(widget.implicitWidth === openW && arrow && !arrow.visible,
             "turning the collapse off gives the tray back its width with no arrow")

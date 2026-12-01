@@ -26,7 +26,8 @@ Item {
     readonly property bool folds: ShellSettings.trayCollapsed
     // the arrow clicked or pressed: open until the pointer and the keyboard have both left
     property bool _opened: false
-    readonly property bool _menuHere: TrayMenuState.open && TrayMenuState.anchorSource?.parent === _row
+    readonly property bool _menuHere: TrayMenuState.open
+        && (TrayMenuState.anchorSource?.parent === _row || TrayMenuState.anchorSource?.parent === _pinnedRow)
     readonly property bool _focusInside: {
         for (let i = root.Window.activeFocusItem; i; i = i.parent) if (i === root) return true
         return false
@@ -35,9 +36,15 @@ Item {
     readonly property bool unfolded: !root.folds || root.holdOpen || root._opened || root._menuHere || root._focusInside
     property real _unfold: root.unfolded ? 1 : 0
     MotionBehavior on _unfold {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+    function _folded(item): bool {
+        const key = ShellSettings.trayKey(item)
+        return !ShellSettings.trayItemHidden(key) && !ShellSettings.trayItemPinned(key)
+    }
+    // with every app pinned there is nothing behind the arrow, and no arrow
+    readonly property bool _anyFolded: root.folds && root._trayItems.some(i => i && root._folded(i))
     // an app asking for attention behind the fold lights the arrow instead
     readonly property bool _attentionFolded: root.folds && !root.unfolded
-        && root._trayItems.some(i => i && i.status === Status.NeedsAttention && !ShellSettings.trayItemHidden(ShellSettings.trayKey(i)))
+        && root._trayItems.some(i => i && i.status === Status.NeedsAttention && root._folded(i))
     // and, as in a bar zone, a name whose fold would slide the icon now rested on stays out until the hold ends:
     // hung from the right, folding a name moves the icons left of it; from the left, those right of it; centred, all
     readonly property bool _centred: ShellSettings.barWidgetOrderCenterKeys.indexOf("tray") >= 0
@@ -92,10 +99,14 @@ Item {
     // the last icon leaves with its tile, so the fold works from the width the row last had
     property real _foldWidth: 0
     // the chevron's ink is a quarter of an icon's: in a whole cell it stood 26 px from the divider where an icon stands 19
-    readonly property real _arrowW: root.folds ? Math.round(root.iconSize / 2) + root._pad * 2 : 0
-    readonly property real _arrowGap: root.folds ? root.itemGap * root._unfold : 0
-    readonly property real _iconsW: (_row.implicitWidth > 0 ? _row.implicitWidth : _foldWidth) * (root.folds ? root._unfold : 1)
-    implicitWidth:  (root._arrowW + root._arrowGap + root._iconsW) * _showProgress
+    readonly property real _arrowW: root._anyFolded ? Math.round(root.iconSize / 2) + root._pad * 2 : 0
+    readonly property real _arrowGap: root._arrowW > 0 ? root.itemGap * root._unfold : 0
+    readonly property real _rowW: _row.implicitWidth > 0 ? _row.implicitWidth : _foldWidth
+    readonly property real _iconsW: !root.folds ? root._rowW : root._anyFolded ? root._rowW * root._unfold : 0
+    // pinned apps stay on the bar, on the arrow's outer side
+    readonly property real _pinnedW: root.folds ? _pinnedRow.implicitWidth : 0
+    readonly property real _pinGap: root._pinnedW > 0 && root._arrowW > 0 ? root.itemGap : 0
+    implicitWidth:  (root._pinnedW + root._pinGap + root._arrowW + root._arrowGap + root._iconsW) * _showProgress
     implicitHeight: parent ? parent.height : 24
     visible: layoutVisible
     clip: _showProgress < 0.999 || (root.folds && root._unfold > 0.001 && root._unfold < 0.999)
@@ -136,10 +147,27 @@ Item {
         )
     }
 
+    // in the order they show: pinned icons sit apart from the folded ones
     function _tiles(): var {
         const tiles = []
-        for (let i = 0; i < _items.count; i++) tiles.push(_items.itemAt(i))
-        return tiles
+        for (let i = 0; i < _items.count; i++) if (_items.itemAt(i)) tiles.push(_items.itemAt(i))
+        return tiles.sort((a, b) => a.mapToItem(root, 0, 0).x - b.mapToItem(root, 0, 0).x)
+    }
+    // into the pinned row or back to the fold, in the apps' own order there: a new parent appends, so the row's
+    // later icons are appended again after it
+    function _place(tile): void {
+        const row = tile.pinned ? _pinnedRow : _row
+        if (tile.parent === row) return
+        tile.parent = row
+        let after = false
+        for (let i = 0; i < _items.count; i++) {
+            const t = _items.itemAt(i)
+            if (t === tile) after = true
+            else if (after && t && t.parent === row) {
+                t.parent = root
+                t.parent = row
+            }
+        }
     }
     function _stepMenu(tile, direction: int): bool {
         const next = TrayMenuState.stepStop(root._tiles(), tile, direction)
@@ -167,8 +195,8 @@ Item {
     Item {
         id: _arrow
         readonly property bool _canActivate: root._canInteract && root.folds
-        visible: root.folds
-        x: root.labelLeads ? root.width - width : 0
+        visible: root._arrowW > 0
+        x: root.labelLeads ? _pinnedRow.x - root._pinGap - width : root._pinnedW + root._pinGap
         width: root._arrowW
         height: root.height
 
@@ -196,9 +224,18 @@ Item {
     }
 
     Row {
+        id: _pinnedRow
+        x: root.labelLeads ? root.width - width : 0
+        visible: root.folds
+        anchors.verticalCenter: parent.verticalCenter
+        height: root.height
+        spacing: root.itemGap
+    }
+
+    Row {
         id: _row
         // beside the arrow, the icons nearest it first; what the fold has not reached is clipped
-        x: !root.folds ? 0 : root.labelLeads ? _arrow.x - root._arrowGap - width : root._arrowW + root._arrowGap
+        x: !root.folds ? 0 : root.labelLeads ? _arrow.x - root._arrowGap - width : _arrow.x + root._arrowW + root._arrowGap
         visible: !root.folds || root._unfold > 0.001
         anchors.verticalCenter: parent.verticalCenter
         height: root.height
@@ -229,6 +266,8 @@ Item {
                 on_ProvidedIconSourceChanged: _tile._providedIconFailed = false
                 readonly property bool needsAttention: modelData.status === Status.NeedsAttention
                 readonly property bool hidden: ShellSettings.trayItemHidden(ShellSettings.trayKey(modelData))
+                readonly property bool pinned: root.folds && ShellSettings.trayItemPinned(ShellSettings.trayKey(modelData))
+                onPinnedChanged: root._place(_tile)
                 // this bar's icon only, as the clock lights only the bar its calendar opened from
                 readonly property bool _menuOpen: TrayMenuState.open && TrayMenuState.sourceItem === modelData
                     && TrayMenuState.anchorSource === _tile
@@ -302,6 +341,7 @@ Item {
                 // a turn later: the glide snaps to its target as it completes
                 Component.onCompleted: {
                     if (root._tilesLive && root.show && root._showProgress > 0.001) Qt.callLater(_tile._arrive)
+                    root._place(_tile)
                     _tile.syncMenuAnchor()
                 }
                 onXChanged: if (!TrayMenuState.open) _tile.syncMenuAnchor()

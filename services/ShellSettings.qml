@@ -53,6 +53,8 @@ Singleton {
     // uri-encoded ids, so a comma inside an id cannot split it
     property string trayHidden:          ""
     property bool   trayCollapsed:       false
+    // apps kept on the bar beside a collapsed tray's arrow, keyed as trayHidden
+    property string trayPinned:          ""
     property bool   valuesOnHover:       true
     property bool   hoverLevelBar:       false
     property bool   batteryAutoHide:     true
@@ -277,10 +279,19 @@ Singleton {
     }
     readonly property bool barWidgetsModified: root._barWidgetsModified()
 
-    readonly property var trayHiddenIds: root.trayHidden.split(",")
-        .filter(s => s.length > 0).map(s => {
+    function _trayIds(value: string): var {
+        return value.split(",").filter(s => s.length > 0).map(s => {
             try { return decodeURIComponent(s) } catch (e) { return s }
         })
+    }
+    readonly property var trayHiddenIds: root._trayIds(root.trayHidden)
+    readonly property var trayPinnedIds: root._trayIds(root.trayPinned)
+    function trayItemPinned(id: string): bool { return id.length > 0 && root.trayPinnedIds.indexOf(id) >= 0 }
+    function setTrayItemPinned(id: string, pinned: bool): void {
+        if (id.length === 0 || root.trayItemPinned(id) === pinned) return
+        root.trayPinned = root.trayPinnedIds.filter(k => k !== id).concat(pinned ? [id] : [])
+            .map(k => encodeURIComponent(k)).join(",")
+    }
 
     // Chromium and Electron number tray items per process, so every such app's first icon is chrome_status_icon_1, and
     // hiding Discord hid Slack too; their tooltip names the app. Any other id is its own key, as stored before
@@ -424,6 +435,7 @@ Singleton {
         { k: "trayWidget",          t: "bool", sec: "widgets" },
         { k: "trayHidden",          t: "re",   re: /^[A-Za-z0-9%._~!*'()-]*(,[A-Za-z0-9%._~!*'()-]+)*$/, sec: "widgets" },
         { k: "trayCollapsed",       t: "bool", sec: "surface", l: "Collapse tray" },
+        { k: "trayPinned",          t: "re",   re: /^[A-Za-z0-9%._~!*'()-]*(,[A-Za-z0-9%._~!*'()-]+)*$/, sec: "surface" },
         { k: "valuesOnHover",       t: "bool", sec: "surface", l: "Reveal values on hover" },
         { k: "hoverLevelBar",       t: "bool", sec: "surface", l: "Level bars" },
         { k: "batteryAutoHide",     t: "bool", sec: "indicators", l: "Hide while plugged in" },
