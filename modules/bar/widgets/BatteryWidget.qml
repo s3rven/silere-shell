@@ -33,7 +33,7 @@ Pill {
                            : (Battery.low     ? 1.0 - Battery.alertPulse * 0.18 : 1.0))
     interactive: show && !_device
     pressed: _tap.pressed
-    onActivated: if (batteryPill.canActivate) MenuState.showHomeAt("power", batteryPill, batteryPill.screen)
+    onActivated: if (batteryPill.canActivate) ControlPopupState.toggleAt("battery", batteryPill, batteryPill.screen)
 
     TapHandler {
         id: _tap

@@ -2670,11 +2670,11 @@ ShellRoot {
         const screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
         const wifiWas = Network.wifiEnabled
         const btWas = Bluetooth.enabled
-        // "home:<picker>" opens Home at that control; "drop:<kind>" opens the pill's own dropdown
-        const targets = { NetworkWidget: "drop:network",
-            BluetoothWidget: "drop:bt", BrightnessWidget: "drop:brightness", BatteryWidget: "home:power", SystemWidget: "home:system" }
+        // each opens its own dropdown of that kind
+        const targets = { NetworkWidget: "network", BluetoothWidget: "bt", BrightnessWidget: "brightness",
+            BatteryWidget: "battery", SystemWidget: "system" }
         for (const name of Object.keys(targets)) {
-            const [where, what] = targets[name].split(":")
+            const what = targets[name]
             const component = Qt.createComponent("modules/bar/widgets/" + name + ".qml")
             const widget = component.status === Component.Ready
                 ? component.createObject(barFixtureHost, { screen: screen }) : null
@@ -2689,23 +2689,12 @@ ShellRoot {
                 ControlPopupState.close()
                 MenuState.selectTab(MenuState.settingsTab)
                 widget.Accessible.pressAction()
-                if (where === "home") {
-                    root._check(MenuState.open && MenuState.homeActive && !ControlPopupState.open
-                            && MenuState.anchorSource === widget && MenuState.triggerScreen === screen
-                            && Network.wifiEnabled === wifiWas && Bluetooth.enabled === btWas,
-                        name + " opens Home on its own screen without changing either radio")
-                    root._check(MenuState.homePicker === what,
-                        name + " asks Home for its own picker")
-                    MenuState.close()
-                    root._check(MenuState.homePicker === "", name + "'s picker request goes with the menu")
-                } else {
-                    root._check(ControlPopupState.open && ControlPopupState.kind === what && !MenuState.open
-                            && ControlPopupState.anchorSource === widget && ControlPopupState.triggerScreen === screen
-                            && Network.wifiEnabled === wifiWas && Bluetooth.enabled === btWas,
-                        name + " drops down its own controls on its own screen without changing either radio")
-                    widget.Accessible.pressAction()
-                    root._check(!ControlPopupState.open, name + " closes its dropdown on a second click")
-                }
+                root._check(ControlPopupState.open && ControlPopupState.kind === what && !MenuState.open
+                        && ControlPopupState.anchorSource === widget && ControlPopupState.triggerScreen === screen
+                        && Network.wifiEnabled === wifiWas && Bluetooth.enabled === btWas,
+                    name + " drops down its own controls on its own screen without changing either radio")
+                widget.Accessible.pressAction()
+                root._check(!ControlPopupState.open, name + " closes its dropdown on a second click")
                 widget.barActive = false
                 widget.activated()
                 root._check(!MenuState.open && !ControlPopupState.open, name + " rejects activation while its bar is inactive")
@@ -2806,11 +2795,6 @@ ShellRoot {
         SystemTools._tools = Object.assign({}, toolsWas, {
             busctl: false, powerprofilesctl: true, brightnessctl: true
         })
-        MenuState.homePicker = "power"
-        root._check(MenuState.homePicker === "" && home._picker === "power"
-                && requested && requested.title === "Power Mode",
-            "the battery shortcut consumes its request and reveals power choices without changing the profile")
-
         Brightness._device = "__silere_widget_probe__"
         Brightness.maxBrightness = 100
         Brightness.currentBrightness = 50
@@ -2860,31 +2844,7 @@ ShellRoot {
         if (vitals) vitals.batteryShown = Qt.binding(() => Battery.available)
         BatteryLimit.devices = limitsWas
         home._closePicker()
-        home._togglePicker("power")
-        requested = null
-        requestedChoices = undefined
-        MenuState.homePicker = "system"
-        root._check(MenuState.homePicker === "" && home._picker === "" && requested && requested.sizeText !== undefined
-                && requestedChoices === null,
-            "the system monitor's shortcut closes the open picker and reveals the system readings")
         home.controlRequested.disconnect(noteChoices)
-
-        SystemTools._tools = Object.assign({}, SystemTools._tools, { powerprofilesctl: false })
-        // a battery opens only with something to show: hold a charge limit so no real battery is needed (CI)
-        BatteryLimit.devices = [{ path: "/org/freedesktop/UPower/devices/battery_PROBE", nativePath: "PROBE",
-            on: false, stopsAt: 80 }]
-        if (vitals) vitals.batteryShown = false
-        requested = null
-        MenuState.homePicker = "power"
-        root._check(home._picker === "" && requested && requested.sizeText !== undefined,
-            "without power profiles or a battery the battery shortcut closes inline controls and reveals system readings")
-        if (vitals) vitals.batteryShown = true
-        MenuState.homePicker = "power"
-        root._check(home._picker === "battery",
-            "without power profiles the battery shortcut opens the battery's details instead")
-        BatteryLimit.devices = limitsWas
-        home._closePicker()
-        if (vitals) vitals.batteryShown = Qt.binding(() => Battery.available)
 
         Brightness._device = brightnessWas.device
         Brightness.maxBrightness = brightnessWas.max

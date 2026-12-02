@@ -6,7 +6,8 @@ import "../../services"
 import "../common"
 import "controls"
 
-// a bar pill's own dropdown: the network, Bluetooth, sound or the display's light, built from Home's rows, without the menu
+// a bar pill's own dropdown: the network, Bluetooth, sound, the display's light, the battery or the system monitor, built
+// from Home's rows, without the menu
 FittedPopupWindow {
     id: win
 
@@ -97,7 +98,8 @@ FittedPopupWindow {
             parent: _viewport.contentItem
             width: _viewport.width
             sourceComponent: win._kind === "network" ? _network : win._kind === "bt" ? _bt
-                : win._kind === "volume" ? _volume : win._kind === "brightness" ? _brightness : null
+                : win._kind === "volume" ? _volume : win._kind === "brightness" ? _brightness
+                : win._kind === "battery" ? _battery : win._kind === "system" ? _system : null
         }
 
         // as Home's Connectivity card, without Bluetooth; the Wi-Fi list is always out here, so its row is only the switch
@@ -166,6 +168,55 @@ FittedPopupWindow {
                     open: _volumeRow.expandable || Audio.hasSoundSettings
                     foldable: false
                 }
+            }
+        }
+
+        // the reading, the power modes and the details with the last day's charge, as a laptop's battery applet has them
+        Component {
+            id: _battery
+            SettingsCard {
+                dividerIndent: win._rowTextX
+                ControlRow {
+                    visible: Battery.available
+                    glyph: Battery.icon
+                    title: "Battery"
+                    status: Battery.estimateLabel || Battery.statusLabel.charAt(0).toUpperCase() + Battery.statusLabel.slice(1)
+                    valueText: Battery.label
+                    passive: true
+                }
+                // the power modes as Home lists them, out: three chips wrapped two and one at this width
+                Repeater {
+                    model: PowerProfiles.available && PowerProfiles.choices.length > 1 ? PowerProfiles.choices : []
+                    InlineOptionRow {
+                        required property var modelData
+                        glyph: modelData.glyph
+                        label: modelData.label
+                        accessiblePrefix: "Power Mode"
+                        selected: PowerProfiles.profile === modelData.name
+                        interactive: !PowerProfiles.changing
+                        onTriggered: PowerProfiles.setProfile(modelData.name)
+                    }
+                }
+                HintText {
+                    visible: PowerProfiles.lastError.length > 0
+                    text: PowerProfiles.lastError
+                    textColor: Theme.menuTextWarning
+                }
+                BatteryDetails {}
+            }
+        }
+
+        // the System card as Home has it, CPU's busiest processes open from the start: what the monitor's click was for
+        Component {
+            id: _system
+            VitalsStrip {
+                id: _sysCard
+                active: ControlPopupState.open
+                batteryShown: false
+                dividerIndent: win._rowTextX
+                property string fold: "cpu"
+                openFold: _sysCard.fold
+                onFoldToggled: which => _sysCard.fold = _sysCard.fold === which ? "" : which
             }
         }
 

@@ -12,11 +12,7 @@ PageShell {
     onPageShown: {
         if (Network.hasVpn) Network.refreshVpnAddress()
         Vpn.peek()
-        root._takePicker()
     }
-    // a bar icon pressed during the closing fade reopens this page without announcing it again, and its list request
-    // arrived while the page was inactive: take it here, or a later return to Home unfolds it
-    onActiveChanged: if (root.active) Qt.callLater(root._takePicker)
     onPageHidden: {
         _vpnRow.copied = false
         _picker = ""
@@ -115,30 +111,6 @@ PageShell {
         return [null, null]
     }
 
-    // the battery and system monitor icons reveal their control; Wi-Fi, Bluetooth and brightness have their own dropdown
-    function _takePicker(): void {
-        const want = MenuState.homePicker
-        if (want.length === 0) return
-        MenuState.homePicker = ""
-        const choices = want === "power" && PowerProfiles.available && PowerProfiles.choices.length > 1
-        // no power modes to pick (TLP, auto-cpufreq): the battery's own details are what the click was for
-        if (want === "power" && !choices && _vitals.batteryOpenable) {
-            if (root._picker !== "battery") root._togglePicker("battery")
-            else root.controlRequested(_vitals, null)
-        }
-        // an already open picker is still brought into view
-        else if (choices && root._picker !== "power") root._togglePicker("power")
-        else if (choices) root.controlRequested(_powerRow, root._pickerParts("power")[1])
-        else {
-            root.dismissInline()
-            root.controlRequested(_vitals, null)
-        }
-    }
-    Connections {
-        target: MenuState
-        enabled: root.active
-        function onHomePickerChanged() { root._takePicker() }
-    }
 
     function _closePicker(): bool {
         if (root._picker === "") return false

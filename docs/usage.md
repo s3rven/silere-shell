@@ -25,7 +25,7 @@ other keybind can run `silere menu`.
 | Workspaces | Switch; on the active one, open the menu | Quick actions, on the marked workspace | Send the focused window there | Switch, once Scroll to switch is on | Its number, while numbers are off |
 | Clock | Calendar | Notification history | Add seconds, the date, or both | | The date, while it is off |
 | Window title | | | | | Scroll a title that is cut short |
-| System monitor | System readings in Home | Your system monitor app | | | Busiest process and its ID, while the CPU is busy |
+| System monitor | CPU, memory and disk, with the busiest processes | Your system monitor app | | | Busiest process and its ID, while the CPU is busy |
 | Media | Play or pause | Now Playing | Jump to the player | Change track | The end of a cut title |
 | Network | Wi-Fi, Ethernet and VPN | nm-connection-editor, or nmtui | | | Network, signal, VPN, problems, traffic |
 | Bluetooth | The Bluetooth list | blueman-manager | | | Connected device and its battery |
@@ -33,7 +33,7 @@ other keybind can run `silere menu`.
 | Volume | Volume, outputs, input and app volumes | pwvucontrol or pavucontrol | Mute | Volume | Level, and a low Bluetooth battery |
 | Microphone | Mute | pwvucontrol or pavucontrol | Next input | Input level | Level, and the apps listening |
 | Brightness | Brightness sliders, the keyboard light, Night Light | | | Every controllable display | |
-| Battery | Power mode in Home, or the battery details where there are no power modes | | | | Time left or charging state |
+| Battery | Charge, power modes, the last day's charge and the battery details | | | | Time left or charging state |
 | Script indicators | | | | | Shown only while a script has set one with `silere indicator set` |
 | Package updates | Settings › System › Overview | Check again | | | Status, or why the last check failed |
 | Shell update | Settings › System › Overview | | | | |

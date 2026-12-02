@@ -51,8 +51,9 @@ settings file carries its own `__version` and migrates separately.
 - In Settings › Widgets › Show & order, a click on a widget's row opens its options under it (window title, system
   monitor, network, battery, tray); Workspaces, Clock, Media and Package updates lead to their pages. The
   Indicators page is gone, and `silere settings indicators` opens Show & order.
-- The network, Bluetooth and brightness bar widgets open a small dropdown with just their own controls, not the whole
-  menu; brightness's also holds Night Light. Battery and the system monitor still open Home.
+- The network, Bluetooth, brightness, battery and system monitor bar widgets open a small dropdown with just their own
+  controls, not the whole menu; brightness's also holds Night Light, the battery's its power modes and the system
+  monitor's the busiest processes.
 - A click on the volume widget opens its dropdown: the volume, outputs, input and each app's volume. Middle-click now
   mutes, as in Plasma; pick another output from the dropdown.
 - The menu, calendar, quick actions and tray menus grow out of the bar widget you clicked and shrink back into it as

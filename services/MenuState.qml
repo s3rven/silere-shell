@@ -105,7 +105,6 @@ AnchoredPopupState {
         else {
             keyboardEntry = false
             closeSettingsSelect()
-            homePicker = ""
         }
     }
 
@@ -384,15 +383,6 @@ AnchoredPopupState {
         root.selectTab(tab)
         root.openAt(point && isFinite(point.x) ? point.x : 10, screen, source)
         root.tabRequested(tab)
-    }
-
-    // the control a bar icon stands for (the battery's power modes), for Home to reveal as it shows;
-    // one-shot, and dropped with the menu so a later plain open cannot inherit it
-    property string homePicker: ""
-    function showHomeAt(picker: string, source, screen): void {
-        root.homePicker = picker
-        root.showTabAt(root.homeTab, source, screen)
-        if (!root.open) root.homePicker = ""
     }
 
     function showSettingsAt(section: string, source, screen): void {
