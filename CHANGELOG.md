@@ -209,7 +209,7 @@ settings file carries its own `__version` and migrates separately.
 - On niri, the window title stays while a Silere popup or a launcher holds the keyboard instead of folding away.
 - Opening niri's overview no longer resizes every window into the bar's space and back.
 - The urgent arrow cuts a long scratchpad name with an ellipsis instead of mid-emoji.
-- Two quick middle clicks on the volume or microphone widget step two outputs or inputs, not one.
+- Two quick middle clicks on the microphone widget step two inputs, not one.
 - With Hover highlight on, widgets a click does nothing on (one keyboard layout, the indicators) no longer light up
   under the pointer.
 - A bar widget stays marked while the menu it opened is open, as the clock and the tray already were.
