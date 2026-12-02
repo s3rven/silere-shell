@@ -57,6 +57,21 @@ _silere_same_text() {
     [ "$(cat -- "$1"; printf x)" = "$(cat -- "$2"; printf x)" ]
 }
 
+_silere_json_string() {
+    local value="$1" ch escaped i
+    printf '"'
+    for ((i = 0; i < ${#value}; i++)); do
+        ch="${value:i:1}"
+        case "$ch" in
+            '"') printf '\\"' ;;
+            \\) printf '\\\\' ;;
+            [[:cntrl:]]) printf -v escaped '\\u%04x' "'$ch"; printf '%s' "$escaped" ;;
+            *) printf '%s' "$ch" ;;
+        esac
+    done
+    printf '"'
+}
+
 _silere_package_family() {
     local id="" like=""
     if [ -r /etc/os-release ]; then

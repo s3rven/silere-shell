@@ -9,21 +9,6 @@ source "$ROOT/scripts/lib/qml-modules.sh"
 source "$ROOT/scripts/lib/xdg.sh"
 source "$ROOT/scripts/lib/ui.sh"
 
-json_string() {
-    local value="$1" ch escaped i
-    printf '"'
-    for ((i = 0; i < ${#value}; i++)); do
-        ch="${value:i:1}"
-        case "$ch" in
-            '"') printf '\\"' ;;
-            \\) printf '\\\\' ;;
-            [[:cntrl:]]) printf -v escaped '\\u%04x' "'$ch"; printf '%s' "$escaped" ;;
-            *) printf '%s' "$ch" ;;
-        esac
-    done
-    printf '"'
-}
-
 # BusyBox and toybox take the plain form only; with --kill-after sent to them every probe failed and read "unknown"
 if _silere_timeout_kill_after_ok; then bound=(timeout --kill-after=1 3)
 elif command -v timeout >/dev/null 2>&1; then bound=(timeout 3)
@@ -147,26 +132,26 @@ competing="$( { _silere_config_autostarts ${config_home:+"$config_home/hypr" "$c
     _silere_other_bars | sed -E '/^(waybar|hyprpanel|ashell|ironbar|yambar|nwg-panel)$/!s/.*/quickshell/'; } | sort -u)"
 
 printf '{"schemaVersion":1,"runtime":{"silere":'
-json_string "${silere_version:-unknown}"
-printf ',"quickshell":'; json_string "${qs_version:-unknown}"
-printf ',"qt":'; json_string "${qt_version:-unknown}"
-printf ',"compositor":'; json_string "$compositor"
-printf ',"compositorVersion":'; json_string "${compositor_version:-unknown}"
-printf ',"distro":'; json_string "$distro"
+_silere_json_string "${silere_version:-unknown}"
+printf ',"quickshell":'; _silere_json_string "${qs_version:-unknown}"
+printf ',"qt":'; _silere_json_string "${qt_version:-unknown}"
+printf ',"compositor":'; _silere_json_string "$compositor"
+printf ',"compositorVersion":'; _silere_json_string "${compositor_version:-unknown}"
+printf ',"distro":'; _silere_json_string "$distro"
 printf '},"availability":{'
 separator=""
 for tool in qs git pipewire wireplumber upower brightnessctl ddcutil nmcli busctl wpctl pw-dump timeout python3; do
     printf '%s' "$separator"
-    json_string "$tool"
+    _silere_json_string "$tool"
     if command -v "$tool" >/dev/null 2>&1; then printf ':true'; else printf ':false'; fi
     separator=,
 done
-printf '},"integration":{"notifications":'; json_string "$notifications"
-printf ',"autostart":'; json_string "$autostart"
+printf '},"integration":{"notifications":'; _silere_json_string "$notifications"
+printf ',"autostart":'; _silere_json_string "$autostart"
 printf ',"conflicts":['
 separator=""
 while IFS= read -r name; do
     [ -n "$name" ] || continue
-    printf '%s' "$separator"; json_string "$name"; separator=,
+    printf '%s' "$separator"; _silere_json_string "$name"; separator=,
 done <<< "$competing"
 printf ']},"devices":%s}\n' "$live"

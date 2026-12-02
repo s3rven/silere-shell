@@ -4049,6 +4049,7 @@ shift 5
 if [ "$1 $2" = "settings list" ] && [ "$#" -eq 3 ] && [ -z "$3" ]; then echo 'settings list ""'; exit 0; fi
 case "$1 $2 ${3-}" in
     "settings set lockCommandCustom") [ "$#" -eq 4 ] || exit 2; printf '<%s>\n' "$4" ;;
+    "indicators showClickable audit") [ "$#" -eq 8 ] || exit 2; printf '%s\n' "$*" ;;
     "audio status "*) printf '%s\n' '{"output":{"ready":true,"name":"Desk \"volume\":99,\"muted\":true","volume":40,"muted":false},"input":{"ready":false,"name":"","volume":0,"muted":true}}' ;;
     "settings toggle frob") printf '%s\n' "error: unknown setting 'frob'; try \`list\`" ;;
     "settings get frob") printf '%s\n' "error: unknown setting 'frob'; try \`list\`" ;;
@@ -4103,6 +4104,9 @@ STUB
     verb "osd show x Copied -1" osd x Copied
     verb "osd show x Fan 40" osd x Fan 40%
     verb "osd show x Fan 7" osd x Fan 007
+    verb "indicators set audit x Plain" indicator set audit x Plain
+    verb 'indicators showClickable audit x Click true 60 {"argv":["/tmp/tool with space","--verbose","a\"b\\c","","one\u000atwo"]}' \
+        indicator set audit x Click --warn --for 60 --click '/tmp/tool with space' --verbose 'a"b\c' '' $'one\ntwo'
     verb "settings get osdTimeout" get osdTimeout
     verb "settings set osdTimeout 3000" set osdTimeout 3000
     verb "<--help>" set lockCommandCustom --help
@@ -4122,7 +4126,8 @@ STUB
     for bad in "volume -5" "volume loud" "mic up down" "tray x" "dismiss x" "menu a b" "get" "set osdTimeout" \
             "settings --x" "toggle a b" "osd x" "osd x y 101" "osd x y loud" "osd x y 5 6" \
             "stop x" "restart x" "status x" "link x" "uninstall x" "log x" "use --x" "version x" "help x" \
-            "update --check" "media" "media loud" "brightness loud" "brightness 1000" "brightness up down"; do
+            "update --check" "media" "media loud" "brightness loud" "brightness 1000" "brightness up down" \
+            "indicator set audit x --click"; do
         # shellcheck disable=SC2086 # each case is its own word list
         out="$(cli $bad 2>&1)" && fail "silere $bad succeeded"
         case "$out" in *"usage: silere ${bad%% *}"*) ;; *) fail "silere $bad did not name its usage: $out" ;; esac

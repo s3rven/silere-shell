@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- A script's bar indicator can respond to a click. End `silere indicator set` with `--click <program> [args...]`
+  to attach a command.
 - Test the microphone from Volume › Input in the dropdown or Home. The level meter runs until you stop the test
   or leave the input controls.
 - The scripting guide ends with recipes: a word on screen when a long command ends (fish and zsh), a mark in the

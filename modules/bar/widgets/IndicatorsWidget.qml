@@ -21,6 +21,7 @@ Row {
         // rebuilt every pill
         model: Indicators.items.map(i => i.name)
         Pill {
+            id: pill
             required property string modelData
             readonly property var mark: Indicators.items.find(i => i.name === modelData) ?? { glyph: "", label: "" }
             anchors.verticalCenter: parent ? parent.verticalCenter : undefined
@@ -34,6 +35,17 @@ Row {
             glyphColor: mark.warn ? Theme.barWarning : Theme.barSubtext
             textColor: Theme.barSubtext
             accessibleName: mark.label.length > 0 ? modelData + ": " + mark.label : modelData
+            interactive: (mark.click?.length ?? 0) > 0
+            pressed: _click.pressed
+            onActivated: if (pill.canActivate) Indicators.activate(pill.modelData)
+
+            TapHandler {
+                id: _click
+                enabled: pill.canActivate
+                acceptedButtons: Qt.LeftButton
+                gesturePolicy: TapHandler.ReleaseWithinBounds
+                onTapped: pill.activated()
+            }
         }
     }
 }

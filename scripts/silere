@@ -60,7 +60,7 @@ Control the running shell
   osd <glyph> <text> [0-100]
                          Show a script's own message in the OSD, with a level bar if given
   theme <image>          Take the accent from a picture, on the neutral theme
-  indicator set <name> <glyph> [text] [--warn] [--for <seconds>]
+  indicator set <name> <glyph> [text] [--warn] [--for <seconds>] [--click <program> [args...]]
                          Show a script's own mark in the bar; indicator clear <name> removes it
   get <setting>          Print a setting, or a quick action's state (get wifi)
   set <setting> <value>  Change a setting, or set a quick action (set keep-awake 30m)
@@ -1008,28 +1008,47 @@ case "$command_name" in
         esac
         ;;
     indicator)
+        indicator_usage='indicator set <name> <glyph> [text] [--warn] [--for <seconds>] [--click <program> [args...]]'
         case "${1:-}:$#" in
             set:*)
                 shift
-                mark=() warn=false seconds=0
+                mark=() click=() warn=false seconds=0
                 while [ "$#" -gt 0 ]; do
                     case "$1" in
                         --warn) warn=true ;;
                         --for) seconds="${2:-}"; [ "$#" -lt 2 ] || shift ;;
+                        --click)
+                            [[ -n "${2:-}" && "$2" != --* ]] || bad_usage "$indicator_usage"
+                            click=("${@:2}")
+                            break
+                            ;;
                         *) mark+=("$1") ;;
                     esac
                     shift
                 done
                 { [ "${#mark[@]}" -eq 2 ] || [ "${#mark[@]}" -eq 3 ]; } && [[ "$seconds" =~ ^[0-9]{1,8}$ ]] \
-                    || bad_usage "indicator set <name> <glyph> [text] [--warn] [--for <seconds>]"
+                    || bad_usage "$indicator_usage"
                 # the plain form stays on the call a shell started before this update still answers
-                if [ "$warn" = false ] && [ "$seconds" -eq 0 ]; then ipc_call indicators set "${mark[0]}" "${mark[1]}" "${mark[2]:-}"
+                if [ "${#click[@]}" -gt 0 ]; then
+                    click_json="$(
+                        # qs expands a bare bracketed array into several IPC arguments
+                        printf '{"argv":['
+                        separator=''
+                        for arg in "${click[@]}"; do
+                            printf '%s' "$separator"
+                            _silere_json_string "$arg"
+                            separator=','
+                        done
+                        printf ']}'
+                    )"
+                    ipc_call indicators showClickable "${mark[0]}" "${mark[1]}" "${mark[2]:-}" "$warn" "$seconds" "$click_json"
+                elif [ "$warn" = false ] && [ "$seconds" -eq 0 ]; then ipc_call indicators set "${mark[0]}" "${mark[1]}" "${mark[2]:-}"
                 else ipc_call indicators show "${mark[0]}" "${mark[1]}" "${mark[2]:-}" "$warn" "$seconds"
                 fi
                 ;;
             clear:2) ipc_call indicators clear "$2" ;;
             :0|list:1) ipc_call indicators list ;;
-            *) bad_usage "indicator set <name> <glyph> [text] [--warn] [--for <seconds>] | clear <name>" ;;
+            *) bad_usage "$indicator_usage | clear <name>" ;;
         esac
         ;;
     theme)

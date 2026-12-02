@@ -14317,6 +14317,16 @@ ShellRoot {
         Indicators.set("vpn", "󰦝", "")
         root._check(calm && warned && Qt.colorEqual(pills()[0].glyphColor, Theme.barSubtext),
             "an indicator set as a warning draws its glyph in the warning colour until it is set plainly again")
+        const plainPill = pills()[0]
+        const command = ["/tmp/tool with space", "--name", "office\nVPN", ""]
+        const clicked = Indicators.setClickable("vpn", "󰦝", "", true, 0, JSON.stringify({ argv: command })) === "ok"
+            && pills()[0] === plainPill && plainPill.interactive && plainPill.Accessible.role === Accessible.Button
+        const rejected = Indicators.setClickable("vpn", "󰦝", "", false, 0, '{"argv":[1]}') !== "ok"
+            && Indicators.setClickable("vpn", "󰦝", "", false, 0, "not json") !== "ok"
+            && JSON.stringify(plainPill.mark.click) === JSON.stringify(command)
+        Indicators.set("vpn", "󰦝", "")
+        root._check(clicked && rejected && !plainPill.interactive && plainPill.Accessible.role === Accessible.StaticText,
+            "a mark accepts click arguments as strings and becomes passive again after a plain update")
         Indicators.set("brief", "󰔟", "", false, 1)
         const timed = pills().length === 2
         for (let i = 0; i < 40 && pills().length > 1; i++) discoveryClock.wait(50)

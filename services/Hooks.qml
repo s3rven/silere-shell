@@ -153,6 +153,12 @@ Singleton {
         return root._contained ? root._wrapArgv(argv) : argv
     }
 
+    function runAction(argv): void {
+        // a bar action starts while its mark is still under the pointer
+        if (!root._budgetAllows() || !root._claimRunner(argv))
+            console.warn("silere-shell: could not start the indicator action while hook runners are busy")
+    }
+
     function _claimRunner(argv): bool {
         for (let i = 0; i < root._runners.length; i++) {
             const runner = root._runners[i]

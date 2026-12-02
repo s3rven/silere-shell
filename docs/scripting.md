@@ -275,6 +275,14 @@ A new notification replaces the card from the same app with the same tag; `x-dun
 script sets the mark when the state starts and clears it when it ends. Give it `--for <seconds>` when the end may
 come with nothing running to clear it.
 
+End the command with `--click <program> [args...]` to give the mark an action. Put the mark's other options before
+`--click`. Silere passes each argument as given and runs the program on click, within the same limits as a
+[hook](#limits). Setting the mark again replaces its action, so include `--click` on each update that should keep it.
+
+```sh
+silere indicator set build 󰔟 "Build running" --for 600 --click notify-send "Build is still running"
+```
+
 As an example, Claude Code and Codex both stop for hours once a usage window is spent. These scripts put a mark in
 the bar once the five-hour window is half used or the week's is at 80%, saying how much is gone and when it starts
 over, turn it to the warning colour near the end, and let it leave when the window resets. They need `jq`.
