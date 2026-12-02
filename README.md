@@ -23,14 +23,14 @@ notification daemon such as mako or dunst. I use it every day on my own laptop.
 
 - A bar with workspaces and their app icons, the window title, media with a visualizer, a system monitor, the
   tray, network, Bluetooth, volume, brightness, battery, and a clock with a calendar and weather, in the order
-  you choose.
+  you choose. Click network, Bluetooth, volume, brightness, battery or the system monitor for its own dropdown.
 - Notifications with actions and inline replies, grouped conversations, a searchable history and scheduled Do
   Not Disturb. Popups wait during fullscreen games, calls and while you are away.
 - A menu with per-app volume, brightness (external monitors too), Wi-Fi, Bluetooth, VPN, power mode, Night
   Light, battery health and charge limit, Now Playing and Settings.
 - An on-screen display for volume, brightness and power mode, and alerts for a low battery, a hot CPU or a
   nearly full disk.
-- Screenshots, screen recording with a stop button on the bar, and a color picker, through grim, wf-recorder and
+- Screenshots, screen recording with a stop button on the bar, and a colour picker, through grim, wf-recorder and
   hyprpicker.
 - Colours from your wallpaper through Matugen, or a neutral dark theme with your own accent.
 - Signed updates with rollback, `silere doctor` for setup checks, and a preview that runs in a window.
@@ -91,6 +91,8 @@ daemon. Stop those, then let it start Silere, or run `silere run` later. The
 | Calendar | Click the clock |
 | Notification history | Right-click the clock |
 | Now Playing | Right-click the media widget |
+| Wi-Fi, volume, brightness and the rest | Click its widget on the bar |
+| Screenshot, recording, colour picker | Quick actions; `silere ipc capture screenshot` for a key |
 | Settings | Open the menu and choose Settings; Ctrl+F searches |
 
 Panels work from the keyboard too: Tab moves, Enter activates and Escape steps back, then closes. Settings
@@ -98,7 +100,7 @@ apply as you change them and are saved in `~/.config/silere-shell/settings.json`
 Settings › System › Devices picks which ones have a bar.
 
 <p align="center">
-  <img src="assets/shot-settings.webp" alt="Silere's Settings page in the menu" width="72%"/>
+  <img src="assets/shot-controls.webp" alt="Quick actions with screenshot, recording and colour picker, the volume dropdown, and the Settings Theme page" width="100%"/>
 </p>
 
 `silere doctor` checks your setup without changing anything, `silere update` checks for a signed release, and
