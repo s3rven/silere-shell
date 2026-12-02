@@ -2888,6 +2888,16 @@ test_menu_keybind_plan() (
     assert_eq free "$(verdict 'bind = SUPER_SHIFT, slash, exec, foot' 'SUPER CTRL')" "one modifier apart"
     assert_eq "Mod+Shift+M" "$(bash -c 'SILERE_SCRIPT_LIB_ONLY=1 source "$1"; _niri_combo "SUPER SHIFT" m' \
         _ "$ROOT/scripts/install.sh")" "niri hint follows the configured keys"
+    shot_verdict() { # $1 = line under test: is a bare Print free for the screenshot bind?
+        printf '%s\n' "$1" > "$TMP/keybind-probe.conf"
+        MENU_BIND_MODS="" MENU_BIND_KEY=Print bash -c '
+            SILERE_SCRIPT_LIB_ONLY=1 source "$1"
+            _bind_taken "$2" && printf taken || printf free
+        ' _ "$ROOT/scripts/install.sh" "$TMP/keybind-probe.conf"
+    }
+    assert_eq taken "$(shot_verdict 'bind = , Print, exec, grimblast copy area')" "a bare Print bind"
+    assert_eq taken "$(shot_verdict 'bind = $mod, print, exec, hyprshot')" "Print behind a variable modifier"
+    assert_eq free "$(shot_verdict 'bind = SUPER, Print, exec, hyprshot')" "Print with a modifier leaves the bare key"
 
     printf 'monitor=,preferred,auto,1\n' > "$conf"
     before="$(<"$conf")"
@@ -2899,6 +2909,32 @@ test_menu_keybind_plan() (
         *) fail "dry run did not plan the menu keybind for a free key" ;;
     esac
     assert_eq "$before" "$(<"$conf")" "keybind dry run left the config unchanged"
+
+    # Print for a screenshot rides with the menu bind once grim and slurp are installed, unless something holds the key
+    local tools="$TMP/keybind-tools" shot
+    mkdir -p "$tools"
+    printf '#!/bin/sh\n' > "$tools/grim"
+    printf '#!/bin/sh\n' > "$tools/slurp"
+    chmod +x "$tools/grim" "$tools/slurp"
+    shot="qs ipc -p '$home/.config/silere-shell/shell.qml' call capture screenshot"
+    out="$(HOME="$home" XDG_CONFIG_HOME="$home/.config" SILERE_HYPR_CONFIG="$conf" PATH="$tools:$PATH" \
+        bash "$ROOT/scripts/install.sh" --dry-run </dev/null 2>&1)"
+    case "$out" in
+        *"append to $conf: bind = , Print, exec, $shot"*) ;;
+        *) fail "dry run did not plan the screenshot bind with grim and slurp installed: $out" ;;
+    esac
+    printf 'bind = , Print, exec, grimblast copy area\n' > "$dir/binds.conf"
+    out="$(HOME="$home" XDG_CONFIG_HOME="$home/.config" SILERE_HYPR_CONFIG="$conf" PATH="$tools:$PATH" \
+        bash "$ROOT/scripts/install.sh" --dry-run </dev/null 2>&1)"
+    case "$out" in
+        *"Print, exec, qs ipc"*) fail "dry run planned Print over a bind that holds it: $out" ;;
+    esac
+    case "$out" in
+        *"append to $conf: bind = SUPER, slash, global, silere:menu"*) ;;
+        *) fail "a taken Print cost the menu bind its plan: $out" ;;
+    esac
+    rm -f "$dir/binds.conf"
+    assert_eq "$before" "$(<"$conf")" "screenshot bind dry runs left the config unchanged"
 
     if HOME="$home" XDG_CONFIG_HOME="$home/.config" SILERE_HYPR_CONFIG="$conf" \
             SILERE_MENU_BIND_KEY=$'slash\nexec-once=unexpected' \
@@ -2939,6 +2975,19 @@ test_menu_keybind_plan() (
         *) fail "a stock Lua config with no execs.lua was not offered autostart: $out" ;;
     esac
     assert_eq "$before" "$(<"$dir/hyprland.lua")" "a dry run leaves a Lua config unchanged"
+    out="$(HOME="$home" XDG_CONFIG_HOME="$home/.config" SILERE_HYPR_CONFIG="$dir/hyprland.lua" PATH="$tools:$PATH" \
+        bash "$ROOT/scripts/install.sh" --dry-run </dev/null 2>&1)"
+    case "$out" in
+        *"append to $dir/hyprland.lua: "'hl.bind("Print", hl.dsp.exec_cmd("'"$shot"'"), { description = "Take a screenshot" })'*) ;;
+        *) fail "a stock Lua config was not offered the screenshot bind: $out" ;;
+    esac
+    printf 'hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m region"))\n' > "$dir/binds.lua"
+    out="$(HOME="$home" XDG_CONFIG_HOME="$home/.config" SILERE_HYPR_CONFIG="$dir/hyprland.lua" PATH="$tools:$PATH" \
+        bash "$ROOT/scripts/install.sh" --dry-run </dev/null 2>&1)"
+    case "$out" in
+        *'hl.bind("Print", hl.dsp.exec_cmd("qs ipc'*) fail "a Lua config that binds Print was offered it again: $out" ;;
+    esac
+    rm -f "$dir/binds.lua"
 
     # data-driven binds in another file count, and a comment naming the key does not
     printf -- '-- SUPER + slash used to open the launcher\n' > "$dir/binds.lua"

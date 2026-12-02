@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- On Hyprland the installer offers Print for a screenshot along with the menu key, when grim and slurp are
+  installed and nothing else is bound to Print.
 - docs/from-waybar.md says where each Waybar module, `custom/*` script and mako, dunst or swaync rule goes in Silere.
 - Send one app's sound to another output: in the volume dropdown's Apps tab, the arrow beside an app's slider lists
   the outputs. The app stays there next time it plays; pick the default output and it follows the default again.

@@ -67,7 +67,8 @@ each question that follows and prints it; no asks at every step. It:
   `spawn-at-startup` in niri's config. A Lua edit is checked with `Hyprland --verify-config` and taken back if
   Hyprland rejects it; niri's edit is checked with `niri validate` before it is written. A Lua config ending in
   `return` gets the line to add yourself
-- on Hyprland, offers Super + / for the menu unless that key is taken, and offers to turn off Hyprland's fade on
+- on Hyprland, offers Super + / for the menu unless that key is taken, with Print for a screenshot when grim and
+  slurp are installed and nothing holds that key, and offers to turn off Hyprland's fade on
   Silere's popups, which animate themselves, unless your config already sets how Silere's layers animate. On
   niri it prints the menu bind to put inside your `binds` block
 - with a Lua config, offers Silere's window motion (default no): `hyprland/silere-motion.lua` sets the window,

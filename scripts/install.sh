@@ -1827,9 +1827,27 @@ MENU_BIND_KEY="${SILERE_MENU_BIND_KEY:-slash}"
 MENU_BIND_SHOWN="qs ipc -p $(_silere_pasteable "$ROOT/shell.qml") call menu toggle"
 # the shell silere run starts answers this global shortcut, so a press starts no qs process; niri has none
 HYPR_BIND="bind = $MENU_BIND_MODS, $MENU_BIND_KEY, global, silere:menu"
+shot_bind=false
 # a Lua bind lists no arguments in hyprctl, so only its description names it on the Keybinds page
 LUA_BIND_SHOWN="hl.bind($(_lua_string "$MENU_BIND_MODS + $MENU_BIND_KEY"), hl.dsp.global(\"silere:menu\"), { description = \"Open or close the Silere menu\" })"
 NIRI_BIND_SHOWN="$(_niri_combo "$MENU_BIND_MODS" "$MENU_BIND_KEY") { spawn \"sh\" \"-c\" $(_lua_string "$MENU_BIND_SHOWN"); }"
+# Print for a screenshot goes in with the menu bind while grim and slurp are installed and nothing holds the key;
+# niri binds Print to its own screenshot
+SHOT_BIND_CMD="qs ipc -p $(_silere_pasteable "$ROOT/shell.qml") call capture screenshot"
+HYPR_SHOT_BIND="bind = , Print, exec, $SHOT_BIND_CMD"
+LUA_SHOT_BIND="hl.bind(\"Print\", hl.dsp.exec_cmd($(_lua_string "$SHOT_BIND_CMD")), { description = \"Take a screenshot\" })"
+MENU_BIND_ASK="Bind $MENU_BIND_MODS + $MENU_BIND_KEY to open the Silere menu?"
+if [ -n "$HYPR_CONFIG" ] && command -v grim >/dev/null 2>&1 && command -v slurp >/dev/null 2>&1; then
+    if [[ "$HYPR_CONFIG" == *.lua ]]; then MENU_BIND_MODS="" MENU_BIND_KEY=Print _lua_bind_taken || shot_bind=true
+    else MENU_BIND_MODS="" MENU_BIND_KEY=Print _menu_bind_taken || shot_bind=true
+    fi
+fi
+HYPR_BIND_BLOCK="$HYPR_BIND" LUA_BIND_BLOCK="$LUA_BIND_SHOWN"
+if $shot_bind; then
+    MENU_BIND_ASK="Bind $MENU_BIND_MODS + $MENU_BIND_KEY to open the Silere menu and Print to take a screenshot?"
+    HYPR_BIND_BLOCK+=$'\n'"$HYPR_SHOT_BIND"
+    LUA_BIND_BLOCK+=$'\n'"$LUA_SHOT_BIND"
+fi
 
 if [ "$receipt_compositor" = niri ]; then
     # niri takes one binds block, so a second one appended at the top level is a
@@ -1850,11 +1868,13 @@ elif [[ "$HYPR_CONFIG" == *.lua ]] && _lua_bind_taken; then
     _warn "  $LUA_BIND_SHOWN"
 elif [[ "$HYPR_CONFIG" == *.lua ]] && _dry; then
     _would "append to $HYPR_CONFIG: $LUA_BIND_SHOWN"
+    $shot_bind && _would "append to $HYPR_CONFIG: $LUA_SHOT_BIND"
 elif [[ "$HYPR_CONFIG" == *.lua ]]; then
-    if _ask "Bind $MENU_BIND_MODS + $MENU_BIND_KEY to open the Silere menu?"; then
+    if _ask "$MENU_BIND_ASK"; then
         _backup "$HYPR_CONFIG"
-        if _append_lua_block "$HYPR_CONFIG" '-- silere-shell keybind begin' '-- silere-shell keybind end' "$LUA_BIND_SHOWN"; then
+        if _append_lua_block "$HYPR_CONFIG" '-- silere-shell keybind begin' '-- silere-shell keybind end' "$LUA_BIND_BLOCK"; then
             _ok "$MENU_BIND_MODS + $MENU_BIND_KEY opens the menu"
+            $shot_bind && _ok "Print takes a screenshot"
             did_keybind=true
             receipt_keybind="$HYPR_CONFIG"
         else
@@ -1862,6 +1882,7 @@ elif [[ "$HYPR_CONFIG" == *.lua ]]; then
         fi
     else
         _skip "skipped — add manually: $LUA_BIND_SHOWN"
+        $shot_bind && _info "  $LUA_SHOT_BIND"
     fi
 elif [ -z "$HYPR_CONFIG" ]; then
     _skip "no Hyprland config found — add manually:"
@@ -1877,16 +1898,19 @@ elif _menu_bind_taken; then
     _warn "  $HYPR_BIND"
 elif _dry; then
     _would "append to $HYPR_CONFIG: $HYPR_BIND"
-elif _ask "Bind $MENU_BIND_MODS + $MENU_BIND_KEY to open the Silere menu?"; then
+    $shot_bind && _would "append to $HYPR_CONFIG: $HYPR_SHOT_BIND"
+elif _ask "$MENU_BIND_ASK"; then
     _reject_unsafe_path "$HYPR_CONFIG"
     _backup "$HYPR_CONFIG"
     printf '\n# silere-shell keybind begin\n%s\n# silere-shell keybind end\n' \
-        "$HYPR_BIND" >> "$HYPR_CONFIG" || _die "could not write $HYPR_CONFIG"
+        "$HYPR_BIND_BLOCK" >> "$HYPR_CONFIG" || _die "could not write $HYPR_CONFIG"
     _ok "$MENU_BIND_MODS + $MENU_BIND_KEY opens the menu"
+    $shot_bind && _ok "Print takes a screenshot"
     did_keybind=true
     receipt_keybind="$HYPR_CONFIG"
 else
     _skip "skipped — add manually: $HYPR_BIND"
+    $shot_bind && _info "  $HYPR_SHOT_BIND"
 fi
 
 # ── layer animations ───────────────────────────────────────────────────────────

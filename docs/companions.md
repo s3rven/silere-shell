@@ -106,7 +106,8 @@ it, or drag a region. It is saved to your Pictures' Screenshots folder and copie
 wl-clipboard). With Satty installed, its notification offers Edit. Install wf-recorder, and Record Screen picks the
 same way; the recording goes to your
 Videos' Screencasts folder, and a red mark with its length sits beside the clock until you click it. Install
-hyprpicker with wl-clipboard, and Pick Color copies the color under the cursor. For a keybind:
+hyprpicker with wl-clipboard, and Pick Color copies the color under the cursor. On Hyprland the installer offers
+Print for a screenshot. For a keybind of your own:
 
 ```lua
 hl.bind("Print", hl.dsp.exec_cmd("silere ipc capture screenshot"))

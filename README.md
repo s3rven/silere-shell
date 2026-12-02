@@ -78,8 +78,8 @@ curl -fsSL https://raw.githubusercontent.com/s3rven/silere-shell/main/scripts/in
 ```
 
 The installer asks before it changes your compositor config and backs up each file it edits. It offers autostart
-and, on Hyprland, Super + / for the menu, and names the lines that still start your old bar and notification
-daemon. Stop those, then let it start Silere, or run `silere run` later. The
+and, on Hyprland, Super + / for the menu and Print for a screenshot, and names the lines that still start your old
+bar and notification daemon. Stop those, then let it start Silere, or run `silere run` later. The
 [installation guide](docs/install.md) has the details, and [Coming from Waybar](docs/from-waybar.md) says where
 each module and your own scripts go.
 
