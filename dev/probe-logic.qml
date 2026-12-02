@@ -13856,11 +13856,12 @@ ShellRoot {
             railItem.labels = Qt.createComponent("file://" + Quickshell.shellDir + "/modules/menu/RailLabelGroup.qml").createObject(railItem)
             railItem.labels.quietItem = railItem
             railItem.forceActiveFocus(Qt.TabFocusReason)
-            const quietOnEntry = railItem.activeFocus && !railPill._show
+            const railRing = root._findTrayNode(railItem, item => item.ringShown !== undefined)
+            const quietOnEntry = railItem.activeFocus && !railPill._show && !railRing.ringShown
             keyboard.toggle.forceActiveFocus(Qt.TabFocusReason)
             railItem.forceActiveFocus(Qt.TabFocusReason)
-            root._check(quietOnEntry && railItem.labels.quietItem === null && railPill._show,
-                "a keyboard open's first rail focus leaves the page heading clear, and the label returns once keys move")
+            root._check(quietOnEntry && railItem.labels.quietItem === null && railPill._show && railRing.ringShown,
+                "a keyboard open's first rail focus shows no ring or label over the selection, and both return once keys move")
             keyboard.toggle.forceActiveFocus(Qt.TabFocusReason)
             railItem.labels = null
             keyboard.input.mouseMove(railItem, 10, 10)

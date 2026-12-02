@@ -84,7 +84,7 @@ Item {
     function focusActiveTab(): void {
         rail._activeTabItem().forceActiveFocus(Qt.TabFocusReason)
     }
-    // a keyboard open: the ring marks where keys start, the label shows once they move
+    // a keyboard open: the keys start on the open tab, which the selection already marks; ring and label wait for them
     function focusEntryTab(): void {
         const item = rail._activeTabItem()
         _railLabels.quietItem = item

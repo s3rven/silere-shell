@@ -42,7 +42,13 @@ Item {
     Accessible.focusable: true
     Accessible.selected: root.active
     Accessible.onPressAction: root.tapped()
-    KeyboardFocus { id: _keys; listNavigation: true; onActivated: root.tapped() }
+    // a keyboard open lands here with the selection already marking it: the ring, like the label, waits for a key
+    KeyboardFocus {
+        id: _keys
+        listNavigation: true
+        ringShown: !(root.labels && root.labels.quietItem === root)
+        onActivated: root.tapped()
+    }
     Keys.onRightPressed: event => { event.accepted = true; root.entered() }
     function restoreFocusFrom(container: Item): bool { return _keys.restoreFrom(container) }
 

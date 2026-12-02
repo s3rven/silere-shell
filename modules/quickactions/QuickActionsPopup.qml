@@ -214,7 +214,6 @@ FittedPopupWindow {
         function takeFocus(): void {
             _viewport.scrollToTop()
             card.forceActiveFocus()
-            if (QuickActionsState.keyboardEntry) Qt.callLater(card.focusRow, false)
         }
 
         // the card holds the focus as it opens, so the arrows have to reach the rows from here or they do nothing until Tab

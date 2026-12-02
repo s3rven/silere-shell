@@ -49,6 +49,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- The menu or quick actions opened from a keybind no longer ring the open tab or the first row before you press a
+  key; the tab's selection already marks where the keys start, and the ring appears once they move.
 - In Settings › Widgets › Show & order, a click on a widget's row opens its options under it (window title, system
   monitor, network, battery, tray); Workspaces, Clock, Media and Package updates lead to their pages. The
   Indicators page is gone, and `silere settings indicators` opens Show & order.
