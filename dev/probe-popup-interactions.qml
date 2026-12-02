@@ -296,6 +296,17 @@ Item {
             root._check(!panel._recentNavOverlay && !apps.visible && MenuState.recentFilter === ""
                     && panel.pageLayoutW === oneAppWidth,
                 "losing the second sender clears its filter and closes Apps without moving the pane")
+
+            panel.win = { screen: null, width: 360, height: 640 }
+            const search = root._find(panel, item => item.Accessible.name === "Search notifications")
+            const searchY = search?.mapToItem(panel, 0, 0).y
+            if (search) search.text = "First"
+            const clear = waitForControl("Clear matches", Accessible.Button)
+            const heading = clear?.parent.children.find(item => item.text === "Build Manager")
+            root._check(heading && heading.width > 48 && clear.y >= heading.y + heading.height
+                    && Math.abs(search.mapToItem(panel, 0, 0).y - searchY) < 0.5,
+                "on a narrow screen Clear matches leaves room for the heading without moving the search field")
+            if (search) search.text = ""
         }
 
         MenuState.close()

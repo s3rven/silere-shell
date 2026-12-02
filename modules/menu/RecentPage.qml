@@ -314,15 +314,19 @@ PageShell {
         Item {
             id: _header
             width: parent.width
-            height: Metrics.rowHeightFor(32)
+            readonly property int lineHeight: Metrics.rowHeightFor(32)
+            // reserve the second line before typing, so Clear matches cannot move the search field
+            readonly property bool clearBelow: root.hasHistory && root._muteApp.length > 0
+                && width < Settings.fontSize * 20
+            height: lineHeight + (clearBelow ? lineHeight + 4 : 0)
 
             ShellText {
                 id: _headerTitle
                 anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
+                y: (_header.lineHeight - height) / 2
                 width: Math.max(1, Math.min(implicitWidth,
                     (_muteButton.visible ? _muteButton.x - 10
-                        : _clearButton.revealed ? _clearButton.x - 10 : _header.width)
+                        : _clearButton.revealed && !_header.clearBelow ? _clearButton.x - 10 : _header.width)
                     - (root.rowCount > 0 ? _countChip.width + 9 : 0)))
                 text: root._muteApp.length > 0 ? Notifications.appLabel(root._muteApp) : "Notifications"
                 color: Theme.text
@@ -360,9 +364,10 @@ PageShell {
                 readonly property bool muted: ShellSettings.notifAppMuted(root._muteApp)
                 readonly property bool _interactive: visible && enabled
                 visible: root._muteApp.length > 0
-                anchors.right: _clearButton.revealed ? _clearButton.left : parent.right
-                anchors.rightMargin: _clearButton.revealed ? 8 : 0
-                anchors.verticalCenter: parent.verticalCenter
+                readonly property bool besideClear: _clearButton.revealed && !_header.clearBelow
+                anchors.right: besideClear ? _clearButton.left : parent.right
+                anchors.rightMargin: besideClear ? 8 : 0
+                anchors.verticalCenter: _headerTitle.verticalCenter
                 width: _muteRow.implicitWidth + 20
                 height: Metrics.rowHeightFor(30)
                 radius: Theme.radiusControl
@@ -426,7 +431,8 @@ PageShell {
             ConfirmButton {
                 id: _clearButton
                 anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: (_header.lineHeight - height) / 2
                 shown: root.rowCount > 0
                 glyph: "󰆴"
                 label: root.searching ? "Clear matches"

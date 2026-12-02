@@ -115,6 +115,8 @@ settings file carries its own `__version` and migrates separately.
 - Notification history is saved at least every two seconds while notifications keep coming, so a logout in a flood
   no longer loses everything since it began.
 - With a single app in notification history, its page offers Mute too, instead of only once a second app arrives.
+- On a narrow screen, searching one app's notification history puts Clear matches on its own line, so the app's name
+  is no longer squeezed out beside Mute.
 - Enter on a notification history entry with nothing more to show goes to its app, as on a popup card.
 - An empty notification history, while another daemon receives notifications, names it and points to `silere doctor`
   instead of promising notifications will appear.
