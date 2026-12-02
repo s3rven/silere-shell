@@ -200,11 +200,10 @@ when you save it. A value Silere can't use, or a key it doesn't know, stays at i
 | Bar | Layout | Position, size, shape and hover |
 | | Underline | Line and event glow |
 | | Spacing | Gaps and dividers |
-| Widgets | Show & order | Choose and reorder bar widgets |
+| Widgets | Show & order | Choose and reorder bar widgets, and each one's options |
 | | Workspaces | Markers, labels and app icons |
 | | Clock | Date, time, calendar and weather |
 | | Media | Track details and visualizer |
-| | Indicators | Window title, status and system |
 | Feedback | Notifications | Popups and quiet hours |
 | | History | Saved notifications and muted apps |
 | | OSD | Volume and brightness feedback |

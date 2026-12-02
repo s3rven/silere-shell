@@ -1,0 +1,90 @@
+# Coming from Waybar
+
+[All docs](README.md) · [Installation](install.md) · [Everyday use](usage.md) · [Scripting](scripting.md)
+
+Silere takes the place of Waybar and of the notification daemon beside it (mako, dunst or swaync). There is no
+config file to port: the widgets are built in, and you set them up in Settings. This page says where each part
+of a Waybar setup went.
+
+Remove the lines that start Waybar and your notification daemon from your compositor config; the installer and
+`silere doctor` name them. Silere runs on Hyprland and niri, not on Sway.
+
+## Modules
+
+Settings › Widgets › Show & order turns widgets on and off and drags them between Left, Center and Right, which
+is what `modules-left`, `modules-center` and `modules-right` did. Click a widget's row there for its options.
+
+| Waybar module | In Silere |
+|---|---|
+| `hyprland/workspaces`, `niri/workspaces` | Workspaces. Five show to start, as `persistent-workspaces` would; Settings › Widgets › Workspaces has app icons, numbers and how many show |
+| `hyprland/window`, `niri/window` | Window title, off to start |
+| `hyprland/submap` | The submap's name appears after the workspaces while you are in one; click it to leave |
+| `hyprland/language`, `niri/language` | Keyboard layout, off to start; a click moves to the next layout |
+| `clock` | Clock. Click it for the calendar, right-click for notification history; the date, seconds and 12-hour time are under Settings › Widgets › Clock |
+| `battery`, `upower` | Battery. Its dropdown has the power modes, the last day's charge and, where UPower supports one, a charge limit |
+| `power-profiles-daemon` | Power mode in the battery's dropdown and in Quick actions, or `silere toggle power-mode` |
+| `backlight` | Brightness. Scroll on it, or click for sliders; external monitors join in with `ddcutil` |
+| `pulseaudio`, `wireplumber` | Volume. Click for outputs, the microphone and each app's volume, middle-click to mute, right-click for pavucontrol |
+| `network` | Network, through NetworkManager only: Wi-Fi, Ethernet and VPN in its dropdown |
+| `bluetooth` | Bluetooth, off to start; devices, pairing and their batteries in its dropdown |
+| `cpu`, `memory`, `temperature`, `disk` | System monitor, off to start: one widget for CPU, memory and temperature, with the disk and the busiest processes on a click |
+| `tray` | Tray, on to start. Collapse tray folds it behind an arrow, as a `group` drawer does |
+| `mpris` | Media: the track, play or pause on a click, Now Playing on a right-click |
+| `cava` | The visualizer under Settings › Widgets › Media, with `cava` installed |
+| `idle_inhibitor` | Keep Awake in Quick actions (right-click the active workspace), or `silere toggle keep-awake` on a key |
+| `privacy` | The microphone widget appears, in red, while an app listens, and the clock gets a red mark while the screen is shared |
+| `custom/notification` for swaync | Built in: right-click the clock for history, and Do Not Disturb is in Home and Quick actions |
+| `custom/weather` | Weather in the calendar and beside the clock, off to start, under Settings › Widgets › Clock. It needs no key |
+| `custom/updates` | Package updates, off to start; it counts your distribution's and Flatpak's updates and can run them in your terminal |
+| `custom/power`, wlogout | The power button at the foot of the menu, and `silere lock` for a key |
+| `user`, `load`, `gamemode`, `mpd`, `systemd-failed-units`, `image` | Not there. A script can show any of them as [its own mark](#your-own-modules) |
+
+## Your own modules
+
+Silere runs no command on a timer, so a `custom/*` module's script moves the other way: instead of Waybar asking
+it for text every few seconds, the script tells Silere when something changed.
+
+```sh
+silere indicator set vpn 󰦝 "office"     # show or update the mark named vpn
+silere indicator clear vpn              # take it down
+```
+
+| In Waybar | With Silere |
+|---|---|
+| `"exec"` with `"interval"` | Run the script from a systemd user timer, or from whatever changes the state, and have it call `silere indicator set` |
+| `"exec"` that keeps printing lines | Pipe each line into `silere indicator set` in a `while read` loop |
+| `"signal"` and `pkill -RTMIN+8 waybar` | Call `silere indicator set` at that point; there is nothing to signal |
+| `"return-type": "json"` with a `class` | `--warn` draws the glyph in the warning colour; there are no other classes |
+| `"on-click"` | A mark has no click. Bind a key, or use a [hook](scripting.md#hooks) |
+| `"exec-if"`, `"hide-empty-text"` | `silere indicator clear` when there is nothing to show |
+
+A mark is one glyph and up to 32 characters of text, six marks at most, and `--for <seconds>` takes one down by
+itself. [Scripting](scripting.md#a-mark-in-the-bar) has a full example, and [hooks](scripting.md#hooks) run your
+programs when the battery, network, media, workspace or theme changes.
+
+## Looks
+
+There is no `style.css`. Settings › Appearance › Theme takes the colours from your wallpaper through Matugen or
+from an accent you pick, and holds the bar's opacity, blur and shadow. Settings › Bar has what `position`,
+`height`, `margin` and `spacing` did: top or bottom, height, a floating bar with its own width and corners, its
+border, and the gaps between widgets. Changes apply as you make them, so there is no reload signal. Fonts and
+sizes are under Settings › Appearance › Interface.
+
+Silere draws one bar per screen. Settings › System › Devices picks which screens get one, as `"output"` did; a
+second bar on the same screen, or a bar on the left or right edge, is not there.
+
+## Notifications
+
+Silere answers notifications itself, so mako, dunst or swaync must not be running. What their config files did
+is in Settings › Feedback:
+
+| mako, dunst or swaync | In Silere |
+|---|---|
+| Timeouts, position, how many show | Settings › Feedback › Notifications |
+| Rules that silence one app | Mute, on the app's page in notification history |
+| Do Not Disturb, `makoctl mode` | Do Not Disturb in Home or Quick actions, `silere toggle dnd`, and a daily schedule in Settings › Feedback › Notifications |
+| History, `makoctl restore` | Right-click the clock; history is kept across restarts when you turn that on |
+| `makoctl dismiss`, `dunstctl close` | `silere dismiss` and `silere dismiss all` |
+| Scripts that update one notification | The same tags work: `x-canonical-private-synchronous` and `x-dunst-stack-tag` |
+
+Notification sounds and per-app styling are not there.

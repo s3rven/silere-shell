@@ -9,6 +9,7 @@ if something is broken.
 |---|---|
 | See what Silere is and whether it fits | [The README](../README.md) |
 | Pick a launcher, lock screen and wallpaper tool to go with it | [Companions](companions.md) |
+| Move over from Waybar and mako, dunst or swaync | [Coming from Waybar](from-waybar.md) |
 | Know why some things are left out | [Decisions](decisions.md) |
 
 ## Using

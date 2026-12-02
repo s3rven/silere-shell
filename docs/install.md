@@ -88,7 +88,7 @@ silere run
 
 `silere run` names any other bar it finds still running. The installer and `silere doctor` also name the lines
 in your compositor config that start one at login, and a notification daemon D-Bus would start on its own, with
-the command that keeps it off.
+the command that keeps it off. [Coming from Waybar](from-waybar.md) says where each of its modules went.
 
 If `silere` is not found, run it by its full path, `~/.config/silere-shell/scripts/silere run`, or the path the
 installer printed. The bar should appear; click the active workspace for the menu, or the clock for the

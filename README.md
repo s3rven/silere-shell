@@ -80,7 +80,8 @@ curl -fsSL https://raw.githubusercontent.com/s3rven/silere-shell/main/scripts/in
 The installer asks before it changes your compositor config and backs up each file it edits. It offers autostart
 and, on Hyprland, Super + / for the menu, and names the lines that still start your old bar and notification
 daemon. Stop those, then let it start Silere, or run `silere run` later. The
-[installation guide](docs/install.md) has the details.
+[installation guide](docs/install.md) has the details, and [Coming from Waybar](docs/from-waybar.md) says where
+each module and your own scripts go.
 
 ## First steps
 
@@ -117,7 +118,8 @@ Silere's Lock action runs whichever locker you have. [Decisions](docs/decisions.
 ### Can I add my own widgets or plugins?
 
 Not as plugins: Silere loads no outside code. A script can put a mark in the bar (`silere indicator`), show a
-message in the OSD (`silere osd`), run on events through hooks, and change any setting.
+message in the OSD (`silere osd`), run on events through hooks, and change any setting. The scripting guide's
+[example](docs/scripting.md#a-mark-in-the-bar) puts Claude Code and Codex usage limits in the bar.
 
 ### Does it run on GNOME, KDE, Sway or X11?
 
