@@ -14,7 +14,7 @@ settings file carries its own `__version` and migrates separately.
 ### Added
 
 - What clicks do, at the foot of Settings › Widgets › Show & order, lists each bar widget's click, right-click,
-  middle-click and scroll.
+  middle-click and scroll. The welcome on a first start says where it is.
 - Settings › System › Keybinds offers a key for a screenshot (Print), a recording and the color picker, as a line to
   paste, and names a bind that already runs one.
 - On Hyprland the installer offers Print for a screenshot along with the menu key, when grim and slurp are

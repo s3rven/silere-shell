@@ -111,7 +111,8 @@ Singleton {
             && (!NotifWatch.armed || (NotifWatch.settled && NotifWatch.conflict.length === 0))
         onTriggered: {
             if (root._send("Welcome to Silere",
-                "Click the active workspace to open the menu, or right-click it for quick actions.",
+                "Click the active workspace for the menu, right-click it for quick actions. "
+                    + "Settings › Widgets › Show & order lists every widget's clicks.",
                 "normal", "dialog-information", "menu")) ShellSettings.markFirstRunSeen()
         }
     }
