@@ -33,8 +33,9 @@ Item {
     Accessible.name: "Battery charge over the last 24 hours"
     Accessible.description: root.runs.some(r => r.plugged) ? "Plugged-in time is shaded" : ""
 
-    function objectPath(native: string): string {
-        return "/org/freedesktop/UPower/devices/battery_" + native.replace(/[^A-Za-z0-9_]/g, "_")
+    // not "native": Qt 6.10 still reserves the word and refuses the whole file
+    function objectPath(name: string): string {
+        return "/org/freedesktop/UPower/devices/battery_" + name.replace(/[^A-Za-z0-9_]/g, "_")
     }
 
     // UPower answers newest first as [time, percent, state]; state 0 is the empty mark it writes at each boot
