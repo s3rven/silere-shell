@@ -53,13 +53,25 @@ function _v5ToV6(input) {
     return out
 }
 
+// from 1.11 a new profile starts with the bar the README shows: floating at two thirds of the screen, outlined, with
+// the system monitor's rings (its shadow stays a choice: it costs 8 MB). A file written before saved none of these
+// while they were at their old defaults, so each is pinned there: nobody's bar moves on an update
+const _v6Look = { barFloating: false, barWidth: 0.9, barGap: 4, barHeight: 36, barRadius: 14, barBorderVisible: false,
+    barLineStrength: 1.0, barShowSystem: false, systemShowTemp: false, systemRings: false }
+function _v6ToV7(input) {
+    const out = _copy(input)
+    for (const key in _v6Look) if (out[key] === undefined) out[key] = _v6Look[key]
+    return out
+}
+
 const registry = [
     { from: 0, to: 1, apply: _v0ToV1 },
     { from: 1, to: 2, apply: _v1ToV2 },
     { from: 2, to: 3, apply: _v2ToV3 },
     { from: 3, to: 4, apply: _v3ToV4 },
     { from: 4, to: 5, apply: _v4ToV5 },
-    { from: 5, to: 6, apply: _v5ToV6 }
+    { from: 5, to: 6, apply: _v5ToV6 },
+    { from: 6, to: 7, apply: _v6ToV7 }
 ]
 
 function migrate(input, fromVersion, targetVersion) {

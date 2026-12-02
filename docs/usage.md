@@ -41,7 +41,7 @@ other keybind can run `silere menu`.
 
 - Settings › Widgets › Show & order picks the widgets and their order; click a widget's row for its options. What
   clicks do, at the foot of that page, has this table's first four columns. The
-  window title, system monitor, Bluetooth, keyboard layout and package update widgets start off. The microphone appears while an app is listening; on a desktop the battery shows only
+  window title, Bluetooth, keyboard layout and package update widgets start off. The microphone appears while an app is listening; on a desktop the battery shows only
   while a wireless mouse or keyboard runs low, and names it.
 - A tray app you hide with Hide from bar comes back under Settings › Widgets › Show & order, in the tray's list.
 - With Collapse tray on (the System tray row in Settings › Widgets › Show & order), the tray is an arrow until you rest the pointer on it; its icons
@@ -253,7 +253,7 @@ silere reset --undo             # put back what the last reset replaced
 
 A settings file that won't parse is saved aside, not discarded. A reset leaves hooks, the Matugen palette,
 autostart and the service alone. To reset by hand, stop Silere, back up `settings.json`, replace its contents
-with `{ "__version": 6 }` and start Silere again.
+with `{ "__version": 7 }` and start Silere again.
 
 ## Updates and diagnostics
 

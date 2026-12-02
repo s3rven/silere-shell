@@ -65,11 +65,11 @@ Singleton {
     property bool   barShowBluetooth:   false
     property bool   barShowClock:        true
     property bool   barShowKeyboard:     false
-    property bool   barShowSystem:       false
+    property bool   barShowSystem:       true
     property bool   systemShowCpu:       true
     property bool   systemShowMemory:    true
-    property bool   systemShowTemp:      false
-    property bool   systemRings:         false
+    property bool   systemShowTemp:      true
+    property bool   systemRings:         true
     property bool   barShowShellUpdate:  true
     property bool   barShowVolume:       true
     property bool   barShowBrightness:   true
@@ -108,8 +108,8 @@ Singleton {
     property int    notifDefaultTimeout: 5000
     property int    sysAlertTimeout:     10000
     property bool   clockShowDate:       false
-    property bool   barBorderVisible:    false
-    property real   barLineStrength:     1.0
+    property bool   barBorderVisible:    true
+    property real   barLineStrength:     3.0
 
     property bool   underlineGlow:       false
     property string underlineLastStyle:  "static"
@@ -133,12 +133,12 @@ Singleton {
     property bool   barCompact:          false
     property bool   barCenterInGap:      false
     property bool   barHoverHighlight:   false
-    property int    barHeight:           36
+    property int    barHeight:           28
     property int    barIconSize:         12
-    property bool   barFloating:         false
-    property int    barGap:              4
-    property real   barWidth:            0.90
-    property int    barRadius:           14
+    property bool   barFloating:         true
+    property int    barGap:              0
+    property real   barWidth:            0.66
+    property int    barRadius:           10
     property bool   barShadow:           false
     property real   barShadowStrength:   1.0
     property bool   barAccentPills:      false
@@ -387,7 +387,7 @@ Singleton {
     readonly property bool firstRun: _firstRun
     readonly property string settingsError: ConfigStore.error.length > 0
         ? ConfigStore.error : _writeError.length > 0 ? _writeError : _readError
-    readonly property int _settingsVersion: 6
+    readonly property int _settingsVersion: 7
     property var _defaults: ({})
     property real _loadedVersion: _settingsVersion
     property var _futureSettings: ({})

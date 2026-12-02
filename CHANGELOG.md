@@ -68,6 +68,10 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- A new profile starts with the bar the README shows: floating at two thirds of the screen's width, with its
+  outline, at the compact height, and with the system monitor's rings. Shell shadows stay off until you turn them on.
+  A settings file from an earlier version keeps the bar it had (settings schema 7); Restore default settings in
+  Settings › System › Overview moves it to the new look.
 - A Bluetooth device at 20% or less shows its charge in amber in the Bluetooth list and on Home, as the bar's glyph
   does.
 - Now Playing and its entry in the menu's rail show the player's own icon when a track has no cover; a player

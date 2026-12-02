@@ -3438,7 +3438,7 @@ ShellRoot {
             busy: SysInfo._cpuBusySamples, active: SysInfo._active,
             cpuTotal: SysInfo._lastCpuTotal, cpuIdle: SysInfo._lastCpuIdle,
             total: SysInfo.memTotalKb, avail: SysInfo.memAvailKb,
-            hoverValues: ShellSettings.valuesOnHover
+            hoverValues: ShellSettings.valuesOnHover, rings: ShellSettings.systemRings
         }
         ShellSettings.valuesOnHover = false
         // off, so SysInfo stays inactive and keeps the readings written here
@@ -3446,6 +3446,8 @@ ShellRoot {
         ShellSettings.systemShowCpu = true
         ShellSettings.systemShowMemory = true
         ShellSettings.systemShowTemp = false
+        // the readings below are the text style's
+        ShellSettings.systemRings = false
         SysInfo.cpuReady = true
         SysInfo.cpuPct = 0.14
         SysInfo.cpuHigh = false
@@ -3670,6 +3672,7 @@ ShellRoot {
         SysInfo._topLast = topWas.last
         w.destroy()
         ShellSettings.valuesOnHover = was.hoverValues
+        ShellSettings.systemRings = was.rings
         ShellSettings.barShowSystem = was.show
         ShellSettings.systemShowCpu = was.cpu
         ShellSettings.systemShowMemory = was.mem
@@ -3905,6 +3908,8 @@ ShellRoot {
             active: SysInfo._active, ready: SysInfo.cpuReady, pct: SysInfo.cpuPct,
             path: CpuTemp._sensorPath, probed: CpuTemp._probeComplete, temp: CpuTemp.temp
         }
+        // with the monitor off the bar: on, it wants both readings for as long as it shows
+        ShellSettings.barShowSystem = false
         const unwanted = !SysInfo._homeWanted && !CpuTemp._wanted
         ShellSettings.systemShowCpu = true
         ShellSettings.barShowSystem = true
@@ -6955,6 +6960,8 @@ ShellRoot {
             // a write through the fade's behaviour would only start a fade
             const reduceWas = ShellSettings.reduceMotion
             ShellSettings.reduceMotion = true
+            const systemWas = ShellSettings.barShowSystem
+            ShellSettings.barShowSystem = false
             for (const name of ["SystemWidget", "KeyboardWidget"]) {
                 const pill = Qt.createComponent("modules/bar/widgets/" + name + ".qml").createObject(barFixtureHost)
                 pill.shownOpacity = 0.5
@@ -6964,6 +6971,7 @@ ShellRoot {
                     name + " keeps its bar slot while it fades out, as the other pills do, and gives it up once faded")
                 pill.destroy()
             }
+            ShellSettings.barShowSystem = systemWas
             ShellSettings.reduceMotion = reduceWas
         }
         {
@@ -8059,7 +8067,7 @@ ShellRoot {
 
         root._checkCoerce("barHeight", 99999, 60, "an over-range int clamps to its maximum")
         root._checkCoerce("barHeight", -5, 24, "an under-range int clamps to its minimum")
-        root._checkCoerce("barHeight", "tall", 36, "a non-numeric int is refused")
+        root._checkCoerce("barHeight", "tall", 28, "a non-numeric int is refused")
         root._checkCoerce("barHeight", 30, 32, "a stepped int snaps to its grid")
         root._checkCoerce("barGap", 5, 4, "the edge gap snaps to the 4px grid")
         root._checkCoerce("uiScale", 9e99, 1.5, "an over-range real clamps to its maximum")
@@ -8509,6 +8517,14 @@ ShellRoot {
                 && SettingsMigrations.migrate({ barHeight: 40 }, 5, 6).value.trayWidget === false
                 && SettingsMigrations.migrate({ trayWidget: true }, 5, 6).value.trayWidget === true,
             "the tray is on by default, so a new profile shows it unmarked, and a file from before keeps it off")
+        root._check(ShellSettings._defaults.barFloating === true && ShellSettings._defaults.barShowSystem === true
+                && JSON.stringify(SettingsMigrations.migrate({ barWidth: 0.8, barShowSystem: true }, 6, 7).value)
+                    === JSON.stringify({ barWidth: 0.8, barShowSystem: true, barFloating: false, barGap: 4, barHeight: 36,
+                        barRadius: 14, barBorderVisible: false, barLineStrength: 1, systemShowTemp: false, systemRings: false,
+                        __version: 7 })
+                && SettingsMigrations.migrate({}, 5, 7).value.barFloating === false,
+            "a new profile starts with the floating bar and the system monitor, and a file from before keeps the bar it had, "
+                + "each value it chose untouched")
         ShellSettings._firstRun = false
         ShellSettings._readError = readErrorWas
         ShellSettings.trayWidget = trayWas
@@ -16663,8 +16679,15 @@ ShellRoot {
         const settings = {}
         for (const key of ["reduceMotion", "barCompact", "barAutoCompact", "barCenterInGap",
                 "osdEnabled", "osdBarIntegrated", "osdBatteryWarn", "osdChargedNotify", "osdTempWarn",
-                "barShowClock", "barShowVolume", "showWindowTitle"])
+                "barShowClock", "barShowVolume", "showWindowTitle", "barFloating", "barHeight", "barRadius",
+                "barBorderVisible", "barShowSystem"])
             settings[key] = ShellSettings[key]
+        // the widths below were measured on a docked 36 px bar
+        ShellSettings.barFloating = false
+        ShellSettings.barHeight = 36
+        ShellSettings.barRadius = 14
+        ShellSettings.barBorderVisible = false
+        ShellSettings.barShowSystem = false
         const osd = {}
         for (const key of ["showing", "kind", "label", "muted", "icon", "nextIcon", "value"])
             osd[key] = OsdBarState[key]

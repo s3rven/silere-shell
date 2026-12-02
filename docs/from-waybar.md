@@ -28,7 +28,7 @@ is what `modules-left`, `modules-center` and `modules-right` did. Click a widget
 | `pulseaudio`, `wireplumber` | Volume. Click for outputs, the microphone and each app's volume, middle-click to mute, right-click for pavucontrol |
 | `network` | Network, through NetworkManager only: Wi-Fi, Ethernet and VPN in its dropdown |
 | `bluetooth` | Bluetooth, off to start; devices, pairing and their batteries in its dropdown |
-| `cpu`, `memory`, `temperature`, `disk` | System monitor, off to start: one widget for CPU, memory and temperature, with the disk and the busiest processes on a click |
+| `cpu`, `memory`, `temperature`, `disk` | System monitor: one widget for CPU, memory and temperature, with the disk and the busiest processes on a click |
 | `tray` | Tray, on to start. Collapse tray folds it behind an arrow, as a `group` drawer does |
 | `mpris` | Media: the track, play or pause on a click, Now Playing on a right-click |
 | `cava` | The visualizer under Settings › Widgets › Media, with `cava` installed |
@@ -67,8 +67,8 @@ programs when the battery, network, media, workspace or theme changes.
 
 There is no `style.css`. Settings › Appearance › Theme takes the colours from your wallpaper through Matugen or
 from an accent you pick, and holds the bar's opacity, blur and shadow. Settings › Bar has what `position`,
-`height`, `margin` and `spacing` did: top or bottom, height, a floating bar with its own width and corners, its
-border, and the gaps between widgets. Changes apply as you make them, so there is no reload signal. Fonts and
+`height`, `margin` and `spacing` did: top or bottom, height, a floating bar (how it starts) or one docked to the
+edge, its width and corners, its border, and the gaps between widgets. Changes apply as you make them, so there is no reload signal. Fonts and
 sizes are under Settings › Appearance › Interface.
 
 Silere draws one bar per screen. Settings › System › Devices picks which screens get one, as `"output"` did; a
