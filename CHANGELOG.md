@@ -262,6 +262,8 @@ settings file carries its own `__version` and migrates separately.
 - With the visualizer under the bar or in its centre, Playback status no longer draws a progress line under the media
   widget as well; the wave already dims past the play position, as it does in the media widget.
 - A long media title shows an ellipsis while it waits to scroll, not a letter cut in half.
+- On a narrow screen, Now Playing's shuffle and repeat buttons fit beside the transport instead of running off the
+  page's edges.
 - Now Playing's list of players keeps the keyboard on its row when another player comes or goes.
 - Now Playing says Stopped, not Paused, for a player that stopped with its track still loaded.
 - Now Playing's Players list names each player as the header does, by its app's name rather than what it calls itself

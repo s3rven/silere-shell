@@ -496,11 +496,17 @@ PageShell {
             height: 52
 
             Row {
+                id: _transport
+                readonly property bool modeButtons: Media.canShuffle || Media.canLoop
+                readonly property real buttonWidth: _previousBtn.width + _playBtn.width + _nextBtn.width
+                    + (_transport.modeButtons ? _shuffleBtn.width + _repeatBtn.width : 0)
                 anchors.centerIn: parent
-                spacing: 18
+                spacing: Math.max(0, Math.min(18,
+                    (parent.width - _transport.buttonWidth) / (_transport.modeButtons ? 4 : 2)))
 
                 MediaButton {
-                    visible: Media.canShuffle || Media.canLoop
+                    id: _shuffleBtn
+                    visible: _transport.modeButtons
                     glyph: "󰒟"
                     lit: Media.shuffle
                     accessibleName: Media.shuffle ? "Shuffle on" : "Shuffle off"
@@ -509,6 +515,7 @@ PageShell {
                 }
 
                 MediaButton {
+                    id: _previousBtn
                     glyph: "󰒮"
                     accessibleName: "Previous track"
                     available: Media.canGoPrevious
@@ -560,6 +567,7 @@ PageShell {
                 }
 
                 MediaButton {
+                    id: _nextBtn
                     glyph: "󰒭"
                     accessibleName: "Next track"
                     available: Media.canGoNext
@@ -567,7 +575,8 @@ PageShell {
                 }
 
                 MediaButton {
-                    visible: Media.canShuffle || Media.canLoop
+                    id: _repeatBtn
+                    visible: _transport.modeButtons
                     glyph: Media.loopState === MprisLoopState.Track ? "󰑘" : "󰑖"
                     lit: Media.loopState !== MprisLoopState.None
                     accessibleName: Media.loopState === MprisLoopState.Track ? "Repeat this track"
