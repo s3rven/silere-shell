@@ -194,6 +194,9 @@ settings file carries its own `__version` and migrates separately.
 
 #### Bar, workspaces and tray fixes
 
+- Clicking the clock several times in a row opens the calendar again after a click closed it, instead of ignoring
+  every click until a pause; a double click still opens it once. History on the clock's right click and Now Playing
+  on the media widget's do the same.
 - A widget's hover detail, such as the clock's date, no longer folds and reopens as a calendar or menu opened from it
   closes under the pointer.
 - On Hyprland, the window title shows the focused window right after Silere starts, restarts or applies an

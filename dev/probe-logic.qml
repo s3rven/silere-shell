@@ -19808,6 +19808,15 @@ ShellRoot {
             }
             root._check(CalendarState.open && CalendarState.anchorSource === clock,
                 "a double tap on the clock opens the calendar once")
+            // on Hyprland the focus grab takes the click on the bar that closes it, so Qt counts the next tap a repeat
+            CalendarState.close()
+            {
+                const touch = f.input.touchEvent(clock)
+                touch.press(0, clock, 28, 18).commit()
+                touch.release(0, clock, 28, 18).commit()
+            }
+            root._check(CalendarState.open,
+                "a repeat tap on the clock opens the calendar again after a click elsewhere closed it")
             CalendarState.close()
             f.input.mouseClick(clock, 28, 18, Qt.RightButton)
             root._check(MenuState.open && MenuState.activeTab === MenuState.recentTab && MenuState.anchorSource === clock,

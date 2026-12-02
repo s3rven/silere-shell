@@ -303,7 +303,9 @@ Item {
             if (button === Qt.MiddleButton)
                 Media.focusPlayer()
             else if (button === Qt.RightButton) {
-                if (_tap.tapCount === 1) MenuState.toggleTabAt(MenuState.mediaTab, root, root.screen)
+                // a repeat tap may not close what the first opened, as the clock's
+                if (_tap.tapCount === 1 || !(MenuState.open && MenuState.activeTab === MenuState.mediaTab))
+                    MenuState.toggleTabAt(MenuState.mediaTab, root, root.screen)
             } else {
                 Media.togglePlay()
             }

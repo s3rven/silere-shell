@@ -22,7 +22,8 @@ HyprlandFocusGrab {
     // away from it, and without a grab the tap guard swallows that click
     onCleared: {
         const now = Date.now()
-        const overFade = now - grab._reopenedAt < 250
+        // a real click on the bar can come soon after; the empty clear came 20-30 ms in
+        const overFade = now - grab._reopenedAt < 150
         if (popup.open && (OverlayCoordinator.handingOver || popup.ignoringTaps === true || overFade) && grab._retakes < 3) {
             grab._retakes++
             grab._retaking = true

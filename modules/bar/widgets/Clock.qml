@@ -280,7 +280,11 @@ Item {
                 if (x >= 0 && x < _captureMark.width) { Capture.toggleRecording(); return }
             }
             if (button !== Qt.MiddleButton) {
-                if (_tap.tapCount !== 1) return
+                // a double click opens once: a repeat tap may not close what the first opened, but it opens again what a
+                // click on the bar closed between them (Hyprland's grab takes that click, so Qt counts the next a repeat)
+                const shown = button === Qt.RightButton
+                    ? MenuState.open && MenuState.activeTab === MenuState.recentTab : CalendarState.open
+                if (_tap.tapCount !== 1 && shown) return
                 // the missed bell sits here, so the clock is where its History opens
                 if (button === Qt.RightButton) {
                     root._syncMenuAnchor()
