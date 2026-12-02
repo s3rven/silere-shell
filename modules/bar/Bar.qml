@@ -73,7 +73,7 @@ PanelWindow {
     readonly property bool borderOn: borderProgress > 0.001
     // constant, not scaled by shadowProgress: this feeds implicitHeight, so animating it
     // resized the layer-shell window in 4px steps and the bar juddered on every toggle
-    readonly property real effectPad: 24
+    readonly property real effectPad: 36
     // the surface sits barGap from the edge, so the window budgets the gap at both ends or it clips the bar
     readonly property int insetPad: Math.max(8, Metrics.barEdgeInset * 2)
 
@@ -177,8 +177,10 @@ PanelWindow {
                 hollow: Theme.panel.a < 0.999
                 radius: surface.radius
                 atBottom: bar.atBottom
-                blur: 18
-                offset: 4
+                // a wide, dropped shadow under a 28 px bar: at 18/4 it faded out within 12 px and read as a smudge
+                blur: 28
+                offset: 8
+                depth: 1.35
             }
         }
 

@@ -14,10 +14,12 @@ Item {
     property real offset: 4
     // a translucent surface shows its shadow's filled interior through itself, so its set opacity reads ~9% denser
     property bool hollow: false
+    // a thin surface casts a thin band: the bar needs more density than a card for the same depth to read
+    property real depth: 1
 
     readonly property real _strength: ShellSettings.barShadowStrength
     // the strength slider's max is set to land on this ceiling; raising one without the other leaves the top of the slider doing nothing
-    readonly property real _alpha: Math.min(0.38, 0.24 * _strength)
+    readonly property real _alpha: Math.min(0.38, 0.24 * _strength) * root.depth
 
     readonly property real _keyAlpha: _alpha * 0.60
     // the two layers composite, so the ambient share is solved back out of the total —

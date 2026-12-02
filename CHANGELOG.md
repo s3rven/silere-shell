@@ -93,6 +93,8 @@ settings file carries its own `__version` and migrates separately.
   included.
 - Mix, under Settings › Appearance › Theme › Accent, picks its hue on a ring around its degrees, beside Intensity; the
   Mix swatch's spectrum turns the same way, clockwise from the top.
+- With Shell shadows on, the bar casts a deeper shadow that falls further below it, instead of one that faded out a
+  few pixels from its edge.
 
 ### Fixed
 
