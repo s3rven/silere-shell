@@ -1,0 +1,34 @@
+.pragma library
+
+// what a click, a right-click, a middle-click and a scroll do on each bar widget, in the words and the order of the
+// table in docs/usage.md; ci-lint keeps the two the same
+var rows = [
+    ["workspaces", "Switch; on the active one, open the menu", "Quick actions, on the marked workspace", "Send the focused window there", "Switch, once Scroll to switch is on"],
+    ["clock", "Calendar", "Notification history", "Add seconds, the date, or both", ""],
+    ["windowTitle", "", "", "", ""],
+    ["system", "CPU, memory and disk, with the busiest processes", "Your system monitor app", "", ""],
+    ["media", "Play or pause", "Now Playing", "Jump to the player", "Change track"],
+    ["network", "Wi-Fi, Ethernet and VPN", "nm-connection-editor, or nmtui", "", ""],
+    ["bluetooth", "The Bluetooth list", "blueman-manager", "", ""],
+    ["keyboard", "Next layout on every keyboard", "", "", ""],
+    ["volume", "Volume, outputs, input and app volumes", "pwvucontrol or pavucontrol", "Mute", "Volume"],
+    ["microphone", "Mute", "pwvucontrol or pavucontrol", "Next input", "Input level"],
+    ["brightness", "Brightness sliders, the keyboard light, Night Light", "", "", "Every controllable display"],
+    ["battery", "Charge, power modes, the last day's charge and the battery details", "", "", ""],
+    ["indicators", "", "", "", ""],
+    ["updates", "Settings › System › Overview", "Check again", "", ""],
+    ["shellUpdate", "Settings › System › Overview", "", "", ""],
+    ["tray", "The app's menu or window", "Its menu, with Hide from bar", "The app's secondary action", "Passed to the app"]
+]
+var verbs = ["Click", "Right-click", "Middle-click", "Scroll"]
+
+// one widget's controls, a line each; "" for a widget that takes no clicks
+function lines(row) {
+    var parts = []
+    for (var i = 0; i < verbs.length; i++) if (row[i + 1].length > 0) parts.push(verbs[i] + ": " + row[i + 1])
+    return parts.join("\n")
+}
+
+function shown() {
+    return rows.filter(function (row) { return lines(row).length > 0 })
+}

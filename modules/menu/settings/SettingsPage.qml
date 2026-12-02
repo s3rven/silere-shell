@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import "../../../config"
 import "../../../services"
+import "../../../services/BarControls.js" as BarControls
 import "../../common"
 import "../controls"
 
@@ -608,6 +609,36 @@ PageShell {
                 function revealOptions(key: string): void { _widgetList.revealOptions(key) }
 
                 DraggableWidgetList { id: _widgetList; width: parent.width; scroller: root.scroller }
+
+                // the bar shows no hints of its own, so what each widget's clicks do is listed here
+                SectionLabel { label: "CONTROLS" }
+                SettingsCard {
+                    ControlRow {
+                        id: _controlsRow
+                        property bool open: false
+                        glyph: "󰍽"
+                        title: "What clicks do"
+                        status: "Click, right-click, middle-click and scroll"
+                        expandable: true
+                        expanded: _controlsRow.open
+                        onExpandToggled: _controlsRow.open = !_controlsRow.open
+                        onActivated: _controlsRow.open = !_controlsRow.open
+                    }
+                    CollapsibleSection {
+                        id: _controlsFold
+                        expanded: _controlsRow.open
+                        Repeater {
+                            model: _controlsFold.expanded || _controlsFold.layoutPresent ? BarControls.shown() : []
+                            ControlRow {
+                                required property var modelData
+                                glyph: ShellSettings.barWidgetMeta[modelData[0]].glyph
+                                title: ShellSettings.barWidgetMeta[modelData[0]].label
+                                status: BarControls.lines(modelData)
+                                passive: true
+                            }
+                        }
+                    }
+                }
             }
         }
 

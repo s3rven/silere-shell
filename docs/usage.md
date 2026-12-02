@@ -39,7 +39,8 @@ other keybind can run `silere menu`.
 | Shell update | Settings › System › Overview | | | | |
 | Tray | The app's menu or window | Its menu, with Hide from bar | The app's secondary action | Passed to the app | App name, unless widgets are compact |
 
-- Settings › Widgets › Show & order picks the widgets and their order; click a widget's row for its options. The
+- Settings › Widgets › Show & order picks the widgets and their order; click a widget's row for its options. What
+  clicks do, at the foot of that page, has this table's first four columns. The
   window title, system monitor, Bluetooth, keyboard layout and package update widgets start off. The microphone appears while an app is listening; on a desktop the battery shows only
   while a wireless mouse or keyboard runs low, and names it.
 - A tray app you hide with Hide from bar comes back under Settings › Widgets › Show & order, in the tray's list.

@@ -262,6 +262,17 @@ else
   ok "modules" "inventory covers every unconditional external import"
 fi
 
+section "bar controls"
+# Settings › Widgets › Show & order lists what each widget's clicks do in the words of the usage guide's table
+doc_controls="$(awk -F'|' '/^\| Widget \| Click \|/{on=1; getline; next} on && !/^\|/{exit} on {
+    for (i = 3; i <= 6; i++) { gsub(/^ +| +$/, "", $i) }; print $3 "|" $4 "|" $5 "|" $6 }' docs/usage.md)"
+code_controls="$(sed -n 's/^    \["[A-Za-z]*", "\(.*\)"\],\{0,1\}$/\1/p' services/BarControls.js | sed 's/", "/|/g')"
+if [ -z "$doc_controls" ] || [ "$doc_controls" != "$code_controls" ]; then
+  fail "the bar's controls in services/BarControls.js and docs/usage.md differ: $(diff <(printf '%s\n' "$code_controls") <(printf '%s\n' "$doc_controls") | grep '^[<>]' | head -n 4 | tr '\n' ' ')"
+else
+  ok "bar controls" "$(printf '%s\n' "$code_controls" | wc -l) widgets, as the usage guide has them"
+fi
+
 section "hook events"
 # the scan probes exactly these names, so a hook the docs promise but the list lacks would never run
 code_hooks="$(awk '/readonly property var events: \[/{on=1; next} on && /\]/{exit} on' services/Hooks.qml \
