@@ -237,6 +237,7 @@ settings file carries its own `__version` and migrates separately.
 
 #### Menu, Home and settings fixes
 
+- Click-to-capture recognizes windows in named and special workspaces on Hyprland 0.57.
 - With the bar at the bottom, the chosen output or display at the top of Home's volume or brightness choices follows
   the card's rounded corner instead of poking square past it.
 - Opening the menu from a key no longer covers the date at the top of Home with the side rail's label; the

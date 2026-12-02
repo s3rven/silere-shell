@@ -36,11 +36,12 @@ Singleton {
             + "[ -n \"$d\" ] || d=$HOME/" + kind.charAt(0) + kind.slice(1).toLowerCase() + "; dir=" + sub + "; "
     }
 
-    // slurp takes the windows on the workspaces in view as ready-made boxes: a click takes the window or screen under
-    // it, a drag a region
+    // slurp takes ready-made window boxes. Hyprland 0.57 names workspaces by address, and older versions use ids
     readonly property string _region: "g=$({ hyprctl -j monitors; hyprctl -j clients; } 2>/dev/null | awk -F'[][, ]+' '"
-        + "/Workspace\":/ { want = 1 } /\"workspace\":/ { want = 2 } /}/ { want = 0 } "
-        + "/\"id\":/ && want == 1 { on[$3] = 1 } /\"id\":/ && want == 2 && ($3 in on) && !hid { print box } "
+        + "/Workspace\":/ { want = 1 } /\"workspace\":/ { want = 2 } "
+        + "want && (/\"address\":/ || (!key && /\"id\":/)) { key = $0; sub(/^[^:]*: +/, \"\", key); sub(/,$/, \"\", key) } "
+        + "want && /^ *}/ { if (want == 1 && key && key != \"\\\"\\\"\") on[key] = 1; "
+        + "if (want == 2 && key in on && !hid) print box; want = 0; key = \"\" } "
         + "/\"hidden\":/ { hid = /true/ } /\"at\":/ { at = $3 \",\" $4 } /\"size\":/ { box = at \" \" $3 \"x\" $4 }' | slurp -o) || exit 0; "
 
     // the notification is Silere's own card: click opens the shot, Edit opens satty when it is installed
