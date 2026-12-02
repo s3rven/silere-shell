@@ -152,7 +152,7 @@ that need a PIN, and Controller picks one of several Bluetooth adapters.
 | External monitors | Turn on External brightness under Settings › System › Devices; it needs `ddcutil` and DDC/CI switched on in the monitor's menu. The bar's brightness widget then steps every enabled display from its own level, and Home has a slider for each. |
 | Keyboard light | Appears when UPower exposes one. |
 | CPU, memory and disk | The CPU row names the busiest process while the CPU is busy. Click CPU or memory to list what uses the most, refreshed every two seconds, with your system monitor a row below; click disk to open the monitor. |
-| Battery | Click it for the last 24 hours of charge (plugged-in stretches in green, from UPower's history; needs `busctl`), health, stored energy and power draw, per battery or UPS. |
+| Battery | Click it for the last 24 hours of charge (plugged-in time shaded, from UPower's history; needs `busctl`), health, stored energy and power draw, per battery or UPS. |
 | Charge limit | In the battery details when UPower supports it; Charge to full once, offered while plugged in, turns it off until you unplug. Needs `busctl`; Lenovo's conservation mode needs UPower 1.90.10 or newer. |
 
 None of these ask for administrator rights.

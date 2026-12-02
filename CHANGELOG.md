@@ -16,7 +16,8 @@ settings file carries its own `__version` and migrates separately.
 - Screenshot, Record Screen and Pick Color in Quick actions, each shown once its tool is installed (grim and slurp,
   wf-recorder, hyprpicker). A recording shows its length in red beside the clock; click it to stop. Keybinds reach
   them with `silere ipc capture screenshot`, `record` and `pick`.
-- Battery details show the last 24 hours of charge from UPower's own history, plugged-in stretches in green.
+- Battery details chart the last 24 hours of charge from UPower's own history, plugged-in time shaded behind the line;
+  health, stored energy and power use share one line under it instead of a row each.
 - Collapse tray, under the System tray row in Settings › Widgets › Show & order, folds the tray's icons behind an
   arrow that opens them on hover. Pin
   to bar, in an app's tray menu, keeps its icon out beside the arrow; the arrow lights up when a folded app asks for

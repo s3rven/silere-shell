@@ -14758,9 +14758,9 @@ ShellRoot {
         const focusedBefore = limit && limit.activeFocus && limit.checked
         liveBattery.changeRate = 8.5
         batteryHost.input.wait(15)
-        const powerRow = root._findTrayNode(detailsPage, item => item.title === "Power use")
+        const powerFigure = root._findTrayNode(detailsPage, item => String(item.Accessible.name).startsWith("Power use"))
         root._check(focusedBefore && limitControl() === limit && limit.activeFocus
-                && powerRow && powerRow.valueText === "8.5 W",
+                && powerFigure && powerFigure.Accessible.name === "Power use 8.5 W",
             "live battery power updates preserve the same focused charge limit switch")
         BatteryLimit.devices = [Object.assign({}, limitRows[0], { on: false })]
         BatteryLimit._setFullOnce(["BAT1"])

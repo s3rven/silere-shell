@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../../config"
 import "../../services"
+import "../common"
 import "controls"
 
 Column {
@@ -10,12 +11,17 @@ Column {
 
     width: parent ? parent.width : 0
     property var devices: Battery.detailDevices
+    // the battery dropdown draws the chart under its own reading, above the power modes
+    property bool history: true
 
     // built as the details open: a limit changed meanwhile, by the firmware too, shows as it is now
     Component.onCompleted: BatteryLimit.refresh()
 
     // the first battery's last day: a laptop's own, ahead of a UPS
-    BatteryHistory { nativePath: String(root.devices[0]?.nativePath || "") }
+    BatteryHistory {
+        visible: root.history && runs.length > 0
+        nativePath: root.history ? String(root.devices[0]?.nativePath || "") : ""
+    }
 
     Repeater {
         // sensor updates rebind the labels in place, keeping interactive rows and their focus
@@ -41,27 +47,38 @@ Column {
                 valueText: device.reading.charge
                 passive: true
             }
-            ControlRow {
-                visible: device.reading.health.length > 0
-                glyph: "󰣐"
-                title: "Battery health"
-                status: "Compared with original capacity"
-                valueText: device.reading.health
-                passive: true
-            }
-            ControlRow {
-                visible: device.reading.energy.length > 0
-                glyph: "󱊣"
-                title: "Energy"
-                status: "Stored / full: " + device.reading.energy
-                passive: true
-            }
-            ControlRow {
-                visible: device.reading.power.length > 0
-                glyph: "󱐋"
-                title: device.reading.powerLabel
-                valueText: device.reading.power
-                passive: true
+            // the readings as one line of figures, not a row each: three rows of passive text stood taller than the chart
+            Flow {
+                visible: device.reading.health.length > 0 || device.reading.energy.length > 0
+                    || device.reading.power.length > 0
+                x: 14
+                width: Math.max(0, device.width - 26)
+                topPadding: 4
+                bottomPadding: 10
+                spacing: 22
+                Repeater {
+                    model: [{ label: "Health", value: device.reading.health },
+                        { label: "Stored / full", value: device.reading.energy },
+                        { label: device.reading.powerLabel, value: device.reading.power }]
+                        .filter(f => f.value.length > 0)
+                    Column {
+                        id: _figure
+                        required property var modelData
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: _figure.modelData.label + " " + _figure.modelData.value
+                        ShellText {
+                            text: _figure.modelData.label
+                            color: Theme.menuTextQuiet
+                            font.pixelSize: Settings.fontCaption
+                        }
+                        ShellText {
+                            text: _figure.modelData.value
+                            color: Theme.withAlpha(Theme.text, 0.88)
+                            font.pixelSize: Settings.fontLabel
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                }
             }
             ToggleRow {
                 id: _limitRow

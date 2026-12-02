@@ -19,18 +19,19 @@ Item {
     property var points: []
     readonly property bool _wanted: MenuState.open || ControlPopupState.open
 
-    readonly property int _graphH: 56
+    readonly property int _graphH: 44
     readonly property real _x0: 14
     readonly property real _x1: Math.max(_x0 + 1, width - 12)
-    readonly property real _top: 12
+    readonly property real _top: 10
     readonly property real _bottom: _top + _graphH
 
     visible: root.runs.length > 0
     width: parent ? parent.width : 0
-    height: root.runs.length > 0 ? _bottom + _labels.height + 10 : 0
+    height: root.runs.length > 0 ? _bottom + 4 + _ago.implicitHeight + 6 : 0
 
     Accessible.role: Accessible.Graphic
     Accessible.name: "Battery charge over the last 24 hours"
+    Accessible.description: root.runs.some(r => r.plugged) ? "Plugged-in time is shaded" : ""
 
     function objectPath(native: string): string {
         return "/org/freedesktop/UPower/devices/battery_" + native.replace(/[^A-Za-z0-9_]/g, "_")
@@ -79,7 +80,6 @@ Item {
     }
     readonly property var runs: root.runsFor(root.points, Date.now() / 1000, Battery.pct, !Battery.onBattery,
         root._x0, root._x1, root._top, root._bottom)
-    readonly property bool _anyPlugged: root.runs.some(r => r.plugged)
 
     // the tool scan can finish after the details are built
     readonly property bool _ready: root._wanted && root.nativePath.length > 0 && SystemTools.hasBusctl
@@ -103,11 +103,17 @@ Item {
         Component.onDestruction: running = false
     }
 
-    // half and empty: the scale is always the whole battery, so a slope reads the same on every open
-    Hairline {
-        x: root._x0; width: root._x1 - root._x0
-        y: Math.round((root._top + root._bottom) / 2)
-        color: Theme.withAlpha(Theme.text, 0.06)
+    // plugged-in time as a faint band behind the line, so one line reads the whole day and a rise explains itself
+    Repeater {
+        model: root.runs.filter(r => r.plugged)
+        Rectangle {
+            required property var modelData
+            x: modelData.pts[0].x
+            y: root._top
+            width: Math.max(1, modelData.pts[modelData.pts.length - 1].x - x)
+            height: root._graphH
+            color: Theme.withAlpha(Theme.success, 0.09)
+        }
     }
     Hairline {
         x: root._x0; width: root._x1 - root._x0
@@ -121,7 +127,12 @@ Item {
 
         ShapePath {
             strokeWidth: -1
-            fillColor: Theme.withAlpha(Theme.accent, 0.10)
+            fillGradient: LinearGradient {
+                y1: root._top
+                y2: root._bottom
+                GradientStop { position: 0; color: Theme.withAlpha(Theme.accent, 0.20) }
+                GradientStop { position: 1; color: Theme.withAlpha(Theme.accent, 0.0) }
+            }
             PathMultiline {
                 paths: root.runs.map(r => r.pts.concat([Qt.point(r.pts[r.pts.length - 1].x, root._bottom),
                     Qt.point(r.pts[0].x, root._bottom)]))
@@ -129,55 +140,41 @@ Item {
         }
         ShapePath {
             strokeWidth: 1.5
-            strokeColor: Theme.withAlpha(Theme.accent, 0.85)
+            strokeColor: Theme.withAlpha(Theme.accent, 0.9)
             fillColor: "transparent"
             joinStyle: ShapePath.RoundJoin
             capStyle: ShapePath.RoundCap
-            PathMultiline { paths: root.runs.filter(r => !r.plugged).map(r => r.pts) }
-        }
-        ShapePath {
-            strokeWidth: 1.5
-            strokeColor: Theme.withAlpha(Theme.success, 0.85)
-            fillColor: "transparent"
-            joinStyle: ShapePath.RoundJoin
-            capStyle: ShapePath.RoundCap
-            PathMultiline { paths: root.runs.filter(r => r.plugged).map(r => r.pts) }
+            PathMultiline { paths: root.runs.map(r => r.pts) }
         }
     }
 
-    Item {
-        id: _labels
+    // the reading now, where the line ends
+    Rectangle {
+        readonly property var _end: root.runs.length > 0 ? root.runs[root.runs.length - 1].pts.slice(-1)[0] : null
+        visible: _end !== null && Battery.pct > 0
+        width: 7; height: 7; radius: 3.5
+        x: (_end ? _end.x : 0) - width / 2
+        y: (_end ? _end.y : 0) - height / 2
+        antialiasing: true
+        color: Theme.accent
+        border.width: 1.5
+        border.color: Theme.menuCardSolid
+    }
+
+    ShellText {
+        id: _ago
         x: root._x0
         y: root._bottom + 4
-        width: root._x1 - root._x0
-        height: _ago.implicitHeight
-
-        ShellText {
-            id: _ago
-            text: "24 h ago"
-            color: Theme.menuTextQuiet
-            font.pixelSize: Settings.fontCaption
-        }
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 5
-            visible: root._anyPlugged
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 10; height: 2; radius: 1
-                color: Theme.withAlpha(Theme.success, 0.85)
-            }
-            ShellText {
-                text: "Plugged in"
-                color: Theme.menuTextQuiet
-                font.pixelSize: Settings.fontCaption
-            }
-        }
-        ShellText {
-            anchors.right: parent.right
-            text: "Now"
-            color: Theme.menuTextQuiet
-            font.pixelSize: Settings.fontCaption
-        }
+        text: "24 h ago"
+        color: Theme.menuTextQuiet
+        font.pixelSize: Settings.fontCaption
+    }
+    ShellText {
+        anchors.right: parent.right
+        anchors.rightMargin: root.width - root._x1
+        y: root._bottom + 4
+        text: "Now"
+        color: Theme.menuTextQuiet
+        font.pixelSize: Settings.fontCaption
     }
 }
