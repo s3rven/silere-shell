@@ -756,6 +756,50 @@ Singleton {
         }
     }
 
+    // this machine's address on the link in use, read while the network dropdown shows it and again when the link
+    // changes. The last one stays between opens, so the row is there at once and only its figures can move
+    property string localAddress: ""
+    // a link nmcli names no address for: the row leaves instead of standing empty
+    property bool localAddressMissing: false
+    property string _localAddressFor: ""
+    readonly property string _localAddressKey: root.connected && root.deviceName.length > 0
+        ? root.deviceName + "\n" + root.connectionName : ""
+    readonly property RequestSet _localAddressRequests: RequestSet {}
+    function requestLocalAddress(owner, wanted: bool): void {
+        if (root._localAddressRequests.set(owner, wanted)) root.refreshLocalAddress()
+    }
+    function refreshLocalAddress(): void {
+        const key = root._localAddressKey
+        if (key !== root._localAddressFor) {
+            root._localAddressFor = key
+            root.localAddress = ""
+            root.localAddressMissing = false
+        }
+        if (key.length === 0 || !root._localAddressRequests.active || !SystemTools.hasNmcli || _localAddressProc.running) return
+        _localAddressProc.reading = key
+        _localAddressProc.exec(["nmcli", "-t", "--escape", "no", "-g", "IP4.ADDRESS,IP6.ADDRESS", "device", "show",
+            root.deviceName])
+    }
+    on_LocalAddressKeyChanged: root.refreshLocalAddress()
+    BoundedProcess {
+        id: _localAddressProc
+        property string reading: ""
+        timeoutMs: 5000
+        environment: ({ "LC_ALL": "C" })
+        stdout: StdioCollector { id: _localAddressOut }
+        onExited: (code) => {
+            if (_localAddressProc.reading !== root._localAddressKey) {
+                Qt.callLater(root.refreshLocalAddress)
+                return
+            }
+            if (!_localAddressProc.completedSuccessfully(code)) return
+            // the pick a VPN's address gets: IPv4 first, never a link-local one
+            root.localAddress = root.vpnAddressFrom(_localAddressOut.text)
+            root.localAddressMissing = root.localAddress.length === 0
+        }
+        Component.onDestruction: running = false
+    }
+
     Timer {
         // the interface list covers tunnels; this is only a net for a VPN with no interface of its own
         interval: 900000

@@ -2,6 +2,7 @@
 MenuWindow 1.0 MenuWindow.qml
 
 # menu-only implementation types
+internal AddressRow AddressRow.qml
 internal BatteryDetails BatteryDetails.qml
 internal BatteryHistory BatteryHistory.qml
 internal BluetoothList BluetoothList.qml

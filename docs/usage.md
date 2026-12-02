@@ -137,6 +137,7 @@ you open History.
 | Bluetooth device | Click to pair or connect; click a connected one twice to disconnect |
 | Paired Bluetooth device | Right-click, middle-click or press Delete twice to forget |
 | Active VPN | Click its address to copy it |
+| IP address, in the network widget's dropdown | This computer's address on the network in use, with the interface's name; click to copy it |
 
 A confirmation expires after three seconds. Disconnect a network or device before you forget it. Expand VPN to
 connect a saved NetworkManager profile. Advanced network settings, at the top of the Wi-Fi list, opens

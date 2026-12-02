@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- The network widget's dropdown shows this computer's IP address on the network in use, with the interface's name;
+  a click copies it. Until now only a VPN's address was shown.
 - Copy Text in Quick actions puts the words in a window, a screen or a dragged region on the clipboard: an error in
   a dialog, a line in a video, text in a picture. It appears once tesseract is installed beside grim, slurp and
   wl-clipboard, reads in the languages tesseract has, and saves nothing; its notification shows the first line and

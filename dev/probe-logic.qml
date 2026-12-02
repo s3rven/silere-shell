@@ -13051,6 +13051,30 @@ ShellRoot {
         root._check(Network.vpnAddressFrom("not-an-address\nfd00::2/64\nfe80::1/64") === "fd00::2"
                 && Network.vpnAddressFrom("fe80::1/64\nfd00::2/64") === "fd00::2",
             "a malformed line or a link-local address cannot hide the tunnel's routable address")
+        {
+            const addressType = Qt.createComponent("modules/menu/AddressRow.qml")
+            const addressWas = [Network.localAddress, Network.localAddressMissing, Quickshell.clipboardText, SystemTools._tools]
+            // without nmcli nothing can be read, whatever link this machine has
+            SystemTools._tools = Object.assign({}, addressWas[3], { nmcli: false })
+            const addressRow = addressType.status === Component.Ready ? addressType.createObject(root, { width: 300, live: true }) : null
+            const asked = addressRow !== null && Network._localAddressRequests.active
+            const away = addressRow !== null && !addressRow.wanted && !addressRow.visible
+            Network.localAddress = "192.0.2.7"
+            const shown = addressRow !== null && addressRow.valueText === "192.0.2.7" && !addressRow.passive
+            if (addressRow) addressRow.activated()
+            const copied = addressRow !== null && addressRow.status === "Address copied"
+                && Quickshell.clipboardText === "192.0.2.7"
+            if (addressRow) addressRow.live = false
+            root._check(asked && away && shown && copied && !Network._localAddressRequests.active
+                    && Network.localAddress === "192.0.2.7",
+                "the network dropdown's address row asks for this machine's address only while open, keeps the last one, "
+                    + "and a click copies it and says so")
+            if (addressRow) addressRow.destroy()
+            addressType.destroy()
+            SystemTools._tools = addressWas[3]
+            Quickshell.clipboardText = addressWas[2]
+            Network.localAddress = addressWas[0]; Network.localAddressMissing = addressWas[1]
+        }
 
         const wheelKey = "probe-scroll"
         root._check(Scroll._processDelta(60, wheelKey, 120, 2, 0) === 0,

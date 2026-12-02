@@ -119,9 +119,13 @@ FittedPopupWindow {
                 WifiList {
                     visible: _netCard._wifi && Network.wifiEnabled
                     open: ControlPopupState.open && visible
-                    lastRowRadius: !_signIn.wanted && !_vpn.wanted ? Theme.radiusCard : 0
+                    lastRowRadius: !_signIn.wanted && !_address.wanted && !_vpn.wanted ? Theme.radiusCard : 0
                 }
                 SignInRow { id: _signIn }
+                AddressRow {
+                    id: _address
+                    live: ControlPopupState.open
+                }
                 InlinePicker { id: _vpnAbove; mirror: _vpnPicker }
                 VpnRow {
                     id: _vpn
