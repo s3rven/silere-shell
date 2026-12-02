@@ -171,10 +171,16 @@ Item {
         const off = root._find(panel, item => item.label === "Power off" && item.confirm === true)
         let viewport = profile?.parent
         while (viewport && viewport.followFocusOnLayout !== true) viewport = viewport.parent
-        root._check(profile && off && viewport && viewport.interactive
-                && viewport.y >= 10 && profile.mapToItem(viewport, 0, 0).y >= 0,
+        // a machine without a battery or a power-profile daemon has fewer rows, and the list may then fit: it has to
+        // scroll only when it does not
+        const overflows = viewport ? viewport.contentHeight > viewport.height + 0.5 : false
+        const top = profile && viewport ? profile.mapToItem(viewport, 0, 0).y : -1
+        root._check(profile && off && viewport && viewport.interactive === overflows
+                && viewport.y >= 10 && top >= 0 && top + profile.height <= viewport.height + 0.5,
             "the power rail starts with Power Mode in reach on a 360px-tall display (button y = "
-                + (profile?.mapToItem(panel, 0, 0).y ?? "missing") + ")")
+                + (profile?.mapToItem(panel, 0, 0).y ?? "missing") + ", list y " + viewport?.y + " height "
+                + viewport?.height + " of " + viewport?.contentHeight + ", scrolls " + viewport?.interactive
+                + ", Power off " + (off ? "found" : "missing") + ")")
         if (viewport && off) {
             viewport.contentY = viewport.originY + viewport.contentHeight - viewport.height
             root._check(off.mapToItem(viewport, 0, off.height).y <= viewport.height + 0.5,
