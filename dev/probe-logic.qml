@@ -1751,8 +1751,10 @@ ShellRoot {
 
         // Keep sampling demand stable: the warning toggle must read an existing
         // hot state, rather than relying on a fresh threshold crossing. The machine's own sensor is parked: turning the
-        // warning on starts a read, and on a busy machine the real reading landed inside the wait and cleared the state
-        const sensorWas = { path: CpuTemp._sensorPath, probed: CpuTemp._probeComplete }
+        // warning on starts a read, and on a busy machine the real reading landed inside the wait and cleared the state.
+        // Held unstarted too: a sensor search an earlier check began handed the real path back mid-check (12-02)
+        const sensorWas = { path: CpuTemp._sensorPath, probed: CpuTemp._probeComplete, started: CpuTemp._started }
+        CpuTemp._started = false
         CpuTemp._sensorPath = ""
         CpuTemp._probeComplete = true
         ShellSettings.osdTempWarn = false
@@ -1780,6 +1782,7 @@ ShellRoot {
         CpuTemp.critical = was.critical
         CpuTemp._sensorPath = sensorWas.path
         CpuTemp._probeComplete = sensorWas.probed
+        CpuTemp._started = sensorWas.started
         ShellSettings.osdTempWarn = was.warning
         ShellSettings.osdEnabled = was.enabled
         ShellSettings.osdBarIntegrated = was.integrated
