@@ -13,7 +13,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
-- On Arch-based systems, the pending package list links to Arch Linux news before you update.
+- On Arch-based systems, the pending system package list links to Arch Linux news before you update.
 - A script's bar indicator can respond to a click. End `silere indicator set` with `--click <program> [args...]`
   to attach a command.
 - Test the microphone from Volume › Input in the dropdown or Home. The level meter runs until you stop the test
@@ -377,6 +377,7 @@ settings file carries its own `__version` and migrates separately.
 
 #### Hooks, commands, install and updates fixes
 
+- When only Flatpak updates are pending, the package list's Update button runs Flatpak directly.
 - Moving the checkout by hand after an update no longer leaves every later update check failing on its rollback record.
 - `silere status` and `silere doctor` no longer call a finished update interrupted while it waits for the next check;
   that check's note says a rollback is there if the shell does not come back, instead of telling you to roll back.

@@ -55,7 +55,7 @@ CollapsibleSection {
         }
     }
     InlineOptionRow {
-        visible: Updates.available && SystemTools.hasXdgOpen
+        visible: Updates.available && Updates.repoCount + Updates.aurCount > 0 && SystemTools.hasXdgOpen
             && (Updates.manager === "pacman" || Updates.manager === "aur")
         glyph: "󰖟"
         label: "Arch Linux news"

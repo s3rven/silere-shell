@@ -621,9 +621,12 @@ Singleton {
             apt: "sudo apt update && sudo apt upgrade", dnf: "sudo dnf upgrade", xbps: "sudo xbps-install -Su"
         })[root.manager]
         if (!command || !root._upgradeStatusPath) return []
+        const updates = []
+        if (root.repoCount + root.aurCount > 0 || root.flatpakCount === 0) updates.push(command)
+        if (root.flatpakCount > 0) updates.push("flatpak update")
         return ["sh", "-c", 'printf running > "$1" || exit; '
             + 'trap \'printf %s "$?" > "$1"\' EXIT; trap "exit 129" HUP; trap "exit 130" INT; trap "exit 143" TERM; '
-            + command + (root.flatpakCount > 0 ? " && flatpak update" : "")
+            + updates.join(" && ")
             + '; s=$?; trap - EXIT; printf %s "$s" > "$1"; read -r _',
             "silere-package-upgrade", root._upgradeStatusPath]
     }

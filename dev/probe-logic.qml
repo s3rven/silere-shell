@@ -12003,6 +12003,20 @@ ShellRoot {
             "the package Update button hides when no terminal is available")
         SystemTools._tools = { checkupdates: true, paru: true, kitty: true }
         root._check(updateButton?.visible, "the package Update button appears with a terminal and pending packages")
+        const repoCountWas = Updates.repoCount
+        const aurCountWas = Updates.aurCount
+        const flatpakCountWas = Updates.flatpakCount
+        Updates.repoCount = 0
+        Updates.aurCount = 0
+        Updates.flatpakCount = 1
+        const flatpakOnly = Updates.upgradeArgv[2]?.includes("TERM; flatpak update;")
+        Updates.repoCount = 2
+        const mixed = Updates.upgradeArgv[2]?.includes("sudo pacman -Syu && flatpak update;")
+        Updates.repoCount = repoCountWas
+        Updates.aurCount = aurCountWas
+        Updates.flatpakCount = flatpakCountWas
+        root._check(flatpakOnly && mixed,
+            "a Flatpak-only list updates Flatpaks directly and a mixed list updates system packages first")
         Updates.count = 0
         root._check(updateButton && !updateButton.visible, "the package Update button hides at zero packages")
         Updates.count = countWas
