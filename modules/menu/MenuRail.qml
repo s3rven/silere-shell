@@ -66,11 +66,11 @@ Item {
     }
     function _enterActive(): bool {
         const tab = rail.menu.activeTab
-        const drawer = tab === 1 && rail.menu._settingsNavVisible && !rail.menu._compactSettingsNav ? _settingsDrawer
-            : tab === 2 && rail.menu._recentNavDocked ? _recentDrawer : null
+        const drawer = tab === MenuState.settingsTab && rail.menu._settingsNavVisible && !rail.menu._compactSettingsNav
+            ? _settingsDrawer : tab === MenuState.recentTab && rail.menu._recentNavDocked ? _recentDrawer : null
         if (!drawer) return rail.menu.focusPage()
         if (!drawer.item || !drawer.item.visible) return false
-        if (tab === 1) drawer.item.focusCurrentSection()
+        if (tab === MenuState.settingsTab) drawer.item.focusCurrentSection()
         else drawer.item.focusCurrentFilter()
         const window = rail.Window.window
         return window !== null && rail._within(window.activeFocusItem, drawer.item)
@@ -116,10 +116,9 @@ Item {
 
     Rectangle {
         id: _railSelection
-        // strip order is Home, Notifications, Settings; tabs are numbered 0, 2, 1
-        readonly property int _slotIndex: rail.menu.activeTab === MenuState.mediaTab ? 3
-            : rail.menu.activeTab === 2 ? 1
-            : rail.menu.activeTab === 1 ? 2 : 0
+        // the strip's order, which is not the tabs' numbering
+        readonly property int _slotIndex: Math.max(0, [MenuState.homeTab, MenuState.recentTab, MenuState.settingsTab,
+            MenuState.mediaTab].indexOf(rail.menu.activeTab))
         readonly property real _slot: _slotGlide.value
         SmoothGlide {
             id: _slotGlide
@@ -157,9 +156,9 @@ Item {
             glyph: "󰋜"
             label: "Home"
             labelPillEnabled: rail.labelsShown
-            active: rail.menu.activeTab === 0
-            onTapped: rail.menu.switchTab(0)
-            onEntered: rail.enterTab(0)
+            active: rail.menu.activeTab === MenuState.homeTab
+            onTapped: rail.menu.switchTab(MenuState.homeTab)
+            onEntered: rail.enterTab(MenuState.homeTab)
         }
 
         RailNavItem {
@@ -170,9 +169,9 @@ Item {
             glyph: "󰋚"
             label: "Notifications"
             labelPillEnabled: rail.labelsShown
-            active: rail.menu.activeTab === 2
-            onTapped: rail.menu.switchTab(2)
-            onEntered: rail.enterTab(2)
+            active: rail.menu.activeTab === MenuState.recentTab
+            onTapped: rail.menu.switchTab(MenuState.recentTab)
+            onEntered: rail.enterTab(MenuState.recentTab)
             onHoveredChanged: {
                 if (hovered) _recentWarmDelay.restart()
                 else _recentWarmDelay.stop()
@@ -225,9 +224,9 @@ Item {
             glyph: "󰒓"
             label: "Settings"
             labelPillEnabled: rail.labelsShown
-            active: rail.menu.activeTab === 1
-            onTapped: rail.menu.switchTab(1)
-            onEntered: rail.enterTab(1)
+            active: rail.menu.activeTab === MenuState.settingsTab
+            onTapped: rail.menu.switchTab(MenuState.settingsTab)
+            onEntered: rail.enterTab(MenuState.settingsTab)
             onHoveredChanged: {
                 if (hovered) _settingsWarmDelay.restart()
                 else _settingsWarmDelay.stop()
@@ -377,7 +376,7 @@ Item {
             anchors.bottom: parent.bottom
             shown: rail.menu._settingsNavVisible
             retained: rail.menu._settingsNavRetained
-                || (MenuState.open && rail.menu.activeTab === 1)
+                || (MenuState.open && rail.menu.activeTab === MenuState.settingsTab)
             onEnabledChanged: if (enabled && rail.menu._settingsNavOverlay) item?.focusCurrentSection()
             content: Component {
                 SettingsNav {
@@ -401,7 +400,7 @@ Item {
             anchors.bottom: parent.bottom
             shown: rail.menu._recentNavVisible
             retained: rail.menu._recentRetained
-                || (MenuState.open && rail.menu.activeTab === 2)
+                || (MenuState.open && rail.menu.activeTab === MenuState.recentTab)
             onEnabledChanged: if (enabled && rail.menu._recentNavOverlay) item?.focusCurrentFilter()
             content: Component {
                 RecentNav {
