@@ -95,6 +95,8 @@ settings file carries its own `__version` and migrates separately.
   blueman.
 - Every bar pill fades in and out at the same pace, the keyboard, system monitor, update and keyboard mode pills
   included.
+- Home's CPU and Memory rows list the processes using the most of each, instead of opening the system monitor, which
+  stays a row below the list; Battery shows a chevron for its details, as Home's other rows do.
 - Settings search and notification history's search take the same corners as the cards around them, so Roundness
   reaches them.
 - Mix, under Settings › Appearance › Theme › Accent, is one color field, hue across and intensity up: click where the

@@ -59,6 +59,91 @@ Singleton {
         else root._clearTop()
     }
 
+    // the processes Home's CPU and Memory folds and the system dropdown list, read every two seconds while one is open
+    readonly property RequestSet _listRequests: RequestSet {}
+    function requestProcesses(owner, wanted: bool): void {
+        root._listRequests.set(owner, wanted)
+    }
+    readonly property bool _listWanted: root._listRequests.active && !Idle.isIdle
+    // grouped by name, busiest first: { name, cpu (a share of the whole machine, -1 until a second read), memKb, count }
+    property var processesByCpu: []
+    property var processesByMemory: []
+    property var _listLast: null
+    property real _pageKb: 4
+    on_ListWantedChanged: {
+        if (!root._listWanted) {
+            root._listLast = null
+            root.processesByCpu = []
+            root.processesByMemory = []
+            return
+        }
+        root._sampleList()
+        root._listPrime.restart()
+    }
+    // a second read soon after the first, so the CPU column fills before the steady two-second beat
+    property Timer _listPrime: Timer { interval: 700; onTriggered: root._sampleList() }
+    property Timer _listPoll: Timer { interval: 2000; repeat: true; running: root._listWanted; onTriggered: root._sampleList() }
+    function _sampleList(): void {
+        if (_listProc.running || !root._listWanted) return
+        // the page size first: 16 KiB on some ARM laptops, so rss pages are not always 4 KiB
+        _listProc.exec(["sh", "-c", "getconf PAGESIZE 2>/dev/null || echo 4096; exec cat /proc/stat /proc/[0-9]*/stat 2>/dev/null"])
+    }
+    BoundedProcess {
+        id: _listProc
+        timeoutMs: 3000
+        stdout: StdioCollector { id: _listOut }
+        onExited: {
+            if (_listProc.timedOut || !root._listWanted) return
+            const text = _listOut.text
+            const cut = text.indexOf("\n")
+            const page = Number(text.slice(0, cut))
+            if (page > 0) root._pageKb = page / 1024
+            const sample = root.processSample(text.slice(cut + 1))
+            const groups = root.processGroups(root._listLast, sample, root._pageKb)
+            root._listLast = sample
+            root.processesByCpu = root.topGroups(groups, "cpu", 5, sample)
+            root.processesByMemory = root.topGroups(groups, "memKb", 5, sample)
+        }
+        Component.onDestruction: running = false
+    }
+    function sizeText(kb: real): string {
+        if (!isFinite(kb) || kb <= 0) return ""
+        const units = ["K", "M", "G", "T"]
+        let v = kb, i = 0
+        while (v >= 1024 && i < units.length - 1) { v /= 1024; i++ }
+        const tenths = Math.round(v * 10) / 10
+        return (tenths < 10 ? tenths.toFixed(1) : String(Math.round(v))) + units[i]
+    }
+    // a browser's content processes sum into one row under the name they share
+    function processGroups(last, next, pageKb: real): var {
+        if (!next) return []
+        const span = last && last.cpus === next.cpus ? next.total - last.total : 0
+        const groups = Object.create(null)
+        for (const id in next.processes) {
+            const p = next.processes[id]
+            const before = span > 0 ? last.processes[id] : null
+            const cpu = before && before.started === p.started ? Math.max(0, p.ticks - before.ticks) / span : 0
+            const memKb = Math.max(0, p.rss) * pageKb
+            // kernel threads hold no memory of their own; one shows only while it works
+            if (memKb <= 0 && cpu <= 0) continue
+            const g = groups[p.name] ?? (groups[p.name] = { name: p.name, pid: Number(id), cpu: span > 0 ? 0 : -1, memKb: 0, count: 0 })
+            if (span > 0) g.cpu += cpu
+            g.memKb += memKb
+            g.count++
+        }
+        return Object.values(groups)
+    }
+    // the first few by one measure, named as their launcher names them where they own a window
+    function topGroups(groups, by: string, count: int, sample): var {
+        return groups.filter(g => g[by] > 0).sort((a, b) => b[by] - a[by]).slice(0, count).map(g => {
+            const appId = root.windowApp(sample ? sample.processes : null, g.pid, "", Compositor.toplevels)
+            const entry = appId.length > 0 ? IconResolver.appEntry(appId) : null
+            const app = entry ? SafeText.singleLineText(entry.name, 32) : ""
+            return { name: app.length > 0 ? app : SafeText.singleLineText(g.name, 32), cpu: g.cpu, memKb: g.memKb,
+                count: g.count }
+        })
+    }
+
     readonly property real memPct:     memTotalKb > 0 ? (memTotalKb - memAvailKb) / memTotalKb : 0
     // as df counts it: blocks reserved for root are neither used nor available to the user
     readonly property real diskPct:    diskUsedKb + diskAvailKb > 0 ? diskUsedKb / (diskUsedKb + diskAvailKb) : 0
@@ -87,7 +172,12 @@ Singleton {
     }
 
     property bool _active: false
-    readonly property bool _homeWanted: MenuState.homeActive && !Idle.isIdle
+    // home's System card, or the same card where another surface shows it (the system monitor's dropdown)
+    readonly property RequestSet _cardRequests: RequestSet {}
+    function requestReadings(owner, wanted: bool): void {
+        root._cardRequests.set(owner, wanted)
+    }
+    readonly property bool _homeWanted: (MenuState.homeActive || root._cardRequests.active) && !Idle.isIdle
     readonly property bool monitorHasReadings: ShellSettings.systemShowCpu || ShellSettings.systemShowMemory
         || (ShellSettings.systemShowTemp && !CpuTemp.sensorMissing)
     // the bar's monitor reads only /proc; disk and uptime stay with Home, so the bar never spawns df
@@ -376,12 +466,14 @@ Singleton {
             if (open <= 0 || close < open) continue
             const pid = line.slice(0, open)
             if (!/^[0-9]+$/.test(pid)) continue
-            // fields 4, 14, 15 and 22: the parent, user ticks, system ticks and the process start time
-            const fields = /^[^ ]+ (\d+) (?:[^ ]+ ){9}(\d+) (\d+) (?:[^ ]+ ){6}(\d+)(?: |$)/.exec(line.slice(close + 2))
+            // fields 4, 14, 15, 22 and 24: the parent, user ticks, system ticks, the process start time and its
+            // resident pages
+            const fields = /^[^ ]+ (\d+) (?:[^ ]+ ){9}(\d+) (\d+) (?:[^ ]+ ){6}(\d+)(?: \d+ (-?\d+))?(?: |$)/
+                .exec(line.slice(close + 2))
             if (!fields) continue
             const ticks = Number(fields[2]) + Number(fields[3])
             if (isFinite(ticks)) processes[pid] = { ticks: ticks, started: fields[4], ppid: fields[1],
-                name: line.slice(open + 2, close) }
+                rss: Number(fields[5] || 0), name: line.slice(open + 2, close) }
         }
         return { total: cpu.total, idle: cpu.idle, cpus: Math.max(1, cpus), processes: processes }
     }

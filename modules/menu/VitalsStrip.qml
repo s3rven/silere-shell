@@ -11,8 +11,9 @@ SettingsCard {
     id: root
 
     property bool active: true
-    property bool batteryExpanded: false
-    signal batteryActivated()
+    // "cpu", "memory" or "battery": the tile whose fold is open under it; the page that holds the strip decides
+    property string openFold: ""
+    signal foldToggled(string which)
     readonly property bool _motionAllowed: root.active
         && Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)
     on_MotionAllowedChanged: if (!root._motionAllowed) {
@@ -22,9 +23,16 @@ SettingsCard {
     Component.onCompleted: {
         if (root.active) root._introRows()
         SysInfo.requestTopProcess(root, root.active)
+        SysInfo.requestReadings(root, root.active)
     }
-    onActiveChanged: SysInfo.requestTopProcess(root, root.active)
-    Component.onDestruction: SysInfo.requestTopProcess(root, false)
+    onActiveChanged: {
+        SysInfo.requestTopProcess(root, root.active)
+        SysInfo.requestReadings(root, root.active)
+    }
+    Component.onDestruction: {
+        SysInfo.requestTopProcess(root, false)
+        SysInfo.requestReadings(root, false)
+    }
     Connections {
         target: MenuState
         function onOpenChanged() {
@@ -37,19 +45,13 @@ SettingsCard {
         for (let i = 0; i < rows.length; i++) rows[i].intro(Motion.ms(40 + 35 * i))
     }
     readonly property int _rowH: Metrics.rowHeightFor(40)
+    readonly property int _chevronSlot: 20
     // one width for every bar, the narrowest any caption allows: a bar sized to its own row drew 50% shorter
     // on Battery than on CPU, and the column could not be read as one scale
     readonly property real _barW: Math.min(_cpu.barFit, _memory.barFit, _disk.barFit,
         _battery.visible ? _battery.barFit : Infinity)
 
-    function sizeText(kb: real): string {
-        if (!isFinite(kb) || kb <= 0) return ""
-        const units = ["K", "M", "G", "T"]
-        let v = kb, i = 0
-        while (v >= 1024 && i < units.length - 1) { v /= 1024; i++ }
-        const tenths = Math.round(v * 10) / 10
-        return (tenths < 10 ? tenths.toFixed(1) : String(Math.round(v))) + units[i]
-    }
+    function sizeText(kb: real): string { return SysInfo.sizeText(kb) }
 
     function batteryDetail(): string {
         const status = Battery.statusLabel
@@ -71,9 +73,13 @@ SettingsCard {
         // 0, 0.5 or 1: the wave rests calm and stirs with load; coarse steps, as each change eases the whole path
         property real   activity: 0
         property bool   live: true
-        // a reading that has a fuller view opens the system monitor
+        // a reading that has a fuller view opens the system monitor, or folds it open under the tile
         property bool   openable: false
-        property string actionDescription: "Opens the system monitor"
+        property bool   expandable: false
+        property bool   expanded: false
+        property string actionDescription: tile.expandable ? (tile.expanded ? "Hides " : "Shows ") + tile.foldName
+            : "Opens the system monitor"
+        property string foldName: "details"
         // the card hands its first and last row its corners, and skips a row that cannot take both
         property real   topRadius: 0
         property real   bottomRadius: 0
@@ -236,7 +242,8 @@ SettingsCard {
         }
 
         // give the reading's caption room before sizing its progress bar. Rounding up the text and down the bar avoids fractional elision
-        readonly property real barFit: Metrics.snap4Down(Math.max(48, Math.min(136, tile.width * 0.38,
+        // 40 at the narrowest, where the chevron's slot would otherwise cut Battery's longest caption
+        readonly property real barFit: Metrics.snap4Down(Math.max(40, Math.min(136, tile.width * 0.38,
             _val.x - 64 - Math.max(96, Math.ceil(_labelMetrics.advanceWidth + 8
                 + _detailMetrics.advanceWidth) + 1))))
 
@@ -260,10 +267,26 @@ SettingsCard {
         // reserved at "100%" so 99 -> 100 never shifts the bar; measured as text, not TextMetrics,
         // since distance-field glyphs lay out a fraction wider than their advance
         ShellText { id: _valReserve; visible: false; text: "100%"; font: _val.font }
+        // a chevron where a fold opens, as on Home's other rows; every tile keeps its slot so the values line up
+        ShellText {
+            id: _chevron
+            visible: tile.expandable
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            width: root._chevronSlot
+            horizontalAlignment: Text.AlignHCenter
+            text: "󰅀"
+            color: _tileHover.hovered ? Theme.text : tile.expanded ? Theme.menuTextDetail : Theme.menuTextQuiet
+            font.pixelSize: Settings.fontSize
+            rotation: tile.expanded ? 180 : 0
+            MotionBehavior on rotation {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
+            ColorFade on color {}
+        }
         ShellText {
             id: _val
             anchors.right: parent.right
-            anchors.rightMargin: 12
+            anchors.rightMargin: 12 + root._chevronSlot
             anchors.verticalCenter: parent.verticalCenter
             width: Math.ceil(_valReserve.implicitWidth)
             horizontalAlignment: Text.AlignRight
@@ -278,13 +301,18 @@ SettingsCard {
         if (Settings.systemMonitorCommand.length === 0) return
         SystemAlerts.runOrNotify(Settings.systemMonitorCommand, "System monitor failed to start")
         MenuState.close()
+        ControlPopupState.close()
     }
 
+    InlinePicker { id: _cpuAbove; mirror: _cpuPicker }
     Vital {
         id: _cpu
         live: root.active
-        openable: Settings.systemMonitorCommand.length > 0
-        onActivated: root.openMonitor()
+        openable: true
+        expandable: true
+        expanded: root.openFold === "cpu"
+        foldName: "the busiest processes"
+        onActivated: root.foldToggled("cpu")
         // the bar's CPU glyph; the temperature it alerts on rides in the caption and tint
         glyph: "󰍛"
         label: "CPU"
@@ -300,12 +328,21 @@ SettingsCard {
         status: CpuTemp.critical ? 2 : (CpuTemp.hot || (SysInfo.cpuReady && SysInfo.cpuHigh) ? 1 : 0)
         pulse: CpuTemp.alertPulse
     }
+    InlinePicker {
+        id: _cpuPicker
+        open: root.openFold === "cpu"
+        content: Component { ProcessList { sortBy: "cpu"; active: root.active } }
+    }
 
+    InlinePicker { id: _memoryAbove; mirror: _memoryPicker }
     Vital {
         id: _memory
         live: root.active
-        openable: Settings.systemMonitorCommand.length > 0
-        onActivated: root.openMonitor()
+        openable: true
+        expandable: true
+        expanded: root.openFold === "memory"
+        foldName: "what uses the most memory"
+        onActivated: root.foldToggled("memory")
         glyph: "󰘚"
         label: "Memory"
         captionReserve: "999G used · 9.9G swap"
@@ -317,6 +354,11 @@ SettingsCard {
             : ""
         progress: SysInfo.memPct
         status: SysInfo.memLevel
+    }
+    InlinePicker {
+        id: _memoryPicker
+        open: root.openFold === "memory"
+        content: Component { ProcessList { sortBy: "memory"; active: root.active } }
     }
 
     Vital {
@@ -336,9 +378,11 @@ SettingsCard {
     }
 
     InlinePicker { id: _batteryAbove; mirror: _batteryPicker }
-    // closing the details hands the keyboard back to the tile that opened them, as Home's other lists do
-    function restoreBatteryFocus(): void {
-        _battery.restoreFocusFrom(Metrics.barAtBottom ? _batteryAbove : _batteryPicker)
+    // closing a fold hands the keyboard back to the tile that opened it, as Home's other lists do
+    function restoreFoldFocus(which: string): void {
+        const parts = which === "cpu" ? [_cpu, _cpuAbove, _cpuPicker]
+            : which === "memory" ? [_memory, _memoryAbove, _memoryPicker] : [_battery, _batteryAbove, _batteryPicker]
+        parts[0].restoreFocusFrom(Metrics.barAtBottom ? parts[1] : parts[2])
     }
 
     property bool batteryShown: Battery.available
@@ -351,8 +395,10 @@ SettingsCard {
         live: root.active
         visible: root.batteryShown
         openable: root.batteryOpenable
-        actionDescription: "Shows battery details"
-        onActivated: root.batteryActivated()
+        expandable: root.batteryOpenable
+        expanded: root.openFold === "battery"
+        foldName: "battery details"
+        onActivated: root.foldToggled("battery")
         glyph: Battery.icon
         label: "Battery"
         captionReserve: "Full in 12h 59m"
@@ -365,7 +411,7 @@ SettingsCard {
 
     InlinePicker {
         id: _batteryPicker
-        open: root.batteryExpanded && root.batteryOpenable
+        open: root.openFold === "battery" && root.batteryOpenable
         content: Component { BatteryDetails {} }
     }
 }

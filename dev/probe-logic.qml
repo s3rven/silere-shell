@@ -14632,10 +14632,32 @@ ShellRoot {
                     && lastVital.bottomRadius === vitals.radius && memoryRow.topRadius === 0
                     && memoryRow.bottomRadius === 0 && cpuRow.bottomRadius === 0,
                 "the vitals card gives its first and last tile its corners, so a hover fill cannot square them")
-            root._check(diskRow && cpuRow && memoryRow && diskRow.openable === cpuRow.openable
-                    && memoryRow.openable === cpuRow.openable
+            root._check(diskRow && cpuRow && memoryRow && cpuRow.expandable && memoryRow.expandable && !diskRow.expandable
                     && diskRow.openable === Settings.systemMonitorCommand.length > 0,
-                "the disk row opens the system monitor whenever the CPU and memory rows do")
+                "CPU and memory fold their processes open under a chevron; the disk row opens the system monitor")
+            let toggled = ""
+            vitals.foldToggled.connect(which => toggled = which)
+            cpuRow.activated()
+            vitals.openFold = "memory"
+            root._check(toggled === "cpu" && memoryRow.expanded && !cpuRow.expanded,
+                "a vitals tile asks its page to fold it open, and shows the fold the page opened")
+            vitals.openFold = ""
+            const last = { cpus: 2, total: 1000, processes: {
+                "10": { ticks: 100, started: "5", rss: 100, name: "web" },
+                "11": { ticks: 50, started: "6", rss: 300, name: "web" },
+                "12": { ticks: 0, started: "7", rss: 0, name: "kworker/0:1" } } }
+            const next = { cpus: 2, total: 1200, processes: {
+                "10": { ticks: 140, started: "5", rss: 100, name: "web" },
+                "11": { ticks: 60, started: "6", rss: 300, name: "web" },
+                "12": { ticks: 0, started: "7", rss: 0, name: "kworker/0:1" },
+                "13": { ticks: 9, started: "8", rss: 50, name: "late" } } }
+            const groups = SysInfo.processGroups(last, next, 4)
+            const web = groups.find(g => g.name === "web")
+            const byMemory = SysInfo.topGroups(groups, "memKb", 5, null)
+            root._check(groups.length === 2 && web && web.count === 2 && Math.abs(web.cpu - 0.25) < 1e-9
+                    && web.memKb === 1600 && groups.find(g => g.name === "late").cpu === 0
+                    && byMemory[0].name === "web" && SysInfo.processGroups(null, next, 4)[0].cpu === -1,
+                "processes sum by name into machine shares and resident memory; idle kernel threads and a first read's CPU stay out")
             const busiestWas = [SysInfo.topShown, SysInfo.topName, SysInfo.topPid]
             SysInfo.topName = "ffmpeg"; SysInfo.topPid = 41; SysInfo.topShown = true
             const busiestCaption = cpuRow ? cpuRow.sub : ""

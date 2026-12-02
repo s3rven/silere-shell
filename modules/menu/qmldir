@@ -19,6 +19,7 @@ internal NightLightOptions NightLightOptions.qml
 internal NightLightRow NightLightRow.qml
 internal PowerRailContent PowerRailContent.qml
 internal PowerRailRow PowerRailRow.qml
+internal ProcessList ProcessList.qml
 internal RailLabelGroup RailLabelGroup.qml
 internal RailDrawer RailDrawer.qml
 internal RailNavItem RailNavItem.qml

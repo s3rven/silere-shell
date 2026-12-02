@@ -110,7 +110,7 @@ PageShell {
         case "dnd":        return [_dndRow, up ? _dndAbove : _dndPicker]
         case "awake":      return [_awakeRow, up ? _awakeAbove : _awakePicker]
         case "power":      return [_powerRow, up ? _powerAbove : _powerPicker]
-        case "battery":    return [_vitals, null]
+        case "battery": case "cpu": case "memory": return [_vitals, null]
         }
         return [null, null]
     }
@@ -144,7 +144,7 @@ PageShell {
         if (root._picker === "") return false
         const parts = root._pickerParts(root._picker)
         if (parts[0] && parts[1]) parts[0].restorePickerFocus(parts[1])
-        else if (root._picker === "battery") _vitals.restoreBatteryFocus()
+        else if (parts[0] === _vitals) _vitals.restoreFoldFocus(root._picker)
         root._picker = ""
         return true
     }
@@ -586,8 +586,8 @@ PageShell {
                 active: root.active
                 dividerIndent: root._rowTextX
                 width: parent.width
-                batteryExpanded: root._picker === "battery"
-                onBatteryActivated: root._togglePicker("battery")
+                openFold: root._pickerParts(root._picker)[0] === _vitals ? root._picker : ""
+                onFoldToggled: which => root._togglePicker(which)
                 // a UPower restart takes the row away: its details close with it, or Escape had nothing left to shut
                 onBatteryOpenableChanged: if (!batteryOpenable && root._picker === "battery") root._closePicker()
             }
