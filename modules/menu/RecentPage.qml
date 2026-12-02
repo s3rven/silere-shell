@@ -541,8 +541,8 @@ PageShell {
             anchors.topMargin: root.hasHistory ? 8 : 0
             visible: root.hasHistory
             height: root.hasHistory ? Metrics.rowHeightFor(36) : 0
-            // a capsule at the stock Roundness, so the round clear button sits concentric in its end cap, as in settings search
-            radius: Theme.capsuleRadius(height)
+            // the controls' corners, as settings search settles on, so Roundness reaches it with the cards below
+            radius: Math.min(Theme.radiusControl, height / 2)
             antialiasing: true
             color: Theme.menuControl
             enabled: visible && !root._clearing

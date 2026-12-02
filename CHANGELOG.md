@@ -94,6 +94,8 @@ settings file carries its own `__version` and migrates separately.
   blueman.
 - Every bar pill fades in and out at the same pace, the keyboard, system monitor, update and keyboard mode pills
   included.
+- Settings search and notification history's search take the same corners as the cards around them, so Roundness
+  reaches them.
 - Mix, under Settings › Appearance › Theme › Accent, is one color field, hue across and intensity up: click where the
   color is, or drag. The arrow keys step hue and intensity.
 - With Shell shadows on, the bar casts a deeper shadow that falls further below it, instead of one that faded out a

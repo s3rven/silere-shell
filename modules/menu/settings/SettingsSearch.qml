@@ -171,16 +171,21 @@ Column {
                 gate: root.shown && root.visible
                 NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
             }
-            // the capsule grows out of the round toggle, so its leading edge stays round through the reveal
+            // the field grows out of the round toggle and settles on the corners the cards and controls around it share,
+            // so Roundness reaches it as it does them; a capsule at every setting stood apart from the cards beneath
             Rectangle {
                 id: _fieldFace
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
                 height: root.expanded ? root.fieldHeight : root.toggleHeight
-                radius: Theme.capsuleRadius(height)
+                radius: root.expanded ? Math.min(Theme.radiusControl, height / 2) : Theme.capsuleRadius(height)
                 antialiasing: true
                 color: Theme.menuControl
                 MotionBehavior on height {
+                    gate: root.shown && root.visible
+                    NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
+                }
+                MotionBehavior on radius {
                     gate: root.shown && root.visible
                     NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
                 }
