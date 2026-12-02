@@ -31,6 +31,7 @@ is what `modules-left`, `modules-center` and `modules-right` did. Click a widget
 | `cpu`, `memory`, `temperature`, `disk` | System monitor: one widget for CPU, memory and temperature, with the disk and the busiest processes on a click |
 | `tray` | Tray, on to start. Collapse tray folds it behind an arrow, as a `group` drawer does |
 | `mpris` | Media: the track, play or pause on a click, Now Playing on a right-click |
+| `mpd` | Media too, once a bridge such as mpd-mpris or mpDris2 runs: it shows MPD as a player like any other |
 | `cava` | The visualizer under Settings › Widgets › Media, with `cava` installed |
 | `idle_inhibitor` | Keep Awake in Quick actions (right-click the active workspace), or `silere toggle keep-awake` on a key |
 | `privacy` | The microphone widget appears, in red, while an app listens, and the clock gets a red mark while the screen is shared |
@@ -38,7 +39,7 @@ is what `modules-left`, `modules-center` and `modules-right` did. Click a widget
 | `custom/weather` | Weather in the calendar and beside the clock, off to start, under Settings › Widgets › Clock. It needs no key |
 | `custom/updates` | Package updates, off to start; it counts your distribution's and Flatpak's updates, lists them on a click and can run them in your terminal |
 | `custom/power`, wlogout | The power button at the foot of the menu, and `silere lock` for a key |
-| `user`, `load`, `gamemode`, `mpd`, `systemd-failed-units`, `image` | Not there. A script can show any of them as [its own mark](#your-own-modules) |
+| `user`, `load`, `gamemode`, `systemd-failed-units`, `image` | Not there. A script can show any of them as [its own mark](#your-own-modules) |
 
 ## Your own modules
 
