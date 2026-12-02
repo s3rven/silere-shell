@@ -13,6 +13,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- End a process from the system monitor's list: click a row under CPU or Memory (the bar widget's dropdown, or
+  Home) and choose End, which asks every process under that name to quit. One still running after that offers
+  Force quit. The list holds its order while a row is open, and Silere and the compositor have no End.
 - Silere runs on Sway (1.12 or newer), labwc, Mango and other Wayland compositors, not only Hyprland and niri: it
   reads their workspaces and windows through the standard ext-workspace and foreign-toplevel protocols. There it
   shows no app icons on workspaces, cannot send a window to one, and leaves Lock & sleep off (nothing confirms the

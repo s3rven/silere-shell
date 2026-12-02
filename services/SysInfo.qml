@@ -65,9 +65,15 @@ Singleton {
         root._listRequests.set(owner, wanted)
     }
     readonly property bool _listWanted: root._listRequests.active && !Idle.isIdle
-    // grouped by name, busiest first: { name, cpu (a share of the whole machine, -1 until a second read), memKb, count }
+    // grouped by name, busiest first: { key, name, cpu (a share of the whole machine, -1 until a second read), memKb,
+    // count, pids, endable }
     property var processesByCpu: []
     property var processesByMemory: []
+    // a row unfolded for its End choice keeps every row where it is; the list sorts again once it folds
+    readonly property RequestSet _holdRequests: RequestSet {}
+    function holdProcessOrder(owner, wanted: bool): void {
+        root._holdRequests.set(owner, wanted)
+    }
     property var _listLast: null
     property real _pageKb: 4
     on_ListWantedChanged: {
@@ -75,6 +81,8 @@ Singleton {
             root._listLast = null
             root.processesByCpu = []
             root.processesByMemory = []
+            root.endAsked = ""
+            root.endRefused = ""
             return
         }
         root._sampleList()
@@ -101,8 +109,43 @@ Singleton {
             const sample = root.processSample(text.slice(cut + 1))
             const groups = root.processGroups(root._listLast, sample, root._pageKb)
             root._listLast = sample
-            root.processesByCpu = root.topGroups(groups, "cpu", 5, sample)
-            root.processesByMemory = root.topGroups(groups, "memKb", 5, sample)
+            const held = root._holdRequests.active
+            root.processesByCpu = root.topGroups(groups, "cpu", 5, sample,
+                held ? root.processesByCpu.map(row => row.key) : null)
+            root.processesByMemory = root.topGroups(groups, "memKb", 5, sample,
+                held ? root.processesByMemory.map(row => row.key) : null)
+        }
+        Component.onDestruction: running = false
+    }
+
+    // the row asked to quit, which offers a forced stop while it is still listed, and the one a signal could not
+    // reach: another user's
+    property string endAsked: ""
+    property string endRefused: ""
+    property string _endKey: ""
+    // ending the compositor or the session manager would end the session with it
+    function keepsSession(name: string): bool {
+        return /^(Hyprland|niri|sway|labwc|river|wayfire|mango|systemd)$/.test(name)
+    }
+    function endCommand(pids, force: bool): var {
+        // a process that left on its own is no failure; one still there was not ours to signal
+        return ["sh", "-c", "s=$1; shift; r=0; for p; do kill -s \"$s\" \"$p\" 2>/dev/null || "
+            + "{ [ -d \"/proc/$p\" ] && r=1; }; done; exit $r", "sh", force ? "KILL" : "TERM"].concat(pids.map(String))
+    }
+    function endProcesses(row, force: bool): void {
+        if (!row || !row.endable || _endProc.running) return
+        root.endRefused = ""
+        root._endKey = row.key
+        _endProc.exec(root.endCommand(row.pids, force))
+    }
+    BoundedProcess {
+        id: _endProc
+        timeoutMs: 3000
+        onExited: code => {
+            if (_endProc.completedSuccessfully(code)) root.endAsked = root._endKey
+            else root.endRefused = root._endKey
+            // the next read shows it gone well inside the two-second beat
+            if (root._listWanted) root._listPrime.restart()
         }
         Component.onDestruction: running = false
     }
@@ -129,17 +172,19 @@ Singleton {
             // kernel threads hold no memory of their own; one shows only while it works
             if (memKb <= 0 && cpu <= 0) continue
             const key = id === self ? "\u0000self" : p.name
-            const g = groups[key] ?? (groups[key] = { name: id === self ? "Silere" : p.name, self: id === self,
-                pid: Number(id), cpu: span > 0 ? 0 : -1, memKb: 0, count: 0 })
+            const g = groups[key] ?? (groups[key] = { key: key, name: id === self ? "Silere" : p.name, self: id === self,
+                pid: Number(id), pids: [], cpu: span > 0 ? 0 : -1, memKb: 0, count: 0 })
             if (span > 0) g.cpu += cpu
             g.memKb += memKb
             g.count++
+            g.pids.push(Number(id))
         }
         return Object.values(groups)
     }
     // the first few by one measure, named as their launcher names them where they own a window; one started under a
     // window's process (a browser's tabs behind its fork server, a build in a terminal) keeps its own name and says whose
-    function topGroups(groups, by: string, count: int, sample): var {
+    // `held` names the rows to keep, in their order, in place of the busiest
+    function topGroups(groups, by: string, count: int, sample, held = null): var {
         const processes = sample ? sample.processes : null
         const nameOf = appId => {
             const entry = appId.length > 0 ? IconResolver.appEntry(appId) : null
@@ -159,14 +204,17 @@ Singleton {
             }
             return ""
         }
-        return groups.filter(g => g[by] > 0).sort((a, b) => b[by] - a[by]).slice(0, count).map(g => {
+        const picked = held ? held.map(key => groups.find(g => g.key === key)).filter(g => g)
+            : groups.filter(g => g[by] > 0).sort((a, b) => b[by] - a[by]).slice(0, count)
+        return picked.map(g => {
             const appId = g.self ? "" : root.windowApp(processes, g.pid, "", Compositor.toplevels)
             const app = nameOf(appId)
             ownerId = ""
             const owner = app.length > 0 || g.self ? "" : ownerOf(g.pid)
             // the icon of the app it is, or runs under
-            return { name: app.length > 0 ? app : SafeText.singleLineText(g.name, 32), owner: owner, cpu: g.cpu,
-                memKb: g.memKb, count: g.count, appId: app.length > 0 ? appId : owner.length > 0 ? ownerId : "" }
+            return { key: g.key, name: app.length > 0 ? app : SafeText.singleLineText(g.name, 32), owner: owner,
+                cpu: g.cpu, memKb: g.memKb, count: g.count, pids: g.pids, endable: !g.self && !root.keepsSession(g.name),
+                appId: app.length > 0 ? appId : owner.length > 0 ? ownerId : "" }
         })
     }
 
@@ -491,7 +539,8 @@ Singleton {
             const close = line.lastIndexOf(") ")
             if (open <= 0 || close < open) continue
             const pid = line.slice(0, open)
-            if (!/^[0-9]+$/.test(pid)) continue
+            // one that has exited and waits for its parent uses nothing, though leaving can cost it a last tick
+            if (!/^[0-9]+$/.test(pid) || line.charAt(close + 2) === "Z") continue
             // fields 4, 14, 15, 22 and 24: the parent, user ticks, system ticks, the process start time and its
             // resident pages
             const fields = /^[^ ]+ (\d+) (?:[^ ]+ ){9}(\d+) (\d+) (?:[^ ]+ ){6}(\d+)(?: \d+ (-?\d+))?(?: |$)/

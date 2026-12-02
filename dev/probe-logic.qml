@@ -3554,6 +3554,10 @@ ShellRoot {
                 && Object.keys(oddTop.processes).length === 1 && oddTop.total === 20
                 && SysInfo.processSample("cpu 1 0 broken 10 0 0 0 0\n" + procLine(77, "a", 11, 12)) === null,
             "the CPU sampler handles parentheses in names and rejects missing or malformed counters")
+        const exited = SysInfo.processSample(statAt(10, 10, [procLine(77, "left", 11, 12).replace(") R ", ") Z "),
+            procLine(78, "Zed", 1, 1)]))
+        root._check(Object.keys(exited.processes).join() === "78",
+            "a process that has exited and waits for its parent is not counted")
         const nul = "\u0000"
         root._check(SysInfo.commandName("node" + nul + "/app/node_modules/.bin/next" + nul + "dev" + nul, "node-MainThread") === "next"
                 && SysInfo.commandName("/opt/zen-browser-bin/zen-bin -contentproc -isForBrowser" + nul, "Isolated Web Co") === "zen-bin"
@@ -14715,6 +14719,17 @@ ShellRoot {
                     && web.memKb === 1600 && groups.find(g => g.name === "late").cpu === 0
                     && byMemory[0].name === "web" && SysInfo.processGroups(null, next, 4)[0].cpu === -1,
                 "processes sum by name into machine shares and resident memory; idle kernel threads and a first read's CPU stay out")
+            const session = SysInfo.topGroups([{ key: "niri", name: "niri", self: false, pid: 3, pids: [3], cpu: 0, memKb: 9,
+                count: 1 }], "memKb", 5, null)
+            const webRow = byMemory.find(g => g.name === "web")
+            root._check(webRow.pids.join() === "10,11" && webRow.endable && !byMemory.find(g => g.name === "Silere").endable
+                    && !session[0].endable && SysInfo.keepsSession("systemd") && !SysInfo.keepsSession("systemd-journal")
+                    && SysInfo.topGroups(groups, "memKb", 5, null, ["late", "gone", "web"]).map(g => g.key).join() === "late,web",
+                "a process row can end every process under its name, the shell and the session's own aside; an unfolded row holds the list's order, less what has gone")
+            const endTerm = SysInfo.endCommand([10, 11], false)
+            root._check(endTerm[0] === "sh" && endTerm.slice(3).join(" ") === "sh TERM 10 11"
+                    && SysInfo.endCommand([7], true).slice(4).join(" ") === "KILL 7",
+                "ending a process asks first and forces only when told to")
             const busiestWas = [SysInfo.topShown, SysInfo.topName, SysInfo.topPid]
             SysInfo.topName = "ffmpeg"; SysInfo.topPid = 41; SysInfo.topShown = true
             const busiestCaption = cpuRow ? cpuRow.sub : ""

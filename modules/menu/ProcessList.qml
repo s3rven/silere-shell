@@ -5,7 +5,8 @@ import "../../config"
 import "../../services"
 import "controls"
 
-// what is using the CPU or memory now, under the tile that measures it; the system monitor stays a row away
+// what is using the CPU or memory now, under the tile that measures it, each row unfolding the choice to end it; the
+// system monitor stays a row away
 Column {
     id: root
 
@@ -14,27 +15,82 @@ Column {
     property bool active: true
     readonly property bool _byMemory: root.sortBy === "memory"
     readonly property var _rows: root._byMemory ? SysInfo.processesByMemory : SysInfo.processesByCpu
+    // the row unfolded, by the name its processes share
+    property string _openKey: ""
 
     width: parent ? parent.width : 0
     Component.onCompleted: SysInfo.requestProcesses(root, root.active)
-    onActiveChanged: SysInfo.requestProcesses(root, root.active)
-    Component.onDestruction: SysInfo.requestProcesses(root, false)
+    onActiveChanged: {
+        SysInfo.requestProcesses(root, root.active)
+        if (!root.active) root._openKey = ""
+    }
+    Component.onDestruction: {
+        SysInfo.requestProcesses(root, false)
+        SysInfo.holdProcessOrder(root, false)
+    }
+    on_OpenKeyChanged: SysInfo.holdProcessOrder(root, root._openKey.length > 0)
+    // an ended process leaves the list, and its fold with it
+    on_RowsChanged: if (root._openKey.length > 0 && !root._rows.some(row => row.key === root._openKey)) root._openKey = ""
 
     function cpuText(share: real): string {
         return share < 0 ? "—" : share > 0 && share < 0.005 ? "<1%" : Math.round(share * 100) + "%"
     }
 
     Repeater {
-        model: root._rows
-        ControlRow {
-            required property var modelData
-            glyph: ""
-            glyphSource: modelData.appId.length > 0 ? (IconResolver.appMeta(modelData.appId)?.icon ?? "") : ""
-            title: modelData.count > 1 ? modelData.name + " ×" + modelData.count : modelData.name
-            status: (root._byMemory ? root.cpuText(modelData.cpu) + " CPU" : SysInfo.sizeText(modelData.memKb))
-                + (modelData.owner.length > 0 ? " · " + modelData.owner : "")
-            valueText: root._byMemory ? SysInfo.sizeText(modelData.memKb) : root.cpuText(modelData.cpu)
-            passive: true
+        // a slot per row, not the rows themselves: every read is a new list, and a row rebuilt under the pointer would
+        // drop its hover and the keyboard
+        model: root._rows.length
+        Column {
+            id: _slot
+            required property int index
+            readonly property var row: root._rows[_slot.index] ?? null
+            readonly property bool endable: _slot.row?.endable ?? false
+            readonly property bool open: _slot.endable && _slot.row.key === root._openKey
+            readonly property bool asked: _slot.endable && SysInfo.endAsked === _slot.row.key
+            readonly property bool refused: _slot.endable && SysInfo.endRefused === _slot.row.key
+            function toggle(): void { root._openKey = _slot.open ? "" : _slot.row.key }
+
+            width: root.width
+
+            ControlRow {
+                id: _process
+                width: _slot.width
+                glyph: ""
+                glyphSource: (_slot.row?.appId ?? "").length > 0 ? (IconResolver.appMeta(_slot.row.appId)?.icon ?? "") : ""
+                title: !_slot.row ? "" : _slot.row.count > 1 ? _slot.row.name + " ×" + _slot.row.count : _slot.row.name
+                status: !_slot.row ? ""
+                    : (root._byMemory ? root.cpuText(_slot.row.cpu) + " CPU" : SysInfo.sizeText(_slot.row.memKb))
+                        + (_slot.row.owner.length > 0 ? " · " + _slot.row.owner : "")
+                // padded to one width, so the chevrons beside the figures line up down the list
+                valueText: !_slot.row ? ""
+                    : (root._byMemory ? SysInfo.sizeText(_slot.row.memKb) : root.cpuText(_slot.row.cpu)).padStart(4, " ")
+                passive: !_slot.endable
+                expandable: _slot.endable
+                expanded: _slot.open
+                onActivated: _slot.toggle()
+                onExpandToggled: _slot.toggle()
+            }
+            CollapsibleSection {
+                id: _fold
+                width: _slot.width
+                expanded: _slot.open
+                InlineOptionRow {
+                    width: _slot.width
+                    glyph: "󰅖"
+                    // asked once, a process still listed gets the stop it cannot refuse
+                    label: _slot.asked ? "Force quit" : "End " + (_slot.row?.name ?? "")
+                    status: _slot.refused ? "It belongs to another user" : _slot.asked ? "Still running"
+                        : (_slot.row?.count ?? 0) > 1 ? _slot.row.count + " processes" : ""
+                    warning: _slot.asked
+                    failed: _slot.refused
+                    accessiblePrefix: "Process"
+                    onTriggered: {
+                        SysInfo.endProcesses(_slot.row, _slot.asked)
+                        // the keys go back to the row: its fold closes under them once the process is gone
+                        _process.restorePickerFocus(_fold)
+                    }
+                }
+            }
         }
     }
     HintText {
