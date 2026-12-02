@@ -47,7 +47,7 @@ body:
     id: compositor
     attributes:
       label: Compositor version
-      description: Hyprland or niri version, and how it was installed.
+      description: Which compositor, its version, and how it was installed.
       placeholder: Hyprland 0.57.2 or niri 26.04
     validations:
       required: true

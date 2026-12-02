@@ -7,7 +7,8 @@ config file to port: the widgets are built in, and you set them up in Settings. 
 of a Waybar setup went.
 
 Remove the lines that start Waybar and your notification daemon from your compositor config; the installer and
-`silere doctor` name them. Silere runs on Hyprland and niri, not on Sway.
+`silere doctor` name them. On Sway (1.12 or newer) and other compositors besides Hyprland and niri, workspaces come
+through the standard ext-workspace protocol, without app icons on them.
 
 ## Modules
 

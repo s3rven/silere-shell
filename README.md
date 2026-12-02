@@ -45,9 +45,10 @@ Idle, it uses about 100 MB of memory and well under 1% of one core
 ## Who it's for
 
 Silere fits if you run Hyprland or niri and want the bar, notifications and quick settings from one program,
-set up in its menu instead of config files. You bring the rest of the desktop: a launcher, a lock screen and
-idle daemon, a wallpaper tool, and Matugen for colours from the wallpaper. [Companions](docs/companions.md)
-shows how they connect. I run Silere on Hyprland; on niri, CI checks its panels and popups.
+set up in its menu instead of config files. It runs on Sway, labwc and other Wayland compositors too, with a
+little less. You bring the rest of the desktop: a launcher, a lock screen and idle daemon, a wallpaper tool, and
+Matugen for colours from the wallpaper. [Companions](docs/companions.md) shows how they connect. I run Silere on
+Hyprland; on niri, CI checks its panels and popups.
 
 <p align="center">
   <img src="assets/shot-surfaces.webp" alt="Now Playing, the calendar and notification cards with actions" width="100%"/>
@@ -55,7 +56,8 @@ shows how they connect. I run Silere on Hyprland; on niri, CI checks its panels 
 
 ## Install
 
-You need Hyprland or niri and Quickshell 0.3.2 or newer, built against at least Qt 6.10. On Arch Linux:
+You need Hyprland, niri or another Wayland compositor, and Quickshell 0.3.2 or newer, built against at least
+Qt 6.10. On Arch Linux:
 
 ```bash
 sudo pacman -S --needed quickshell git curl ttf-jetbrains-mono-nerd
@@ -121,9 +123,11 @@ Not as plugins: Silere loads no outside code. A script can put a mark in the bar
 message in the OSD (`silere osd`), run on events through hooks, and change any setting. The scripting guide's
 [example](docs/scripting.md#a-mark-in-the-bar) puts Claude Code and Codex usage limits in the bar.
 
-### Does it run on GNOME, KDE, Sway or X11?
+### Does it run on Sway, labwc, GNOME or X11?
 
-No. It needs Hyprland or niri on Wayland.
+On Sway (1.12 or newer), labwc, Mango and other compositors that speak the standard workspace protocol, yes,
+with a little less than on Hyprland and niri: no app icons on workspaces, no sending a window to one, and you add
+its start line to your compositor's startup yourself. Not on GNOME, which has no place for a bar, or on X11.
 
 ### What happens if an update breaks something?
 

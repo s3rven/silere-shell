@@ -36,7 +36,8 @@ create the command, run the same script with `link` instead of `doctor`, and mak
 
 ### It installed but nothing appears
 
-Silere runs on Hyprland and niri only. There, the cause is nearly always the autostart line. Run
+The cause is nearly always the autostart line, and on a compositor other than Hyprland or niri the installer only
+prints it for you to add. Run
 `~/.config/silere-shell/scripts/silere run`; if the bar comes up, run the installer again or add the line to your
 compositor's startup yourself. Use the full path, since the compositor's `PATH` often lacks `~/.local/bin`:
 

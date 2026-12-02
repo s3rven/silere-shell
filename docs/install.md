@@ -5,7 +5,9 @@
 ## Requirements
 
 You need Hyprland or niri, `git`, and Quickshell 0.3.2 or newer, built against at least Qt 6.10. The one-line
-installer also needs `curl`.
+installer also needs `curl`. Other Wayland compositors work with a little less: Silere reads their workspaces
+through the standard ext-workspace protocol (Sway 1.12, labwc, Mango and others), shows no app icons on them, and
+the installer prints the start line for you to add to the compositor's startup.
 
 ```bash
 sudo pacman -S --needed quickshell git curl ttf-jetbrains-mono-nerd   # Arch and its derivatives
@@ -37,8 +39,8 @@ and deletes its files. Once Silere is installed, the same preview is `silere try
 
 ## Install
 
-Run the installer as your normal user, inside your Hyprland or niri session or from a TTY once their config
-exists:
+Run the installer as your normal user, inside your compositor's session, or from a TTY once a Hyprland or niri
+config exists:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/s3rven/silere-shell/main/scripts/install.sh | bash
