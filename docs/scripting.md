@@ -112,6 +112,16 @@ turn it off or restart the shell. `silere set keep-awake off` ends either kind o
 Each prints the state it left behind, or why it could not act: no Bluetooth adapter or a stopped bluetooth.service,
 a Wi-Fi radio blocked in hardware, or no night light tool. `powerMode` prints the profile it asked for, since the daemon answers later.
 
+### Capture
+
+| call | does |
+|---|---|
+| `capture screenshot` | drags a region with slurp, saves it with grim and copies it to the clipboard |
+| `capture record` | drags a region (or clicks a screen) and records it with wf-recorder; called again, stops and saves it |
+| `capture pick` | picks a color on screen with hyprpicker and copies it |
+
+Each answers `error:` when its tool is missing.
+
 ### Audio
 
 These control the default output and microphone, even with their widgets hidden.

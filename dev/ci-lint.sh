@@ -2256,7 +2256,7 @@ while IFS= read -r qml; do
   case "$qml" in */BoundedProcess.qml|*/SupervisedProcess.qml) continue ;; esac
   hit="$(awk -v F="$qml" '
     marked { id = $0; sub(/^[ \t]*id:[ \t]*/, "", id); marked = 0
-             if (id != "_sunsetProc") printf "%s:%d %s\n", F, NR - 1, id }
+             if (id != "_sunsetProc" && id != "_recorder") printf "%s:%d %s\n", F, NR - 1, id }
     /^[ \t]*Process[ \t]*\{[ \t]*$/ { marked = 1 }
   ' "$qml")"
   [ -n "$hit" ] && unbounded="$unbounded$hit"$'\n'
@@ -2265,7 +2265,7 @@ if [ -n "$unbounded" ]; then
   fail "a one-shot command needs BoundedProcess.timeoutMs; only a long-running process stays plain:"
   while IFS= read -r m; do [ -n "$m" ] && printf '  %s\n' "$m"; done <<< "$unbounded"
 else
-  ok "process" "only the hyprsunset daemon runs unbounded"
+  ok "process" "only the hyprsunset daemon and the screen recorder run unbounded"
 fi
 
 section "shared scroll feel"

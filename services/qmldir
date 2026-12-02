@@ -27,6 +27,7 @@ singleton SafeText      1.0 SafeText.qml
 singleton NightLight    1.0 NightLight.qml
 singleton OverviewState 1.0 OverviewState.qml
 singleton Screenshot    1.0 Screenshot.qml
+singleton Capture       1.0 Capture.qml
 
 # shell
 BoundedProcess          1.0 BoundedProcess.qml

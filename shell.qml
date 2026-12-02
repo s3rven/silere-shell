@@ -106,6 +106,8 @@ ShellRoot {
         void PowerProfiles.armed
         // documented as always callable (`ipc call screenshot flash`), so it can't wait on the underline
         void Screenshot.armed
+        // `ipc call capture record` is a keybind's, so it can't wait on Quick Actions
+        void Capture.armed
         // same trap: nothing else references ShellUpdate until the Updates page builds, after open
         void ShellUpdate.armed
         void OverlayCoordinator.armed

@@ -358,6 +358,34 @@ FittedPopupWindow {
                 stateText: QuickActionsState.radiosOn ? "Off" : "On"
                 onTriggered: QuickActionsState.toggleAirplane()
             }
+            // the card closes first, so it is in neither the shot nor the picker's frozen frame
+            GroupBreak { visible: _shotRow.visible || _recordRow.visible || _pickRow.visible }
+            QuickActionRow {
+                id: _shotRow
+                visible: Capture.canScreenshot
+                glyph: "󰹑"
+                label: "Screenshot"
+                checkable: false
+                onTriggered: { QuickActionsState.close(); Capture.screenshot() }
+            }
+            QuickActionRow {
+                id: _recordRow
+                visible: Capture.canRecord
+                glyph: Capture.recording ? "󰙦" : "󰑋"
+                label: "Record Screen"
+                active: Capture.recording
+                error: Capture.recording
+                stateText: Capture.recording ? Capture.elapsedText : "Off"
+                onTriggered: { QuickActionsState.close(); Capture.toggleRecording() }
+            }
+            QuickActionRow {
+                id: _pickRow
+                visible: Capture.canPick
+                glyph: "󰈊"
+                label: "Pick Color"
+                checkable: false
+                onTriggered: { QuickActionsState.close(); Capture.pickColor() }
+            }
         }
     }
 }

@@ -185,12 +185,15 @@ Item {
         Row {
             anchors.verticalCenter: parent.verticalCenter
 
-            // red is for a screen another app is capturing; a mode the user chose stays quiet
+            // red is for a screen being captured; a mode the user chose stays quiet. Silere's own recording shows
+            // its length, and a click on it stops it
             CollapsingText {
-                text:     "󱒃 "
+                id: _captureMark
+                text:     Capture.recording ? "󰑊 " + Capture.elapsedText + " " : "󱒃 "
                 color:    Theme.barError
                 animate:  root._animatable
-                expanded: Compositor.screenSharing
+                expanded: Compositor.screenSharing || Capture.recording
+                tabularDigits: true
             }
             CollapsingText {
                 text:     "󰐨 "
@@ -251,7 +254,8 @@ Item {
         + (DateTime.cachedAmPm.length > 0 ? " " + DateTime.cachedAmPm : "")
         + ", " + DateTime.cachedWeekday + " " + DateTime.cachedMonthDay
         + (root._weather.length > 0 ? ", " + Weather.temperature + Weather.unit + " " + Weather.condition : "")
-        + (Compositor.screenSharing ? ", Sharing screen" : "")
+        + (Capture.recording ? ", Recording " + Capture.elapsedText
+            : Compositor.screenSharing ? ", Sharing screen" : "")
         + (Notifications.presentationMode ? ", Presentation Mode" : "")
         + (Idle.keepAwake ? ", Keep Awake" : "")
         + (Notifications.effectiveDnd ? ", Do Not Disturb" : "")
@@ -271,6 +275,10 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         onTapped: (eventPoint, button) => {
             if (!root._canInteract) return
+            if (button === Qt.LeftButton && Capture.recording) {
+                const x = _captureMark.mapFromItem(root, eventPoint.position.x, 0).x
+                if (x >= 0 && x < _captureMark.width) { Capture.toggleRecording(); return }
+            }
             if (button !== Qt.MiddleButton) {
                 if (_tap.tapCount !== 1) return
                 // the missed bell sits here, so the clock is where its History opens

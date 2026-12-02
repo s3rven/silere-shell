@@ -192,7 +192,7 @@ Singleton {
             "for b in /sys/class/backlight/*; do [ -e \"$b\" ] && echo @backlight; break; done; " +
             "for t in brightnessctl inotifywait nmcli cava matugen hyprsunset wlsunset hyprlock swaylock gtklock systemctl loginctl hyprctl pgrep notify-send " +
             "busctl checkupdates paru yay timeout apt dnf zypper xbps-install powerprofilesctl fc-list pwvucontrol pavucontrol wpctl pw-dump curl xdg-open " +
-            "blueman-manager nm-connection-editor nmtui xdg-terminal-exec ddcutil silere " +
+            "blueman-manager nm-connection-editor nmtui xdg-terminal-exec ddcutil silere grim slurp wf-recorder hyprpicker satty wl-copy " +
             "missioncenter resources gnome-system-monitor plasma-systemmonitor btop htop " +
             "kitty foot alacritty wezterm ghostty konsole; do " +
             "  command -v \"$t\" >/dev/null 2>&1 && echo \"$t\"; " +

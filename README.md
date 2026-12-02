@@ -30,6 +30,8 @@ notification daemon such as mako or dunst. I use it every day on my own laptop.
   Light, battery health and charge limit, Now Playing and Settings.
 - An on-screen display for volume, brightness and power mode, and alerts for a low battery, a hot CPU or a
   nearly full disk.
+- Screenshots, screen recording with a stop button on the bar, and a color picker, through grim, wf-recorder and
+  hyprpicker.
 - Colours from your wallpaper through Matugen, or a neutral dark theme with your own accent.
 - Signed updates with rollback, `silere doctor` for setup checks, and a preview that runs in a window.
 

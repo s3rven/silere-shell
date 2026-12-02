@@ -99,10 +99,24 @@ Install hyprsunset (Hyprland only) or wlsunset. Silere starts and stops it from 
 and Quick actions, so it needs no line in your compositor config. Settings › System › Devices picks one when you
 have both.
 
-## Screenshots
+## Screenshots and recording
 
-Silere takes no screenshots; grim and slurp do, with an editor such as Satty if you want one. To have the bar's
-underline flash when a screenshot is saved, open Settings › Bar › Underline, turn the underline on, set its Mode
+Install grim and slurp, and Quick actions gets Screenshot: drag a region and it is saved to your Pictures'
+Screenshots folder and copied to the clipboard (with wl-clipboard). With Satty installed, its notification offers
+Edit. Install wf-recorder, and Record Screen drags a region or clicks a whole screen; the recording goes to your
+Videos' Screencasts folder, and a red mark with its length sits beside the clock until you click it. Install
+hyprpicker with wl-clipboard, and Pick Color copies the color under the cursor. For a keybind:
+
+```lua
+hl.bind("Print", hl.dsp.exec_cmd("silere ipc capture screenshot"))
+hl.bind("SUPER + Print", hl.dsp.exec_cmd("silere ipc capture record"))
+```
+
+```kdl
+Mod+Print { spawn "silere" "ipc" "capture" "record"; }
+```
+
+To have the bar's underline flash when a screenshot is saved, open Settings › Bar › Underline, turn the underline on, set its Mode
 to Reactive and turn on Screenshots. niri reports its own screenshots; on Hyprland, Silere watches your Pictures
 and Screenshots folders with `inotifywait`. A script can also flash it with `silere ipc screenshot flash`.
 

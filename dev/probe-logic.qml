@@ -12793,6 +12793,17 @@ ShellRoot {
         Screenshot.captured("")
         Screenshot.flashed.disconnect(onShotFlash)
         Screenshot._lastFile = shotWas[0]; Screenshot._lastTime = shotWas[1]; Screenshot._lastFlashTime = shotWas[2]
+
+        root._check(Capture.clockText(0) === "0:00" && Capture.clockText(65999) === "1:05"
+                && Capture.clockText(3723000) === "1:02:03",
+            "a recording's length reads m:ss, and h:mm:ss past an hour")
+        const captureToolsWas = SystemTools._tools
+        SystemTools._tools = Object.assign({}, captureToolsWas, { "wf-recorder": false, grim: false, hyprpicker: false })
+        root._check(!Capture.canRecord && !Capture.canScreenshot && !Capture.canPick
+                && Capture.toggleRecording().startsWith("error:") && !Capture.recording
+                && Capture.screenshot().startsWith("error:") && Capture.pickColor().startsWith("error:"),
+            "without their tools the capture rows hide and their calls answer an error, starting nothing")
+        SystemTools._tools = captureToolsWas
         root._check(niriShots.join("|") === "/home/u/Pictures/Screenshots/a.png|" && shotFlashes === 3,
             "a niri screenshot flashes once even when the folder watcher sees it too, and a clipboard-only one flashes")
         niri._onLine(JSON.stringify({ WindowClosed: { id: 90 } }))
