@@ -100,11 +100,12 @@ and loader in `shell.qml`, and the rest keeps working.
 
 ## Another compositor
 
-Every widget reads the compositor through `services/Compositor.qml`, which loads one backend file
-(`CompositorHyprland.qml` or `CompositorNiri.qml`) by its path when the session's socket variable is set. A new
-compositor is a third file plus two lines in the facade: its socket variable in `backend`, and its file in the
-`Loader`. Loaded by path, it costs nothing at start on the other compositors. [Decisions](decisions.md) has the
-reasoning.
+Every widget reads the compositor through `services/Compositor.qml`, which loads one backend file by its path:
+`CompositorHyprland.qml` or `CompositorNiri.qml` when the session's socket variable is set, and
+`CompositorWayland.qml` on any other compositor, from the standard ext-workspace and foreign-toplevel protocols. A
+compositor whose own IPC gives more than those is another file plus two lines in the facade: its socket variable
+in `backend`, and its file in the `Loader`. Loaded by path, it costs nothing at start on the other compositors.
+[Decisions](decisions.md) has the reasoning.
 
 A backend provides these, and ci-lint fails one that lacks any. Lists are plain JavaScript arrays rebuilt on a
 change, never changed in place:
@@ -127,8 +128,9 @@ Optional, read only when present: `urgentRefs`, `monitorSerials` (output name to
 `keyboardLayout`, `keyboardLayoutCount` and `cycleKeyboardLayout()`, `submap` and `leaveSubmap()`,
 `sharingSupported`, `activeFullscreen`, `blurBlocker` and `checkBlur()`, `globalShortcuts`, and the signals
 `screencast(started)`, `sharingState(active)`, `screenshotTaken(path)` and `configReloaded()`. A backend without
-one simply lacks that feature: no layout pill, no submap mark, no screen-share detection. `CompositorNiri.qml` is
-the smaller of the two to start from; the pure model helpers it uses are in `services/NiriEvents.js`.
+one simply lacks that feature: no layout pill, no submap mark, no screen-share detection. `CompositorWayland.qml`
+is the smallest to start from, and already what your compositor gets if it speaks ext-workspace;
+`CompositorNiri.qml` shows an event stream, with its pure model helpers in `services/NiriEvents.js`.
 
 ## Renaming your fork
 

@@ -55,11 +55,14 @@ fixture repositories. See [updates and recovery](updates.md).
 ## The compositor facade
 
 Widgets never talk to Hyprland or niri themselves. `services/Compositor.qml` picks a backend from the session's
-socket variable and loads one file, `CompositorHyprland.qml` or `CompositorNiri.qml`, and both publish
-workspaces, windows and actions in the same shape.
+socket variable and loads one file, `CompositorHyprland.qml` or `CompositorNiri.qml`, and any other compositor
+gets `CompositorWayland.qml`, which reads the standard ext-workspace and foreign-toplevel protocols. All three
+publish workspaces, windows and actions in the same shape.
 
 The two compositors share almost nothing: Hyprland's IPC socket and Quickshell module against niri's JSON event
 stream. Behind one boundary, a widget is written once, a backend that lacks a feature simply leaves it out, the
-unused backend costs nothing at start, and a new compositor is one file plus two lines
-([backend contract](forking.md#another-compositor)). ci-lint fails a file outside the Hyprland backend that
+unused backends cost nothing at start, and a new compositor is one file plus two lines
+([backend contract](forking.md#another-compositor)). The protocols say less than either IPC (not which workspace
+holds a window, nor how to send one there), so Hyprland and niri keep their own backends, and the standard one is
+the floor every other compositor stands on rather than a backend each. ci-lint fails a file outside the Hyprland backend that
 imports Quickshell's Hyprland module, and a backend missing a member the facade reads.

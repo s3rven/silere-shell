@@ -49,7 +49,8 @@ the session is idle or their surface is closed.
 ## The compositor
 
 Widgets read the compositor only through `services/Compositor.qml`. It picks a backend from the session's socket
-variable and loads `CompositorHyprland.qml` or `CompositorNiri.qml` by path; the
+variable and loads `CompositorHyprland.qml` or `CompositorNiri.qml` by path, or `CompositorWayland.qml` on any
+other compositor, which reads the standard workspace and window protocols; the
 [code guide](forking.md#another-compositor) lists what a backend provides, and [decisions](decisions.md) why it
 is built this way. Hyprland dispatches go through `HyprDispatch`, one `hyprctl` per action.
 

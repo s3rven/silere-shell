@@ -71,7 +71,7 @@ Column {
     SectionLabel { label: "KEYBINDS"; first: true }
     HintText {
         visible: !Compositor.isHyprland
-        text: Compositor.isNiri ? "niri lists its own with Mod + Shift + /." : "Keybinds are read from Hyprland."
+        text: Compositor.isNiri ? "niri lists its own with Mod + Shift + /." : "Read from Hyprland only; your compositor's config holds them."
     }
 
     SettingsCard {

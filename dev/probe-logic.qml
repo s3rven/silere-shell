@@ -24,6 +24,7 @@ import "modules/menu/settings"
 import "modules/notifications"
 import "services/SettingsMigrations.js" as SettingsMigrations
 import "services/NiriEvents.js" as NiriEvents
+import "services/WaylandWorkspaces.js" as WaylandWorkspaces
 import "modules/notifications/StackLayout.js" as StackLayout
 import "services/NotificationHistory.js" as NotificationHistory
 
@@ -13507,6 +13508,19 @@ ShellRoot {
         root._check(NiriEvents.windowTileSizes(initialTiles, [[41, windowedLayout]]) === initialTiles
                 && NiriEvents.windowTileSizes(expandedTiles, [[41, null]])[41] === undefined,
             "niri keeps unchanged tile snapshots stable and drops closed windows")
+
+        // the standard-protocol backend: each output counts its own workspaces in the compositor's order, and one
+        // no output claims (a compositor that groups none) shows on every bar
+        const waylandWs = WaylandWorkspaces.numbered([
+            { ref: 1, name: "web", order: 2, active: false, urgent: true, outputs: ["DP-1"] },
+            { ref: 2, name: "code", order: 1, active: true, urgent: false, outputs: ["DP-1"] },
+            { ref: 3, name: "chat", order: 1, active: true, urgent: false, outputs: ["HDMI-A-1"] },
+            { ref: 4, name: "any", order: 3, active: false, urgent: false, outputs: [] }
+        ], ["DP-1", "HDMI-A-1"])
+        root._check(waylandWs.map(w => w.output + ":" + w.wsId + ":" + w.name).join(" ")
+                === "DP-1:1:code HDMI-A-1:1:chat DP-1:2:web DP-1:3:any HDMI-A-1:2:any"
+                && waylandWs.every(w => !w.occupied) && waylandWs[2].urgent && waylandWs[2].ref === 1,
+            "the wayland backend numbers each output's workspaces in order and shows an unclaimed one on every output")
 
         const wsRows = [
             { id: 1, output: "DP-1", is_active: true,  is_focused: true },

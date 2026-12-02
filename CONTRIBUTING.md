@@ -57,7 +57,7 @@ bus, so a shell you restart during a run keeps its notifications.
 For a longer UI pass, run `SILERE_UI_STRESS_CYCLES=360 bash dev/test-ui-stress.sh`. It exercises pointer drags,
 dropdown lifetimes and choice-chip reflow while it cycles interface scale, contrast and theme; add
 `QT_SCALE_FACTOR=1.25` for fractional scaling. `bash dev/test-audio.sh` checks audio against a private PipeWire
-and WirePlumber with no hardware, and `bash dev/test-compositors.sh kwin` (or `hyprland`, `niri`) checks startup,
+and WirePlumber with no hardware, and `bash dev/test-compositors.sh kwin` (or `hyprland`, `niri`, `wayland`) checks startup,
 popups and IPC in a private session; it needs KWin and `dbus-run-session`, plus the compositor you test.
 [Testing and compatibility](docs/testing.md) has the rest, including the display-scale matrix and CI's log
 artifacts. Run `actionlint .github/workflows/*.yml` when you change a workflow.

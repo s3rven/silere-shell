@@ -18,6 +18,7 @@ singleton SysInfo       1.0 SysInfo.qml
 singleton Compositor    1.0 Compositor.qml
 CompositorHyprland      1.0 CompositorHyprland.qml
 CompositorNiri          1.0 CompositorNiri.qml
+CompositorWayland       1.0 CompositorWayland.qml
 CompositorHyprlandGrab  1.0 CompositorHyprlandGrab.qml
 CompositorHyprlandShortcuts 1.0 CompositorHyprlandShortcuts.qml
 singleton WindowActions 1.0 WindowActions.qml

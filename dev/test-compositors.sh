@@ -28,7 +28,7 @@ workspace "silere-target"
 EOF
         niri --config "$scratch/niri.kdl" > "$scratch/child.log" 2>&1 &
         child_pid=$!
-    elif [ "$backend" = hyprland ]; then
+    elif [ "$backend" = hyprland ] || [ "$backend" = wayland ]; then
         # Lua configs arrived in 0.55 and 0.57 dropped hyprlang; a rejected config
         # still starts, but in emergency mode with none of the settings below
         hypr_version="$(Hyprland --version 2>/dev/null | sed -n 's/^Hyprland \([0-9][0-9]*\)\.\([0-9][0-9]*\).*/\1 \2/p' | head -n 1)"
@@ -78,17 +78,20 @@ EOF
         done
         export NIRI_SOCKET
         [ -n "$NIRI_SOCKET" ] || { cat "$scratch/child.log" >&2; exit 1; }
-    elif [ "$backend" = hyprland ]; then
+    elif [ "$backend" = hyprland ] || [ "$backend" = wayland ]; then
+        his=""
         for _ in $(seq 1 100); do
             for instance in "$XDG_RUNTIME_DIR"/hypr/*; do
                 [ -S "$instance/.socket.sock" ] || continue
-                export HYPRLAND_INSTANCE_SIGNATURE="${instance##*/}"
+                his="${instance##*/}"
                 break
             done
-            [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || break
+            [ -z "$his" ] || break
             sleep 0.1
         done
-        [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || { cat "$scratch/child.log" >&2; exit 1; }
+        [ -n "$his" ] || { cat "$scratch/child.log" >&2; exit 1; }
+        # told the socket, the shell would load its Hyprland backend; untold, it runs as on Sway or labwc
+        [ "$backend" = wayland ] || export HYPRLAND_INSTANCE_SIGNATURE="$his"
     fi
 
     bash "$ROOT/dev/test-panels.sh" > "$scratch/panels.log" 2>&1 \
@@ -399,6 +402,34 @@ EOF
         errors="$(_probe_errors "$scratch/workspaces.log")"
         [ -z "$errors" ] || { printf '%s\n' "$errors" >&2; exit 1; }
         checked="$checked, move and focus after workspace renumbering, window focus, keyboard layout, clipboard screenshot"
+    elif [ "$backend" = wayland ]; then
+        # a window on a second workspace, then the probe's own in front on the first
+        printf 'import Quickshell\nShellRoot { FloatingWindow { title: "silere-probe-window"; implicitWidth: 200; implicitHeight: 120 } }\n' \
+            > "$scratch/window.qml"
+        qs -p "$scratch/window.qml" --no-color > "$scratch/window.log" 2>&1 &
+        window_pid=$!
+        for _ in $(seq 1 50); do
+            # grep reads it all: -q would close the pipe early and pipefail would call a match a failure
+            HYPRLAND_INSTANCE_SIGNATURE="$his" hyprctl clients | grep -F 'title: silere-probe-window' > /dev/null && break
+            sleep 0.1
+        done
+        if [[ "$hypr_config" = *.lua ]]; then move='hl.dsp.window.move({ workspace = 2, follow = false })'
+        else move='movetoworkspacesilent 2'; fi
+        # shellcheck disable=SC2086 # the hyprlang form is two words
+        HYPRLAND_INSTANCE_SIGNATURE="$his" hyprctl dispatch $move > /dev/null
+        mkdir -p "$scratch/workspaces"
+        _probe_project "$ROOT" "$ROOT/dev/probe-wayland-workspaces.qml" "$scratch/workspaces"
+        qs -p "$scratch/workspaces/probe-wayland-workspaces.qml" --no-color > "$scratch/workspaces.log" 2>&1 &
+        monitors_pid=$!
+        if ! _probe_wait "$scratch/workspaces.log" "$monitors_pid" '^.*PROBE-WAYLAND passed' 100 0.1; then
+            cat "$scratch/workspaces.log" >&2
+            HYPRLAND_INSTANCE_SIGNATURE="$his" hyprctl -j workspaces >&2
+            printf 'FAIL: workspaces and windows through the standard protocols did not follow\n' >&2
+            exit 1
+        fi
+        errors="$(_probe_errors "$scratch/workspaces.log")"
+        [ -z "$errors" ] || { printf '%s\n' "$errors" >&2; exit 1; }
+        checked="$checked, workspaces, the window in front and a switch through ext-workspace and foreign-toplevel"
     fi
     errors="$(_probe_errors "$scratch/shell.log")"
     [ -z "$errors" ] || { printf '%s\n' "$errors" >&2; exit 1; }
@@ -407,7 +438,7 @@ EOF
 fi
 
 backend="${1:-kwin}"
-case "$backend" in kwin|hyprland|niri) ;; *) echo 'Usage: test-compositors.sh kwin|hyprland|niri [--bench OUTPUT_DIR]' >&2; exit 2 ;; esac
+case "$backend" in kwin|hyprland|niri|wayland) ;; *) echo 'Usage: test-compositors.sh kwin|hyprland|niri|wayland [--bench OUTPUT_DIR]' >&2; exit 2 ;; esac
 benchmark=""
 if [ "${2:-}" = --bench ] && [ "$#" -eq 3 ]; then
     mkdir -p -- "$3"
@@ -416,10 +447,10 @@ elif [ "$#" -gt 1 ]; then exit 2; fi
 for tool in qs kwin_wayland dbus-run-session; do
     command -v "$tool" >/dev/null 2>&1 || { echo "FAIL: integration requires $tool" >&2; exit 1; }
 done
-case "$backend" in hyprland) need=Hyprland ;; niri) need=niri ;; *) need="" ;; esac
+case "$backend" in hyprland|wayland) need=Hyprland ;; niri) need=niri ;; *) need="" ;; esac
 [ -z "$need" ] || command -v "$need" >/dev/null 2>&1 || { echo "FAIL: integration requires $need" >&2; exit 1; }
 # Hyprland cannot start without a render node, even nested; a hosted runner has none
-if [ "$backend" = hyprland ] && ! compgen -G '/dev/dri/renderD*' >/dev/null; then
+if [ "$need" = Hyprland ] && ! compgen -G '/dev/dri/renderD*' >/dev/null; then
     printf 'SKIP: Hyprland integration needs a GPU render node\n'
     exit 0
 fi

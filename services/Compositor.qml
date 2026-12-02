@@ -18,13 +18,14 @@ Singleton {
     readonly property string backend: {
         if (String(Quickshell.env("NIRI_SOCKET") || "").length > 0) return "niri"
         if (String(Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || "").length > 0) return "hyprland"
-        return "none"
+        // any other compositor through the standard protocols; off Wayland (the offscreen probes) Quickshell aborts on them
+        return Qt.platform.pluginName === "wayland" ? "wayland" : "none"
     }
     readonly property bool isNiri: backend === "niri"
     readonly property bool isHyprland: backend === "hyprland"
 
     readonly property bool hasSpecialWorkspaces: isHyprland
-    readonly property bool perOutputWorkspaceIds: isNiri
+    readonly property bool perOutputWorkspaceIds: isNiri || backend === "wayland"
     readonly property bool overviewIsLive: isNiri
 
     readonly property var _be: _backend.item
@@ -174,7 +175,8 @@ Singleton {
     Loader {
         id: _backend
         source: root.isNiri ? "CompositorNiri.qml"
-              : root.isHyprland ? "CompositorHyprland.qml" : ""
+              : root.isHyprland ? "CompositorHyprland.qml"
+              : root.backend === "wayland" ? "CompositorWayland.qml" : ""
     }
 
     Connections {

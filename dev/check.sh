@@ -111,6 +111,7 @@ if [ "$qs_usable" = 1 ]; then
   if command -v Hyprland >/dev/null 2>&1 && command -v kwin_wayland >/dev/null 2>&1 \
       && command -v dbus-run-session >/dev/null 2>&1 && compgen -G '/dev/dri/renderD*' >/dev/null; then
     _start hyprland dev/test-compositors.sh hyprland
+    _start wayland dev/test-compositors.sh wayland
     _start try dev/test-try.sh
     _start first_login dev/test-first-login.sh
   fi
@@ -859,6 +860,8 @@ _report fit layout "settings text is truncated at the shipped panel width"
 section "hyprland integration"
 if [ -n "${_pid_hyprland:-}" ]; then
   _report hyprland "nested hypr" "the shell failed against a nested Hyprland" 'passed \(hyprland[^)]*\)'
+  # the same Hyprland, untold, stands in for Sway, labwc and every other compositor
+  _report wayland "standard protocols" "the shell failed on the standard-protocol backend" 'passed \(wayland[^)]*\)'
 else
   info "nested hypr" "not run: needs Hyprland, KWin and a GPU render node"
 fi

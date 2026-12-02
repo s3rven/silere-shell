@@ -554,18 +554,21 @@ section "compositor backend contract"
 # define comes back undefined rather than failing, so a backend silently renders empty.
 # A name the facade lacks fails too: skipping it let "specialOutput" check nothing for months
 compositor_contract_missing=""
+# the adapters the facade's Loader names, so a new backend is checked without editing a list here
+compositor_adapters="$(grep -oE '"Compositor[A-Za-z]+\.qml"' services/Compositor.qml | tr -d '"' | sed 's|^|services/|' | sort -u)"
+[ -n "$compositor_adapters" ] || compositor_contract_missing=" services/Compositor.qml names no adapter"
 for member in workspaces toplevels workspaceToplevels activeToplevel focusedMonitor \
               focusedWorkspaceRef overviewActive specialOutputs monitorName focusWorkspace \
               moveActiveToWorkspace hideSpecial focusToplevel refreshToplevels popupGrab; do
   grep -qE "^[[:space:]]*(readonly[[:space:]]+)?(property[[:space:]]+[A-Za-z<>]+[[:space:]]+|function[[:space:]]+)${member}\b" \
     services/Compositor.qml || { compositor_contract_missing="$compositor_contract_missing services/Compositor.qml:$member"; continue; }
-  for adapter in services/CompositorHyprland.qml services/CompositorNiri.qml; do
+  for adapter in $compositor_adapters; do
     grep -qE "^[[:space:]]*(readonly[[:space:]]+)?(property[[:space:]]+[A-Za-z<>]+[[:space:]]+|function[[:space:]]+)${member}\b" \
       "$adapter" || compositor_contract_missing="$compositor_contract_missing $adapter:$member"
   done
 done
 for sig in workspaceActivated overviewRaw; do
-  for adapter in services/CompositorHyprland.qml services/CompositorNiri.qml; do
+  for adapter in $compositor_adapters; do
     grep -qE "^[[:space:]]*signal[[:space:]]+${sig}\b" "$adapter" \
       || compositor_contract_missing="$compositor_contract_missing $adapter:$sig"
   done
@@ -573,7 +576,7 @@ done
 if [ -n "$compositor_contract_missing" ]; then
   fail "compositor adapter does not implement the facade contract:$compositor_contract_missing"
 else
-  ok "compositor" "both backend adapters implement the facade contract"
+  ok "compositor" "every backend adapter implements the facade contract"
 fi
 
 section "loader lifetime bindings"

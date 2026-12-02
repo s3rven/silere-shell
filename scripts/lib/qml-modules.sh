@@ -74,6 +74,7 @@ SILERE_REQUIRED_QML_MODULES=(
     Quickshell.Services.UPower
     Quickshell.Wayland
     Quickshell.Widgets
+    Quickshell.WindowManager
 )
 
 _silere_qml_import_roots=()
