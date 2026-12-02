@@ -13,6 +13,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- `silere indicator set` takes `--warn`, which draws the mark's glyph in the warning colour, and `--for <seconds>`,
+  which takes the mark down by itself. docs/scripting.md has a worked example: Claude Code and Codex usage limits
+  in the bar.
 - Screenshot, Record Screen and Pick Color in Quick actions, each shown once its tool is installed (grim and slurp,
   wf-recorder, hyprpicker). A recording shows its length in red beside the clock; click it to stop. Keybinds reach
   them with `silere ipc capture screenshot`, `record` and `pick`.

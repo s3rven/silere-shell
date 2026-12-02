@@ -14222,6 +14222,17 @@ ShellRoot {
         Indicators.clear("timer")
         root._check(kept && pills().length === 1 && pills()[0].modelData === "vpn" && pills()[0].glyph === "󰦝",
             "an indicator's new text keeps its pill, which a script updating every second rebuilt each time")
+        const calm = Qt.colorEqual(pills()[0].glyphColor, Theme.barSubtext)
+        Indicators.set("vpn", "󰦝", "", true)
+        const warned = pills().length === 1 && Qt.colorEqual(pills()[0].glyphColor, Theme.barWarning)
+        Indicators.set("vpn", "󰦝", "")
+        root._check(calm && warned && Qt.colorEqual(pills()[0].glyphColor, Theme.barSubtext),
+            "an indicator set as a warning draws its glyph in the warning colour until it is set plainly again")
+        Indicators.set("brief", "󰔟", "", false, 1)
+        const timed = pills().length === 2
+        for (let i = 0; i < 40 && pills().length > 1; i++) discoveryClock.wait(50)
+        root._check(timed && pills().length === 1 && pills()[0].modelData === "vpn",
+            "an indicator set for a time leaves the bar by itself, and one set without a time stays")
         strip.destroy()
         Indicators.items = indicatorsWas
         const crashAt = new Date(2026, 10, 16, 14, 23)

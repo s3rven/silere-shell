@@ -29,7 +29,9 @@ Row {
             barActive: root.barActive
             glyph: mark.glyph
             text: mark.label
-            glyphColor: Theme.barSubtext
+            // room for the 32 characters a mark's text may hold
+            maxTextWidth: Math.round(264 * Metrics.typeGain)
+            glyphColor: mark.warn ? Theme.barWarning : Theme.barSubtext
             textColor: Theme.barSubtext
             accessibleName: mark.label.length > 0 ? modelData + ": " + mark.label : modelData
         }

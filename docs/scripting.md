@@ -23,7 +23,7 @@ silere set osdTimeout 3000   # change a setting
 | `silere lock [sleep]` | locks with the locker the menu's power list uses, for a keybind; `sleep` suspends only once the session confirms the lock, as Lock & sleep does |
 | `silere media <play-pause\|next\|previous>` | plays, pauses or skips on the player the bar and Now Playing show, which a `playerctl` bind may not pick; a pause from here keeps the track on the bar, as its own button does |
 | `silere osd <glyph> <text> [0-100]` | shows your own message in the OSD: with a level it draws the bar volume uses, without one it stays up as long as a battery alert. Nothing shows while the OSD is off or the session is idle |
-| `silere indicator set <name> <glyph> [text]` | shows your own mark, one character, in the bar until `silere indicator clear <name>` or a restart; a script pushes it, nothing polls. Up to six, named in lowercase letters, digits and dashes |
+| `silere indicator set <name> <glyph> [text]` | shows your own mark, one character, in the bar until `silere indicator clear <name>` or a restart; a script pushes it, nothing polls. Up to six, named in lowercase letters, digits and dashes. `--warn` draws the glyph in the warning colour, and `--for <seconds>` takes the mark down by itself after that long. [An example](#a-mark-in-the-bar) |
 | `silere theme <image>` | takes the accent from a picture and switches to the neutral theme, for a desktop without Matugen; a grey picture changes nothing |
 | `silere get <key>`, `silere set <key> <value>` | reads or writes a setting; `on` and `off` work for true/false. A value that cannot be saved yet, or at all, still applies, and the command fails saying why. A quick action's name (`wifi`, `keep-awake`, `power-mode`...) reads or sets that instead |
 | `silere settings [filter]` | lists settings with the values each takes; `--changed` lists only the ones you changed |
@@ -267,6 +267,59 @@ notify-send -a volume -h string:x-canonical-private-synchronous:volume -h int:va
 
 A new notification replaces the card from the same app with the same tag; `x-dunst-stack-tag` works too, and
 `int:value:` adds a progress bar. While popups are held back, history keeps only the latest one.
+
+## A mark in the bar
+
+`silere indicator set` is for a state only your own tools know: a build running, a VPN script, a usage limit. The
+script sets the mark when the state starts and clears it when it ends. Give it `--for <seconds>` when the end may
+come with nothing running to clear it.
+
+As an example, Claude Code and Codex both stop for hours once a usage window is spent. These scripts put a mark in
+the bar once the five-hour window is half used or the week's is at 80%, saying how much is gone and when it starts
+over, turn it to the warning colour near the end, and let it leave when the window resets. They need `jq`.
+
+One script draws the mark for both tools. Save it as `limit-mark` somewhere on your `PATH` and make it executable:
+
+```sh
+#!/bin/sh
+# limit-mark <Tool> <5 h used %> <its reset, unix seconds> <week's used %> <its reset>
+name=$(printf %s "$1" | tr '[:upper:]' '[:lower:]') now=$(date +%s)
+seen="${XDG_RUNTIME_DIR:-/tmp}/limit-mark-$name"
+[ "$(cat "$seen" 2>/dev/null)" = "$*" ] && exit 0
+echo "$*" > "$seen"
+show() {  # <text> <seconds left> <used %> <warn from %>
+    silere indicator set "$name" 󰚩 "$1" --for "$2" $([ "$3" -lt "$4" ] || echo --warn)
+}
+if [ "${4%.*}" -ge 80 ]; then show "$1 week ${4%.*}%" "$(($5 - now))" "${4%.*}" 95
+elif [ "${2%.*}" -ge 50 ]; then show "$1 ${2%.*}% until $(date -d "@$3" +%H:%M)" "$(($3 - now))" "${2%.*}" 90
+else silere indicator clear "$name"
+fi >/dev/null 2>&1
+```
+
+Claude Code hands its status line command the session as JSON on stdin, limits included, each time it redraws
+the line. Put this at the top of the status line script you have, or use it as one (`statusLine` in
+`~/.claude/settings.json`):
+
+```sh
+#!/bin/sh
+input=$(cat)
+limit-mark Claude $(printf %s "$input" | jq -r '.rate_limits | "\(.five_hour.used_percentage // 0)
+    \(.five_hour.resets_at // 0) \(.seven_day.used_percentage // 0) \(.seven_day.resets_at // 0)"')
+```
+
+Codex writes its limits to the session's log after each turn, and runs the program that `notify` names in
+`~/.codex/config.toml`, such as `notify = ["/home/you/.local/bin/codex-limits"]`:
+
+```sh
+#!/bin/sh
+last=$(ls -t ~/.codex/sessions/*/*/*/rollout-*.jsonl 2>/dev/null | head -n 1)
+[ -n "$last" ] || exit 0
+limit-mark Codex $(grep '"rate_limits"' "$last" | tail -n 1 | jq -r '.payload.rate_limits | "\(.primary.used_percent // 0)
+    \(.primary.resets_at // 0) \(.secondary.used_percent // 0) \(.secondary.resets_at // 0)"')
+```
+
+Both run only while you use the tool, so nothing polls, and the mark follows each turn. With Reveal values on
+hover, the bar's default, the glyph shows and the text opens under the pointer.
 
 ## Hooks
 
