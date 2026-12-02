@@ -157,12 +157,12 @@ _silere_qml_module_package() {
 
 # another bar left running draws beside Silere's, which reads as Silere being broken. Named one per line
 _silere_other_bars() {
-    local bar line config="" qs_bin
+    local line config="" qs_bin
     if command -v pgrep >/dev/null 2>&1; then
-        # HyprPanel execs its bundled app, so its process is hyprpanel-app
-        for bar in waybar hyprpanel-app ashell ironbar yambar nwg-panel; do
-            pgrep -x "$bar" >/dev/null 2>&1 && printf '%s\n' "${bar%-app}"
-        done
+        # one pass over every process for all of them, not one each (~17 ms a pass here); HyprPanel execs its bundled
+        # app, so its process is hyprpanel-app
+        { pgrep -lx 'waybar|hyprpanel-app|ashell|ironbar|yambar|nwg-panel' 2>/dev/null || true; } \
+            | awk '{ name = $2; sub(/-app$/, "", name); if (!seen[name]++) print name }'
     fi
     # another Quickshell shell on this display, such as Noctalia or DankMaterialShell, named by its config folder.
     # Another Silere checkout is for silere use to name
