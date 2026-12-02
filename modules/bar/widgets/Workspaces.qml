@@ -704,6 +704,7 @@ Item {
                 apps:         root.appsFor(wsId)
                 hiddenAppCount: root.hiddenAppsFor(wsId)
                 workspaceName: SafeText.singleLineText(root.wsObjFor(wsId)?.name ?? "", 128)
+                numberLabel:  root.wsObjFor(wsId)?.label ?? ""
                 compact:      root.compact
                 iconSize:     root._iconSz
                 cellWidth:    root._btnW(wsId)

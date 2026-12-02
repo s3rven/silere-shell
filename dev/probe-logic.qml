@@ -13519,8 +13519,15 @@ ShellRoot {
         ], ["DP-1", "HDMI-A-1"])
         root._check(waylandWs.map(w => w.output + ":" + w.wsId + ":" + w.name).join(" ")
                 === "DP-1:1:code HDMI-A-1:1:chat DP-1:2:web DP-1:3:any HDMI-A-1:2:any"
-                && waylandWs.every(w => !w.occupied) && waylandWs[2].urgent && waylandWs[2].ref === 1,
+                && waylandWs.every(w => !w.occupied && w.label === "") && waylandWs[2].urgent && waylandWs[2].ref === 1,
             "the wayland backend numbers each output's workspaces in order and shows an unclaimed one on every output")
+        // Sway's 1 and 3, with 2 gone: two slots, each showing the compositor's own number
+        const swayWs = WaylandWorkspaces.numbered([
+            { ref: 1, name: "1", order: 1, active: false, urgent: false, outputs: ["DP-1"] },
+            { ref: 2, name: "3", order: 3, active: true, urgent: false, outputs: ["DP-1"] }
+        ], ["DP-1"])
+        root._check(swayWs.map(w => w.wsId + "=" + w.label).join(" ") === "1=1 2=3",
+            "a workspace named with a number keeps that number on its slot")
 
         const wsRows = [
             { id: 1, output: "DP-1", is_active: true,  is_focused: true },

@@ -80,8 +80,15 @@ Item {
 
     // a slot fading out has already lost its workspace; it keeps showing the number it had
     property int _paintedWsId: 0
+    // shown instead of the slot's number where a backend's slots are places (WaylandWorkspaces.js)
+    property string numberLabel: ""
+    property string _paintedLabel: ""
+    onNumberLabelChanged: if (root.wsId >= 0) root._paintedLabel = root.numberLabel
     onWsIdChanged: {
-        if (root.wsId >= 0) root._paintedWsId = root.wsId
+        if (root.wsId >= 0) {
+            root._paintedWsId = root.wsId
+            root._paintedLabel = root.numberLabel
+        }
         // a slot paged onto another urgent workspace pulses for it, as a fresh one would
         if (_urgentFx.item) _urgentFx.item.settled = false
         root._syncHoverReport()
@@ -95,7 +102,10 @@ Item {
 
     Component.onCompleted: {
         _dotFade = _blanked ? 0 : 1
-        if (root.wsId >= 0) root._paintedWsId = root.wsId
+        if (root.wsId >= 0) {
+            root._paintedWsId = root.wsId
+            root._paintedLabel = root.numberLabel
+        }
     }
     Component.onDestruction: if (root._reportedHoverId >= 0)
         root.hoverReported(root._reportedHoverId, false)
@@ -304,7 +314,7 @@ Item {
             x: (parent.width - width - (root._inlineNumber ? _icons.width + Metrics.workspaceContentGap : 0)) / 2
             anchors.verticalCenter: parent.verticalCenter
             transform: Translate { x: root._shakeX }
-            text:    root._paintedWsId
+            text:    root._paintedLabel.length > 0 ? root._paintedLabel : root._paintedWsId
             opacity: (ShellSettings.wsShowNumbers ? 1 : root._revealAmt)
                 * root._numberShown * root._pulseOpacity
             scale:   root._blanked ? 0.6 : _tap.pressed ? 0.9 : (root._hoverFx ? 1.12 : 1)
