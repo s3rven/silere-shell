@@ -150,18 +150,18 @@ ShellRoot {
                 { glyph: "󰔏", text: !readingShown ? "" : expanded ? "56°C" : "56°",
                     reserve: readingShown ? "00°" : "", ring: rings ? 0.56 : -1 }]
         }
-        // a volume another app left off the 5% grid, and the accent hue strip
+        // a volume another app left off the 5% grid, and the accent's colour field
         SliderTrack {
             id: grabSlider
             x: 300; y: 4; width: 280; height: 20
             value: 0.67
             onChanged: v => { grabSlider.value = v; root.grabChanges++ }
         }
-        GradientSlider {
+        AccentField {
             id: grabHue
-            x: 300; y: 32; width: 280; height: 20
-            position: 0.67
-            onPicked: p => { grabHue.position = p; root.grabChanges++ }
+            x: 300; y: 32; width: 280; height: 60
+            hue: 0.67; intensity: 0.5
+            onPicked: (h, i) => { grabHue.hue = h; grabHue.intensity = i; root.grabChanges++ }
         }
     }
 
@@ -240,7 +240,7 @@ ShellRoot {
         root.checkHoverConceal(true)
         input.wait(100)
         root.checkHandleGrab(grabSlider, grabSlider._thumbCenter, "slider")
-        root.checkHandleGrab(grabHue, grabHue._thumbCenter, "hue")
+        root.checkHandleGrab(grabHue, grabHue.hue * grabHue.width, "accent field")
         pillWindow.visible = false
     }
 

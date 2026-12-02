@@ -48,7 +48,7 @@ Item {
 
     function layoutFailures(): var {
         const failures = []
-        for (const row of [slider, gradientSlider]) {
+        for (const row of [slider]) {
             const label = root.descendants(row, item => item.text === row.label)[0]
             const track = root.descendants(row, item => item.accessibleName === row.label
                 && item.minimumValue !== undefined)[0]
@@ -273,12 +273,6 @@ Item {
                     { type: Up.UPowerDeviceType.Ups, model: "Desk UPS", state: Up.UPowerDeviceState.Charging,
                         percentage: 0.64, changeRate: 12.5 }]
             })
-        }
-        GradientSliderRow {
-            id: gradientSlider
-            width: 232
-            label: "Hue"
-            displayValue: "359°"
         }
         ToggleRow {
             id: blockedSetting

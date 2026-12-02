@@ -242,7 +242,7 @@ ShellRoot {
         id: confirmButtonFactory
         ConfirmButton { label: "Probe confirm"; onConfirmed: root._confirmActions++ }
     }
-    Component { id: gradientSliderFactory; GradientSlider {} }
+    Component { id: accentFieldFactory; AccentField {} }
     Component { id: toggleRowFactory; ToggleRow { width: 320; label: "Probe toggle" } }
     Component {
         id: foldCardFactory
@@ -11926,75 +11926,24 @@ ShellRoot {
             "a slider icon that is still loading shows no glyph in its place")
         iconSlider.destroy()
 
-        const gradient = gradientSliderFactory.createObject(barFixtureHost, {
-            width: 100, position: 0.5, displayScale: 360, wraps: true
-        })
-        const gradientBody = layerOf(gradient)
-        const gradientLive = gradientBody && !gradientBody.layer.enabled
-        gradient.interactive = false
-        root._check(gradientLive && gradientBody.layer.enabled,
-            "a colour strip that cannot be used is drawn as one layer, so its dimmed handle stays solid")
-        gradient.interactive = true
-        let picked = -1
-        gradient.picked.connect(value => picked = value)
-        root._check(gradient._wrapped(1.0) === 0
-                && Math.abs(gradient._wrapped(-0.25) - 0.75) < 0.000001,
-            "wrapping colour slider folds a step past either end")
-        root._check(Math.abs(gradient._clamped(2) - 359 / 360) < 0.000001
-                && gradient._clamped(-1) === 0,
-            "wrapping colour slider clamps to its last distinct value")
-        root._check(gradient.minimumValue === 0 && gradient.maximumValue === 359
-                && gradient.stepSize === 1,
-            "hue slider accessibility exposes distinct degree bounds")
-        gradient.position = 359 / 360
-        gradient.Accessible.increaseAction()
-        root._check(near(picked, 0),
-            "accessible hue increase wraps past the final degree")
-        gradient.wraps = false; gradient.displayScale = 100; gradient.position = 0.99
-        gradient.Accessible.increaseAction()
-        root._check(gradient.maximumValue === 100 && near(picked, 1),
-            "non-wrapping colour slider accessibility reaches its inclusive maximum")
-        gradient.enabled = false
-        picked = -1
-        gradient.Accessible.decreaseAction()
-        root._check(picked === -1,
-            "disabled colour sliders reject accessible changes")
-        gradient.enabled = true
-        gradient.interactive = false
-        picked = -1
-        gradient._nudge(1, 1)
-        root._check(picked === -1,
-            "non-interactive colour slider ignores scroll steps")
-        gradient.interactive = true
-        gradient.visible = false
-        picked = -1
-        Scroll._processDelta(60, gradient.wheelKey, 120, 2, 0)
-        gradient.visible = true
-        gradient.visible = false
-        gradient.Accessible.increaseAction()
-        gradient._pickAt(50)
-        root._check(Scroll._accums[gradient.wheelKey] === undefined,
-            "hiding a color slider discards its unfinished wheel gesture")
-        root._check(picked === -1 && !gradient.Accessible.focusable,
-            "hidden color sliders reject accessibility changes and leave the focus order")
-        gradient.visible = true
-        gradient.Accessible.decreaseAction()
-        root._check(picked >= 0,
-            "a color slider becomes interactive again when it is shown")
-        const oldGradientKey = gradient.wheelKey
-        Scroll._processDelta(60, oldGradientKey, 120, 2, 0)
-        gradient.wheelKey = "probe-gradient-new-key"
-        root._check(Scroll._processDelta(60, oldGradientKey, 120, 2, 0) === 0,
-            "changing a colour slider wheel key clears the old control's unfinished gesture")
-        Scroll.resetControl(oldGradientKey)
-        gradient.destroy()
-
-        const ring = gradientSliderFactory.createObject(barFixtureHost, { round: true, width: 80, position: 0.25 })
-        const ringPos = [ring._ringPos(40, 0), ring._ringPos(80, 40), ring._ringPos(40, 80), ring._ringPos(0, 40)]
-        root._check(ring.height === 80 && near(ringPos[0], 0) && near(ringPos[1], 0.25) && near(ringPos[2], 0.5)
-                && near(ringPos[3], 0.75) && ring._thumbAt.x > 70 && Math.abs(ring._thumbAt.y - 40) < 0.5,
-            "the hue ring reads clockwise from the top, and its handle sits at the hue's angle")
-        ring.destroy()
+        const field = accentFieldFactory.createObject(barFixtureHost, { width: 360, height: 100, hue: 0.5, intensity: 0.5 })
+        let picks = []
+        field.picked.connect((h, i) => picks.push([h, i]))
+        root._check(near(field._hueAt(90), 0.25) && near(field._hueAt(999), 359 / 360) && field._hueAt(-5) === 0
+                && near(field._intensityAt(0), 1) && near(field._intensityAt(75), 0.25) && field._intensityAt(500) === 0,
+            "the accent field reads hue across and intensity up, and stops at its edges")
+        field.hue = 359 / 360
+        field._step(1, 0)
+        field.hue = 0.5; field.intensity = 1
+        field._step(0, 1)
+        root._check(picks.length === 2 && near(picks[0][0], 0) && near(picks[1][1], 1) && near(picks[1][0], 0.5),
+            "the accent field's arrows wrap the hue past 359° and hold intensity at full")
+        field.enabled = false
+        picks = []
+        field._step(1, 0)
+        field.Accessible.increaseAction()
+        root._check(picks.length === 0 && !field.Accessible.focusable, "a disabled accent field takes no steps")
+        field.destroy()
     }
 
     function _checksUpdatesSysInfoAndGestures(): void {

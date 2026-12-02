@@ -117,8 +117,6 @@ Column {
 
                 readonly property real _curHue: _hueMemo
                 readonly property real _curSat: _satMemo
-                // the hue rail must stay readable at zero intensity, where the colour is grey
-                readonly property real _railC: Math.max(_satMemo * _accentCMax, 20)
 
                 readonly property var _options:
                     [{ auto: true, custom: false, color: "", name: "Auto" }]
@@ -297,60 +295,38 @@ Column {
 
                         Item {
                             width: parent.width
-                            height: Math.max(_hueRing.height, _intensityRow.height) + 4
+                            height: _mixCaption.height + 6 + _mixField.height + 8
 
-                            GradientSlider {
-                                id: _hueRing
-                                round: true
+                            ShellText {
+                                id: _mixCaption
                                 x: 14
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: Metrics.snap4Up(Metrics.rowHeightFor(48) * 5 / 3)
-                                accessibleName: "Hue"
-                                accessibleValueText: _hueValue.text
-                                position: _accentPicker._curHue
-                                thumbColor: _accentPicker._curColor
-                                ringColor: p => Theme.lchColor(_accentPicker._accentL, _accentPicker._railC, p * 360)
-                                onPicked: hue => _accentPicker._writeStrips(hue, _accentPicker._satMemo)
-
-                                Column {
-                                    anchors.centerIn: parent
-                                    ShellText {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        text: "Hue"
-                                        color: Theme.menuTextQuiet
-                                        font.pixelSize: Settings.fontCaption
-                                    }
-                                    ShellText {
-                                        id: _hueValue
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        text: Math.round(_accentPicker._curHue * 360) % 360 + "°"
-                                        color: _hueRing.dragging ? Theme.accentInk : Theme.withAlpha(Theme.text, 0.58)
-                                        ColorFade on color {}
-                                        font.pixelSize: Settings.fontLabel
-                                        font.weight: Font.DemiBold
-                                    }
-                                }
+                                y: 2
+                                width: parent.width - 26
+                                text: "Hue " + Math.round(_accentPicker._curHue * 360) % 360 + "°"
+                                color: _mixField.dragging ? Theme.accentInk : Theme.withAlpha(Theme.text, 0.58)
+                                ColorFade on color {}
+                                font.pixelSize: Settings.fontLabel
+                                font.weight: Font.DemiBold
                             }
-
-                            GradientSliderRow {
-                                id: _intensityRow
-                                x: _hueRing.x + _hueRing.width
-                                width: parent.width - x
-                                anchors.verticalCenter: parent.verticalCenter
-                                labelInset: 14
-                                label: "Intensity"
-                                displayValue: Math.round(_accentPicker._curSat * 100) + "%"
-                                position: _accentPicker._curSat
+                            ShellText {
+                                anchors.right: _mixCaption.right
+                                anchors.verticalCenter: _mixCaption.verticalCenter
+                                text: "Intensity " + Math.round(_accentPicker._curSat * 100) + "%"
+                                color: _mixCaption.color
+                                font.pixelSize: Settings.fontLabel
+                                font.weight: Font.DemiBold
+                            }
+                            AccentField {
+                                id: _mixField
+                                x: 14
+                                y: _mixCaption.y + _mixCaption.height + 6
+                                width: parent.width - 26
+                                hue: _accentPicker._curHue
+                                intensity: _accentPicker._curSat
+                                lightness: _accentPicker._accentL
+                                maxChroma: _accentPicker._accentCMax
                                 thumbColor: _accentPicker._curColor
-                                wraps: false
-                                displayScale: 100
-                                wheelKey: "accent-chroma"
-                                trackGradient: Gradient {
-                                    orientation: Gradient.Horizontal
-                                    GradientStop { position: 0.0; color: Theme.lchColor(_accentPicker._accentL, 0, _accentPicker._curHue * 360) }
-                                    GradientStop { position: 1.0; color: Theme.lchColor(_accentPicker._accentL, _accentPicker._accentCMax, _accentPicker._curHue * 360) }
-                                }
-                                onPicked: sat => _accentPicker._writeStrips(_accentPicker._hueMemo, sat)
+                                onPicked: (hue, intensity) => _accentPicker._writeStrips(hue, intensity)
                             }
                         }
                     }
