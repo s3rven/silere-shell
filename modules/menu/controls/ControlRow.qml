@@ -10,6 +10,8 @@ MenuRow {
     property string title:       ""
     property string status:      ""
     property string valueText:   ""
+    // an app's own icon in place of the glyph, which stays up while it loads or if it cannot
+    property string glyphSource: ""
     property color  accentColor: Theme.accent
     // the tint as a word or a glyph: fills and rings keep accentColor
     readonly property color _ink: Theme.inkFor(root.accentColor)
@@ -107,11 +109,21 @@ MenuRow {
 
         ShellText {
             anchors.centerIn: parent
+            visible: !_appIcon.visible
             text:           root.glyph
             color:          root.active ? Theme.withAlpha(root._ink, 0.95)
                                         : Theme.withAlpha(Theme.subtext, 0.85)
             font.pixelSize: Settings.iconSize + 2
             ColorFade on color {}
+        }
+        ShellIcon {
+            id: _appIcon
+            anchors.centerIn: parent
+            anchors.alignWhenCentered: false
+            side: 16
+            asynchronous: true
+            visible: root.glyphSource.length > 0 && status === Image.Ready
+            source: root.glyphSource
         }
 
         Rectangle {

@@ -145,21 +145,28 @@ Singleton {
             const entry = appId.length > 0 ? IconResolver.appEntry(appId) : null
             return entry ? SafeText.singleLineText(entry.name, 32) : ""
         }
+        let ownerId = ""
         const owners = Object.create(null)
         for (const w of Compositor.toplevels || []) if (w && w.pid > 0 && w.appId) owners[w.pid] = String(w.appId)
         const ownerOf = pid => {
             let at = processes && processes[pid] ? processes[pid].ppid : ""
             for (let depth = 0; depth < 32 && at && processes[at]; depth++) {
-                if (owners[at]) return nameOf(owners[at])
+                if (owners[at]) {
+                    ownerId = owners[at]
+                    return nameOf(owners[at])
+                }
                 at = processes[at].ppid
             }
             return ""
         }
         return groups.filter(g => g[by] > 0).sort((a, b) => b[by] - a[by]).slice(0, count).map(g => {
-            const app = g.self ? "" : nameOf(root.windowApp(processes, g.pid, "", Compositor.toplevels))
+            const appId = g.self ? "" : root.windowApp(processes, g.pid, "", Compositor.toplevels)
+            const app = nameOf(appId)
+            ownerId = ""
             const owner = app.length > 0 || g.self ? "" : ownerOf(g.pid)
+            // the icon of the app it is, or runs under
             return { name: app.length > 0 ? app : SafeText.singleLineText(g.name, 32), owner: owner, cpu: g.cpu,
-                memKb: g.memKb, count: g.count }
+                memKb: g.memKb, count: g.count, appId: app.length > 0 ? appId : owner.length > 0 ? ownerId : "" }
         })
     }
 

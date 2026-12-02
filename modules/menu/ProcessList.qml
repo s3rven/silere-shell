@@ -29,6 +29,7 @@ Column {
         ControlRow {
             required property var modelData
             glyph: ""
+            glyphSource: modelData.appId.length > 0 ? (IconResolver.appMeta(modelData.appId)?.icon ?? "") : ""
             title: modelData.count > 1 ? modelData.name + " ×" + modelData.count : modelData.name
             status: (root._byMemory ? root.cpuText(modelData.cpu) + " CPU" : SysInfo.sizeText(modelData.memKb))
                 + (modelData.owner.length > 0 ? " · " + modelData.owner : "")
