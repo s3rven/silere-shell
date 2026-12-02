@@ -34,13 +34,18 @@ Singleton {
     }
 
     // a mark set for a time leaves by itself, so one whose script never clears it does not stay for good
+    // the wait for the nearest mark, a day at most: a timer's interval is a 32-bit int, which 25 days overflow
+    function expiryWait(items, now: real): int {
+        const next = items.reduce((at, i) => i.until > 0 && (at === 0 || i.until < at) ? i.until : at, 0)
+        return next > 0 ? Math.max(1, Math.min(next - now, 86400000)) : 0
+    }
     function _expire(): void {
         const now = Date.now()
         const live = root.items.filter(i => !(i.until > 0 && i.until <= now))
         if (live.length < root.items.length) root.items = live
-        const next = live.reduce((at, i) => i.until > 0 && (at === 0 || i.until < at) ? i.until : at, 0)
-        _expiry.interval = Math.max(1, next - now)
-        if (next > 0) _expiry.restart()
+        const wait = root.expiryWait(live, now)
+        _expiry.interval = Math.max(1, wait)
+        if (wait > 0) _expiry.restart()
         else _expiry.stop()
     }
     Timer { id: _expiry; onTriggered: root._expire() }

@@ -14245,6 +14245,9 @@ ShellRoot {
         for (let i = 0; i < 40 && pills().length > 1; i++) discoveryClock.wait(50)
         root._check(timed && pills().length === 1 && pills()[0].modelData === "vpn",
             "an indicator set for a time leaves the bar by itself, and one set without a time stays")
+        root._check(Indicators.expiryWait([{ until: 0 }, { until: 9000 }, { until: 5000 }], 2000) === 3000
+                && Indicators.expiryWait([{ until: 5e12 }], 0) === 86400000 && Indicators.expiryWait([{ until: 0 }], 0) === 0,
+            "an indicator's timer waits for the nearest mark and never longer than a day, which a month's wait overflowed")
         strip.destroy()
         Indicators.items = indicatorsWas
         const crashAt = new Date(2026, 10, 16, 14, 23)
