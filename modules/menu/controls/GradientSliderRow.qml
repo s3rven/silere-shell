@@ -13,6 +13,8 @@ Item {
     property alias wraps: _slider.wraps
     property alias displayScale: _slider.displayScale
     property alias wheelKey: _slider.wheelKey
+    // beside the hue ring there is no glyph slot to clear
+    property real labelInset: 14 + Metrics.glyphSlotWidth + 10
 
     signal picked(real position)
 
@@ -23,7 +25,7 @@ Item {
     ShellText {
         id: _label
         anchors.left: parent.left
-        anchors.leftMargin: 14 + Metrics.glyphSlotWidth + 10
+        anchors.leftMargin: root.labelInset
         anchors.top: parent.top
         anchors.topMargin: 6
         anchors.right: _value.left

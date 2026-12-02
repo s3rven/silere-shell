@@ -295,38 +295,63 @@ Column {
                             }
                         }
 
-                        GradientSliderRow {
-                            label: "Hue"
-                            displayValue: Math.round(_accentPicker._curHue * 360) % 360 + "°"
-                            position: _accentPicker._curHue
-                            thumbColor: _accentPicker._curColor
-                            trackGradient: Gradient {
-                                orientation: Gradient.Horizontal
-                                GradientStop { position: 0.000; color: Theme.lchColor(_accentPicker._accentL, _accentPicker._railC,   0) }
-                                GradientStop { position: 0.167; color: Theme.lchColor(_accentPicker._accentL, _accentPicker._railC,  60) }
-                                GradientStop { position: 0.333; color: Theme.lchColor(_accentPicker._accentL, _accentPicker._railC, 120) }
-                                GradientStop { position: 0.500; color: Theme.lchColor(_accentPicker._accentL, _accentPicker._railC, 180) }
-                                GradientStop { position: 0.667; color: Theme.lchColor(_accentPicker._accentL, _accentPicker._railC, 240) }
-                                GradientStop { position: 0.833; color: Theme.lchColor(_accentPicker._accentL, _accentPicker._railC, 300) }
-                                GradientStop { position: 1.000; color: Theme.lchColor(_accentPicker._accentL, _accentPicker._railC, 360) }
-                            }
-                            onPicked: hue => _accentPicker._writeStrips(hue, _accentPicker._satMemo)
-                        }
+                        Item {
+                            width: parent.width
+                            height: Math.max(_hueRing.height, _intensityRow.height) + 4
 
-                        GradientSliderRow {
-                            label: "Intensity"
-                            displayValue: Math.round(_accentPicker._curSat * 100) + "%"
-                            position: _accentPicker._curSat
-                            thumbColor: _accentPicker._curColor
-                            wraps: false
-                            displayScale: 100
-                            wheelKey: "accent-chroma"
-                            trackGradient: Gradient {
-                                orientation: Gradient.Horizontal
-                                GradientStop { position: 0.0; color: Theme.lchColor(_accentPicker._accentL, 0, _accentPicker._curHue * 360) }
-                                GradientStop { position: 1.0; color: Theme.lchColor(_accentPicker._accentL, _accentPicker._accentCMax, _accentPicker._curHue * 360) }
+                            GradientSlider {
+                                id: _hueRing
+                                round: true
+                                x: 14
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Metrics.snap4Up(Metrics.rowHeightFor(48) * 5 / 3)
+                                accessibleName: "Hue"
+                                accessibleValueText: _hueValue.text
+                                position: _accentPicker._curHue
+                                thumbColor: _accentPicker._curColor
+                                ringColor: p => Theme.lchColor(_accentPicker._accentL, _accentPicker._railC, p * 360)
+                                onPicked: hue => _accentPicker._writeStrips(hue, _accentPicker._satMemo)
+
+                                Column {
+                                    anchors.centerIn: parent
+                                    ShellText {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        text: "Hue"
+                                        color: Theme.menuTextQuiet
+                                        font.pixelSize: Settings.fontCaption
+                                    }
+                                    ShellText {
+                                        id: _hueValue
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        text: Math.round(_accentPicker._curHue * 360) % 360 + "°"
+                                        color: _hueRing.dragging ? Theme.accentInk : Theme.withAlpha(Theme.text, 0.58)
+                                        ColorFade on color {}
+                                        font.pixelSize: Settings.fontLabel
+                                        font.weight: Font.DemiBold
+                                    }
+                                }
                             }
-                            onPicked: sat => _accentPicker._writeStrips(_accentPicker._hueMemo, sat)
+
+                            GradientSliderRow {
+                                id: _intensityRow
+                                x: _hueRing.x + _hueRing.width
+                                width: parent.width - x
+                                anchors.verticalCenter: parent.verticalCenter
+                                labelInset: 14
+                                label: "Intensity"
+                                displayValue: Math.round(_accentPicker._curSat * 100) + "%"
+                                position: _accentPicker._curSat
+                                thumbColor: _accentPicker._curColor
+                                wraps: false
+                                displayScale: 100
+                                wheelKey: "accent-chroma"
+                                trackGradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.0; color: Theme.lchColor(_accentPicker._accentL, 0, _accentPicker._curHue * 360) }
+                                    GradientStop { position: 1.0; color: Theme.lchColor(_accentPicker._accentL, _accentPicker._accentCMax, _accentPicker._curHue * 360) }
+                                }
+                                onPicked: sat => _accentPicker._writeStrips(_accentPicker._hueMemo, sat)
+                            }
                         }
                     }
                 }

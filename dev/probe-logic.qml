@@ -11988,6 +11988,13 @@ ShellRoot {
             "changing a colour slider wheel key clears the old control's unfinished gesture")
         Scroll.resetControl(oldGradientKey)
         gradient.destroy()
+
+        const ring = gradientSliderFactory.createObject(barFixtureHost, { round: true, width: 80, position: 0.25 })
+        const ringPos = [ring._ringPos(40, 0), ring._ringPos(80, 40), ring._ringPos(40, 80), ring._ringPos(0, 40)]
+        root._check(ring.height === 80 && near(ringPos[0], 0) && near(ringPos[1], 0.25) && near(ringPos[2], 0.5)
+                && near(ringPos[3], 0.75) && ring._thumbAt.x > 70 && Math.abs(ring._thumbAt.y - 40) < 0.5,
+            "the hue ring reads clockwise from the top, and its handle sits at the hue's angle")
+        ring.destroy()
     }
 
     function _checksUpdatesSysInfoAndGestures(): void {

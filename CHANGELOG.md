@@ -91,6 +91,8 @@ settings file carries its own `__version` and migrates separately.
   blueman.
 - Every bar pill fades in and out at the same pace, the keyboard, system monitor, update and keyboard mode pills
   included.
+- Mix, under Settings › Appearance › Theme › Accent, picks its hue on a ring around its degrees, beside Intensity; the
+  Mix swatch's spectrum turns the same way, clockwise from the top.
 
 ### Fixed
 

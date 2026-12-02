@@ -79,9 +79,10 @@ Item {
                     const ctx = getContext("2d")
                     ctx.reset()
                     const r = width / 2
-                    const g = ctx.createConicalGradient(r, r, -Math.PI / 2)
+                    // the canvas runs counter-clockwise from its angle: read back, it turns clockwise from the top, as the hue ring
+                    const g = ctx.createConicalGradient(r, r, Math.PI / 2)
                     for (let i = 0; i <= 12; i++)
-                        g.addColorStop(i / 12, Theme.lchColor(70.8, 38, i * 30))
+                        g.addColorStop(i / 12, Theme.lchColor(70.8, 38, 360 - i * 30))
                     ctx.fillStyle = g
                     ctx.beginPath()
                     ctx.arc(r, r, r, 0, Math.PI * 2)
