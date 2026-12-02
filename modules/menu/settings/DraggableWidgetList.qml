@@ -872,7 +872,6 @@ Item {
                 id: _trayOptions
                 ToggleRow {
                     glyph: "󰇘"; label: "Collapse tray"
-                    description: "Right-click an app to pin it on the bar"
                     key: "trayCollapsed"
                 }
             }
