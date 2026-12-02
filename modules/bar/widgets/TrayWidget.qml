@@ -36,12 +36,17 @@ Item {
     readonly property bool unfolded: !root.folds || root.holdOpen || root._opened || root._menuHere || root._focusInside
     property real _unfold: root.unfolded ? 1 : 0
     MotionBehavior on _unfold {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+    // the arrow eases in and out with the setting, on the icons' curve, so turning the collapse off unfolds instead of
+    // snapping the whole tray open in one frame
+    property real _foldIn: root.folds ? 1 : 0
+    MotionBehavior on _foldIn {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
     function _folded(item): bool {
         const key = ShellSettings.trayKey(item)
         return !ShellSettings.trayItemHidden(key) && !ShellSettings.trayItemPinned(key)
     }
     // with every app pinned there is nothing behind the arrow, and no arrow
-    readonly property bool _anyFolded: root.folds && root._trayItems.some(i => i && root._folded(i))
+    readonly property bool _anyFoldable: root._trayItems.some(i => i && root._folded(i))
+    readonly property bool _anyFolded: root.folds && root._anyFoldable
     // an app asking for attention behind the fold lights the arrow instead
     readonly property bool _attentionFolded: root.folds && !root.unfolded
         && root._trayItems.some(i => i && i.status === Status.NeedsAttention && root._folded(i))
@@ -99,17 +104,18 @@ Item {
     // the last icon leaves with its tile, so the fold works from the width the row last had
     property real _foldWidth: 0
     // the chevron's ink is a quarter of an icon's: in a whole cell it stood 26 px from the divider where an icon stands 19
-    readonly property real _arrowW: root._anyFolded ? Math.round(root.iconSize / 2) + root._pad * 2 : 0
-    readonly property real _arrowGap: root._arrowW > 0 ? root.itemGap * root._unfold : 0
+    readonly property real _arrowW: root._anyFoldable ? (Math.round(root.iconSize / 2) + root._pad * 2) * root._foldIn : 0
+    readonly property real _arrowGap: root.itemGap * root._unfold * (root._arrowW > 0 ? root._foldIn : 0)
     readonly property real _rowW: _row.implicitWidth > 0 ? _row.implicitWidth : _foldWidth
-    readonly property real _iconsW: !root.folds ? root._rowW : root._anyFolded ? root._rowW * root._unfold : 0
+    readonly property real _iconsW: root.folds && !root._anyFolded ? 0 : root._rowW * root._unfold
     // pinned apps stay on the bar, on the arrow's outer side
     readonly property real _pinnedW: root.folds ? _pinnedRow.implicitWidth : 0
     readonly property real _pinGap: root._pinnedW > 0 && root._arrowW > 0 ? root.itemGap : 0
     implicitWidth:  (root._pinnedW + root._pinGap + root._arrowW + root._arrowGap + root._iconsW) * _showProgress
     implicitHeight: parent ? parent.height : 24
     visible: layoutVisible
-    clip: _showProgress < 0.999 || (root.folds && root._unfold > 0.001 && root._unfold < 0.999)
+    clip: _showProgress < 0.999 || (root._unfold > 0.001 && root._unfold < 0.999)
+        || (root._foldIn > 0.001 && root._foldIn < 0.999)
 
     MotionBehavior on _showProgress {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
 
@@ -196,6 +202,7 @@ Item {
         id: _arrow
         readonly property bool _canActivate: root._canInteract && root.folds
         visible: root._arrowW > 0
+        opacity: root._foldIn
         x: root.labelLeads ? _pinnedRow.x - root._pinGap - width : root._pinnedW + root._pinGap
         width: root._arrowW
         height: root.height
@@ -235,8 +242,11 @@ Item {
     Row {
         id: _row
         // beside the arrow, the icons nearest it first; what the fold has not reached is clipped
-        x: !root.folds ? 0 : root.labelLeads ? _arrow.x - root._arrowGap - width : _arrow.x + root._arrowW + root._arrowGap
+        x: root._arrowW + root._pinnedW <= 0 ? 0
+            : root.labelLeads ? _arrow.x - root._arrowGap - width : _arrow.x + root._arrowW + root._arrowGap
         visible: !root.folds || root._unfold > 0.001
+        // folding fades the icons as the clip reaches them, so they go behind the arrow rather than being cut off
+        opacity: root._unfold
         anchors.verticalCenter: parent.verticalCenter
         height: root.height
         spacing: root.itemGap
