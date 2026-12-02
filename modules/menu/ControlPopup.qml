@@ -169,6 +169,7 @@ FittedPopupWindow {
                 VolumeRow {
                     id: _volumeRow
                     visible: Audio.ready
+                    panelOpen: win.open
                     // with no choice to make and no mixer to open, the slider alone, without an empty fold under it
                     open: _volumeRow.expandable || Audio.hasSoundSettings
                     foldable: false

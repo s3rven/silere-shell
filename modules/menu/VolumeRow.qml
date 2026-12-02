@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Services.Pipewire
 import "../../config"
 import "../../services"
 import "../common"
@@ -11,6 +12,7 @@ Item {
     id: root
 
     property bool open: false
+    property bool panelOpen: false
     // as InlinePicker's: the list folds on the curve of the one opening in its place
     property bool symmetricFold: false
     property real topRadius:    0
@@ -43,6 +45,10 @@ Item {
     readonly property bool _hasApps:    Audio.playbackCount > 0
     readonly property bool _canExpand:  root._hasOutputs || root._hasInput || root._hasApps
     readonly property bool expandable: root._canExpand
+    readonly property bool _canTestMic: root.panelOpen && root.open && root.visible
+        && root._tab === "input" && Audio.micReady && !Audio.micMuted && !Audio.profileSwitching
+    property bool _testingMic: false
+    on_CanTestMicChanged: if (!root._canTestMic) root._testingMic = false
 
     readonly property var _tabs: {
         const out = []
@@ -142,6 +148,7 @@ Item {
         function onSinkCountChanged()     { root._closeWhenEmpty() }
         function onSourceCountChanged()   { root._closeWhenEmpty() }
         function onPlaybackCountChanged() { root._closeWhenEmpty() }
+        function onSourceChanged()        { root._testingMic = false }
     }
 
     QuickSlider {
@@ -279,6 +286,41 @@ Item {
                     reserveExpandSlot: true
                     onGlyphClicked: Audio.toggleMicMute()
                     onMoved: (v) => Audio.setMicVolume(v)
+                }
+
+                InlineOptionRow {
+                    width: _optCol.width
+                    visible: root._optionsShown && root._shownTab === "input" && Audio.micReady
+                    enabled: root._canTestMic
+                    glyph: "󰍬"
+                    label: root._testingMic ? "Stop microphone test" : "Test microphone"
+                    status: Audio.micMuted ? "Muted" : ""
+                    onTriggered: root._testingMic = !root._testingMic
+                }
+
+                Rectangle {
+                    visible: root._testingMic && root._canTestMic
+                    x: 14 + Metrics.glyphSlotWidth + 10
+                    width: _optCol.width - x - 14
+                    height: 4
+                    radius: height / 2
+                    color: Theme.menuDivider
+                    Accessible.role: Accessible.ProgressBar
+                    Accessible.name: "Microphone level"
+                    Accessible.description: Math.round(_micPeak.peak * 100) + "%"
+
+                    PwNodePeakMonitor {
+                        id: _micPeak
+                        enabled: root._testingMic && root._canTestMic
+                        node: enabled ? Audio.source : null
+                    }
+
+                    Rectangle {
+                        width: parent.width * _micPeak.peak
+                        height: parent.height
+                        radius: parent.radius
+                        color: Theme.accent
+                    }
                 }
 
                 Repeater {

@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Test the microphone from Volume › Input in the dropdown or Home. The level meter runs until you stop the test
+  or leave the input controls.
 - The scripting guide ends with recipes: a word on screen when a long command ends (fish and zsh), a mark in the
   bar while a build or a GitHub Actions run goes on, a countdown, music pausing when you walk away, and a sound
   for notifications through the `notification` hook.

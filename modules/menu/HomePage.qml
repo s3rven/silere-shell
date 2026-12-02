@@ -204,6 +204,7 @@ PageShell {
                 VolumeRow {
                     id: _volumeRow
                     visible: Audio.ready
+                    panelOpen: MenuState.homeActive
                     reserveExpandSlot: _brightnessRow.visible && _brightnessRow.expandable
                     symmetricFold: root._swapFold
                     onOpenChanged: if (open) {
