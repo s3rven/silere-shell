@@ -16,7 +16,7 @@ draws the bar, notifications, the on-screen display and a menu with quick settin
 notification daemon such as mako or dunst. I use it every day on my own laptop.
 
 <p align="center">
-  <img src="assets/shot-hero.webp" alt="A desktop with Silere's bar along the top, the menu open on its Home page, and a notification card" width="100%"/>
+  <img src="assets/shot-hero.webp" alt="A desktop with Silere's floating bar along the top, the menu open on its Home page, and a notification card" width="100%"/>
 </p>
 
 ## What's included
@@ -37,7 +37,7 @@ Idle, it uses about 100 MB of memory and well under 1% of one core
 ([measured each release](docs/performance.md)).
 
 <p align="center">
-  <img src="assets/shot-surfaces.webp" alt="Silere's bar, notification cards, calendar, on-screen display and menus" width="100%"/>
+  <img src="assets/shot-themes.webp" alt="One desktop on four wallpapers: the neutral theme with each wallpaper's accent, and the whole theme taken from the wallpaper" width="100%"/>
 </p>
 
 ## Who it's for
@@ -48,7 +48,7 @@ idle daemon, a wallpaper tool, and Matugen for colours from the wallpaper. [Comp
 shows how they connect. I run Silere on Hyprland; on niri, CI checks its panels and popups.
 
 <p align="center">
-  <img src="assets/shot-themes.webp" alt="One desktop shown in colours Matugen takes from the wallpaper and in the neutral theme" width="100%"/>
+  <img src="assets/shot-surfaces.webp" alt="Now Playing, the calendar and notification cards with actions" width="100%"/>
 </p>
 
 ## Install
@@ -132,7 +132,8 @@ A dock, a wallpaper picker, notification sounds, calendar accounts, an auto-hidi
 ## Getting help
 
 Run `silere doctor`, then check the [troubleshooting guide](docs/troubleshooting.md). A bug report needs the
-output of `silere version` and the steps to reproduce it.
+output of `silere doctor --json` (or Copy diagnostic report in Settings › System › Overview) and the steps to
+reproduce it.
 
 [All docs](docs/README.md) · [Ask a question](https://github.com/s3rven/silere-shell/discussions) · [Report a bug](https://github.com/s3rven/silere-shell/issues/new?template=bug_report.yml)
 
