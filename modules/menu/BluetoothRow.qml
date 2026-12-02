@@ -16,7 +16,9 @@ ControlRow {
         : Bluetooth.hardBlocked ? "Blocked by the hardware switch"
         : Bluetooth.enabled ? Bluetooth.statusText : ""
     statusColor: Bluetooth.hardBlocked || serviceOff ? Theme.warning
-        : Bluetooth.enabled && Bluetooth.connectedCount === 0 ? Theme.menuTextDetail : "transparent"
+        : Bluetooth.enabled && Bluetooth.connectedCount === 0 ? Theme.menuTextDetail
+        : Bluetooth.enabled && Bluetooth.connectedCount === 1 && Bluetooth.connectedBattery >= 0
+            && Bluetooth.connectedBattery <= SystemAlerts.btLowPct ? Theme.warning : "transparent"
     showSwitch: true
     available: !Bluetooth.hardBlocked && !serviceOff
     expandable: Bluetooth.enabled

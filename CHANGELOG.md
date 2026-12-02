@@ -61,6 +61,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- A Bluetooth device at 20% or less shows its charge in amber in the Bluetooth list and on Home, as the bar's glyph
+  does.
 - Now Playing and its entry in the menu's rail show the player's own icon when a track has no cover; a player
   without one keeps the music note.
 - The menu or quick actions opened from a keybind no longer ring the open tab or the first row before you press a

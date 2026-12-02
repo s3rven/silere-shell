@@ -155,6 +155,8 @@ Item {
                 label: Bluetooth.deviceLabel(modelData)
                 status: _state
                 selected: modelData.connected
+                // a device about to run out, at the mark the bar's glyph and its alert use
+                accentColor: modelData.connected && _batt >= 0 && _batt <= SystemAlerts.btLowPct ? Theme.warning : Theme.accent
                 warning: _armed || _forgetArmed || modelData.pairing
                 failed:  _failed
                 busy: _row._busy
