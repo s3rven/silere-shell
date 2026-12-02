@@ -30,7 +30,8 @@ Column {
             required property var modelData
             glyph: ""
             title: modelData.count > 1 ? modelData.name + " ×" + modelData.count : modelData.name
-            status: root._byMemory ? root.cpuText(modelData.cpu) + " CPU" : SysInfo.sizeText(modelData.memKb)
+            status: (root._byMemory ? root.cpuText(modelData.cpu) + " CPU" : SysInfo.sizeText(modelData.memKb))
+                + (modelData.owner.length > 0 ? " · " + modelData.owner : "")
             valueText: root._byMemory ? SysInfo.sizeText(modelData.memKb) : root.cpuText(modelData.cpu)
             passive: true
         }

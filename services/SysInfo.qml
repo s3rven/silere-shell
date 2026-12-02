@@ -119,6 +119,8 @@ Singleton {
         if (!next) return []
         const span = last && last.cpus === next.cpus ? next.total - last.total : 0
         const groups = Object.create(null)
+        // the shell itself under its own name, apart from any other Quickshell running
+        const self = String(Quickshell.processId)
         for (const id in next.processes) {
             const p = next.processes[id]
             const before = span > 0 ? last.processes[id] : null
@@ -126,21 +128,38 @@ Singleton {
             const memKb = Math.max(0, p.rss) * pageKb
             // kernel threads hold no memory of their own; one shows only while it works
             if (memKb <= 0 && cpu <= 0) continue
-            const g = groups[p.name] ?? (groups[p.name] = { name: p.name, pid: Number(id), cpu: span > 0 ? 0 : -1, memKb: 0, count: 0 })
+            const key = id === self ? "\u0000self" : p.name
+            const g = groups[key] ?? (groups[key] = { name: id === self ? "Silere" : p.name, self: id === self,
+                pid: Number(id), cpu: span > 0 ? 0 : -1, memKb: 0, count: 0 })
             if (span > 0) g.cpu += cpu
             g.memKb += memKb
             g.count++
         }
         return Object.values(groups)
     }
-    // the first few by one measure, named as their launcher names them where they own a window
+    // the first few by one measure, named as their launcher names them where they own a window; one started under a
+    // window's process (a browser's tabs behind its fork server, a build in a terminal) keeps its own name and says whose
     function topGroups(groups, by: string, count: int, sample): var {
-        return groups.filter(g => g[by] > 0).sort((a, b) => b[by] - a[by]).slice(0, count).map(g => {
-            const appId = root.windowApp(sample ? sample.processes : null, g.pid, "", Compositor.toplevels)
+        const processes = sample ? sample.processes : null
+        const nameOf = appId => {
             const entry = appId.length > 0 ? IconResolver.appEntry(appId) : null
-            const app = entry ? SafeText.singleLineText(entry.name, 32) : ""
-            return { name: app.length > 0 ? app : SafeText.singleLineText(g.name, 32), cpu: g.cpu, memKb: g.memKb,
-                count: g.count }
+            return entry ? SafeText.singleLineText(entry.name, 32) : ""
+        }
+        const owners = Object.create(null)
+        for (const w of Compositor.toplevels || []) if (w && w.pid > 0 && w.appId) owners[w.pid] = String(w.appId)
+        const ownerOf = pid => {
+            let at = processes && processes[pid] ? processes[pid].ppid : ""
+            for (let depth = 0; depth < 32 && at && processes[at]; depth++) {
+                if (owners[at]) return nameOf(owners[at])
+                at = processes[at].ppid
+            }
+            return ""
+        }
+        return groups.filter(g => g[by] > 0).sort((a, b) => b[by] - a[by]).slice(0, count).map(g => {
+            const app = g.self ? "" : nameOf(root.windowApp(processes, g.pid, "", Compositor.toplevels))
+            const owner = app.length > 0 || g.self ? "" : ownerOf(g.pid)
+            return { name: app.length > 0 ? app : SafeText.singleLineText(g.name, 32), owner: owner, cpu: g.cpu,
+                memKb: g.memKb, count: g.count }
         })
     }
 

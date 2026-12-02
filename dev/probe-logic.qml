@@ -14610,11 +14610,13 @@ ShellRoot {
                 "10": { ticks: 140, started: "5", rss: 100, name: "web" },
                 "11": { ticks: 60, started: "6", rss: 300, name: "web" },
                 "12": { ticks: 0, started: "7", rss: 0, name: "kworker/0:1" },
-                "13": { ticks: 9, started: "8", rss: 50, name: "late" } } }
+                "13": { ticks: 9, started: "8", rss: 50, name: "late" },
+                [String(Quickshell.processId)]: { ticks: 1, started: "9", rss: 10, name: "web" } } }
             const groups = SysInfo.processGroups(last, next, 4)
             const web = groups.find(g => g.name === "web")
             const byMemory = SysInfo.topGroups(groups, "memKb", 5, null)
-            root._check(groups.length === 2 && web && web.count === 2 && Math.abs(web.cpu - 0.25) < 1e-9
+            root._check(groups.length === 3 && groups.some(g => g.self && g.name === "Silere" && g.count === 1)
+                    && byMemory.every(g => g.owner === "") && web && web.count === 2 && Math.abs(web.cpu - 0.25) < 1e-9
                     && web.memKb === 1600 && groups.find(g => g.name === "late").cpu === 0
                     && byMemory[0].name === "web" && SysInfo.processGroups(null, next, 4)[0].cpu === -1,
                 "processes sum by name into machine shares and resident memory; idle kernel threads and a first read's CPU stay out")
