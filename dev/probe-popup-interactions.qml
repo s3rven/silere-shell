@@ -643,17 +643,18 @@ Item {
         // a group with nothing showing takes its break with it, so no rule leads, trails or doubles up
         const column = row.parent
         const named = name => root._find(column, item => item.label === name && item._mainHeight !== undefined)
-        const optional = ["Night Light", "Power Mode", "Wi-Fi", "Bluetooth", "Airplane Mode"].map(named)
+        const optional = ["Night Light", "Power Mode", "Wi-Fi", "Bluetooth", "Airplane Mode",
+            "Screenshot", "Record Screen", "Pick Color"].map(named)
         root._check(optional.every(r => r !== null) && column.children.some(c => c.groupBreak === true),
             "quick actions has its optional rows and group breaks")
         if (optional.some(r => r === null)) return
         const was = optional.map(r => r.visible)
         let sound = true
-        for (let mask = 0; mask < 32; mask++) {
+        for (let mask = 0; mask < 256; mask++) {
             optional.forEach((r, i) => { r.visible = (mask & (1 << i)) !== 0 })
             const shown = column.children.filter(c => c.visible && c.height > 0)
             const breaks = shown.map(c => c.groupBreak === true)
-            const expected = (mask & 3 ? 1 : 0) + (mask & 28 ? 1 : 0)
+            const expected = (mask & 3 ? 1 : 0) + (mask & 28 ? 1 : 0) + (mask & 224 ? 1 : 0)
             if (breaks[0] || breaks[breaks.length - 1] || breaks.some((b, i) => b && breaks[i + 1])
                     || breaks.filter(b => b).length !== expected) sound = false
         }
