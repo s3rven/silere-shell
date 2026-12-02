@@ -329,7 +329,7 @@ Item {
                         readonly property PwVolumeControl ctl: PwVolumeControl { node: _app.modelData }
                         readonly property string icon: Audio.streamIcon(_app.modelData)
                         readonly property bool routing: root._routedId === _app.modelData.id && Audio.canRoute
-                        readonly property var sink: _app.routing || _outs.layoutPresent ? Audio.streamSink(_app.modelData) : null
+                        readonly property var sink: Audio.canRoute ? Audio.streamSink(_app.modelData) : null
 
                         width: _optCol.width
 
@@ -337,7 +337,8 @@ Item {
                             x: 14
                             width: Math.max(1, parent.width - 28)
                             topPadding: 6
-                            text: _app.label
+                            // an app sent to another output says so without unfolding its list
+                            text: _app.sink && _app.sink !== Audio.sink ? _app.label + " · " + Audio.sinkLabel(_app.sink) : _app.label
                             elide: Text.ElideRight
                             // the app is what the row is for; it should not be the faintest thing in it
                             color: Theme.withAlpha(Theme.text, 0.88)
