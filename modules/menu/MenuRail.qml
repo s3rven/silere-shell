@@ -266,11 +266,23 @@ Item {
 
                 ShellText {
                     anchors.centerIn: parent
-                    opacity: 1 - _railArt.opacity
+                    opacity: _railApp.shown ? 0 : 1 - _railArt.opacity
                     visible: opacity > 0.01
                     text: Media.metadataPrivacyProtected ? "󰌾" : "󰝚"
                     color: Theme.withAlpha(Theme.subtext, 0.70)
                     font.pixelSize: Settings.iconSize
+                }
+                // without a cover, the player's own icon, as on the Now Playing page
+                ShellIcon {
+                    id: _railApp
+                    readonly property bool shown: status === Image.Ready
+                    anchors.centerIn: parent
+                    anchors.alignWhenCentered: false
+                    side: 16
+                    opacity: 1 - _railArt.opacity
+                    visible: opacity > 0.01
+                    asyncSource: !_railMedia.visible || Media.metadataPrivacyProtected ? ""
+                        : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
                 }
                 Image {
                     id: _railArt
