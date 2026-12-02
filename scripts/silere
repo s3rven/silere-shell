@@ -180,7 +180,8 @@ run_shell() {
         die "Silere is already running from $(dirname "$other"); silere use switches to this checkout"
     fi
 
-    if [ "$startup" -eq 0 ]; then
+    # a note for someone at a terminal: under the service it only reached the journal, at every login and restart
+    if [ "$startup" -eq 0 ] && [ -t 2 ]; then
         other_bars="$(_silere_other_bars | paste -sd ' ')"
         [ -z "$other_bars" ] || printf '%snote:%s %s still running, and will draw beside this bar\n' "$YELLOW" "$R" "$other_bars" >&2
     fi

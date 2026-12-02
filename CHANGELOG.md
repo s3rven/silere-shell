@@ -72,6 +72,8 @@ settings file carries its own `__version` and migrates separately.
   outline, at the compact height, and with the system monitor's rings. Shell shadows stay off until you turn them on.
   A settings file from an earlier version keeps the bar it had (settings schema 7); Restore default settings in
   Settings › System › Overview moves it to the new look.
+- Started by its user service, Silere reaches the screen about 0.14 s sooner: the launcher looks for other bars in
+  one pass over the running processes instead of six, and only when someone at a terminal will read the note.
 - A Bluetooth device at 20% or less shows its charge in amber in the Bluetooth list and on Home, as the bar's glyph
   does.
 - Now Playing and its entry in the menu's rail show the player's own icon when a track has no cover; a player
