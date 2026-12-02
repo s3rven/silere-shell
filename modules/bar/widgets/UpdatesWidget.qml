@@ -27,7 +27,7 @@ StatusActionPill {
     levelValue: Updates.upgrading && Updates.upgradeFraction.length > 0 ? Updates.upgradeProgress : -1
     levelVisible: true
 
-    onActivated: if (root.canActivate) MenuState.showSettingsAt("updates", root, root.screen)
+    onActivated: if (root.canActivate) ControlPopupState.toggleAt("updates", root, root.screen)
     hasSecondary: !root.busy && !Updates.upgrading
     onSecondaryActivated: if (root.hasSecondary) Updates.refresh()
 }

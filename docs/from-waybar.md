@@ -36,7 +36,7 @@ is what `modules-left`, `modules-center` and `modules-right` did. Click a widget
 | `privacy` | The microphone widget appears, in red, while an app listens, and the clock gets a red mark while the screen is shared |
 | `custom/notification` for swaync | Built in: right-click the clock for history, and Do Not Disturb is in Home and Quick actions |
 | `custom/weather` | Weather in the calendar and beside the clock, off to start, under Settings › Widgets › Clock. It needs no key |
-| `custom/updates` | Package updates, off to start; it counts your distribution's and Flatpak's updates and can run them in your terminal |
+| `custom/updates` | Package updates, off to start; it counts your distribution's and Flatpak's updates, lists them on a click and can run them in your terminal |
 | `custom/power`, wlogout | The power button at the foot of the menu, and `silere lock` for a key |
 | `user`, `load`, `gamemode`, `mpd`, `systemd-failed-units`, `image` | Not there. A script can show any of them as [its own mark](#your-own-modules) |
 

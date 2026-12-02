@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- The package update widget opens its own dropdown, as the other status widgets do: the pending packages with
+  their new versions, Check and Update. It used to open Settings › System › Overview, which keeps the same card.
 - The network widget's dropdown shows this computer's IP address on the network in use, with the interface's name;
   a click copies it. Until now only a VPN's address was shown.
 - Copy Text in Quick actions puts the words in a window, a screen or a dragged region on the clipboard: an error in

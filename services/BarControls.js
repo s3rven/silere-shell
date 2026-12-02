@@ -16,7 +16,7 @@ var rows = [
     ["brightness", "Brightness sliders, the keyboard light, Night Light", "", "", "Every controllable display"],
     ["battery", "Charge, power modes, the last day's charge and the battery details", "", "", ""],
     ["indicators", "", "", "", ""],
-    ["updates", "Settings › System › Overview", "Check again", "", ""],
+    ["updates", "The pending packages, with Check and Update", "Check again", "", ""],
     ["shellUpdate", "Settings › System › Overview", "", "", ""],
     ["tray", "The app's menu or window", "Its menu, with Hide from bar", "The app's secondary action", "Passed to the app"]
 ]

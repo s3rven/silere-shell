@@ -99,7 +99,8 @@ FittedPopupWindow {
             width: _viewport.width
             sourceComponent: win._kind === "network" ? _network : win._kind === "bt" ? _bt
                 : win._kind === "volume" ? _volume : win._kind === "brightness" ? _brightness
-                : win._kind === "battery" ? _battery : win._kind === "system" ? _system : null
+                : win._kind === "battery" ? _battery : win._kind === "system" ? _system
+                : win._kind === "updates" ? _updates : null
         }
 
         // as Home's Connectivity card, without Bluetooth; the Wi-Fi list is always out here, so its row is only the switch
@@ -222,6 +223,32 @@ FittedPopupWindow {
                 property string fold: "cpu"
                 openFold: _sysCard.fold
                 onFoldToggled: which => _sysCard.fold = _sysCard.fold === which ? "" : which
+            }
+        }
+
+        // the Packages card as Settings has it, the pending list open: what the count on the pill stands for
+        Component {
+            id: _updates
+            SettingsCard {
+                dividerIndent: win._rowTextX
+                // the card outlives a close, so each opening dates the last check again
+                Component.onCompleted: Updates.touchNow()
+                Connections {
+                    target: ControlPopupState
+                    function onOpenChanged() { if (ControlPopupState.open) Updates.touchNow() }
+                }
+                PackageRows {
+                    listOpen: true
+                    animationActive: ControlPopupState.open
+                    onUpgradeStarted: ControlPopupState.close()
+                }
+                ControlRow {
+                    visible: Updates.restartNeeded
+                    glyph: "󰑐"
+                    title: "Reboot to finish updating"
+                    status: Updates.restartReason === "kernel" ? "The running kernel was replaced" : "An update asked for one"
+                    passive: true
+                }
             }
         }
 

@@ -9,7 +9,6 @@ Column {
     id: root
 
     property bool animationActive: true
-    property bool _listOpen: false
     property bool _changesOpen: false
     property bool _notesOpen: true
     property bool _recentOpen: false
@@ -63,14 +62,11 @@ Column {
         && ShellUpdate.pendingCommits.length > 0
     readonly property bool _releaseNotesAvailable: ShellUpdate.pending
         && ShellUpdate.releaseNotes.length > 0
-    readonly property bool _packagesAvailable: Updates.count > 0
-        && Updates.packages.length > 0
 
     on_ChangesAvailableChanged: if (!_changesAvailable) {
         _changesOpen = false
         _disarmInstall()
     }
-    on_PackagesAvailableChanged: if (!_packagesAvailable) _listOpen = false
 
     Connections {
         target: MenuState
@@ -265,69 +261,9 @@ Column {
 
     SectionLabel { label: "SYSTEM PACKAGES" }
     SettingsCard {
-        CollapsibleSection {
+        PackageRows {
             expanded: ShellSettings.updatesWidget
-            UpdateStatusCard {
-                animationActive: root.animationActive
-                glyph: Updates.isChecking ? "󰓦"
-                    : Updates.lastFailed || Updates.upgradeError.length > 0 ? "󰀦" : Updates.icon
-                title: "Packages"
-                status: Updates.statusText
-                meta: Updates.managerLabel
-                detail: Updates.lastFailed ? Updates.lastError
-                    + (Updates.lastCheckedText.length > 0 ? " · Last successful check " + Updates.lastCheckedText : "")
-                    : Updates.sourcesText.length > 0
-                        ? Updates.sourcesText + (Updates.lastCheckLabel.length > 0 ? " · " + Updates.lastCheckLabel : "")
-                        : Updates.lastCheckLabel
-                detailError: Updates.lastFailed
-                statusColor: Updates.lastFailed || Updates.upgradeError.length > 0 ? Theme.warning
-                    : Updates.isChecking || Updates.upgrading ? Theme.accent
-                    : Updates.enabled && Updates.ready && Updates.count === 0 ? Theme.success
-                    : Updates.count > 0 ? Theme.accent : Theme.subtext
-                busy: Updates.isChecking
-
-                primaryLabel: !SystemTools.ready ? "Detecting…"
-                    : !Updates.supported ? "Unavailable"
-                    : !ShellSettings.updatesWidget ? "Off"
-                    : Updates.isChecking ? "Checking…" : "Check"
-                primaryGlyph: "󰓦"
-                primaryEnabled: SystemTools.ready && Updates.supported
-                    && ShellSettings.updatesWidget && !Updates.isChecking && !Updates.upgrading
-                onPrimaryTriggered: Updates.refresh()
-
-                secondaryText: "Update"
-                secondaryGlyph: "󰅢"
-                secondaryShown: Updates.count > 0 && Settings.terminalPrefix.length > 0 && Updates.upgradeArgv.length > 0
-                secondaryEnabled: !Updates.upgrading && !Updates.isChecking
-                onSecondaryTriggered: Updates.startUpgrade(Settings.inTerminal(Updates.upgradeArgv))
-            }
-            ControlRow {
-                glyph: "󰏗"
-                title: Updates.lastFailed || !Updates.ready ? "Last known updates" : "Pending packages"
-                valueText: Updates.packages.length < Updates.count
-                    ? Updates.packages.length + " of " + Updates.count : String(Updates.count)
-                visible: root._packagesAvailable
-                expandable: true
-                expanded: root._listOpen && root._packagesAvailable
-                onExpandToggled: root._listOpen = !root._listOpen
-                onActivated: root._listOpen = !root._listOpen
-            }
-            CollapsibleSection {
-                id: _packagesFold
-                expanded: root._listOpen && root._packagesAvailable
-                EntryList {
-                    model: _packagesFold.expanded || _packagesFold.layoutPresent ? Updates.packages : []
-                    textRole: "name"
-                    trailingRole: "to"
-                    emphasisRole: "aur"
-                    trailingSuffix: "AUR"
-                }
-            }
-            HintText {
-                visible: Updates.backgroundDeferred && Updates.supported
-                    && (Updates.ready || Updates.isChecking || Updates.lastFailed)
-                text: "Automatic checks are paused on a metered connection."
-            }
+            animationActive: root.animationActive
         }
         ControlRow {
             visible: Updates.restartNeeded

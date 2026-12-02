@@ -99,18 +99,19 @@ Singleton {
     readonly property string lastCheckLabel: lastCheckedText.length > 0
         ? "Checked " + lastCheckedText : ""
 
-    function _touchNow(): void { root._nowMs = Date.now() }
+    // "Checked … ago" is as old as the last look: Settings refreshes it below, the pill's dropdown as it opens
+    function touchNow(): void { root._nowMs = Date.now() }
 
     Timer {
         interval: 60000
         repeat: true
         running: MenuState.settingsActive && MenuState.settingsSection === "updates"
-        onTriggered: root._touchNow()
+        onTriggered: root.touchNow()
     }
     Connections {
         target: MenuState
-        function onOpenChanged() { if (MenuState.open) root._touchNow() }
-        function onSettingsSectionChanged() { root._touchNow() }
+        function onOpenChanged() { if (MenuState.open) root.touchNow() }
+        function onSettingsSectionChanged() { root.touchNow() }
     }
 
     function _limit(seconds: int, command: string): string {
@@ -460,7 +461,7 @@ Singleton {
             root.backgroundDeferred = code === 0 && t === "DEFER metered"
             if (root.backgroundDeferred) return
         }
-        root._touchNow()
+        root.touchNow()
         const cut = t.indexOf("\nFLATPAK ")
         const main = cut >= 0 ? t.substring(0, cut) : t
         const n = root._countFrom(main)
@@ -494,7 +495,7 @@ Singleton {
         stdout: StdioCollector { id: _out }
         onTimeoutReached: {
             if (root._discardResult || !ShellSettings.updatesWidget) return
-            root._touchNow()
+            root.touchNow()
             root.lastFailed = true
             root.lastError = "Package check timed out"
             root._noteFailure()

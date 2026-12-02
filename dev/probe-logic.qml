@@ -2682,7 +2682,7 @@ ShellRoot {
         const btWas = Bluetooth.enabled
         // each opens its own dropdown of that kind
         const targets = { NetworkWidget: "network", BluetoothWidget: "bt", BrightnessWidget: "brightness",
-            BatteryWidget: "battery", SystemWidget: "system" }
+            BatteryWidget: "battery", SystemWidget: "system", UpdatesWidget: "updates" }
         for (const name of Object.keys(targets)) {
             const what = targets[name]
             const component = Qt.createComponent("modules/bar/widgets/" + name + ".qml")
@@ -6950,13 +6950,14 @@ ShellRoot {
         root._check(updateBadge.interactive,
             "package details remain reachable while an update check is running")
         updateBadge.activated()
-        root._check(MenuState.settingsActive && MenuState.settingsSection === "updates"
-                && MenuState.anchorSource === updateBadge,
-            "the system updates badge opens its details anchored to the triggering widget")
+        root._check(ControlPopupState.open && ControlPopupState.kind === "updates"
+                && ControlPopupState.anchorSource === updateBadge && !MenuState.open,
+            "the system updates badge drops its details down from the triggering widget")
+        ControlPopupState.close()
         MenuState.close()
         updateBadge.barActive = false
         updateBadge.activated()
-        root._check(!MenuState.open,
+        root._check(!MenuState.open && !ControlPopupState.open,
             "a sleeping update badge rejects a late activation signal")
         updateBadge.destroy()
 
@@ -12129,7 +12130,8 @@ ShellRoot {
         const resultsSection = sectionType.createObject(barFixtureHost, { width: 420 })
         const packageCard = root._findTrayNode(resultsSection, item => item.title === "Packages")
         const cachedList = root._findTrayNode(resultsSection, item => item.title === "Last known updates")
-        root._check(resultsSection?._packagesAvailable && cachedList !== null
+        root._check(root._findTrayNode(resultsSection, item => item.listOpen !== undefined)?._packagesAvailable
+                && cachedList !== null
                 && packageCard?.detail.includes("Last successful check"),
             "Overview offers the cached package details and dates them after a failed refresh")
         if (resultsSection) resultsSection.destroy()

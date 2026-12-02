@@ -35,7 +35,7 @@ other keybind can run `silere menu`.
 | Brightness | Brightness sliders, the keyboard light, Night Light | | | Every controllable display | |
 | Battery | Charge, power modes, the last day's charge and the battery details | | | | Time left or charging state |
 | Script indicators | | | | | Shown only while a script has set one with `silere indicator set` |
-| Package updates | Settings › System › Overview | Check again | | | Status, or why the last check failed |
+| Package updates | The pending packages, with Check and Update | Check again | | | Status, or why the last check failed |
 | Shell update | Settings › System › Overview | | | | |
 | Tray | The app's menu or window | Its menu, with Hide from bar | The app's secondary action | Passed to the app | App name, unless widgets are compact |
 

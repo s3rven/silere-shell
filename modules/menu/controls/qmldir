@@ -4,6 +4,7 @@ EntryList          1.0 EntryList.qml
 InlinePicker       1.0 InlinePicker.qml
 PageShell          1.0 PageShell.qml
 PageLoader         1.0 PageLoader.qml
+PackageRows        1.0 PackageRows.qml
 SettingsCard       1.0 SettingsCard.qml
 
 # rows and inputs
