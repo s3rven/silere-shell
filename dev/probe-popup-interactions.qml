@@ -872,12 +872,26 @@ Item {
                     && (grab !== null) === grabbed,
                 f.name + " covers the screen to catch outside clicks only off hyprland, which has a focus grab instead")
             if (grab) {
+                // each step below is a first open: the probe runs them back to back, which would read as a reopen
+                // over the card the step before closed
+                grab._closedAt = 0
+                grab._reopenedAt = 0
                 f.state.open = true
                 root._check(grab.windows.length === 1 && grab.windows[0] === f.popup.cardWindow,
                     "the " + f.name + " focus grab keeps the pointer for the card window")
                 grab.cleared()
                 root._check(!f.state.open, "a cleared focus grab closes " + f.name)
+                // a toggle pressed fast reopens over the fading card, and Hyprland clears that grab with no input at all
+                f.state.open = true
+                grab.cleared()
+                const reopenKept = f.state.open
+                grab._reopenedAt = Date.now() - 1000
+                grab.cleared()
+                root._check(reopenKept && !f.state.open,
+                    "a grab Hyprland clears as " + f.name + " reopens over its fading card is taken again, and a later click outside still closes it")
                 // another popup giving way to this one leaves the pointer, which Hyprland reports as a cleared grab
+                grab._closedAt = 0
+                grab._reopenedAt = 0
                 f.state.open = true
                 OverlayCoordinator._handOver()
                 grab.cleared()
@@ -890,6 +904,8 @@ Item {
                 root._check(kept && capped,
                     "a grab cleared while another popup hands over to " + f.name + " is taken again, three times at most")
                 // a bar flip moves the card from under the pointer: the click landing there is the tap guard's to swallow
+                grab._closedAt = 0
+                grab._reopenedAt = 0
                 f.state.open = true
                 const guard = f.popup.data.find(o => o && o.ignoring !== undefined && o.open !== undefined)
                 if (guard) guard.ignoring = true
