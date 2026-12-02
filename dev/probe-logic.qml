@@ -1749,7 +1749,11 @@ ShellRoot {
         component.destroy()
 
         // Keep sampling demand stable: the warning toggle must read an existing
-        // hot state, rather than relying on a fresh threshold crossing.
+        // hot state, rather than relying on a fresh threshold crossing. The machine's own sensor is parked: turning the
+        // warning on starts a read, and on a busy machine the real reading landed inside the wait and cleared the state
+        const sensorWas = { path: CpuTemp._sensorPath, probed: CpuTemp._probeComplete }
+        CpuTemp._sensorPath = ""
+        CpuTemp._probeComplete = true
         ShellSettings.osdTempWarn = false
         CpuTemp.temp = 90
         CpuTemp.hot = true
@@ -1773,6 +1777,8 @@ ShellRoot {
         CpuTemp.temp = was.temp
         CpuTemp.hot = was.hot
         CpuTemp.critical = was.critical
+        CpuTemp._sensorPath = sensorWas.path
+        CpuTemp._probeComplete = sensorWas.probed
         ShellSettings.osdTempWarn = was.warning
         ShellSettings.osdEnabled = was.enabled
         ShellSettings.osdBarIntegrated = was.integrated
