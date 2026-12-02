@@ -54,17 +54,6 @@ CollapsibleSection {
             root.upgradeStarted()
         }
     }
-    InlineOptionRow {
-        visible: Updates.available && Updates.repoCount + Updates.aurCount > 0 && SystemTools.hasXdgOpen
-            && (Updates.manager === "pacman" || Updates.manager === "aur")
-        glyph: "󰖟"
-        label: "Arch Linux news"
-        status: "Before updating"
-        onTriggered: {
-            Compositor.launch(["xdg-open", "https://archlinux.org/news/"])
-            OverlayCoordinator.closeAll()
-        }
-    }
     ControlRow {
         glyph: "󰏗"
         title: Updates.lastFailed || !Updates.ready ? "Last known updates" : "Pending packages"

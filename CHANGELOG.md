@@ -13,7 +13,6 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
-- On Arch-based systems, the pending system package list links to Arch Linux news before you update.
 - A script's bar indicator can respond to a click. End `silere indicator set` with `--click <program> [args...]`
   to attach a command.
 - Test the microphone from Volume › Input in the dropdown or Home. The level meter runs until you stop the test
