@@ -25,7 +25,7 @@ Item {
     }
 
     // pinned mode never assigns _expandedGroup, so it stays bound to the selected section's group
-    property int _expandedGroup: _groupIndexForSection(MenuState.settingsSection)
+    property int _expandedGroup: _activeGroup
     readonly property bool allExpanded: ShellSettings.settingsNavPinned
     property var _collapsed: ({})
     function _isExpanded(index: int): bool {
@@ -54,6 +54,7 @@ Item {
         return it.children ? it.children : [it]
     }
 
+    // every section once, with its group and row: the lookups below read this instead of walking the tree
     readonly property var _flatLeaves: {
         const out = []
         const tree = MenuState.settingsTree
@@ -64,56 +65,35 @@ Item {
         }
         return out
     }
+    function _leafOf(section: string): var {
+        return root._flatLeaves.find(leaf => leaf.section === section) ?? null
+    }
+    function _groupIndexForSection(section: string): int {
+        return root._leafOf(section)?.group ?? -1
+    }
     readonly property int _activeOrdinal: root._flatLeaves.findIndex(
         leaf => leaf.section === MenuState.settingsSection)
-    readonly property bool _selectionShown: root._activeOrdinal >= 0
-        && root._isExpanded(root._flatLeaves[root._activeOrdinal].group)
+    readonly property int _activeGroup: root._activeOrdinal >= 0 ? root._flatLeaves[root._activeOrdinal].group : -1
+    readonly property bool _selectionShown: root._activeGroup >= 0 && root._isExpanded(root._activeGroup)
     property int _groupItemsVersion: 0
 
+    // a row's top inside its open group
+    function _rowOffset(row: int): real {
+        return root._groupH + root._childrenPad + row * (root._navRowH + root._navRowGap)
+    }
     function _leafTop(ordinal: int): real {
         // a fresh drawer knows its section before the repeater builds that group, so fall back to computed geometry
         void root._groupItemsVersion
         const leaf = root._flatLeaves[ordinal]
         if (!leaf) return root._navTop
         const grp = _groupRepeater.itemAt(leaf.group)
-        const groupTop = grp ? _groupColumn.y + grp.y : root._groupY(leaf.group)
-        return groupTop + root._groupH + root._childrenPad
-            + leaf.row * (root._navRowH + root._navRowGap)
+        return (grp ? _groupColumn.y + grp.y : root._groupY(leaf.group)) + root._rowOffset(leaf.row)
     }
     function _slotTop(slot: real): real {
         const s = Math.max(0, Math.min(root._flatLeaves.length - 1, slot))
         const lo = Math.floor(s)
         const a = root._leafTop(lo)
         return a + (root._leafTop(Math.ceil(s)) - a) * (s - lo)
-    }
-
-    function _groupIndexForSection(section: string): int {
-        const tree = MenuState.settingsTree
-        for (let i = 0; i < tree.length; i++) {
-            const leaves = root._leaves(tree[i])
-            for (let j = 0; j < leaves.length; j++) {
-                if (leaves[j].section === section) return i
-            }
-        }
-        return -1
-    }
-
-    function _leafIndexForSection(groupIndex: int, section: string): int {
-        const tree = MenuState.settingsTree
-        if (groupIndex < 0 || groupIndex >= tree.length) return -1
-        const leaves = root._leaves(tree[groupIndex])
-        for (let i = 0; i < leaves.length; i++) {
-            if (leaves[i].section === section) return i
-        }
-        return -1
-    }
-
-    function _groupContainsSection(it, section: string): bool {
-        const leaves = root._leaves(it)
-        for (let i = 0; i < leaves.length; i++) {
-            if (leaves[i].section === section) return true
-        }
-        return false
     }
 
     function _groupModified(it): bool {
@@ -141,24 +121,16 @@ Item {
     }
 
     function _navContentHeight(): real {
-        const tree = MenuState.settingsTree
-        let h = root._navTop
-        for (let i = 0; i < tree.length; i++) {
-            if (i > 0) h += root._groupGap
-            h += root._groupFinalHeight(i, tree[i])
-        }
-        return h + root._navBottom
+        const groups = MenuState.settingsTree.length
+        return root._groupY(groups) - (groups > 0 ? root._groupGap : 0) + root._navBottom
     }
 
+    // where a section's row lands once the groups settle: the group's header while it is folded
     function _sectionRowY(section: string): real {
-        const groupIndex = root._groupIndexForSection(section)
-        if (groupIndex < 0) return root._navTop
-        const groupTop = root._groupY(groupIndex)
-        if (!root._isExpanded(groupIndex)) return groupTop
-        const leafIndex = root._leafIndexForSection(groupIndex, section)
-        if (leafIndex < 0) return groupTop
-        return groupTop + root._groupH + root._childrenPad
-            + leafIndex * (root._navRowH + root._navRowGap)
+        const leaf = root._leafOf(section)
+        if (!leaf) return root._navTop
+        const groupTop = root._groupY(leaf.group)
+        return root._isExpanded(leaf.group) ? groupTop + root._rowOffset(leaf.row) : groupTop
     }
 
     function _scrollToSelection(): void {
@@ -202,21 +174,16 @@ Item {
         root._expandedGroup = opening ? index : -1
         root._settleTo(opening ? index : -1)
 
-        if (opening && !root.overlay) {
-            const group = MenuState.settingsTree[index]
-            const leaves = root._leaves(group)
-            if (leaves.length > 0 && !root._groupContainsSection(group, MenuState.settingsSection))
-                root._activateSection(leaves[0].section)
+        if (opening && !root.overlay && root._activeGroup !== index) {
+            const leaves = root._leaves(MenuState.settingsTree[index])
+            if (leaves.length > 0) root._activateSection(leaves[0].section)
         }
     }
 
     function _activateSection(section: string): void {
-        if (MenuState.settingsSection === section) {
-            MenuState.setSettingsSection(section)
-            root.currentPageRetapped()
-            return
-        }
+        const retapped = MenuState.settingsSection === section
         MenuState.setSettingsSection(section)
+        if (retapped) root.currentPageRetapped()
     }
 
     function _pickSection(section: string): void {
@@ -260,26 +227,18 @@ Item {
         }
     }
 
+    // read at the point of use: from the section's change handler, _activeGroup may not have caught up yet
     function _selectGroupAndScroll(): void {
         const selectedGroup = root._groupIndexForSection(MenuState.settingsSection)
         // a section can be selected from the page side; never leave it hidden in a collapsed group
-        if (root.allExpanded) {
-            if (selectedGroup >= 0 && !root._isExpanded(selectedGroup)) {
-                root.groupToggled()
-                root._setCollapsed(selectedGroup, false)
-                root._settleTo(selectedGroup)
-            } else {
-                root._queueReveal(-1)
-            }
+        if (selectedGroup < 0 || root._isExpanded(selectedGroup)) {
+            root._queueReveal(-1)
             return
         }
-        if (selectedGroup >= 0 && selectedGroup !== root._expandedGroup) {
-            root.groupToggled()
-            root._expandedGroup = selectedGroup
-            root._settleTo(selectedGroup)
-        } else {
-            root._queueReveal(-1)
-        }
+        root.groupToggled()
+        if (root.allExpanded) root._setCollapsed(selectedGroup, false)
+        else root._expandedGroup = selectedGroup
+        root._settleTo(selectedGroup)
     }
 
     Component.onCompleted: if (root.active) root._queueReveal(-1)
@@ -345,11 +304,10 @@ Item {
 
                     readonly property var leaves: root._leaves(modelData)
                     readonly property bool expanded: root._isExpanded(index)
-                    readonly property bool groupActive: root._groupContainsSection(
-                        modelData, MenuState.settingsSection)
+                    readonly property bool groupActive: root._activeGroup === index
 
                     function focusSection(section: string): void {
-                        const leaf = _leafRepeater.itemAt(root._leafIndexForSection(index, section))
+                        const leaf = _leafRepeater.itemAt(root._leafOf(section)?.row ?? -1)
                         const target = expanded && leaf ? leaf : _grpHeader
                         target.forceActiveFocus(Qt.TabFocusReason)
                     }
@@ -363,22 +321,15 @@ Item {
                         height: root._groupH
                         radius: Theme.radiusInline
                         antialiasing: true
-                        // hover brightens the current group's marking instead of replacing it
-                        color: !_grp.groupActive
-                            ? (_headerTap.pressed
-                                ? Theme.withAlpha(Theme.accent, 0.12)
-                                : _headerHover.hovered
-                                ? Theme.withAlpha(Theme.text, 0.035) : "transparent")
-                            : _grp.expanded
-                                ? (_headerTap.pressed ? Theme.withAlpha(Theme.accent, 0.12)
-                                    : _headerHover.hovered
-                                    ? Theme.withAlpha(Theme.text, 0.035) : "transparent")
-                                : Theme.blend(Theme.menuControl, Theme.accent,
-                                    ShellSettings.highContrast
-                                        ? (_headerTap.pressed ? 0.30
-                                            : _headerHover.hovered ? 0.24 : 0.16)
-                                        : (_headerTap.pressed ? 0.22
-                                            : _headerHover.hovered ? 0.17 : 0.10))
+                        // folded, the header carries the selection's marking, and hover brightens it instead of replacing it
+                        readonly property bool marked: _grp.groupActive && !_grp.expanded
+                        color: _grpHeader.marked
+                            ? Theme.blend(Theme.menuControl, Theme.accent,
+                                ShellSettings.highContrast
+                                    ? (_headerTap.pressed ? 0.30 : _headerHover.hovered ? 0.24 : 0.16)
+                                    : (_headerTap.pressed ? 0.22 : _headerHover.hovered ? 0.17 : 0.10))
+                            : _headerTap.pressed ? Theme.withAlpha(Theme.accent, 0.12)
+                            : _headerHover.hovered ? Theme.withAlpha(Theme.text, 0.035) : "transparent"
 
                         Accessible.role: Accessible.Button
                         Accessible.name: _grp.modelData.label
@@ -396,9 +347,7 @@ Item {
                         }
                         TapHandler {
                             id: _headerTap
-                            onTapped: {
-                                root._toggleGroup(_grp.index)
-                            }
+                            onTapped: root._toggleGroup(_grp.index)
                         }
 
                         ColorFade on color {}
@@ -413,14 +362,10 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: _grp.modelData.label
                             // collapsed, the header is the only marker the selection has
-                            color: !_grp.groupActive
-                                ? Theme.withAlpha(Theme.menuTextMuted,
-                                    _headerHover.hovered ? 1.0 : 0.82)
-                                : _grp.expanded
-                                    ? Theme.withAlpha(Theme.menuTextMuted,
-                                        _headerHover.hovered ? 1.0 : 0.88)
-                                    : Theme.withAlpha(Theme.mix(
-                                        Theme.text, Theme.accentInk, 0.22), 0.98)
+                            color: _grpHeader.marked
+                                ? Theme.withAlpha(Theme.mix(Theme.text, Theme.accentInk, 0.22), 0.98)
+                                : Theme.withAlpha(Theme.menuTextMuted,
+                                    _headerHover.hovered ? 1.0 : _grp.groupActive ? 0.88 : 0.82)
                             // with the header's fill beside it, which fades
                             ColorFade on color {}
                             font.pixelSize: Settings.fontCaption
@@ -539,9 +484,7 @@ Item {
                                     }
                                     TapHandler {
                                         id: _leafTap
-                                        onTapped: {
-                                            root._pickSection(_leaf.modelData.section)
-                                        }
+                                        onTapped: root._pickSection(_leaf.modelData.section)
                                     }
 
                                     ColorFade on color {}
