@@ -126,8 +126,8 @@ message in the OSD (`silere osd`), run on events through hooks, and change any s
 ### Does it run on Sway, labwc, GNOME or X11?
 
 On Sway (1.12 or newer), labwc, Mango and other compositors that speak the standard workspace protocol, yes,
-with a little less than on Hyprland and niri: no app icons on workspaces, no sending a window to one, and you add
-its start line to your compositor's startup yourself. Not on GNOME, which has no place for a bar, or on X11.
+with a little less than on Hyprland and niri: no app icons on workspaces, no sending a window to one, no Lock &
+sleep, and you add its start line to your compositor's startup yourself. Not on GNOME, which has no place for a bar, or on X11.
 
 ### What happens if an update breaks something?
 

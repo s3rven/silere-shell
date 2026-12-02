@@ -15,8 +15,9 @@ settings file carries its own `__version` and migrates separately.
 
 - Silere runs on Sway (1.12 or newer), labwc, Mango and other Wayland compositors, not only Hyprland and niri: it
   reads their workspaces and windows through the standard ext-workspace and foreign-toplevel protocols. There it
-  shows no app icons on workspaces and cannot send a window to one, and the installer prints the start line for you
-  to add to the compositor's startup instead of writing it.
+  shows no app icons on workspaces, cannot send a window to one, and leaves Lock & sleep off (nothing confirms the
+  lock there), and the installer prints the start line for you to add to the compositor's startup instead of
+  writing it.
 - What clicks do, at the foot of Settings › Widgets › Show & order, lists each bar widget's click, right-click,
   middle-click and scroll. The welcome on a first start says where it is.
 - Settings › System › Keybinds offers a key for a screenshot (Print), a recording and the color picker, as a line to

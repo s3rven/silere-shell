@@ -45,12 +45,12 @@ Both example configs use SUPER + V (Mod+V) for floating windows, so these take C
 ## Lock screen and idle
 
 Silere draws no lock screen. Its Lock action, in the menu's power list, runs the first locker it finds:
-hyprlock, swaylock or gtklock (on niri, swaylock first). With none installed it asks `loginctl lock-session`,
+hyprlock, swaylock or gtklock (off Hyprland, swaylock first). With none installed it asks `loginctl lock-session`,
 which locks only if an idle daemon answers it. Settings › System › Devices picks a locker or a command of your
 own. For a keybind, `silere lock` runs the same locker, and `silere lock sleep` is Lock & sleep.
 
 Silere doesn't dim, lock or suspend when you are idle; an idle daemon does, such as hypridle on Hyprland or
-swayidle on niri. Keep Awake and Presentation Mode hold the compositor's idle inhibitor while they are on, so
+swayidle elsewhere. Keep Awake and Presentation Mode hold the compositor's idle inhibitor while they are on, so
 the idle daemon waits. A hypridle setup that locks after ten minutes and before every sleep:
 
 ```ini
@@ -73,8 +73,9 @@ spawn-at-startup "swayidle" "-w" "timeout" "600" "swaylock -f" "before-sleep" "s
 ```
 
 Lock & sleep, in the power list, suspends only once the session confirms the lock: Hyprland reports it itself,
-and niri sets logind's lock flag. If no confirmation comes within ten seconds, the sleep is cancelled. Sleep
-suspends at once, so let the idle daemon lock first, as `before_sleep_cmd` does above.
+and niri sets logind's lock flag. If no confirmation comes within ten seconds, the sleep is cancelled. Sway, labwc
+and other compositors report neither, so there Lock & sleep is off. Sleep suspends at once, so let the idle daemon
+lock first, as `before_sleep_cmd` and swayidle's `before-sleep` do above.
 
 ## Wallpaper and colours
 

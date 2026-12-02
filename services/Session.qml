@@ -18,7 +18,8 @@ Singleton {
     property int _statusGeneration: 0
     property int _waitGeneration: 0
     property bool _refreshPending: false
-    readonly property bool canLockSleep: root.lockStateKnown && root._probeAvailable
+    // only Hyprland and niri report a lock to wait on: elsewhere (swaylock on Sway) the wait could only cancel the sleep
+    readonly property bool canLockSleep: root.lockStateKnown && root._probeAvailable && Compositor.backend !== "wayland"
         && Settings.lockCommand.length > 0 && Settings.suspendCommand.length > 0
     readonly property string readiness: root.canLockSleep
         ? "Lock & sleep waits for the session to confirm it is locked."
