@@ -91,10 +91,10 @@ _probe_errors() { # $1 = log
     grep -E "$SILERE_PROBE_ERRORS" "$1" | sort -u | head -10 || true
 }
 
-_probe_stop() { # $1 = pid
+_probe_stop() { # $1 = pid, $2 = initial signal (defaults to TERM)
     [ -n "${1:-}" ] || return 0
     kill -0 "$1" 2>/dev/null || return 0
-    kill "$1" 2>/dev/null || true
+    kill -s "${2:-TERM}" "$1" 2>/dev/null || true
     # A broken probe must not wedge the test runner while ignoring TERM. Poll the
     # exact child briefly, then force it down before wait reaps its status.
     local i

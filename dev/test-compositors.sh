@@ -7,8 +7,8 @@ if [ "${1:-}" = --inner ]; then
     scratch="$2"; backend="$3"; benchmark="${4:-}"
     [[ "$XDG_CONFIG_HOME" = "$scratch/"* && -z "${XDG_SESSION_ID:-}" ]] || exit 1
     case "${DBUS_SESSION_BUS_ADDRESS:-}" in ''|*/run/user/*/bus*) exit 1 ;; esac
-    parent_pid=""; child_pid=""; shell_pid=""; monitors_pid=""; window_pid=""; signals_pid=""; lock_pid=""
-    trap '_probe_stop "$lock_pid"; _probe_stop "$signals_pid"; _probe_stop "$window_pid"; _probe_stop "$monitors_pid"; _probe_stop "$shell_pid"; _probe_stop "$child_pid"; _probe_stop "$parent_pid"' EXIT
+    parent_pid=""; child_pid=""; shell_pid=""; monitors_pid=""; window_pid=""; signals_pid=""; lock_pid=""; child_stop=TERM
+    trap '_probe_stop "$lock_pid"; _probe_stop "$signals_pid"; _probe_stop "$window_pid"; _probe_stop "$monitors_pid"; _probe_stop "$shell_pid"; _probe_stop "$child_pid" "$child_stop"; _probe_stop "$parent_pid"' EXIT
     kwin_wayland --virtual --no-lockscreen --no-global-shortcuts --width 1280 --height 900 \
         --socket silere-test-parent > "$scratch/parent.log" 2>&1 &
     parent_pid=$!
@@ -57,6 +57,8 @@ EOF
         fi
         AQ_BACKEND=wayland Hyprland --config "$hypr_config" > "$scratch/child.log" 2>&1 &
         child_pid=$!
+        # Hyprland 0.57.2 can crash during shutdown after a screenshot. Cleanup only owns this nested compositor.
+        child_stop=KILL
     fi
     if [ -n "$child_pid" ]; then
         child_socket=""
