@@ -14592,6 +14592,20 @@ ShellRoot {
                 && NightLight.offStatusAt(NightLight.sunsetHour - 0.25, 3).startsWith("Sunset ")
                 && NightLight.offStatusAt(NightLight._solarNoon, 40) === "",
             "night light off names the next sun event, sunrise once the sun has set")
+        const history = Qt.createComponent("modules/menu/BatteryHistory.qml").createObject(root, { width: 314 })
+        if (history) {
+            const now = 200000
+            const reply = JSON.stringify({ type: "a(udu)", data: [[[now - 600, 60, 2], [now - 4000, 80, 1], [now - 5000, 0, 0],
+                [now - 9000, 70, 2], [now - 90000, 90, 4], [now - 100000, 95, 4]]] })
+            const points = history.parseHistory(reply, now)
+            const runs = history.runsFor(points, now, 58, false, 0, 100, 0, 100)
+            root._check(points.length === 5 && points[0].t === now - 86400 && points[0].plugged && points[2] === null
+                    && runs.length === 3 && runs[0].plugged && runs[1].plugged && !runs[2].plugged && runs[2].pts.length === 2
+                    && Math.abs(runs[2].pts[1].x - 100) < 1e-9 && Math.abs(runs[2].pts[1].y - 42) < 1e-9
+                    && history.parseHistory("not json", now).length === 0,
+                "battery history starts at the window's edge, breaks at a boot, splits plugged from battery and ends at now")
+            history.destroy()
+        }
         const vitals = Qt.createComponent("modules/menu/VitalsStrip.qml").createObject(root, { active: false })
         root._check(vitals !== null
                 && vitals.sizeText(5 * 1048576) === "5.0G"

@@ -14,6 +14,9 @@ Column {
     // built as the details open: a limit changed meanwhile, by the firmware too, shows as it is now
     Component.onCompleted: BatteryLimit.refresh()
 
+    // the first battery's last day: a laptop's own, ahead of a UPS
+    BatteryHistory { nativePath: String(root.devices[0]?.nativePath || "") }
+
     Repeater {
         // sensor updates rebind the labels in place, keeping interactive rows and their focus
         model: root.devices
