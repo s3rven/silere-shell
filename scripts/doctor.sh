@@ -180,8 +180,10 @@ elif [ "$compositor" = niri ]; then
         ok "compositor" "niri IPC reachable"
     else fail "compositor" "niri session detected but IPC is unavailable"
     fi
+elif [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    info "compositor" "${XDG_CURRENT_DESKTOP:-not Hyprland or niri}: workspaces through ext-workspace where it has it"
 else
-    warn "compositor" "no live Hyprland or niri session detected"
+    warn "compositor" "no Wayland session detected"
 fi
 
 other_bars="$(_silere_other_bars | paste -sd ' ')"

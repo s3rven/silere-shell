@@ -815,8 +815,9 @@ Usage:
         and its marked block in config.toml, and refuses an entry it does not
         own. This is what Settings › System › Overview runs.
 
-Silere runs on Hyprland and niri only. The installer asks before it writes
-anything and backs up every file it edits.
+Silere sets up its start on Hyprland and niri, and prints the line for any
+other Wayland compositor. The installer asks before it writes anything and
+backs up every file it edits.
 
 Environment:
   SILERE_HYPR_CONFIG   Hyprland config to wire autostart into
@@ -1189,13 +1190,23 @@ _supported_compositor() { # prints what it found
     fi
 }
 
+_other_session=""
 if compositor_found="$(_supported_compositor)"; then
     _ok "$compositor_found"
+elif [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    # Sway, labwc, Mango and the rest: what the standard protocols give, and a start line the user places
+    _other_session="${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-this compositor}}"
+    _warn "$_other_session is not Hyprland or niri, so Silere runs here with less: workspaces only if it"
+    _warn "supports the ext-workspace protocol, no app icons on them, and you add its start line yourself"
+    if ! _ask "Install for $_other_session?"; then
+        printf "\n  nothing was written\n\n"
+        exit 0
+    fi
 else
     _session="${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-unknown}}"
-    _warn "no Hyprland or niri found — this session reports \"$_session\""
-    _warn "Silere runs on Hyprland and niri only. It will install here, but the"
-    _warn "bar will not start and the menu will not open."
+    _warn "no Wayland session, Hyprland or niri found — this session reports \"$_session\""
+    _warn "Silere sets up its start on Hyprland and niri. It will install here, but"
+    _warn "nothing starts the bar until you add its start line to your compositor."
     if ! _ask_no "Install anyway?"; then
         printf "\n  nothing was written\n"
         printf "  to install for a compositor you have not started yet, point the\n"
@@ -1687,6 +1698,12 @@ if [ -n "${NIRI_SOCKET:-}" ] || [ "${XDG_CURRENT_DESKTOP:-}" = "niri" ] \
     _autostart_done=true
 fi
 
+# every other compositor keeps its startup commands its own way, so the line is shown rather than written
+if ! $_autostart_done && [ -z "$HYPR_CONFIG" ] && [ -n "$_other_session" ]; then
+    _info "add to $_other_session's startup: $(_silere_pasteable "$ROOT/scripts/silere") run --startup"
+    _autostart_done=true
+fi
+
 if ! $_autostart_done; then
 receipt_compositor=hyprland
 HYPR_DIR="$(dirname -- "${HYPR_CONFIG:-$CONFIG_HOME/hypr/hyprland.conf}")"
@@ -1884,6 +1901,9 @@ elif [[ "$HYPR_CONFIG" == *.lua ]]; then
         _skip "skipped — add manually: $LUA_BIND_SHOWN"
         $shot_bind && _info "  $LUA_SHOT_BIND"
     fi
+elif [ -z "$HYPR_CONFIG" ] && [ -n "$_other_session" ]; then
+    _skip "bind a key in $_other_session to:"
+    _info "  $MENU_BIND_SHOWN"
 elif [ -z "$HYPR_CONFIG" ]; then
     _skip "no Hyprland config found — add manually:"
     _info "  $HYPR_BIND"
@@ -1925,7 +1945,7 @@ else
 fi
 LAYERS_ASK="Turn off Hyprland's fade for Silere's popups? They animate themselves, and the two play on top of each other"
 
-if [ "$receipt_compositor" = niri ]; then
+if [ "$receipt_compositor" = niri ] || { [ -n "$_other_session" ] && [ -z "$HYPR_CONFIG" ]; }; then
     _skip "Hyprland only"
 elif [ -z "$HYPR_CONFIG" ] || [ ! -f "$HYPR_CONFIG" ]; then
     _skip "no Hyprland config found — add manually:"
@@ -1984,7 +2004,7 @@ _section "window motion"
 MOTION_LUA="dofile($(_lua_string "$ROOT/hyprland/silere-motion.lua"))"
 MOTION_ASK="Move Hyprland's windows at Silere's pace? It replaces your window, workspace and focus animations; what your config sets after it still wins"
 
-if [ "$receipt_compositor" = niri ]; then
+if [ "$receipt_compositor" = niri ] || { [ -n "$_other_session" ] && [ -z "$HYPR_CONFIG" ]; }; then
     _skip "Hyprland only"
 elif [ -z "$HYPR_CONFIG" ] || [ ! -f "$HYPR_CONFIG" ]; then
     _skip "no Hyprland config found — to opt in, add to hyprland.lua:"
@@ -2121,10 +2141,10 @@ fi
 if $autostart_ready; then
     $started || printf "  Silere starts at your next login, or now with: ${DIM}%s run${R}\n" "$SILERE_CMD"
 elif $started; then
-    printf "  ${YELLOW}autostart is not set up${R} — add the line above to your Hyprland or niri config so Silere starts at login\n"
+    printf "  ${YELLOW}autostart is not set up${R} — add the line above to your compositor's startup so Silere starts at login\n"
 else
     printf "  ${YELLOW}autostart is not set up${R} — Silere will not start on its own\n"
-    printf "  add the line above to your Hyprland or niri config, or run it now:\n"
+    printf "  add the line above to your compositor's startup, or run it now:\n"
     printf "    ${DIM}%s run${R}\n" "$SILERE_CMD"
 fi
 printf "  if a surface does not appear: ${DIM}%s doctor${R}\n" "$SILERE_CMD"
