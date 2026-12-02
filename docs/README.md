@@ -19,7 +19,7 @@ if something is broken.
 | Install it, try it first, or turn on crash recovery | [Installation](install.md) |
 | Learn the controls and set up the bar | [Everyday use](usage.md) |
 | Choose where the bar and popups appear | [Displays](usage.md#displays) |
-| Add a keybind, change a setting from a script or use hooks | [Scripting](scripting.md) |
+| Add a keybind, change a setting from a script, use hooks or copy a recipe | [Scripting](scripting.md) |
 | Update Silere or restore the previous version | [Updates and recovery](updates.md) |
 | Fix startup, notifications, fonts or graphics | [Troubleshooting](troubleshooting.md) |
 | Set up brightness for external monitors | [External brightness](troubleshooting.md#external-monitor-brightness-is-missing-or-does-not-respond) |

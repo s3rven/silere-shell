@@ -13,6 +13,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- The scripting guide ends with recipes: a word on screen when a long command ends (fish and zsh), a mark in the
+  bar while a build or a GitHub Actions run goes on, a countdown, music pausing when you walk away, and a sound
+  for notifications through the `notification` hook.
 - The package update widget opens its own dropdown, as the other status widgets do: the pending packages with
   their new versions, Check and Update. It used to open Settings › System › Overview, which keeps the same card.
 - The network widget's dropdown shows this computer's IP address on the network in use, with the interface's name;

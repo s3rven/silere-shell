@@ -121,7 +121,9 @@ Silere's Lock action runs whichever locker you have. [Decisions](docs/decisions.
 
 Not as plugins: Silere loads no outside code. A script can put a mark in the bar (`silere indicator`), show a
 message in the OSD (`silere osd`), run on events through hooks, and change any setting. The scripting guide's
-[example](docs/scripting.md#a-mark-in-the-bar) puts Claude Code and Codex usage limits in the bar.
+[example](docs/scripting.md#a-mark-in-the-bar) puts Claude Code and Codex usage limits in the bar, and its
+[recipes](docs/scripting.md#recipes) cover a long command ending, a mark while a build runs, a countdown and a
+sound for notifications.
 
 ### Does it run on Sway, labwc, GNOME or X11?
 

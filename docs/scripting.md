@@ -370,3 +370,97 @@ Hooks run at most 20 times a second and 4 at a time, and one still running after
 four runners are busy, further events wait too, and repeats of the same event collapse to the latest one. A `battery-critical` crossing still runs during a flood, up to twice a
 second. The shell exiting does not stop a running hook by itself; with `timeout` installed, the 30-second limit
 still ends it.
+
+## Recipes
+
+Short pieces built from the calls above. Each runs when something happens, so none of them polls.
+
+### A word when a long command ends
+
+A command that ran for half a minute or more names itself on screen as it ends, with a cross if it failed. In
+fish, in `~/.config/fish/config.fish`:
+
+```fish
+function __silere_done --on-event fish_postexec
+    set -l code $status
+    test "$CMD_DURATION" -ge 30000; or return
+    set -l name (string split -m 1 ' ' -- $argv[1])[1]
+    if test $code -eq 0
+        silere osd 󰄬 "$name finished"
+    else
+        silere osd 󰅖 "$name failed"
+    end
+end
+```
+
+In zsh, in `~/.zshrc`:
+
+```zsh
+__silere_start() { __silere_at=$SECONDS __silere_cmd=${1%% *} }
+__silere_done() {
+    local code=$?
+    [[ -n $__silere_cmd && $((SECONDS - __silere_at)) -ge 30 ]] || { __silere_cmd=; return }
+    (( code == 0 )) && silere osd 󰄬 "$__silere_cmd finished" || silere osd 󰅖 "$__silere_cmd failed"
+    __silere_cmd=
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook preexec __silere_start
+add-zsh-hook precmd __silere_done
+```
+
+For a card that waits in history while you are away, call `notify-send "$name finished"` in place of `silere osd`.
+
+### A mark while something runs
+
+Save this as `mark` somewhere on your `PATH` and make it executable:
+
+```sh
+#!/bin/sh
+# mark <name> <command...>: a mark in the bar while the command runs, and a word on screen when it ends
+name=$1; shift
+silere indicator set "$name" 󰔟 "$name"
+trap 'silere indicator clear "$name"; exit 130' INT TERM
+"$@"; code=$?
+silere indicator clear "$name"
+if [ "$code" -eq 0 ]; then silere osd 󰄬 "$name done"; else silere osd 󰅖 "$name failed"; fi
+exit "$code"
+```
+
+`mark build make -j8` keeps "build" in the bar until make ends and then says how it went.
+`mark ci gh run watch --exit-status` does the same for a GitHub Actions run.
+
+### A countdown
+
+Save this as `countdown` on your `PATH`:
+
+```sh
+#!/bin/sh
+# countdown <minutes> [what]: a mark that leaves by itself, and a word on screen when the time is up
+silere indicator set countdown 󰔛 "${2:-timer} until $(date -d "+$1 min" +%H:%M)" --for "$(($1 * 60))"
+nohup sh -c 'sleep "$1"; silere osd 󰔛 "$2: time is up"' sh "$(($1 * 60))" "${2:-timer}" >/dev/null 2>&1 &
+```
+
+`countdown 4 tea` puts "tea until 21:31" in the bar for four minutes, then shows "tea: time is up".
+
+### Music stops when you walk away
+
+With playerctl installed, as the `idle-changed` [hook](#hooks):
+
+```sh
+#!/bin/sh
+[ "$1" = idle ] && playerctl -a pause
+```
+
+### A sound for notifications
+
+Silere plays no sounds of its own. As the `notification` hook:
+
+```sh
+#!/bin/sh
+# critical ones only; drop the test for a sound on every popup
+[ "$3" = critical ] && exec pw-play /usr/share/sounds/freedesktop/stereo/dialog-warning.oga
+```
+
+`pw-play` comes with PipeWire, and the sound with your distribution's freedesktop sound theme
+(`sound-theme-freedesktop` on Arch). The hook runs only for a notification that shows a popup, so Do Not Disturb
+keeps it quiet too.
