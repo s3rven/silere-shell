@@ -319,7 +319,9 @@ limit-mark Codex $(grep '"rate_limits"' "$last" | tail -n 1 | jq -r '.payload.ra
 ```
 
 Both run only while you use the tool, so nothing polls, and the mark follows each turn. With Reveal values on
-hover, the bar's default, the glyph shows and the text opens under the pointer.
+hover, the bar's default, the glyph shows and the text opens under the pointer. A restart of Silere drops its
+marks, and `limit-mark` skips a reading it has already shown; a [`started` hook](#hooks) that runs
+`rm -f "$XDG_RUNTIME_DIR"/limit-mark-*` has the next reading draw them again.
 
 ## Hooks
 
