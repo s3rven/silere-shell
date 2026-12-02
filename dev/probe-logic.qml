@@ -10964,9 +10964,18 @@ ShellRoot {
             Media.stableArtUrl = String(Qt.resolvedUrl("services/Media.qml"))
             const staleCleared = coverSettles(0)
             Media.stableArtUrl = artWas
-            coverFile.destroy()
             root._check(coverShown && staleCleared,
                 "a cover that cannot be read takes the last track's cover down instead of showing it beside the new title")
+            const appMark = cover ? root._findTrayNode(cover, item => item.asyncSource !== undefined) : null
+            const noteGlyph = cover ? root._findTrayNode(cover, item => item.text === "󰝚") : null
+            const plainTile = appMark !== null && noteGlyph !== null && appMark.asyncSource === "" && noteGlyph.opacity === 1
+                && Qt.colorEqual(cover.color, Theme.menuControl)
+            coverFile.setText('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><circle cx="4" cy="4" r="4" fill="#33aa66"/></svg>')
+            if (appMark) appMark.asyncSource = "file://" + coverFile.path
+            for (let i = 0; i < 60 && appMark && !appMark.shown; i++) discoveryClock.wait(50)
+            root._check(plainTile && appMark.shown && noteGlyph.opacity === 0 && !Qt.colorEqual(cover.color, Theme.menuControl),
+                "without a cover the now playing tile shows the player's icon on a tinted tile, and the music glyph for a player that has none")
+            coverFile.destroy()
             if (textSwap && playStamp) {
                 textSwap.restart()
                 playStamp.restart()

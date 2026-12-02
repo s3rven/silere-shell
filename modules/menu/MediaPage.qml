@@ -197,7 +197,7 @@ PageShell {
             width: root._coverSide
             height: width
             radius: Theme.radiusCard
-            color: Theme.menuControl
+            color: _appMark.shown ? Theme.blend(Theme.menuControl, Theme.accent, 0.10) : Theme.menuControl
 
             property bool _useA: true
             property string _curUrl: ""
@@ -286,11 +286,21 @@ PageShell {
 
             ShellText {
                 anchors.centerIn: parent
-                opacity: 1 - _cover._shown
+                opacity: _appMark.shown ? 0 : 1 - _cover._shown
                 visible: opacity > 0.01
                 text: Media.metadataPrivacyProtected ? "󰌾" : "󰝚"
                 color: Theme.withAlpha(Theme.subtext, 0.45)
                 font.pixelSize: Math.round(_cover.width * 0.22)
+            }
+            ShellIcon {
+                id: _appMark
+                readonly property bool shown: status === Image.Ready
+                anchors.centerIn: parent
+                anchors.alignWhenCentered: false
+                side: Math.round(_cover.width * 0.3)
+                opacity: 1 - _cover._shown
+                visible: opacity > 0.01
+                asyncSource: Media.metadataPrivacyProtected ? "" : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
             }
             Image {
                 id: _artA

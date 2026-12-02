@@ -49,6 +49,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Now Playing shows the player's own icon when a track has no cover; a player without one keeps the music note.
 - The menu or quick actions opened from a keybind no longer ring the open tab or the first row before you press a
   key; the tab's selection already marks where the keys start, and the ring appears once they move.
 - In Settings › Widgets › Show & order, a click on a widget's row opens its options under it (window title, system
