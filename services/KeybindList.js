@@ -79,7 +79,10 @@ var silereCalls = {
     "brightness down": "Brightness down, every display",
     "media next": "Next track",
     "media previous": "Previous track",
-    "screenshot flash": "Flash the screenshot underline"
+    "screenshot flash": "Flash the screenshot underline",
+    "capture screenshot": "Take a screenshot",
+    "capture record": "Record the screen, or stop",
+    "capture pick": "Pick a color"
 }
 var silereGlobals = { "silere:menu": "menu toggle", "silere:tray": "tray toggle" }
 var menuTabs = ["Home", "Settings", "Notifications", "Now Playing"]
@@ -406,7 +409,11 @@ var suggestions = [
     { call: "quickActions dnd", glyph: "󰂛", keys: [[72, "N"], [68, "N"], [72, "D"]] },
     { call: "notifications dismiss", glyph: "󰎟", keys: [[65, "N"], [68, "X"], [72, "X"]] },
     { call: "notifications invoke", glyph: "󰏌", keys: [[65, "O"], [72, "O"], [68, "O"]] },
-    { call: "tray toggle", glyph: "󰀻", global: "silere:tray", keys: [[65, "slash"], [72, "slash"], [65, "backslash"]] }
+    { call: "tray toggle", glyph: "󰀻", global: "silere:tray", keys: [[65, "slash"], [72, "slash"], [65, "backslash"]] },
+    // offered while the tool behind each is installed, as its quick action is
+    { call: "capture screenshot", glyph: "󰹑", needs: "screenshot", keys: [[0, "Print"], [65, "S"], [72, "S"]] },
+    { call: "capture record", glyph: "󰑋", needs: "record", keys: [[64, "Print"], [65, "R"], [72, "R"]] },
+    { call: "capture pick", glyph: "󰈊", needs: "pick", keys: [[65, "C"], [72, "P"], [65, "P"]] }
 ]
 
 var luaMods = [[64, "SUPER"], [4, "CTRL"], [8, "ALT"], [1, "SHIFT"]]
@@ -437,8 +444,9 @@ function bindLine(lua, mask, key, label, call, globalName, launcher) {
     return "bindd = " + modWords(mask).join(" ") + ", " + key + ", " + label.replace(/,/g, "") + ", " + d
 }
 
-// each suggestion against the binds there are: bound (and where), or the free keys to offer and the line to paste
-function suggest(rows, lua, globals, launcher) {
+// each suggestion against the binds there are: bound (and where), or the free keys to offer and the line to paste;
+// `can` names the capture tools installed, and without it every suggestion is listed
+function suggest(rows, lua, globals, launcher, can) {
     var taken = {}
     var bound = {}
     var list = rows || []
@@ -460,6 +468,7 @@ function suggest(rows, lua, globals, launcher) {
     var out = []
     for (var s = 0; s < suggestions.length; s++) {
         var g = suggestions[s]
+        if (g.needs && can && !can[g.needs]) continue
         var label = silereCalls[g.call]
         var pick = null
         for (var k = 0; k < g.keys.length && !pick; k++) if (!taken[g.keys[k][0] + " " + g.keys[k][1].toLowerCase()]) pick = g.keys[k]

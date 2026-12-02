@@ -14428,7 +14428,7 @@ ShellRoot {
         const offer = (list, isLua, globals, launcher) => KeybindList.suggest(list, isLua, globals, launcher)
         const fresh = offer(stock, true, true)
         const byCall = (list, call) => list.find(s => s.call === call)
-        root._check(fresh.length === 7 && byCall(fresh, "menu toggle").bound === "Super + /"
+        root._check(fresh.length === 10 && byCall(fresh, "menu toggle").bound === "Super + /"
                 && byCall(fresh, "quickActions toggle").bound === "" && byCall(fresh, "quickActions toggle").free
                 && byCall(fresh, "quickActions toggle").line
                     === 'hl.bind("SUPER + A", hl.dsp.exec_cmd("silere quick"), { description = "Open or close quick actions" })'
@@ -14445,6 +14445,19 @@ ShellRoot {
                 && byCall(offer(old, false, true), "calendar toggle").bound === "Super + D",
             "keys taken in the main keymap are skipped (a submap's are not), all taken is said, hyprlang gets bindd lines, "
                 + "and a shell that does not own the global shortcuts is reached through the launcher's short words")
+        const shots = can => KeybindList.suggest(KeybindList.parse(JSON.stringify([conf(0, "Print", "exec", "grimblast copy area"),
+            conf(64, "Print", "exec", "silere ipc capture record")]), 500), false, false, "silere", can)
+        const withTools = shots({ screenshot: true, record: true, pick: false })
+        root._check(shots({ screenshot: false, record: false, pick: false }).length === 7 && withTools.length === 9
+                && byCall(withTools, "capture pick") === undefined
+                && byCall(withTools, "capture screenshot").keys === "Super + Shift + S"
+                && byCall(withTools, "capture screenshot").line
+                    === "bindd = SUPER SHIFT, S, Take a screenshot, exec, silere ipc capture screenshot"
+                && byCall(withTools, "capture record").bound === "Super + Print"
+                && byCall(fresh, "capture screenshot").line
+                    === 'hl.bind("Print", hl.dsp.exec_cmd("silere ipc capture screenshot"), { description = "Take a screenshot" })',
+            "a screenshot, a recording and the color picker are offered a key while their tools are installed: Print when "
+                + "it is free, and a bind that already runs one is named as on its keys")
 
         // the launcher's short words read back as the call it makes, and every short form the page offers names its own call
         const readsAs = c => KeybindList.silereCall(c)

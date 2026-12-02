@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Settings › System › Keybinds offers a key for a screenshot (Print), a recording and the color picker, as a line to
+  paste, and names a bind that already runs one.
 - On Hyprland the installer offers Print for a screenshot along with the menu key, when grim and slurp are
   installed and nothing else is bound to Print.
 - docs/from-waybar.md says where each Waybar module, `custom/*` script and mako, dunst or swaync rule goes in Silere.
