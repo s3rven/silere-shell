@@ -101,9 +101,10 @@ have both.
 
 ## Screenshots and recording
 
-Install grim and slurp, and Quick actions gets Screenshot: drag a region and it is saved to your Pictures'
-Screenshots folder and copied to the clipboard (with wl-clipboard). With Satty installed, its notification offers
-Edit. Install wf-recorder, and Record Screen drags a region or clicks a whole screen; the recording goes to your
+Install grim and slurp, and Quick actions gets Screenshot: click a screen, or on Hyprland a window, to take all of
+it, or drag a region. It is saved to your Pictures' Screenshots folder and copied to the clipboard (with
+wl-clipboard). With Satty installed, its notification offers Edit. Install wf-recorder, and Record Screen picks the
+same way; the recording goes to your
 Videos' Screencasts folder, and a red mark with its length sits beside the clock until you click it. Install
 hyprpicker with wl-clipboard, and Pick Color copies the color under the cursor. For a keybind:
 

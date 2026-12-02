@@ -17,8 +17,9 @@ settings file carries its own `__version` and migrates separately.
   which takes the mark down by itself. docs/scripting.md has a worked example: Claude Code and Codex usage limits
   in the bar.
 - Screenshot, Record Screen and Pick Color in Quick actions, each shown once its tool is installed (grim and slurp,
-  wf-recorder, hyprpicker). A recording shows its length in red beside the clock; click it to stop. Keybinds reach
-  them with `silere ipc capture screenshot`, `record` and `pick`.
+  wf-recorder, hyprpicker). Click a screen, or on Hyprland a window, to take all of it, or drag a region. A recording
+  shows its length in red beside the clock; click it to stop. Keybinds reach them with `silere ipc capture
+  screenshot`, `record` and `pick`.
 - Battery details chart the last 24 hours of charge from UPower's own history, plugged-in time shaded behind the line;
   health, stored energy and power use share one line under it instead of a row each.
 - Collapse tray, under the System tray row in Settings › Widgets › Show & order, folds the tray's icons behind an

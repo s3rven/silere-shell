@@ -34,11 +34,18 @@ Singleton {
             + "[ -n \"$d\" ] || d=$HOME/" + kind.charAt(0) + kind.slice(1).toLowerCase() + "; dir=" + sub + "; "
     }
 
+    // slurp takes the windows on the workspaces in view as ready-made boxes: a click takes the window or screen under
+    // it, a drag a region
+    readonly property string _region: "g=$({ hyprctl -j monitors; hyprctl -j clients; } 2>/dev/null | awk -F'[][, ]+' '"
+        + "/Workspace\":/ { want = 1 } /\"workspace\":/ { want = 2 } /}/ { want = 0 } "
+        + "/\"id\":/ && want == 1 { on[$3] = 1 } /\"id\":/ && want == 2 && ($3 in on) && !hid { print box } "
+        + "/\"hidden\":/ { hid = /true/ } /\"at\":/ { at = $3 \",\" $4 } /\"size\":/ { box = at \" \" $3 \"x\" $4 }' | slurp -o) || exit 0; "
+
     // the notification is Silere's own card: click opens the shot, Edit opens satty when it is installed
     function screenshot(): string {
         if (!root.canScreenshot) return "error: screenshots need grim and slurp"
         Compositor.launch(["sh", "-c", root._dirScript("PICTURES", "${XDG_SCREENSHOTS_DIR:-$d/Screenshots}")
-            + "g=$(slurp) || exit 0; mkdir -p \"$dir\" || exit 1; "
+            + root._region + "mkdir -p \"$dir\" || exit 1; "
             + "f=\"$dir/Screenshot_$(date +%Y-%m-%d_%H-%M-%S).png\"; grim -g \"$g\" \"$f\" || exit 1; "
             + "body=${f##*/}; command -v wl-copy >/dev/null && wl-copy -t image/png < \"$f\" "
             + "&& body=\"$body · copied to the clipboard\"; "
@@ -74,7 +81,7 @@ Singleton {
         // the region is picked first, so the bar turns red only once frames are being written; on a shell crash the
         // recorder gets the interrupt that finishes its file
         command: ["sh", "-c", root._dirScript("VIDEOS", "$d/Screencasts")
-            + "g=$(slurp -o) || exit 0; mkdir -p \"$dir\" || exit 1; "
+            + root._region + "mkdir -p \"$dir\" || exit 1; "
             + "f=\"$dir/Recording_$(date +%Y-%m-%d_%H-%M-%S).mp4\"; printf 'REC %s\\n' \"$f\"; "
             + "setpriv --pdeathsig INT true >/dev/null 2>&1 && set -- setpriv --pdeathsig INT || set --; "
             + "exec \"$@\" wf-recorder -y -g \"$g\" -f \"$f\" >/dev/null 2>&1"]
