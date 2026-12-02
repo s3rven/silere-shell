@@ -82,7 +82,8 @@ var silereCalls = {
     "screenshot flash": "Flash the screenshot underline",
     "capture screenshot": "Take a screenshot",
     "capture record": "Record the screen, or stop",
-    "capture pick": "Pick a color"
+    "capture pick": "Pick a color",
+    "capture text": "Copy text from the screen"
 }
 var silereGlobals = { "silere:menu": "menu toggle", "silere:tray": "tray toggle" }
 var menuTabs = ["Home", "Settings", "Notifications", "Now Playing"]
@@ -413,7 +414,8 @@ var suggestions = [
     // offered while the tool behind each is installed, as its quick action is
     { call: "capture screenshot", glyph: "󰹑", needs: "screenshot", keys: [[0, "Print"], [65, "S"], [72, "S"]] },
     { call: "capture record", glyph: "󰑋", needs: "record", keys: [[64, "Print"], [65, "R"], [72, "R"]] },
-    { call: "capture pick", glyph: "󰈊", needs: "pick", keys: [[65, "C"], [72, "P"], [65, "P"]] }
+    { call: "capture pick", glyph: "󰈊", needs: "pick", keys: [[65, "C"], [72, "P"], [65, "P"]] },
+    { call: "capture text", glyph: "󱄽", needs: "text", keys: [[65, "T"], [72, "T"], [65, "O"]] }
 ]
 
 var luaMods = [[64, "SUPER"], [4, "CTRL"], [8, "ALT"], [1, "SHIFT"]]

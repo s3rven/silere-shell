@@ -12798,9 +12798,10 @@ ShellRoot {
             "a recording's length reads m:ss, and h:mm:ss past an hour")
         const captureToolsWas = SystemTools._tools
         SystemTools._tools = Object.assign({}, captureToolsWas, { "wf-recorder": false, grim: false, hyprpicker: false })
-        root._check(!Capture.canRecord && !Capture.canScreenshot && !Capture.canPick
+        root._check(!Capture.canRecord && !Capture.canScreenshot && !Capture.canPick && !Capture.canCopyText
                 && Capture.toggleRecording().startsWith("error:") && !Capture.recording
-                && Capture.screenshot().startsWith("error:") && Capture.pickColor().startsWith("error:"),
+                && Capture.screenshot().startsWith("error:") && Capture.pickColor().startsWith("error:")
+                && Capture.copyText().startsWith("error:"),
             "without their tools the capture rows hide and their calls answer an error, starting nothing")
         SystemTools._tools = captureToolsWas
         root._check(niriShots.join("|") === "/home/u/Pictures/Screenshots/a.png|" && shotFlashes === 3,
@@ -14478,7 +14479,7 @@ ShellRoot {
         const offer = (list, isLua, globals, launcher) => KeybindList.suggest(list, isLua, globals, launcher)
         const fresh = offer(stock, true, true)
         const byCall = (list, call) => list.find(s => s.call === call)
-        root._check(fresh.length === 10 && byCall(fresh, "menu toggle").bound === "Super + /"
+        root._check(fresh.length === 11 && byCall(fresh, "menu toggle").bound === "Super + /"
                 && byCall(fresh, "quickActions toggle").bound === "" && byCall(fresh, "quickActions toggle").free
                 && byCall(fresh, "quickActions toggle").line
                     === 'hl.bind("SUPER + A", hl.dsp.exec_cmd("silere quick"), { description = "Open or close quick actions" })'
@@ -14499,14 +14500,16 @@ ShellRoot {
             conf(64, "Print", "exec", "silere ipc capture record")]), 500), false, false, "silere", can)
         const withTools = shots({ screenshot: true, record: true, pick: false })
         root._check(shots({ screenshot: false, record: false, pick: false }).length === 7 && withTools.length === 9
-                && byCall(withTools, "capture pick") === undefined
+                && byCall(withTools, "capture pick") === undefined && byCall(withTools, "capture text") === undefined
+                && byCall(shots({ text: true }), "capture text").line
+                    === "bindd = SUPER SHIFT, T, Copy text from the screen, exec, silere ipc capture text"
                 && byCall(withTools, "capture screenshot").keys === "Super + Shift + S"
                 && byCall(withTools, "capture screenshot").line
                     === "bindd = SUPER SHIFT, S, Take a screenshot, exec, silere ipc capture screenshot"
                 && byCall(withTools, "capture record").bound === "Super + Print"
                 && byCall(fresh, "capture screenshot").line
                     === 'hl.bind("Print", hl.dsp.exec_cmd("silere ipc capture screenshot"), { description = "Take a screenshot" })',
-            "a screenshot, a recording and the color picker are offered a key while their tools are installed: Print when "
+            "a screenshot, a recording, the color picker and copying text are offered a key while their tools are installed: Print when "
                 + "it is free, and a bind that already runs one is named as on its keys")
 
         // the launcher's short words read back as the call it makes, and every short form the page offers names its own call

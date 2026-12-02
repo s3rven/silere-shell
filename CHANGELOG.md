@@ -13,6 +13,10 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Copy Text in Quick actions puts the words in a window, a screen or a dragged region on the clipboard: an error in
+  a dialog, a line in a video, text in a picture. It appears once tesseract is installed beside grim, slurp and
+  wl-clipboard, reads in the languages tesseract has, and saves nothing; its notification shows the first line and
+  stays out of history. `silere ipc capture text` runs it from a key, and Settings › System › Keybinds offers one.
 - End a process from the system monitor's list: click a row under CPU or Memory (the bar widget's dropdown, or
   Home) and choose End, which asks every process under that name to quit. One still running after that offers
   Force quit. The list holds its order while a row is open, and Silere and the compositor have no End.

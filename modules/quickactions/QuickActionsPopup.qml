@@ -358,7 +358,7 @@ FittedPopupWindow {
                 onTriggered: QuickActionsState.toggleAirplane()
             }
             // the card closes first, so it is in neither the shot nor the picker's frozen frame
-            GroupBreak { visible: _shotRow.visible || _recordRow.visible || _pickRow.visible }
+            GroupBreak { visible: _shotRow.visible || _recordRow.visible || _pickRow.visible || _textRow.visible }
             QuickActionRow {
                 id: _shotRow
                 visible: Capture.canScreenshot
@@ -384,6 +384,14 @@ FittedPopupWindow {
                 label: "Pick Color"
                 checkable: false
                 onTriggered: { QuickActionsState.close(); Capture.pickColor() }
+            }
+            QuickActionRow {
+                id: _textRow
+                visible: Capture.canCopyText
+                glyph: "󱄽"
+                label: "Copy Text"
+                checkable: false
+                onTriggered: { QuickActionsState.close(); Capture.copyText() }
             }
         }
     }

@@ -25,7 +25,8 @@ Column {
     readonly property string launcher: !SystemTools.ready || SystemTools.hasSilere ? "silere"
         : KeybindList.launcherWord(Quickshell.shellDir + "/scripts/silere")
     readonly property var suggestions: KeybindList.suggest(root.rows, root.lua, Compositor.globalShortcuts, root.launcher,
-        { screenshot: Capture.canScreenshot, record: Capture.canRecord, pick: Capture.canPick })
+        { screenshot: Capture.canScreenshot, record: Capture.canRecord, pick: Capture.canPick,
+            text: Capture.canCopyText })
     property string copied: ""
 
     // a save while a read runs reads again once it ends; that read may have started before the change

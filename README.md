@@ -30,8 +30,8 @@ notification daemon such as mako or dunst. I use it every day on my own laptop.
   Light, battery health and charge limit, Now Playing and Settings.
 - An on-screen display for volume, brightness and power mode, and alerts for a low battery, a hot CPU or a
   nearly full disk.
-- Screenshots, screen recording with a stop button on the bar, and a colour picker, through grim, wf-recorder and
-  hyprpicker.
+- Screenshots, screen recording with a stop button on the bar, a colour picker and text copied off the screen,
+  through grim, wf-recorder, hyprpicker and tesseract.
 - Colours from your wallpaper through Matugen, or a neutral dark theme with your own accent.
 - Signed updates with rollback, `silere doctor` for setup checks, and a preview that runs in a window.
 
@@ -95,7 +95,7 @@ each module and your own scripts go.
 | Notification history | Right-click the clock |
 | Now Playing | Right-click the media widget |
 | Wi-Fi, volume, brightness and the rest | Click its widget on the bar |
-| Screenshot, recording, colour picker | Quick actions; `silere ipc capture screenshot` for a key |
+| Screenshot, recording, colour picker, copy text off the screen | Quick actions; `silere ipc capture screenshot` for a key |
 | Settings | Open the menu and choose Settings; Ctrl+F searches |
 
 Panels work from the keyboard too: Tab moves, Enter activates and Escape steps back, then closes. Settings

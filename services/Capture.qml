@@ -4,7 +4,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// screenshots, screen recordings and the color picker, each offered only while its tool is installed
+// screenshots, screen recordings, the color picker and text read off the screen, each offered only while its tools are
+// installed
 Singleton {
     id: root
 
@@ -14,6 +15,7 @@ Singleton {
     readonly property bool canScreenshot: SystemTools.has("grim") && SystemTools.has("slurp")
     readonly property bool canRecord: SystemTools.has("wf-recorder") && SystemTools.has("slurp")
     readonly property bool canPick: SystemTools.has("hyprpicker") && SystemTools.has("wl-copy")
+    readonly property bool canCopyText: root.canScreenshot && SystemTools.has("tesseract") && SystemTools.has("wl-copy")
 
     readonly property bool recording: _file.length > 0
     property string _file: ""
@@ -54,6 +56,25 @@ Singleton {
             + "a=$(notify-send -a Screenshot -i applets-screenshooter \"$@\" -A folder='Show in folder' 'Screenshot saved' \"$body\"); "
             + "case $a in edit) exec satty --filename \"$f\" --output-filename \"$f\";; "
             + "folder) exec xdg-open \"$dir\";; default) exec xdg-open \"$f\";; esac"])
+        return "ok"
+    }
+
+    // the words in a window, a screen or a dragged region, straight to the clipboard: nothing is saved, and the card
+    // naming the first line stays out of history. The capture is doubled: tesseract misread a quarter of 13 px text
+    // at its own size and under 1% at twice that. It reads in the languages installed; past three, a whole language
+    // group is installed, and English alone keeps it quick
+    function copyText(): string {
+        if (!root.canCopyText) return "error: copying text needs grim, slurp, tesseract and wl-copy"
+        Compositor.launch(["sh", "-c", root._region
+            + "l=$(tesseract --list-langs 2>/dev/null | awk 'NR > 1 && !/^(osd|equ)$/ { n++; "
+            + "all = all (n > 1 ? \"+\" : \"\") $0; if ($0 == \"eng\") eng = 1; if (n == 1) first = $0 } "
+            + "END { print n <= 3 ? all : eng ? \"eng\" : first }'); "
+            + "t=$(grim -s 2 -g \"$g\" - | tesseract stdin stdout -l \"${l:-eng}\" 2>/dev/null | tr -d '\\f' "
+            + "| sed -e 's/[[:space:]]*$//'); "
+            + "n=$(printf '%s\\n' \"$t\" | sed -n '/[^[:space:]]/{p;q;}' | cut -c1-120); "
+            + "if [ -n \"$n\" ]; then printf %s \"$t\" | wl-copy; set -- 'Text copied' \"$n\"; "
+            + "else set -- 'No text found' 'Nothing readable there'; fi; "
+            + "command -v notify-send >/dev/null && exec notify-send -e -a 'Copy Text' -i edit-copy -- \"$@\""])
         return "ok"
     }
 
@@ -130,5 +151,6 @@ Singleton {
         function screenshot(): string { return root.screenshot() }
         function record(): string { return root.toggleRecording() }
         function pick(): string { return root.pickColor() }
+        function text(): string { return root.copyText() }
     }
 }

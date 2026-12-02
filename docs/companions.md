@@ -107,7 +107,10 @@ it, or drag a region. It is saved to your Pictures' Screenshots folder and copie
 wl-clipboard). With Satty installed, its notification offers Edit. Install wf-recorder, and Record Screen picks the
 same way; the recording goes to your
 Videos' Screencasts folder, and a red mark with its length sits beside the clock until you click it. Install
-hyprpicker with wl-clipboard, and Pick Color copies the color under the cursor. On Hyprland the installer offers
+hyprpicker with wl-clipboard, and Pick Color copies the color under the cursor. Install tesseract with a language
+(`tesseract-data-eng` on Arch) beside grim, slurp and wl-clipboard, and Copy Text puts the words in a window or a
+dragged region on the clipboard: an error in a dialog, a line in a video, text in a picture. It saves nothing, and
+its notification shows the first line without keeping it in history. On Hyprland the installer offers
 Print for a screenshot. For a keybind of your own:
 
 ```lua
