@@ -14197,6 +14197,18 @@ ShellRoot {
                 && !Audio.streamHeard(capStream, [{ source: mutedMic, target: capStream }], false)
                 && Audio.streamHeard(capStream, [], false) && !Audio.streamHeard(capStream, [], true),
             "an app recording from an unmuted microphone is heard though the default one is muted, and the other way round")
+        const deskSink = { isSink: true, isStream: false, properties: { "object.serial": 41 } }
+        const namelessSink = { isSink: true, isStream: false, properties: {} }
+        const appStream = { id: 39 }
+        root._check(Audio.streamSink(appStream, [{ source: capStream, target: namelessSink }, { source: appStream, target: deskSink }]) === deskSink
+                && Audio.streamSink(appStream, [{ source: appStream, target: { isSink: true, isStream: true } }]) === Audio.sink
+                && Audio.streamSink(appStream, []) === Audio.sink,
+            "an app plays on the output its stream is linked to, and on the default one until a link shows")
+        root._check(Audio.routeCommand(39, deskSink, namelessSink).join(" ") === "pw-metadata 39 target.object 41"
+                && Audio.routeCommand(39, deskSink, deskSink).join(" ") === "pw-metadata -d 39 target.object"
+                && Audio.routeCommand(39, namelessSink, deskSink).join(" ") === "pw-metadata -d 39 target.object"
+                && Audio.routeCommand(39, null, deskSink).length === 0,
+            "an app sent to another output is pinned there by the output's serial, and unpinned when sent to the default one")
         const indicatorsWas = Indicators.items
         Indicators.items = []
         const indicatorSet = Indicators.set("vpn-work", "󰦝", "office") === "ok" && Indicators.set("build", "󰔟", "") === "ok"

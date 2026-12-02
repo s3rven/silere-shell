@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Send one app's sound to another output: in the volume dropdown's Apps tab, the arrow beside an app's slider lists
+  the outputs. The app stays there next time it plays; pick the default output and it follows the default again.
 - `silere indicator set` takes `--warn`, which draws the mark's glyph in the warning colour, and `--for <seconds>`,
   which takes the mark down by itself. docs/scripting.md has a worked example: Claude Code and Codex usage limits
   in the bar.

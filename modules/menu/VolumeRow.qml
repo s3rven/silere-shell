@@ -22,6 +22,9 @@ Item {
     property bool foldable: true
 
     property string tab: "output"
+    // the stream whose outputs are unfolded under its slider, one at a time
+    property int _routedId: -1
+    on_ShownTabChanged: root._routedId = -1
 
     width: parent ? parent.width : 0
     implicitHeight: _slider.height + _options.height
@@ -84,7 +87,7 @@ Item {
     }
     onOpenChanged: {
         if (root._optionsAbove) _hold.arm(root.open)
-        if (!root.open) root._settleTab()
+        if (!root.open) { root._settleTab(); root._routedId = -1 }
     }
     on_TabMotionChanged: if (!root._tabMotion) root._settleTab()
 
@@ -325,6 +328,8 @@ Item {
                         readonly property string label: Audio.streamLabel(_app.modelData)
                         readonly property PwVolumeControl ctl: PwVolumeControl { node: _app.modelData }
                         readonly property string icon: Audio.streamIcon(_app.modelData)
+                        readonly property bool routing: root._routedId === _app.modelData.id && Audio.canRoute
+                        readonly property var sink: _app.routing || _outs.layoutPresent ? Audio.streamSink(_app.modelData) : null
 
                         width: _optCol.width
 
@@ -340,6 +345,7 @@ Item {
                         }
 
                         QuickSlider {
+                            id: _appSlider
                             width: _app.width
                             glyph: _app.ctl.muted ? "󰝟" : "󰝚"
                             glyphSource: _app.ctl.muted ? "" : _app.icon
@@ -352,14 +358,46 @@ Item {
                             glyphClickable: _app.ctl.ready
                             muted: _app.ctl.muted
                             reserveExpandSlot: true
+                            expandable: Audio.canRoute
+                            expanded: _app.routing
+                            onExpandToggled: root._routedId = _app.routing ? -1 : _app.modelData.id
                             onGlyphClicked: _app.ctl.toggleMute()
                             onMoved: (v) => _app.ctl.setVolume(v)
+                        }
+
+                        CollapsibleSection {
+                            id: _outs
+                            width: _app.width
+                            expanded: _app.routing
+                            Column {
+                                width: _app.width
+                                Repeater {
+                                    model: ScriptModel { values: _app.routing || _outs.layoutPresent ? Audio.sinks : [] }
+                                    delegate: InlineOptionRow {
+                                        id: _to
+                                        required property var modelData
+                                        readonly property bool active: modelData === _app.sink
+
+                                        width: _app.width
+                                        glyph: Audio.deviceClass(modelData) === "headset" ? "󰋋" : "󰓃"
+                                        label: Audio.sinkLabel(modelData)
+                                        status: active ? "Playing here" : ""
+                                        selected: active
+                                        accessiblePrefix: _app.label + " output"
+
+                                        onTriggered: {
+                                            Audio.moveStream(_app.modelData, _to.modelData)
+                                            _appSlider.restorePickerFocus(_outs)
+                                            root._routedId = -1
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
 
-            // routing an app to another device is a mixer's job; this is the way out to one
             InlineOptionRow {
                 width: _optCol.width
                 visible: root._optionsShown && Audio.hasSoundSettings

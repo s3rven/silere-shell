@@ -416,6 +416,29 @@ Singleton {
         return root.sinkLabel(next)
     }
 
+    // the output an app plays on: the sink its stream is linked to, the default until that link shows
+    function streamSink(stream, links): var {
+        const all = links || root._linkGroups
+        for (let i = 0; i < all.length; i++) {
+            const l = all[i]
+            if (l && l.source === stream && l.target && l.target.isSink && !l.target.isStream) return l.target
+        }
+        return root.sink
+    }
+    readonly property bool canRoute: root.sinkCount > 1 && SystemTools.has("pw-metadata")
+    // wireplumber moves the stream and remembers the output for that app, by the sink's serial (a name moves it once);
+    // the default output clears the choice, so the app follows the default again
+    function routeCommand(streamId: int, sink, defaultSink): var {
+        const serial = String((sink ? sink.properties || {} : {})["object.serial"] ?? "")
+        if (!sink || streamId < 0) return []
+        if (sink === defaultSink || !/^[0-9]+$/.test(serial)) return ["pw-metadata", "-d", String(streamId), "target.object"]
+        return ["pw-metadata", String(streamId), "target.object", serial]
+    }
+    function moveStream(stream, sink): void {
+        const argv = stream ? root.routeCommand(stream.id, sink, root.sink) : []
+        if (argv.length > 0) Quickshell.execDetached(argv)
+    }
+
     function openSoundSettings(): bool {
         const argv = Settings.soundSettingsCommand
         if (argv.length === 0) return false

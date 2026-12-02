@@ -147,7 +147,7 @@ that need a PIN, and Controller picks one of several Bluetooth adapters.
 
 | Control | How it works |
 |---|---|
-| Volume | Expand it for Output, Input and per-app volume. A Bluetooth headset gets Listening and Calls modes (needs `wpctl` and `pw-dump`). |
+| Volume | Expand it for Output, Input and per-app volume. With two or more outputs, the arrow beside an app's slider sends that app to another one (needs `pw-metadata`, part of PipeWire). A Bluetooth headset gets Listening and Calls modes (needs `wpctl` and `pw-dump`). |
 | Brightness | Expand it to pick one of several backlights, or set Brightness display under Settings › System › Devices. |
 | External monitors | Turn on External brightness under Settings › System › Devices; it needs `ddcutil` and DDC/CI switched on in the monitor's menu. The bar's brightness widget then steps every enabled display from its own level, and Home has a slider for each. |
 | Keyboard light | Appears when UPower exposes one. |
