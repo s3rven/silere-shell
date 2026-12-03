@@ -79,7 +79,12 @@ Singleton {
         return "ok"
     }
 
-    function toggleRecording(): string {
+    function toggleRecording(): string { return root._record(false) }
+    // the sound that plays goes in, never the microphone, so a clip of a video or a game keeps its audio
+    function toggleRecordingWithSound(): string { return root._record(true) }
+
+    property bool _sound: false
+    function _record(sound: bool): string {
         if (root.recording) {
             // wf-recorder finishes the file on an interrupt
             _recorder.signal(2)
@@ -87,6 +92,7 @@ Singleton {
         }
         if (_recorder.running) return "error: still choosing a region"
         if (!root.canRecord) return "error: recording needs wf-recorder and slurp"
+        root._sound = sound
         _recorder.running = true
         return "choosing a region"
     }
@@ -106,7 +112,8 @@ Singleton {
             + root._region + "mkdir -p \"$dir\" || exit 1; "
             + "f=\"$dir/Recording_$(date +%Y-%m-%d_%H-%M-%S).mp4\"; printf 'REC %s\\n' \"$f\"; "
             + "setpriv --pdeathsig INT true >/dev/null 2>&1 && set -- setpriv --pdeathsig INT || set --; "
-            + "exec \"$@\" wf-recorder -y -g \"$g\" -f \"$f\" >/dev/null 2>&1"]
+            + "exec \"$@\" wf-recorder -y" + (root._sound ? " --audio=@DEFAULT_MONITOR@" : "")
+            + " -g \"$g\" -f \"$f\" >/dev/null 2>&1"]
         stdout: SplitParser {
             onRead: line => {
                 if (!line.startsWith("REC ")) return
@@ -151,6 +158,7 @@ Singleton {
         target: "capture"
         function screenshot(): string { return root.screenshot() }
         function record(): string { return root.toggleRecording() }
+        function recordsound(): string { return root.toggleRecordingWithSound() }
         function pick(): string { return root.pickColor() }
         function text(): string { return root.copyText() }
     }

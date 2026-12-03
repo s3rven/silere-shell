@@ -12815,7 +12815,8 @@ ShellRoot {
         const captureToolsWas = SystemTools._tools
         SystemTools._tools = Object.assign({}, captureToolsWas, { "wf-recorder": false, grim: false, hyprpicker: false })
         root._check(!Capture.canRecord && !Capture.canScreenshot && !Capture.canPick && !Capture.canCopyText
-                && Capture.toggleRecording().startsWith("error:") && !Capture.recording
+                && Capture.toggleRecording().startsWith("error:") && Capture.toggleRecordingWithSound().startsWith("error:")
+                && !Capture.recording
                 && Capture.screenshot().startsWith("error:") && Capture.pickColor().startsWith("error:")
                 && Capture.copyText().startsWith("error:"),
             "without their tools the capture rows hide and their calls answer an error, starting nothing")

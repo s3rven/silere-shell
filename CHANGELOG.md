@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Record with Sound in Quick actions records the screen with what is playing, never the microphone, so a clip of a
+  video or a game keeps its audio. Keybinds reach it with `silere ipc capture recordsound`.
 - A script's bar indicator can respond to a click. End `silere indicator set` with `--click <program> [args...]`
   to attach a command.
 - Test the microphone from Volume › Input in the dropdown or Home. The level meter runs until you stop the test

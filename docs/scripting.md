@@ -118,6 +118,7 @@ a Wi-Fi radio blocked in hardware, or no night light tool. `powerMode` prints th
 |---|---|
 | `capture screenshot` | picks with slurp what to shoot (click a screen, or on Hyprland a window, or drag a region), saves it with grim and copies it to the clipboard |
 | `capture record` | picks the same way and records it with wf-recorder; called again, stops and saves it |
+| `capture recordsound` | the same, with the sound that plays (not the microphone) |
 | `capture pick` | picks a color on screen with hyprpicker and copies it |
 | `capture text` | picks the same way as a screenshot and copies the words there, read by tesseract; nothing is saved |
 

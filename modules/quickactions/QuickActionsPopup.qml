@@ -358,7 +358,8 @@ FittedPopupWindow {
                 onTriggered: QuickActionsState.toggleAirplane()
             }
             // the card closes first, so it is in neither the shot nor the picker's frozen frame
-            GroupBreak { visible: _shotRow.visible || _recordRow.visible || _pickRow.visible || _textRow.visible }
+            GroupBreak { visible: _shotRow.visible || _recordRow.visible || _soundRow.visible || _pickRow.visible
+                || _textRow.visible }
             QuickActionRow {
                 id: _shotRow
                 visible: Capture.canScreenshot
@@ -376,6 +377,15 @@ FittedPopupWindow {
                 error: Capture.recording
                 stateText: Capture.recording ? Capture.elapsedText : "Off"
                 onTriggered: { QuickActionsState.close(); Capture.toggleRecording() }
+            }
+            QuickActionRow {
+                id: _soundRow
+                // while a recording runs, the row above stops it
+                visible: Capture.canRecord && !Capture.recording
+                glyph: "󰕾"
+                label: "Record with Sound"
+                checkable: false
+                onTriggered: { QuickActionsState.close(); Capture.toggleRecordingWithSound() }
             }
             QuickActionRow {
                 id: _pickRow

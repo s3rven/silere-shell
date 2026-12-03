@@ -82,6 +82,7 @@ var silereCalls = {
     "screenshot flash": "Flash the screenshot underline",
     "capture screenshot": "Take a screenshot",
     "capture record": "Record the screen, or stop",
+    "capture recordsound": "Record the screen with its sound, or stop",
     "capture pick": "Pick a color",
     "capture text": "Copy text from the screen"
 }
