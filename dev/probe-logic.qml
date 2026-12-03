@@ -9239,17 +9239,20 @@ ShellRoot {
         ShellSettings.dndSchedule = true
         ShellSettings.dndFrom = 9
         ShellSettings.dndTo = 9
-        root._check(!Notifications._quietActive,
+        root._check(!Notifications.inQuietHours,
             "a quiet-hours range starting and ending on one hour silences nothing")
-        const hourWas = DateTime.hour24
-        const quietAt = hours => hours.map(h => { DateTime.hour24 = h; return Notifications._quietActive ? 1 : 0 }).join("")
+        const dateWas = DateTime.currentDate
+        const quietAt = hours => hours.map(h => {
+            DateTime.currentDate = new Date(2026, 9, 11, h)
+            return Notifications.inQuietHours ? 1 : 0
+        }).join("")
         ShellSettings.dndFrom = 22
         ShellSettings.dndTo = 7
         const overnight = quietAt([21, 22, 23, 0, 6, 7, 12])
         ShellSettings.dndFrom = 9
         ShellSettings.dndTo = 17
         const daytime = quietAt([8, 9, 16, 17, 23])
-        DateTime.hour24 = hourWas
+        DateTime.currentDate = dateWas
         root._check(overnight === "0111100" && daytime === "01100",
             "quiet hours run from their first hour up to their last, also across midnight (" + overnight + " " + daytime + ")")
         ShellSettings.dndFrom = savedFrom
@@ -15338,15 +15341,15 @@ ShellRoot {
         root._check(foundQuiet && laterRuns && Hooks._runTimes.length === 2 && Hooks._stateSeen["media-changed"] === mediaKey,
             "a late-reporting state settling just after a scan, or a first reading after none, is recorded without a run")
         const scheduleWas = ShellSettings.dndSchedule, fromWas = ShellSettings.dndFrom, toWas = ShellSettings.dndTo
-        const dndHourWas = DateTime.hour24
+        const dndDateWas = DateTime.currentDate
         ShellSettings.dndSchedule = true
         ShellSettings.dndFrom = 22
         ShellSettings.dndTo = 7
-        DateTime.hour24 = 21
+        DateTime.currentDate = new Date(2026, 9, 11, 21)
         const before = Hooks._stateNow("dnd-changed")[0]
-        DateTime.hour24 = 23
+        DateTime.currentDate = new Date(2026, 9, 11, 23)
         const during = Hooks._stateNow("dnd-changed")[0]
-        DateTime.hour24 = dndHourWas
+        DateTime.currentDate = dndDateWas
         ShellSettings.dndSchedule = scheduleWas; ShellSettings.dndFrom = fromWas; ShellSettings.dndTo = toWas
         root._check(Notifications.dnd || (before === "off" && during === "on"),
             "the dnd-changed hook hears quiet hours starting, as the bar's bell shows them")

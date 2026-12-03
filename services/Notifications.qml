@@ -729,19 +729,33 @@ Singleton {
         function onDndChanged() {
             if (!ShellSettings.dnd && ShellSettings.dndUntil !== 0) ShellSettings.dndUntil = 0
         }
+        function onDndScheduleChanged() { root._quietPausedUntil = 0 }
+        function onDndFromChanged() { root._quietPausedUntil = 0 }
+        function onDndToChanged() { root._quietPausedUntil = 0 }
     }
     function _expireDnd(): void {
         if (root.dndUntil > 0 && Date.now() >= root.dndUntil) root.setDnd(false, 0)
     }
 
-    readonly property bool _quietActive: {
-        if (!ShellSettings.dndSchedule) return false
+    // decide the schedule and its pause from one clock sample, so expiry cannot briefly turn DND back on
+    readonly property string _quietHoursState: {
+        if (!ShellSettings.dndSchedule) return "off"
         const from = ShellSettings.dndFrom, to = ShellSettings.dndTo
-        if (from === to) return false
-        const h = DateTime.hour24
-        return from < to ? (h >= from && h < to) : (h >= from || h < to)
+        if (from === to) return "off"
+        const now = DateTime.currentDate
+        const hour = now.getHours()
+        const scheduled = from < to ? hour >= from && hour < to : hour >= from || hour < to
+        if (!scheduled) return "off"
+        return root._quietPausedUntil > now.getTime() ? "paused" : "active"
     }
-    readonly property bool effectiveDnd: dnd || _quietActive
+    property real _quietPausedUntil: 0
+    readonly property bool inQuietHours: root._quietHoursState !== "off"
+    readonly property bool quietHoursPaused: root._quietHoursState === "paused"
+    function toggleQuietHoursPause(): void {
+        if (root.inQuietHours)
+            root._quietPausedUntil = root.quietHoursPaused ? 0 : root.dndEndAtHour(Date.now(), ShellSettings.dndTo)
+    }
+    readonly property bool effectiveDnd: root.dnd || root._quietHoursState === "active"
     readonly property bool silencingActive: effectiveDnd || fullscreenSilenced || callSilenced || screenShareSilenced
     function markSeen(id: int): void {
         root._ensurePersistentState()

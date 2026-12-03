@@ -709,6 +709,37 @@ Item {
         QuickActionsState.barBottom = savedBottom
         optional.forEach((r, i) => r.visible = was[i])
         ShellSettings.uiScale = 1
+
+        ShellSettings.dndSchedule = true
+        QuickActionsState.open = true
+        const pause = root._find(actions.popupCard, item => item.label === "Pause quiet hours")
+        if (pause) pause.Accessible.pressAction()
+        root._check(pause?.visible && pause.label === "Resume quiet hours" && !Notifications.effectiveDnd,
+            "pausing the schedule from Quick Actions lets popups through")
+        row.Accessible.pressAction()
+        root._check(Notifications.dnd && Notifications.effectiveDnd && Notifications.quietHoursPaused,
+            "the manual toggle still holds popups while the schedule is paused")
+        row.Accessible.pressAction()
+        if (pause) pause.Accessible.pressAction()
+        root._check(pause?.label === "Pause quiet hours" && Notifications.effectiveDnd,
+            "resuming quiet hours restores the current schedule immediately")
+        if (pause) pause.Accessible.pressAction()
+        const dateWas = DateTime.currentDate
+        let dndChanges = 0
+        const countDnd = () => { dndChanges++ }
+        Notifications.effectiveDndChanged.connect(countDnd)
+        DateTime.currentDate = new Date(Notifications.dndEndAtHour(Date.now(), ShellSettings.dndTo))
+        Notifications.effectiveDndChanged.disconnect(countDnd)
+        root._check(!Notifications.inQuietHours && !Notifications.effectiveDnd && dndChanges === 0,
+            "reaching the end of a paused period keeps popups active without a new DND transition")
+        DateTime.currentDate = dateWas
+        if (pause) pause.Accessible.pressAction()
+        DateTime.currentDate = new Date(dateWas.getFullYear(), dateWas.getMonth(), dateWas.getDate() + 1, dateWas.getHours())
+        root._check(!Notifications.quietHoursPaused && Notifications.effectiveDnd,
+            "a later quiet interval still holds popups after sleeping through the end of the pause")
+        DateTime.currentDate = dateWas
+        QuickActionsState.open = false
+        ShellSettings.dndSchedule = false
     }
 
     function _checkTray(): void {
