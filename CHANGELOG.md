@@ -249,6 +249,7 @@ settings file carries its own `__version` and migrates separately.
 
 #### Menu, Home and settings fixes
 
+- A screenshot that fails after you pick an area reports the reason in a notification and in `silere log`.
 - A popup opened again while it is still fading out, by a key pressed or a widget clicked several times in a row,
   stays open on Hyprland instead of closing a moment later, so a run of toggles ends where the last one left it.
 - Click-to-capture recognizes windows in named and special workspaces on Hyprland 0.57.

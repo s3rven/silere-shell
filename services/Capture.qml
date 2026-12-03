@@ -68,6 +68,13 @@ Singleton {
             + root._region + "mkdir -p \"$dir\" || exit 1; "
             + "f=\"$dir/Screenshot_$(date +%Y-%m-%d_%H-%M-%S).png\"; grim -g \"$g\" \"$f\" || exit 1; "
             + "printf 'SHOT %s\\n' \"$f\""]
+        stderr: StdioCollector { id: _shotError }
+        onExited: code => {
+            if (code === 0 || _shooter.timedOut) return
+            const detail = SafeText.lastNonEmptyLine(_shotError.text, "Check that your screenshots folder is writable.", 200)
+            console.warn("Screenshot failed:", detail)
+            SystemAlerts.send("Screenshot failed", detail, "normal", "dialog-error")
+        }
         stdout: SplitParser {
             onRead: line => {
                 if (!line.startsWith("SHOT /")) return
