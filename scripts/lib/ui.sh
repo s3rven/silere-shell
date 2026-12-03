@@ -120,6 +120,8 @@ _silere_package_for() { # $1 = package family, $2 = command
         *:fc-list|*:fc-match|*:fc-cache) printf 'fontconfig' ;;
         pacman:checkupdates) printf 'pacman-contrib' ;;
         apt:checkupdates|dnf:checkupdates|zypper:checkupdates|xbps:checkupdates) return 1 ;;
+        pacman:grim|pacman:slurp|pacman:wf-recorder|pacman:hyprpicker|pacman:tesseract) printf '%s' "$tool" ;;
+        pacman:wl-copy)     printf 'wl-clipboard' ;;
         *:powerprofilesctl) printf 'power-profiles-daemon' ;;
         *:inotifywait)      printf 'inotify-tools' ;;
         pacman:ssh-keygen|zypper:ssh-keygen|xbps:ssh-keygen) printf 'openssh' ;;

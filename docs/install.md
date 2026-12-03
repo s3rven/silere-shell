@@ -130,8 +130,8 @@ Settings › Appearance › Interface.
 
 ## Optional tools
 
-None of these are required. Installing one turns on its feature; without it, that widget or control is hidden
-or marked unavailable, and `silere doctor` prints the install command for your distribution (it never runs it).
+These tools enable optional features. Without the tools a feature needs, its widget or control is hidden or
+marked unavailable. `silere doctor` names missing tools and suggests packages where it knows their names.
 [Companions](companions.md) covers the launcher, lock screen, idle and wallpaper tools.
 
 | Tool | Enables |
@@ -149,6 +149,10 @@ or marked unavailable, and `silere doctor` prints the install command for your d
 | `wpctl` + `pw-dump` | Listening and Calls modes on Bluetooth headsets |
 | `powerprofilesctl` | power modes; a daemon on the same D-Bus API, such as `tuned-ppd`, works without it |
 | `inotifywait` | the underline's screenshot flash (niri reports its own screenshots), and restarting a supervised shell onto a restarted Hyprland |
+| `grim` + `slurp` | Screenshot in Quick actions; add `wl-copy` (wl-clipboard) to copy the shot |
+| `wf-recorder` + `slurp` | Record Screen and Record with Sound in Quick actions |
+| `hyprpicker` + `wl-copy` | Pick Color in Quick actions |
+| `grim` + `slurp` + `wl-copy` + `tesseract` with a language pack | Copy Text in Quick actions |
 | `checkupdates`, `apt`, `dnf`, `zypper` or `xbps-install` | the package update count; `checkupdates` also needs `fakeroot` |
 | `paru` or `yay` | AUR updates in that count |
 | `hyprlock`, `swaylock` or `gtklock` | the Lock action; without one, Lock asks `loginctl lock-session`, which locks only if an idle daemon answers it |
@@ -157,12 +161,15 @@ or marked unavailable, and `silere doctor` prints the install command for your d
 | `blueman-manager` and a pairing agent | PIN and passkey pairing; see [Bluetooth pairing](troubleshooting.md#bluetooth-pairing-fails-for-a-passkey-device) |
 | `systemctl` or `loginctl` | sleep, hibernate, reboot and power off |
 | `hyprshutdown` | Log out on Hyprland closes your apps before the session ends |
-| `notify-send` | the updater's notifications; the shell's own alerts also go through `busctl` |
+| `notify-send` | capture and updater notifications; the shell's own alerts also go through `busctl` |
 | `fc-list` (fontconfig) | finding installed Nerd Fonts for the font picker |
 | `ssh-keygen` | verifying signed release tags; without it the installer stays on `main` and updates stop |
 
 The installer also checks for `busctl`, `pgrep` and `timeout`. They ship with systemd, procps and coreutils,
 and are listed only so a minimal system can see what is missing.
+
+[Screenshots and recording](companions.md#screenshots-and-recording) explains where capture files go, how to
+stop a recording and which language pack to install for Copy Text.
 
 ## Matugen
 
