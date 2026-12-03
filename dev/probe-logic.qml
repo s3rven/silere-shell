@@ -14541,7 +14541,7 @@ ShellRoot {
         const offer = (list, isLua, globals, launcher) => KeybindList.suggest(list, isLua, globals, launcher)
         const fresh = offer(stock, true, true)
         const byCall = (list, call) => list.find(s => s.call === call)
-        root._check(fresh.length === 11 && byCall(fresh, "menu toggle").bound === "Super + /"
+        root._check(fresh.length === 12 && byCall(fresh, "menu toggle").bound === "Super + /"
                 && byCall(fresh, "quickActions toggle").bound === "" && byCall(fresh, "quickActions toggle").free
                 && byCall(fresh, "quickActions toggle").line
                     === 'hl.bind("SUPER + A", hl.dsp.exec_cmd("silere quick"), { description = "Open or close quick actions" })'
@@ -14561,7 +14561,7 @@ ShellRoot {
         const shots = can => KeybindList.suggest(KeybindList.parse(JSON.stringify([conf(0, "Print", "exec", "grimblast copy area"),
             conf(64, "Print", "exec", "silere ipc capture record")]), 500), false, false, "silere", can)
         const withTools = shots({ screenshot: true, record: true, pick: false })
-        root._check(shots({ screenshot: false, record: false, pick: false }).length === 7 && withTools.length === 9
+        root._check(shots({ screenshot: false, record: false, pick: false }).length === 7 && withTools.length === 10
                 && byCall(withTools, "capture pick") === undefined && byCall(withTools, "capture text") === undefined
                 && byCall(shots({ text: true }), "capture text").line
                     === "bindd = SUPER SHIFT, T, Copy text from the screen, exec, silere ipc capture text"
@@ -14569,6 +14569,8 @@ ShellRoot {
                 && byCall(withTools, "capture screenshot").line
                     === "bindd = SUPER SHIFT, S, Take a screenshot, exec, silere ipc capture screenshot"
                 && byCall(withTools, "capture record").bound === "Super + Print"
+                && byCall(withTools, "capture recordsound").line
+                    === "bindd = SUPER SHIFT, Print, Record the screen with its sound or stop, exec, silere ipc capture recordsound"
                 && byCall(fresh, "capture screenshot").line
                     === 'hl.bind("Print", hl.dsp.exec_cmd("silere ipc capture screenshot"), { description = "Take a screenshot" })',
             "a screenshot, a recording, the color picker and copying text are offered a key while their tools are installed: Print when "

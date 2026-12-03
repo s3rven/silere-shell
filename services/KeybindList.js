@@ -415,6 +415,7 @@ var suggestions = [
     // offered while the tool behind each is installed, as its quick action is
     { call: "capture screenshot", glyph: "󰹑", needs: "screenshot", keys: [[0, "Print"], [65, "S"], [72, "S"]] },
     { call: "capture record", glyph: "󰑋", needs: "record", keys: [[64, "Print"], [65, "R"], [72, "R"]] },
+    { call: "capture recordsound", glyph: "󰕾", needs: "record", keys: [[65, "Print"], [73, "R"], [72, "V"]] },
     { call: "capture pick", glyph: "󰈊", needs: "pick", keys: [[65, "C"], [72, "P"], [65, "P"]] },
     { call: "capture text", glyph: "󱄽", needs: "text", keys: [[65, "T"], [72, "T"], [65, "O"]] }
 ]
