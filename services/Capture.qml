@@ -44,20 +44,53 @@ Singleton {
         + "if (want == 2 && key in on && !hid) print box; want = 0; key = \"\" } "
         + "/\"hidden\":/ { hid = /true/ } /\"at\":/ { at = $3 \",\" $4 } /\"size\":/ { box = at \" \" $3 \"x\" $4 }' | slurp -o) || exit 0; "
 
-    // the notification is Silere's own card: click opens the shot, Edit opens satty when it is installed
     function screenshot(): string {
         if (!root.canScreenshot) return "error: screenshots need grim and slurp"
-        Compositor.launch(["sh", "-c", root._dirScript("PICTURES", "${XDG_SCREENSHOTS_DIR:-$d/Screenshots}")
+        if (_shooter.running) return "error: still choosing a region"
+        _shooter.running = true
+        return "ok"
+    }
+
+    // the shots this run saved: a card may show one, the only file outside the icon folders a card loads, since
+    // Silere wrote it. Every other sender's image path stays held to the icon folders
+    property var _shots: []
+    function shotSource(raw): string {
+        const value = String(raw ?? "")
+        const path = value.startsWith("file:///") ? value.slice(7) : ""
+        return path.length > 0 && root._shots.indexOf(path) >= 0 ? IconResolver.localSource(path) : ""
+    }
+
+    BoundedProcess {
+        id: _shooter
+        // the pick waits on the user; one left open past this lets go of the screen
+        timeoutMs: 120000
+        command: ["sh", "-c", root._dirScript("PICTURES", "${XDG_SCREENSHOTS_DIR:-$d/Screenshots}")
             + root._region + "mkdir -p \"$dir\" || exit 1; "
             + "f=\"$dir/Screenshot_$(date +%Y-%m-%d_%H-%M-%S).png\"; grim -g \"$g\" \"$f\" || exit 1; "
-            + "body=${f##*/}; command -v wl-copy >/dev/null && wl-copy -t image/png < \"$f\" "
+            + "printf 'SHOT %s\\n' \"$f\""]
+        stdout: SplitParser {
+            onRead: line => {
+                if (!line.startsWith("SHOT /")) return
+                const f = line.slice(5)
+                root._shots = root._shots.concat([f]).slice(-8)
+                root._showShot(f)
+            }
+        }
+    }
+
+    // the card is Silere's own: click opens the shot, Edit opens satty when it is installed. an older notify-send
+    // has no -n for the app's icon, so it gets the card without the shot. Started outside the shell,
+    // so the clipboard and the card outlive a restart
+    function _showShot(f: string): void {
+        Compositor.launch(["sh", "-c", "f=$1; dir=${f%/*}; body=${f##*/}; "
+            + "command -v wl-copy >/dev/null && wl-copy -t image/png < \"$f\" "
             + "&& body=\"$body · copied to the clipboard\"; "
             + "command -v notify-send >/dev/null || exit 0; "
             + "set -- -A default=Open; command -v satty >/dev/null && set -- \"$@\" -A edit=Edit; "
-            + "a=$(notify-send -a Screenshot -i applets-screenshooter \"$@\" -A folder='Show in folder' 'Screenshot saved' \"$body\"); "
+            + "say() { notify-send -a Screenshot \"$@\" -A folder='Show in folder' 'Screenshot saved' \"$body\"; }; "
+            + "a=$(say -n applets-screenshooter -i \"file://$f\" \"$@\" 2>/dev/null) || a=$(say -i applets-screenshooter \"$@\"); "
             + "case $a in edit) exec satty --filename \"$f\" --output-filename \"$f\";; "
-            + "folder) exec xdg-open \"$dir\";; default) exec xdg-open \"$f\";; esac"])
-        return "ok"
+            + "folder) exec xdg-open \"$dir\";; default) exec xdg-open \"$f\";; esac", "sh", f])
     }
 
     // the words in a window, a screen or a dragged region, straight to the clipboard: nothing is saved, and the card

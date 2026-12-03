@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- A screenshot's notification shows the shot. It needs a notify-send with `--app-icon` (a recent libnotify);
+  older ones show the card without it, as before.
 - Record with Sound in Quick actions records the screen with what is playing, never the microphone, so a clip of a
   video or a game keeps its audio. Keybinds reach it with `silere ipc capture recordsound`.
 - A script's bar indicator can respond to a click. End `silere indicator set` with `--click <program> [args...]`

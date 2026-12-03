@@ -104,7 +104,7 @@ have both.
 
 Install grim and slurp, and Quick actions gets Screenshot: click a screen, or on Hyprland a window, to take all of
 it, or drag a region. It is saved to your Pictures' Screenshots folder and copied to the clipboard (with
-wl-clipboard). With Satty installed, its notification offers Edit. Install wf-recorder, and Record Screen picks the
+wl-clipboard), and its notification shows the shot. With Satty installed, the notification offers Edit. Install wf-recorder, and Record Screen picks the
 same way; the recording goes to your
 Videos' Screencasts folder, and a red mark with its length sits beside the clock until you click it. Record with
 Sound also takes what is playing (never the microphone), so a clip of a video or a game keeps its audio. Install

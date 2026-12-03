@@ -1047,7 +1047,7 @@ Singleton {
     }
 
     function notificationImageSource(raw): string {
-        return IconResolver.senderImageSource(raw)
+        return Capture.shotSource(raw) || IconResolver.senderImageSource(raw)
     }
 
     function resolveIconSource(raw): string {
