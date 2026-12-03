@@ -40,7 +40,9 @@ Item {
         watched: root
     }
 
-    readonly property bool _hasOutputs: Audio.sinkCount > 1 || AudioMode.available || AudioMode.switching || AudioMode.lastError.length > 0
+    // the dropdown names the current output even when there is only one
+    readonly property bool _hasOutputs: Audio.sinkCount > (root.foldable ? 1 : 0)
+        || AudioMode.available || AudioMode.switching || AudioMode.lastError.length > 0
     readonly property bool _hasInput:   Audio.micReady || Audio.sourceCount > 0
     readonly property bool _hasApps:    Audio.playbackCount > 0
     readonly property bool _canExpand:  root._hasOutputs || root._hasInput || root._hasApps

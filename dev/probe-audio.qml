@@ -8,6 +8,8 @@ import "services"
 
 // test-audio.sh drives a private PipeWire and reads here what the bar and the OSD would draw
 ShellRoot {
+    id: root
+
     IpcHandler {
         target: "probe"
         function state(): string {
@@ -20,6 +22,14 @@ ShellRoot {
                 + " osd=" + (OsdBarState.activeCount > 0 ? OsdBarState.label : "none")
                 + " heard=" + (Audio._heardSink || "none")
                 + " mic=" + Audio.captureCount
+        }
+        function volumeTab(): string {
+            const component = Qt.createComponent(Qt.resolvedUrl("modules/menu/VolumeRow.qml"))
+            const row = component.createObject(root, { width: 320, foldable: false })
+            if (!row) return "unavailable"
+            const tab = row.expandable ? row._tab : "closed"
+            row.destroy()
+            return tab
         }
     }
 }

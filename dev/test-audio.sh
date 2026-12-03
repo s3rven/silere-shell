@@ -245,6 +245,9 @@ add_node lab-a Audio/Sink
 set_default lab-a
 expect "an output that returns is picked up" 'sink=lab-a '
 stays "an output coming back is not a volume change" 'osd=none'
+tab="$(timeout 5 qs ipc -p "$scratch/project/probe-audio.qml" call probe volumeTab | tail -n 1)"
+[[ "$tab" = output ]] || fail "the volume dropdown should show the only output before Input, got '$tab'"
+checks=$((checks + 1))
 
 _probe_stop "$wp_pid"; wp_pid=""
 sleep 0.5
