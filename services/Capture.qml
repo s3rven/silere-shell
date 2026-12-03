@@ -106,16 +106,21 @@ Singleton {
     // group is installed, and English alone keeps it quick
     function copyText(): string {
         if (!root.canCopyText) return "error: copying text needs grim, slurp, tesseract and wl-copy"
-        Compositor.launch(["sh", "-c", root._region
+        Compositor.launch(["sh", "-c", "say() { command -v notify-send >/dev/null "
+            + "&& notify-send -e -a 'Copy Text' -i edit-copy -- \"$@\"; }; "
             + "l=$(tesseract --list-langs 2>/dev/null | awk 'NR > 1 && !/^(osd|equ)$/ { n++; "
             + "all = all (n > 1 ? \"+\" : \"\") $0; if ($0 == \"eng\") eng = 1; if (n == 1) first = $0 } "
             + "END { print n <= 3 ? all : eng ? \"eng\" : first }'); "
-            + "t=$(grim -s 2 -g \"$g\" - | tesseract stdin stdout -l \"${l:-eng}\" 2>/dev/null | tr -d '\\f' "
-            + "| sed -e 's/[[:space:]]*$//'); "
+            + "if [ -z \"$l\" ]; then say 'Copy Text needs a language pack' "
+            + "'Install Tesseract data for the language you want to copy.'; exit; fi; "
+            + root._region
+            + "t=$(grim -s 2 -g \"$g\" - | tesseract stdin stdout -l \"$l\" 2>/dev/null) "
+            + "|| { say 'Copy Text failed' 'Could not read the selected area.'; exit; }; "
+            + "t=$(printf %s \"$t\" | tr -d '\\f' | sed -e 's/[[:space:]]*$//'); "
             + "n=$(printf '%s\\n' \"$t\" | sed -n '/[^[:space:]]/{p;q;}' | cut -c1-120); "
-            + "if [ -n \"$n\" ]; then printf %s \"$t\" | wl-copy; set -- 'Text copied' \"$n\"; "
-            + "else set -- 'No text found' 'Nothing readable there'; fi; "
-            + "command -v notify-send >/dev/null && exec notify-send -e -a 'Copy Text' -i edit-copy -- \"$@\""])
+            + "if [ -z \"$n\" ]; then say 'No text found' 'Nothing readable there'; "
+            + "elif printf %s \"$t\" | wl-copy; then say 'Text copied' \"$n\"; "
+            + "else say 'Copy Text failed' 'Could not write to the clipboard.'; fi"])
         return "ok"
     }
 
