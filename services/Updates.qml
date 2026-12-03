@@ -627,7 +627,7 @@ Singleton {
         return ["sh", "-c", 'printf running > "$1" || exit; '
             + 'trap \'printf %s "$?" > "$1"\' EXIT; trap "exit 129" HUP; trap "exit 130" INT; trap "exit 143" TERM; '
             + updates.join(" && ")
-            + '; s=$?; trap - EXIT; printf %s "$s" > "$1"; read -r _',
+            + '; s=$?; trap - EXIT; printf %s "$s" > "$1"; printf "\\nPress Enter to close this window.\\n"; read -r _',
             "silere-package-upgrade", root._upgradeStatusPath]
     }
 
@@ -668,7 +668,10 @@ Singleton {
     }
 
     function upgradeOutcome(code: int, transaction: bool): var {
-        return { refresh: code === 0, error: code > 0 && transaction ? "Update failed (exit " + code + ")" : "" }
+        const interrupted = code === 129 || code === 130 || code === 143
+        const error = code <= 0 || (interrupted && !transaction) ? ""
+            : (transaction ? "Update failed" : "Update stopped") + " (exit " + code + ")"
+        return { refresh: code === 0, error: error }
     }
 
     function startUpgrade(argv): void {

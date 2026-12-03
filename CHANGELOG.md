@@ -389,6 +389,7 @@ settings file carries its own `__version` and migrates separately.
 
 #### Hooks, commands, install and updates fixes
 
+- The package card reports an update that stops before its transaction starts, and the terminal says how to close it.
 - When only Flatpak updates are pending, the package list's Update button runs Flatpak directly.
 - Moving the checkout by hand after an update no longer leaves every later update check failing on its rollback record.
 - `silere status` and `silere doctor` no longer call a finished update interrupted while it waits for the next check;

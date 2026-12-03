@@ -52,6 +52,8 @@ release timer on its next daily run, and Check in Overview checks at once.
 The bar's package update count covers your distribution, Flatpak and AUR packages, apart from Silere's own
 releases. Click it for the pending packages, with Check and Update; Update runs your package manager in your
 terminal, and the same card is in Settings › System › Overview.
+If the package manager returns an error, the card shows the exit code. The terminal keeps the full output until
+you press Enter.
 The bar pill shows progress for `pacman`, `paru` and `yay`. On Arch with `paru` or `yay` as the only checker,
 turn on Include AUR packages before Track package updates.
 

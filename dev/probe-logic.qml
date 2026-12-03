@@ -12114,8 +12114,11 @@ ShellRoot {
         const failed = Updates.upgradeOutcome(7, repo.transaction)
         root._check(!failed.refresh && failed.error === "Update failed (exit 7)",
             "a nonzero exit after a transaction reports the upgrade failure")
-        const cancelled = Updates.upgradeOutcome(1, aborted.transaction)
-        root._check(!cancelled.refresh && cancelled.error === "", "an exit at the upgrade prompt returns quietly")
+        const stopped = Updates.upgradeOutcome(1, aborted.transaction)
+        root._check(!stopped.refresh && stopped.error === "Update stopped (exit 1)",
+            "exit before a transaction reports that the command stopped")
+        root._check([129, 130, 143].every(code => Updates.upgradeOutcome(code, false).error === ""),
+            "closing the terminal or interrupting before a transaction returns quietly")
         root._check(Updates._countFrom("42\npackage") === 42
                 && Updates._countFrom("42oops") === -1
                 && Updates._countFrom("-1") === -1
@@ -12144,6 +12147,14 @@ ShellRoot {
         const resumedPackages = Updates.packages
         const successfulCheckAt = Date.now() - 60000
         Updates.lastCheckMs = successfulCheckAt
+        Updates.upgradeError = stopped.error
+        const stoppedSection = sectionType.createObject(barFixtureHost, { width: 420 })
+        const stoppedCard = root._findTrayNode(stoppedSection, item => item.title === "Packages")
+        root._check(stoppedCard?.status === stopped.error
+                && root._findTrayNode(stoppedSection, item => item.title === "Last known updates") !== null,
+            "Overview explains a stopped update and labels the previous package results")
+        if (stoppedSection) stoppedSection.destroy()
+        Updates.upgradeError = ""
         Updates._acceptCheckResult(9, "0\n")
         root._check(Updates.count === 3 && Updates.packages === resumedPackages
                 && Updates.lastFailed && Updates._failStreak === 1
