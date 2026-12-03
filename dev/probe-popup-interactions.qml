@@ -740,6 +740,34 @@ Item {
         DateTime.currentDate = dateWas
         QuickActionsState.open = false
         ShellSettings.dndSchedule = false
+
+        const awake = named("Keep Awake")
+        const timer = awake && root._find(awake, item => item.accessibleName === "Keep Awake duration")
+        root._check(timer !== null, "Keep Awake offers its duration button")
+        if (!timer) return
+        const awakeWas = Idle.keepAwake, untilWas = Idle.keepAwakeUntil
+        Idle.setKeepAwake(false, 0)
+        QuickActionsState.open = true
+        timer.Accessible.pressAction()
+        const oneHour = root._find(column, item => item.label === "For 1 hour")
+        const twoHours = root._find(column, item => item.label === "For 2 hours")
+        root._check(oneHour?.Accessible.focusable && twoHours?.Accessible.focusable && !Idle.keepAwake,
+            "opening the duration choices leaves the hold off")
+        if (oneHour) oneHour.Accessible.pressAction()
+        root._check(Idle.keepAwake && Idle.keepAwakeUntil >= Date.now() + 3599000 && !oneHour?.Accessible.focusable,
+            "choosing one hour starts a timed hold and closes the choices")
+        timer.Accessible.pressAction()
+        if (twoHours) twoHours.Accessible.pressAction()
+        root._check(Idle.keepAwakeUntil >= Date.now() + 7199000 && !twoHours?.Accessible.focusable,
+            "choosing two hours replaces the deadline")
+        timer.Accessible.pressAction()
+        actions.escapePressed()
+        root._check(QuickActionsState.open && !oneHour?.Accessible.focusable && Idle.keepAwake,
+            "Escape closes just the duration choices and keeps the hold")
+        awake.Accessible.pressAction()
+        root._check(!Idle.keepAwake && Idle.keepAwakeUntil === 0, "the main row ends a timed hold")
+        QuickActionsState.open = false
+        Idle.setKeepAwake(awakeWas, untilWas)
     }
 
     function _checkTray(): void {

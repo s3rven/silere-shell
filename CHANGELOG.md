@@ -13,6 +13,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- The timer beside Keep Awake in Quick Actions offers one- and two-hour holds.
 - Pause the current quiet period from Quick Actions. Resume quiet hours brings the schedule back immediately.
 - A screenshot's notification shows the shot. It needs a notify-send with `--app-icon` (a recent libnotify);
   older ones show the card without it, as before.

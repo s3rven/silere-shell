@@ -15,7 +15,12 @@ FittedPopupWindow {
     layerNamespace: "silere-quickactions"
     popupCard: card
     onDismissed: QuickActionsState.close()
-    onEscapePressed: QuickActionsState.close()
+    onEscapePressed: {
+        if (card.awakeOptionsOpen) {
+            _awakeTimer.forceActiveFocus(Qt.BacktabFocusReason)
+            card.awakeOptionsOpen = false
+        } else QuickActionsState.close()
+    }
 
     Connections {
         target: ShellSettings
@@ -23,7 +28,10 @@ FittedPopupWindow {
     }
     Connections {
         target: QuickActionsState
-        function onOpenChanged() { if (QuickActionsState.open) card.takeFocus() }
+        function onOpenChanged() {
+            if (QuickActionsState.open) card.takeFocus()
+            else card.awakeOptionsOpen = false
+        }
     }
 
     component QuickActionRow: Item {
@@ -38,6 +46,7 @@ FittedPopupWindow {
         property bool   error: false
         property bool   warning: false
         property bool   checkable: true
+        property int    trailingWidth: 0
         readonly property bool _canActivate: card.open && _row.visible && _row.enabled
         readonly property bool _pressed: _rowTap.pressed
         readonly property int _mainHeight: Math.max(Metrics.rowHeightFor(38),
@@ -73,10 +82,14 @@ FittedPopupWindow {
             enabled: _row._canActivate
             cursorShape: Qt.PointingHandCursor
         }
-        TapHandler {
-            id: _rowTap
-            enabled: _row._canActivate
-            onTapped: _row._activate()
+        Item {
+            width: Math.max(0, _row.width - _row.trailingWidth)
+            height: _row.height
+            TapHandler {
+                id: _rowTap
+                enabled: _row._canActivate
+                onTapped: _row._activate()
+            }
         }
 
         HoverFill {
@@ -116,7 +129,7 @@ FittedPopupWindow {
         Rectangle {
             id: _state
             anchors.right: parent.right
-            anchors.rightMargin: 10
+            anchors.rightMargin: 10 + _row.trailingWidth
             anchors.verticalCenter: _glyph.verticalCenter
             // rows step 41px, so without the snap every other pill's outline straddles two device pixels at 1.25
             readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
@@ -191,6 +204,7 @@ FittedPopupWindow {
         anchorX: QuickActionsState.effectiveAnchorX
         anchorWidth: QuickActionsState.effectiveAnchorWidth
         barBottom: QuickActionsState.barBottom
+        property bool awakeOptionsOpen: false
 
         readonly property int pad: 6
         // label and state pill both grow with the font, so a fixed width elides three of the
@@ -294,11 +308,42 @@ FittedPopupWindow {
             QuickActionRow {
                 glyph: Idle.keepAwake || Notifications.presentationMode ? "󰅶" : "󰛊"
                 label: "Keep Awake"
+                trailingWidth: _awakeTimer.width + 8
                 active: Idle.keepAwake
                 stateText: Idle.keepAwakeUntil > 0 ? Idle.keepAwakeUntilText
                     : Idle.keepAwake ? "On"
                     : Notifications.presentationMode ? "Presenting" : "Off"
                 onTriggered: Idle.toggleKeepAwake()
+
+                IconButton {
+                    id: _awakeTimer
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    glyph: "󰔛"
+                    accessibleName: "Keep Awake duration"
+                    Accessible.description: card.awakeOptionsOpen ? "Hide duration choices" : "Show duration choices"
+                    enabled: card.open
+                    listNavigation: true
+                    onTriggered: card.awakeOptionsOpen = !card.awakeOptionsOpen
+                }
+            }
+            CollapsibleSection {
+                expanded: card.open && card.awakeOptionsOpen
+                Repeater {
+                    model: [1, 2]
+                    InlineOptionRow {
+                        required property int modelData
+                        glyph: "󰔛"
+                        label: "For " + modelData + (modelData === 1 ? " hour" : " hours")
+                        Accessible.name: "Keep awake " + label.toLowerCase()
+                        onTriggered: {
+                            Idle.keepAwakeFor(Date.now(), modelData * 60)
+                            if (activeFocus) _awakeTimer.forceActiveFocus(Qt.BacktabFocusReason)
+                            card.awakeOptionsOpen = false
+                        }
+                    }
+                }
             }
             GroupBreak { visible: _nightRow.visible || _powerRow.visible }
             QuickActionRow {

@@ -12,6 +12,7 @@ Item {
     property color accentColor: Theme.accent
     property int buttonSize: Metrics.rowHeightFor(28)
     property int glyphPixelSize: Settings.fontSize + 2
+    property bool listNavigation: false
 
     signal triggered()
 
@@ -33,7 +34,12 @@ Item {
     Accessible.name: root.accessibleName
     Accessible.focusable: root._canActivate
     Accessible.onPressAction: root.activate()
-    KeyboardFocus { interactive: root._canActivate; radius: Theme.capsuleRadius(root.width); onActivated: root.activate() }
+    KeyboardFocus {
+        interactive: root._canActivate
+        listNavigation: root.listNavigation
+        radius: Theme.capsuleRadius(root.width)
+        onActivated: root.activate()
+    }
 
     HoverHandler {
         id: _hover

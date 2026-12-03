@@ -159,6 +159,7 @@ that need a PIN, and Controller picks one of several Bluetooth adapters.
 | CPU, memory and disk | The CPU row names the busiest process while the CPU is busy. Click CPU or memory to list what uses the most, refreshed every two seconds, with your system monitor a row below; click disk to open the monitor. Click a process for End, which asks every process under that name to quit; one still listed after that offers Force quit. The list keeps its order while a row is open. Silere and the compositor have no End. |
 | Battery | Click it for the last 24 hours of charge (plugged-in time shaded, from UPower's history; needs `busctl`), health, stored energy and power draw, per battery or UPS. |
 | Charge limit | In the battery details when UPower supports it; Charge to full once, offered while plugged in, turns it off until you unplug. Needs `busctl`; Lenovo's conservation mode needs UPower 1.90.10 or newer. |
+| Keep Awake | Click the timer beside Keep Awake in Quick Actions to hold the screen awake for one or two hours. Click the main row to turn the hold on or off. |
 
 None of these ask for administrator rights.
 
