@@ -354,6 +354,7 @@ settings file carries its own `__version` and migrates separately.
 
 #### Network, Bluetooth and power fixes
 
+- Opening the network dropdown rechecks an existing internet or sign-in warning.
 - A brightness key on a desktop searches for monitors again when the last search found none, so a monitor that wakes
   up later answers it.
 - The open menu reads a keyboard light back only on Home and Settings › System › Devices, where its slider is.

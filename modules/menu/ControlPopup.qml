@@ -58,6 +58,8 @@ FittedPopupWindow {
         function takeFocus(): void {
             _viewport.scrollToTop()
             card.forceActiveFocus()
+            if (win._kind === "network" && Network.connectivityIssue.length > 0)
+                Qt.callLater(Network.recheckInternet)
         }
         // the card holds the focus as it opens, so the arrows reach the first or last row from here
         Keys.onPressed: (e) => {
