@@ -9365,7 +9365,7 @@ ShellRoot {
             "ranking search results leaves the cached index in navigation order")
         const keyedHit = MenuState.searchSettings("notifHistoryDays").find(row => row.section === "history")
         const quietHit = MenuState.searchSettings("dnd from").find(row => row.section === "popups")
-        const aliasHit = MenuState.searchSettings("quiet hours").find(row => row.section === "popups")
+        const aliasHit = MenuState.searchSettings("reset settings").find(row => row.section === "updates")
         root._check(keyedHit && keyedHit.key === "notifHistoryDays"
                 && quietHit && quietHit.key === "dndFrom"
                 && aliasHit && aliasHit.key === ""
@@ -9404,6 +9404,12 @@ ShellRoot {
                 && top("update").section === "updates" && top("reset").section === "updates"
                 && top("dark mode").section === "theme" && top("blue light").section === "devices",
             "settings search answers everyday words and the widget names on Show & order")
+        root._check(top("24-hour clock").key === "clock12h" && top("time format").key === "clock12h"
+                && top("quiet hours").key === "dndSchedule" && top("popup timeout").key === "notifDefaultTimeout"
+                && top("disable animations").key === "reduceMotion" && top("turn off blur").key === "surfaceBlur"
+                && top("bar bottom").key === "barPosition" && top("font size").key === "uiScale"
+                && top("screenshot shortcut").section === "keybinds",
+            "common settings tasks reveal the control or page that can do them")
         root._check(ShellSettings.schema.every(e => !e.l || e.sec.split(",").every(sec =>
                 MenuState.searchSettings(e.l).some(row => row.section === sec && row.key === e.k))),
             "every labelled setting is found on each of its pages by the label it shows")

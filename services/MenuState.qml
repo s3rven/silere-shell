@@ -114,20 +114,20 @@ AnchoredPopupState {
     readonly property var _settingsSearchAliases: ({
         theme: "accent wallpaper palette colors transparency transparent frosted matugen dark light mode black base border outline",
         interface: "font typeface text size bigger larger smaller zoom icons scale accessibility animations contrast menu groups",
-        keybinds: "shortcuts hotkeys bindings binds cheatsheet hyprland",
+        keybinds: "shortcuts hotkeys bindings binds cheatsheet hyprland screenshot recording",
         devices: "display monitor screen multi primary brightness ddc ddcutil external backlight keyboard light bluetooth controller adapter lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay",
         surface: "bar position top bottom size shape corners rounded floating margin tooltip",
         underline: "underline glow screenshot pulse activity",
         separators: "spacing gaps padding dividers compact",
         widgets: "widgets show hide arrange reorder move drag add remove position place left center right tray all apps layout caps lock window title battery wifi wi-fi network vpn bluetooth microphone status ram indicators collapse",
         workspaces: "workspaces desktops markers numbers apps icons",
-        clock: "clock time date calendar week sunday monday seconds twelve hour twenty four hour 12h 24h am pm temperature forecast",
+        clock: "clock time date calendar week sunday monday seconds temperature forecast",
         media: "music now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
         popups: "notifications popup quiet hours do not disturb dnd critical",
         history: "notification history retention saved muted mute apps clear limit",
         osd: "on screen display volume sound audio brightness feedback popup integrated floating",
         warnings: "battery cpu temperature hot overheating critical alerts threshold",
-        updates: "updates version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults maintenance daily shell check doctor fix problems"
+        updates: "updates version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems"
     })
 
     // the words a row shows besides its title (its chips) or answers to, so the row itself is found and flashed.
@@ -135,12 +135,18 @@ AnchoredPopupState {
     readonly property var _settingsKeyAliases: ({
         mediaVisualizerStyle: "wave bars pulse",
         mediaVisualizerPreset: "eco balanced smooth",
+        clock12h: "clock time 12 hour 24 hour twelve twenty four 12h 24h am pm",
+        reduceMotion: "disable animations",
+        surfaceBlur: "turn off blur",
+        barPosition: "bar top bottom",
         barHeight: "compact tall",
         barSpacing: "tight wide",
         wsActiveMarker: "gem dot line",
         dotStyle: "bullet ring slash",
         barSeparatorMode: "groups every",
+        dndSchedule: "quiet hours",
         notifMaxVisible: "stack",
+        notifDefaultTimeout: "notification popup timeout",
         calendarWeekStart: "first day",
         weatherEnabled: "location",
         nightLightProvider: "nightlight warm sunset sunrise redshift",
@@ -148,7 +154,7 @@ AnchoredPopupState {
         valuesOnHover: "battery percentage",
         batteryAutoHide: "charging plugged",
         osdChargedNotify: "charging",
-        uiScale: "scaling",
+        uiScale: "interface scaling font size bigger text",
         trayWidget: "systray",
         barIconSize: "tray",
         underlineGlow: "reactive",
