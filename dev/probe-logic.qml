@@ -9471,7 +9471,8 @@ ShellRoot {
                 && top("quiet hours").key === "dndSchedule" && top("popup timeout").key === "notifDefaultTimeout"
                 && top("disable animations").key === "reduceMotion" && top("turn off blur").key === "surfaceBlur"
                 && top("bar bottom").key === "barPosition" && top("font size").key === "uiScale"
-                && top("screenshot shortcut").section === "keybinds",
+                && top("screenshot shortcut").section === "keybinds" && top("forecast").key === "weatherEnabled"
+                && top("rain").key === "weatherEnabled",
             "common settings tasks reveal the control or page that can do them")
         root._check(ShellSettings.schema.every(e => !e.l || e.sec.split(",").every(sec =>
                 MenuState.searchSettings(e.l).some(row => row.section === sec && row.key === e.k))),

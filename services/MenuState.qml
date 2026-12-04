@@ -148,7 +148,7 @@ AnchoredPopupState {
         notifMaxVisible: "stack",
         notifDefaultTimeout: "notification popup timeout",
         calendarWeekStart: "first day",
-        weatherEnabled: "location",
+        weatherEnabled: "location forecast rain snow sunny",
         nightLightProvider: "nightlight warm sunset sunrise redshift",
         // off shows the battery percentage and other readings all the time
         valuesOnHover: "battery percentage",
