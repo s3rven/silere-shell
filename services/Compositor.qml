@@ -44,6 +44,8 @@ Singleton {
     readonly property var specialOutputs:     _be ? _be.specialOutputs : []
     // output name -> EDID serial, where the compositor knows one Quickshell does not
     readonly property var monitorSerials:     _be && _be.monitorSerials ? _be.monitorSerials : ({})
+    // workspace id -> the output a compositor rule gives it before it exists
+    readonly property var workspaceHomes:     _be && _be.workspaceHomes ? _be.workspaceHomes : ({})
     readonly property string keyboardLayout: _be && _be.keyboardLayout !== undefined ? _be.keyboardLayout : ""
     readonly property int keyboardLayoutCount: _be && _be.keyboardLayoutCount !== undefined ? _be.keyboardLayoutCount : 0
     readonly property bool sharingSupported: root.isHyprland || !!(_be && _be.sharingSupported)

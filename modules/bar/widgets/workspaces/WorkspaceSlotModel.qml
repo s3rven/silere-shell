@@ -8,6 +8,8 @@ QtObject {
     required property int effectiveWsCount
     required property bool perOutputWorkspaceIds
     required property var workspaces
+    // id -> the output a compositor rule homes it on; an open workspace elsewhere still wins, as Hyprland leaves it there
+    property var workspaceHomes: ({})
 
     // one pass feeds ownership, lookup, page anchoring and the per-output id cap
     readonly property var workspaceIndex: {
@@ -16,6 +18,9 @@ QtObject {
         const own = []
         let first = 0
         let last = 0
+        const homes = root.perOutputWorkspaceIds ? {} : (root.workspaceHomes || {})
+        for (const id in homes)
+            if (Number(id) > 0 && typeof homes[id] === "string" && homes[id].length > 0) owners[id] = homes[id]
         const vals = root.workspaces
         for (let i = 0; i < vals.length; i++) {
             const ws = vals[i]
@@ -33,7 +38,11 @@ QtObject {
             if (!root.perOutputWorkspaceIds && ws.wsId > 0 && ws.output.length > 0)
                 owners[ws.wsId] = ws.output
         }
-        return { owners: owners, byId: byId, own: own, first: first, last: last }
+        let homeFirst = 0
+        for (const id in homes)
+            if (owners[id] === root.monitorName && Number(id) > 0)
+                homeFirst = homeFirst === 0 ? Number(id) : Math.min(homeFirst, Number(id))
+        return { owners: owners, byId: byId, own: own, first: first, last: last, homeFirst: homeFirst }
     }
     readonly property var workspaceOwners: root.workspaceIndex.owners
     readonly property var workspaceMap: root.workspaceIndex.byId
@@ -41,6 +50,8 @@ QtObject {
         let first = root.activeId > 0 ? root.activeId : 1
         if (root.workspaceIndex.first > 0)
             first = Math.min(first, root.workspaceIndex.first)
+        if (root.workspaceIndex.homeFirst > 0)
+            first = Math.min(first, root.workspaceIndex.homeFirst)
         // Hyprland drops an empty workspace once it is left, so a monitor anchored on its lowest
         // live id paged up with it (on 4 with 1-3 gone: 4-8). Only one that follows another's ids starts past 1
         const owners = root.workspaceOwners

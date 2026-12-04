@@ -143,6 +143,7 @@ Item {
         effectiveWsCount: root.effectiveWsCount
         perOutputWorkspaceIds: Compositor.perOutputWorkspaceIds
         workspaces: Compositor.workspaces
+        workspaceHomes: Compositor.workspaceHomes
     }
 
     WorkspaceAppModel {

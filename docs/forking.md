@@ -124,7 +124,8 @@ change, never changed in place:
 | `focusWorkspace(wsId, output)`, `moveActiveToWorkspace(wsId, output)`, `focusToplevel(entry)`, `refreshToplevels()` | the actions the bar and menu take |
 | `workspaceActivated(output)`, `overviewRaw(open)` | signals: a workspace was switched to on that output; the overview opened or closed |
 
-Optional, read only when present: `urgentRefs`, `monitorSerials` (output name to EDID serial), `monitorScale(screen)`,
+Optional, read only when present: `urgentRefs`, `monitorSerials` (output name to EDID serial), `workspaceHomes`
+(workspace id to the output a rule gives it before it exists), `monitorScale(screen)`,
 `keyboardLayout`, `keyboardLayoutCount` and `cycleKeyboardLayout()`, `submap` and `leaveSubmap()`,
 `sharingSupported`, `activeFullscreen`, `blurBlocker` and `checkBlur()`, `globalShortcuts`, and the signals
 `screencast(started)`, `sharingState(active)`, `screenshotTaken(path)` and `configReloaded()`. A backend without

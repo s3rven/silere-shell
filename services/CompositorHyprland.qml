@@ -834,8 +834,78 @@ QtObject {
         return out
     }
     function _syncSerials(): void {
-        const next = root.serialsFrom(Hyprland.monitors ? (Hyprland.monitors.values ?? []) : [])
+        const mons = Hyprland.monitors ? (Hyprland.monitors.values ?? []) : []
+        const next = root.serialsFrom(mons)
         if (JSON.stringify(next) !== JSON.stringify(root.monitorSerials)) root.monitorSerials = next
+        const outputs = mons.map(m => m && m.lastIpcObject).filter(o => o && typeof o.name === "string")
+            .map(o => ({ name: o.name, description: o.description, make: o.make, model: o.model, serial: o.serial }))
+        if (JSON.stringify(outputs) !== JSON.stringify(root._outputs)) root._outputs = outputs
+    }
+
+    // a workspace rule's monitor (workspace = 6, monitor:DP-2) holds that id before Hyprland makes it, so a second bar
+    // pages from its first homed id however few are open: 6-10, not 7-11 once 6 empties. Read only with two outputs
+    // or more, where it can move a page, and again after a config reload
+    property var _outputs: []
+    property var _workspaceRules: []
+    readonly property var workspaceHomes: root.homesFrom(root._workspaceRules, root._outputs)
+    readonly property bool _rulesWanted: root._outputs.length >= 2
+    on_RulesWantedChanged: root._readRules()
+    function rulesFrom(raw): var {
+        let list = null
+        try { list = JSON.parse(raw) } catch (e) { return [] }
+        if (!Array.isArray(list)) return []
+        const out = []
+        for (const rule of list) {
+            // a plain number only: selectors (r[1-5], s[true]) and names home nothing here
+            const id = rule && typeof rule.workspaceString === "string"
+                && /^[1-9][0-9]{0,8}$/.test(rule.workspaceString) ? Number(rule.workspaceString) : 0
+            const monitor = rule && typeof rule.monitor === "string" ? rule.monitor.trim() : ""
+            if (id > 0 && monitor.length > 0) out.push({ id: id, monitor: monitor })
+        }
+        return out
+    }
+    // Hyprland's selector: the output's name, or desc: and the start of its description
+    function monitorMatches(selector: string, output): bool {
+        if (!output) return false
+        if (!selector.startsWith("desc:")) return selector === output.name
+        const want = selector.slice(5).trim()
+        const short = [output.make, output.model, output.serial]
+            .filter(part => typeof part === "string" && part.length > 0).join(" ")
+        return want.length > 0 && (String(output.description ?? "").startsWith(want) || short.startsWith(want))
+    }
+    // id -> output name, for the rules whose monitor is connected; a later rule for the same id wins, as in Hyprland
+    function homesFrom(rules, outputs): var {
+        const homes = {}
+        for (const rule of rules || []) {
+            const output = (outputs || []).find(o => root.monitorMatches(rule.monitor, o))
+            if (output) homes[rule.id] = output.name
+        }
+        return homes
+    }
+    function _readRules(): void {
+        if (!root._rulesWanted) return
+        if (_rulesProbe.running) {
+            _rulesProbe.again = true
+            return
+        }
+        _rulesProbe.running = true
+    }
+    property BoundedProcess _rulesProbe: BoundedProcess {
+        id: _rulesProbe
+        property bool again: false
+        timeoutMs: 3000
+        command: ["hyprctl", "-j", "workspacerules"]
+        stdout: StdioCollector { id: _rulesOut }
+        onExited: code => {
+            if (_rulesProbe.completedSuccessfully(code)) {
+                const next = root.rulesFrom(_rulesOut.text)
+                if (JSON.stringify(next) !== JSON.stringify(root._workspaceRules)) root._workspaceRules = next
+            }
+            if (_rulesProbe.again) {
+                _rulesProbe.again = false
+                Qt.callLater(root._readRules)
+            }
+        }
     }
     // the reply lands after the monitor is listed, and only its own signal says so
     property Instantiator _serialWatch: Instantiator {
@@ -932,6 +1002,7 @@ QtObject {
             if (n === "configreloaded") {
                 root.checkBlur()
                 root._refreshKeyboard()
+                root._readRules()
                 root.configReloaded()
             }
             // a workspace moved to another monitor: Hyprland switches the old monitor without a workspacev2 and names

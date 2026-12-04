@@ -6011,6 +6011,29 @@ ShellRoot {
         slots.activeId = 7
         root._check(firstMonitor === "1,2,3,4,5" && slots.visibleIdsKey === "7,8,9,10,11",
             "the first monitor pages from 1 while the next one keeps its own ids")
+        const homes = {}
+        for (let id = 1; id <= 10; id++) homes[id] = id <= 5 ? "DP-1" : "HDMI-A-1"
+        slots.workspaceHomes = homes
+        slots.workspaces = [{ wsId: 1, output: "DP-1" }, { wsId: 7, output: "HDMI-A-1" }]
+        root._check(slots.visibleIdsKey === "6,7,8,9,10",
+            "a monitor whose workspaces a rule homes pages from its first homed id after that one empties")
+        slots.monitorName = "DP-1"
+        slots.activeId = 1
+        slots.effectiveWsCount = 7
+        root._check(slots.visibleIdsKey === "1,2,3,4,5,11,12",
+            "another monitor's homed ids stay off this bar before they are opened")
+        slots.workspaces = [{ wsId: 1, output: "DP-1" }, { wsId: 8, output: "DP-1" }, { wsId: 7, output: "HDMI-A-1" }]
+        const movedHere = slots.visibleIdsKey
+        slots.monitorName = "HDMI-A-1"
+        slots.activeId = 7
+        slots.effectiveWsCount = 5
+        root._check(movedHere === "1,2,3,4,5,8,11" && slots.visibleIdsKey === "6,7,9,10,11",
+            "a homed workspace open on another monitor shows on that monitor's bar, not its home's")
+        slots.perOutputWorkspaceIds = true
+        slots.workspaces = [{ wsId: 1, output: "HDMI-A-1" }, { wsId: 2, output: "HDMI-A-1" }]
+        slots.activeId = 1
+        root._check(slots.visibleIdsKey === "1,2",
+            "workspace ids counted per output ignore rule homes")
         slots.destroy()
         const appIconsWere = ShellSettings.wsShowAppIcons
         ShellSettings.wsShowAppIcons = true
@@ -10232,6 +10255,25 @@ ShellRoot {
                     { lastIpcObject: { name: "DP-1", serial: "" } }, { lastIpcObject: { name: "DP-2" } },
                     { lastIpcObject: null }, null])) === '{"eDP-1":"0x00001234"}',
                 "hyprland's monitor replies give a serial only where one was reported")
+            const rules = hypr.rulesFrom(JSON.stringify([
+                { workspaceString: "6", monitor: "desc:Acme Display 0x1234" }, { workspaceString: "7", monitor: "HDMI-A-1" },
+                { workspaceString: "r[1-5]", monitor: "DP-1" }, { workspaceString: "name:web", monitor: "DP-1" },
+                { workspaceString: "8" }, { workspaceString: "07", monitor: "DP-1" }, { workspaceString: "9", monitor: " DP-1 " },
+                { workspaceString: "7", monitor: "DP-1" }, null]))
+            root._check(JSON.stringify(rules) === '[{"id":6,"monitor":"desc:Acme Display 0x1234"},{"id":7,"monitor":"HDMI-A-1"},'
+                    + '{"id":9,"monitor":"DP-1"},{"id":7,"monitor":"DP-1"}]'
+                    && hypr.rulesFrom("not json").length === 0 && hypr.rulesFrom("{}").length === 0,
+                "only a numbered workspace rule with a monitor homes an id")
+            const outputs = [{ name: "DP-1", description: "Acme Display 0x1234 (DP-1)", make: "Acme", model: "Display", serial: "" },
+                { name: "eDP-1", description: "", make: "Panel Co", model: "X1", serial: "A7" }]
+            root._check(hypr.monitorMatches("DP-1", outputs[0]) && !hypr.monitorMatches("dp-1", outputs[0])
+                    && hypr.monitorMatches("desc:Acme Display", outputs[0]) && hypr.monitorMatches("desc: Panel Co X1 A7", outputs[1])
+                    && !hypr.monitorMatches("desc:", outputs[0]) && !hypr.monitorMatches("desc:Display", outputs[0])
+                    && !hypr.monitorMatches("DP-1", null),
+                "a rule names its monitor by output name or by the start of its description, as Hyprland matches")
+            root._check(JSON.stringify(hypr.homesFrom(rules, outputs)) === '{"6":"DP-1","7":"DP-1","9":"DP-1"}'
+                    && Object.keys(hypr.homesFrom(rules, [])).length === 0,
+                "rules home ids on connected monitors only, and a later rule for an id wins")
             root._check(JSON.stringify(hypr.specialFromMonitors(specialMons, { "DP-3": true })) === '{"DP-1":"special:magic"}',
                 "the first monitor read marks a special workspace shown before startup, unless an event spoke since")
             const specialWas = hypr._specialOn
