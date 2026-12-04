@@ -17,6 +17,13 @@ Singleton {
         return false
     }
 
+    // an open panel already showing this level's slider, Home's or that pill's dropdown, so the OSD need not repeat it;
+    // the microphone sits folded away in both
+    function showsLevel(kind: string): bool {
+        if (kind === "microphone") return false
+        return (MenuState.homeActive && MenuState.homeLevelsShown) || (ControlPopupState.open && ControlPopupState.kind === kind)
+    }
+
     // what a compositor shortcut opens, named once here instead of in each caller
     function keybindToggle(surface: string): string {
         if (surface === "menu") return MenuState.keybindToggle()

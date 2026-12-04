@@ -247,11 +247,9 @@ Singleton {
     function show(kind: string, icon: string, value: real, label: string, muted: bool): void {
         if (!_armed) return
         if (!root._presentationAllowed(Idle.isIdle, ShellSettings.osdEnabled)) return
-        // only the home page carries the volume/brightness rows; elsewhere the menu replaces nothing.
+        // only Home and a pill's dropdown carry the volume and brightness sliders; elsewhere the menu replaces nothing.
         // The microphone sits behind folded input options there, so a mute key still needs its answer
-        if (MenuState.homeActive && MenuState.homeLevelsShown && kind !== "microphone") return
-        // nor does the volume or brightness dropdown, which holds that slider open under its pill
-        if (ControlPopupState.open && ControlPopupState.kind === kind) return
+        if (ControlSurfaces.showsLevel(kind)) return
 
         const refreshFullscreen = ShellSettings.osdBarIntegrated && !root._hasActiveBarEntry()
         if (_applyValues(kind, icon, value, label, muted, Theme.accent) && refreshFullscreen)
