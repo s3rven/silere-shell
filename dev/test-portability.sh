@@ -4054,6 +4054,7 @@ case "$1 $2 ${3-}" in
     "settings toggle frob") printf '%s\n' "error: unknown setting 'frob'; try \`list\`" ;;
     "settings get frob") printf '%s\n' "error: unknown setting 'frob'; try \`list\`" ;;
     "menu settings frob") printf '%s\n' "unknown settings page 'frob'; opened theme instead. valid: theme" ;;
+    "settings importPreview [1]") printf '%s\n' "error: not a settings file" ;;
     *) echo "$*" ;;
 esac
 STUB
@@ -4116,6 +4117,24 @@ STUB
     verb 'settings list ""' settings
     verb "settings list clock" settings clock
     verb "settings modified" settings --changed
+    # an export and an import are the shell's own calls; the import's preview names --apply, and --apply first saves
+    # what you had where the line it prints can put it back from
+    local setup="$TMP/verb-setup.json" saved="$TMP/verb-state/silere-shell/settings.pre-import.json"
+    verb "settings exportJson" settings export
+    XDG_STATE_HOME="$TMP/verb-state" cli settings export "$setup" || fail "settings export to a file failed"
+    assert_eq "settings exportJson" "$(cat "$setup")" "settings export to a file"
+    printf '%s\n' '{ "barSpacing": 4 }' > "$setup"
+    verb $'settings importPreview { "barSpacing": 4 }\nsilere settings import '"$setup"' --apply makes these changes' \
+        settings import "$setup"
+    [ ! -e "$saved" ] || fail "an import preview saved a backup"
+    out="$(XDG_STATE_HOME="$TMP/verb-state" cli settings import "$setup" --apply 2>&1)" || fail "settings import --apply failed: $out"
+    assert_eq $'settings importApply { "barSpacing": 4 }\nsilere settings import '"$saved"' --apply puts back what you had' \
+        "$out" "settings import --apply"
+    assert_eq "settings exportJson" "$(cat "$saved")" "the settings saved before an import"
+    printf '[1]\n' > "$setup"
+    if out="$(cli settings import "$setup" 2>&1)"; then fail "importing a refused file succeeded: $out"; fi
+    assert_eq "error: not a settings file" "$out" "a refused import says why"
+    if out="$(cli settings import "$TMP/no-such.json" 2>&1)"; then fail "importing a missing file succeeded"; fi
     # a device name is JSON text, so its quotes cannot pass for the level or mute keys
     verb "40%" volume
     if out="$(cli mic 2>&1)"; then fail "mic printed a level with no microphone ready: $out"; fi
@@ -4124,7 +4143,7 @@ STUB
     # wrong words name the verb's own grammar and exit 2, the way bad arguments to other commands do
     local bad
     for bad in "volume -5" "volume loud" "mic up down" "tray x" "dismiss x" "menu a b" "get" "set osdTimeout" \
-            "settings --x" "toggle a b" "osd x" "osd x y 101" "osd x y loud" "osd x y 5 6" \
+            "settings --x" "settings import" "settings import a --yes" "settings export a b" "toggle a b" "osd x" "osd x y 101" "osd x y loud" "osd x y 5 6" \
             "stop x" "restart x" "status x" "link x" "uninstall x" "log x" "use --x" "version x" "help x" \
             "update --check" "media" "media loud" "brightness loud" "brightness 1000" "brightness up down" \
             "indicator set audit x --click"; do

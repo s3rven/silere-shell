@@ -27,6 +27,8 @@ silere set osdTimeout 3000   # change a setting
 | `silere theme <image>` | takes the accent from a picture and switches to the neutral theme, for a desktop without Matugen; a grey picture changes nothing |
 | `silere get <key>`, `silere set <key> <value>` | reads or writes a setting; `on` and `off` work for true/false. A value that cannot be saved yet, or at all, still applies, and the command fails saying why. A quick action's name (`wifi`, `keep-awake`, `power-mode`...) reads or sets that instead |
 | `silere settings [filter]` | lists settings with the values each takes; `--changed` lists only the ones you changed |
+| `silere settings export [file]` | writes the settings you changed, without this computer's displays and devices; see [Moving your settings](#moving-your-settings) |
+| `silere settings import <file>` | shows what a file of settings would change; `--apply` makes the change |
 
 `close` after `menu`, `calendar`, `quick` or `tray` only closes, for a keybind that dismisses without opening.
 Each command is one of the IPC calls below and prints its answer. The shell must be running; when this copy is
@@ -221,6 +223,22 @@ A rejected write names the values the key accepts, and a true/false setting also
 `silere ipc` the filter is required, and `""` lists every key. `silere set dnd on` and `silere set dnd off`
 switch Do Not Disturb without toggling it, and `silere get dnd` reads it. A setting a later release renames keeps
 answering `get`, `set` and `toggle` by its old name through 2.x.
+
+### Moving your settings
+
+`silere settings export setup.json` writes the settings you changed from the defaults, and leaves out what belongs to
+this computer: its displays and devices, the lock command, and what Silere remembers on its own, such as Do Not
+Disturb. Without a file name it prints them. `silere settings import setup.json` shows what would change, setting by
+setting, and `--apply` after it makes the change: your preferences become the file's, so a setting the file leaves out
+goes back to its default. A file from an older Silere is upgraded the way a settings file is; one with a key or value
+this version does not take is refused whole. Before it applies, the import saves what you had and names the command
+that puts it back.
+
+| call | does |
+|---|---|
+| `exportJson` | prints the export as JSON |
+| `importPreview <json>` | prints each change an import would make, as `key: now -> then` |
+| `importApply <json>` | makes them, and prints how many settings changed |
 
 ### Settings page names
 

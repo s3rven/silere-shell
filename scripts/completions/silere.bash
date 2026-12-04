@@ -27,7 +27,12 @@ _silere() {
             lock) [ "$COMP_CWORD" -eq 2 ] && words=(sleep) ;;
             media) [ "$COMP_CWORD" -eq 2 ] && words=(play-pause next previous) ;;
             brightness) [ "$COMP_CWORD" -eq 2 ] && words=(up down) ;;
-            settings) [ "$COMP_CWORD" -eq 2 ] && words=(--changed "${_silere_pages[@]}") ;;
+            settings) [ "$COMP_CWORD" -eq 2 ] && words=(--changed export import "${_silere_pages[@]}")
+                case "$COMP_CWORD:${COMP_WORDS[2]}" in
+                    3:export|3:import) compopt -o filenames 2>/dev/null || true
+                        mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+                    4:import) words=(--apply) ;;
+                esac ;;
             toggle|get|set)
                 [ "$COMP_CWORD" -eq 2 ] && words=(wifi bluetooth airplane night-light keep-awake presentation power-mode)
                 [ "$COMP_CWORD" -eq 2 ] && [ "${COMP_WORDS[1]}" = toggle ] && words+=(dnd)

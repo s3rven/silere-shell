@@ -15,6 +15,9 @@ settings file carries its own `__version` and migrates separately.
 
 - With weather on, the calendar shows the next four days under the hours: each day's sky, high and low. They
   come in the same request as today's reading.
+- Take your setup to another computer: `silere settings export setup.json` writes the settings you changed,
+  without this computer's displays and devices, and `silere settings import setup.json` shows what it would
+  change before `--apply` makes it.
 - The timer beside Keep Awake in Quick actions offers one- and two-hour holds.
 - Pause the current quiet period from Quick actions. Resume quiet hours brings the schedule back immediately.
 - A screenshot's notification shows the shot. It needs a notify-send with `--app-icon` (a recent libnotify);

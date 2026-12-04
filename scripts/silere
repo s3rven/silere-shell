@@ -65,6 +65,8 @@ Control the running shell
   get <setting>          Print a setting, or a quick action's state (get wifi)
   set <setting> <value>  Change a setting, or set a quick action (set keep-awake 30m)
   settings [filter]      List settings and the values each takes; --changed lists yours
+  settings export [file] Write your preferences, without this computer's displays and devices
+  settings import <file> Show what a file would change; --apply makes the change
   ipc <target> <fn> ...  Any call the shell answers; alone, it lists them
 
 Run and maintain
@@ -1071,8 +1073,37 @@ case "$command_name" in
         fi
         ;;
     settings)
-        [ "$#" -le 1 ] || bad_usage "settings [filter|--changed]"
         rc=0
+        case "${1:-}" in
+            export)
+                [ "$#" -le 2 ] || bad_usage "settings export [file]"
+                ipc_ask settings exportJson || ipc_reply "$?"
+                if [ -z "${2:-}" ]; then ipc_reply 0
+                else printf '%s\n' "$IPC_OUT" > "$2" || die "could not write $2"
+                fi
+                exit 0 ;;
+            import)
+                [ "$#" -eq 2 ] || [ "$#" -eq 3 ] && [ "${3:---apply}" = --apply ] \
+                    || bad_usage "settings import <file> [--apply]"
+                [ -f "$2" ] || die "not a file: $2"
+                json="$(cat -- "$2")" || die "could not read $2"
+                if [ "$#" -eq 2 ]; then
+                    ipc_ask settings importPreview "$json" || ipc_reply "$?"
+                    [[ "$IPC_OUT" == "nothing would change"* ]] \
+                        || IPC_OUT+=$'\n'"silere settings import $2 --apply makes these changes"
+                    ipc_reply 0; exit 0
+                fi
+                # what you had, in an export's form, so the same command puts it back
+                saved="$(_silere_xdg_home "${XDG_STATE_HOME:-}" .local/state)/silere-shell/settings.pre-import.json" \
+                    || die "HOME must be absolute"
+                ipc_ask settings exportJson || ipc_reply "$?"
+                (umask 077 && mkdir -p -- "${saved%/*}" && printf '%s\n' "$IPC_OUT" > "$saved") \
+                    || die "could not save your settings before the import; nothing was changed"
+                ipc_ask settings importApply "$json" || ipc_reply "$?"
+                IPC_OUT+=$'\n'"silere settings import $saved --apply puts back what you had"
+                ipc_reply 0; exit 0 ;;
+        esac
+        [ "$#" -le 1 ] || bad_usage "settings [filter|--changed]"
         case "${1:-}" in
             --changed) ipc_ask settings modified || rc=$? ;;
             -*) bad_usage "settings [filter|--changed]" ;;

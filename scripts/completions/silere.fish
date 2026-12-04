@@ -164,3 +164,6 @@ complete -c silere -n '__silere_quick_set power-mode' -a 'power-saver balanced p
 complete -c silere -n __silere_set_value -a '(__silere_setting_values 3)'
 complete -c silere -n '__silere_verb_at settings 0' -l changed -d 'Only the settings you changed'
 complete -c silere -n '__silere_verb_at settings 0' -a "$pages" -d 'Settings page'
+complete -c silere -n '__silere_verb_at settings 0' -a 'export import' -d 'Your preferences, to a file or from one'
+complete -c silere -n '__silere_verb_at settings 1' -F
+complete -c silere -n '__silere_verb_at settings 2' -l apply -d 'Make the changes the preview showed'
