@@ -23,6 +23,8 @@ ShellRoot {
     Bar { id: bar; targetScreen: root.screen0 }
     TrayMenuPopup { id: tray; targetScreen: root.screen0 }
     MenuWindow { id: menu; targetScreen: root.screen0 }
+    // internal to the menu module, so built from its file as the shell's loader does
+    readonly property var control: Qt.createComponent("modules/menu/ControlPopup.qml").createObject(root)
 
     Process {
         id: ipc
@@ -281,6 +283,27 @@ ShellRoot {
             "Right on a tab then Up before its page shows leaves the keys on the rail ("
                 + [start, above, next, railFocus() || "the page"].join(" > ") + ")")
         MenuState.close()
+        root.wait(300)
+
+        // a dropdown row that takes no arrows hands them to its card, which steps on from that row; stepping from the
+        // card itself sent every Down after the first back to the first row
+        ControlPopupState.toggleAt("system", null, root.screen0)
+        const dropFocus = () => root.control.popupCard ? root.control.popupCard.Window.activeFocusItem : null
+        for (let i = 0; i < 60 && dropFocus() !== root.control.popupCard; i++) root.wait(50)
+        root.check(dropFocus() === root.control.popupCard, "the system dropdown takes the keys as it opens")
+        if (dropFocus() === root.control.popupCard) {
+            // its own sender, so the keys go to the dropdown's window and not the tray menu's
+            const dropKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', root.control.popupCard)
+            dropKeys.keyClick(Qt.Key_Down)
+            root.wait(150)
+            const first = dropFocus()
+            dropKeys.keyClick(Qt.Key_Down)
+            root.wait(150)
+            const second = dropFocus()
+            root.check(!!first && first !== root.control.popupCard && !!second && second !== first && second !== root.control.popupCard,
+                "Down walks a dropdown's rows past the first (" + [first, second].map(String).join(" > ") + ")")
+        }
+        ControlPopupState.close()
         root.wait(300)
     }
 

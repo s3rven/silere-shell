@@ -61,12 +61,13 @@ FittedPopupWindow {
             if (win._kind === "network" && Network.connectivityIssue.length > 0)
                 Qt.callLater(Network.recheckInternet)
         }
-        // the card holds the focus as it opens, so the arrows reach the first or last row from here
+        // the card holds the focus as it opens, so the arrows reach the first or last row from here. A row that takes no
+        // arrows hands them up to here as well, and they step on from that row: from the card, every Down went to the first
         Keys.onPressed: (e) => {
             if (e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
             if (e.key !== Qt.Key_Down && e.key !== Qt.Key_Up) return
             e.accepted = true
-            const next = card.nextItemInFocusChain(e.key === Qt.Key_Down)
+            const next = (card.Window.activeFocusItem ?? card).nextItemInFocusChain(e.key === Qt.Key_Down)
             if (next && next !== card) next.forceActiveFocus(Qt.TabFocusReason)
         }
         // a control that turns itself off under the focus leaves it on the window root, where no keys are handled

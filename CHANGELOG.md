@@ -211,6 +211,8 @@ settings file carries its own `__version` and migrates separately.
 
 #### Bar, workspaces and tray fixes
 
+- Down and Up walk a pill's dropdown row by row, as Tab does. From the second press on, each one went back to the
+  first row, so the arrows never got past it.
 - With a dropdown or the calendar open, a click on another pill opens its own in that one click; the first click
   only closed what was open, so moving from Wi-Fi to the volume took two. A click on the title or an empty stretch
   of the bar still closes it, and a double click on the clock leaves the calendar open.
