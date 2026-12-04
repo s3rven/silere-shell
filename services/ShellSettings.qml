@@ -393,7 +393,9 @@ Singleton {
     property var _futureSettings: ({})
     property var _futureTouched: ({})
 
-    // drives load/save/change-tracking. t: bool|int|real|enum|re — int/real use min/max, enum vals, re a pattern
+    // drives load/save/change-tracking. t: bool|int|real|enum|re — int/real use min/max, enum vals, re a pattern.
+    // scope: "state" is what the shell remembers rather than a choice (Do Not Disturb, the last profile on AC), "machine"
+    // names this computer's displays and devices; neither travels in an export. No scope is a preference
     readonly property var schema: [
         { k: "mediaProgress",       t: "bool", sec: "media", l: "Audio visualizer" },
         { k: "mediaWidgetHelper",   t: "bool", sec: "media", l: "Playback status" },
@@ -413,11 +415,11 @@ Singleton {
         { k: "networkTrafficStats", t: "bool", sec: "widgets", l: "Network speed" },
         { k: "networkSpeedInline",  t: "bool", sec: "widgets", l: "Always show speed" },
         { k: "netVpnShowLink",      t: "bool", sec: "widgets", l: "Connection beside VPN" },
-        { k: "brightnessDevice",    t: "re",   re: /^[A-Za-z0-9_.:+@-]*$/, sec: "devices", l: "Brightness display" },
+        { k: "brightnessDevice",    t: "re",   re: /^[A-Za-z0-9_.:+@-]*$/, sec: "devices", l: "Brightness display", scope: "machine" },
         { k: "ddcBrightnessEnabled", t: "bool", sec: "devices", l: "External brightness" },
-        { k: "ddcDisabledDisplays", t: "re", re: /^([A-Za-z0-9:-]+(,[A-Za-z0-9:-]+)*)?$/, sec: "devices" },
+        { k: "ddcDisabledDisplays", t: "re", re: /^([A-Za-z0-9:-]+(,[A-Za-z0-9:-]+)*)?$/, sec: "devices", scope: "machine" },
         { k: "lockProvider",        t: "enum", vals: ["auto", "hyprlock", "swaylock", "gtklock", "loginctl", "custom"], sec: "devices", l: "Screen lock" },
-        { k: "lockCommandCustom",   t: "re",   re: /^[^\u0000-\u001F\u007F]{0,256}$/, sec: "devices" },
+        { k: "lockCommandCustom",   t: "re",   re: /^[^\u0000-\u001F\u007F]{0,256}$/, sec: "devices", scope: "machine" },
         { k: "nightLightProvider",  t: "enum", vals: ["auto", "hyprsunset", "wlsunset"], sec: "devices", l: "Night Light" },
         { k: "showSeconds",         t: "bool", sec: "clock", l: "Seconds" },
         { k: "compactDate",         t: "bool", sec: "clock", l: "Style" },
@@ -490,7 +492,7 @@ Singleton {
         { k: "barBorderVisible",    t: "bool", sec: "underline" },
         { k: "barLineStrength",     t: "real", min: 0.5, max: 3.0, sec: "underline" },
         { k: "underlineGlow",       t: "bool", sec: "underline", l: "Mode" },
-        { k: "underlineLastStyle",  t: "enum", vals: ["static", "glow"], sec: "-" },
+        { k: "underlineLastStyle",  t: "enum", vals: ["static", "glow"], sec: "-", scope: "state" },
         { k: "underlineIdleGlow",   t: "bool", sec: "underline", l: "Ambient glow" },
         { k: "underlineFullWidth",  t: "bool", sec: "underline", l: "Full width" },
         { k: "underlineNotifGlow",  t: "bool", sec: "underline", l: "Notifications" },
@@ -520,10 +522,10 @@ Singleton {
         { k: "barOpacity",          t: "real", min: 0.4,  max: 1.0, sec: "theme", l: "Bar opacity" },
         { k: "surfaceBlur",         t: "bool", sec: "theme", l: "Background blur" },
         { k: "popupMatchBarOpacity", t: "bool", sec: "theme", l: "Popups match bar opacity" },
-        { k: "barDisabledMonitors", t: "re",   re: /^[A-Za-z0-9._,-]*$/, sec: "devices" },
-        { k: "overlayMonitor",      t: "re",   re: /^[A-Za-z0-9._-]*$/, sec: "devices", l: "Overlay display" },
-        { k: "overlayMonitorIdentity", t: "re", re: /^[A-Za-z0-9%._~!*'()-]{0,4096}$/, sec: "-" },
-        { k: "barMonitorIdentities", t: "re", re: /^[^\u0000-\u001F\u007F]{0,16384}$/, sec: "-" },
+        { k: "barDisabledMonitors", t: "re",   re: /^[A-Za-z0-9._,-]*$/, sec: "devices", scope: "machine" },
+        { k: "overlayMonitor",      t: "re",   re: /^[A-Za-z0-9._-]*$/, sec: "devices", l: "Overlay display", scope: "machine" },
+        { k: "overlayMonitorIdentity", t: "re", re: /^[A-Za-z0-9%._~!*'()-]{0,4096}$/, sec: "-", scope: "machine" },
+        { k: "barMonitorIdentities", t: "re", re: /^[^\u0000-\u001F\u007F]{0,16384}$/, sec: "-", scope: "machine" },
         { k: "barWidgetOrderLeft",  t: "re",   re: /^[a-zA-Z]*(,[a-zA-Z]+)*$/, sec: "widgets" },
         { k: "barWidgetOrderCenter", t: "re", re: /^[a-zA-Z]*(,[a-zA-Z]+)*$/, sec: "widgets" },
         { k: "barWidgetOrderRight", t: "re",   re: /^[a-zA-Z]*(,[a-zA-Z]+)*$/, sec: "widgets" },
@@ -531,11 +533,11 @@ Singleton {
         { k: "nightLightTemp",      t: "int",  min: 1000, max: 6500, sec: "-" },
         { k: "nightLightAuto",     t: "bool", sec: "-" },
         { k: "powerProfileRemember", t: "bool", sec: "-" },
-        { k: "powerProfileAc",      t: "enum", vals: ["", "power-saver", "balanced", "performance"], sec: "-" },
-        { k: "powerProfileBattery", t: "enum", vals: ["", "power-saver", "balanced", "performance"], sec: "-" },
-        { k: "nightLightOn",        t: "bool", sec: "-" },
-        { k: "dnd",                 t: "bool", sec: "-" },
-        { k: "dndUntil",            t: "real", min: 0, max: 9e15, sec: "-" },
+        { k: "powerProfileAc",      t: "enum", vals: ["", "power-saver", "balanced", "performance"], sec: "-", scope: "state" },
+        { k: "powerProfileBattery", t: "enum", vals: ["", "power-saver", "balanced", "performance"], sec: "-", scope: "state" },
+        { k: "nightLightOn",        t: "bool", sec: "-", scope: "state" },
+        { k: "dnd",                 t: "bool", sec: "-", scope: "state" },
+        { k: "dndUntil",            t: "real", min: 0, max: 9e15, sec: "-", scope: "state" },
         { k: "wsMinVisible",        t: "int",  min: 1,    max: 10, sec: "workspaces", l: "Workspaces per page" },
         { k: "wsShowNumbers",       t: "bool", sec: "workspaces", l: "Numbers" },
         { k: "wsScrollSwitch",      t: "bool", sec: "workspaces", l: "Scroll to switch" },

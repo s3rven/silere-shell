@@ -15643,6 +15643,10 @@ ShellRoot {
                 && ShellSettings._ipcKey(" osdTimeout ") === "osdTimeout"
                 && ShellSettings._ipcKey("noSuchSetting") === "noSuchSetting",
             "settings IPC trims hand-typed keys and folds known capitalization")
+        root._check(ShellSettings.schema.every(s => s.scope === undefined || s.scope === "state" || s.scope === "machine")
+                && ShellSettings.schemaFor("dnd").scope === "state"
+                && ShellSettings.schemaFor("barMonitorIdentities").scope === "machine",
+            "a setting is a preference unless its scope names it remembered state or this machine's devices")
         const ipcSpacingWas = ShellSettings.barSpacing
         root._check(ShellSettings._ipcSet("BARSPACING", "999") === "12"
                 && ShellSettings.barSpacing === 12,
