@@ -309,7 +309,7 @@ FittedPopupWindow {
             QuickActionRow {
                 glyph: Idle.keepAwake || Notifications.presentationMode ? "󰅶" : "󰛊"
                 label: "Keep Awake"
-                trailingWidth: _awakeTimer.width + 8
+                trailingWidth: _awakeTimer.width + 10
                 active: Idle.keepAwake
                 stateText: Idle.keepAwakeUntil > 0 ? Idle.keepAwakeUntilText
                     : Idle.keepAwake ? "On"
@@ -319,7 +319,7 @@ FittedPopupWindow {
                 IconButton {
                     id: _awakeTimer
                     anchors.right: parent.right
-                    anchors.rightMargin: 8
+                    anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     glyph: "󰔛"
                     accessibleName: "Keep Awake duration"
