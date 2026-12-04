@@ -169,6 +169,8 @@ settings file carries its own `__version` and migrates separately.
 
 #### Notifications fixes
 
+- A notification that repeats word for word, such as an agent's "waiting for your input", no longer shows its text
+  twice on the card it folds into; the card says how many came.
 - A window, tray app or audio stream whose id is a file path no longer gets that file as its icon.
 - A notification or player that points its icon or cover at a named pipe or a file that is not a picture no longer
   stops every icon and cover from loading until a restart; a cover on disk over 10 MB is skipped, as a web one is.

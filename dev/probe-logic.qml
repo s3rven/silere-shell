@@ -3096,6 +3096,19 @@ ShellRoot {
                 && Notifications.threadFor(a3.id) === null,
             "a thread carries its count forward, keeps its last three lines, and drops the folded card's state")
 
+        const waits = [9111, 9112, 9113].map(id => make(id, "Agent", "Session", "Waiting for your input"))
+        Notifications.list = [{ notification: waits[0], id: 9111, time: 1005 }]
+        const twiceFolded = Notifications._foldThread(waits[1])
+        Notifications.list = [{ notification: waits[1], id: 9112, time: 1006 }]
+        root._check(twiceFolded && Notifications._foldThread(waits[2])
+                && Notifications.threadFor(9113).count === 3 && Notifications.threadFor(9113).lines.length === 0,
+            "an alert repeated word for word shows once on its card, with how many times it came")
+        const echo = [9114, 9115, 9116].map((id, i) => make(id, "Chat", "Sam", ["ok", "sure", "ok"][i]))
+        Notifications.list = echo.slice(0, 2).map((n, i) => ({ notification: n, id: n.id, time: 1007 + i }))
+        root._check(Notifications._foldThread(echo[2]) && Notifications.threadFor(9116).lines.join("|") === "ok|sure",
+            "a conversation keeps an earlier line that a later one only happens to repeat")
+        Notifications._dropState(["9113", "9116"])
+
         const a5 = make(9110, "Chat", "Alex", "five")
         Notifications.list = [{ notification: a4, id: a4.id, time: 1004 }]
         ShellSettings.notifGroupThreads = false

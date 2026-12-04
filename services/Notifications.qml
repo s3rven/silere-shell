@@ -893,15 +893,20 @@ Singleton {
         if (folded.length === 0) return false
         folded.sort((a, b) => (root._times[a.id] ?? a.time) - (root._times[b.id] ?? b.time))
 
+        const line = n => root.plainText(n.body, 512).replace(/\s+/g, " ").trim()
         let count = 1
         let lines = []
         for (let i = 0; i < folded.length; i++) {
             const earlier = root._threads[String(folded[i].id)]
             count += earlier ? earlier.count : 1
             if (earlier) lines = lines.concat(earlier.lines)
-            const body = root.plainText(folded[i].notification.body, 512).replace(/\s+/g, " ").trim()
+            const body = line(folded[i].notification)
             if (body.length > 0) lines.push(body)
         }
+        // an alert that repeats ("waiting for your input") says it once: the count says how often
+        lines = lines.filter((l, i) => i === 0 || l !== lines[i - 1])
+        const latest = line(notification)
+        while (lines.length > 0 && lines[lines.length - 1] === latest) lines.pop()
         const ids = folded.map(e => String(e.id))
         const threads = NotificationHistory.cloneMap(root._threads)
         for (let i = 0; i < ids.length; i++) delete threads[ids[i]]
