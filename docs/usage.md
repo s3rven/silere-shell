@@ -57,7 +57,8 @@ other keybind can run `silere menu`.
 - Among the workspaces, rings are empty and dots have windows. Settings › Widgets › Workspaces adds app icons
   and numbers; with icons on, `+N` counts the extra apps and an amber underline marks a window that wants you. An
   arrow points to such a window on another page of workspaces, in the scratchpad, or on a monitor whose bar is
-  off. On Hyprland, a submap you enter shows its name after the workspaces; click it to leave.
+  off. On Hyprland, a submap you enter shows its name after the workspaces; click it to leave. With two screens,
+  each bar shows the workspaces your Hyprland rules give its screen (`workspace = 6, monitor:DP-2`), opened or not.
 - A crowded bar shortens window and media titles first. Compact widgets and Auto tighten under
   Settings › Bar › Spacing set the density.
 
