@@ -104,15 +104,14 @@ have both.
 
 Install grim and slurp, and Quick actions gets Screenshot: click a screen, or on Hyprland a window, to take all of
 it, or drag a region. It is saved to your Pictures' Screenshots folder and copied to the clipboard (with
-wl-clipboard), and its notification shows the shot. With Satty installed, the notification offers Edit. Install wf-recorder, and Record Screen picks the
-same way; the recording goes to your
-Videos' Screencasts folder, and a red mark with its length sits beside the clock until you click it. Record with
-Sound also takes what is playing (never the microphone), so a clip of a video or a game keeps its audio. Install
-hyprpicker with wl-clipboard, and Pick Color copies the color under the cursor. Install tesseract with a language
-(`tesseract-data-eng` on Arch) beside grim, slurp and wl-clipboard, and Copy Text puts the words in a window or a
-dragged region on the clipboard: an error in a dialog, a line in a video, text in a picture. It saves nothing, and
-its notification shows the first line without keeping it in history. On Hyprland the installer offers
-Print for a screenshot. For a keybind of your own:
+wl-clipboard), and its notification shows the shot. With Satty installed, the notification offers Edit. Install
+wf-recorder, and Record Screen picks the same way; the recording goes to your Videos' Screencasts folder, and a red
+mark with its length sits beside the clock until you click it. Record with Sound also takes what is playing (never
+the microphone), so a clip of a video or a game keeps its audio. Install hyprpicker with wl-clipboard, and Pick
+Color copies the color under the cursor. Install tesseract with a language (`tesseract-data-eng` on Arch) beside
+grim, slurp and wl-clipboard, and Copy Text puts the words in a window or a dragged region on the clipboard: an
+error in a dialog, a line in a video, text in a picture. It saves nothing, and its notification shows the first line
+without keeping it in history. On Hyprland the installer offers Print for a screenshot. For a keybind of your own:
 
 ```lua
 hl.bind("Print", hl.dsp.exec_cmd("silere ipc capture screenshot"))

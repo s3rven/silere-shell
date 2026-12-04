@@ -25,7 +25,7 @@ other keybind can run `silere menu`.
 | Workspaces | Switch; on the active one, open the menu | Quick actions, on the marked workspace | Send the focused window there | Switch, once Scroll to switch is on | Its number, while numbers are off |
 | Clock | Calendar | Notification history | Add seconds, the date, or both | | The date, while it is off |
 | Window title | | | | | Scroll a title that is cut short |
-| System monitor | CPU, memory and disk, with the busiest processes | Your system monitor app | | | Busiest process and its ID, while the CPU is busy |
+| System monitor | CPU, memory and disk, with the busiest processes | Your system monitor app | | | Busiest process, while the CPU is busy |
 | Media | Play or pause | Now Playing | Jump to the player | Change track | The end of a cut title |
 | Network | Wi-Fi, Ethernet and VPN | nm-connection-editor, or nmtui | | | Network, signal, VPN, problems, traffic |
 | Bluetooth | The Bluetooth list | blueman-manager | | | Connected device and its battery |
@@ -164,6 +164,14 @@ that need a PIN, and Controller picks one of several Bluetooth adapters.
 
 None of these ask for administrator rights.
 
+## Screenshots and recording
+
+Quick actions show Screenshot, Record Screen, Record with Sound, Pick Color and Copy Text once their tools are
+installed. Click a screen, or on Hyprland a window, to take all of it, or drag a region; Escape cancels. A recording
+shows its length in red beside the clock until you click it to stop, and Record with Sound keeps what is playing,
+never the microphone. [Screenshots and recording](companions.md#screenshots-and-recording) says which tools to
+install, where the files go and how to bind keys.
+
 ## Now Playing
 
 Drag the slider to seek, or scroll on it or use the arrow keys for 5 seconds, Shift with an arrow or Page Up
@@ -188,11 +196,10 @@ scrolling moves through the calendar and forecast instead, and the arrow buttons
 week numbers and weather are under Settings › Widgets › Clock.
 
 Weather is off by default. When on, the calendar and Home fetch the forecast from
-[Open-Meteo](https://open-meteo.com/) and reuse it for up to 30 minutes. Each request sends the coordinates of
-your time zone's main city, rounded to about a kilometre. Show on bar adds the temperature beside the clock, and
-the calendar shows the next twelve hours and the next four days under today's reading, from the same request.
-After a failed refresh the calendar shows the
-previous reading, marked as old; click it to retry.
+[Open-Meteo](https://open-meteo.com/) and reuse it for up to 30 minutes. Each request sends the coordinates of your
+time zone's main city, rounded to about a kilometre. Show on bar adds the temperature beside the clock, and the
+calendar shows the next twelve hours and the next four days under today's reading, from the same request. After a
+failed refresh the calendar shows the previous reading, marked as old; click it to retry.
 
 ## Settings
 
