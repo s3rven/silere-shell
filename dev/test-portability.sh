@@ -3561,6 +3561,29 @@ test_niri_block_is_checked() (
     grep -qF 'spawn-at-startup "silere"' "$config" || fail "no niri to ask lost the block"
 )
 
+# a starter config copied in before the installer runs reads as already wired, so nothing is added twice; its Silere
+# binds carry the words the Keybinds page knows them by, since Hyprland lists a Lua bind without its command
+test_starter_configs_read_as_wired() (
+    local lua="$ROOT/examples/hyprland/hyprland.lua" kdl="$ROOT/examples/niri/config.kdl" words
+    SILERE_SCRIPT_LIB_ONLY=1 source "$ROOT/scripts/install.sh"
+    _owned_block_contains "$lua" '-- silere-shell begin' '-- silere-shell end' ' --startup' \
+        || fail "the installer would add a second autostart to the Hyprland starter"
+    _owned_block_contains "$lua" '-- silere-shell keybind begin' '-- silere-shell keybind end' 'menu' \
+        || fail "the installer would add a second menu bind to the Hyprland starter"
+    _owned_block_contains "$lua" '-- silere-shell layers begin' '-- silere-shell layers end' 'silere-no-anim' \
+        || fail "the installer would add a second layer rule to the Hyprland starter"
+    ! _lua_ends_in_return "$lua" || fail "the Hyprland starter ends in a return, so nothing can be appended to it"
+    _owned_block_contains "$kdl" '// silere-shell begin' '// silere-shell end' ' --startup' \
+        || fail "the installer would add a second autostart to the niri starter"
+    words="$( { sed -n 's/.*description = "\([^"]*\)".*/\1/p; s/^shell(.*"\([^"]*\)"[^"]*$/\1/p' "$lua"
+        sed -n '/silere/s/.*hotkey-overlay-title="\([^"]*\)".*/\1/p' "$kdl"; } | sort -u)"
+    [ "$(wc -l <<<"$words")" -ge 10 ] || fail "the starters' Silere binds could not be read"
+    while IFS= read -r line; do
+        grep -qF "\"$line\"" "$ROOT/services/KeybindList.js" \
+            || fail "a starter names a Silere bind \"$line\", which the Keybinds page does not know"
+    done <<<"$words"
+)
+
 test_lua_block_is_checked() (
     local dir="$TMP/lua-block" stubs="$TMP/lua-block-stubs" before
     mkdir -p "$dir" "$stubs"
@@ -5095,6 +5118,7 @@ test_shared_launcher
 test_reset_workflow
 test_try_config_quotes_paths
 test_lua_block_is_checked
+test_starter_configs_read_as_wired
 test_niri_block_is_checked
 test_layer_rule_detection
 test_motion_block

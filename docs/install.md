@@ -81,6 +81,24 @@ each question that follows and prints it; no asks at every step. It:
 - offers a daily update-check timer (default no)
 - offers to start Silere, when it runs inside a Wayland session
 
+### Starting from an empty config
+
+With a fresh Hyprland or niri and no config of your own, a starter config gives you a working desktop with Silere
+in it: [`examples/hyprland/hyprland.lua`](../examples/hyprland/hyprland.lua) for Hyprland 0.57 and later, and
+[`examples/niri/config.kdl`](../examples/niri/config.kdl) for niri 25.05 and later. Each starts Silere, binds its
+menu, quick actions, calendar, notifications and lock next to the usual window keys, sends the volume, brightness
+and media keys where Silere shows them, and on Hyprland turns off the fade on Silere's popups. Copy one in place
+before you run the installer, and it finds Silere already wired:
+
+```bash
+mkdir -p ~/.config/hypr && cp examples/hyprland/hyprland.lua ~/.config/hypr/hyprland.lua
+mkdir -p ~/.config/niri && cp examples/niri/config.kdl ~/.config/niri/config.kdl
+```
+
+Both expect Silere in `~/.config/silere-shell`, the installer's default; change that path in the file for another
+checkout. The terminal is kitty and the launcher hyprlauncher on Hyprland and fuzzel on niri; change them to yours.
+With a config of your own already, take the parts you want from a starter instead of replacing your file.
+
 ## First start
 
 Stop your old bar and notification daemon (waybar and mako or dunst, for example, or another Quickshell shell),

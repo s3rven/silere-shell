@@ -454,6 +454,14 @@ for tool in qs kwin_wayland dbus-run-session; do
 done
 case "$backend" in hyprland|wayland) need=Hyprland ;; niri) need=niri ;; *) need="" ;; esac
 [ -z "$need" ] || command -v "$need" >/dev/null 2>&1 || { echo "FAIL: integration requires $need" >&2; exit 1; }
+# the starter configs in examples/ must load on the compositor they are written for; reading one needs no GPU
+starter_run="$(mktemp -d /tmp/ss.XXXXXX)"
+case "$backend" in
+    hyprland) starter="$(XDG_RUNTIME_DIR="$starter_run" timeout 20 Hyprland --verify-config \
+        --config "$ROOT/examples/hyprland/hyprland.lua" 2>&1)" ;;
+    niri) starter="$(XDG_RUNTIME_DIR="$starter_run" timeout 20 niri validate --config "$ROOT/examples/niri/config.kdl" 2>&1)" ;;
+esac || { rm -rf -- "$starter_run"; printf 'FAIL: the %s starter config does not load:\n%s\n' "$backend" "$starter" >&2; exit 1; }
+rm -rf -- "$starter_run"
 # Hyprland cannot start without a render node, even nested; a hosted runner has none
 if [ "$need" = Hyprland ] && ! compgen -G '/dev/dri/renderD*' >/dev/null; then
     printf 'SKIP: Hyprland integration needs a GPU render node\n'

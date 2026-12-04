@@ -13,6 +13,10 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Starter configs for a fresh Hyprland (0.57 and later) or niri: `examples/hyprland/hyprland.lua` and
+  `examples/niri/config.kdl` start Silere and bind its menu, quick actions, calendar, notifications, lock and the
+  media keys beside the usual window keys. The installer reads them as already set up. See
+  [Starting from an empty config](docs/install.md#starting-from-an-empty-config).
 - With weather on, the calendar shows the next four days under the hours: each day's sky, high and low. They
   come in the same request as today's reading.
 - Take your setup to another computer: `silere settings export setup.json` writes the settings you changed,

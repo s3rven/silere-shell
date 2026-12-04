@@ -1,0 +1,141 @@
+// A starter niri config with Silere Shell (niri 25.05 or later).
+// Copy it to ~/.config/niri/config.kdl when you have no config of your own yet; with one, take the pieces you
+// want from it, and keep every bind inside your one binds block. The Silere parts are marked "Silere".
+// niri's own options: https://yalter.github.io/niri/Configuration:-Introduction
+
+input {
+    keyboard {
+        xkb {
+            layout "us"
+        }
+    }
+    touchpad {
+        tap
+    }
+}
+
+layout {
+    gaps 8
+    center-focused-column "never"
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    default-column-width { proportion 0.5; }
+    focus-ring {
+        width 2
+    }
+    border {
+        off
+    }
+}
+
+prefer-no-csd
+hotkey-overlay {
+    skip-at-startup
+}
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// Silere: the bar, notifications, the OSD and the menus, from where the installer puts it. run --startup waits for
+// the Wayland socket at login. niri draws no animation over Silere's layers, so they need no layer rules here.
+// The installer knows the block between silere-shell markers as its own, and leaves it be
+// silere-shell begin
+spawn-at-startup "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" run --startup"
+// silere-shell end
+
+window-rule {
+    geometry-corner-radius 10
+    clip-to-geometry true
+}
+
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    Mod+T hotkey-overlay-title="Open a terminal" { spawn "kitty"; }
+    Mod+D hotkey-overlay-title="Run an application" { spawn "fuzzel"; }
+    Mod+Q repeat=false { close-window; }
+    Mod+O repeat=false { toggle-overview; }
+
+    Mod+Left  { focus-column-left; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
+    Mod+Right { focus-column-right; }
+    Mod+H     { focus-column-left; }
+    Mod+J     { focus-window-down; }
+    Mod+K     { focus-window-up; }
+    Mod+L     { focus-column-right; }
+    Mod+Ctrl+Left  { move-column-left; }
+    Mod+Ctrl+Down  { move-window-down; }
+    Mod+Ctrl+Up    { move-window-up; }
+    Mod+Ctrl+Right { move-column-right; }
+
+    Mod+Page_Down      { focus-workspace-down; }
+    Mod+Page_Up        { focus-workspace-up; }
+    Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
+    Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
+
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Ctrl+1 { move-column-to-workspace 1; }
+    Mod+Ctrl+2 { move-column-to-workspace 2; }
+    Mod+Ctrl+3 { move-column-to-workspace 3; }
+    Mod+Ctrl+4 { move-column-to-workspace 4; }
+    Mod+Ctrl+5 { move-column-to-workspace 5; }
+    Mod+Ctrl+6 { move-column-to-workspace 6; }
+    Mod+Ctrl+7 { move-column-to-workspace 7; }
+    Mod+Ctrl+8 { move-column-to-workspace 8; }
+    Mod+Ctrl+9 { move-column-to-workspace 9; }
+
+    Mod+Comma  { consume-window-into-column; }
+    Mod+Period { expel-window-from-column; }
+    Mod+R { switch-preset-column-width; }
+    Mod+F { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+C { center-column; }
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    Mod+V { toggle-window-floating; }
+
+    // niri's own screenshot; Silere's bar flashes when it takes one
+    Print { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print { screenshot-window; }
+
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+    Mod+Shift+E { quit; }
+    Mod+Shift+P { power-off-monitors; }
+
+    // Silere. niri has no global shortcuts, so each press runs the launcher once. The lock runs the first locker
+    // Silere finds, swaylock first off Hyprland; Settings › System › Devices picks another
+    Mod+Slash hotkey-overlay-title="Open or close the Silere menu" { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" menu"; }
+    Mod+Alt+Slash hotkey-overlay-title="Open the first tray app's menu" { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" tray"; }
+    Mod+A hotkey-overlay-title="Open or close quick actions" { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" quick"; }
+    Mod+Alt+C hotkey-overlay-title="Open or close the calendar" { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" calendar"; }
+    Mod+Alt+N hotkey-overlay-title="Turn Do Not Disturb on or off" { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" toggle dnd"; }
+    Mod+Shift+N hotkey-overlay-title="Dismiss the newest notification" { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" dismiss"; }
+    Mod+Shift+O hotkey-overlay-title="Open the newest notification" { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" ipc notifications invoke"; }
+    Super+Alt+L hotkey-overlay-title="Lock the screen" { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" lock"; }
+
+    // Volume through PipeWire: Silere's OSD follows any change. Brightness through Silere, which moves the panel
+    // and monitors over DDC/CI together
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" brightness up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" brightness down"; }
+    XF86AudioPlay  allow-when-locked=true { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" media play-pause"; }
+    XF86AudioPause allow-when-locked=true { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" media play-pause"; }
+    XF86AudioNext  allow-when-locked=true { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" media next"; }
+    XF86AudioPrev  allow-when-locked=true { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" media previous"; }
+}
