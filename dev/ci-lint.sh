@@ -488,6 +488,18 @@ else
   else
     ok "schema bump" "since $last_tag: schema $tag_schema -> $settings_schema"
   fi
+  # a key the release had must still be a setting or have a legacy row: the row carries a file's value across and keeps
+  # silere get/set answering the old name, which docs/scripting.md promises through 2.x
+  lost_keys=""
+  for key in $(comm -23 <(grep -oE '\{ k: "[A-Za-z0-9]+"' <<<"$tag_settings" | sort -u) \
+      <(grep -oE '\{ k: "[A-Za-z0-9]+"' services/ShellSettings.qml | sort -u) | sed 's/.*"\(.*\)"/\1/'); do
+    grep -qE "\{ old: \"$key\", key: \"[A-Za-z0-9]+\", v: [0-9]+ \}" services/SettingsMigrations.js || lost_keys+="$key "
+  done
+  if [ -n "$lost_keys" ]; then
+    fail "settings of $last_tag gone without a row in SettingsMigrations.js's legacy table: ${lost_keys% }"
+  else
+    ok "old names" "every setting of $last_tag is still one or has a legacy row"
+  fi
 fi
 
 section "optional tool detection"

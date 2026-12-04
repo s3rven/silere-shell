@@ -562,14 +562,14 @@ Singleton {
         return entry ? root._coerce(entry, value) : false
     }
 
-    // folds only hand-typed ipc keys; schemaFor stays exact so a row's key: cannot match the wrong setting
+    // folds only hand-typed ipc keys, and answers a renamed one; schemaFor stays exact so a row's key: cannot match the wrong setting
     function _ipcKey(key: string): string {
         const trimmed = String(key || "").trim()
         if (root.schemaFor(trimmed)) return trimmed
         const fold = trimmed.toLowerCase()
         for (let i = 0; i < root.schema.length; i++)
             if (root.schema[i].k.toLowerCase() === fold) return root.schema[i].k
-        return trimmed
+        return SettingsMigrations.currentName(trimmed) || trimmed
     }
 
     function _coerced(s, v): var {

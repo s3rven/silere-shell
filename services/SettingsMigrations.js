@@ -4,13 +4,37 @@ function _copy(input) {
     return JSON.parse(JSON.stringify(input || {}))
 }
 
+// every renamed setting, with the schema that moved it. migrate() carries a file's value across at that step, and
+// silere get/set/toggle keep answering the old name through 2.x (docs/scripting.md). A key a release drops sits here
+// too, or ci-lint fails: without a row a settings file loses that value at its next save
+const legacy = [
+    { old: "windowTitleCenterGap", key: "barCenterInGap", v: 1 }
+]
+
+// the name a setting goes by now, following renames of renames; "" when it was never renamed. Case-blind, as typed
+function currentName(name) {
+    let now = ""
+    for (let hops = 0; hops < legacy.length; hops++) {
+        const fold = String(now || name).toLowerCase()
+        const row = legacy.find(r => r.old.toLowerCase() === fold)
+        if (!row) break
+        now = row.key
+    }
+    return now
+}
+
+function _renamed(input, version) {
+    const out = _copy(input)
+    for (const row of legacy) {
+        if (row.v !== version || out[row.old] === undefined) continue
+        if (out[row.key] === undefined) out[row.key] = out[row.old]
+        delete out[row.old]
+    }
+    return out
+}
+
 function _v0ToV1(input) {
     const out = _copy(input)
-
-    // windowTitleCenterGap originally controlled the same placement choice
-    if (out.barCenterInGap === undefined && out.windowTitleCenterGap !== undefined)
-        out.barCenterInGap = out.windowTitleCenterGap
-    delete out.windowTitleCenterGap
 
     // the two legacy booleans now represent one remembered underline mode
     if (out.underlineGlow === true && out.barBorderVisible === true)
@@ -89,7 +113,7 @@ function migrate(input, fromVersion, targetVersion) {
         }
         if (!step || step.to !== version + 1)
             throw new Error("no settings migration from v" + version)
-        value = step.apply(value)
+        value = step.apply(_renamed(value, step.to))
         version = step.to
         value.__version = version
         applied.push(version)

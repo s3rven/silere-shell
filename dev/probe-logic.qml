@@ -15643,6 +15643,14 @@ ShellRoot {
                 && ShellSettings._ipcKey(" osdTimeout ") === "osdTimeout"
                 && ShellSettings._ipcKey("noSuchSetting") === "noSuchSetting",
             "settings IPC trims hand-typed keys and folds known capitalization")
+        root._check(ShellSettings._ipcKey("windowTitleCenterGap") === "barCenterInGap"
+                && ShellSettings._ipcKey(" WindowTitleCenterGap") === "barCenterInGap",
+            "settings IPC answers a renamed setting by its old name, as docs/scripting.md promises through 2.x")
+        SettingsMigrations.legacy.push({ old: "barCenterInGap", key: "barCentered", v: 99 })
+        const renamedTwice = SettingsMigrations.currentName("windowtitlecentergap")
+        SettingsMigrations.legacy.pop()
+        root._check(renamedTwice === "barCentered" && SettingsMigrations.currentName("barHeight") === "",
+            "a setting renamed twice answers by either old name; one never renamed has no legacy name")
         root._check(ShellSettings.schema.every(s => s.scope === undefined || s.scope === "state" || s.scope === "machine")
                 && ShellSettings.schemaFor("dnd").scope === "state"
                 && ShellSettings.schemaFor("barMonitorIdentities").scope === "machine",

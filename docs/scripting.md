@@ -219,7 +219,8 @@ silere settings --changed      # silere ipc settings modified
 A rejected write names the values the key accepts, and a true/false setting also takes `on`, `off`, `yes` and
 `no`. The `list` filter matches a page name as well as a key, so `list clock` reaches `showSeconds`; through
 `silere ipc` the filter is required, and `""` lists every key. `silere set dnd on` and `silere set dnd off`
-switch Do Not Disturb without toggling it, and `silere get dnd` reads it.
+switch Do Not Disturb without toggling it, and `silere get dnd` reads it. A setting a later release renames keeps
+answering `get`, `set` and `toggle` by its old name through 2.x.
 
 ### Settings page names
 
