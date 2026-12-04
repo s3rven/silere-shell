@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import "../../../config"
 import "../../../services"
@@ -197,6 +198,23 @@ Item {
             width:  Math.min(trackText.implicitWidth, maxW)
             height: trackText.implicitHeight
             clip:   true
+            // while it slides, a cut edge fades out instead of halving a letter; each fade grows with how much is cut
+            // on its side, so the first and last letters stay whole through the holds
+            readonly property real _fadeWidth: Math.round(Settings.fontSize * 1.25)
+            readonly property real _cutStart: Math.min(_fadeWidth, Math.max(0, -trackText.x))
+            readonly property real _cutEnd: Math.min(_fadeWidth, Math.max(0, trackText.x + trackText.width - width))
+            layer.enabled: textClip._sliding
+            // drawn at twice the device pixels or more: a texture at the window's own 1.25 never meets the pixel grid,
+            // and its resample softened the title (measured offscreen: mean ink 160-178 against 190 at 2x and 192 direct)
+            readonly property real _layerScale: Math.max(2, Math.ceil(QsWindow.window ? QsWindow.window.devicePixelRatio : 1))
+            layer.textureSize: Qt.size(Math.ceil(width * _layerScale), Math.ceil(height * _layerScale))
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: _edgeMask
+                // a smooth step over the mask's alpha, so the gradient reads as a ramp, not a cut-out
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1
+            }
 
             property string _shown: ""
             // whole only while it moves: through the holds at its start it elides, not cut mid-letter by the clip
@@ -277,6 +295,15 @@ Item {
                 ScriptAction    { script: { textClip._shown = Media.label; trackText._shift = 0 } }
                 NumberAnimation { target: textClip; property: "opacity"; to: 1.0; duration: Motion.ms(150); easing.type: Easing.OutCubic }
             }
+        }
+
+        EdgeFadeMask {
+            id: _edgeMask
+            width: textClip.width
+            height: textClip.height
+            start: textClip._cutStart
+            end: textClip._cutEnd
+            layer.enabled: textClip._sliding
         }
     }
 
