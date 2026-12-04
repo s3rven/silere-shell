@@ -94,6 +94,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Every reading in Home's System card and the system monitor's dropdown keeps its caption beside its name at the
+  default text size; Memory moves to two lines only while swap joins it.
+- The busiest process under CPU and in the system monitor's hover is named without its process ID.
 - Record Screen in Quick actions no longer reads "Off" beside the other capture actions; while a recording runs it
   reads Stop Recording, with the recording's length.
 - A new profile starts with the bar the README shows: floating at two thirds of the screen's width, with its

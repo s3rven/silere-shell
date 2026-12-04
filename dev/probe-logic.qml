@@ -3627,9 +3627,9 @@ ShellRoot {
         const topNotYet = !SysInfo.topShown && w._parts[0].detail === "62%"
         SysInfo._applyTop(thirdTop)
         root._check(topNotYet && SysInfo.topShown && SysInfo.topName === "ffmpeg" && SysInfo.topPid === 41
-                && w._parts[0].detail === "62% · ffmpeg (41)" && w._parts[0].value === "62%"
+                && w._parts[0].detail === "62% · ffmpeg" && w._parts[0].value === "62%"
                 && w._parts[0].spoken === "CPU 62%, most by ffmpeg",
-            "the monitor's hover names the busiest process and its ID while the CPU is busy")
+            "the monitor's hover names the busiest process while the CPU is busy")
         const topOwner = ({})
         SysInfo._active = false
         SysInfo.requestTopProcess(topOwner, true)
@@ -14903,7 +14903,8 @@ ShellRoot {
             SysInfo.topName = "ffmpeg"; SysInfo.topPid = 41; SysInfo.topShown = true
             const busiestCaption = cpuRow ? cpuRow.sub : ""
             SysInfo.topShown = false
-            root._check(busiestCaption.endsWith("ffmpeg (41)") && cpuRow.sub.indexOf("ffmpeg") < 0,
+            root._check(busiestCaption.endsWith("ffmpeg") && busiestCaption.indexOf("(41)") < 0
+                    && cpuRow.sub.indexOf("ffmpeg") < 0,
                 "Home's CPU caption names the busiest process while it matters, beside the temperature")
             SysInfo.topShown = busiestWas[0]; SysInfo.topName = busiestWas[1]; SysInfo.topPid = busiestWas[2]
             const reduceWas = ShellSettings.reduceMotion

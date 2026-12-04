@@ -23,8 +23,7 @@ Pill {
     readonly property bool _busiestWanted: root.show && root._cpuOn && root.expanded
     on_BusiestWantedChanged: SysInfo.requestTopProcess(root, root._busiestWanted)
     Component.onDestruction: SysInfo.requestTopProcess(root, false)
-    readonly property string _busiest: root._cpu >= 0 && SysInfo.topShown
-        ? SysInfo.topName + " (" + SysInfo.topPid + ")" : ""
+    readonly property string _busiest: root._cpu >= 0 && SysInfo.topShown ? SysInfo.topName : ""
     // a part coming or going from the detail is not a reading that flickers: held for the shrink delay, a busiest
     // process going left 120 px of empty pill for 2.4 s. Another process taking its place is still held
     readonly property int _detailParts: (root._busiest.length > 0 ? 1 : 0) + (root._memOn && SysInfo.swapActive ? 2 : 0)

@@ -59,10 +59,15 @@ Item {
                     || labelPos.y + label.height + 3.5 > trackPos.y)
                 failures.push("slider heading is cut off or overlaps its track: " + row.label)
         }
-        for (const loader of [narrowVitals, wideVitals]) {
+        for (const loader of [dropdownVitals, narrowVitals, wideVitals]) {
             if (!loader.item) { failures.push("vitals fixture did not load"); continue }
             const rows = loader.item.rows.filter(child => child.value !== undefined && child.visible)
             if (rows.length !== 4) failures.push("vitals fixture must measure all four readings")
+            // at 100% type a caption at rest follows its label, in the system dropdown as on Home
+            const stacked = rows.filter(row => row.children.find(child => child.inline !== undefined)?.inline === false)
+            if (Config.Settings.fontSize === Config.Settings.fontSizeBase && stacked.length > 0)
+                failures.push(stacked.map(row => row.label).join(", ") + " caption drops under its label at "
+                    + loader.width + "px")
             const bars = rows.map(row => row.children.find(child => child.wavelength !== undefined))
             if (bars.some(bar => !bar || Math.abs(bar.width - bars[0].width) > 0.5
                     || Math.abs(bar.x - bars[0].x) > 0.5))
@@ -317,6 +322,13 @@ Item {
             onLoaded: item.beginReply()
         }
 
+        // the system dropdown, which widens with the type as its card does, then Home at fixed widths
+        Loader {
+            id: dropdownVitals
+            width: Math.max(320, Config.Metrics.snap4(320 * Config.Settings.fontSize / 12))
+            source: "../modules/menu/VitalsStrip.qml"
+            onLoaded: root.fillVitals(item)
+        }
         Loader { id: narrowVitals; width: 332; source: "../modules/menu/VitalsStrip.qml"; onLoaded: root.fillVitals(item) }
         Loader { id: wideVitals; width: 388; source: "../modules/menu/VitalsStrip.qml"; onLoaded: root.fillVitals(item) }
         ChoiceChipRow {

@@ -316,11 +316,11 @@ SettingsCard {
         // the bar's CPU glyph; the temperature it alerts on rides in the caption and tint
         glyph: "󰍛"
         label: "CPU"
-        captionReserve: "100° · Browser (12345)"
+        captionReserve: "100° · Web Browser"
         value: SysInfo.cpuReady ? Math.round(SysInfo.cpuPct * 100) + "%" : "—"
         sub: {
             const temp = CpuTemp.available ? Math.round(CpuTemp.reading) + "°" : ""
-            const busiest = SysInfo.topShown ? SysInfo.topName + " (" + SysInfo.topPid + ")" : ""
+            const busiest = SysInfo.topShown ? SysInfo.topName : ""
             return temp.length > 0 && busiest.length > 0 ? temp + " · " + busiest : temp + busiest
         }
         progress: SysInfo.cpuReady ? SysInfo.cpuPct : 0
@@ -345,7 +345,8 @@ SettingsCard {
         onActivated: root.foldToggled("memory")
         glyph: "󰘚"
         label: "Memory"
-        captionReserve: "999G used · 9.9G swap"
+        // room for swap only while it shows: reserved at rest, it put Memory alone on two lines
+        captionReserve: SysInfo.swapActive ? "999G used · 9.9G swap" : "999G used"
         value: SysInfo.memTotalKb > 0 ? Math.round(SysInfo.memPct * 100) + "%" : "—"
         // swap only joins the line while memory is actually stalling work, so a healthy machine stays quiet
         sub: SysInfo.memTotalKb > 0
