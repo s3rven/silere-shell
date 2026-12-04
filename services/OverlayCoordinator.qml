@@ -11,6 +11,27 @@ Singleton {
     property var _popups: []
     property int _openCount: 0
     readonly property bool anyOpen: root._openCount > 0
+    property int _openSerial: 0
+
+    // every bar, which a popup lets clicks through to: a click on another pill opens its popup in that one click,
+    // where it only closed the open one before (Hyprland's grab took it, as the full-screen catcher does elsewhere)
+    property var bars: []
+    function addBar(bar): void { if (root.bars.indexOf(bar) < 0) root.bars = root.bars.concat([bar]) }
+    function removeBar(bar): void { root.bars = root.bars.filter(b => b !== bar) }
+    // and a click there that opens nothing (the title, empty bar, a workspace) closes what was open, as any outside
+    // click does. A press arms it with the open count so far; the release checks after the widget under it has acted.
+    // Not the second click of a double click, which the clock and media keep from closing what their first opened
+    property int _barPressSerial: -1
+    property real _openedAt: 0
+    function barPressed(): void {
+        const repeat = Date.now() - root._openedAt < Qt.styleHints.mouseDoubleClickInterval
+        root._barPressSerial = root.anyOpen && !repeat ? root._openSerial : -1
+    }
+    function barReleased(): void {
+        const serial = root._barPressSerial
+        root._barPressSerial = -1
+        if (serial >= 0) Qt.callLater(() => { if (root.anyOpen && root._openSerial === serial) root.closeAll() })
+    }
 
     function _environmentBlocksControls(idle: bool, overview: bool): bool {
         return idle || overview
@@ -35,6 +56,8 @@ Singleton {
 
     function popupOpened(state): void {
         root._openCount++
+        root._openSerial++
+        root._openedAt = Date.now()
         // IPC and keybind requests can arrive after the environment edge that closed the surfaces, so reject re-entry until it becomes interactive
         if (root._environmentBlocksControls(Idle.isIdle, OverviewState.active)) {
             root.closeAll()

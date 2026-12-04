@@ -211,6 +211,9 @@ settings file carries its own `__version` and migrates separately.
 
 #### Bar, workspaces and tray fixes
 
+- With a dropdown or the calendar open, a click on another pill opens its own in that one click; the first click
+  only closed what was open, so moving from Wi-Fi to the volume took two. A click on the title or an empty stretch
+  of the bar still closes it, and a double click on the clock leaves the calendar open.
 - With two screens on Hyprland, a bar whose workspaces a rule places there (`workspace = 6, monitor:DP-2`) starts
   at its first one even before it is open: 6-10, where it used to show 7-11 once 6 had emptied. Another
   screen's workspaces stay off its bar.

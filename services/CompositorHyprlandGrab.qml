@@ -16,7 +16,7 @@ HyprlandFocusGrab {
     property real _closedAt: 0
     property real _reopenedAt: 0
 
-    windows: [popup.cardWindow]
+    windows: [popup.cardWindow].concat(OverlayCoordinator.bars)
     active: popup.open && !grab._retaking
     // so is the click a bar flip lands under the pointer (the second of a double click on Position): the card moved
     // away from it, and without a grab the tap guard swallows that click

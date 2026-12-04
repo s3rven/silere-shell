@@ -77,7 +77,18 @@ PanelWindow {
     readonly property bool ignoringTaps: _tapGuard.ignoring
 
     Item { id: _fillArea; anchors.fill: parent }
-    mask: Region { item: win.open && !win._grabsClicks ? _fillArea : null }
+    // the bar stays clickable through it, as through Hyprland's grab, so a click on another pill opens that one's popup
+    readonly property var _bar: OverlayCoordinator.bars.find(b => b.targetScreen === win.screen) ?? null
+    mask: Region {
+        item: win.open && !win._grabsClicks ? _fillArea : null
+        Region {
+            intersection: Intersection.Subtract
+            x: win._bar ? win._bar.inputRect.x : 0
+            y: win._bar ? win._bar.inputRect.y : 0
+            width: win._bar ? win._bar.inputRect.width : 0
+            height: win._bar ? win._bar.inputRect.height : 0
+        }
+    }
     // an empty region, not none: the popup's layer rule would otherwise blur the whole screen behind this window
     BackgroundEffect.blurRegion: Region { item: null }
 

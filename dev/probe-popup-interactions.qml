@@ -955,6 +955,12 @@ Item {
             f.popup._closeIfOutside(Qt.point(-5000, 40))
             root._check(!f.state.open, "a click on another monitor closes " + f.name)
 
+            const sub = f.popup.mask ? f.popup.mask.regions[0] : null
+            const r = bar.inputRect
+            root._check(f.popup._bar === bar && !!sub && sub.intersection === Intersection.Subtract && r.width > 0 && r.height > 0
+                    && sub.x === r.x && sub.y === r.y && sub.width === r.width && sub.height === r.height,
+                "the " + f.name + " outside catcher leaves the bar its clicks")
+
             const grab = f.popup._grab
             const grabbed = Compositor.popupGrab !== null
             root._check(grabbed === Compositor.isHyprland
@@ -967,8 +973,9 @@ Item {
                 grab._closedAt = 0
                 grab._reopenedAt = 0
                 f.state.open = true
-                root._check(grab.windows.length === 1 && grab.windows[0] === f.popup.cardWindow,
-                    "the " + f.name + " focus grab keeps the pointer for the card window")
+                root._check(grab.windows.length === 1 + OverlayCoordinator.bars.length && grab.windows[0] === f.popup.cardWindow
+                        && OverlayCoordinator.bars.includes(bar) && grab.windows.includes(bar),
+                    "the " + f.name + " focus grab keeps the pointer for the card window and every bar")
                 grab.cleared()
                 root._check(!f.state.open, "a cleared focus grab closes " + f.name)
                 // a toggle pressed fast reopens over the fading card, and Hyprland clears that grab with no input at all
@@ -1007,6 +1014,35 @@ Item {
                     "a click a bar flip lands outside " + f.name + " is swallowed with a grab too, and the next one closes it")
             }
         }
+    }
+
+    // with a popup open a click on the bar reaches the pill under it: one that opens another popup leaves that one open,
+    // one that opens nothing closes what was open, and a double click's second press closes nothing
+    function _checkBarClicks(): void {
+        const click = (between) => {
+            OverlayCoordinator.barPressed()
+            if (between) between()
+            OverlayCoordinator.barReleased()
+            input.wait(30)
+        }
+        CalendarState.open = true
+        click()
+        const repeatKept = CalendarState.open
+        OverlayCoordinator._openedAt = 0
+        click()
+        root._check(repeatKept && !CalendarState.open, "a bar click that opens nothing closes the open popup, not a double click's second")
+        CalendarState.open = true
+        OverlayCoordinator._openedAt = 0
+        click(() => ControlPopupState.toggleAt("volume", null, root.targetScreen))
+        root._check(ControlPopupState.open && ControlPopupState.kind === "volume" && !CalendarState.open,
+            "a bar click on another pill opens its popup in place of the open one")
+        OverlayCoordinator._openedAt = 0
+        click(() => ControlPopupState.toggleAt("network", null, root.targetScreen))
+        root._check(ControlPopupState.open && ControlPopupState.kind === "network",
+            "a bar click on another pill of the same dropdown switches it")
+        OverlayCoordinator.closeAll()
+        click()
+        root._check(!OverlayCoordinator.anyOpen, "a bar click with nothing open opens nothing")
     }
 
     Component {
@@ -1250,6 +1286,7 @@ Item {
         root._checkOriginRightClick()
         root._checkControlDropdown()
         root._checkDismissal()
+        root._checkBarClicks()
         root._checkTraySubmenus()
         root._checkHoldsPlace()
         root._checkReplyFocus()

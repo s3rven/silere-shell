@@ -48,7 +48,11 @@ PanelWindow {
         bar._grownOn = bar._grownSideGap >= 0 ? (bar.targetScreen?.name ?? "") : ""
         Metrics.setGrownSideGap(bar._grownOn, bar._grownSideGap)
     }
-    Component.onDestruction: Metrics.setGrownSideGap(bar._grownOn, -1)
+    Component.onCompleted: OverlayCoordinator.addBar(bar)
+    Component.onDestruction: {
+        Metrics.setGrownSideGap(bar._grownOn, -1)
+        OverlayCoordinator.removeBar(bar)
+    }
 
     // published out of band: some widget widths respond to bar width, so a direct parent-child binding loops
     Timer {
@@ -93,6 +97,11 @@ PanelWindow {
     exclusiveZone: bar.concealed && !Compositor.overviewIsLive ? 0 : bar._targetCoreHeight
     implicitHeight: 4 * Math.ceil((bar.surfaceHeight
         + bar.insetPad * bar.floatingProgress + bar.effectPad) / 4)
+
+    // where the bar takes clicks, in screen coordinates, for a popup's full-screen catcher to leave to it
+    readonly property rect inputRect: bar.concealed ? Qt.rect(0, 0, 0, 0)
+        : bar.atBottom ? Qt.rect(surface.x, (bar.targetScreen?.height ?? 0) - bar.height + surface.y, surface.width, bar.height - surface.y)
+        : Qt.rect(surface.x, 0, surface.width, surface.y + surface.height)
 
     mask: Region {
         item: bar.concealed ? null : surface
@@ -394,6 +403,16 @@ PanelWindow {
                 outlineColor: Theme.withAlpha(Theme.barLine,
                     Math.min(0.62, 0.20 * ShellSettings.barLineStrength))
             }
+        }
+    }
+
+    // above every widget, and passive: it sees each press on the bar without taking it from the widget under it
+    Item {
+        anchors.fill: parent
+        z: 1
+        PointHandler {
+            acceptedButtons: Qt.AllButtons
+            onActiveChanged: active ? OverlayCoordinator.barPressed() : OverlayCoordinator.barReleased()
         }
     }
 }
