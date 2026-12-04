@@ -305,6 +305,22 @@ ShellRoot {
         }
         ControlPopupState.close()
         root.wait(300)
+
+        // a menu opened by the pointer parks the keys on its card, so the first arrow reaches the open tab: with nothing
+        // focused, the arrows did nothing at all
+        MenuState.selectTab(MenuState.homeTab)
+        MenuState.toggleAt(100, root.screen0, null)
+        for (let i = 0; i < 60 && menu.popupCard.Window.activeFocusItem !== menu.popupCard; i++) root.wait(50)
+        const parked = menu.popupCard.Window.activeFocusItem === menu.popupCard
+        if (parked) {
+            const menuKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', menu.popupCard)
+            menuKeys.keyClick(Qt.Key_Down)
+            root.wait(150)
+        }
+        root.check(parked && railFocus() === "Home", "the first arrow in a menu the pointer opened reaches its tab ("
+            + (railFocus() || String(menu.popupCard.Window.activeFocusItem)) + ")")
+        MenuState.close()
+        root.wait(300)
     }
 
     Timer {

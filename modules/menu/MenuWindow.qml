@@ -203,7 +203,7 @@ FittedPopupWindow {
             panel._syncPageRetention()
             Qt.callLater(function() { panel._geometryReady = true })
             // a keybind open usually builds the window: the open edge came before it
-            if (MenuState.open && MenuState.keyboardEntry) Qt.callLater(rail.focusEntryTab)
+            if (MenuState.open) Qt.callLater(panel._focusOnOpen)
         }
 
         function _syncPageRetention(): void {
@@ -280,6 +280,25 @@ FittedPopupWindow {
             if (open) return
             _settlePageVisuals()
             powerOpen = false
+        }
+
+        // a keybind open starts the keys on the rail. A pointer open parks them on the card, and the first arrow moves
+        // them to the open tab, as Down does in a dropdown or the tray's menu; with nothing focused the arrows did nothing
+        function _focusOnOpen(): void {
+            if (!MenuState.open) return
+            if (MenuState.keyboardEntry) {
+                rail.focusEntryTab()
+                return
+            }
+            const focused = panel.Window.activeFocusItem
+            if (!focused || focused === panel.Window.contentItem) panel.forceActiveFocus()
+        }
+        Keys.onPressed: (event) => {
+            if (panel.Window.activeFocusItem !== panel
+                    || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+                    || [Qt.Key_Down, Qt.Key_Up, Qt.Key_Left, Qt.Key_Right].indexOf(event.key) < 0) return
+            event.accepted = true
+            rail.focusActiveTab()
         }
 
         function switchTab(idx: int): void {
@@ -390,7 +409,7 @@ FittedPopupWindow {
                 panel._navOpen = false
                 if (MenuState.open) {
                     _closedUnload.stop()
-                    if (MenuState.keyboardEntry) Qt.callLater(rail.focusEntryTab)
+                    Qt.callLater(panel._focusOnOpen)
                     panel._syncPageRetention()
                     // closeFinished is canceled when a close animation reverses; transient drawer state must not depend on that callback
                     panel.powerOpen = false

@@ -271,6 +271,8 @@ settings file carries its own `__version` and migrates separately.
 
 #### Menu, Home and settings fixes
 
+- The arrow keys work in a menu the pointer opened: the first one lands on the open tab, as after the menu key.
+  Until then nothing held the keys, so they did nothing.
 - Copy Text explains when it needs a Tesseract language pack or cannot write to the clipboard.
 - A screenshot that fails after you pick an area reports the reason in a notification and in `silere log`.
 - A popup opened again while it is still fading out, by a key pressed or a widget clicked several times in a row,
