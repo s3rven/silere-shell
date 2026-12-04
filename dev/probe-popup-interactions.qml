@@ -47,6 +47,11 @@ Item {
         return null
     }
 
+    function _layOut(item): void {
+        for (const child of item.children || []) root._layOut(child)
+        if (typeof item.forceLayout === "function") item.forceLayout()
+    }
+
     function _check(ok: bool, message: string): void {
         root._checks++
         if (!ok) console.warn("PROBE-FAIL popup interactions :: " + message)
@@ -541,6 +546,26 @@ Item {
         root._check(weather !== null && !weather.retry && weather.Accessible.role === Accessible.StaticText
                 && weather.Accessible.name.indexOf("Previous reading") < 0,
             "a successful forecast removes its retry state")
+        const midnight = new Date()
+        midnight.setHours(0, 0, 0, 0)
+        Weather.days = [1, 2, 3, 4].map(n => ({ at: new Date(midnight.getFullYear(), midnight.getMonth(),
+            midnight.getDate() + n).getTime(), high: 104, low: 83 + n, code: n === 4 ? 0 : 71 }))
+        ShellSettings.uiScale = ShellSettings.schemaFor("uiScale").max
+        input.wait(20)
+        // rows and columns lay out at a frame, which a probe card may never draw: inner ones first, as a frame would
+        if (weather) root._layOut(weather)
+        const lastLow = weather ? root._find(weather, item => item.text === "87°" && item.visible) : null
+        const lastLowEnd = lastLow ? lastLow.mapToItem(weather, lastLow.width, lastLow.height) : null
+        root._check(lastLowEnd !== null && lastLowEnd.y <= weather.height && lastLowEnd.x <= weather.width
+                && weather.Accessible.name.indexOf("Next days, ") > 0
+                && weather.Accessible.name.indexOf("Clear, high 104, low 87") > 0,
+            "the next four days fit under today's weather at the largest interface size, read in order")
+        Weather.days = []
+        ShellSettings.uiScale = 1
+        input.wait(20)
+        root._check(weather !== null && weather.Accessible.name.indexOf("Next days") < 0
+                && root._find(weather, item => item.text === "87°") === null,
+            "a forecast without its days shows no days strip")
         Weather._fetchedAt = 0
         Weather.failed = true
         Weather.failure = "Can't reach Open-Meteo"

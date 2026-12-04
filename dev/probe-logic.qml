@@ -4242,6 +4242,30 @@ ShellRoot {
                 && Weather.upcoming(ahead, new Date(2026, 10, 22, 7, 0).getTime()).length === 0
                 && Weather.upcoming(null, 0).length === 0,
             "forecast hours that have passed drop off a kept reading, and none left hides the strip")
+        root._check(Weather.forecastUrl(1, 2, false).indexOf("&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=5&") > 0,
+            "the calendar's next four days arrive in the same request as today's reading")
+        const daily = n => ({ daily: {
+            time: Array.from({ length: n }, (_, i) => stamp(new Date(2026, 11, 30 + i, 0)).slice(0, 10)),
+            temperature_2m_max: Array.from({ length: n }, (_, i) => 3.6 - i),
+            temperature_2m_min: Array.from({ length: n }, (_, i) => -1.4 - i),
+            weather_code: Array.from({ length: n }, (_, i) => i < 2 ? 3 : 71) } })
+        const days = Weather.parseDays(daily(5), 4)
+        root._check(days.length === 4 && days[0].at === new Date(2026, 11, 31).getTime()
+                && days[1].at === new Date(2027, 0, 1).getTime() && days[0].high === 3 && days[0].low === -2
+                && days[0].code === 3 && days[1].code === 71,
+            "the days strip starts tomorrow, across a new year, with each day's rounded high and low")
+        const holedDays = daily(5)
+        holedDays.daily.temperature_2m_min[2] = 9
+        const codeless = daily(5)
+        delete codeless.daily.weather_code
+        root._check(Weather.parseDays(daily(4), 4).length === 0 && Weather.parseDays(holedDays, 4).length === 0
+                && Weather.parseDays(codeless, 4).length === 0 && Weather.parseDays(null, 4).length === 0,
+            "a short, inverted or codeless daily answer shows no days rather than a strip with a hole")
+        root._check(Weather.daysAhead(days, new Date(2026, 11, 30, 23, 59).getTime()).length === 4
+                && Weather.daysAhead(days, new Date(2026, 11, 31, 0, 0).getTime()).length === 3
+                && Weather.daysAhead(days, new Date(2027, 0, 4, 9, 0).getTime()).length === 0
+                && Weather.daysAhead(null, 0).length === 0,
+            "a kept reading's days drop off at midnight, so today is never listed as a day ahead")
         root._check(Weather.hourLabel(21, false) === "21:00" && Weather.hourLabel(9, false) === "09:00"
                 && Weather.hourLabel(0, true) === "12 AM" && Weather.hourLabel(12, true) === "12 PM"
                 && Weather.hourLabel(21, true) === "9 PM",

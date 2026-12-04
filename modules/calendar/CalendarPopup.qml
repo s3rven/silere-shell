@@ -19,6 +19,55 @@ FittedPopupWindow {
 
     PopupShadow { card: card }
 
+    // one column of a forecast strip: when, then the sky and the temperature
+    component ForecastSlot: Column {
+        id: _fslot
+        property string label
+        property string glyph
+        property string temp
+        // a day's low: the sky then takes a line of its own, as a quarter of the card holds "-12° -18°" but no more
+        property string low
+        readonly property bool _stacked: _fslot.low.length > 0
+        spacing: 2
+        ShellText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: _fslot.label
+            color: Theme.menuTextDetail
+            font.pixelSize: Settings.fontCaption
+        }
+        ShellText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: _fslot._stacked
+            text: _fslot.glyph
+            color: Theme.withAlpha(Theme.text, 0.86)
+            font.pixelSize: Settings.fontSize + 2
+        }
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 5
+            ShellText {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !_fslot._stacked
+                text: _fslot.glyph
+                color: Theme.withAlpha(Theme.text, 0.86)
+                font.pixelSize: Settings.fontSize + 1
+            }
+            ShellText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: _fslot.temp
+                color: Theme.text
+                font.pixelSize: Settings.fontSize
+            }
+            ShellText {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: _fslot._stacked
+                text: _fslot.low
+                color: Theme.menuTextDetail
+                font.pixelSize: Settings.fontCaption
+            }
+        }
+    }
+
     FloatingPopupCard {
         id: card
         win: win
@@ -94,6 +143,10 @@ FittedPopupWindow {
 
         function _monthName(month: int): string {
             return card._locale.standaloneMonthName(month, Locale.LongFormat)
+        }
+
+        function _dayName(at: real, format: int): string {
+            return card._locale.standaloneDayName(new Date(at).getDay(), format)
         }
 
         function _dateLabel(day: date): string {
@@ -616,10 +669,16 @@ FittedPopupWindow {
                 readonly property bool retry: _weather.shown && Weather.failed && !Weather.loading
                 // the next hours under today's reading; shown checks the setting first, so nothing here creates the service
                 readonly property bool forecast: _weather.shown && Weather.hasData && Weather.upcomingHours.length > 0
+                // and the days after today under them
+                readonly property bool outlook: _weather.shown && Weather.hasData && Weather.upcomingDays.length > 0
                 readonly property int lineH: Metrics.rowHeightFor(38)
+                readonly property int stripH: Metrics.rowHeightFor(40)
+                // three lines of text grow three times what one row does, so the strip takes its columns' height
+                readonly property int daysH: Metrics.snap4Up(_days.height + 12)
                 visible: _weather.shown
                 width: parent.width
-                height: _weather.shown ? _weather.lineH + (_weather.forecast ? Metrics.rowHeightFor(40) : 0) : 0
+                height: _weather.shown ? _weather.lineH + (_weather.forecast ? _weather.stripH : 0)
+                    + (_weather.outlook ? _weather.daysH : 0) : 0
 
                 Accessible.role: _weather.retry ? Accessible.Button : Accessible.StaticText
                 Accessible.name: !_weather.shown ? ""
@@ -629,6 +688,8 @@ FittedPopupWindow {
                             ? ". Previous reading. " + (Weather.loading ? "Updating" : Weather.failure + ". Retry") : "")
                         + (_weather.forecast ? ". Later, " + Weather.upcomingHours.map(h => Weather.hourLabel(h.hour, ShellSettings.clock12h)
                             + " " + h.temp + Weather.unit + " " + Weather.conditionFor(h.code)).join(", ") : "")
+                        + (_weather.outlook ? ". Next days, " + Weather.upcomingDays.map(d => card._dayName(d.at, Locale.LongFormat)
+                            + " " + Weather.conditionFor(d.code) + ", high " + d.high + ", low " + d.low).join("; ") : "")
                     : Weather.loading ? "Updating weather"
                     : "Weather unavailable, " + Weather.failure + ". Retry"
                 Accessible.focusable: _weather.retry && CalendarState.open
@@ -707,40 +768,43 @@ FittedPopupWindow {
                 Loader {
                     y: _weather.lineH
                     width: parent.width
-                    height: parent.height - y
+                    height: _weather.stripH
                     active: _weather.forecast
                     sourceComponent: Row {
                         Repeater {
                             // a count, so a refresh with the same slots rebinds text instead of rebuilding columns
                             model: Weather.upcomingHours.length
-                            delegate: Column {
-                                id: _slot
+                            delegate: ForecastSlot {
+                                id: _hourSlot
                                 required property int index
-                                readonly property var hour: Weather.upcomingHours[_slot.index] ?? null
+                                readonly property var hour: Weather.upcomingHours[_hourSlot.index] ?? null
                                 width: Math.floor(_weather.width / Math.max(1, Weather.upcomingHours.length))
-                                spacing: 2
-                                ShellText {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    text: _slot.hour ? Weather.hourLabel(_slot.hour.hour, ShellSettings.clock12h) : ""
-                                    color: Theme.menuTextDetail
-                                    font.pixelSize: Settings.fontCaption
-                                }
-                                Row {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    spacing: 5
-                                    ShellText {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: _slot.hour ? Weather.glyphFor(_slot.hour.code, _slot.hour.isDay) : ""
-                                        color: Theme.withAlpha(Theme.text, 0.86)
-                                        font.pixelSize: Settings.fontSize + 1
-                                    }
-                                    ShellText {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: _slot.hour ? _slot.hour.temp + "°" : ""
-                                        color: Theme.text
-                                        font.pixelSize: Settings.fontSize
-                                    }
-                                }
+                                label: _hourSlot.hour ? Weather.hourLabel(_hourSlot.hour.hour, ShellSettings.clock12h) : ""
+                                glyph: _hourSlot.hour ? Weather.glyphFor(_hourSlot.hour.code, _hourSlot.hour.isDay) : ""
+                                temp: _hourSlot.hour ? _hourSlot.hour.temp + "°" : ""
+                            }
+                        }
+                    }
+                }
+
+                // a little apart from the hours, so a day's name does not read as the label of the hour above it
+                Loader {
+                    id: _days
+                    y: _weather.lineH + (_weather.forecast ? _weather.stripH : 0) + 4
+                    width: parent.width
+                    active: _weather.outlook
+                    sourceComponent: Row {
+                        Repeater {
+                            model: Weather.upcomingDays.length
+                            delegate: ForecastSlot {
+                                id: _daySlot
+                                required property int index
+                                readonly property var day: Weather.upcomingDays[_daySlot.index] ?? null
+                                width: Math.floor(_weather.width / Math.max(1, Weather.upcomingDays.length))
+                                label: _daySlot.day ? card._dayName(_daySlot.day.at, Locale.ShortFormat) : ""
+                                glyph: _daySlot.day ? Weather.glyphFor(_daySlot.day.code, true) : ""
+                                temp: _daySlot.day ? _daySlot.day.high + "°" : ""
+                                low: _daySlot.day ? _daySlot.day.low + "°" : ""
                             }
                         }
                     }

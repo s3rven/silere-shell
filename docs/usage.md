@@ -189,7 +189,8 @@ week numbers and weather are under Settings › Widgets › Clock.
 Weather is off by default. When on, the calendar and Home fetch the forecast from
 [Open-Meteo](https://open-meteo.com/) and reuse it for up to 30 minutes. Each request sends the coordinates of
 your time zone's main city, rounded to about a kilometre. Show on bar adds the temperature beside the clock, and
-the calendar shows the next twelve hours under today's reading. After a failed refresh the calendar shows the
+the calendar shows the next twelve hours and the next four days under today's reading, from the same request.
+After a failed refresh the calendar shows the
 previous reading, marked as old; click it to retry.
 
 ## Settings

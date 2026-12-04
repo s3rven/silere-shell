@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- With weather on, the calendar shows the next four days under the hours: each day's sky, high and low. They
+  come in the same request as today's reading.
 - The timer beside Keep Awake in Quick Actions offers one- and two-hour holds.
 - Pause the current quiet period from Quick Actions. Resume quiet hours brings the schedule back immediately.
 - A screenshot's notification shows the shot. It needs a notify-send with `--app-icon` (a recent libnotify);

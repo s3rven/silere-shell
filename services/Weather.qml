@@ -31,6 +31,9 @@ Singleton {
     property var hours: []
     readonly property int hourStep: 3
     readonly property int hourSlots: 4
+    // the days after today from the same answer ({ at, high, low, code }), empty unless all of them are sound
+    property var days: []
+    readonly property int daySlots: 4
     // the unit the shown reading came in: a switch keeps it until the new reading lands
     readonly property string unit: (root.hasData ? root._readingFahrenheit : root.fahrenheit) ? "°F" : "°C"
     readonly property string glyph: root.glyphFor(root.code, root.isDay)
@@ -95,7 +98,8 @@ Singleton {
         return "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2)
             + "&longitude=" + lon.toFixed(2)
             + "&current=temperature_2m,weather_code,is_day"
-            + "&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto"
+            + "&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=" + (root.daySlots + 1)
+            + "&timezone=auto"
             + "&hourly=temperature_2m,weather_code,is_day&forecast_hours=" + (root.hourStep * root.hourSlots + 1)
             + (fahrenheit ? "&temperature_unit=fahrenheit" : "")
     }
@@ -142,12 +146,36 @@ Singleton {
         return out.length === slots ? out : []
     }
 
+    // day 0 is today, already the high and low above, so the days start tomorrow; all or nothing, as the hours
+    function parseDays(data, slots: int): var {
+        const d = data?.daily
+        const times = d?.time, highs = d?.temperature_2m_max, lows = d?.temperature_2m_min, codes = d?.weather_code
+        if (![times, highs, lows, codes].every(a => Array.isArray(a))) return []
+        const out = []
+        for (let i = 1; out.length < slots && i < times.length; i++) {
+            const m = typeof times[i] === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(times[i]) : null
+            const high = highs[i], low = lows[i], code = codes[i]
+            if (!m || [high, low].some(v => typeof v !== "number" || !isFinite(v)) || high < low
+                    || !Number.isInteger(code) || root.conditionFor(code).length === 0) return []
+            out.push({ at: new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime(),
+                high: Math.round(high), low: Math.round(low), code: code })
+        }
+        return out.length === slots ? out : []
+    }
+
     // a failed refresh keeps the last reading, so hours read while online can pass while the strip still shows them;
     // only those still ahead count, by the shell's minute clock
     function upcoming(list, nowMs: real): var {
         return (list || []).filter(h => h.at > nowMs)
     }
     readonly property var upcomingHours: root.upcoming(root.hours, DateTime.minuteSample.getTime())
+    // and a kept reading's tomorrow becomes today at midnight
+    function daysAhead(list, nowMs: real): var {
+        const now = new Date(nowMs)
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+        return (list || []).filter(d => d.at > today)
+    }
+    readonly property var upcomingDays: root.daysAhead(root.days, DateTime.minuteSample.getTime())
 
     // the clock's own format: 21:00, or 9 PM
     function hourLabel(hour: int, twelveHour: bool): string {
@@ -224,6 +252,7 @@ Singleton {
             root.low = reading.low
             root.isDay = reading.isDay
             root.hours = root.parseHours(data, root.hourStep, root.hourSlots)
+            root.days = root.parseDays(data, root.daySlots)
             root._readingFahrenheit = fahrenheit
             root.place = place.name
             root._fetchedFor = key
@@ -329,6 +358,7 @@ Singleton {
         root._fetchedAt = 0
         root._fetchedFor = ""
         root.hours = []
+        root.days = []
         if (_zoneProc.running) {
             root._discardLookup = true
             _zoneProc.running = false
