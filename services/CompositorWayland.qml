@@ -15,6 +15,11 @@ QtObject {
     signal workspaceActivated(string output)
     signal overviewRaw(bool open)
 
+    // swaylock never sets logind's LockedHint, so Lock & sleep could only cancel the sleep
+    readonly property var caps: ({ perOutputWorkspaceIds: true, unconfirmedLock: true })
+    // no compositor IPC to spawn through; the installer starts the shell from the compositor's exec, in the session
+    function launch(argv): void { Quickshell.execDetached(argv) }
+    readonly property var exitCommand: []
     readonly property bool overviewActive: false
     readonly property Component popupGrab: null
     readonly property var specialOutputs: []
@@ -61,6 +66,7 @@ QtObject {
         return out
     }
     readonly property var activeToplevel: root.toplevels.find(window => window.focused) ?? null
+    readonly property bool activeFullscreen: !!(root.activeToplevel && root.activeToplevel.fullscreen)
 
     readonly property string focusedMonitor: {
         const active = root.activeToplevel

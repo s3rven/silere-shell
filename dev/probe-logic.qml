@@ -5711,7 +5711,7 @@ ShellRoot {
         ShellSettings.nightLightProvider = "hyprsunset"
         const hs = Settings.nightLightCommand(3400)
         // hyprsunset talks to Hyprland, so outside a Hyprland session it stays off even when installed
-        root._check(SystemTools.hasHyprsunset && Compositor.isHyprland
+        root._check(SystemTools.hasHyprsunset && Compositor.caps.hyprTools
                 ? hs.length === 3 && hs[0] === "hyprsunset" && hs[2] === "3400"
                 : hs.length === 0,
             "a named night light provider resolves only when that program is installed")
@@ -10058,7 +10058,7 @@ ShellRoot {
                 && Compositor.windowTitle("* notes") === "* notes"
                 && Compositor.windowTitle("\u2733") === "\u2733",
             "unsaved markers and a lone glyph stay in the window title")
-        const hypr = Compositor.isHyprland ? Compositor._be : null
+        const hypr = Compositor.backend === "hyprland" ? Compositor._be : null
         if (hypr) {
             const keyboardWas = { layout: hypr.keyboardLayout, revision: hypr._keyboardRevision, count: hypr.keyboardLayoutCount }
             const keyboardSnapshot = JSON.stringify({ keyboards: [null,

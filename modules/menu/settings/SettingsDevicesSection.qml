@@ -24,11 +24,11 @@ Column {
             label: auto.length > 0 ? "Automatic (" + auto + ")" : "Automatic (none found)" }]
         const named = [
             { value: "hyprsunset", label: "hyprsunset",
-              ok: Compositor.isHyprland && SystemTools.hasHyprsunset },
+              ok: Compositor.caps.hyprTools && SystemTools.hasHyprsunset },
             { value: "wlsunset",   label: "wlsunset",   ok: SystemTools.hasWlsunset   }
         ]
         for (let i = 0; i < named.length; i++) {
-            if (named[i].value === "hyprsunset" && !Compositor.isHyprland) continue
+            if (named[i].value === "hyprsunset" && !Compositor.caps.hyprTools) continue
             out.push({ value: named[i].value,
                 label: named[i].ok ? named[i].label : named[i].label + " (not installed)" })
         }
@@ -195,7 +195,7 @@ Column {
             visible: SystemTools.ready && Settings.nightLightTool.length === 0
             text: ShellSettings.nightLightProvider !== "auto"
                 ? "The chosen program is unavailable. Choose Automatic or install a compatible program."
-                : Compositor.isHyprland
+                : Compositor.caps.hyprTools
                     ? "Install hyprsunset or wlsunset to enable Night Light."
                     : "Install wlsunset to enable Night Light on this compositor."
         }

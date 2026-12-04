@@ -899,7 +899,15 @@ Item {
             surface.visible = false
         }
         // a nested niri never sizes a layer surface in this harness, which only leaves it unclicked
-        root._check(clicked > 0 || Compositor.isNiri, "the origin right click reached at least one sized window")
+        root._check(clicked > 0 || Compositor.backend === "niri", "the origin right click reached at least one sized window")
+        // the facade forwards what each backend declares, and the generic one claims none of Hyprland's or niri's
+        const caps = Compositor.caps
+        root._check(Compositor.backend === "hyprland"
+                ? caps.readsBinds && caps.hyprTools && Compositor.hasSpecialWorkspaces && Compositor.sharingSupported
+                : Compositor.backend !== "wayland" || caps.unconfirmedLock && Compositor.perOutputWorkspaceIds
+                    && !caps.hyprTools && !caps.readsBinds && !caps.screenshotEvents && !Compositor.overviewIsLive
+                    && !Compositor.sharingSupported && Compositor.exitCommand.length === 0 && !Session.canLockSleep,
+            "each backend's capabilities reach the facade, " + Compositor.backend + ": " + JSON.stringify(caps))
     }
 
     // a pill's dropdown builds its own kind's rows and no other's, so a brightness dropdown never scans for Wi-Fi
@@ -963,7 +971,7 @@ Item {
 
             const grab = f.popup._grab
             const grabbed = Compositor.popupGrab !== null
-            root._check(grabbed === Compositor.isHyprland
+            root._check(grabbed === (Compositor.backend === "hyprland")
                     && f.popup.anchors.right === !grabbed && f.popup.anchors.bottom === !grabbed
                     && (grab !== null) === grabbed,
                 f.name + " covers the screen to catch outside clicks only off hyprland, which has a focus grab instead")

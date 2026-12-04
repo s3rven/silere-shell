@@ -74,7 +74,7 @@ Singleton {
     }
 
     // hyprlock leads only where it is native; elsewhere the wlroots locker goes first
-    readonly property var _lockOrder: Compositor.isHyprland
+    readonly property var _lockOrder: Compositor.caps.hyprTools
         ? ["hyprlock", "swaylock", "gtklock", "loginctl"]
         : ["swaylock", "gtklock", "hyprlock", "loginctl"]
 
@@ -93,7 +93,7 @@ Singleton {
     function nightLightProviderArgv(name: string, temp: int): var {
         const t = Math.max(1000, Math.min(20000, Math.round(temp)))
         if (name === "hyprsunset")
-            return !Compositor.isHyprland || !SystemTools.hasHyprsunset ? []
+            return !Compositor.caps.hyprTools || !SystemTools.hasHyprsunset ? []
                 : root.hyprsunsetNeutral(t) ? ["hyprsunset", "-i"]
                 : ["hyprsunset", "-t", String(t)]
         // wlsunset interpolates between an unequal day and night pair and exits on an equal
@@ -109,7 +109,7 @@ Singleton {
 
     // hyprsunset needs a hyprland-only protocol
     readonly property string autoNightLightProvider:
-        Compositor.isHyprland && SystemTools.hasHyprsunset ? "hyprsunset"
+        Compositor.caps.hyprTools && SystemTools.hasHyprsunset ? "hyprsunset"
         : SystemTools.hasWlsunset ? "wlsunset" : ""
 
     readonly property string nightLightTool: {
@@ -208,10 +208,8 @@ Singleton {
         : SystemTools.hasLoginctl ? ["loginctl", "reboot"] : []
     readonly property list<string> poweroffCommand: SystemTools.hasSystemctl ? ["systemctl", "poweroff"]
         : SystemTools.hasLoginctl ? ["loginctl", "poweroff"] : []
-    // the compositor's own exit ends the session the way its quit keybind would
     readonly property list<string> logoutCommand: {
-        if (Compositor.isHyprland && SystemTools.hasHyprctl) return HyprDispatch.exitCommand()
-        if (Compositor.isNiri) return ["niri", "msg", "action", "quit", "--skip-confirmation"]
+        if (Compositor.exitCommand.length > 0) return Compositor.exitCommand
         const session = String(Quickshell.env("XDG_SESSION_ID") || "")
         return SystemTools.hasLoginctl && session.length > 0 ? ["loginctl", "terminate-session", session] : []
     }

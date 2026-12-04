@@ -109,7 +109,7 @@ AnchoredPopupState {
             // the optional-tool scan runs at startup; before it lands no tool looks installed
             if (!SystemTools.ready) return "error: still looking for a night light tool"
             if (!NightLight.toolAvailable)
-                return Compositor.isHyprland
+                return Compositor.caps.hyprTools
                     ? "error: night light needs hyprsunset or wlsunset"
                     : "error: night light needs wlsunset on this compositor"
             NightLight.toggle()

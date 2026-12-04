@@ -83,10 +83,6 @@ Singleton {
             "sh", root._text("exec", words.join(" "))].concat(argv)
     }
 
-    function launch(argv): void {
-        Quickshell.execDetached(root.launchCommand(argv))
-    }
-
     // chain in one sh: detached hyprctl processes land out of order, and --batch mangles the quoted lua-framework calls
     function dispatchPair(d1, a1, d2, a2): void {
         if (!SystemTools.ready || !SystemTools.hasHyprctl) return

@@ -32,7 +32,7 @@ Column {
     // a save while a read runs reads again once it ends; that read may have started before the change
     property bool _readAgain: false
     function load(): void {
-        if (!Compositor.isHyprland) return
+        if (!Compositor.caps.readsBinds) return
         if (_read.running) {
             root._readAgain = true
             return
@@ -71,12 +71,12 @@ Column {
 
     SectionLabel { label: "KEYBINDS"; first: true }
     HintText {
-        visible: !Compositor.isHyprland
-        text: Compositor.isNiri ? "niri lists its own with Mod + Shift + /." : "Read from Hyprland only; your compositor's config holds them."
+        visible: !Compositor.caps.readsBinds
+        text: Compositor.caps.bindsHint || "Read from Hyprland only; your compositor's config holds them."
     }
 
     SettingsCard {
-        visible: Compositor.isHyprland
+        visible: Compositor.caps.readsBinds
 
         Item {
             width: parent.width
@@ -193,7 +193,7 @@ Column {
     }
 
     HintText {
-        visible: Compositor.isHyprland && root.loaded
+        visible: Compositor.caps.readsBinds && root.loaded
         text: root.failure.length > 0 ? root.failure
             : root.rows.length === 0 ? "Hyprland reports no keybinds."
             : root.shown.length === 0 ? "No keybind matches."
@@ -202,7 +202,7 @@ Column {
         textColor: root.failure.length > 0 ? Theme.menuTextWarning : Theme.menuTextDetail
     }
     HintText {
-        visible: Compositor.isHyprland && root.loaded && root.failure.length === 0 && root.unnamed > 0
+        visible: Compositor.caps.readsBinds && root.loaded && root.failure.length === 0 && root.unnamed > 0
             && root.query.trim().length === 0
         text: (root.unnamed === root.rows.length ? "No bind has a description, so each is named by what it does."
                 : root.unnamed === 1 ? "One bind has no description, so it is named by what it does."
@@ -211,9 +211,9 @@ Column {
                 : " To name one, write it as bindd = SUPER, Q, Terminal, exec, kitty.")
     }
 
-    SectionLabel { visible: Compositor.isHyprland && root.loaded && root.failure.length === 0; label: "SILERE SHORTCUTS" }
+    SectionLabel { visible: Compositor.caps.readsBinds && root.loaded && root.failure.length === 0; label: "SILERE SHORTCUTS" }
     SettingsCard {
-        visible: Compositor.isHyprland && root.loaded && root.failure.length === 0
+        visible: Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
 
         Repeater {
             model: root.suggestions
@@ -238,7 +238,7 @@ Column {
         }
     }
     HintText {
-        visible: Compositor.isHyprland && root.loaded && root.failure.length === 0
+        visible: Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
         text: "Paste a copied line into " + (root.lua ? "hyprland.lua" : "hyprland.conf")
             + " and save: Hyprland applies it at once."
     }

@@ -9,6 +9,11 @@ import "../config"
 
 QtObject {
     id: root
+    readonly property var caps: ({ hasSpecialWorkspaces: true, hyprTools: true, readsBinds: true })
+    readonly property bool sharingSupported: true
+    readonly property bool activeFullscreen: !!(root.activeToplevel && root.activeToplevel.fullscreen)
+    readonly property var exitCommand: SystemTools.hasHyprctl ? HyprDispatch.exitCommand() : []
+    function launch(argv): void { Quickshell.execDetached(HyprDispatch.launchCommand(argv)) }
     property string keyboardLayout: ""
     // 0 = not read yet; Hyprland lists the main keyboard's layouts comma-separated ("us,de")
     property int keyboardLayoutCount: 0

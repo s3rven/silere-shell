@@ -140,6 +140,7 @@ pragma Singleton
 import Quickshell
 Singleton {
     property var commands: []
+    property var caps: ({})
     function launch(command) { commands = commands.concat([command]) }
 }
 EOF

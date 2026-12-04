@@ -123,7 +123,7 @@ Column {
         if (!SystemTools.hasBrightnessctl && SystemTools.hasBacklight) tool("󰃟", "Brightness control", "brightnessctl")
         if (Settings.nightLightTool.length === 0) {
             if (ShellSettings.nightLightProvider === "auto")
-                tool("󰖙", "Night Light", Compositor.isHyprland ? "hyprsunset" : "wlsunset")
+                tool("󰖙", "Night Light", Compositor.caps.hyprTools ? "hyprsunset" : "wlsunset")
             else
                 add(attention, "󰖙", "Night Light unavailable",
                     "Selected program cannot run", "Choose", false, "devices", Theme.warning)
@@ -139,7 +139,7 @@ Column {
         if (Settings.lockCommand.length === 0
                 || ShellSettings.lockProvider === "auto" && Settings.autoLockProvider === "loginctl") {
             if (ShellSettings.lockProvider === "auto")
-                tool("󰌾", "Screen lock", Compositor.isHyprland ? "hyprlock" : "swaylock")
+                tool("󰌾", "Screen lock", Compositor.caps.hyprTools ? "hyprlock" : "swaylock")
             else
                 add(attention, "󰌾", "Screen lock unavailable",
                     ShellSettings.lockProvider === "custom" ? "Custom command is empty or invalid"

@@ -21,14 +21,18 @@ Singleton {
         // any other compositor through the standard protocols; off Wayland (the offscreen probes) Quickshell aborts on them
         return Qt.platform.pluginName === "wayland" ? "wayland" : "none"
     }
-    readonly property bool isNiri: backend === "niri"
-    readonly property bool isHyprland: backend === "hyprland"
-
-    readonly property bool hasSpecialWorkspaces: isHyprland
-    readonly property bool perOutputWorkspaceIds: isNiri || backend === "wayland"
-    readonly property bool overviewIsLive: isNiri
-
     readonly property var _be: _backend.item
+
+    // what a backend offers past the contract, a key it leaves out reading false: hyprTools (hyprsunset's protocol,
+    // hyprlock native), readsBinds (else bindsHint says where), screenshotEvents (it reports its own), lazyTitles
+    // (refreshToplevels flushes held titles), unconfirmedLock (its lockers never tell logind), and the three below
+    // every key starts false here, so a raw read is a bool even on a backend (or a probe) that never names it
+    readonly property var caps: Object.assign({ hasSpecialWorkspaces: false, perOutputWorkspaceIds: false,
+        overviewIsLive: false, hyprTools: false, readsBinds: false, bindsHint: "", screenshotEvents: false,
+        lazyTitles: false, unconfirmedLock: false }, _be && _be.caps ? _be.caps : {})
+    readonly property bool hasSpecialWorkspaces: !!caps.hasSpecialWorkspaces
+    readonly property bool perOutputWorkspaceIds: !!caps.perOutputWorkspaceIds
+    readonly property bool overviewIsLive: !!caps.overviewIsLive
 
     readonly property var workspaces:         _be ? _be.workspaces : []
     readonly property var toplevels:          _be ? _be.toplevels : []
@@ -48,7 +52,7 @@ Singleton {
     readonly property var workspaceHomes:     _be && _be.workspaceHomes ? _be.workspaceHomes : ({})
     readonly property string keyboardLayout: _be && _be.keyboardLayout !== undefined ? _be.keyboardLayout : ""
     readonly property int keyboardLayoutCount: _be && _be.keyboardLayoutCount !== undefined ? _be.keyboardLayoutCount : 0
-    readonly property bool sharingSupported: root.isHyprland || !!(_be && _be.sharingSupported)
+    readonly property bool sharingSupported: !!(_be && _be.sharingSupported)
     // the keymap a Hyprland submap has switched to ("resize"), empty in the normal one; niri has none
     readonly property string submap: _be && _be.submap !== undefined ? _be.submap : ""
     function leaveSubmap(): void {
@@ -59,8 +63,9 @@ Singleton {
         if (Quickshell.env("SILERE_SANDBOX") !== "1" && root._be && root._be.cycleKeyboardLayout)
             root._be.cycleKeyboardLayout()
     }
-    readonly property bool activeFullscreen: isNiri ? !!(_be && _be.activeFullscreen)
-        : !!(activeToplevel && activeToplevel.fullscreen)
+    readonly property bool activeFullscreen: !!(_be && _be.activeFullscreen)
+    // the compositor's own exit ends the session the way its quit keybind would; empty where it has none
+    readonly property var exitCommand: _be ? _be.exitCommand : []
 
     // why a translucent surface would show no blur, empty when nothing is known to stop it; niri has no check
     readonly property string blurBlocker: _be && _be.blurBlocker !== undefined ? _be.blurBlocker : ""
@@ -166,9 +171,7 @@ Singleton {
         if (!argv || argv.length === 0) return
         const words = []
         for (let i = 0; i < argv.length; i++) words.push(String(argv[i]))
-        if (root.isHyprland) HyprDispatch.launch(words)
-        else if (root.isNiri)
-            Quickshell.execDetached(["sh", "-c", "niri msg action spawn -- \"$@\" >/dev/null 2>&1 || exec \"$@\"", "sh"].concat(words))
+        if (root._be) root._be.launch(words)
         else Quickshell.execDetached(words)
     }
 
@@ -176,9 +179,8 @@ Singleton {
     // rawEvent subscription have to be live before anything asks for a workspace
     Loader {
         id: _backend
-        source: root.isNiri ? "CompositorNiri.qml"
-              : root.isHyprland ? "CompositorHyprland.qml"
-              : root.backend === "wayland" ? "CompositorWayland.qml" : ""
+        source: ({ niri: "CompositorNiri.qml", hyprland: "CompositorHyprland.qml",
+            wayland: "CompositorWayland.qml" })[root.backend] ?? ""
     }
 
     Connections {

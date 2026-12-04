@@ -17,7 +17,7 @@ Column {
         || ShellSettings.underlineNetGlow
         || (Battery.available && ShellSettings.underlineBattGlow)
         || (!CpuTemp.sensorMissing && ShellSettings.underlineTempGlow)
-        || (((SystemTools.hasInotifywait && !Screenshot.watcherRetired) || Compositor.isNiri)
+        || (((SystemTools.hasInotifywait && !Screenshot.watcherRetired) || Compositor.caps.screenshotEvents)
             && ShellSettings.underlineScreenshotGlow)
 
     function _setEnabled(enabled) {
@@ -132,11 +132,11 @@ Column {
                             glyph: "󰄀"; label: "Screenshots"
                             key: "underlineScreenshotGlow"
                             // niri reports its own screenshots; elsewhere a folder watcher sees them land
-                            available: !SystemTools.ready || SystemTools.hasInotifywait || Compositor.isNiri
+                            available: !SystemTools.ready || SystemTools.hasInotifywait || Compositor.caps.screenshotEvents
                             dependsNote: "No inotify-tools"
                         }
                         HintText {
-                            visible: SystemTools.hasInotifywait && Screenshot.watcherRetired && !Compositor.isNiri
+                            visible: SystemTools.hasInotifywait && Screenshot.watcherRetired && !Compositor.caps.screenshotEvents
                             text: "Create ~/Pictures/Screenshots, then press Refresh in Settings › System › Overview."
                         }
                         HintText {
