@@ -1545,6 +1545,18 @@ ShellRoot {
         MenuState.close()
         MenuState.selectTab(was.tab)
         if (was.open) MenuState.openAt(was.x, was.screen, was.anchor)
+        const kindWas = ControlPopupState.kind
+        ControlPopupState.kind = "volume"
+        ControlPopupState.open = true
+        OsdBarState.show("volume", "", 0.5, "50%", false)
+        OsdBarState.show("brightness", "", 0.5, "50%", false)
+        const underVolume = OsdBarState._entryIndex("volume") < 0 && OsdBarState._entryIndex("brightness") >= 0
+        ControlPopupState.open = false
+        OsdBarState.show("volume", "", 0.5, "50%", false)
+        root._check(underVolume && OsdBarState._entryIndex("volume") >= 0,
+            "the volume OSD stays quiet while the volume dropdown shows its slider, and only then")
+        ControlPopupState.kind = kindWas
+        OsdBarState._clearEntries()
         OsdBarState._armed = was.armed
     }
 

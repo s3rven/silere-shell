@@ -357,6 +357,8 @@ settings file carries its own `__version` and migrates separately.
 
 #### Sound and media fixes
 
+- The volume and brightness OSD stays away while that pill's dropdown is open, as it does over Home: a volume key or
+  a scroll moved the dropdown's slider and popped a second one under the bar.
 - With the visualizer under the bar or in its centre, Playback status no longer draws a progress line under the media
   widget as well; the wave already dims past the play position, as it does in the media widget.
 - A long media title shows an ellipsis while it waits to scroll, not a letter cut in half.
