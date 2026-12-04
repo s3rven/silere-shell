@@ -570,13 +570,18 @@ Item {
                 asynchronous: true
             }
 
-            Item {
+            // clipped only while it scrolls, its cut edges fading
+            EdgeFadeClip {
                 x: root._iconSpan
                 width: root._measuredContentWidth
                 height: parent.height
                 clip: root._marqueeLive
+                active: root._marqueeLive
+                contentX: _titleText.x
+                contentWidth: _titleText.width
 
                 ShellText {
+                    id: _titleText
                     // a Hebrew or Arabic title starts at the right edge, so its scroll runs the other way
                     x: !root._marqueeLive ? 0 : root._rtl ? -root._overflow - root._scrollX : root._scrollX
                     anchors.verticalCenter: parent.verticalCenter

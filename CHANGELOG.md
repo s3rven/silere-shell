@@ -94,7 +94,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
-- A long track title fades out at the bar's edge while it scrolls, instead of cutting a letter in half.
+- A long track title, and a window title scrolling under the pointer, fade out at their edges as they move,
+  instead of cutting a letter in half.
 - Every reading in Home's System card and the system monitor's dropdown keeps its caption beside its name at the
   default text size; Memory moves to two lines only while swap joins it.
 - The busiest process under CPU and in the system monitor's hover is named without its process ID.
