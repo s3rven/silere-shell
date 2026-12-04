@@ -115,7 +115,7 @@ AnchoredPopupState {
         theme: "accent wallpaper palette colors transparency transparent frosted matugen dark light mode black base border outline",
         interface: "font typeface text size bigger larger smaller zoom icons scale accessibility animations contrast menu groups",
         keybinds: "shortcuts hotkeys bindings binds cheatsheet hyprland screenshot recording",
-        devices: "display monitor screen multi primary brightness ddc ddcutil external backlight keyboard light bluetooth controller adapter lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay",
+        devices: "display monitor screen multi second external primary brightness ddc ddcutil external backlight keyboard light bluetooth controller adapter lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay",
         surface: "bar position top bottom size shape corners rounded floating margin tooltip",
         underline: "underline glow screenshot pulse activity",
         separators: "spacing gaps padding dividers compact",
@@ -126,7 +126,7 @@ AnchoredPopupState {
         popups: "notifications popup quiet hours do not disturb dnd critical",
         history: "notification history retention saved muted mute apps clear limit",
         osd: "on screen display volume sound audio brightness feedback popup integrated floating",
-        warnings: "battery cpu temperature hot overheating critical alerts threshold",
+        warnings: "battery cpu temperature hot overheating critical alerts threshold disk storage space full",
         updates: "updates version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems"
     })
 
@@ -149,6 +149,9 @@ AnchoredPopupState {
         notifDefaultTimeout: "notification popup timeout",
         calendarWeekStart: "first day",
         weatherEnabled: "location forecast rain snow sunny",
+        systemShowMemory: "ram",
+        barRadius: "rounded corners radius",
+        updatesWidget: "flatpak",
         nightLightProvider: "nightlight warm sunset sunrise redshift",
         // off shows the battery percentage and other readings all the time
         valuesOnHover: "battery percentage",

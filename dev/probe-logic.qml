@@ -9472,7 +9472,9 @@ ShellRoot {
                 && top("disable animations").key === "reduceMotion" && top("turn off blur").key === "surfaceBlur"
                 && top("bar bottom").key === "barPosition" && top("font size").key === "uiScale"
                 && top("screenshot shortcut").section === "keybinds" && top("forecast").key === "weatherEnabled"
-                && top("rain").key === "weatherEnabled",
+                && top("rain").key === "weatherEnabled" && top("disk").section === "warnings"
+                && top("ram").key === "systemShowMemory" && top("rounded corners").key === "barRadius"
+                && top("second monitor").section === "devices" && top("flatpak").key === "updatesWidget",
             "common settings tasks reveal the control or page that can do them")
         root._check(ShellSettings.schema.every(e => !e.l || e.sec.split(",").every(sec =>
                 MenuState.searchSettings(e.l).some(row => row.section === sec && row.key === e.k))),
