@@ -404,6 +404,8 @@ settings file carries its own `__version` and migrates separately.
 
 #### Hooks, commands, install and updates fixes
 
+- `silere try` on a desktop without Hyprland or niri, such as Sway or labwc, says how to see Silere there with
+  `silere run`, instead of calling Hyprland and niri the only compositors it runs on.
 - The package card reports an update that stops before its transaction starts, and the terminal says how to close it.
 - When only Flatpak updates are pending, the package list's Update button runs Flatpak directly.
 - Moving the checkout by hand after an update no longer leaves every later update check failing on its rollback record.

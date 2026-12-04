@@ -226,7 +226,7 @@ COMPOSITOR=""
 if [ -n "${NIRI_SOCKET:-}" ] && command -v niri >/dev/null 2>&1; then COMPOSITOR=niri
 elif command -v Hyprland >/dev/null 2>&1; then COMPOSITOR=Hyprland
 elif command -v niri >/dev/null 2>&1; then COMPOSITOR=niri
-else _die "the preview needs Hyprland or niri installed, the compositors Silere runs on"
+else _die "the preview runs in a Hyprland or niri window, and neither is installed. To see Silere on this desktop instead: bash $(_sh_word "$ROOT/scripts/silere") run (Ctrl+C ends it)"
 fi
 
 if command -v fc-list >/dev/null 2>&1; then
