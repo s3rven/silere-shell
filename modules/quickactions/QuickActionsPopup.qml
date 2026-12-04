@@ -424,10 +424,12 @@ FittedPopupWindow {
                 id: _recordRow
                 visible: Capture.canRecord
                 glyph: Capture.recording ? "󰙦" : "󰑋"
-                label: "Record Screen"
+                // an action like the rows around it, until a recording runs: then it stops that one, its length beside
+                label: Capture.recording ? "Stop Recording" : "Record Screen"
+                checkable: false
                 active: Capture.recording
                 error: Capture.recording
-                stateText: Capture.recording ? Capture.elapsedText : "Off"
+                stateText: Capture.recording ? Capture.elapsedText : ""
                 onTriggered: { QuickActionsState.close(); Capture.toggleRecording() }
             }
             QuickActionRow {

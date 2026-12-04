@@ -94,6 +94,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Record Screen in Quick actions no longer reads "Off" beside the other capture actions; while a recording runs it
+  reads Stop Recording, with the recording's length.
 - A new profile starts with the bar the README shows: floating at two thirds of the screen's width, with its
   outline, at the compact height, and with the system monitor's rings. Shell shadows stay off until you turn them on.
   A settings file from an earlier version keeps the bar it had (settings schema 7); Restore default settings in
