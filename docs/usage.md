@@ -119,7 +119,7 @@ oldest one first.
 |---|---|
 | Hold back one app | Mute on its history page. Its popups go straight to history. Unmute there or under Muted apps in Settings › Feedback › History. |
 | Hold back everything | Do Not Disturb in Home or Quick actions, or `silere toggle dnd`. It can end after an hour or when quiet hours end, and Scheduled Do Not Disturb in Settings › Feedback › Notifications sets quiet hours. Let critical through decides whether critical ones still show. |
-| Let popups through during this quiet period | Use Pause quiet hours in Quick Actions. The pause ends with the current quiet period. Use Resume quiet hours to end it early. |
+| Let popups through during this quiet period | Use Pause quiet hours in Quick actions. The pause ends with the current quiet period. Use Resume quiet hours to end it early. |
 | Clear the popups at once | Clear all, shown with two or more popups, or `silere dismiss all`. History keeps them. |
 | Hide content while presenting | Presentation Mode, in Quick actions or Do Not Disturb's options. It hides every notification's content, critical ones included, and keeps the screen awake until you turn it off. |
 | Keep popups off a shared screen | On by default where the compositor reports screen sharing; a red mark sits beside the clock while you share. Hide while sharing screen turns it off. |
@@ -160,7 +160,7 @@ that need a PIN, and Controller picks one of several Bluetooth adapters.
 | CPU, memory and disk | The CPU row names the busiest process while the CPU is busy. Click CPU or memory to list what uses the most, refreshed every two seconds, with your system monitor a row below; click disk to open the monitor. Click a process for End, which asks every process under that name to quit; one still listed after that offers Force quit. The list keeps its order while a row is open. Silere and the compositor have no End. |
 | Battery | Click it for the last 24 hours of charge (plugged-in time shaded, from UPower's history; needs `busctl`), health, stored energy and power draw, per battery or UPS. |
 | Charge limit | In the battery details when UPower supports it; Charge to full once, offered while plugged in, turns it off until you unplug. Needs `busctl`; Lenovo's conservation mode needs UPower 1.90.10 or newer. |
-| Keep Awake | Click the timer beside Keep Awake in Quick Actions to hold the screen awake for one or two hours. Click the main row to turn the hold on or off. |
+| Keep Awake | Click the timer beside Keep Awake in Quick actions to hold the screen awake for one or two hours. Click the main row to turn the hold on or off. |
 
 None of these ask for administrator rights.
 

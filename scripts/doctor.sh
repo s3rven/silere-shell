@@ -357,11 +357,11 @@ if command -v fc-list >/dev/null 2>&1; then
     fi
 fi
 optional_tool inotifywait "screenshot feedback + Hyprland restart recovery"
-optional_tool grim "Screenshot and Copy Text in Quick Actions"
+optional_tool grim "Screenshot and Copy Text in Quick actions"
 optional_tool slurp "region picker for screenshots, recording and Copy Text"
-optional_tool wf-recorder "Record Screen and Record with Sound in Quick Actions"
-optional_tool hyprpicker "Pick Color in Quick Actions"
-optional_tool tesseract "Copy Text in Quick Actions (also needs a language pack)"
+optional_tool wf-recorder "Record Screen and Record with Sound in Quick actions"
+optional_tool hyprpicker "Pick Color in Quick actions"
+optional_tool tesseract "Copy Text in Quick actions (also needs a language pack)"
 optional_tool wl-copy "copy screenshots, colors and text to the clipboard"
 optional_tool nmcli "VPN indicator + saved VPN controls"
 if compgen -G '/sys/class/bluetooth/hci*' >/dev/null; then
