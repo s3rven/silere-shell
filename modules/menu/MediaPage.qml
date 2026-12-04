@@ -343,12 +343,17 @@ PageShell {
             opacity: root._textOpacity
             transform: Translate { y: root._textSlide }
 
-            Item {
+            EdgeFadeClip {
                 id: _titleClip
                 x: 4
                 width: parent.width - 8
                 height: _titleText.implicitHeight
                 clip: _titleText.x < 0 || _titleScroll.running
+                // its cut edges fade while it scrolls, as the bar's titles do
+                active: _titleClip.clip
+                contentX: _titleText.x
+                contentWidth: _titleText.width
+                fadeWidth: Math.round(_titleText.font.pixelSize * 1.25)
                 readonly property real _overflow: Math.max(0, _titleText.implicitWidth - width)
                 readonly property int _slideMs: Math.max(900, Math.round(_overflow / 38 * 1000))
                 // a slide under way keeps the distance it started with
