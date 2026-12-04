@@ -9,6 +9,7 @@ if [ "$#" -eq 1 ] && [ "$1" = --json ]; then
     exec bash "$ROOT/scripts/doctor-json.sh"
 fi
 source "$ROOT/scripts/lib/xdg.sh"
+source "$ROOT/scripts/lib/compositor.sh"
 source "$ROOT/scripts/lib/qml-modules.sh"
 source "$ROOT/scripts/lib/ui.sh"
 source "$ROOT/scripts/lib/crash.sh"
@@ -154,11 +155,8 @@ else
     fail "Quickshell" "installed but could not start: ${qs_text%%$'\n'*}"
 fi
 
-compositor=""
-if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then compositor="Hyprland"
-elif [ -n "${NIRI_SOCKET:-}" ]; then compositor="niri"
-fi
-if [ "$compositor" = Hyprland ]; then
+compositor="$(_silere_compositor)"
+if [ "$compositor" = hyprland ]; then
     if command -v hyprctl >/dev/null 2>&1 && hyprctl monitors >/dev/null 2>&1; then
         ok "compositor" "Hyprland IPC reachable"
         hypr_version="$(hyprctl version -j 2>/dev/null \
@@ -180,7 +178,7 @@ elif [ "$compositor" = niri ]; then
         ok "compositor" "niri IPC reachable"
     else fail "compositor" "niri session detected but IPC is unavailable"
     fi
-elif [ -n "${WAYLAND_DISPLAY:-}" ]; then
+elif [ "$compositor" = wayland ]; then
     info "compositor" "${XDG_CURRENT_DESKTOP:-not Hyprland or niri}: workspaces through ext-workspace where it has it"
 else
     warn "compositor" "no Wayland session detected"
@@ -462,7 +460,7 @@ else warn "autostart" "no compositor entry or enabled user service found"
 fi
 
 # a bind that runs qs ipc starts a process on every press; named only once the running shell holds silere:menu
-if [ "$compositor" = Hyprland ] && [ -n "$config_home" ] \
+if [ "$compositor" = hyprland ] && [ -n "$config_home" ] \
         && [[ "$(hyprctl globalshortcuts 2>/dev/null)" == *"silere:menu "* ]]; then
     old_bind="$(grep -rnE --include='*.conf' --include='*.lua' '^[[:space:]]*[^#[:space:]-].*call menu toggle' \
         "$config_home/hypr" 2>/dev/null | head -n 1)" || old_bind=""

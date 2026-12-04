@@ -175,6 +175,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- `silere doctor`, the updater and the installer ask which compositor runs in the shell's own order, so with niri
+  nested in Hyprland they judge niri, as the bar does. `silere doctor --json` names any other compositor `wayland`.
 #### Notifications fixes
 
 - A notification that repeats word for word, such as an agent's "waiting for your input", no longer shows its text

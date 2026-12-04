@@ -6,6 +6,7 @@ export LC_ALL=C
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT/scripts/lib/xdg.sh"
+source "$ROOT/scripts/lib/compositor.sh"
 _silere_refuse_elevated silere-update
 source "$ROOT/scripts/lib/qml-modules.sh"
 source "$ROOT/scripts/lib/unit.sh"
@@ -491,9 +492,9 @@ _check_release_manifest() {
     _manifest_compositors_valid "$release_manifest" \
         || _release_fail "$mode" "$release_tag has an invalid compositor list"
 
-    if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then compositor=hyprland
-    elif [ -n "${NIRI_SOCKET:-}" ]; then compositor=niri
-    fi
+    # a release names the compositors it has its own backend for; any other one runs on the standard protocols
+    compositor="$(_silere_compositor)"
+    case "$compositor" in hyprland|niri) ;; *) compositor="" ;; esac
     if [ -n "$compositor" ] && ! grep -Eq "\"compositors\"[^]]*\"$compositor\"" <<<"$release_manifest"; then
         _release_fail "$mode" "$release_tag does not support the active $compositor session"
     fi

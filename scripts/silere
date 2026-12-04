@@ -17,6 +17,7 @@ source_path="$(readlink -f -- "${BASH_SOURCE[0]}" 2>/dev/null || true)"
 SCRIPT_DIR="$(cd "$(dirname "$source_path")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$ROOT/scripts/lib/xdg.sh"
+source "$ROOT/scripts/lib/compositor.sh"
 _silere_refuse_elevated silere
 source "$ROOT/scripts/lib/unit.sh"
 source "$ROOT/scripts/lib/completions.sh"
@@ -269,7 +270,7 @@ report_failed_start() {
     command -v silere >/dev/null 2>&1 || doctor="$ROOT/scripts/silere doctor"
     message="Silere did not start. Run $doctor in a terminal to see why."
     # Hyprland first: notify-send could wake another installed daemon, which then keeps Silere's place on the bus
-    if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1; then
+    if [ "$(_silere_compositor)" = hyprland ] && command -v hyprctl >/dev/null 2>&1; then
         hyprctl notify 3 60000 0 "$message"
     elif command -v notify-send >/dev/null 2>&1; then
         timeout 5 notify-send --urgency=critical --app-name="Silere Shell" --icon=dialog-error "Silere did not start" \

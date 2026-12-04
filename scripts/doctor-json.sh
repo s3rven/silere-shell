@@ -7,6 +7,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [ "$#" -eq 0 ] || exit 2
 source "$ROOT/scripts/lib/qml-modules.sh"
 source "$ROOT/scripts/lib/xdg.sh"
+source "$ROOT/scripts/lib/compositor.sh"
 source "$ROOT/scripts/lib/ui.sh"
 
 # BusyBox and toybox take the plain form only; with --kill-after sent to them every probe failed and read "unknown"
@@ -65,7 +66,7 @@ try:
             continue
         result[section] = {key: values[key] for key in keys.split()
             if key in values and type(values[key]) in (bool, int, float) and math.isfinite(values[key])}
-    if source.get("compositor") in ("none", "hyprland", "niri"):
+    if source.get("compositor") in ("none", "hyprland", "niri", "wayland"):
         result["compositor"] = source["compositor"]
     screens = source.get("screens", [])
     if isinstance(screens, list):
@@ -89,13 +90,11 @@ for qt_tool in qtpaths6 qtpaths /usr/lib/qt6/bin/qtpaths6 /usr/lib64/qt6/bin/qtp
     [ -z "$qt_version" ] || break
 done
 
-compositor=none
+compositor="$(_silere_compositor)"
 compositor_version=""
-if [ -n "${NIRI_SOCKET:-}" ]; then
-    compositor=niri
+if [ "$compositor" = niri ]; then
     compositor_version="$(bounded niri --version | sed -n 's/^niri \([0-9][0-9.]*\).*/\1/p' | head -n 1 || true)"
-elif [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
-    compositor=hyprland
+elif [ "$compositor" = hyprland ]; then
     compositor_version="$(bounded hyprctl version -j \
         | sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([0-9.]*\)".*/\1/p' | head -n 1 || true)"
 fi

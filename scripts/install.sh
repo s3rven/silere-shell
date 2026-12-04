@@ -29,6 +29,7 @@ fi
 source "$SCRIPT_DIR/lib/xdg.sh"
 _silere_refuse_elevated silere
 source "$SCRIPT_DIR/lib/completions.sh"
+source "$SCRIPT_DIR/lib/compositor.sh"
 CONFIG_HOME="$(_silere_xdg_home "${XDG_CONFIG_HOME:-}" .config)" || {
     printf 'silere: HOME must be an absolute path\n' >&2
     exit 1
@@ -1141,8 +1142,8 @@ _optdep_any "updates" "update count" checkupdates apt dnf zypper xbps-install
 _optdep busctl        "notification daemon check"
 _optdep upower        "battery percentage + warnings"
 # hyprsunset needs a Hyprland-only protocol, so niri is offered wlsunset alone, as the doctor does
-[ -n "${NIRI_SOCKET:-}" ] || _optdep_any "night light" "night light toggle" hyprsunset wlsunset
-[ -z "${NIRI_SOCKET:-}" ] || _optdep_any "night light" "night light toggle" wlsunset
+[ "$(_silere_compositor)" = niri ] || _optdep_any "night light" "night light toggle" hyprsunset wlsunset
+[ "$(_silere_compositor)" != niri ] || _optdep_any "night light" "night light toggle" wlsunset
 _optdep pgrep         "optional night light external state check and stop"
 _optdep powerprofilesctl "power profile selector"
 _optdep_any "lock screen" "lock action" hyprlock swaylock gtklock
@@ -1180,9 +1181,11 @@ fi
 _section "compositor"
 
 _supported_compositor() { # prints what it found
-    if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then echo "Hyprland is running"
-    elif [ -n "${NIRI_SOCKET:-}" ]; then echo "niri is running"
-    elif _find_compositor_pid Hyprland >/dev/null 2>&1; then echo "Hyprland is running"
+    case "$(_silere_compositor)" in
+        niri) echo "niri is running"; return ;;
+        hyprland) echo "Hyprland is running"; return ;;
+    esac
+    if _find_compositor_pid Hyprland >/dev/null 2>&1; then echo "Hyprland is running"
     elif _find_compositor_pid niri >/dev/null 2>&1; then echo "niri is running"
     elif [ -n "$(_hypr_config_path)" ]; then echo "Hyprland config found"
     elif [ -f "$(_niri_config_path)" ]; then echo "niri config found"
@@ -1643,12 +1646,12 @@ _tilde() {
 # niri documents NIRI_CONFIG as its own config override; SILERE_NIRI_CONFIG wins over it
 # niri's own NIRI_CONFIG only counts outside a live Hyprland session; one exported globally sent autostart to niri
 NIRI_CONFIG_OVERRIDE="${SILERE_NIRI_CONFIG:-}"
-[ -n "$NIRI_CONFIG_OVERRIDE" ] || [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || NIRI_CONFIG_OVERRIDE="${NIRI_CONFIG:-}"
+[ -n "$NIRI_CONFIG_OVERRIDE" ] || [ "$(_silere_compositor)" = hyprland ] || NIRI_CONFIG_OVERRIDE="${NIRI_CONFIG:-}"
 NIRI_CONFIG="$(_niri_config_path)"
 _autostart_done=false
 
 # niri session wins; fall back to a niri config only when no Hyprland session is live
-if [ -n "${NIRI_SOCKET:-}" ] || [ "${XDG_CURRENT_DESKTOP:-}" = "niri" ] \
+if [ "$(_silere_compositor)" = niri ] || [ "${XDG_CURRENT_DESKTOP:-}" = "niri" ] \
     || [ -n "$NIRI_CONFIG_OVERRIDE" ] \
     || { [ -z "$HYPR_CONFIG" ] && [ -f "$NIRI_CONFIG" ]; }; then
     NIRI_SPAWN="spawn-at-startup \"sh\" \"-c\" $(_lua_string "$LAUNCH_CMD")"

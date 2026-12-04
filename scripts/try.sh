@@ -6,6 +6,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT/scripts/lib/ui.sh"
+source "$ROOT/scripts/lib/compositor.sh"
 
 _die() {
     printf '%ssilere:%s %s\n' "$ERED" "$ER" "$*" >&2
@@ -38,7 +39,7 @@ _quoted_text() { local s="${1//\\/\\\\}"; printf '"%s"' "${s//\"/\\\"}"; }
 
 # the nested session types with Hyprland's default US keymap, so a password typed in the preview came out wrong:
 # carry the running session's layout over (from Hyprland only; elsewhere the default stands)
-_host_kb() { [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && hyprctl getoption "input:$1" 2>/dev/null | sed -n 's/^str: //p' | head -n 1; }
+_host_kb() { [ "$(_silere_compositor)" = hyprland ] && hyprctl getoption "input:$1" 2>/dev/null | sed -n 's/^str: //p' | head -n 1; }
 
 # Lua configs arrived in 0.55 and 0.57 dropped hyprlang; a rejected config still starts, in emergency mode
 _write_hyprland_config() { # $1 = scratch, $2 = terminal; prints the path
@@ -223,7 +224,7 @@ done
 
 # the session's own compositor first: it is the one the person would run Silere on
 COMPOSITOR=""
-if [ -n "${NIRI_SOCKET:-}" ] && command -v niri >/dev/null 2>&1; then COMPOSITOR=niri
+if [ "$(_silere_compositor)" = niri ] && command -v niri >/dev/null 2>&1; then COMPOSITOR=niri
 elif command -v Hyprland >/dev/null 2>&1; then COMPOSITOR=Hyprland
 elif command -v niri >/dev/null 2>&1; then COMPOSITOR=niri
 else _die "the preview runs in a Hyprland or niri window, and neither is installed. To see Silere on this desktop instead: bash $(_sh_word "$ROOT/scripts/silere") run (Ctrl+C ends it)"

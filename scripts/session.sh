@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Read session lock state, wait for the compositor to confirm a secure lock, or find and stop a tool of this session.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib/compositor.sh"
 
 # pgrep and pkill by name, limited to this session: a name alone also reaches the same tool in another one, such as the
 # desktop a nested shell runs inside. Only a process naming another display or runtime dir is foreign, so a tool that
@@ -50,7 +51,7 @@ locked_state() {
 # Hyprland the hint alone waited out every lock and cancelled the sleep. Elsewhere this is no and the hint decides
 hyprland_locked() {
     local reply
-    [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1 || return 1
+    [ "$(_silere_compositor)" = hyprland ] && command -v hyprctl >/dev/null 2>&1 || return 1
     reply="$(timeout 2 hyprctl -j locked 2>/dev/null)" || return 1
     [[ "$reply" =~ \"locked\":[[:space:]]*true ]]
 }

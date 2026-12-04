@@ -1130,6 +1130,35 @@ test_manifest_compositor_list() (
     done
 )
 
+# the scripts ask which compositor runs in the shell's own order and in one place: with Hyprland asked first in the
+# scripts and niri first in the shell, a niri nested in Hyprland had doctor and the updater judge the wrong one
+test_compositor_order_matches_shell() (
+    local names=() backends=() line name i stray
+    while IFS= read -r line; do
+        [[ "$line" =~ env\(\"([A-Z_]+)\"\).*return\ \"([a-z]+)\" ]] || continue
+        names+=("${BASH_REMATCH[1]}")
+        backends+=("${BASH_REMATCH[2]}")
+    done < <(sed -n '/property string backend: {/,/^    }/p' "$ROOT/services/Compositor.qml")
+    [ "${#names[@]}" -ge 2 ] || fail "the shell's compositor order could not be read from services/Compositor.qml"
+    grep -qF 'return Qt.platform.pluginName === "wayland" ? "wayland" : "none"' "$ROOT/services/Compositor.qml" \
+        || fail "the shell's fallback past its named compositors changed; follow it in scripts/lib/compositor.sh"
+    source "$ROOT/scripts/lib/compositor.sh"
+    for i in "${!names[@]}"; do
+        # every name from this one on is set: the first the shell asks for decides
+        for name in "${names[@]}"; do export "$name=x"; done
+        for name in "${names[@]:0:i}"; do unset "$name"; done
+        assert_eq "${backends[i]}" "$(WAYLAND_DISPLAY=wayland-1 _silere_compositor)" "scripts with ${names[*]:i} set"
+    done
+    for name in "${names[@]}"; do unset "$name"; done
+    assert_eq wayland "$(WAYLAND_DISPLAY=wayland-1 _silere_compositor)" "scripts on any other Wayland compositor"
+    assert_eq none "$(unset WAYLAND_DISPLAY; _silere_compositor)" "scripts outside a Wayland session"
+    # the launcher's adopt_live_session checks both names for a dead login, and the preview waits for its own nested one
+    stray="$(cd "$ROOT" && awk '/^(adopt_live_session|_inner)\(\)/ { skip = 1 } skip && /^}/ { skip = 0; next }
+        !skip && /\$\{(NIRI_SOCKET|HYPRLAND_INSTANCE_SIGNATURE)(:-)?\}/ { print FILENAME ":" FNR ": " $0 }' \
+        scripts/*.sh scripts/silere)"
+    [ -z "$stray" ] || fail "a script asks which compositor runs on its own; use _silere_compositor:"$'\n'"$stray"
+)
+
 test_atomic_units() (
     SILERE_SCRIPT_LIB_ONLY=1 source "$ROOT/scripts/update.sh"
     local generated source_root="$ROOT" odd_root
@@ -1796,7 +1825,7 @@ test_update_refuses_dirty_apply() (
     _prepare_release_signer "$seed"
     mkdir -p "$seed/scripts/lib"
     cp "$ROOT/scripts/update.sh" "$seed/scripts/update.sh"
-    cp "$ROOT/scripts/lib/xdg.sh" "$seed/scripts/lib/xdg.sh"
+    cp "$ROOT/scripts/lib/xdg.sh" "$ROOT/scripts/lib/compositor.sh" "$seed/scripts/lib/"
     cp "$ROOT/scripts/lib/qml-modules.sh" "$seed/scripts/lib/qml-modules.sh"
     cp "$ROOT/scripts/lib/unit.sh" "$seed/scripts/lib/unit.sh"
     cp "$ROOT/scripts/lib/instances.sh" "$seed/scripts/lib/instances.sh"
@@ -1952,7 +1981,7 @@ test_update_reporting() (
     _prepare_release_signer "$seed"
     mkdir -p "$seed/scripts/lib"
     cp "$ROOT/scripts/update.sh" "$seed/scripts/update.sh"
-    cp "$ROOT/scripts/lib/xdg.sh" "$seed/scripts/lib/xdg.sh"
+    cp "$ROOT/scripts/lib/xdg.sh" "$ROOT/scripts/lib/compositor.sh" "$seed/scripts/lib/"
     cp "$ROOT/scripts/lib/qml-modules.sh" "$seed/scripts/lib/qml-modules.sh"
     cp "$ROOT/scripts/lib/unit.sh" "$seed/scripts/lib/unit.sh"
     cp "$ROOT/scripts/lib/instances.sh" "$seed/scripts/lib/instances.sh"
@@ -2316,7 +2345,7 @@ test_update_rejects_broken_stage() (
     _prepare_release_signer "$seed"
     mkdir -p "$seed/scripts/lib"
     cp "$ROOT/scripts/update.sh" "$seed/scripts/update.sh"
-    cp "$ROOT/scripts/lib/xdg.sh" "$seed/scripts/lib/xdg.sh"
+    cp "$ROOT/scripts/lib/xdg.sh" "$ROOT/scripts/lib/compositor.sh" "$seed/scripts/lib/"
     cp "$ROOT/scripts/lib/qml-modules.sh" "$seed/scripts/lib/qml-modules.sh"
     cp "$ROOT/scripts/lib/unit.sh" "$seed/scripts/lib/unit.sh"
     cp "$ROOT/scripts/lib/instances.sh" "$seed/scripts/lib/instances.sh"
@@ -2447,7 +2476,7 @@ test_update_restarts_running_shell() (
     _prepare_release_signer "$seed"
     mkdir -p "$seed/scripts/lib"
     cp "$ROOT/scripts/update.sh" "$seed/scripts/update.sh"
-    cp "$ROOT/scripts/lib/xdg.sh" "$seed/scripts/lib/xdg.sh"
+    cp "$ROOT/scripts/lib/xdg.sh" "$ROOT/scripts/lib/compositor.sh" "$seed/scripts/lib/"
     cp "$ROOT/scripts/lib/qml-modules.sh" "$seed/scripts/lib/qml-modules.sh"
     cp "$ROOT/scripts/lib/unit.sh" "$seed/scripts/lib/unit.sh"
     cp "$ROOT/scripts/lib/instances.sh" "$seed/scripts/lib/instances.sh"
@@ -2593,7 +2622,7 @@ test_fresh_install_pins_release() (
     _prepare_release_signer "$seed"
     mkdir -p "$seed/scripts/lib"
     cp "$ROOT/scripts/update.sh" "$seed/scripts/update.sh"
-    cp "$ROOT/scripts/lib/xdg.sh" "$seed/scripts/lib/xdg.sh"
+    cp "$ROOT/scripts/lib/xdg.sh" "$ROOT/scripts/lib/compositor.sh" "$seed/scripts/lib/"
     cp "$ROOT/scripts/lib/qml-modules.sh" "$seed/scripts/lib/qml-modules.sh"
     cp "$ROOT/scripts/lib/unit.sh" "$seed/scripts/lib/unit.sh"
     cp "$ROOT/scripts/lib/instances.sh" "$seed/scripts/lib/instances.sh"
@@ -2725,7 +2754,7 @@ test_update_recent_width() (
     mkdir -p "$repo/scripts/lib"
     cp "$ROOT/scripts/update.sh" "$repo/scripts/update.sh"
     cp "$ROOT/scripts/lib/xdg.sh" "$ROOT/scripts/lib/qml-modules.sh" "$ROOT/scripts/lib/unit.sh" \
-        "$ROOT/scripts/lib/instances.sh" "$repo/scripts/lib/"
+        "$ROOT/scripts/lib/instances.sh" "$ROOT/scripts/lib/compositor.sh" "$repo/scripts/lib/"
     git -C "$repo" -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m "short subject"
     git -C "$repo" -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty \
         -m "$(printf 'long subject %.0s' $(seq 4000))"
@@ -2756,7 +2785,7 @@ test_update_apply_binds_to_confirmed_release() (
     _prepare_release_signer "$seed"
     mkdir -p "$seed/scripts/lib"
     cp "$ROOT/scripts/update.sh" "$seed/scripts/update.sh"
-    cp "$ROOT/scripts/lib/xdg.sh" "$seed/scripts/lib/xdg.sh"
+    cp "$ROOT/scripts/lib/xdg.sh" "$ROOT/scripts/lib/compositor.sh" "$seed/scripts/lib/"
     cp "$ROOT/scripts/lib/qml-modules.sh" "$seed/scripts/lib/qml-modules.sh"
     cp "$ROOT/scripts/lib/unit.sh" "$seed/scripts/lib/unit.sh"
     cp "$ROOT/scripts/lib/instances.sh" "$seed/scripts/lib/instances.sh"
@@ -3435,7 +3464,7 @@ test_try_config_quotes_paths() (
     local fixture="$TMP/try it's \"odd\" \\here" stubs="$TMP/try-stubs" out="$TMP/try-out" cmd kdl
     mkdir -p "$fixture/scripts/lib" "$stubs" "$out"
     cp "$ROOT/scripts/try.sh" "$fixture/scripts/try.sh"
-    cp "$ROOT/scripts/lib/ui.sh" "$fixture/scripts/lib/ui.sh"
+    cp "$ROOT/scripts/lib/ui.sh" "$ROOT/scripts/lib/compositor.sh" "$fixture/scripts/lib/"
     printf '#!/bin/sh\necho "Hyprland ${SILERE_TEST_HYPR_VERSION:-0.57.1}"\n' > "$stubs/Hyprland"
     printf '#!/bin/sh\nprintf "%%s" "$3"\n' > "$stubs/qs"
     chmod +x "$stubs/Hyprland" "$stubs/qs"
@@ -4460,7 +4489,8 @@ test_doctor_menu_bind() (
     local fixture="$TMP/doctor-bind" out
     mkdir -p "$fixture/scripts/lib" "$fixture/bin" "$fixture/config/hypr"
     cp "$ROOT/scripts/doctor.sh" "$fixture/scripts/"
-    cp "$ROOT/scripts/lib/qml-modules.sh" "$ROOT/scripts/lib/xdg.sh" "$ROOT/scripts/lib/ui.sh" "$fixture/scripts/lib/"
+    cp "$ROOT/scripts/lib/qml-modules.sh" "$ROOT/scripts/lib/xdg.sh" "$ROOT/scripts/lib/ui.sh" \
+        "$ROOT/scripts/lib/compositor.sh" "$fixture/scripts/lib/"
     printf '#!/bin/sh\nexit 1\n' > "$fixture/bin/qs"
     printf '#!/bin/sh\n[ "$1" = globalshortcuts ] && printf "%%s\\n" "${SILERE_TEST_SHORTCUTS-}"\nexit 0\n' > "$fixture/bin/hyprctl"
     chmod +x "$fixture/bin/qs" "$fixture/bin/hyprctl"
@@ -4586,7 +4616,8 @@ test_doctor_json() (
     python_path="$(command -v python3)"
     mkdir -p "$fixture/scripts/lib" "$fixture/bin"
     cp "$ROOT/scripts/doctor.sh" "$ROOT/scripts/doctor-json.sh" "$fixture/scripts/"
-    cp "$ROOT/scripts/lib/qml-modules.sh" "$ROOT/scripts/lib/xdg.sh" "$ROOT/scripts/lib/ui.sh" "$fixture/scripts/lib/"
+    cp "$ROOT/scripts/lib/qml-modules.sh" "$ROOT/scripts/lib/xdg.sh" "$ROOT/scripts/lib/ui.sh" \
+        "$ROOT/scripts/lib/compositor.sh" "$fixture/scripts/lib/"
     printf '{"version":"9.1.2"}\n' > "$fixture/release.json"
     cat > "$fixture/bin/qs" <<'EOF'
 #!/usr/bin/env bash
@@ -5034,6 +5065,7 @@ test_unit_identity
 test_hypr_discovery
 test_niri_config_discovery
 test_manifest_compositor_list
+test_compositor_order_matches_shell
 test_atomic_units
 test_shared_launcher
 test_reset_workflow
