@@ -563,6 +563,12 @@ Item {
         Weather.days = []
         ShellSettings.uiScale = 1
         input.wait(20)
+        const conditionLine = weather ? root._find(weather, item => item.text === "Overcast · Athens") : null
+        Weather.place = "Llanfairpwllgwyngyll-on-the-Sea"
+        const longPlace = conditionLine ? conditionLine.text : ""
+        Weather.place = "Athens"
+        root._check(conditionLine !== null && longPlace === "Overcast",
+            "the weather line names its place only when the whole name fits beside the condition")
         root._check(weather !== null && weather.Accessible.name.indexOf("Next days") < 0
                 && root._find(weather, item => item.text === "87°") === null,
             "a forecast without its days shows no days strip")

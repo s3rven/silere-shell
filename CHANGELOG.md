@@ -209,6 +209,8 @@ settings file carries its own `__version` and migrates separately.
 - With two screens on Hyprland, a bar whose workspaces a rule places there (`workspace = 6, monitor:DP-2`) starts
   at its first one even before it is open: 6-10, where it used to show 7-11 once 6 had emptied. Another
   screen's workspaces stay off its bar.
+- The calendar's weather line names the place only when it fits whole: a long condition with a long city read
+  "Partly cloudy · Los Ange…", and now reads "Partly cloudy". Settings › Widgets › Clock still names the place.
 - Clicking the clock several times in a row opens the calendar again after a click closed it, instead of ignoring
   every click until a pause; a double click still opens it once. History on the clock's right click and Now Playing
   on the media widget's do the same.

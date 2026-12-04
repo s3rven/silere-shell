@@ -745,15 +745,19 @@ FittedPopupWindow {
                         }
 
                         ShellText {
+                            id: _weatherText
                             anchors.left: Weather.hasData ? _weatherTemp.right : _weatherGlyph.right
                             anchors.leftMargin: 8
                             anchors.right: Weather.hasData ? _weatherRange.left : parent.right
                             anchors.rightMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
+                            // the place only whole: "Partly cloudy · Los Ange…" spent the room on half a city, and
+                            // Settings and the spoken name still say it
                             text: Weather.loading && Weather.failed ? "Updating…"
                                 : Weather.hasData && Weather.failed ? "Update failed · Retry"
                                 : Weather.hasData
-                                ? (Weather.place.length > 0 ? Weather.condition + " · " + Weather.place : Weather.condition)
+                                ? (Weather.place.length > 0 && _withPlace.advanceWidth <= _weatherText.width
+                                    ? _withPlace.text : Weather.condition)
                                 : Weather.failure
                             color: _weatherH.hovered ? Theme.withAlpha(Theme.text, 0.92)
                                 : Weather.failed && !Weather.loading ? Theme.warning
@@ -761,6 +765,11 @@ FittedPopupWindow {
                             font.pixelSize: Settings.fontCaption
                             elide: Text.ElideRight
                             ColorFade on color {}
+                            TextMetrics {
+                                id: _withPlace
+                                font: _weatherText.font
+                                text: Weather.condition + " · " + Weather.place
+                            }
                         }
                     }
                 }
