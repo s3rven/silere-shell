@@ -292,7 +292,8 @@ FittedPopupWindow {
             }
             QuickActionRow {
                 visible: Notifications.inQuietHours && !Notifications.dnd
-                glyph: "󰅶"
+                // the bell family of the row above: ringing while popups come through, asleep to bring the hold back
+                glyph: Notifications.quietHoursPaused ? "󰂠" : "󰂞"
                 label: Notifications.quietHoursPaused ? "Resume quiet hours" : "Pause quiet hours"
                 stateText: Notifications.quietHoursPaused ? "Paused" : ""
                 checkable: false
