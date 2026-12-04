@@ -566,12 +566,18 @@ section "compositor backend contract"
 # define comes back undefined rather than failing, so a backend silently renders empty.
 # A name the facade lacks fails too: skipping it let "specialOutput" check nothing for months
 compositor_contract_missing=""
-# the adapters the facade's Loader names, so a new backend is checked without editing a list here
-compositor_adapters="$(grep -oE '"Compositor[A-Za-z]+\.qml"' services/Compositor.qml | tr -d '"' | sed 's|^|services/|' | sort -u)"
-[ -n "$compositor_adapters" ] || compositor_contract_missing=" services/Compositor.qml names no adapter"
+# an adapter is services/Compositor<One word>.qml (its helpers take two), so a new backend is checked without
+# editing a list here, and one the Loader does not name fails rather than going unloaded
+compositor_adapters="$(find services -maxdepth 1 -regex 'services/Compositor[A-Z][a-z]+\.qml' | sort)"
+[ -n "$compositor_adapters" ] || compositor_contract_missing=" services/ holds no adapter"
+for adapter in $compositor_adapters; do
+  grep -qF "\"${adapter#services/}\"" services/Compositor.qml \
+    || compositor_contract_missing="$compositor_contract_missing services/Compositor.qml:loads-${adapter#services/}"
+done
 for member in workspaces toplevels workspaceToplevels activeToplevel focusedMonitor \
               focusedWorkspaceRef overviewActive specialOutputs monitorName focusWorkspace \
-              moveActiveToWorkspace hideSpecial focusToplevel refreshToplevels popupGrab; do
+              moveActiveToWorkspace hideSpecial focusToplevel refreshToplevels popupGrab \
+              launch exitCommand activeFullscreen caps; do
   grep -qE "^[[:space:]]*(readonly[[:space:]]+)?(property[[:space:]]+[A-Za-z<>]+[[:space:]]+|function[[:space:]]+)${member}\b" \
     services/Compositor.qml || { compositor_contract_missing="$compositor_contract_missing services/Compositor.qml:$member"; continue; }
   for adapter in $compositor_adapters; do
@@ -584,6 +590,15 @@ for sig in workspaceActivated overviewRaw; do
     grep -qE "^[[:space:]]*signal[[:space:]]+${sig}\b" "$adapter" \
       || compositor_contract_missing="$compositor_contract_missing $adapter:$sig"
   done
+done
+# a key no backend declares reads false everywhere, so a misspelled one would switch its feature off unnoticed
+compositor_caps="$(for adapter in $compositor_adapters; do
+  perl -0ne 'print "$1\n" while /property var caps: \(\{(.*?)\}\)/sg' "$adapter"; done \
+  | grep -oE '[A-Za-z]+:' | tr -d ':' | sort -u)"
+for key in $(grep -rhoE 'Compositor\.caps\.[A-Za-z]+' services config modules shell.qml dev/*.qml | sed 's/.*\.//' | sort -u) \
+           $(grep -oE '!!caps\.[A-Za-z]+' services/Compositor.qml | sed 's/.*\.//'); do
+  grep -xF "$key" <<< "$compositor_caps" > /dev/null \
+    || compositor_contract_missing="$compositor_contract_missing caps.$key"
 done
 if [ -n "$compositor_contract_missing" ]; then
   fail "compositor adapter does not implement the facade contract:$compositor_contract_missing"

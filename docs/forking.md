@@ -107,7 +107,7 @@ compositor whose own IPC gives more than those is another file plus two lines in
 in `backend`, and its file in the `Loader`. Loaded by path, it costs nothing at start on the other compositors.
 [Decisions](decisions.md) has the reasoning.
 
-A backend provides these, and ci-lint fails one that lacks any. Lists are plain JavaScript arrays rebuilt on a
+A backend provides these, and ci-lint fails one that lacks any or that the facade does not load. Lists are plain JavaScript arrays rebuilt on a
 change, never changed in place:
 
 | Member | Holds |
@@ -122,12 +122,15 @@ change, never changed in place:
 | `popupGrab` | a `Component` that grabs focus for a popup, or `null` |
 | `monitorName(screen)` | the compositor's name for a Quickshell screen |
 | `focusWorkspace(wsId, output)`, `moveActiveToWorkspace(wsId, output)`, `focusToplevel(entry)`, `refreshToplevels()` | the actions the bar and menu take |
+| `activeFullscreen` | whether the focused window covers its output |
+| `launch(argv)`, `exitCommand` | start an app in the session rather than under the shell; the command that ends the session, `[]` to leave it to loginctl |
+| `caps` | what it offers past this table, as a plain object; a key it leaves out reads false. The keys are listed above `caps` in `services/Compositor.qml`, and ci-lint fails a read of one no backend declares |
 | `workspaceActivated(output)`, `overviewRaw(open)` | signals: a workspace was switched to on that output; the overview opened or closed |
 
 Optional, read only when present: `urgentRefs`, `monitorSerials` (output name to EDID serial), `workspaceHomes`
 (workspace id to the output a rule gives it before it exists), `monitorScale(screen)`,
 `keyboardLayout`, `keyboardLayoutCount` and `cycleKeyboardLayout()`, `submap` and `leaveSubmap()`,
-`sharingSupported`, `activeFullscreen`, `blurBlocker` and `checkBlur()`, `globalShortcuts`, and the signals
+`sharingSupported`, `blurBlocker` and `checkBlur()`, `globalShortcuts`, and the signals
 `screencast(started)`, `sharingState(active)`, `screenshotTaken(path)` and `configReloaded()`. A backend without
 one simply lacks that feature: no layout pill, no submap mark, no screen-share detection. `CompositorWayland.qml`
 is the smallest to start from, and already what your compositor gets if it speaks ext-workspace;
