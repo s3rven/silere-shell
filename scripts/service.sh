@@ -77,7 +77,7 @@ case "${1:-status}" in
         if ! systemctl --user is-active --quiet silere-shell.service; then
             names=()
             session_names=(WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_ID \
-                HYPRLAND_INSTANCE_SIGNATURE NIRI_SOCKET DBUS_SESSION_BUS_ADDRESS)
+                HYPRLAND_INSTANCE_SIGNATURE NIRI_SOCKET SWAYSOCK DBUS_SESSION_BUS_ADDRESS)
             for name in "${session_names[@]}" PATH LANG LANGUAGE LC_ALL LC_CTYPE LC_NUMERIC \
                 LC_TIME LC_COLLATE LC_MONETARY LC_MESSAGES LC_PAPER LC_NAME LC_ADDRESS \
                 LC_TELEPHONE LC_MEASUREMENT LC_IDENTIFICATION; do

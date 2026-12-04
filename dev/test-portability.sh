@@ -1159,6 +1159,29 @@ test_compositor_order_matches_shell() (
     [ -z "$stray" ] || fail "a script asks which compositor runs on its own; use _silere_compositor:"$'\n'"$stray"
 )
 
+# the supervised shell's unit gets the session's compositor socket names, so a terminal it starts on Sway still reaches
+# swaymsg; a name from an earlier login is cleared first, so a dead one never outlives it
+test_service_start_hands_compositor_sockets() (
+    local stubs="$TMP/service-start-stubs" calls="$TMP/service-start-calls"
+    mkdir -p "$stubs"
+    cat > "$stubs/systemctl" <<EOF
+#!/bin/sh
+case "\$*" in
+    *"-p ExecStart --value"*) echo "{ path=$ROOT/scripts/silere ; argv[]=$ROOT/scripts/silere run ; }" ;;
+    *is-active*) exit 3 ;;
+    *) echo "\$*" >> "$calls" ;;
+esac
+EOF
+    chmod +x "$stubs/systemctl"
+    env -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET PATH="$stubs:$PATH" WAYLAND_DISPLAY=wayland-1 \
+        SWAYSOCK=/run/user/1000/sway-ipc.1000.1.sock bash "$ROOT/scripts/service.sh" start \
+        || fail "service start failed in a Sway session"
+    grep -qE '^--user unset-environment .* SWAYSOCK( |$)' "$calls" || fail "service start left an old SWAYSOCK set"
+    grep -qE '^--user import-environment (.* )?SWAYSOCK( |$)' "$calls" || fail "service start did not hand the unit SWAYSOCK"
+    ! grep -qE '^--user import-environment .*NIRI_SOCKET' "$calls" || fail "service start handed the unit an unset name"
+    grep -qx -- '--user start silere-shell.service' "$calls" || fail "service start did not start the unit"
+)
+
 test_atomic_units() (
     SILERE_SCRIPT_LIB_ONLY=1 source "$ROOT/scripts/update.sh"
     local generated source_root="$ROOT" odd_root
@@ -5066,6 +5089,7 @@ test_hypr_discovery
 test_niri_config_discovery
 test_manifest_compositor_list
 test_compositor_order_matches_shell
+test_service_start_hands_compositor_sockets
 test_atomic_units
 test_shared_launcher
 test_reset_workflow
