@@ -132,6 +132,9 @@ EOF
     grep -qE 'values left at their defaults: notifDefaultTimeout = "soon" .*; notifMaxVisbile \(not a setting\)' "$scratch/shell.log" \
         || { printf 'FAIL: a hand-edited settings file was not named in the log\n' >&2; exit 1; }
     test "$(qs ipc -p "$ROOT/shell.qml" call settings get notifDefaultTimeout)" = 5000
+    # an export goes back through ipc as one argument, newlines and all, and the shell's own previews as no change
+    settings_export="$(qs ipc -p "$ROOT/shell.qml" call settings exportJson)"
+    test "$(qs ipc -p "$ROOT/shell.qml" call settings importPreview "$settings_export")" = "nothing would change"
     # not cmp: CI's container has no diffutils
     [ "$(cat -- "$scratch/settings.hand"; printf x)" = "$(cat -- "$XDG_CONFIG_HOME/silere-shell/settings.json"; printf x)" ] \
         || { printf 'FAIL: starting rewrote a hand-edited settings file\n' >&2; exit 1; }

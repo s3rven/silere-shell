@@ -15655,6 +15655,43 @@ ShellRoot {
                 && ShellSettings.schemaFor("dnd").scope === "state"
                 && ShellSettings.schemaFor("barMonitorIdentities").scope === "machine",
             "a setting is a preference unless its scope names it remembered state or this machine's devices")
+        const exportSpacingWas = ShellSettings.barSpacing, exportDndWas = ShellSettings.dnd, exportGapWas = ShellSettings.barCenterInGap
+        ShellSettings.barSpacing = 4
+        ShellSettings.dnd = true
+        const exported = JSON.parse(ShellSettings._exportText())
+        root._check(exported.__version === ShellSettings._settingsVersion && exported.barSpacing === 4
+                && exported.dnd === undefined && Object.keys(exported).every(k => k === "__version"
+                    || (!ShellSettings.schemaFor(k).scope && ShellSettings[k] !== ShellSettings._defaults[k])),
+            "an export holds the preferences that differ from the defaults, not remembered state or this machine's devices")
+        const exportedText = JSON.stringify(exported)
+        root._check(ShellSettings._importPlan(exportedText).changes.length === 0,
+            "importing your own export changes nothing")
+        ShellSettings.barSpacing = 12
+        const importPlan = ShellSettings._importPlan(JSON.stringify(Object.assign({}, exported, { dnd: false })))
+        root._check(importPlan.changes.length === 1 && importPlan.changes[0].k === "barSpacing" && importPlan.changes[0].to === 4
+                && importPlan.left.join() === "dnd",
+            "an import plans each preference that differs and keeps this computer's state")
+        const importPreview = ShellSettings._importPreview(JSON.stringify(Object.assign({}, exported, { dnd: false })))
+        const importReply = ShellSettings._importApply(JSON.stringify(Object.assign({}, exported, { dnd: false })))
+        root._check(importPreview === "barSpacing: 12 -> 4\nkept as they are on this computer: dnd"
+                && (importReply === "1 setting changed" || importReply.indexOf("error: 1 setting changed") === 0)
+                && ShellSettings.barSpacing === 4 && ShellSettings.dnd === true,
+            "an applied import sets the file's preferences and leaves Do Not Disturb alone")
+        const withoutSpacing = Object.assign({}, exported)
+        delete withoutSpacing.barSpacing
+        root._check(ShellSettings._importPlan(JSON.stringify(withoutSpacing)).changes
+                .some(c => c.k === "barSpacing" && c.to === ShellSettings._defaults.barSpacing),
+            "a preference the file leaves out is imported at its default, as an export leaves out every default")
+        root._check(ShellSettings._importPlan('{ "__version": 7, "barSpacing": 8, "frob": 1 }').error.indexOf("frob") >= 0
+                && ShellSettings._importPlan('{ "barPosition": "sideways" }').error.indexOf("barPosition") >= 0
+                && ShellSettings._importPlan('{ "__version": 99 }').error.indexOf("newer Silere") >= 0
+                && ShellSettings._importPlan("[]").error === "not a settings file",
+            "an import with a key this release cannot take is refused whole, naming it")
+        root._check(ShellSettings._importPlan('{ "windowTitleCenterGap": ' + !exportGapWas + ' }').changes
+                .some(c => c.k === "barCenterInGap" && c.to === !exportGapWas),
+            "an import from an older Silere migrates its renamed settings first")
+        ShellSettings.barSpacing = exportSpacingWas
+        ShellSettings.dnd = exportDndWas
         const ipcSpacingWas = ShellSettings.barSpacing
         root._check(ShellSettings._ipcSet("BARSPACING", "999") === "12"
                 && ShellSettings.barSpacing === 12,

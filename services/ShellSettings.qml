@@ -645,6 +645,61 @@ Singleton {
         return "error: " + value + " for this session only, not saved. " + why
     }
 
+    // silere settings export and import carry preferences only: what the shell remembers and this machine's devices
+    // stay. An export holds what differs from the defaults, so a setting absent from the file imports at its default
+    function _exportText(): string {
+        const out = { __version: root._settingsVersion }
+        for (const s of root.schema)
+            if (!s.scope && !root._sameValue(root[s.k], root._defaults[s.k])) out[s.k] = root[s.k]
+        return JSON.stringify(out, null, 2)
+    }
+
+    // the whole file or nothing: a key this release cannot take refuses it, as a half-applied setup would mislead
+    function _importPlan(text: string): var {
+        let file = null
+        try { file = JSON.parse(text) } catch (e) {}
+        if (file === null || Array.isArray(file) || typeof file !== "object") return { error: "not a settings file" }
+        const version = Math.max(0, Math.floor(Number(file.__version ?? 0) || 0))
+        if (version > root._settingsVersion)
+            return { error: "the file is from a newer Silere (settings schema " + version + "); update first" }
+        file = SettingsMigrations.migrate(file, version, root._settingsVersion).value
+        const bad = [], left = [], values = ({})
+        for (const key in file) {
+            const s = root.schemaFor(key)
+            const c = s && !s.scope ? root._coerced(s, file[key]) : null
+            if (key === "__version") continue
+            else if (!s) bad.push(key + " (not a setting)")
+            else if (s.scope) left.push(key)
+            else if (c.ok) values[key] = c.value
+            else bad.push(key + " = " + JSON.stringify(file[key]).slice(0, 40) + " (" + root.constraintOf(key) + ")")
+        }
+        if (bad.length > 0) return { error: "nothing imported; " + bad.join("; ") }
+        const changes = root.schema.filter(s => !s.scope)
+            .map(s => ({ k: s.k, to: s.k in values ? values[s.k] : root._defaults[s.k] }))
+            .filter(c => !root._sameValue(root[c.k], c.to))
+        return { changes: changes, left: left }
+    }
+
+    function _importPreview(json: string): string {
+        const plan = root._importPlan(json)
+        if (plan.error) return "error: " + plan.error
+        const out = plan.changes.map(c => c.k + ": " + String(root[c.k]) + " -> " + String(c.to))
+        if (plan.left.length > 0) out.push("kept as they are on this computer: " + plan.left.join(", "))
+        return plan.changes.length > 0 ? out.join("\n") : ["nothing would change"].concat(out).join("\n")
+    }
+
+    function _importApply(json: string): string {
+        if (!root.ready) return "error: settings are still loading; try again"
+        const plan = root._importPlan(json)
+        if (plan.error) return "error: " + plan.error
+        root.batch(() => {
+            for (const c of plan.changes) root[c.k] = c.to
+            root.setBarWidgetLayout(root.barWidgetOrderLeftKeys, root.barWidgetOrderCenterKeys,
+                root.barWidgetOrderRightKeys)
+        }, false)
+        return root._ipcSaveReply(plan.changes.length + (plan.changes.length === 1 ? " setting" : " settings") + " changed")
+    }
+
     IpcHandler {
         target: "settings"
 
@@ -698,6 +753,18 @@ Singleton {
             for (let i = 0; i < keys.length; i++)
                 out.push(keys[i] + "=" + String(root[keys[i]]))
             return out.join("\n")
+        }
+
+        function exportJson(): string {
+            return root._exportText()
+        }
+
+        function importPreview(json: string): string {
+            return root._importPreview(json)
+        }
+
+        function importApply(json: string): string {
+            return root._importApply(json)
         }
     }
 
