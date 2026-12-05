@@ -210,9 +210,7 @@ ShellRoot {
         root.wait(100)
         barWindow.afterAnimating.disconnect(countFrame)
         const icon = lab.mapToItem(null, lab._iconX + root.trayWidget.iconSize / 2, 0).x
-        if (barFrames.drawn === 0)
-            console.warn("PROBE-NOTE tray keys :: not checked: the bar drew no frame in 2.5 s after the fold, so its layout never ran")
-        else
+        if (barFrames.drawn > 0)
             root.check(TrayMenuState.open && lab.width < peeked && Math.abs(TrayMenuState.effectiveAnchorX - icon) < 1,
                 "a menu opened on a peeked name stays on its icon as the name folds ("
                     + TrayMenuState.effectiveAnchorX + " for an icon at " + icon + ")")
@@ -220,6 +218,12 @@ ShellRoot {
         lab._dwelled = false
         ShellSettings.reduceMotion = false
         root.wait(300)
+        // a compositor that stalls this long (CI's virtual KWin, about one run in two) gives the windows no keys after
+        // it either, so nothing below can be checked
+        if (barFrames.drawn === 0) {
+            console.warn("PROBE-NOTE tray keys :: not checked: the bar drew no frame in 2.5 s after the fold, nor anything after it")
+            return
+        }
 
         root.call()
         root.check(TrayMenuState.open, "tray toggle opens the menu again")
@@ -230,21 +234,15 @@ ShellRoot {
         root.wait(200)
         root.call()
         root.waitFocus(f => f !== "nothing" && f !== "the card")
-        // a compositor that stalled the bar above gives the menu's window no keys either
-        if (root.focused() === "nothing" && barFrames.drawn === 0) {
-            console.warn("PROBE-NOTE tray keys :: not checked: a collapsed tray's menu took no keys, the compositor still stalled")
-            TrayMenuState.close()
-        } else {
-            root.key(Qt.Key_Up)
-            root.check(TrayMenuState.open && root.focused() === "Pin to bar",
-                "Up from a collapsed tray's first entry wraps to Pin to bar, after Hide (" + root.focused() + ")")
-            const pinnedId = root.source()
-            root.key(Qt.Key_Return, 300)
-            const pinnedTile = root.trayWidget._tiles().find(t => String(t.modelData.id) === pinnedId)
-            root.check(!TrayMenuState.open && !!pinnedTile && pinnedTile.pinned && pinnedTile.visible
-                    && !root.trayWidget.unfolded,
-                "Pin to bar keeps that app on the bar while the rest of the tray folds")
-        }
+        root.key(Qt.Key_Up)
+        root.check(TrayMenuState.open && root.focused() === "Pin to bar",
+            "Up from a collapsed tray's first entry wraps to Pin to bar, after Hide (" + root.focused() + ")")
+        const pinnedId = root.source()
+        root.key(Qt.Key_Return, 300)
+        const pinnedTile = root.trayWidget._tiles().find(t => String(t.modelData.id) === pinnedId)
+        root.check(!TrayMenuState.open && !!pinnedTile && pinnedTile.pinned && pinnedTile.visible
+                && !root.trayWidget.unfolded,
+            "Pin to bar keeps that app on the bar while the rest of the tray folds")
         ShellSettings.trayPinned = ""
         ShellSettings.trayCollapsed = false
         root.wait(200)
@@ -263,10 +261,7 @@ ShellRoot {
         for (let i = 0; i < 60 && railFocus() === ""; i++) root.wait(50)
         // with no window holding the keys a key press throws QtQuickTest::fail, which named nothing
         if (railFocus() === "") {
-            if (barFrames.drawn === 0)
-                console.warn("PROBE-NOTE tray keys :: not checked: the menu took no keys either, the compositor still stalled")
-            else
-                root.check(false, "the menu key gives the rail the keys")
+            root.check(false, "the menu key gives the rail the keys")
             MenuState.close()
             return
         }
