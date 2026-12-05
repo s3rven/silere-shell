@@ -114,13 +114,15 @@ error in a dialog, a line in a video, text in a picture. It saves nothing, and i
 without keeping it in history. On Hyprland the installer offers Print for a screenshot. For a keybind of your own:
 
 ```lua
-hl.bind("Print", hl.dsp.exec_cmd("silere ipc capture screenshot"))
-hl.bind("SUPER + Print", hl.dsp.exec_cmd("silere ipc capture record"))
+hl.bind("Print", hl.dsp.exec_cmd("$HOME/.config/silere-shell/scripts/silere ipc capture screenshot"))
+hl.bind("SUPER + Print", hl.dsp.exec_cmd("$HOME/.config/silere-shell/scripts/silere ipc capture record"))
 ```
 
 ```kdl
-Mod+Print { spawn "silere" "ipc" "capture" "record"; }
+Mod+Print { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" ipc capture record"; }
 ```
+
+The full path works where `~/.local/bin` is not on the compositor's `PATH`, as after a display manager login.
 
 To have the bar's underline flash when a screenshot is saved, open Settings › Bar › Underline, turn the underline on, set its Mode
 to Reactive and turn on Screenshots. niri reports its own screenshots; on Hyprland, Silere watches your Pictures

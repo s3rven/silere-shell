@@ -829,8 +829,8 @@ Environment:
   SILERE_ASSUME_YES=1  Answer the [Y/n] prompts yes and install to the default
                        path, for dotfiles bootstraps and containers. Files are
                        still backed up before editing, and the [y/N] prompts
-                       still answer no, so an unsupported compositor still stops
-                       the install.
+                       still answer no, so an install with no Wayland session
+                       still stops.
 EOF
 }
 

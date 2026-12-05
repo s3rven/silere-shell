@@ -63,7 +63,8 @@ Qt 6.10. On Arch Linux:
 sudo pacman -S --needed quickshell git curl ttf-jetbrains-mono-nerd
 ```
 
-The [requirements](docs/install.md#requirements) name the packages for Debian, Ubuntu, Fedora and Void.
+The [requirements](docs/install.md#requirements) name the packages for Fedora, Void and Debian testing; Debian 13 and
+the current Ubuntu ship a Quickshell too old for Silere.
 
 To try it first, run the preview. It opens Silere in a window with its own settings and leaves your desktop
 alone; its sound, network and Bluetooth controls are live.

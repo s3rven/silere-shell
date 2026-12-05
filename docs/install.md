@@ -138,7 +138,7 @@ curl -fsSL https://raw.githubusercontent.com/s3rven/silere-shell/main/scripts/in
 ```
 
 `--yes` still backs up what it edits. Questions that default to no stay no, including the update timer and
-installing on a session that is neither Hyprland nor niri, and an unattended install never starts the shell.
+installing with no Wayland session, and an unattended install never starts the shell.
 `SILERE_ASSUME_YES=1` works the same as `--yes`. `bash scripts/install.sh --help` lists the environment
 variables, such as `SILERE_MENU_BIND_KEY` for another menu key.
 

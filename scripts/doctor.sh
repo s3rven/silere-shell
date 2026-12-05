@@ -351,7 +351,10 @@ if command -v fc-list >/dev/null 2>&1; then
     if grep -qi 'nerd font' <<<"$font_families"; then ok "Nerd Font" "installed"
     elif [ "$font_status" -ne 0 ] || [ -n "$font_error" ]; then
         fail "Nerd Font" "fc-list could not list fonts (exit $font_status)${font_error:+: $font_error}"
-    else fail "Nerd Font" "none installed; bar and menu icons render as boxes"
+    else
+        font_fix="run the installer again to download one"
+        [ "$package_family" != pacman ] || font_fix="sudo pacman -S ttf-jetbrains-mono-nerd"
+        fail "Nerd Font" "none installed, so icons render as boxes; $font_fix"
     fi
 fi
 optional_tool inotifywait "screenshot feedback + Hyprland restart recovery"

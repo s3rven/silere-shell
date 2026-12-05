@@ -150,8 +150,8 @@ notification before Silere is up. `silere doctor` names any that can, and
 
 ### Icons or text use the wrong font
 
-Install a Nerd Font such as `ttf-jetbrains-mono-nerd`, refresh the font cache with `fc-cache -f` and run
-`silere restart`.
+Install a Nerd Font (`ttf-jetbrains-mono-nerd` on Arch; elsewhere the installer, run again, downloads JetBrainsMono
+Nerd Font), refresh the font cache with `fc-cache -f` and run `silere restart`.
 
 ### Tray icons disappear when shown again
 
@@ -176,7 +176,7 @@ for a dark one and Papirus-Light for a light one. Quickshell takes the icon them
 
 ### A widget or control is missing
 
-Some widgets start off: the window title, the system monitor, Bluetooth, the keyboard layout and package updates.
+Some widgets start off: the window title, Bluetooth, the keyboard layout and package updates.
 Turn them on under Settings › Widgets › Show & order. Others hide while their service is missing: the network
 widget needs NetworkManager (iwd or systemd-networkd alone are not enough), Bluetooth needs `bluetooth.service`
 running, and battery details need UPower. `silere doctor` names each one that is missing, and
@@ -240,7 +240,7 @@ Allow the address, or turn the check off with `enabled=false` under `[connectivi
 ## Reporting a problem
 
 Include the steps to reproduce it, your distribution and compositor version, and the output of
-`silere version`, `qs --version` and `silere doctor` in your
+`silere version`, `qs --version` and `silere doctor --json` in your
 [bug report](https://github.com/s3rven/silere-shell/issues/new?template=bug_report.yml). `silere log` has the
 running shell's log; if the user service failed to start, read its log instead:
 

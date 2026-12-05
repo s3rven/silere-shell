@@ -91,7 +91,7 @@ body:
     attributes:
       label: Checks
       options:
-        - label: I tested with the current `main` branch or confirmed this is still present there.
+        - label: I tested with the latest release or the current `main` branch.
           required: true
         - label: I removed private information from logs and screenshots.
           required: true
