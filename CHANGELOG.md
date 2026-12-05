@@ -11,15 +11,9 @@ settings file carries its own `__version` and migrates separately.
 
 ## [Unreleased]
 
-### Fixed
-
-- The optional user service also restarts the shell when it crashes right after starting.
-- Two keyboard layouts of one language, like US and US Dvorak, show as US₁ and US₂ on the bar instead of both as US.
-- A see-through bar keeps the accent on its workspace mark, rings and accent icons below about 70% opacity instead of drawing them white.
-- A notification that updates in place shows "just now" for its new content instead of the time it first arrived.
-
 ## Releases
 
+- [1.11.2](docs/releases/1.11.2.md) — 2026-12-05
 - [1.11.1](docs/releases/1.11.1.md) — 2026-12-05
 - [1.11.0](docs/releases/1.11.0.md) — 2026-12-05
 - [1.10.0](docs/releases/1.10.0.md) — 2026-11-25
