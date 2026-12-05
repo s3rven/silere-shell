@@ -703,17 +703,20 @@ PanelWindow {
                             x: win._alignedX(parent.width, width)
                             y: win._slotTop(index)
 
+                            // a toast says when its content came: an update in place, or one back after its card closed, is new
+                            property real contentAt: 0
                             Component.onCompleted: {
-                                if (shouldLoad) timeoutStartedAt = Math.max(
-                                    Notifications.updateTimeFor(modelData.id), win._createdAt)
+                                contentAt = Notifications.updateTimeFor(modelData.id)
+                                if (shouldLoad) timeoutStartedAt = Math.max(contentAt, win._createdAt)
                             }
                             onShouldLoadChanged: timeoutStartedAt = shouldLoad ? Date.now() : 0
 
                             Connections {
                                 target: Notifications
                                 function onContentUpdated(notifId: int): void {
-                                    if (notifId === _slot.modelData.id && _slot.shouldLoad)
-                                        _slot.timeoutStartedAt = Date.now()
+                                    if (notifId !== _slot.modelData.id) return
+                                    _slot.contentAt = Date.now()
+                                    if (_slot.shouldLoad) _slot.timeoutStartedAt = Date.now()
                                 }
                             }
 
@@ -729,7 +732,7 @@ PanelWindow {
                                 sourceComponent: NotificationCard {
                                     notification: _slot.modelData
                                     notifId: _slot.modelData.id
-                                    createdAt: Notifications.timeFor(_slot.modelData.id)
+                                    createdAt: _slot.contentAt
                                     timeoutStartedAt: _slot.timeoutStartedAt
                                     slideDir: win._slideDir
                                     windowPresented: win.presented

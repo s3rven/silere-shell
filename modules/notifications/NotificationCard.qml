@@ -439,6 +439,7 @@ Item {
         : 0
 
     readonly property real _createdAt: card.createdAt
+    on_CreatedAtChanged: { card._timeLive = true; card._updateTime() }
     property string _timeLabel: "just now"
     property bool   _timeLive:  true
     property int _timeUpdateMs: 60000
