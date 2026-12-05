@@ -34,7 +34,7 @@ Column {
         ToggleRow {
             glyph: "󰀻"; label: "Show app icons"
             key: "wsShowAppIcons"
-            description: "Line shows icons on the active workspace"
+            description: "The active marker covers them, except Line"
         }
     }
 

@@ -20,6 +20,7 @@ Column {
         }
         ToggleRow {
             glyph: "󰐊"; label: "Playback status"
+            description: "A play icon and a progress line"
             key: "mediaWidgetHelper"
         }
         ToggleRow {

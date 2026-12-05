@@ -88,6 +88,7 @@ Column {
             ToggleRow {
                 key: "hoverLevelBar"
                 glyph: "󰡵"; label: "Level bars"
+                description: "A thin line shows each level until hover"
             }
         }
     }

@@ -545,7 +545,7 @@ Item {
             readonly property bool hasToggle: meta.setting.length > 0
             readonly property bool checked: ShellSettings.barWidgetConfiguredVisible(key)
             // the clock carries the status marks (screen sharing, Do Not Disturb, missed, Keep Awake), so they go with it
-            readonly property string note: checked ? root._noteFor(key) : key === "clock" ? "Status marks hide too" : ""
+            readonly property string note: checked ? root._noteFor(key) : key === "clock" ? "Do Not Disturb and recording marks hide too" : ""
             readonly property var panel: root._panels[key] ?? null
             readonly property string page: root._pages[key] ?? ""
             readonly property bool unfolded: root._panelKey === key
