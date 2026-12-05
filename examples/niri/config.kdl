@@ -44,6 +44,10 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 spawn-at-startup "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" run --startup"
 // silere-shell end
 
+// Silere doesn't lock when you step away; an idle daemon does. Opt in by removing the two slashes once swayidle and
+// swaylock are installed: it locks after ten minutes and before every sleep
+// spawn-at-startup "swayidle" "-w" "timeout" "600" "swaylock -f" "before-sleep" "swaylock -f"
+
 window-rule {
     geometry-corner-radius 10
     clip-to-geometry true

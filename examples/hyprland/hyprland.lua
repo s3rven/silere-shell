@@ -55,6 +55,10 @@ hl.layer_rule({ name = "silere-no-anim", match = { namespace = "^silere-.*$" }, 
 -- Silere: windows, workspaces and focus moving at the shell's pace. Opt in by removing the two dashes
 -- dofile(os.getenv("HOME") .. "/.config/silere-shell/hyprland/silere-motion.lua")
 
+-- Silere doesn't lock when you step away; an idle daemon does. Opt in by removing the two dashes once hypridle is
+-- installed, with a ~/.config/hypr/hypridle.conf such as the one in Silere's docs/companions.md
+-- hl.on("hyprland.start", function() hl.exec_cmd("hypridle") end)
+
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 -- Apps and windows
