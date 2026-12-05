@@ -124,6 +124,8 @@ Item {
 
             PowerRailRow {
                 width: parent.width
+                // only where the lock can be confirmed before sleep; elsewhere it could only ever sit dimmed
+                visible: !Compositor.caps.unconfirmedLock
                 label: "Lock & sleep"
                 glyph: "󰌾"
                 value: Session.sleepPending ? "Locking…" : ""
