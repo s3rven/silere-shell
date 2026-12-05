@@ -52,6 +52,8 @@ Singleton {
     readonly property var workspaceHomes:     _be && _be.workspaceHomes ? _be.workspaceHomes : ({})
     readonly property string keyboardLayout: _be && _be.keyboardLayout !== undefined ? _be.keyboardLayout : ""
     readonly property int keyboardLayoutCount: _be && _be.keyboardLayoutCount !== undefined ? _be.keyboardLayoutCount : 0
+    // the configured layouts in order, each a description or a layout(variant) code
+    readonly property var keyboardLayouts: _be && _be.keyboardLayouts !== undefined ? _be.keyboardLayouts : []
     readonly property bool sharingSupported: !!(_be && _be.sharingSupported)
     // the keymap a Hyprland submap has switched to ("resize"), empty in the normal one; niri has none
     readonly property string submap: _be && _be.submap !== undefined ? _be.submap : ""

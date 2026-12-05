@@ -17,6 +17,8 @@ QtObject {
     property string keyboardLayout: ""
     // 0 = not read yet; Hyprland lists the main keyboard's layouts comma-separated ("us,de")
     property int keyboardLayoutCount: 0
+    // "us,us" with variants ",dvorak" is us and us(dvorak)
+    property var keyboardLayouts: []
     function cycleKeyboardLayout(): void {
         Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", "next"])
     }
@@ -72,7 +74,11 @@ QtObject {
             // a layout switch leaves the configured count useful, but its newer socket event owns the name
             if (revision === root._keyboardRevision)
                 root.keyboardLayout = main ? SafeText.singleLineText(main.active_keymap || "", 128) : ""
-            root.keyboardLayoutCount = main ? String(main.layout ?? "").split(",").filter(l => l.trim().length > 0).length : 0
+            const layouts = main ? String(main.layout ?? "").split(",") : []
+            const variants = main ? String(main.variant ?? "").split(",") : []
+            root.keyboardLayouts = layouts.map((l, i) => [l.trim(), String(variants[i] ?? "").trim()])
+                .filter(([l]) => l.length > 0).map(([l, v]) => v.length > 0 ? l + "(" + v + ")" : l)
+            root.keyboardLayoutCount = root.keyboardLayouts.length
         } catch (e) {}
     }
     // wtype, emoji pickers and remote input upload their own keymap, often nameless ("error"), and become main while typing;

@@ -16,7 +16,8 @@ Singleton {
     // Motion.barCovered: a game keeps the session from going quiet
     readonly property bool _wanted: ShellSettings.barShowKeyboard && !Idle.isQuiet && !OverviewState.active
         && !Motion.barCovered
-    // compositors report xkb's description ("Ukrainian"); the registry beside the keymaps names its code ("ua")
+    // compositors report xkb's description ("Ukrainian"); the registry beside the keymaps names its layout ("ua"), and a
+    // variant's as layout(variant) ("English (Dvorak)" is "us(dvorak)")
     property var _layoutCodes: ({})
     function layoutCodesFrom(raw: string): var {
         const codes = {}
@@ -24,8 +25,10 @@ Singleton {
         for (const line of String(raw ?? "").split("\n")) {
             if (line.startsWith("! ")) { section = line.slice(2).trim(); continue }
             const m = section === "layout" ? /^\s+(\S+)\s+(.+)$/.exec(line)
-                : section === "variant" ? /^\s+\S+\s+(\S+):\s+(.+)$/.exec(line) : null
-            if (m && !Object.prototype.hasOwnProperty.call(codes, m[2])) codes[m[2]] = m[1]
+                : section === "variant" ? /^\s+(\S+)\s+(\S+):\s+(.+)$/.exec(line) : null
+            if (!m) continue
+            const name = m[3] ?? m[2]
+            if (!Object.prototype.hasOwnProperty.call(codes, name)) codes[name] = m[3] ? m[2] + "(" + m[1] + ")" : m[1]
         }
         return codes
     }
@@ -38,10 +41,23 @@ Singleton {
         printErrors: false
         onLoaded: root._layoutCodes = root.layoutCodesFrom(_registry.text())
     }
+    // two layouts of one language (us and us(dvorak)) share a label, so each takes its place among them: US₁, US₂
     readonly property string shortLayout: root.shortLabel(root.layout)
+        + root.duplicateMark(Compositor.keyboardLayouts, root.layout)
+    // each configured layout comes as the compositor names it: a description, or Hyprland's layout(variant)
+    function _codeOf(layout: string): string {
+        return Object.prototype.hasOwnProperty.call(root._layoutCodes, layout) ? String(root._layoutCodes[layout]) : layout
+    }
+    function duplicateMark(configured, active: string): string {
+        const base = code => code.replace(/\(.*$/, "")
+        const code = root._codeOf(active)
+        const same = (configured ?? []).map(l => root._codeOf(String(l))).filter(c => base(c) === base(code))
+        const at = same.indexOf(code)
+        return same.length > 1 && at >= 0 && at < 9 ? "₁₂₃₄₅₆₇₈₉"[at] : ""
+    }
     function shortLabel(layout: string): string {
         if (Object.prototype.hasOwnProperty.call(root._layoutCodes, layout))
-            return String(root._layoutCodes[layout]).toUpperCase()
+            return String(root._layoutCodes[layout]).replace(/\(.*$/, "").toUpperCase()
         const name = layout.toLowerCase()
         const labels = { english: "EN", latvian: "LV", russian: "RU", german: "DE", french: "FR", spanish: "ES" }
         for (const word in labels) if (name.indexOf(word) >= 0) return labels[word]

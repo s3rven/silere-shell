@@ -4082,6 +4082,12 @@ ShellRoot {
                 && InputState.shortLabel("Generic 105-key PC") === "GE"
                 && InputState.shortLabel("constructor") === "CO",
             "layout labels use the xkb code of the layout or variant, never a model, option or prototype name")
+        root._check(InputState.duplicateMark(["us", "us(intl)"], "English (US, intl., with dead keys)") === "₂"
+                && InputState.duplicateMark(["us", "us(intl)"], "English (US)") === "₁"
+                && InputState.duplicateMark(["English (US)", "English (US, intl., with dead keys)"], "English (US)") === "₁"
+                && InputState.duplicateMark(["us", "ee"], "English (US)") === ""
+                && InputState.duplicateMark([], "English (US)") === "",
+            "two layouts of one language are told apart by their place, from Hyprland's codes or niri's names; others get no mark")
         InputState._layoutCodes = codesWas
     }
 
@@ -10060,7 +10066,8 @@ ShellRoot {
             "unsaved markers and a lone glyph stay in the window title")
         const hypr = Compositor.backend === "hyprland" ? Compositor._be : null
         if (hypr) {
-            const keyboardWas = { layout: hypr.keyboardLayout, revision: hypr._keyboardRevision, count: hypr.keyboardLayoutCount }
+            const keyboardWas = { layout: hypr.keyboardLayout, revision: hypr._keyboardRevision, count: hypr.keyboardLayoutCount,
+                layouts: hypr.keyboardLayouts }
             const keyboardSnapshot = JSON.stringify({ keyboards: [null,
                 { main: false, active_keymap: "English (US)" },
                 { main: true, active_keymap: "French" }] })
@@ -10156,6 +10163,10 @@ ShellRoot {
                 { name: "at-translated-set-2-keyboard", main: true, layout: "us,fr,", active_keymap: "English (US)" }] }),
                 hypr._keyboardRevision)
             root._check(hypr.keyboardLayoutCount === 2, "the main keyboard's comma-separated layouts are counted")
+            hypr._acceptKeyboardSnapshot(JSON.stringify({ keyboards: [{ name: "at-translated-set-2-keyboard", main: true,
+                layout: "us,us,de", variant: ",dvorak", active_keymap: "English (Dvorak)" }] }), hypr._keyboardRevision)
+            root._check(JSON.stringify(hypr.keyboardLayouts) === '["us","us(dvorak)","de"]' && hypr.keyboardLayoutCount === 3,
+                "each configured layout carries its variant, so two of one language can be told apart")
             hypr._acceptKeyboardSnapshot('{"keyboards":[]}', hypr._keyboardRevision)
             root._check(hypr.keyboardLayout === "",
                 "a valid snapshot with no keyboard clears its removed layout")
@@ -10205,6 +10216,7 @@ ShellRoot {
             hypr.keyboardLayout = keyboardWas.layout
             hypr._keyboardRevision = keyboardWas.revision
             hypr.keyboardLayoutCount = keyboardWas.count
+            hypr.keyboardLayouts = keyboardWas.layouts
             root._check(hypr.blurBlockerFrom('{"version": "0.55.4"}{"bool": true}') === "Needs Hyprland 0.56"
                     && hypr.blurBlockerFrom('{"tag": "v0.54.0"}') === "Needs Hyprland 0.56",
                 "a Hyprland without the blur protocol is named on the blur row")

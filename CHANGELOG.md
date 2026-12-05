@@ -14,6 +14,7 @@ settings file carries its own `__version` and migrates separately.
 ### Fixed
 
 - The optional user service also restarts the shell when it crashes right after starting.
+- Two keyboard layouts of one language, like US and US Dvorak, show as US₁ and US₂ on the bar instead of both as US.
 
 ## Releases
 

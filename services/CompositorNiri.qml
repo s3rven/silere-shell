@@ -25,6 +25,7 @@ QtObject {
     property int _keyboardIndex: 0
     readonly property string keyboardLayout: SafeText.singleLineText(root._keyboardNames[root._keyboardIndex] || "", 128)
     readonly property int keyboardLayoutCount: root._keyboardNames.length
+    readonly property var keyboardLayouts: root._keyboardNames
     function cycleKeyboardLayout(): void {
         root._sendAction({ SwitchLayout: { layout: "Next" } })
     }
