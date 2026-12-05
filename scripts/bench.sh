@@ -333,7 +333,10 @@ boot_secs="$(awk '{printf "%d", $1}' /proc/uptime 2>/dev/null || true)"
 
 cpu_model="$(awk -F': ' '/^model name/{print $2; exit}' /proc/cpuinfo 2>/dev/null || true)"
 kernel="$(uname -r 2>/dev/null || true)"
-qs_version="$(qs --version 2>/dev/null | first_line || true)"
+# the running shell's own binary: a build of your own can run beside the one on PATH
+qs_bin="/proc/$pid/exe"
+case "$(readlink -- "$qs_bin" 2>/dev/null)" in */quickshell|*/qs) ;; *) qs_bin=qs ;; esac
+qs_version="$("$qs_bin" --version 2>/dev/null | first_line || true)"
 qs_version="${qs_version# }"
 # distro builds have no git revision and print an empty one
 qs_version="${qs_version/(revision , /(}"
