@@ -343,7 +343,7 @@ _recover_interrupted_apply() {
 # it from a working terminal when the shell no longer starts.
 _rollback_applied_update() {
     [ -e "$APPLY_JOURNAL" ] \
-        || _fail "no completed update to roll back"
+        || _fail "nothing to roll back: an update's rollback ends once a later check finds it running"
     _read_apply_journal \
         || _fail "the update journal is malformed — inspect $APPLY_JOURNAL"
     _journal_release_is_trusted \

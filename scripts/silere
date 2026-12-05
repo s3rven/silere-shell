@@ -1151,7 +1151,11 @@ case "$command_name" in
                 [ ! -s "$(_silere_xdg_home "${XDG_CACHE_HOME:-}" .cache)/silere-shell/update-pending" ] \
                     || printf 'silere update --apply installs it\n'
                 exit "$rc" ;;
-            --apply) exec bash "$ROOT/scripts/update.sh" --apply ;;
+            --apply)
+                # with nothing waiting it went on to fetch, then failed loudly and left "Last check failed" behind
+                [ -s "$(_silere_xdg_home "${XDG_CACHE_HOME:-}" .cache)/silere-shell/update-pending" ] || {
+                    printf 'No release is waiting to install; silere update checks for one\n'; exit 0; }
+                exec bash "$ROOT/scripts/update.sh" --apply ;;
             --rollback) exec bash "$ROOT/scripts/update.sh" --rollback ;;
         esac
         ;;

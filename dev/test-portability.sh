@@ -1991,6 +1991,14 @@ test_update_refuses_dirty_apply() (
         || fail "successful apply left the pending update flag"
 )
 
+test_update_apply_with_nothing_waiting() (
+    local out
+    out="$(XDG_CACHE_HOME="$TMP/apply-none-cache" bash "$ROOT/scripts/silere" update --apply 2>&1)" \
+        || fail "update --apply with nothing waiting exited with an error"
+    assert_eq "No release is waiting to install; silere update checks for one" "$out" \
+        "update --apply with nothing waiting says so instead of failing the update"
+)
+
 test_update_reporting() (
     export GIT_CONFIG_GLOBAL=/dev/null
     export GIT_CONFIG_NOSYSTEM=1

@@ -29,7 +29,8 @@ silere update --rollback
 
 This restores the revision the update replaced and restarts the running shell. It works from a terminal even
 when the bar and menu will not open. Rollback clears the last release check, so run `silere update` when you are
-ready to look at releases again.
+ready to look at releases again. It is there until the next check, daily or from the menu, finds the update
+running; after that there is nothing to roll back.
 
 ## Local edits and development checkouts
 
