@@ -135,6 +135,8 @@ Column {
         // Quickshell reads networks through NetworkManager alone: under iwd or systemd-networkd the widget and Wi-Fi vanish
         if (!Network.toolAvailable)
             add(optional, "󰤭", "Network controls", "Not running; the network widget and Wi-Fi are hidden", "NetworkManager", true)
+        if (Bluetooth.serviceOff)
+            add(optional, "󰂲", "Bluetooth", "Off: sudo systemctl enable --now bluetooth", "BlueZ", true)
         // loginctl lock-session locks nothing itself: only an idle daemon can answer it with a locker
         if (Settings.lockCommand.length === 0
                 || ShellSettings.lockProvider === "auto" && Settings.autoLockProvider === "loginctl") {
