@@ -74,8 +74,8 @@ spawn-at-startup "swayidle" "-w" "timeout" "600" "swaylock -f" "before-sleep" "s
 
 Lock & sleep, in the power list, suspends only once the session confirms the lock: Hyprland reports it itself,
 and niri sets logind's lock flag. If no confirmation comes within ten seconds, the sleep is cancelled. Sway, labwc
-and other compositors report neither, so there the power list leaves Lock & sleep out. Sleep suspends at once, so let the idle daemon
-lock first, as `before_sleep_cmd` and swayidle's `before-sleep` do above.
+and other compositors report neither, so there the power list leaves Lock & sleep out. Sleep suspends at once, so
+let the idle daemon lock first, as `before_sleep_cmd` and swayidle's `before-sleep` do above.
 
 ## Wallpaper and colours
 
