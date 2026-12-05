@@ -99,8 +99,11 @@ Singleton {
     }
     // keep the chosen accent for fills, but lift very dark colours where the
     // bar uses them as small text, glyphs or the active workspace marker
-    readonly property color _barDark: mix(Qt.rgba(0, 0, 0, 1), _tBackground, panelOpacity)
-    readonly property color _barLight: mix(Qt.rgba(1, 1, 1, 1), _tBackground, panelOpacity)
+    // solved no clearer than the popups' floor: under it not even white text holds over a white wallpaper, and solving
+    // for one there drew every accent and caption on a 40% bar white while the menu kept the theme
+    readonly property real _barSolveOpacity: Math.max(panelOpacity, glassFloor)
+    readonly property color _barDark: mix(Qt.rgba(0, 0, 0, 1), _tBackground, _barSolveOpacity)
+    readonly property color _barLight: mix(Qt.rgba(1, 1, 1, 1), _tBackground, _barSolveOpacity)
     readonly property color _tBarAccent: root._readableAcross(_tAccent, _barDark, _barLight, _hc ? 7.0 : 4.5)
     property color barAccent: root._tBarAccent
     PaletteFade on barAccent { gate: root._paletteReady }

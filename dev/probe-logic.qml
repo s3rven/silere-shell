@@ -2219,8 +2219,8 @@ ShellRoot {
                     && Theme.contrastRatio(Theme.barAccent, Theme.background) >= (hc ? 6.99 : 4.49)
                     && marker && Qt.colorEqual(marker.tint, Theme.barAccentMark),
                 "bar indicators stay readable without changing the chosen accent: " + context)
-            const barOverWhite = Theme.mix(Qt.color("#ffffff"), Theme.background, Theme.panelOpacity)
-            const barOverBlack = Theme.mix(Qt.color("#000000"), Theme.background, Theme.panelOpacity)
+            const barOverWhite = Theme.mix(Qt.color("#ffffff"), Theme.background, Math.max(Theme.panelOpacity, Theme.glassFloor))
+            const barOverBlack = Theme.mix(Qt.color("#000000"), Theme.background, Math.max(Theme.panelOpacity, Theme.glassFloor))
             let mark = Infinity
             for (const ink of [Theme.barAccentMark, Theme.barError, Theme.barWarning, Theme.barSuccess])
                 for (const bar of [barOverWhite, barOverBlack]) mark = Math.min(mark, Theme.contrastRatio(ink, bar))
@@ -2306,17 +2306,33 @@ ShellRoot {
         for (const hex of ["#b9c3ff", "#ffb4a8", "#c99fd3"]) {
             ShellSettings.neutralAccent = hex
             const accent = Theme.lchOf(Theme.accent), mark = Theme.lchOf(Theme.barAccentMark)
-            root._check(mark.C >= accent.C * 0.8 && Theme.lchOf(Theme.barAccent).C < accent.C * 0.5
+            root._check(mark.C >= accent.C * 0.8 && Theme.lchOf(Theme.barAccent).C <= mark.C + 0.5
                     && hueGap(Theme.barAccentMark, Theme.accent) < 4,
                 "a see-through bar's marks keep the accent's colour: " + hex + " -> " + Theme.barAccentMark
                     + " chroma " + mark.C.toFixed(1) + " of " + accent.C.toFixed(1))
         }
+        // under the popups' floor no ink reads over a white wallpaper, white text included: a 40% bar kept solving for one
+        // and drew its accent and captions white while the menu kept the theme
+        ShellSettings.baseTone = "graphite"
+        ShellSettings.neutralAccent = "#cca870"
+        ShellSettings.barOpacity = Theme.glassFloor
+        const atFloor = [Theme.barAccentMark, Theme.barAccent, Theme.barSubtext].map(String)
+        ShellSettings.barOpacity = 0.4
+        const clear = Theme.lchOf(Theme.barAccentMark)
+        root._check(Theme.glassFloor > 0.5
+                && JSON.stringify([Theme.barAccentMark, Theme.barAccent, Theme.barSubtext].map(String)) === JSON.stringify(atFloor)
+                && clear.C >= Theme.lchOf(Theme.accent).C * 0.8 && hueGap(Theme.barAccentMark, Theme.accent) < 4
+                && Theme.lchOf(Theme.barSubtext).L < Theme.lchOf(Theme.barText).L - 5,
+            "a bar clearer than the popups' floor keeps the accent and its captions as at the floor: "
+                + Theme.barAccentMark + " for " + Theme.accent + ", floor " + Theme.glassFloor.toFixed(2))
+        ShellSettings.baseTone = "charcoal"
+        ShellSettings.barOpacity = 0.58
         // an alert's tint arrives on the bar as a value: the icon and level are marks, the words a label
-        const overWhite = Theme.mix(Qt.color("#ffffff"), Theme.background, Theme.panelOpacity)
+        const overWhite = Theme.mix(Qt.color("#ffffff"), Theme.background, Math.max(Theme.panelOpacity, Theme.glassFloor))
         const alert = Qt.color("#dd92a2")
         root._check(Theme.contrastRatio(Theme.barInk(alert, false), overWhite) >= 2.99
                 && Theme.contrastRatio(Theme.barInk(alert, true), overWhite) >= 4.49
-                && Theme.contrastRatio(alert, overWhite) < 2.5
+                && Theme.contrastRatio(alert, overWhite) < 2.99
                 && Theme.lchOf(Theme.barInk(alert, false)).C >= Theme.lchOf(alert).C * 0.8,
             "an alert's tint is lifted for the bar it lands on, as a mark and as a label")
         ShellSettings.barOpacity = 1
@@ -6506,8 +6522,8 @@ ShellRoot {
             ShellSettings.barOpacity = 0.58
             ShellSettings.highContrast = false
             ShellSettings.wsUrgentPulse = false
-            const overWhite = Theme.mix(Qt.color("#ffffff"), Theme.background, Theme.panelOpacity)
-            const overBlack = Theme.mix(Qt.color("#000000"), Theme.background, Theme.panelOpacity)
+            const overWhite = Theme.mix(Qt.color("#ffffff"), Theme.background, Math.max(Theme.panelOpacity, Theme.glassFloor))
+            const overBlack = Theme.mix(Qt.color("#000000"), Theme.background, Math.max(Theme.panelOpacity, Theme.glassFloor))
             const legible = ink => Math.min(Theme.contrastRatio(ink, overWhite), Theme.contrastRatio(ink, overBlack))
             const urgentCell = workspaceButtonFactory.createObject(barFixtureHost, {
                 wsId: 7, monitorReady: true, active: false, occupied: true,

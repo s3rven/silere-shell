@@ -15,6 +15,7 @@ settings file carries its own `__version` and migrates separately.
 
 - The optional user service also restarts the shell when it crashes right after starting.
 - Two keyboard layouts of one language, like US and US Dvorak, show as US₁ and US₂ on the bar instead of both as US.
+- A see-through bar keeps the accent on its workspace mark, rings and accent icons below about 70% opacity instead of drawing them white.
 
 ## Releases
 
