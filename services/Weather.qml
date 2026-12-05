@@ -300,7 +300,7 @@ Singleton {
             if (!root.loading) return
             const found = _zoneProc.completedSuccessfully(code)
                 ? TimeZonePlace.parseLine(_zoneOut.text) : null
-            if (!found) { root._fail("Can't tell where you are from the time zone"); return }
+            if (!found) { root._fail("Weather needs a time zone named for a city"); return }
             root._usePlace(found, new Date().getTimezoneOffset())
             root._fetchForecast()
         }
