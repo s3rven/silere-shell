@@ -63,6 +63,8 @@ Hardware not already listed takes a new letter.
 | 1.10.0 | 2026-11-25 | A | warm | 100 MB | 219 MB | 0.6% | 21 | 58 |
 | 1.11.0 | 2026-12-05 | A | cold | 122 MB | 237 MB | 0.6% | 25 | 62 |
 | 1.11.0 | 2026-12-05 | A | warm | 129 MB | 247 MB | 2.5% | 22 | 61 |
+| 1.11.1 | 2026-12-05 | A | cold | 100 MB | 212 MB | 0.3% | 20 | 60 |
+| 1.11.1 | 2026-12-05 | A | warm | 111 MB | 224 MB | 0.9% | 21 | 60 |
 
 A dash means that release was not measured.
 
@@ -177,16 +179,23 @@ moves CPU, not PSS.
 Raw reports: [cold](perf/1.10.0-cold.json) · [warm](perf/1.10.0-warm.json). They were collected
 from runtime commit `aaec3d5b` with uncommitted release preparation in the tree.
 
-The 1.11.0 runs use reference-A hardware on a stack that moved since 1.10.0: kernel `7.3.6-3-cachyos`, Qt 6.12.1
-with Quickshell 0.3.2 rebuilt against it (the reports name the packaged binary, which is not the one that ran), a
-fresh boot with no other Qt program sharing its libraries, and the tray widget on. Both runs were sampled two
-minutes after the restart and flag "noisy" on a single 13% second; the per-second median was 0.0%. The PSS rise is
-mostly not code: the same day, a nested lab on one stack with the same settings and allocator (n=4 per cache mode)
-measured 1.10.0 at 73.9 MB cold and 84.8 MB warm and 1.11.0 at 78.9 and 90.3 MB, so the release itself adds about
-5 MB, for its dropdowns and menus.
+The 1.11.0 runs use reference-A hardware with kernel `7.3.6-3-cachyos` and Qt 6.12.1, with Quickshell 0.3.2 rebuilt
+against it (the reports name the packaged binary, which is not the one that ran), within the first hour after a boot.
+Both were sampled two minutes after the restart and flag "noisy" on a single 13% second; the per-second median was
+0.0%. The rise over 1.10.0 is not the release's code: the same day, a nested lab on one stack with the same settings
+and allocator (n=4 per cache mode) measured 1.10.0 at 73.9 MB cold and 84.8 MB warm and 1.11.0 at 78.9 and 90.3 MB,
+about 5 MB for the new dropdowns and menus, and the 1.11.1 runs below, an hour later on the same machine and nearly
+the same code, measured 22 MB less. What held the extra 20 MB of private memory in these two runs was not found.
 
 Raw reports: [cold](perf/1.11.0-cold.json) · [warm](perf/1.11.0-warm.json). They were collected
 from runtime commit `7dd53ccb` with uncommitted release preparation in the tree.
+
+The 1.11.1 runs use the same setup as 1.11.0, an hour later, with a web browser using about half a core throughout.
+The cold sample was steady; the warm one flags "noisy" on a single 8.7% second, with a per-second median of 0.0%.
+The code differs from 1.11.0 by one renamed variable.
+
+Raw reports: [cold](perf/1.11.1-cold.json) · [warm](perf/1.11.1-warm.json). They were collected
+from runtime commit `580d72f5` with uncommitted release preparation in the tree.
 
 ## Reference B
 
