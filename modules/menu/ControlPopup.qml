@@ -203,6 +203,8 @@ FittedPopupWindow {
                         label: modelData.label
                         accessiblePrefix: "Power Mode"
                         selected: PowerProfiles.profile === modelData.name
+                        status: selected && !PowerProfiles.changing && PowerProfiles.degraded ? "Throttled" : ""
+                        warning: status.length > 0
                         interactive: !PowerProfiles.changing
                         onTriggered: PowerProfiles.setProfile(modelData.name)
                     }

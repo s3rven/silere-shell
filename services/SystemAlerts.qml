@@ -139,7 +139,7 @@ Singleton {
     function _checkBattLow(): void {
         if (Battery.available && Battery.low && Battery.alertWarning === "low" && ShellSettings.osdBatteryWarn
                 && !ShellSettings.osdEnabled && !_battLowSent) {
-            if (_send("Battery low", Math.round(Battery.pct) + "%" + (Battery.timeLabel ? " · " + Battery.timeLabel : ""),
+            if (_send("Battery low", Math.round(Battery.pct) + "%" + (Battery.estimateLabel ? " · " + Battery.estimateLabel : ""),
                 "normal", "battery-low")) _battLowSent = true
         }
     }

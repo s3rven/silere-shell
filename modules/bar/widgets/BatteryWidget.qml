@@ -48,7 +48,8 @@ Pill {
         if (!expanded)
             return valueShown() ? Battery.label : ""
 
-        const detail = Battery.estimateLabel || Battery.statusLabel
+        const detail = Battery.estimateLabel
+            || Battery.statusLabel.charAt(0).toUpperCase() + Battery.statusLabel.slice(1)
         if (Battery.label.length === 0)
             return detail
         if (detail.length > 0)

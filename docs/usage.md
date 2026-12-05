@@ -41,8 +41,9 @@ other keybind can run `silere menu`.
 
 - Settings › Widgets › Show & order picks the widgets and their order; click a widget's row for its options. What
   clicks do, at the foot of that page, has this table's first four columns. The
-  window title, Bluetooth, keyboard layout and package update widgets start off. The microphone appears while an app is listening; on a desktop the battery shows only
-  while a wireless mouse or keyboard runs low, and names it.
+  window title, Bluetooth, keyboard layout and package update widgets start off. The microphone appears while an app is listening. On a laptop the battery hides while
+  plugged in (Hide while plugged in, under its row); on a desktop it shows only while a wireless mouse or keyboard
+  runs low, and names it.
 - When only Flatpaks are pending, Update runs Flatpak.
 - A tray app you hide with Hide from bar comes back under Settings › Widgets › Show & order, in the tray's list.
 - With Collapse tray on (the System tray row in Settings › Widgets › Show & order), the tray is an arrow until you rest the pointer on it; its icons

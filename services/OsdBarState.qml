@@ -423,14 +423,14 @@ Singleton {
         if (!Battery.available || !Battery.low || Battery.alertWarning !== "low"
                 || !ShellSettings.osdBatteryWarn) return
         const label = "Battery low · " + Math.round(Battery.pct) + "%"
-            + (Battery.timeLabel ? "  " + Battery.timeLabel : "")
+            + (Battery.estimateLabel ? " · " + Battery.estimateLabel : "")
         root.showAlert("battery", Battery.icon, Battery.pct / 100, label, Theme.warning)
     }
     function _alertBatteryCritical(): void {
         if (!Battery.available || !Battery.critical || Battery.alertWarning !== "critical"
                 || !ShellSettings.osdBatteryWarn || SystemAlerts.criticalPopsUp) return
         const label = "Battery critical · " + Math.round(Battery.pct) + "%"
-            + (Battery.timeLabel ? "  " + Battery.timeLabel : "")
+            + (Battery.estimateLabel ? " · " + Battery.estimateLabel : "")
         root.showAlert("battery", Battery.icon, Battery.pct / 100, label, Theme.error)
     }
     // only a charge observed during this session can complete. Keep it pending
