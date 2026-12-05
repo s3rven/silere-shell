@@ -23,6 +23,8 @@ Singleton {
         && Settings.lockCommand.length > 0 && Settings.suspendCommand.length > 0
     readonly property string readiness: root.canLockSleep
         ? "Lock & sleep waits for the session to confirm it is locked."
+        : Compositor.caps.unconfirmedLock
+        ? "Lock & sleep needs a compositor that confirms the lock, as Hyprland and niri do."
         : "Lock & sleep needs a locker and a login session that reports its lock state."
 
     function refresh(): void {
