@@ -72,13 +72,13 @@ Control the running shell
 
 Run and maintain
   try                    Preview Silere in a window; your bar and settings stay as they are
-  run [--startup]        Start Silere once; --startup waits for the compositor
+  run [--startup]        Start Silere in this terminal; --startup waits for the compositor
   run --supervised       Start through the optional user service
   service install        Install the optional service; --dry-run previews it
   service status         Show the optional service state
   service remove         Stop and remove the owned service
   stop                   Stop Silere, including its optional user service
-  restart                Stop the running shell and start it again
+  restart                Start Silere in the background, or restart it
   use [checkout]         Make this checkout (or the given one) the one that runs
   use --dry-run          Show what use would change, and change nothing
   status                 Show installation and updater state

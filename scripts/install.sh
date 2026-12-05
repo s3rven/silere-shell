@@ -2137,18 +2137,18 @@ if $has_qs && ! $qs_too_old && $qs_modules_ok && [ -n "${WAYLAND_DISPLAY:-}" ] &
         fi
         printf '\n'
     else
-        _skip "not starting Silere beside another Quickshell config ($(printf '%s' "$other_configs" | head -n 1)); stop it, then run: $SILERE_CMD run"
+        _skip "not starting Silere beside another Quickshell config ($(printf '%s' "$other_configs" | head -n 1)); stop it, then run: $SILERE_CMD restart"
         printf '\n'
     fi
 fi
 if $autostart_ready; then
-    $started || printf "  Silere starts at your next login, or now with: ${DIM}%s run${R}\n" "$SILERE_CMD"
+    $started || printf "  Silere starts at your next login, or now with: ${DIM}%s restart${R}\n" "$SILERE_CMD"
 elif $started; then
     printf "  ${YELLOW}autostart is not set up${R} — add the line above to your compositor's startup so Silere starts at login\n"
 else
     printf "  ${YELLOW}autostart is not set up${R} — Silere will not start on its own\n"
-    printf "  add the line above to your compositor's startup, or run it now:\n"
-    printf "    ${DIM}%s run${R}\n" "$SILERE_CMD"
+    printf "  add the line above to your compositor's startup, or start it now:\n"
+    printf "    ${DIM}%s restart${R}\n" "$SILERE_CMD"
 fi
 printf "  if a surface does not appear: ${DIM}%s doctor${R}\n" "$SILERE_CMD"
 if $did_keybind || $had_keybind; then
