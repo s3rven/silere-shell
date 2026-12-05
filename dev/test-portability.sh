@@ -3647,6 +3647,9 @@ test_other_bars_are_named() (
     printf '#!/bin/sh\nprintf "44 waybar\\n45 ashell\\n46 waybar\\n"\n' > "$stubs/pgrep"
     out="$(PATH="$stubs:$PATH" _silere_other_bars)"
     assert_eq $'waybar\nashell' "$out" "each bar is named once however many of its processes run"
+    printf '#!/bin/sh\ncase "$2" in *swaybar*) echo "47 swaybar" ;; esac\n' > "$stubs/pgrep"
+    out="$(PATH="$stubs:$PATH" _silere_other_bars)"
+    assert_eq "swaybar" "$out" "the bar Sway's default config starts is named"
     printf '#!/bin/sh\nexit 1\n' > "$stubs/pgrep"
     out="$(PATH="$stubs:$PATH" _silere_other_bars)"
     assert_eq "" "$out" "no other bar, nothing to say"
@@ -3662,6 +3665,24 @@ test_other_bars_are_named() (
     } > "$TMP/bars-qs-list"
     out="$(PATH="$stubs:$PATH" WAYLAND_DISPLAY=wayland-test SILERE_TEST_QS_LIST="$TMP/bars-qs-list" _silere_other_bars)"
     assert_eq "noctalia-shell" "$out" "another Quickshell shell on this display is named by its folder"
+)
+
+test_autostart_lines_are_found() (
+    local home="$TMP/autostart-home" root="$TMP/autostart-root" stubs="$TMP/autostart-stubs" out
+    mkdir -p "$home/sway" "$home/labwc" "$root" "$stubs"
+    printf '#!/bin/sh\nexit 1\n' > "$stubs/systemctl"
+    chmod +x "$stubs/systemctl"
+    source "$ROOT/scripts/lib/ui.sh"
+    printf 'bar {\n}\nexec '"'"'%s/scripts/silere'"'"' run --startup\n' "$root" > "$home/sway/config"
+    out="$(PATH="$stubs:$PATH" _silere_autostart_entry "$root" "$home")"
+    assert_eq "$home/sway/config" "$out" "Sway's exec line is the autostart"
+    : > "$home/sway/config"
+    printf '# %s/scripts/silere run --startup &\n' "$root" > "$home/labwc/autostart"
+    out="$(PATH="$stubs:$PATH" _silere_autostart_entry "$root" "$home")"
+    assert_eq "" "$out" "a commented line starts nothing"
+    printf 'swaybg -i ~/wall.png &\n'"'"'%s/scripts/silere'"'"' run --startup &\n' "$root" > "$home/labwc/autostart"
+    out="$(PATH="$stubs:$PATH" _silere_autostart_entry "$root" "$home")"
+    assert_eq "$home/labwc/autostart" "$out" "labwc's autostart script line is the autostart"
 )
 
 test_notification_autostarters_are_named() (
@@ -5150,6 +5171,7 @@ test_layer_rule_detection
 test_motion_block
 test_cpu_sensor_choice
 test_other_bars_are_named
+test_autostart_lines_are_found
 test_notification_autostarters_are_named
 test_config_autostarts_are_named
 test_launcher_uses_real_name

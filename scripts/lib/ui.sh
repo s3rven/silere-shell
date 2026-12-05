@@ -177,8 +177,8 @@ _silere_other_bars() {
     local line config="" qs_bin
     if command -v pgrep >/dev/null 2>&1; then
         # one pass over every process for all of them, not one each (~17 ms a pass here); HyprPanel execs its bundled
-        # app, so its process is hyprpanel-app
-        { pgrep -lx 'waybar|hyprpanel-app|ashell|ironbar|yambar|nwg-panel' 2>/dev/null || true; } \
+        # app, so its process is hyprpanel-app. Sway's default config starts swaybar from its bar { } block
+        { pgrep -lx 'waybar|swaybar|hyprpanel-app|ashell|ironbar|yambar|nwg-panel' 2>/dev/null || true; } \
             | awk '{ name = $2; sub(/-app$/, "", name); if (!seen[name]++) print name }'
     fi
     # another Quickshell shell on this display, such as Noctalia or DankMaterialShell, named by its config folder.
@@ -263,7 +263,7 @@ _silere_notification_owner() {
 # $1 = checkout, $2 = XDG config home
 _silere_autostart_entry() {
     local root="$1" config_home="$2" active_config found=""
-    local autostart_re='silere-shell begin|^[[:space:]]*(exec-once[[:space:]]*=|spawn(-sh)?-at-startup|hl\.exec_cmd).*(silere-shell|scripts/silere|silere run)'
+    local autostart_re='silere-shell begin|^[[:space:]]*((exec-once[[:space:]]*=|exec(_always)?[[:space:]]|spawn(-sh)?-at-startup|hl\.exec_cmd).*(silere-shell|scripts/silere|silere run)|[^#]*silere.?[[:space:]]+run[[:space:]]+--startup)'
     if [ -f "$root/scripts/install.sh" ]; then
         for active_config in \
             "$(bash "$root/scripts/install.sh" --hypr-config-path 2>/dev/null || true)" \
@@ -277,7 +277,8 @@ _silere_autostart_entry() {
         done
     fi
     if [ -z "$found" ] && [ -n "$config_home" ]; then
-        found="$(grep -rliE "$autostart_re" "$config_home/hypr" "$config_home/niri" 2>/dev/null | head -n 1 || true)"
+        found="$(grep -rliE "$autostart_re" "$config_home/hypr" "$config_home/niri" "$config_home/sway" \
+            "$config_home/labwc" 2>/dev/null | head -n 1 || true)"
     fi
     if [ -z "$found" ] && command -v systemctl >/dev/null 2>&1 \
             && systemctl --user is-enabled --quiet silere-shell.service 2>/dev/null; then

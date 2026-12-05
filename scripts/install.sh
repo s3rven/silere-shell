@@ -1703,7 +1703,13 @@ fi
 
 # every other compositor keeps its startup commands its own way, so the line is shown rather than written
 if ! $_autostart_done && [ -z "$HYPR_CONFIG" ] && [ -n "$_other_session" ]; then
-    _info "add to $_other_session's startup: $(_silere_pasteable "$ROOT/scripts/silere") run --startup"
+    case "${_other_session,,}" in
+        *sway*)
+            _info "add to ~/.config/sway/config: exec $(_silere_pasteable "$ROOT/scripts/silere") run --startup"
+            _info "and remove its bar { } block, or swaybar draws beside Silere's bar" ;;
+        *labwc*) _info "add to ~/.config/labwc/autostart: $(_silere_pasteable "$ROOT/scripts/silere") run --startup &" ;;
+        *) _info "add to $_other_session's startup: $(_silere_pasteable "$ROOT/scripts/silere") run --startup" ;;
+    esac
     _autostart_done=true
 fi
 

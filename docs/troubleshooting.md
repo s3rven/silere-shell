@@ -48,7 +48,8 @@ hl.on("hyprland.start", function()
 end)
 ```
 
-On niri it is `spawn-at-startup "sh" "-c" "$HOME/.config/silere-shell/scripts/silere run --startup"`.
+On niri it is `spawn-at-startup "sh" "-c" "$HOME/.config/silere-shell/scripts/silere run --startup"`, and on Sway
+`exec $HOME/.config/silere-shell/scripts/silere run --startup` in `~/.config/sway/config`.
 
 ### It stopped working after a system update
 

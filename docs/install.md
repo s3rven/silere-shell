@@ -7,7 +7,8 @@
 You need Hyprland or niri, `git`, and Quickshell 0.3.2 or newer, built against at least Qt 6.10. The one-line
 installer also needs `curl`. Other Wayland compositors work with a little less: Silere reads their workspaces
 through the standard ext-workspace protocol (Sway 1.12, labwc, Mango and others), shows no app icons on them, and
-the installer prints the start line for you to add to the compositor's startup.
+the installer prints the start line for you to add to the compositor's startup. On Sway, also remove the `bar { }`
+block from `~/.config/sway/config`, or swaybar draws beside Silere's bar.
 
 ```bash
 sudo pacman -S --needed quickshell git curl ttf-jetbrains-mono-nerd   # Arch and its derivatives
