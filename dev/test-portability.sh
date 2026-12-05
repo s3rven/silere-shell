@@ -3715,6 +3715,9 @@ test_notification_autostarters_are_named() (
     chmod +x "$TMP/notif-stubs/systemctl"
     out="$(PATH="$TMP/notif-stubs:$PATH" HOME="$home" XDG_DATA_HOME="" XDG_DATA_DIRS="$sys" _silere_notification_autostarters)"
     assert_eq $'dunst\t' "$out" "a daemon whose unit is masked is not named again"
+    out="$(PATH="$TMP/notif-stubs:$PATH" HOME="$home" XDG_DATA_HOME="" XDG_DATA_DIRS="$sys" \
+        _silere_notification_autostarters masked)"
+    assert_eq $'mako\tmako.service' "$out" "the uninstaller hears of the masked one, to unmask it"
     out="$(HOME="$TMP/notif-none" XDG_DATA_HOME="" XDG_DATA_DIRS="$TMP/notif-none" _silere_notification_autostarters)"
     assert_eq "" "$out" "no D-Bus file, nothing to say"
 )

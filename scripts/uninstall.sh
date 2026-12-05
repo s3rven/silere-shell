@@ -464,6 +464,11 @@ printf "    checkout  ${DIM}%s${R}\n" "$CHECKOUT"
 [ "$CONFIG_HOME/silere-shell" = "$CHECKOUT" ] \
     || printf "    settings  ${DIM}%s${R}\n" "$CONFIG_HOME/silere-shell"
 printf "    history   ${DIM}%s${R}\n" "$STATE_HOME/silere-shell"
+# masked as Silere's setup advised: left so, the daemon going back to work gets no notifications
+while IFS=$'\t' read -r notif_daemon notif_unit; do
+    [ -n "$notif_unit" ] && printf "  %s stays masked; to use it again: ${DIM}systemctl --user unmask %s${R}\n" \
+        "$notif_daemon" "$notif_unit"
+done < <(_silere_notification_autostarters masked)
 # nothing above touches the shell on screen, which reads as the uninstall having failed
 if command -v qs >/dev/null 2>&1 && _silere_shell_running "$CHECKOUT/shell.qml"; then
     printf "\n  Silere keeps running until you log out, or stop it now: ${DIM}%s/scripts/silere stop${R}\n" "$CHECKOUT"

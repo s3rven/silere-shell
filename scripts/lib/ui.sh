@@ -288,8 +288,8 @@ _silere_autostart_entry() {
     return 0
 }
 
-_silere_notification_autostarters() {
-    local data_home dir file cmd unit name seen=" "
+_silere_notification_autostarters() { # $1 = masked: those the advice below masked, for the uninstaller to name
+    local data_home dir file cmd unit name state want="${1:-}" seen=" "
     local -a dirs=() data_dirs=()
     data_home="$(_silere_xdg_home "${XDG_DATA_HOME:-}" .local/share 2>/dev/null)" && dirs+=("$data_home")
     IFS=: read -r -a data_dirs <<<"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
@@ -303,9 +303,12 @@ _silere_notification_autostarters() {
             unit="$(awk 'sub(/^SystemdService=/, "") { print; exit }' "$file" 2>/dev/null)"
             case "$cmd" in ""|*plasma_waitforname*|*quickshell*|*silere*) continue ;; esac
             # the mask this advice gives keeps D-Bus from starting it, so a masked one is off already
-            if [ -n "$unit" ]; then
-                case "$(systemctl --user is-enabled "$unit" 2>/dev/null)" in masked|masked-runtime) continue ;; esac
-            fi
+            state=""
+            [ -z "$unit" ] || state="$(systemctl --user is-enabled "$unit" 2>/dev/null)"
+            case "$state:$want" in
+                masked:masked|masked-runtime:masked) ;;
+                masked:*|masked-runtime:*|*:masked) continue ;;
+            esac
             name="${cmd%% *}"; name="${name##*/}"
             case "$seen" in *" $name "*) continue ;; esac
             seen="$seen$name "
