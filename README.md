@@ -35,7 +35,7 @@ notification daemon such as mako or dunst. I use it every day on my own laptop.
 - Colours from your wallpaper through Matugen, or a neutral dark theme with your own accent.
 - Signed updates with rollback, `silere doctor` for setup checks, and a preview that runs in a window.
 
-Idle, it uses about 100 MB of memory and well under 1% of one core
+Idle, it uses about 130 MB of memory and well under 1% of one core
 ([measured each release](docs/performance.md)).
 
 <p align="center">

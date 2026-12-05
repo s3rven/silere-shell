@@ -1,5 +1,5 @@
 {
-  "version": "1.10.0",
+  "version": "1.11.0",
   "settingsSchema": 7,
   "quickshellMin": "0.3.2",
   "compositors": ["hyprland", "niri", "wayland"]

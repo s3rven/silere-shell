@@ -61,6 +61,8 @@ Hardware not already listed takes a new letter.
 | 1.9.0 | 2026-11-24 | A | warm | 105 MB | 226 MB | 0.4% | 20 | 59 |
 | 1.10.0 | 2026-11-25 | A | cold | 91 MB | 209 MB | 0.5% | 20 | 58 |
 | 1.10.0 | 2026-11-25 | A | warm | 100 MB | 219 MB | 0.6% | 21 | 58 |
+| 1.11.0 | 2026-12-05 | A | cold | 122 MB | 237 MB | 0.6% | 25 | 62 |
+| 1.11.0 | 2026-12-05 | A | warm | 129 MB | 247 MB | 2.5% | 22 | 61 |
 
 A dash means that release was not measured.
 
@@ -174,6 +176,17 @@ moves CPU, not PSS.
 
 Raw reports: [cold](perf/1.10.0-cold.json) · [warm](perf/1.10.0-warm.json). They were collected
 from runtime commit `aaec3d5b` with uncommitted release preparation in the tree.
+
+The 1.11.0 runs use reference-A hardware on a stack that moved since 1.10.0: kernel `7.3.6-3-cachyos`, Qt 6.12.1
+with Quickshell 0.3.2 rebuilt against it (the reports name the packaged binary, which is not the one that ran), a
+fresh boot with no other Qt program sharing its libraries, and the tray widget on. Both runs were sampled two
+minutes after the restart and flag "noisy" on a single 13% second; the per-second median was 0.0%. The PSS rise is
+mostly not code: the same day, a nested lab on one stack with the same settings and allocator (n=4 per cache mode)
+measured 1.10.0 at 73.9 MB cold and 84.8 MB warm and 1.11.0 at 78.9 and 90.3 MB, so the release itself adds about
+5 MB, for its dropdowns and menus.
+
+Raw reports: [cold](perf/1.11.0-cold.json) · [warm](perf/1.11.0-warm.json). They were collected
+from runtime commit `7dd53ccb` with uncommitted release preparation in the tree.
 
 ## Reference B
 
