@@ -2033,7 +2033,7 @@ test_update_reporting() (
   "version": "9.9.1",
   "settingsSchema": 1,
   "quickshellMin": "0.3.1",
-  "compositors": ["hyprland", "niri"]
+  "compositors": ["hyprland", "niri", "wayland"]
 }
 EOF
     cat > "$seed/docs/releases/9.9.1.md" <<'EOF'
