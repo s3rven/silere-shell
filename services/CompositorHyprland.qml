@@ -874,9 +874,9 @@ QtObject {
         if (!output) return false
         if (!selector.startsWith("desc:")) return selector === output.name
         const want = selector.slice(5).trim()
-        const short = [output.make, output.model, output.serial]
+        const makeModel = [output.make, output.model, output.serial]
             .filter(part => typeof part === "string" && part.length > 0).join(" ")
-        return want.length > 0 && (String(output.description ?? "").startsWith(want) || short.startsWith(want))
+        return want.length > 0 && (String(output.description ?? "").startsWith(want) || makeModel.startsWith(want))
     }
     // id -> output name, for the rules whose monitor is connected; a later rule for the same id wins, as in Hyprland
     function homesFrom(rules, outputs): var {

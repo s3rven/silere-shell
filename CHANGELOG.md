@@ -11,6 +11,11 @@ settings file carries its own `__version` and migrates separately.
 
 ## [Unreleased]
 
+### Fixed
+
+- On Qt 6.10, as Fedora 43 ships, 1.11.0's Hyprland support did not load: one of its names is a word that Qt
+  release still reserves.
+
 ## Releases
 
 - [1.11.0](docs/releases/1.11.0.md) — 2026-12-05
