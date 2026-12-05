@@ -167,6 +167,24 @@ else
   skip "source text" "grep -P or a UTF-8 locale unavailable; invisible character scan skipped"
 fi
 
+section "names older Qt reserves"
+# Qt 6.10's JavaScript parser still reserves Java's words, so `const short` or a parameter named `native` refuses
+# the whole file there; Qt 6.12 takes them, so no local gate sees it. Both shipped, and broke Fedora and the
+# minimum-runtime job after a push
+reserved='abstract|boolean|byte|char|double|final|float|goto|int|long|native|short|synchronized|throws|transient|volatile'
+reserved_rc=0
+reserved_hits="$(git grep -nE \
+  "\\b(const|let|var)\\s+($reserved)\\b|\\bfunction\\s*[A-Za-z_0-9]*\\s*\\((\\s*|[^)]*,\\s*)($reserved)\\s*[:,)=]|(^|[(,=]\\s*)($reserved)\\s*=>|\\(\\s*(($reserved)\\s*,|[A-Za-z_0-9]+\\s*,\\s*($reserved)\\b)[^=]*\\)\\s*=>|\\bproperty\\s+[A-Za-z_.<>]+\\s+($reserved)\\b|^\\s*id:\\s*($reserved)\\s*\$" -- '*.qml' '*.js')" \
+  || reserved_rc=$?
+if [ "$reserved_rc" -gt 1 ]; then
+  fail "reserved name scan could not read the tree (grep exit $reserved_rc)"
+elif [ -n "$reserved_hits" ]; then
+  fail "Qt 6.10 refuses these names; rename them:"
+  while IFS= read -r m; do printf '  %s\n' "$m"; done <<< "$reserved_hits"
+else
+  ok "reserved names" "no variable, parameter, property or id uses a word Qt 6.10 reserves"
+fi
+
 section "orphaned binding continuations"
 # Inserting a declaration between a binding's first line and its `&&` continuation moves
 # the guard onto the new property, and both halves still compile: `"" && x` is a valid
