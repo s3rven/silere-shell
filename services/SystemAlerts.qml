@@ -54,11 +54,11 @@ Singleton {
     }
 
     // a hint, not an action: an action keeps notify-send waiting as long as a critical alert stays up. A closed set, so a
-    // faked one can only reload the shell or open the menu
+    // faked one can only reload the shell or open the menu or its update page
     function clickOf(notification): string {
         const click = !!notification && notification.appName === "Silere Shell"
             ? String(notification.hints?.["x-silere-click"] ?? "") : ""
-        return click === "reload" || click === "menu" ? click : ""
+        return click === "reload" || click === "menu" || click === "updates" ? click : ""
     }
 
     function _send(summary: string, body: string, urgency: string, icon: string, click = ""): bool {

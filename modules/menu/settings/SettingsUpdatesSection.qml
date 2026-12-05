@@ -113,7 +113,7 @@ Column {
                     : ShellUpdate.pending && ShellUpdate.blockedReason.length > 0
                         ? ShellUpdate.blockedReason + " — installing will not run until that is resolved"
                     : root._installArmed
-                        ? ShellUpdate.verificationDetail + " · confirm installation within 10 seconds"
+                        ? ShellUpdate.verificationDetail + " · Silere restarts to install; confirm within 10 seconds"
                     : ShellUpdate.pending ? ShellUpdate.verificationDetail
                     : ShellUpdate.versionDetail
                 detailError: ShellUpdate.lastApplyError.length > 0 || ShellUpdate.checkError.length > 0

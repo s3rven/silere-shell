@@ -1124,8 +1124,8 @@ _clear_update_error
 # daily timer re-announces the same commits until they are installed.
 if [ "$(cat "$NOTIFIED" 2>/dev/null || true)" != "$remote_rev" ]; then
     plural="change"; [ "$count" -ne 1 ] && plural="changes"
-    _notify "Silere Shell $target_tag ready" \
-        "$count $plural · release signature verified — review and install from the bar"
+    _notify -h string:x-silere-click:updates "Silere Shell $target_tag ready" \
+        "$count $plural · release signature verified — click to review and install"
     # If this bookkeeping write fails, keep the successful update check and
     # simply allow the next periodic pass to retry the advisory notification.
     _write_cache_file "$NOTIFIED" "$remote_rev" \

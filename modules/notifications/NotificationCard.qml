@@ -319,6 +319,10 @@ Item {
             card.dismiss()
             // files changed under a running shell: only a new engine compiles the panel against them
             if (click === "reload") MenuState.reloadShell()
+            else if (click === "updates") {
+                MenuState.setSettingsSection("updates")
+                MenuState.showTabUnanchored(MenuState.settingsTab)
+            }
             else MenuState.showTabUnanchored(MenuState.homeTab)
             return
         }
