@@ -78,8 +78,9 @@ word, such as `Bar` under Changed and `Bar fixes` under Fixed. Archived notes ne
 
 ## Performance numbers
 
-Record a row in [`perf-history.md`](perf-history.md) as part of tagging, and quote both states in the reference
-table of [`performance.md`](performance.md) (ci-lint checks it). The README quotes those figures, and a
+Record a row in [`perf-history.md`](perf-history.md) as part of tagging a minor release, and quote both states in
+the reference table of [`performance.md`](performance.md) (ci-lint checks it). A patch release ships a few fixes and
+keeps its minor's numbers, so it needs no run. The README quotes those figures, and a
 per-release measurement on a known machine is what keeps them true.
 
 ```bash
@@ -94,7 +95,7 @@ the restart is what makes that row the cold one. Check that nothing else is busy
 (`ps -eo pcpu,comm --sort=-pcpu | head`): another program holding the CPU skews both PSS and CPU.
 
 Both rows go in under the reference machine they came from. Hardware not already in that table takes a new
-letter, since rows from different machines are not comparable. A new release needs its own measured values;
+letter, since rows from different machines are not comparable. A minor release needs its own measured values;
 never assign numbers from another revision to it. Record only a run the report calls `steady`, with a
 per-second median near zero; `noisy` means input landed mid-sample.
 
