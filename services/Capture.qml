@@ -192,7 +192,7 @@ Singleton {
             + "-A folder='Show in folder' 'Recording saved' \"${f##*/}\"); "
             + "case $a in folder) exec xdg-open \"${f%/*}\";; default) exec xdg-open \"$f\";; esac; "
             + "else rm -f -- \"$f\"; notify-send -a 'Screen recording' -i media-record 'Recording failed' "
-            + "'wf-recorder stopped before it wrote anything'; fi", "sh", f])
+            + "'wf-recorder stopped before it wrote anything. Run it in a terminal to see why.'; fi", "sh", f])
     }
     Connections {
         target: Compositor

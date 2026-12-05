@@ -290,7 +290,8 @@ Singleton {
                 root._clearUnblock()
                 // the toggle did nothing else: without rfkill (its own package on Debian) or a writable switch it stays off
                 SystemAlerts.send("Bluetooth stays off", code === 127
-                    ? "Install rfkill to turn Bluetooth back on." : "Its radio could not be unblocked.",
+                    ? "Install rfkill to turn Bluetooth back on."
+                    : "Its radio could not be unblocked. Run rfkill unblock bluetooth in a terminal to see why.",
                     "normal", "bluetooth-disabled")
             }
             root.refreshBlockState()

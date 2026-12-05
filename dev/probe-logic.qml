@@ -14507,7 +14507,8 @@ ShellRoot {
         Indicators.items = indicatorsWas
         const crashAt = new Date(2026, 10, 16, 14, 23)
         root._check(SystemAlerts.crashText(Math.floor(crashAt.getTime() / 1000) + "\t/c/report.txt\t0.3.2\tSegmentation fault (11)\n")
-                    === "Quickshell 0.3.2 stopped (Segmentation fault (11)) at " + DateTime.clockText(crashAt) + ". silere doctor names the report."
+                    === "Quickshell 0.3.2 stopped at " + DateTime.clockText(crashAt)
+                        + ": Segmentation fault (11). silere doctor names the report to attach to a bug report."
                 && SystemAlerts.crashText("") === "" && SystemAlerts.crashText("x\ty\tz\tw") === "",
             "a crash the shell came back from is named with its version, signal and time")
         const dfHead = "Filesystem 1024-blocks Used Available Capacity Mounted on\n"

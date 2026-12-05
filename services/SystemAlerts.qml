@@ -325,8 +325,9 @@ Singleton {
     function crashText(line: string): string {
         const f = String(line || "").trim().split("\t")
         if (f.length < 4 || !/^[0-9]+$/.test(f[0])) return ""
-        return ["Quickshell", f[2]].filter(s => s.length > 0).join(" ") + " stopped" + (f[3].length > 0 ? " (" + f[3] + ")" : "")
-            + " at " + DateTime.clockText(new Date(Number(f[0]) * 1000)) + ". silere doctor names the report."
+        return ["Quickshell", f[2]].filter(s => s.length > 0).join(" ") + " stopped at "
+            + DateTime.clockText(new Date(Number(f[0]) * 1000)) + (f[3].length > 0 ? ": " + f[3] : "")
+            + ". silere doctor names the report to attach to a bug report."
     }
     BoundedProcess {
         id: _crash
