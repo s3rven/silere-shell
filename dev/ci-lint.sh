@@ -456,7 +456,7 @@ settings_schema="$(sed -n 's/.*readonly property int _settingsVersion:[[:space:]
 if [[ "$manifest_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-dev)?$ ]] \
     && [ "$manifest_qs" = "$SILERE_MIN_QUICKSHELL" ] \
     && [ -n "$manifest_schema" ] && [ "$manifest_schema" = "$settings_schema" ] \
-    && grep -qE '^[[:space:]]*"compositors"[[:space:]]*:[[:space:]]*\[[[:space:]]*"hyprland"[[:space:]]*,[[:space:]]*"niri"[[:space:]]*\]' release.json \
+    && grep -qE '^[[:space:]]*"compositors"[[:space:]]*:[[:space:]]*\[[[:space:]]*"hyprland"[[:space:]]*,[[:space:]]*"niri"[[:space:]]*,[[:space:]]*"wayland"[[:space:]]*\]' release.json \
     && grep -qF '_check_release_manifest "$mode"' scripts/update.sh; then
   ok "manifest" "$manifest_version; settings schema $manifest_schema; Quickshell $manifest_qs"
 else

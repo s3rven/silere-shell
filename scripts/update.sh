@@ -492,9 +492,10 @@ _check_release_manifest() {
     _manifest_compositors_valid "$release_manifest" \
         || _release_fail "$mode" "$release_tag has an invalid compositor list"
 
-    # a release names the compositors it has its own backend for; any other one runs on the standard protocols
+    # a release names the backends it ships: hyprland, niri, and wayland for any other compositor on the standard
+    # protocols. Releases before 1.11 name only the first two, and those never ran off Hyprland and niri
     compositor="$(_silere_compositor)"
-    case "$compositor" in hyprland|niri) ;; *) compositor="" ;; esac
+    case "$compositor" in hyprland|niri|wayland) ;; *) compositor="" ;; esac
     if [ -n "$compositor" ] && ! grep -Eq "\"compositors\"[^]]*\"$compositor\"" <<<"$release_manifest"; then
         _release_fail "$mode" "$release_tag does not support the active $compositor session"
     fi
