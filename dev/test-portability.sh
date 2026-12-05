@@ -354,6 +354,12 @@ test_uninstall_empty_optional_paths() (
     assert_eq "$rendered" "$(<"$unit")" "an owned service is rendered again from this release's template"
     out="$(XDG_CONFIG_HOME="$home/.config" PATH="$fixture/stubs:$PATH" bash "$fixture/scripts/service.sh" refresh 2>&1)"
     assert_eq "" "$out" "an owned service already matching the release is left alone"
+    # the unit 1.10 and 1.11 wrote: a crash in quickshell's first 10 s stayed down
+    sed -e 's/^RestartForceExitStatus=255$/RestartPreventExitStatus=255/' -e '/^Environment=SILERE_SERVICE=1$/d' \
+        <<<"$rendered" > "$unit"
+    out="$(XDG_CONFIG_HOME="$home/.config" PATH="$fixture/stubs:$PATH" bash "$fixture/scripts/service.sh" refresh 2>&1)" \
+        || fail "refreshing a 1.10 service failed: $out"
+    assert_eq "$rendered" "$(<"$unit")" "a 1.10 service is rendered again, its old exit-status line included"
     { grep -v 'ExitStatus=255$' <<<"$rendered"; echo 'Environment=QT_SCALE_FACTOR=1.25'; } > "$unit"
     local edited; edited="$(<"$unit")"
     out="$(XDG_CONFIG_HOME="$home/.config" PATH="$fixture/stubs:$PATH" bash "$fixture/scripts/service.sh" refresh 2>&1)"
@@ -3745,6 +3751,26 @@ test_startup_waits_for_wayland() (
     ms="$(delay PATH="$slow:$stubs:$PATH" WAYLAND_DISPLAY=wl-absent)"
     [ "$ms" != none ] && [ "$ms" -ge 900 ] && [ "$ms" -lt 3000 ] \
         || fail "a sleep without fractions did not wait once, as before ($ms ms)"
+
+    # the unit restarts quickshell's 255, also its exit at logout and once the compositor crashed: with no live
+    # compositor left, the restart ends clean and starts nothing
+    served() { # $1 = WAYLAND_DISPLAY, then a command to start under; prints whether the shell launched, and the code
+        local display="$1" rc=0
+        shift
+        : > "$launched"
+        "$@" env -u NIRI_SOCKET -u HYPRLAND_INSTANCE_SIGNATURE SILERE_SERVICE=1 XDG_RUNTIME_DIR="$rt" \
+            PATH="$stubs:$PATH" SILERE_TEST_LAUNCHED="$launched" WAYLAND_DISPLAY="$display" \
+            bash "$ROOT/scripts/silere" run >/dev/null 2>&1 || rc=$?
+        printf '%s %s' "$([ -s "$launched" ] && echo launched || echo none)" "$rc"
+    }
+    assert_eq "none 0" "$(served wl-absent)" "the unit's restart after a logout started a shell"
+    python3 -c 'import socket, sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])' "$rt/wl-crashed"
+    : > "$rt/wl-crashed.lock"
+    assert_eq "none 0" "$(served wl-crashed)" "the unit's restart started a shell on a crashed compositor's socket"
+    python3 -c 'import socket, sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])' "$rt/wl-held"
+    : > "$rt/wl-held.lock"
+    assert_eq "launched 0" "$(served wl-held flock "$rt/wl-held.lock")" \
+        "the unit's restart did not start the shell while its compositor runs"
 )
 
 test_startup_failure_report() (

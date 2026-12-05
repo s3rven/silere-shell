@@ -164,7 +164,14 @@ run_shell() {
     [ -f "$ROOT/shell.qml" ] || die "shell.qml is missing from $ROOT"
     command -v qs >/dev/null 2>&1 || die "Quickshell is not installed"
 
-    [ "$startup" -eq 0 ] || wait_for_wayland
+    if [ "$startup" -eq 1 ]; then
+        wait_for_wayland || true
+    elif [ -n "${SILERE_SERVICE:-}" ] && ! wait_for_wayland; then
+        # the unit restarts quickshell's 255, its exit after a crash in its first 10 s but also once the compositor is
+        # gone: with no socket left this was a logout, which ends here instead of crashing into the start limit
+        echo 'silere: the Wayland session has ended; not starting' >&2
+        exit 0
+    fi
 
     if [ "$supervised" -eq 1 ]; then
         [ "$#" -eq 0 ] || die "--supervised does not accept Quickshell arguments"
@@ -233,9 +240,18 @@ wait_for_wayland() {
         *) socket="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$display" ;;
     esac
     for ((i = 0; i < 20; i++)); do
-        [ -S "$socket" ] && return 0
-        sleep 0.05 2>/dev/null || { sleep 1; return 0; }
+        wayland_live "$socket" && return 0
+        sleep 0.05 2>/dev/null || { sleep 1; wayland_live "$socket"; return; }
     done
+    return 1
+}
+
+# a compositor holds its socket's lock while it runs; one that crashed leaves both files behind, and quickshell
+# crashes on that socket. Without flock the socket alone answers
+wayland_live() {
+    [ -S "$1" ] || return 1
+    [ -e "$1.lock" ] && flock -n "$1.lock" true 2>/dev/null && return 1
+    return 0
 }
 
 # asking a Quickshell build whether it takes a flag starts the whole binary, ~65 ms of every start, so the answer is

@@ -57,9 +57,10 @@ case "${1:-status}" in
         render_unit > "$temp_unit"
         # not cmp: diffutils is not in every base install, and without it an unchanged unit was rewritten and reloaded
         [ "$(cat -- "$temp_unit"; printf x)" != "$(cat -- "$unit"; printf x)" ] || exit 0
-        # systemctl --user edit --full keeps the header. Every change to the template so far has only added lines, so a
-        # line this release's unit lacks is the user's own; a template change that edits a line has to allow its old form
-        own_lines="$(grep -v -e '^#' -e '^[[:space:]]*$' -- "$unit" | grep -vxF -f "$temp_unit" || true)"
+        # systemctl --user edit --full keeps the header. A line this release's unit lacks is the user's own, except an
+        # old form of a line the template changed: 1.10 and 1.11 kept a crash in the first 10 s down
+        own_lines="$(grep -v -e '^#' -e '^[[:space:]]*$' -- "$unit" | grep -vxF -f "$temp_unit" \
+            | grep -vx 'RestartPreventExitStatus=255' || true)"
         if [ -n "$own_lines" ]; then
             echo 'The shell service has changes of your own, so it was left as it is; silere service install replaces it.'
             exit 0

@@ -11,6 +11,10 @@ settings file carries its own `__version` and migrates separately.
 
 ## [Unreleased]
 
+### Fixed
+
+- The optional user service also restarts the shell when it crashes right after starting.
+
 ## Releases
 
 - [1.11.1](docs/releases/1.11.1.md) — 2026-12-05
