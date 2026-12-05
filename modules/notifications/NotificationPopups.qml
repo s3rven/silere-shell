@@ -559,9 +559,9 @@ PanelWindow {
                 id: _clearButton
                 anchors.verticalCenter: parent.verticalCenter
                 x: win._alignedX(parent.width, width)
-                glyph: "󰆴"
-                label: "Clear all"
-                // dismissed cards stay in history, so there is nothing to confirm
+                glyph: "󰅖"
+                label: "Dismiss all"
+                // dismissed cards stay in history, so there is nothing to confirm; History's Clear all deletes
                 needsConfirm: false
                 tint: Theme.accent
                 onConfirmed: win.dismissAll()

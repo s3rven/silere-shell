@@ -121,7 +121,7 @@ oldest one first.
 | Hold back one app | Mute on its history page. Its popups go straight to history. Unmute there or under Muted apps in Settings › Feedback › History. |
 | Hold back everything | Do Not Disturb in Home or Quick actions, or `silere toggle dnd`. It can end after an hour or when quiet hours end, and Scheduled Do Not Disturb in Settings › Feedback › Notifications sets quiet hours. Let critical through decides whether critical ones still show. |
 | Let popups through during this quiet period | Use Pause quiet hours in Quick actions. The pause ends with the current quiet period. Use Resume quiet hours to end it early. |
-| Clear the popups at once | Clear all, shown with two or more popups, or `silere dismiss all`. History keeps them. |
+| Dismiss the popups at once | Dismiss all, shown with two or more popups, or `silere dismiss all`. History keeps them. |
 | Hide content while presenting | Presentation Mode, in Quick actions or Do Not Disturb's options. It hides every notification's content, critical ones included, and keeps the screen awake until you turn it off. |
 | Keep popups off a shared screen | On by default where the compositor reports screen sharing; a red mark sits beside the clock while you share. Hide while sharing screen turns it off. |
 | Not be interrupted in a game or a call | On by default: popups wait in history while a window is fullscreen or an app is in a call. Hide in fullscreen and calls turns it off. |
