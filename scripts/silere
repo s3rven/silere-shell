@@ -340,7 +340,7 @@ ipc_shell() {
             rm -f "$IPC_ERR"
             _silere_unit_owns_shell "$ROOT" \
                 && die "Silere is not running; its last run is in journalctl --user -u silere-shell.service"
-            die "Silere is not running; start it with silere run"
+            die "Silere is not running; start it with silere restart"
         fi
         printf '%ssilere:%s using the shell running from %s\n' "$EYELLOW" "$ER" "$(dirname "$other")" >&2
         IPC_QML="$other"
@@ -882,7 +882,7 @@ case "$command_name" in
             else
                 _silere_unit_owns_shell "$ROOT" \
                     && die "Silere is not running; its last run is in journalctl --user -u silere-shell.service"
-                die "Silere is not running"
+                die "Silere is not running; silere doctor names its last crash, and silere run shows a start's errors"
             fi
         fi
         color=()

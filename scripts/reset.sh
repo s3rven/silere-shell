@@ -160,7 +160,7 @@ _start_shell() {
         bash "$ROOT/scripts/silere" restart 8>&- \
             || _die "the shell did not come back; silere doctor shows what is wrong"
     else
-        printf 'Silere is not running; silere run starts it.\n'
+        printf 'Silere is not running; silere restart starts it.\n'
     fi
 }
 

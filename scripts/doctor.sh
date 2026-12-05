@@ -225,7 +225,7 @@ if [ "$qs_usable" -eq 1 ]; then
         shell_pid="$(_silere_shell_pid "$ROOT/shell.qml" || true)"
         shell_nice="$(ps -o ni= -p "${shell_pid:-0}" 2>/dev/null | tr -d ' ')" || shell_nice=""
         if [ "${shell_nice:-0}" -gt 0 ] 2>/dev/null; then
-            warn "shell priority" "running at nice $shell_nice, so the bar and menus stutter under load; start it with silere run"
+            warn "shell priority" "running at nice $shell_nice, so the bar and menus stutter under load; start it with silere restart"
         fi
         # Mesa names its CPU rasterizer threads llvmpipe-N; with a GPU present that is a fallback, not a choice,
         # and the usual cause is an EGL vendor pinned to Mesa while an NVIDIA GPU drives the display
