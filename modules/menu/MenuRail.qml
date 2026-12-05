@@ -179,7 +179,8 @@ Item {
 
             Rectangle {
                 id: _railBadge
-                readonly property bool _show: Notifications.hasHistory && !_railRecent.active
+                // what you missed, as the clock's bell and Home count it: the whole history sat at its limit for good
+                readonly property bool _show: Notifications.missedShown > 0 && !_railRecent.active
                 readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
                 anchors.horizontalCenter: parent.horizontalCenter
                 // follows the icon's corner, which moves out as the rail's glyphs scale
@@ -208,7 +209,7 @@ Item {
                     anchors.fill: parent
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    text: Notifications.historyCount > 99 ? "99+" : Notifications.historyCount
+                    text: Notifications.missedShown > 99 ? "99+" : Notifications.missedShown
                     color: Theme.background
                     font.pixelSize: Settings.fontTiny
                     font.weight: Font.Bold
