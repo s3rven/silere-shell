@@ -156,7 +156,7 @@ Item {
         InlineOptionRow {
             glyph: "󰖟"
             label: "Advanced network settings"
-            status: Settings.networkSettingsCommand.length > 0 ? "Open" : "Needs network editor"
+            status: Settings.networkSettingsCommand.length > 0 ? "Open editor" : "Needs network editor"
             interactive: Settings.networkSettingsCommand.length > 0
             onTriggered: root._openNetworkSettings()
         }

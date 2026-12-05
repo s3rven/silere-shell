@@ -57,12 +57,12 @@ Column {
     }
     HintText {
         visible: Vpn.profiles.length === 0 || Vpn.lastError.length > 0
-        text: Vpn.lastError.length > 0 ? Vpn.lastError : Vpn.refreshing ? "Loading saved VPNs…" : "No saved VPN profiles. Add one in network settings."
+        text: Vpn.lastError.length > 0 ? Vpn.lastError : Vpn.refreshing ? "Loading saved VPNs…" : "No saved VPN profiles. Add one in Advanced network settings."
     }
     InlineOptionRow {
         glyph: "󰖟"
-        label: "Network settings"
-        status: Settings.networkSettingsCommand.length > 0 ? "Open" : "Needs network editor"
+        label: "Advanced network settings"
+        status: Settings.networkSettingsCommand.length > 0 ? "Open editor" : "Needs network editor"
         interactive: Settings.networkSettingsCommand.length > 0
         onTriggered: {
             OverlayCoordinator.closeAll()
