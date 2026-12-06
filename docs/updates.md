@@ -44,9 +44,10 @@ self-update stays off there. A package install is updated by its package manager
 
 ## Automatic checks and package updates
 
-The installer's optional timer checks for Silere releases once a day and marks one on the bar. It never installs
-on its own. If turning the timer on or off fails, Settings shows the error and the switch follows the timer's
-real state.
+The installer's optional timer checks for Silere releases once a day and marks one on the bar. It never installs on
+its own. The installer leaves it off unless you say yes; turn it on or off any time with Daily shell update check
+in Settings › System › Overview. If that fails, Settings shows the error and the switch follows the timer's real
+state.
 
 On a connection NetworkManager marks as metered, Silere skips the automatic package checks and the daily release
 check. Package checks retry after a network change or within five minutes while the session is awake, the
