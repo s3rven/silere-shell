@@ -13496,6 +13496,13 @@ ShellRoot {
         ShellUpdate._parseReleaseNotes("target v1.2.3\nForged\tUnknown category")
         root._check(ShellUpdate.releaseNotes.length === 0,
             "shell update rejects unknown release-note categories")
+        const installedNotes = ShellUpdate.noteRows(ShellUpdate.releaseNoteLines("# Silere Shell 1.2.3\n\n**Upgrading:** none.\n\n"
+            + "## Added\n\n- A **new** row in\n  Settings, wrapped\n- Second `item`\n### Bar\n- Under a subsection\n"
+            + "## Upgrading\n- Not a note\n## Fixed\n\n- A [bug](https://example.invalid) fixed\n\n[Compare](https://example.invalid)\n"))
+        root._check(installedNotes.length === 4 && installedNotes[0].subject === "A new row in Settings, wrapped"
+                && installedNotes[1].subject === "Second item" && installedNotes[2].category === "Added"
+                && installedNotes[3].category === "Fixed" && installedNotes[3].subject === "A bug fixed",
+            "the installed release's notes read as the updater reads them: wrapped items joined, other sections left out")
         ShellUpdate._parse("1\ntarget abc1234 v1.2.3\nabc1234 legacy update")
         root._check(!ShellUpdate.targetVerified,
             "shell update rejects legacy status without a verification marker")

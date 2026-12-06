@@ -14,6 +14,8 @@ Item {
     property string emphasisRole: ""
     property string trailingSuffix: ""
     property int maxHeight: 240
+    // a sentence (a release note) wraps to its end; a commit subject stays one line
+    property bool wrap: false
 
     // entries scroll inside a capped list with no dividers, so they track the text rather than the row grid every other settings row snaps to
     readonly property int _entryH: Math.max(22, Settings.capHeight + 8)
@@ -35,16 +37,18 @@ Item {
                 && _entry.modelData[root.emphasisRole] === true
 
             width: _list.width
-            height: root._entryH
+            height: root.wrap ? Math.max(root._entryH, Math.ceil(_text.implicitHeight) + 8) : root._entryH
 
             ShellText {
+                id: _text
                 anchors.left: parent.left
                 anchors.leftMargin: 14 + Metrics.glyphSlotWidth + 10
                 anchors.right: _trailing.left
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
                 text: String(_entry.modelData[root.textRole] ?? "")
-                elide: Text.ElideRight
+                wrapMode: root.wrap ? Text.Wrap : Text.NoWrap
+                elide: root.wrap ? Text.ElideNone : Text.ElideRight
                 color: Theme.withAlpha(Theme.text, 0.80)
                 font.pixelSize: Settings.fontLabel
             }
@@ -53,7 +57,9 @@ Item {
                 id: _trailing
                 anchors.right: parent.right
                 anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
+                // beside a wrapped note's first line, not the middle of the block
+                anchors.verticalCenter: root.wrap ? undefined : parent.verticalCenter
+                anchors.baseline: root.wrap ? _text.baseline : undefined
                 width: Math.min(implicitWidth, Math.max(0, (_entry.width - 62) * 0.45))
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideMiddle

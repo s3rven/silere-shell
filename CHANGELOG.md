@@ -21,8 +21,9 @@ settings file carries its own `__version` and migrates separately.
 - Clicking the notice for a new release opens the update page in Settings.
 - Now Playing shows the cover embedded in a music file that mpv plays through mpv-mpris; before, it showed mpv's icon
   unless a cover file sat beside the track.
-- After an update, the new release names itself in a notification when it starts; before, a restart by the service
-  said nothing.
+- After an update, the new release names itself in a notification when it starts, and a click shows its release
+  notes; before, a restart by the service said nothing. Settings › System › Overview keeps the installed release's
+  notes under Release notes.
 - Optional features in Settings › System › Overview names a stopped Bluetooth service and the command that starts it.
 - The uninstaller names any notification daemon still masked from setup, with the command that unmasks it.
 - The installer names swaybar as another bar, and `silere doctor` finds a Sway or labwc start line.

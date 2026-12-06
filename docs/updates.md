@@ -16,10 +16,12 @@ Silere verifies the release's signature and validates the new version before it 
 needs an internet connection to confirm the release is still published. The menu installs the release you
 reviewed; if a background check finds a newer one before you confirm, review that one first.
 
-The updater restarts the running shell, so a new release never runs beside the old one; with no shell running,
-the next start uses it. The new release names itself in a notification when it starts. `silere version` shows the installed version, and `silere status` which checkout is
-running and the updater's state. If the release installs but the service manager refuses the restart, the
-updater says so and keeps rollback available: run `silere restart` to retry, or roll back.
+The updater restarts the running shell, so a new release never runs beside the old one; with no shell running, the
+next start uses it. The new release names itself in a notification when it starts; a click on it opens its release
+notes in Settings › System › Overview, where they stay under Release notes. `silere version` shows the installed
+version, and `silere status` which checkout is running and the updater's state. If the release installs but the
+service manager refuses the restart, the updater says so and keeps rollback available: run `silere restart` to
+retry, or roll back.
 
 ## Restore the previous version
 

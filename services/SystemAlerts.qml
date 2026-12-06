@@ -363,7 +363,7 @@ Singleton {
         onExited: code => {
             const step = _release.completedSuccessfully(code) ? root.releaseStep(_releaseOut.text) : []
             if (step.length === 2) root._send("Silere updated to v" + step[1],
-                "From v" + step[0] + " — click for the recent changes", "normal", "system-software-update", "updates")
+                "From v" + step[0] + " — click for what's new", "normal", "system-software-update", "updates")
         }
     }
     Timer {

@@ -11,6 +11,8 @@ Column {
     property bool animationActive: true
     property bool _changesOpen: false
     property bool _notesOpen: true
+    // the installed release's notes start folded: Overview is visited for other things far more often
+    property bool _installedNotesOpen: false
     property bool _recentOpen: false
     property bool _installArmed: false
     property real _installArmedAtMs: 0
@@ -60,8 +62,23 @@ Column {
     }
     readonly property bool _changesAvailable: ShellUpdate.pending
         && ShellUpdate.pendingCommits.length > 0
-    readonly property bool _releaseNotesAvailable: ShellUpdate.pending
-        && ShellUpdate.releaseNotes.length > 0
+    // a pending release's notes while one waits, otherwise those of the release installed
+    readonly property var _notes: ShellUpdate.pending ? ShellUpdate.releaseNotes : ShellUpdate.installedNotes
+    readonly property bool _releaseNotesAvailable: root._notes.length > 0
+    readonly property bool _notesExpanded: (ShellUpdate.pending ? root._notesOpen : root._installedNotesOpen)
+        && root._releaseNotesAvailable
+    function _toggleNotes(): void {
+        if (ShellUpdate.pending) root._notesOpen = !root._notesOpen
+        else root._installedNotesOpen = !root._installedNotesOpen
+    }
+    // an update notice's click lands here with the notes it names unfolded
+    function _takeNotesWanted(): void {
+        if (!ShellUpdate.notesWanted) return
+        ShellUpdate.notesWanted = false
+        if (ShellUpdate.pending) root._notesOpen = true
+        else root._installedNotesOpen = true
+    }
+    Component.onCompleted: root._takeNotesWanted()
 
     on_ChangesAvailableChanged: if (!_changesAvailable) {
         _changesOpen = false
@@ -76,6 +93,7 @@ Column {
     Connections {
         target: ShellUpdate
         function onCountChanged() { root._disarmInstall() }
+        function onNotesWantedChanged() { root._takeNotesWanted() }
         function onTargetTagChanged() {
             root._disarmInstall()
             root._notesOpen = true
@@ -150,21 +168,21 @@ Column {
             ControlRow {
                 glyph: "󰋼"
                 title: "Release notes"
-                status: ShellUpdate.targetLabel.length > 0
-                    ? ShellUpdate.targetLabel : ""
-                valueText: String(ShellUpdate.releaseNotes.length)
+                status: ShellUpdate.pending ? ShellUpdate.targetLabel : ShellUpdate.versionTag + ", installed"
+                valueText: String(root._notes.length)
                 visible: root._releaseNotesAvailable
                 expandable: true
-                expanded: root._notesOpen && root._releaseNotesAvailable
-                onExpandToggled: root._notesOpen = !root._notesOpen
-                onActivated: root._notesOpen = !root._notesOpen
+                expanded: root._notesExpanded
+                onExpandToggled: root._toggleNotes()
+                onActivated: root._toggleNotes()
             }
             CollapsibleSection {
                 id: _notesFold
-                expanded: root._notesOpen && root._releaseNotesAvailable
+                expanded: root._notesExpanded
                 EntryList {
                     // kept through the fold, or closing emptied it first and the fold animated a blank card
-                    model: _notesFold.expanded || _notesFold.layoutPresent ? ShellUpdate.releaseNotes : []
+                    model: _notesFold.expanded || _notesFold.layoutPresent ? root._notes : []
+                    wrap: true
                     textRole: "subject"
                     trailingRole: "category"
                 }

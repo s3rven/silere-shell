@@ -409,10 +409,11 @@ Singleton {
         const lines = String(t || "").split(/\r?\n/)
         const header = /^target (v[0-9]+\.[0-9]+\.[0-9]+)$/.exec(
             String(lines.shift() || "").trim())
-        if (!header || header[1] !== root.targetTag) {
-            root.releaseNotes = []
-            return
-        }
+        root.releaseNotes = header && header[1] === root.targetTag ? root.noteRows(lines) : []
+    }
+
+    // "Category<tab>text" lines, as the updater caches them, to the rows the notes fold lists
+    function noteRows(lines): var {
         const out = []
         for (let i = 0; i < lines.length && out.length < 40; i++) {
             const at = lines[i].indexOf("\t")
@@ -426,7 +427,43 @@ Singleton {
                     && subject.length > 0)
                 out.push({ category: category, subject: subject })
         }
-        root.releaseNotes = out
+        return out
+    }
+
+    // a docs/releases/<version>.md read as the updater's awk reads it: each "- " item under Added, Changed, Fixed,
+    // Removed or Security, its wrapped lines joined; any other line ends the item
+    function releaseNoteLines(markdown: string): var {
+        const out = []
+        let category = "", text = ""
+        const emit = () => {
+            if (category.length > 0 && text.length > 0 && out.length < 40)
+                out.push(category + "\t" + text.replace(/\s+/g, " ").trim())
+            text = ""
+        }
+        for (const line of String(markdown || "").split(/\r?\n/)) {
+            const head = /^## (Added|Changed|Fixed|Removed|Security)\s*$/.exec(line)
+            if (head) { emit(); category = head[1] }
+            else if (/^## /.test(line)) { emit(); category = "" }
+            else if (category.length > 0 && /^- /.test(line)) { emit(); text = line.slice(2) }
+            else if (category.length > 0 && text.length > 0 && /^\s/.test(line)) text += " " + line.trim()
+            else emit()
+        }
+        emit()
+        return out
+    }
+
+    // what came with the release this checkout is on, from its own copy of the notes: an update's notice opens them.
+    // Read once Overview has been shown; a package ships no docs/releases, so its fold stays away
+    property var installedNotes: []
+    // a click on an update notice asks Overview to unfold the notes it lands on
+    property bool notesWanted: false
+    FileView {
+        id: _installedNotes
+        path: root._probed && !root.packaged && /^v[0-9]+\.[0-9]+\.[0-9]+$/.test(root.versionTag)
+            ? Quickshell.shellDir + "/docs/releases/" + root.versionTag.slice(1) + ".md" : ""
+        printErrors: false
+        onLoaded: root.installedNotes = root.noteRows(root.releaseNoteLines(_installedNotes.text()))
+        onLoadFailed: root.installedNotes = []
     }
 
     function _parse(t: string): void {
