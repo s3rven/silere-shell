@@ -94,6 +94,12 @@ A wallpaper script can do either after it sets the picture:
 awww img "$1" && matugen image "$1"    # or: && silere theme "$1"
 ```
 
+Matugen colours your other apps the same way, through a template for each. Silere's installer adds only its
+own. [matugen-themes](https://github.com/InioX/matugen-themes) has ready templates for GTK 3 and 4, kitty, foot,
+Ghostty, Alacritty, Hyprland's and niri's window borders, Qt through qt6ct or Kvantum, and many more. Its README
+gives the lines each one needs in Matugen's `config.toml`. Add them beside Silere's template, and one `matugen image`
+recolours the whole desktop.
+
 ## Night light
 
 Install hyprsunset (Hyprland only) or wlsunset. Silere starts and stops it from its Night Light switch in Home

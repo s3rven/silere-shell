@@ -32,7 +32,8 @@ notification daemon such as mako or dunst. I use it every day on my own laptop.
   nearly full disk.
 - Screenshots, screen recording with or without its sound and a stop button on the bar, a colour picker and text
   copied off the screen, through grim, wf-recorder, hyprpicker and tesseract.
-- Colours from your wallpaper through Matugen, or a neutral dark theme with your own accent.
+- Colours from your wallpaper through Matugen, which can [colour your other apps](docs/companions.md#wallpaper-and-colours)
+  to match, or a neutral dark theme with your own accent.
 - Signed updates with rollback, `silere doctor` for setup checks, and a preview that runs in a window.
 
 Idle, it uses about 110 MB of memory and well under 1% of one core
