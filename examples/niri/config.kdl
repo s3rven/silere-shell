@@ -110,7 +110,7 @@ binds {
     Mod+Equal { set-column-width "+10%"; }
     Mod+V { toggle-window-floating; }
 
-    // niri's own screenshot; Silere's bar flashes when it takes one
+    // niri's own screenshot; Silere's bar flashes for it with Settings › Bar › Underline › Screenshots on
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
