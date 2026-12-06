@@ -1338,7 +1338,7 @@ _section "silere-shell"
 
 # a rerun proposes the checkout the last install used, where a --dir install lives, not a second clone at the default
 if [ -r "$INSTALL_RECEIPT" ] && [ ! -L "$INSTALL_RECEIPT" ]; then
-    _last_checkout="$(_txn_unescape "$(sed -n 's/^checkoutPath=//p' "$INSTALL_RECEIPT" | head -n 1)")"
+    _last_checkout="$(_txn_unescape "$(sed -n '/^checkoutPath=/{s///;p;q;}' "$INSTALL_RECEIPT")")"
     [ -n "$_last_checkout" ] && [ -d "$_last_checkout/.git" ] && _is_silere_checkout "$_last_checkout" \
         && _proposed_dir="$_last_checkout"
 fi
