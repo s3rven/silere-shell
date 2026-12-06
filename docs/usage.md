@@ -131,6 +131,9 @@ you open History.
 
 ## Home
 
+Click Disk in Home or the system dropdown to see usage and free space for mounted local filesystems. The list
+also offers Open system monitor when one is available.
+
 ### Connections
 
 | Item | Actions |

@@ -106,7 +106,7 @@ PageShell {
         case "dnd":        return [_dndRow, up ? _dndAbove : _dndPicker]
         case "awake":      return [_awakeRow, up ? _awakeAbove : _awakePicker]
         case "power":      return [_powerRow, up ? _powerAbove : _powerPicker]
-        case "battery": case "cpu": case "memory": return [_vitals, null]
+        case "battery": case "cpu": case "memory": case "disk": return [_vitals, null]
         }
         return [null, null]
     }

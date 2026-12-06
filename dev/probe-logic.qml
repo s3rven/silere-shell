@@ -12787,6 +12787,11 @@ ShellRoot {
             "Home's disk is the fuller of root and the home folder's own filesystem, one row per device, a tiny image skipped")
         root._check(!SysInfo._applyDiskStat("composefs 6000 6000 0 100% /\n") && SysInfo.diskMount === "/var/home",
             "a filesystem under a gigabyte alone is no reading, so the last one stays")
+        const mounted = SystemAlerts.dfRows("/dev/root 50000000 20000000 30000000 40% /\n"
+            + "/dev/root 50000000 20000000 30000000 40% /home\n/dev/sda1 524288 0 524288 0% /media/My Disk\n", 1)
+        root._check(JSON.stringify(mounted.map(row => row.mount)) === '["/","/media/My Disk"]'
+                && mounted[1].avail === 524288,
+            "the disk list includes small volumes and spaces in mount paths without duplicating one device")
         root._check(SysInfo._applyDiskStat("device with spaces 5000000000 3000000000 1900000000 62% /\n")
                 && SysInfo.diskTotalKb === 5000000000 && SysInfo.diskUsedKb === 3000000000
                 && SysInfo.diskAvailKb === 1900000000,
@@ -14993,15 +14998,19 @@ ShellRoot {
                     && lastVital.bottomRadius === vitals.radius && memoryRow.topRadius === 0
                     && memoryRow.bottomRadius === 0 && cpuRow.bottomRadius === 0,
                 "the vitals card gives its first and last tile its corners, so a hover fill cannot square them")
-            root._check(diskRow && cpuRow && memoryRow && cpuRow.expandable && memoryRow.expandable && !diskRow.expandable
-                    && diskRow.openable === Settings.systemMonitorCommand.length > 0,
-                "CPU and memory fold their processes open under a chevron; the disk row opens the system monitor")
+            root._check(diskRow && cpuRow && memoryRow && cpuRow.expandable && memoryRow.expandable
+                    && diskRow.expandable && diskRow.openable,
+                "CPU, memory and disk all open details under a chevron")
             let toggled = ""
             vitals.foldToggled.connect(which => toggled = which)
             cpuRow.activated()
             vitals.openFold = "memory"
             root._check(toggled === "cpu" && memoryRow.expanded && !cpuRow.expanded,
                 "a vitals tile asks its page to fold it open, and shows the fold the page opened")
+            diskRow.activated()
+            vitals.openFold = "disk"
+            root._check(toggled === "disk" && diskRow.expanded && !memoryRow.expanded,
+                "the disk tile asks its page to open the storage fold")
             vitals.openFold = ""
             const last = { cpus: 2, total: 1000, processes: {
                 "10": { ticks: 100, started: "5", rss: 100, name: "web" },

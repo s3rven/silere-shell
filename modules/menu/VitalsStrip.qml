@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Io
 import "../../config"
 import "../../services"
 import "../common"
@@ -11,7 +12,7 @@ SettingsCard {
     id: root
 
     property bool active: true
-    // "cpu", "memory" or "battery": the tile whose fold is open under it; the page that holds the strip decides
+    // the tile whose fold is open, chosen by the page that holds the strip
     property string openFold: ""
     signal foldToggled(string which)
     readonly property bool _motionAllowed: root.active
@@ -362,11 +363,15 @@ SettingsCard {
         content: Component { ProcessList { sortBy: "memory"; active: root.active } }
     }
 
+    InlinePicker { id: _diskAbove; mirror: _diskPicker }
     Vital {
         id: _disk
         live: root.active
-        openable: Settings.systemMonitorCommand.length > 0
-        onActivated: root.openMonitor()
+        openable: true
+        expandable: true
+        expanded: root.openFold === "disk"
+        foldName: "mounted filesystems"
+        onActivated: root.foldToggled("disk")
         glyph: "󰋊"
         label: "Disk"
         captionReserve: "999G free"
@@ -377,12 +382,58 @@ SettingsCard {
         progress: SysInfo.diskPct
         status: SysInfo.diskLevel
     }
+    InlinePicker {
+        id: _diskPicker
+        open: root.active && root.openFold === "disk"
+        content: Component {
+            Column {
+                id: _storage
+                property var filesystems: []
+
+                BoundedProcess {
+                    id: _volumes
+                    command: ["df", "-Pk", "-l", "-x", "tmpfs", "-x", "devtmpfs", "-x", "squashfs", "-x", "efivarfs", "-x", "ramfs"]
+                    environment: ({ "LC_ALL": "C" })
+                    timeoutMs: 5000
+                    stdout: StdioCollector { id: _volumeOut }
+                    onExited: code => {
+                        if (_volumes.completedSuccessfully(code)) _storage.filesystems = SystemAlerts.dfRows(_volumeOut.text, 1)
+                    }
+                }
+                Component.onCompleted: _volumes.running = true
+
+                HintText {
+                    visible: _storage.filesystems.length === 0
+                    text: _volumes.running ? "Reading mounted filesystems…" : "Storage details unavailable"
+                }
+                Repeater {
+                    model: _storage.filesystems
+                    ControlRow {
+                        required property var modelData
+                        glyph: "󰋊"
+                        title: SafeText.singleLineText(modelData.mount, 160)
+                        status: modelData.avail > 0 ? root.sizeText(modelData.avail) + " free of " + root.sizeText(modelData.total)
+                            : "Full · " + root.sizeText(modelData.total) + " total"
+                        valueText: Math.round(100 * modelData.used / Math.max(1, modelData.used + modelData.avail)) + "%"
+                        passive: true
+                    }
+                }
+                ControlRow {
+                    visible: Settings.systemMonitorCommand.length > 0
+                    glyph: "󰄪"
+                    title: "Open system monitor"
+                    onActivated: root.openMonitor()
+                }
+            }
+        }
+    }
 
     InlinePicker { id: _batteryAbove; mirror: _batteryPicker }
     // closing a fold hands the keyboard back to the tile that opened it, as Home's other lists do
     function restoreFoldFocus(which: string): void {
         const parts = which === "cpu" ? [_cpu, _cpuAbove, _cpuPicker]
-            : which === "memory" ? [_memory, _memoryAbove, _memoryPicker] : [_battery, _batteryAbove, _batteryPicker]
+            : which === "memory" ? [_memory, _memoryAbove, _memoryPicker]
+            : which === "disk" ? [_disk, _diskAbove, _diskPicker] : [_battery, _batteryAbove, _batteryPicker]
         parts[0].restoreFocusFrom(Metrics.barAtBottom ? parts[1] : parts[2])
     }
 
