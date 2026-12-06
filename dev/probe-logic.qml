@@ -10831,8 +10831,13 @@ ShellRoot {
         root._check(SafeText.singleLineText(longMediaText, Media.maxMetadataChars).length
                 === Media.maxMetadataChars,
             "media service bounds player metadata")
-        root._check(Media.artSource("data:image/png;base64,AAAA") === "",
-            "media service rejects inline artwork data")
+        root._check(Media.artSource(" data:image/png;base64,AAAA") === "data:image/png;base64,AAAA"
+                && Media.artSource("data:image/jpeg;base64,/9j/") === "data:image/jpeg;base64,/9j/"
+                && Media.artSource("data:text/html;base64,AAAA") === ""
+                && Media.artSource("data:image/svg+xml;base64,AAAA") === ""
+                && Media.artSource("data:image/png,AAAA") === ""
+                && Media.artSource("data:image/png;base64," + "A".repeat(Media.maxInlineArtChars)) === "",
+            "media service shows a player's inline cover, as mpv-mpris sends embedded art, and no other or oversized data")
         const remoteArtWas = ShellSettings.mediaRemoteArt
         root._check(!Media.artDemand(true, true, false, false, false)
                 && !Media.artDemand(true, false, true, false, false),

@@ -12,6 +12,7 @@ Singleton {
     readonly property int maxIdentityChars: 512
     readonly property int maxMetadataChars: 2048
     readonly property int maxArtSourceChars: 4096
+    readonly property int maxInlineArtChars: 8 * 1024 * 1024
 
     function finiteNonnegative(value): real {
         const number = Number(value)
@@ -26,6 +27,10 @@ Singleton {
     // thread, where a QNetworkAccessManager first use has crashed the shell in OpenSSL; curl fetches it instead
     function artSource(raw): string {
         const value = String(raw ?? "").trim()
+        // mpv-mpris sends a track's embedded cover inline: Qt decodes it like a file, and nothing is fetched or opened
+        if (/^data:/i.test(value))
+            return value.length <= root.maxInlineArtChars
+                && /^data:image\/(?:png|jpeg|gif|webp|bmp);base64,/.test(value) ? value : ""
         if (value.length === 0 || value.length > root.maxArtSourceChars) return ""
         if (/[\u0000-\u001F\u007F]/.test(value)) return ""
         if (/^https:\/\//i.test(value))

@@ -17,6 +17,8 @@ settings file carries its own `__version` and migrates separately.
 - Quiet hours can be paused from Home's Do Not Disturb options and from the Notifications page, not only Quick actions.
 - On a computer without a battery, Home shows a wireless mouse or keyboard's charge, and its fold lists each one.
 - Clicking the notice for a new release opens the update page in Settings.
+- Now Playing shows the cover embedded in a music file that mpv plays through mpv-mpris; before, it showed mpv's icon
+  unless a cover file sat beside the track.
 - After an update, the new release names itself in a notification when it starts; before, a restart by the service
   said nothing.
 - Optional features in Settings › System › Overview names a stopped Bluetooth service and the command that starts it.
