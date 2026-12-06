@@ -172,6 +172,12 @@ for a dark one and Papirus-Light for a light one. Quickshell takes the icon them
 (qt6ct, or KDE's settings), or from `QS_ICON_THEME` in the service, as under
 [Optional tuning](performance.md#optional-tuning).
 
+### An app started at login has no tray icon
+
+Some apps look for a tray once, when they start. Started in the same moment as Silere, they can miss its tray and
+show no icon until they restart; apps that wait for a tray appear on their own. Quit and reopen the app, or start it
+a few seconds after Silere, for example with `sh -c 'sleep 3; exec keepassxc'` in your compositor's start lines.
+
 ## Devices and network
 
 ### A widget or control is missing
