@@ -166,6 +166,15 @@ Singleton {
     }
 
     function appKey(name): string { return NotificationHistory.appKey(root.identityText(name)) }
+    // the name a notification goes by: the one it sent, or for one that sent none (a Flatpak app through the desktop
+    // portal names only its desktop entry) that entry's name, so it is not filed and muted with every other nameless one
+    function senderName(notification): string {
+        const sent = root.identityText(notification?.appName ?? "")
+        if (sent.length > 0) return sent
+        const id = root.identityText(notification?.desktopEntry ?? "")
+        const entry = id.length > 0 ? IconResolver.appEntry(id) : null
+        return entry ? root.identityText(entry.name) : id
+    }
     // Chromium and the browsers built on it write the site into the body, then a blank line, unless the server takes
     // it as this hint; the card shows it after the app's name
     function webOrigin(notification): string {
@@ -702,7 +711,7 @@ Singleton {
     }
     // the rail's key: a sender with no name is muted from the Unknown page
     function mutesPopup(notification): bool {
-        if (!notification || !ShellSettings.notifAppMuted(root.appKey(notification.appName)))
+        if (!notification || !ShellSettings.notifAppMuted(root.appKey(root.senderName(notification))))
             return false
         return notification.urgency !== NotificationUrgency.Critical || !ShellSettings.notifCriticalBypass
     }
@@ -820,7 +829,7 @@ Singleton {
         return {
             id:      id,
             // _prependHistory bounds and normalizes this snapshot once
-            appName: notification.appName,
+            appName: root.senderName(notification),
             // notify-send's -i arrives as an image, so the card showed an icon the history row lost
             appIcon: notification.appIcon || IconResolver.hintedIconName(notification.image),
             desktopEntry: notification.desktopEntry,
@@ -843,7 +852,7 @@ Singleton {
 
     function _sameStack(a, b, tag: string): bool {
         return tag.length > 0 && a !== b && root.stackTagOf(a) === tag
-            && String(a.appName || "") === String(b.appName || "")
+            && root.senderName(a) === root.senderName(b)
     }
 
     function _retireStacked(notification): bool {
@@ -886,7 +895,7 @@ Singleton {
         if (progress !== undefined && progress !== null) return ""
         const summary = root.plainText(notification.summary, 256)
         if (summary.length === 0) return ""
-        return root.identityText(notification.appName) + "\n" + summary
+        return root.senderName(notification) + "\n" + summary
     }
 
     function threadFor(id: int): var {
@@ -1008,7 +1017,7 @@ Singleton {
                 const archived = root._archiveNotification(e.notification, e.id,
                     root._times[e.id] ?? e.time ?? Date.now(), false)
                 if (missed && missed(e)
-                        && root.missedOnArrival(archived, e.notification.transient, e.notification.appName))
+                        && root.missedOnArrival(archived, e.notification.transient, root.senderName(e.notification)))
                     root.missedCount++
                 // untracking closes as dismissed by the user, which an app can take as read
                 e.notification.expire()
@@ -1302,7 +1311,7 @@ Singleton {
             if (!root.allowsPopup(n.urgency === NotificationUrgency.Critical,
                     root.effectiveDnd, root.fullscreenSilenced || root.callSilenced,
                     root.screenShareSilenced, ShellSettings.notifCriticalBypass)) {
-                if (root.missedOnArrival(root._archiveNotification(n, n.id, Date.now()), n.transient, n.appName))
+                if (root.missedOnArrival(root._archiveNotification(n, n.id, Date.now()), n.transient, root.senderName(n)))
                     root.missedCount++
                 n.expire()
                 return
@@ -1324,7 +1333,7 @@ Singleton {
             if (isNewObject) root._watchNotification(n)
             n.tracked = true
             if (!isNewObject || restacked) root.contentUpdated(n.id)
-            else root.notificationShown(String(n.appName || ""), String(n.summary || ""),
+            else root.notificationShown(root.senderName(n), String(n.summary || ""),
                 n.urgency === NotificationUrgency.Critical)
             root._retireOverflow()
 

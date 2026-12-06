@@ -41,6 +41,8 @@ settings file carries its own `__version` and migrates separately.
   the first two lines of the message, and leave out the browser's Settings button.
 - Notifications show a picture the app saved to a file, such as a web page's icon or a screenshot from hyprshot or
   grimblast, instead of the app's logo. Silere shows its own copy of the file, as it does for a player's cover.
+- A Flatpak app's notifications sent through the desktop portal carry its name, so History no longer files them
+  under Unknown and muting one no longer mutes them all.
 - Running the installer again offers the folder Silere was installed to, instead of cloning a second copy.
 - A new notification brings the popups to the screen in use, even while an earlier card stays up on another.
 - Escape in a bar widget's dropdown first closes what you unfolded, such as a Wi-Fi password, then the dropdown.

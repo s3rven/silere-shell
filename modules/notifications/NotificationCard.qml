@@ -116,7 +116,7 @@ Item {
 
     readonly property string summaryText: Notifications.plainText(notification.summary, 2048)
     readonly property string bodyText:    Notifications.plainText(notification.body)
-    readonly property string appNameText: Notifications.identityText(notification.appName)
+    readonly property string appNameText: Notifications.senderName(notification)
     readonly property string captionText: [card.appNameText, Notifications.webOrigin(notification)]
         .filter(part => part.length > 0).join(" · ")
     readonly property string fallbackInitial: SafeText.initial(

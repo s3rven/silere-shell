@@ -2995,6 +2995,10 @@ ShellRoot {
                 && !Notifications.isWebSettingsAction({ hints: {} }, { identifier: "settings" })
                 && !Notifications.isWebSettingsAction(web, { identifier: "reply" }),
             "a web notification's site comes from its origin hint, and only its own Settings button leaves the row")
+        root._check(Notifications.senderName({ appName: "Probe App", desktopEntry: "org.silere.Other" }) === "Probe App"
+                && Notifications.senderName({ appName: "", desktopEntry: "org.silere.NoSuchProbeApp" }) === "org.silere.NoSuchProbeApp"
+                && Notifications.senderName({ appName: "", desktopEntry: "" }) === "" && Notifications.senderName(null) === "",
+            "a notification with no app name, as the desktop portal sends a Flatpak app's, goes by its desktop entry")
         const make = (id, app, tag) => Qt.createQmlObject("import QtQuick; QtObject { property int id: " + id
             + "; property string appName: \"" + app + "\"; property var hints: ({}); property bool tracked: true"
             + "; property string reason: \"\"; function expire() { reason = \"expired\"; tracked = false } }", root)
