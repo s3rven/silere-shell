@@ -24,7 +24,10 @@ Column {
     // a line names the launcher as the compositor will find it: on PATH, or this copy's own
     readonly property string launcher: !SystemTools.ready || SystemTools.hasSilere ? "silere"
         : KeybindList.launcherWord(Quickshell.shellDir + "/scripts/silere")
-    readonly property var suggestions: KeybindList.suggest(root.rows, root.lua, Compositor.globalShortcuts, root.launcher,
+    // niri's binds cannot be read, but Silere's own lines can still be offered in its language
+    readonly property bool kdl: Compositor.caps.bindSyntax === "kdl"
+    readonly property var suggestions: KeybindList.suggest(root.rows, root.kdl ? "kdl" : root.lua,
+        !root.kdl && Compositor.globalShortcuts, root.launcher,
         { screenshot: Capture.canScreenshot, record: Capture.canRecord, pick: Capture.canPick,
             text: Capture.canCopyText })
     property string copied: ""
@@ -211,9 +214,12 @@ Column {
                 : " To name one, write it as bindd = SUPER, Q, Terminal, exec, kitty.")
     }
 
-    SectionLabel { visible: Compositor.caps.readsBinds && root.loaded && root.failure.length === 0; label: "SILERE SHORTCUTS" }
+    SectionLabel {
+        visible: root.kdl || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
+        label: "SILERE SHORTCUTS"
+    }
     SettingsCard {
-        visible: Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
+        visible: root.kdl || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
 
         Repeater {
             model: root.suggestions

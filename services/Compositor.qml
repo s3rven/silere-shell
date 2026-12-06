@@ -25,11 +25,12 @@ Singleton {
 
     // what a backend offers past the contract, a key it leaves out reading false: hyprTools (hyprsunset's protocol,
     // hyprlock native), readsBinds (else bindsHint says where), screenshotEvents (it reports its own), lazyTitles
-    // (refreshToplevels flushes held titles), unconfirmedLock (its lockers never tell logind), and the three below
+    // (refreshToplevels flushes held titles), unconfirmedLock (its lockers never tell logind), bindSyntax (the
+    // language Keybinds writes Silere's lines in where it cannot read binds), and the three below
     // every key starts false here, so a raw read is a bool even on a backend (or a probe) that never names it
     readonly property var caps: Object.assign({ hasSpecialWorkspaces: false, perOutputWorkspaceIds: false,
         overviewIsLive: false, hyprTools: false, readsBinds: false, bindsHint: "", screenshotEvents: false,
-        lazyTitles: false, unconfirmedLock: false }, _be && _be.caps ? _be.caps : {})
+        lazyTitles: false, unconfirmedLock: false, bindSyntax: "" }, _be && _be.caps ? _be.caps : {})
     readonly property bool hasSpecialWorkspaces: !!caps.hasSpecialWorkspaces
     readonly property bool perOutputWorkspaceIds: !!caps.perOutputWorkspaceIds
     readonly property bool overviewIsLive: !!caps.overviewIsLive

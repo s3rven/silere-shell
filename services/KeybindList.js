@@ -436,8 +436,19 @@ function launcherWord(path) {
     return /^[A-Za-z0-9_.\/~+-]+$/.test(p) ? p : "'" + p.replace(/'/g, "'\\''") + "'"
 }
 
+var niriMods = [[64, "Mod"], [4, "Ctrl"], [8, "Alt"], [1, "Shift"]]
+function kdlString(s) { return "\"" + String(s).replace(/\\/g, "\\\\").replace(/"/g, "\\\"") + "\"" }
+
+// `lua` is "kdl" for niri: no global shortcuts there, so every line runs the launcher through sh, as the starter does
 function bindLine(lua, mask, key, label, call, globalName, launcher) {
     var run = (launcher || "silere") + " " + (shortForms[call] || "ipc " + call)
+    if (lua === "kdl") {
+        var combo = []
+        for (var m = 0; m < niriMods.length; m++) if ((mask & niriMods[m][0]) !== 0) combo.push(niriMods[m][1])
+        combo.push(key.charAt(0).toUpperCase() + key.slice(1))
+        return combo.join("+") + " hotkey-overlay-title=" + kdlString(label)
+            + " { spawn \"sh\" \"-c\" " + kdlString("exec " + run) + "; }"
+    }
     if (lua) {
         var keys = modWords(mask).concat([key]).join(" + ")
         var dsp = globalName ? "hl.dsp.global(\"" + globalName + "\")"

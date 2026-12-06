@@ -14,7 +14,7 @@ QtObject {
     signal sharingState(bool active)
     signal screenshotTaken(string path)
     readonly property var caps: ({ perOutputWorkspaceIds: true, overviewIsLive: true, screenshotEvents: true,
-        lazyTitles: true, bindsHint: "niri lists its own with Mod + Shift + /." })
+        lazyTitles: true, bindsHint: "niri lists its own with Mod + Shift + /.", bindSyntax: "kdl" })
     readonly property var exitCommand: ["niri", "msg", "action", "quit", "--skip-confirmation"]
     function launch(argv): void {
         Quickshell.execDetached(["sh", "-c", "niri msg action spawn -- \"$@\" >/dev/null 2>&1 || exec \"$@\"", "sh"].concat(argv))

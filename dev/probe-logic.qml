@@ -14708,6 +14708,11 @@ ShellRoot {
                 && byCall(offer(old, false, true), "calendar toggle").bound === "Super + D",
             "keys taken in the main keymap are skipped (a submap's are not), all taken is said, hyprlang gets bindd lines, "
                 + "and a shell that does not own the global shortcuts is reached through the launcher's short words")
+        // niri: nothing read, every line in its own language, through sh as the starter writes them, and no globals
+        const kdlLines = KeybindList.suggest([], "kdl", true, "silere")
+        root._check(kdlLines[0]?.line === 'Mod+Slash hotkey-overlay-title="Open or close the Silere menu" { spawn "sh" "-c" "exec silere menu"; }'
+                && kdlLines.every(o => o.free && o.bound === "" && /^[A-Z][A-Za-z+]* hotkey-overlay-title="[^"]+" \{ spawn "sh" "-c" "exec silere [^"]+"; \}$/.test(o.line)),
+            "on niri the Keybinds page offers Silere's lines as niri binds, each through sh as the starter writes them")
         const shots = can => KeybindList.suggest(KeybindList.parse(JSON.stringify([conf(0, "Print", "exec", "grimblast copy area"),
             conf(64, "Print", "exec", "silere ipc capture record")]), 500), false, false, "silere", can)
         const withTools = shots({ screenshot: true, record: true, pick: false })
