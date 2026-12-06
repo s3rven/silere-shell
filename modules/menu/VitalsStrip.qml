@@ -386,7 +386,10 @@ SettingsCard {
         parts[0].restoreFocusFrom(Metrics.barAtBottom ? parts[1] : parts[2])
     }
 
-    property bool batteryShown: Battery.available
+    // a desktop has no battery, but a mouse or keyboard on its own receiver does: the tile shows the lowest of those,
+    // and its fold lists them all, where the bar shows one only once it runs low
+    readonly property var _device: Battery.available ? null : Battery.lowPeripheralOf(Battery.peripherals, 100)
+    property bool batteryShown: Battery.available || root._device !== null
     // a battery with no reading to add still opens for its charge limit switch; a battery UPower lost does not
     readonly property bool batteryOpenable: batteryShown
         && (Battery.hasDetails || BatteryLimit.devices.length > 0 || Battery.peripherals.length > 0)
@@ -400,13 +403,14 @@ SettingsCard {
         expanded: root.openFold === "battery"
         foldName: "battery details"
         onActivated: root.foldToggled("battery")
-        glyph: Battery.icon
-        label: "Battery"
+        glyph: root._device ? root._device.glyph : Battery.icon
+        label: root._device ? "Devices" : "Battery"
         captionReserve: "Full in 12h 59m"
-        value: Battery.available ? Battery.label : "—"
-        sub: root.batteryDetail()
-        progress: Battery.available ? Math.min(Battery.pct / 100, 1.0) : 0
-        status: Battery.critical ? 2 : (Battery.low ? 1 : 0)
+        value: Battery.available ? Battery.label : root._device ? root._device.pct + "%" : "—"
+        sub: root._device ? root._device.name : root.batteryDetail()
+        progress: Battery.available ? Math.min(Battery.pct / 100, 1.0) : root._device ? root._device.pct / 100 : 0
+        status: root._device ? (root._device.pct <= SystemAlerts.btLowPct ? 1 : 0)
+            : Battery.critical ? 2 : (Battery.low ? 1 : 0)
         pulse: Battery.alertPulse
     }
 

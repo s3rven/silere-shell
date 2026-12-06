@@ -106,10 +106,10 @@ Singleton {
         return out
     }
     readonly property var peripherals: root.peripheralsFrom(UPower.devices ? UPower.devices.values : [])
-    // with no battery of its own, the bar shows the lowest of these, and only while it is low
-    function lowPeripheralOf(list): var {
+    // with no battery of its own, the bar shows the lowest of these, and only while it is low; Home's tile at any charge
+    function lowPeripheralOf(list, below = 20): var {
         let low = null
-        for (const p of list || []) if (p && p.pct <= 20 && (!low || p.pct < low.pct)) low = p
+        for (const p of list || []) if (p && p.pct <= below && (!low || p.pct < low.pct)) low = p
         return low
     }
     readonly property var lowPeripheral: root.available ? null : root.lowPeripheralOf(root.peripherals)

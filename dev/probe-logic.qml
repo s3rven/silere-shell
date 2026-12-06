@@ -15033,7 +15033,8 @@ ShellRoot {
                 && peripherals[0].id === "hidpp_battery_0" && peripherals[1].pct === 90 && peripherals[1].name.length > 0,
             "receiver mice and keyboards are listed with their charge, leaving system batteries, BlueZ's devices and unread 0% placeholders out")
         root._check(Battery.lowPeripheralOf([{ pct: 50 }, { pct: 18 }, { pct: 12 }, null]).pct === 12
-                && Battery.lowPeripheralOf([{ pct: 50 }, { pct: 21 }]) === null && Battery.lowPeripheralOf([]) === null,
+                && Battery.lowPeripheralOf([{ pct: 50 }, { pct: 21 }]) === null && Battery.lowPeripheralOf([]) === null
+                && Battery.lowPeripheralOf([{ pct: 80 }, { pct: 45 }], 100).pct === 45,
             "a desktop's bar shows the lowest receiver battery, and only while one is low")
         root._check(Battery.normalizedPercent(0.64) === 64
                 && Battery.normalizedPercent(1) === 100
