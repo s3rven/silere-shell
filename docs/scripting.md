@@ -414,9 +414,9 @@ function __silere_done --on-event fish_postexec
     test "$CMD_DURATION" -ge 30000; or return
     set -l name (string split -m 1 ' ' -- $argv[1])[1]
     if test $code -eq 0
-        silere osd 󰄬 "$name finished"
+        silere osd 󰄬 "$name finished" >/dev/null
     else
-        silere osd 󰅖 "$name failed"
+        silere osd 󰅖 "$name failed" >/dev/null
     end
 end
 ```
@@ -428,7 +428,8 @@ __silere_start() { __silere_at=$SECONDS __silere_cmd=${1%% *} }
 __silere_done() {
     local code=$?
     [[ -n $__silere_cmd && $((SECONDS - __silere_at)) -ge 30 ]] || { __silere_cmd=; return }
-    (( code == 0 )) && silere osd 󰄬 "$__silere_cmd finished" || silere osd 󰅖 "$__silere_cmd failed"
+    (( code == 0 )) && silere osd 󰄬 "$__silere_cmd finished" >/dev/null \
+        || silere osd 󰅖 "$__silere_cmd failed" >/dev/null
     __silere_cmd=
 }
 autoload -Uz add-zsh-hook
@@ -446,11 +447,11 @@ Save this as `mark` somewhere on your `PATH` and make it executable:
 #!/bin/sh
 # mark <name> <command...>: a mark in the bar while the command runs, and a word on screen when it ends
 name=$1; shift
-silere indicator set "$name" 󰔟 "$name"
-trap 'silere indicator clear "$name"; exit 130' INT TERM
+silere indicator set "$name" 󰔟 "$name" >/dev/null
+trap 'silere indicator clear "$name" >/dev/null; exit 130' INT TERM
 "$@"; code=$?
-silere indicator clear "$name"
-if [ "$code" -eq 0 ]; then silere osd 󰄬 "$name done"; else silere osd 󰅖 "$name failed"; fi
+silere indicator clear "$name" >/dev/null
+if [ "$code" -eq 0 ]; then silere osd 󰄬 "$name done"; else silere osd 󰅖 "$name failed"; fi >/dev/null
 exit "$code"
 ```
 
@@ -476,7 +477,8 @@ With playerctl installed, as the `idle-changed` [hook](#hooks):
 
 ```sh
 #!/bin/sh
-[ "$1" = idle ] && playerctl -a pause
+[ "$1" = idle ] || exit 0
+playerctl -a pause || true   # nothing playing is not a failure
 ```
 
 ### A sound for notifications
@@ -486,7 +488,8 @@ Silere plays no sounds of its own. As the `notification` hook:
 ```sh
 #!/bin/sh
 # critical ones only; drop the test for a sound on every popup
-[ "$3" = critical ] && exec pw-play /usr/share/sounds/freedesktop/stereo/dialog-warning.oga
+[ "$3" = critical ] || exit 0
+exec pw-play /usr/share/sounds/freedesktop/stereo/dialog-warning.oga
 ```
 
 `pw-play` comes with PipeWire, and the sound with your distribution's freedesktop sound theme
