@@ -16,7 +16,7 @@ FittedPopupWindow {
     layerNamespace: "silere-control"
     popupCard: card
     onDismissed: ControlPopupState.close()
-    onEscapePressed: ControlPopupState.close()
+    onEscapePressed: if (!card.dismissInline()) ControlPopupState.close()
 
     Connections {
         target: ShellSettings
@@ -55,6 +55,15 @@ FittedPopupWindow {
         }
 
         Component.onCompleted: if (open) takeFocus()
+        // one level at a time, as Home does: what the user unfolded closes before the dropdown, so Escape from Join
+        // no longer threw away a typed Wi-Fi password. The folds a dropdown opens with stay as they are
+        function dismissInline(): bool {
+            if (MenuState.settingsSelectOpen) {
+                MenuState.closeSettingsSelect()
+                return true
+            }
+            return !!_content.item && typeof _content.item.dismissInline === "function" && _content.item.dismissInline()
+        }
         function takeFocus(): void {
             _viewport.scrollToTop()
             card.forceActiveFocus()
@@ -114,6 +123,12 @@ FittedPopupWindow {
                 property bool vpnOpen: false
                 readonly property bool _wifi: Network.hasWifiDevice
                 dividerIndent: win._rowTextX
+                function dismissInline(): bool {
+                    if (_wifiList.cancelPassword()) return true
+                    if (!_netCard.vpnOpen) return false
+                    _netCard.vpnOpen = false
+                    return true
+                }
 
                 EthernetRow {}
                 WifiRow {
@@ -121,6 +136,7 @@ FittedPopupWindow {
                     expandable: false
                 }
                 WifiList {
+                    id: _wifiList
                     visible: _netCard._wifi && Network.wifiEnabled
                     open: ControlPopupState.open && visible
                     lastRowRadius: !_signIn.wanted && !_address.wanted && !_vpn.wanted ? Theme.radiusCard : 0
@@ -265,7 +281,13 @@ FittedPopupWindow {
                 id: _lightCard
                 property bool nightOpen: false
                 dividerIndent: win._rowTextX
-                BrightnessRow { visible: Brightness.controllable }
+                function dismissInline(): bool {
+                    if (_backlightRow.closeInline()) return true
+                    if (!_lightCard.nightOpen) return false
+                    _lightCard.nightOpen = false
+                    return true
+                }
+                BrightnessRow { id: _backlightRow; visible: Brightness.controllable }
                 HintText {
                     visible: Brightness.controllable && Brightness.lastError.length > 0
                     text: Brightness.lastError

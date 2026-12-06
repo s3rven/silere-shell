@@ -29,6 +29,13 @@ Item {
     property int _focusIndex: 0
     property Item _focusOrigin: null
 
+    // Escape from the password row's buttons, where the field's own Escape does not reach
+    function cancelPassword(): bool {
+        if (root._selected === "") return false
+        root._selected = ""
+        return true
+    }
+
     function _openNetworkSettings(): void {
         if (!root._canSetUp) return
         OverlayCoordinator.closeAll()

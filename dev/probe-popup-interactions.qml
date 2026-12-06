@@ -931,6 +931,15 @@ Item {
             "the network, Bluetooth and brightness dropdowns each build their own rows and none of another's")
         root._check(card !== null && network.wifiList && !bt.wifiList && !light.wifiList,
             "only the network dropdown builds a Wi-Fi list")
+        ControlPopupState.kind = "brightness"
+        ControlPopupState.open = true
+        const lightCard = card ? root._find(card, item => item.nightOpen !== undefined) : null
+        if (lightCard) lightCard.nightOpen = true
+        root.control.escapePressed()
+        const steppedBack = ControlPopupState.open && lightCard !== null && !lightCard.nightOpen
+        root.control.escapePressed()
+        root._check(steppedBack && !ControlPopupState.open,
+            "Escape in a dropdown folds what the user unfolded first, then closes the dropdown")
         ControlPopupState.kind = "network"
     }
 

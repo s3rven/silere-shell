@@ -74,7 +74,7 @@ other keybind can run `silere menu`.
 | Right, Left on the menu's side rail | Right moves into the page, or into Settings' section list or history's app list; Left from those lists returns to the rail |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next or previous menu page |
 | Ctrl+F | Search notification history or Settings |
-| Escape, or the mouse back button | Step back out of a picker or search, then close; a bar widget's dropdown closes at once |
+| Escape, or the mouse back button | Step back out of a picker or search, then close |
 | Delete | Dismiss the focused notification |
 | Letters in an open choice list | Jump to a matching row; repeat the letter to cycle |
 
