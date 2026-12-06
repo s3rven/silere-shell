@@ -3589,6 +3589,13 @@ test_starter_configs_read_as_wired() (
     ! _lua_ends_in_return "$lua" || fail "the Hyprland starter ends in a return, so nothing can be appended to it"
     _owned_block_contains "$kdl" '// silere-shell begin' '// silere-shell end' ' --startup' \
         || fail "the installer would add a second autostart to the niri starter"
+    _menu_bound_elsewhere "$kdl" || fail "the installer would ask for a second menu bind in the niri starter"
+    _menu_bound_elsewhere "$lua" || fail "the installer would call the Hyprland starter's menu bind taken"
+    mkdir -p "$TMP/menu-bound"
+    printf '%s\n' '// Mod+Slash { spawn "silere" "menu"; }' 'Mod+T { spawn "kitty"; }' > "$TMP/menu-bound/config.kdl"
+    ! _menu_bound_elsewhere "$TMP/menu-bound" || fail "a commented bind counted as the menu's"
+    printf '%s\n' 'bind = SUPER, M, exec, ~/.local/bin/silere menu' > "$TMP/menu-bound/hyprland.conf"
+    _menu_bound_elsewhere "$TMP/menu-bound" || fail "a bind running silere menu was not found"
     words="$( { sed -n 's/.*description = "\([^"]*\)".*/\1/p; s/^shell(.*"\([^"]*\)"[^"]*$/\1/p' "$lua"
         sed -n '/silere/s/.*hotkey-overlay-title="\([^"]*\)".*/\1/p' "$kdl"; } | sort -u)"
     [ "$(wc -l <<<"$words")" -ge 10 ] || fail "the starters' Silere binds could not be read"

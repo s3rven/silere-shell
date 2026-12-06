@@ -576,6 +576,13 @@ _niri_append_checked() { # $1 = file, $2 = body between the silere-shell markers
     rm -f -- "$staged"
 }
 
+# a menu bind written outside the installer's own block, by the user or a starter config: Hyprland's global shortcut,
+# the IPC call or the launcher's menu verb, on a line that is not a comment. $@ = files or folders to read
+_menu_bound_elsewhere() {
+    [ -n "$(grep -rhsE "silere:menu|call menu toggle|silere[\\\"']*[[:space:]]+menu([^[:alnum:]_-]|$)" -- "$@" 2>/dev/null \
+        | grep -vE '^[[:space:]]*(#|//|--)')" ]
+}
+
 # binds in Lua are often data in another file, so a line naming both the modifiers and the key counts as taken
 _lua_bind_taken() {
     local dir f
@@ -1468,6 +1475,7 @@ did_tmpl=false did_toml=false did_autostart=false did_update=false did_cli=false
 did_keybind=false did_layers=false did_motion=false
 # set up by an earlier run and left as it was; the summary reports these as in place, not skipped
 had_tmpl=false had_toml=false had_update=false had_cli=false had_keybind=false had_layers=false had_motion=false
+bound_elsewhere=false
 cli_planned=false
 autostart_ready=false
 ROOT_PRINTF_BYTES="$(_silere_pasteable "$(_shell_printf_bytes "$ROOT")")"
@@ -1875,7 +1883,10 @@ if $shot_bind; then
     LUA_BIND_BLOCK+=$'\n'"$LUA_SHOT_BIND"
 fi
 
-if [ "$receipt_compositor" = niri ]; then
+if [ "$receipt_compositor" = niri ] && _menu_bound_elsewhere "$(dirname -- "${NIRI_CONFIG:-.}")"; then
+    _ok "already bound in $(_tilde "$(dirname -- "$NIRI_CONFIG")")"
+    bound_elsewhere=true
+elif [ "$receipt_compositor" = niri ]; then
     # niri takes one binds block, so a second one appended at the top level is a
     # config error rather than a merge
     _skip "niri keeps every bind in one block — add inside yours:"
@@ -1885,6 +1896,9 @@ elif [[ "$HYPR_CONFIG" == *.lua ]] && _owned_block_contains "$HYPR_CONFIG" '-- s
     _ok "already present in $(_tilde "$HYPR_CONFIG")"
     had_keybind=true
     receipt_keybind="$HYPR_CONFIG"
+elif [[ "$HYPR_CONFIG" == *.lua ]] && _menu_bound_elsewhere "$(dirname -- "$HYPR_CONFIG")"; then
+    _ok "already bound in $(_tilde "$(dirname -- "$HYPR_CONFIG")")"
+    bound_elsewhere=true
 elif [[ "$HYPR_CONFIG" == *.lua ]] && _lua_ends_in_return "$HYPR_CONFIG"; then
     _skip "$(_tilde "$HYPR_CONFIG") ends in a return — add this where your config declares its binds:"
     _info "  $LUA_BIND_SHOWN"
@@ -1921,6 +1935,9 @@ elif _owned_block_contains "$HYPR_CONFIG" '# silere-shell keybind begin' \
     _ok "already present in $(_tilde "$HYPR_CONFIG")"
     had_keybind=true
     receipt_keybind="$HYPR_CONFIG"
+elif _menu_bound_elsewhere "$(dirname -- "$HYPR_CONFIG")"; then
+    _ok "already bound in $(_tilde "$(dirname -- "$HYPR_CONFIG")")"
+    bound_elsewhere=true
 elif _menu_bind_taken; then
     _warn "$MENU_BIND_MODS + $MENU_BIND_KEY is already bound in your Hyprland config"
     _warn "re-run with SILERE_MENU_BIND_KEY set to a free key, or add manually:"
@@ -2160,6 +2177,8 @@ printf "  if a surface does not appear: ${DIM}%s doctor${R}\n" "$SILERE_CMD"
 if $did_keybind || $had_keybind; then
     printf "  press ${DIM}%s + %s${R} or click the active workspace to open the menu; right-click it for quick actions\n" \
         "$MENU_BIND_MODS" "$MENU_BIND_KEY"
+elif $bound_elsewhere; then
+    printf "  press your menu key or click the active workspace to open the menu; right-click it for quick actions\n"
 else
     printf "  click the active workspace to open the menu and settings; right-click it for quick actions\n"
     case "$receipt_compositor:$HYPR_CONFIG" in
