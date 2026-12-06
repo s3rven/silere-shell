@@ -17,6 +17,8 @@ settings file carries its own `__version` and migrates separately.
 - Quiet hours can be paused from Home's Do Not Disturb options and from the Notifications page, not only Quick actions.
 - On a computer without a battery, Home shows a wireless mouse or keyboard's charge, and its fold lists each one.
 - Clicking the notice for a new release opens the update page in Settings.
+- After an update, the new release names itself in a notification when it starts; before, a restart by the service
+  said nothing.
 - Optional features in Settings › System › Overview names a stopped Bluetooth service and the command that starts it.
 - The uninstaller names any notification daemon still masked from setup, with the command that unmasks it.
 - The installer names swaybar as another bar, and `silere doctor` finds a Sway or labwc start line.

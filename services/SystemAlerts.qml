@@ -340,10 +340,39 @@ Singleton {
             if (text.length > 0) root._send("Silere restarted after a crash", text, "normal", "dialog-warning")
         }
     }
+    // a newer release than the last start's is named once: silere update restarts the shell without a word, and a
+    // package waits for the next login. A first start only records it; a rollback stays quiet, the updater says that
+    readonly property string _releaseScript: 're=\'"version"[[:space:]]*:[[:space:]]*"([0-9.]+)"\'\n'
+        + '[[ $(cat "$1/release.json" 2>/dev/null) =~ $re ]] || exit 0\n'
+        + 'v=${BASH_REMATCH[1]}; seen="$2/last-release"; old=$(cat "$seen" 2>/dev/null)\n'
+        + '[ "$v" != "$old" ] || exit 0\n'
+        + 'mkdir -p "$2" && printf "%s\\n" "$v" > "$seen" && [ -n "$old" ] && printf "%s %s\\n" "$old" "$v"\nexit 0'
+    // "1.11.2 1.12.0" -> both; the same, an older or a malformed pair -> []
+    function releaseStep(line: string): var {
+        const f = String(line || "").trim().split(" ")
+        if (f.length !== 2 || !f.every(s => /^[0-9]+(\.[0-9]+)*$/.test(s))) return []
+        const a = f[0].split(".").map(Number), b = f[1].split(".").map(Number)
+        for (let i = 0; i < Math.max(a.length, b.length); i++)
+            if ((a[i] ?? 0) !== (b[i] ?? 0)) return (b[i] ?? 0) > (a[i] ?? 0) ? f : []
+        return []
+    }
+    BoundedProcess {
+        id: _release
+        timeoutMs: 5000
+        stdout: StdioCollector { id: _releaseOut }
+        onExited: code => {
+            const step = _release.completedSuccessfully(code) ? root.releaseStep(_releaseOut.text) : []
+            if (step.length === 2) root._send("Silere updated to v" + step[1],
+                "From v" + step[0] + " — click for the recent changes", "normal", "system-software-update", "updates")
+        }
+    }
     Timer {
         interval: 10000
         running: SystemTools.ready && root.canAlert && ConfigStore.stateDirectory.length > 0
-        onTriggered: _crash.exec(["bash", "-c", root._crashScript, "silere-crash", Quickshell.shellDir, ConfigStore.stateDirectory])
+        onTriggered: {
+            _crash.exec(["bash", "-c", root._crashScript, "silere-crash", Quickshell.shellDir, ConfigStore.stateDirectory])
+            _release.exec(["bash", "-c", root._releaseScript, "silere-release", Quickshell.shellDir, ConfigStore.stateDirectory])
+        }
     }
 
     // at login, then every few hours of use: one df, never while the machine sits idle, and not again at each return

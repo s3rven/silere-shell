@@ -1074,9 +1074,9 @@ if [ "${1:-}" = "--apply" ]; then
     # no unit: the journal stays here too, or a release that fails to start could never be rolled back. The next
     # run of this script clears it
     elif _restart_unsupervised_shell; then
+        # the restarted shell names the release itself: a notice sent now would reach the shell that is stopping
         printf 'silere-update: the shell is restarting; if it does not come back, run: bash %s --rollback\n' \
             "$(_silere_pasteable "$ROOT/scripts/update.sh")" >&2
-        _notify "Silere Shell updated" "$count new $plural$note_suffix"
     else
         _notify "Silere Shell updated" "$count new $plural$note_suffix — restart the shell to use it"
     fi

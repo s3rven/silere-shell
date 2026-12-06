@@ -9981,6 +9981,14 @@ ShellRoot {
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: {} }) === ""
                 && SystemAlerts.clickOf({ appName: "Silere Shell" }) === "" && SystemAlerts.clickOf(null) === "",
             "Silere's own alerts reload the shell or open the menu when clicked, and nothing else or no other app can")
+        root._check(SystemAlerts.releaseStep("1.11.2 1.12.0\n").join(" ") === "1.11.2 1.12.0"
+                && SystemAlerts.releaseStep("1.9.0 1.10.0").length === 2
+                && SystemAlerts.releaseStep("1.11 1.11.1").length === 2
+                && SystemAlerts.releaseStep("1.12.0 1.11.2").length === 0
+                && SystemAlerts.releaseStep("1.11.2 1.11.2").length === 0
+                && SystemAlerts.releaseStep("1.11.2").length === 0 && SystemAlerts.releaseStep("").length === 0
+                && SystemAlerts.releaseStep("1.x 1.12.0").length === 0,
+            "a newer release is named after an update, never the same one, a rollback or a malformed pair")
         const busAlert = SystemAlerts.busAlertCommand("-x battery low", "10%", "critical", "", 10000, "reload")
         const busPlain = SystemAlerts.busAlertCommand("a", "b", "low", "battery-caution", 0)
         root._check(busAlert.slice(0, 10).join(" ") === "busctl --user --timeout=5 call -- org.freedesktop.Notifications "
