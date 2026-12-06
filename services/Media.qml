@@ -130,7 +130,9 @@ Singleton {
 
     property bool shown: false
     // the bar can hide a paused track while its open page still has controls
-    readonly property bool menuShown: root.shown || (root.available && MenuState.mediaActive)
+    // and while a player is pinned: a paused pin hid the bar, and with it the page whose Players card undoes the pin
+    readonly property bool menuShown: root.shown
+        || (root.available && (MenuState.mediaActive || root.preferredPlayer.length > 0))
 
     function _syncShown(): void {
         if (!available)  { _pauseTimer.stop(); _hideTimer.stop(); if (shown) shown = false; return }
