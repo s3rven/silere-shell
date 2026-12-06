@@ -9420,6 +9420,12 @@ ShellRoot {
                 && topSection("margin") === "surface" && topSection("tooltip") === "surface"
                 && topSection("caps lock") === "widgets" && topSection("screen lock") === "devices",
             "settings search finds a setting by the everyday word for it, not only by its label")
+        const outlineHit = MenuState.searchSettings("outline")[0] || {}
+        root._check(topSection("turn off notifications") === "popups" && topSection("first day of the week") === "clock"
+                && topSection("night mode") === "devices" && topSection("blue light filter") === "devices"
+                && outlineHit.section === "underline" && outlineHit.key === "barBorderVisible"
+                && MenuState.searchSettings("notification sound").length === 0,
+            "settings search drops filler words when nothing matches whole, and finds the floating bar's outline")
         root._check(MenuState.searchSettings("history retention").some(row => row.section === "history")
                 && MenuState.searchSettings("brightness display").some(row => row.section === "devices")
                 && MenuState.searchSettings("night-light").some(row => row.section === "devices"),

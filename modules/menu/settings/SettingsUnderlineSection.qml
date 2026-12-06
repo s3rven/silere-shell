@@ -49,7 +49,9 @@ Column {
 
     SettingsCard {
         ToggleRow {
-            glyph: "󰍴"; label: "Underline"
+            // on a floating bar the line runs all the way round it
+            glyph: "󰍴"; label: ShellSettings.barFloating ? "Outline" : "Underline"
+            searchKey: "barBorderVisible"
             checked: root._enabled
             onToggled: nextChecked => root._setEnabled(nextChecked)
         }

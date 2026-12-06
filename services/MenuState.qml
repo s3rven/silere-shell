@@ -139,6 +139,7 @@ AnchoredPopupState {
         reduceMotion: "disable animations",
         surfaceBlur: "turn off blur",
         barPosition: "bar top bottom",
+        barBorderVisible: "underline border frame",
         barHeight: "compact tall",
         barSpacing: "tight wide",
         wsActiveMarker: "gem dot line",
@@ -152,7 +153,7 @@ AnchoredPopupState {
         systemShowMemory: "ram",
         barRadius: "rounded corners radius",
         updatesWidget: "flatpak",
-        nightLightProvider: "nightlight warm sunset sunrise redshift",
+        nightLightProvider: "nightlight warm sunset sunrise redshift night mode blue light filter",
         // off shows the battery percentage and other readings all the time
         valuesOnHover: "battery percentage",
         batteryAutoHide: "charging plugged",
@@ -242,8 +243,14 @@ AnchoredPopupState {
         const found = root._searchTerms(words)
         if (found.length > 0) return found
         const fixed = words.split(" ").map(term => root._correctedTerm(term)).join(" ")
-        return fixed === words ? [] : root._searchTerms(fixed)
+        const corrected = fixed === words ? [] : root._searchTerms(fixed)
+        if (corrected.length > 0) return corrected
+        // "turn off notifications", "first day of the week": everyday phrasing carries words no row has
+        const kept = words.split(" ").filter(term => !root._fillerWords.includes(term)).join(" ")
+        return kept.length > 0 && kept !== words ? root._searchTerms(kept) : []
     }
+    readonly property var _fillerWords: ["a", "an", "the", "of", "to", "my", "for", "in", "on", "off", "turn", "enable",
+        "disable", "change", "set", "how", "do", "i", "make", "show", "hide"]
 
     // every word the index knows, for typo correction
     readonly property var _searchVocabulary: {

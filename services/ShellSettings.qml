@@ -489,7 +489,7 @@ Singleton {
         { k: "notifDefaultTimeout", t: "int",  min: 1000, max: 30000, sec: "popups", l: "Dismiss after" },
         { k: "sysAlertTimeout",     t: "int",  min: 0,    max: 30000, sec: "warnings", l: "Dismiss after" },
         { k: "clockShowDate",       t: "bool", sec: "clock", l: "Date" },
-        { k: "barBorderVisible",    t: "bool", sec: "underline" },
+        { k: "barBorderVisible",    t: "bool", sec: "underline", l: "Outline" },
         { k: "barLineStrength",     t: "real", min: 0.5, max: 3.0, sec: "underline" },
         { k: "underlineGlow",       t: "bool", sec: "underline", l: "Mode" },
         { k: "underlineLastStyle",  t: "enum", vals: ["static", "glow"], sec: "-", scope: "state" },
