@@ -786,6 +786,11 @@ test_reinstall_and_uninstall_round_trip() (
     done
     grep -q "silere\" uninstall\|scripts/silere uninstall" <<<"$out" \
         || fail "the install summary does not name silere uninstall: $out"
+    # run again without --dir: the receipt's checkout, not a second clone at the default path
+    out="$(in_home bash "$target/scripts/install.sh" --yes --no-start 2>&1)" \
+        || fail "a rerun without --dir failed: $out"
+    grep -q "already cloned at $target" <<<"$out" && [ ! -e "$home/config/silere-shell" ] \
+        || fail "a rerun without --dir did not reuse the checkout the last install used: $out"
 
     # what a reinstall by an older installer left: a backup of Silere's own template
     cp "$tmpl" "$tmpl.bak"

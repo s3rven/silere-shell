@@ -46,6 +46,8 @@ DEFAULT_DIR="$(readlink -m -- "$CONFIG_HOME/silere-shell")" || {
     printf 'silere: could not resolve default install directory\n' >&2
     exit 1
 }
+# what the path question offers: the default, or the checkout the last install used (set before the question)
+_proposed_dir="$DEFAULT_DIR"
 
 source "$SCRIPT_DIR/lib/ui.sh"
 source "$SCRIPT_DIR/lib/instances.sh"
@@ -763,7 +765,7 @@ _ask_path() {
         return 0
     fi
     if _auto_answer; then
-        printf '%s' "$DEFAULT_DIR"
+        printf '%s' "$_proposed_dir"
         return 0
     fi
     _need_tty "$TTY_HINT"
@@ -774,9 +776,9 @@ _ask_path() {
         read -r reply </dev/tty
         reply="${reply/#\~/$HOME}"
         [[ "$reply" =~ ^[[:space:]]*$ ]] && reply=""
-        printf '%s' "${reply:-$DEFAULT_DIR}"
+        printf '%s' "${reply:-$_proposed_dir}"
     else
-        printf '%s' "$DEFAULT_DIR"
+        printf '%s' "$_proposed_dir"
     fi
 }
 
@@ -1334,7 +1336,13 @@ fi
 # ── clone ────────────────────────────────────────────────────────────────────────
 _section "silere-shell"
 
-printf "  ${CYAN}::${R}  Install to: ${CYAN}%s${R}\n" "${_install_path_override:-$DEFAULT_DIR}"
+# a rerun proposes the checkout the last install used, where a --dir install lives, not a second clone at the default
+if [ -r "$INSTALL_RECEIPT" ] && [ ! -L "$INSTALL_RECEIPT" ]; then
+    _last_checkout="$(_txn_unescape "$(sed -n 's/^checkoutPath=//p' "$INSTALL_RECEIPT" | head -n 1)")"
+    [ -n "$_last_checkout" ] && [ -d "$_last_checkout/.git" ] && _is_silere_checkout "$_last_checkout" \
+        && _proposed_dir="$_last_checkout"
+fi
+printf "  ${CYAN}::${R}  Install to: ${CYAN}%s${R}\n" "${_install_path_override:-$_proposed_dir}"
 INSTALL_DIR="$(_ask_path)"
 INSTALL_DIR="$(_normalized_install_path "$INSTALL_DIR")"
 fresh_clone=false
