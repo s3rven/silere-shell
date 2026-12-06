@@ -782,6 +782,18 @@ print_update_status() {
     fi
 }
 
+# what the waiting release brings, from the notes its check cached: twelve lines, the rest in Settings
+print_update_notes() {
+    local cache_dir target
+    cache_dir="$(_silere_xdg_home "${XDG_CACHE_HOME:-}" .cache)/silere-shell" || return 0
+    target="$(sed -n '2s/^target [0-9a-f]* \(v[0-9.]*\) verified$/\1/p' "$cache_dir/update-pending" 2>/dev/null)"
+    [ -n "$target" ] && [ "$(sed -n 1p "$cache_dir/release-notes" 2>/dev/null)" = "target $target" ] || return 0
+    sed -e '1d' -e 's/\[\([^]]*\)\]([^)]*)/\1/g' -e 's/\*\*//g' -e 's/`//g' "$cache_dir/release-notes" \
+        | LC_ALL=C tr -d '\001-\010\013-\037\177' \
+        | awk -F '\t' 'NF >= 2 && n < 12 { printf "  %-8s %s\n", $1, $2; n++ } NF >= 2 { total++ }
+            END { if (total > n) printf "  and %d more in Settings › System › Overview\n", total - n }'
+}
+
 print_transaction_status() {
     local out phase tag
     if ! out="$(bash "$ROOT/scripts/update.sh" --transaction-status 2>/dev/null)"; then
@@ -1149,7 +1161,7 @@ case "$command_name" in
                 human_version || true
                 print_update_status
                 [ ! -s "$(_silere_xdg_home "${XDG_CACHE_HOME:-}" .cache)/silere-shell/update-pending" ] \
-                    || printf 'silere update --apply installs it\n'
+                    || { print_update_notes; printf 'silere update --apply installs it\n'; }
                 exit "$rc" ;;
             --apply)
                 # with nothing waiting it went on to fetch, then failed loudly and left "Last check failed" behind

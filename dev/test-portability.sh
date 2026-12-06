@@ -2004,6 +2004,35 @@ test_update_apply_with_nothing_waiting() (
         "update --apply with nothing waiting says so instead of failing the update"
 )
 
+test_update_lists_release_notes() (
+    local copy="$TMP/notes-cli" home="$TMP/notes-home" out i
+    mkdir -p "$copy/scripts" "$home/cache/silere-shell"
+    cp -r "$ROOT/scripts/lib" "$ROOT/scripts/silere" "$copy/scripts/"
+    # the check is stubbed: it leaves a verified pending release and the notes cached for it, as update.sh does
+    cat > "$copy/scripts/update.sh" <<'EOF'
+#!/usr/bin/env bash
+if [ "${1:-}" = --version ]; then
+    printf 'sha=abc1234\ndate=2026-12-06\ntag=v1.11.2\nahead=0\nbranch=main\ndirty=0\nmode=managed\n'
+    exit 0
+fi
+d="$XDG_CACHE_HOME/silere-shell"
+printf '14\ntarget %040d v1.12.0 verified\n' 0 > "$d/update-pending"
+{ printf '%s\n' "${SILERE_TEST_NOTES_HEADER:-target v1.12.0}"
+  printf 'Added\tA **new** `row` in [Settings](https://example.invalid)\n'
+  for i in $(seq 1 13); do printf 'Fixed\tFix %s\n' "$i"; done; } > "$d/release-notes"
+EOF
+    out="$(HOME="$home" XDG_CACHE_HOME="$home/cache" bash "$copy/scripts/silere" update 2>&1)" \
+        || fail "silere update with a release waiting failed: $out"
+    [[ "$out" == *"  Added    A new row in Settings"* && "$out" == *"  Fixed    Fix 11"* ]] \
+        || fail "silere update did not list the waiting release's notes: $out"
+    [[ "$out" != *"Fix 12"* && "$out" == *"and 2 more in Settings › System › Overview"* ]] \
+        || fail "silere update listed more than twelve notes, or not how many are left: $out"
+    [[ "$out" == *"silere update --apply installs it" ]] || fail "silere update lost its install line: $out"
+    out="$(HOME="$home" XDG_CACHE_HOME="$home/cache" SILERE_TEST_NOTES_HEADER="target v1.11.9" \
+        bash "$copy/scripts/silere" update 2>&1)" || fail "silere update failed: $out"
+    [[ "$out" != *"Fix 1"* ]] || fail "silere update listed notes cached for another release: $out"
+)
+
 test_update_reporting() (
     export GIT_CONFIG_GLOBAL=/dev/null
     export GIT_CONFIG_NOSYSTEM=1
