@@ -61,7 +61,7 @@ Item {
         for (let i = 0; i < acts.length && i < 64 && out.length < 4; i++) {
             const a = acts[i]
             if (!a) continue
-            if (a.identifier === "default") continue
+            if (a.identifier === "default" || Notifications.isWebSettingsAction(notification, a)) continue
             if (card._actionText(a).length === 0) continue
             out.push(a)
         }
@@ -117,6 +117,8 @@ Item {
     readonly property string summaryText: Notifications.plainText(notification.summary, 2048)
     readonly property string bodyText:    Notifications.plainText(notification.body)
     readonly property string appNameText: Notifications.identityText(notification.appName)
+    readonly property string captionText: [card.appNameText, Notifications.webOrigin(notification)]
+        .filter(part => part.length > 0).join(" · ")
     readonly property string fallbackInitial: SafeText.initial(
         card.appNameText || card.summaryText, "N")
     // with no summary the body takes the title line, which otherwise drew blank above it
@@ -1120,7 +1122,7 @@ Item {
                     id: _appCap
                     anchors.verticalCenter: parent.verticalCenter
                     visible:        text.length > 0
-                    text:           card.appNameText
+                    text:           card.captionText
                     color:          Theme.withAlpha(Theme.menuTextMuted, card.isCritical ? 0.92 : 0.82)
                     font.pixelSize: Settings.fontMicro
                     font.weight:    Font.Medium

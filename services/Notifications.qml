@@ -166,6 +166,15 @@ Singleton {
     }
 
     function appKey(name): string { return NotificationHistory.appKey(root.identityText(name)) }
+    // Chromium and the browsers built on it write the site into the body, then a blank line, unless the server takes
+    // it as this hint; the card shows it after the app's name
+    function webOrigin(notification): string {
+        return root.identityText(notification?.hints?.["x-kde-origin-name"] ?? "")
+    }
+    // the Settings button such a browser adds to every web notification, which opens its own settings page
+    function isWebSettingsAction(notification, action): bool {
+        return action?.identifier === "settings" && root.webOrigin(notification).length > 0
+    }
     function identityText(value): string {
         return SafeText.singleLineText(value, root._maxIdentityChars)
     }
@@ -1260,6 +1269,7 @@ Singleton {
         imageSupported:       true
         inlineReplySupported: true
         persistenceSupported: true
+        extraHints:           ["x-kde-origin-name"]
 
         onTrackedNotificationsChanged: Qt.callLater(root._settleServer)
 

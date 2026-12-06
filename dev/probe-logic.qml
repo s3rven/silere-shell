@@ -2989,6 +2989,12 @@ ShellRoot {
                 && Notifications.stackTagOf({ hints: { "x-dunst-stack-tag": "bright" } }) === "bright"
                 && Notifications.stackTagOf({ hints: {} }) === "" && Notifications.stackTagOf(null) === "",
             "the dunst and canonical stack tag hints name a notification's stack")
+        const web = { hints: { "x-kde-origin-name": "example.org" } }
+        root._check(Notifications.webOrigin(web) === "example.org" && Notifications.webOrigin({ hints: {} }) === ""
+                && Notifications.isWebSettingsAction(web, { identifier: "settings" })
+                && !Notifications.isWebSettingsAction({ hints: {} }, { identifier: "settings" })
+                && !Notifications.isWebSettingsAction(web, { identifier: "reply" }),
+            "a web notification's site comes from its origin hint, and only its own Settings button leaves the row")
         const make = (id, app, tag) => Qt.createQmlObject("import QtQuick; QtObject { property int id: " + id
             + "; property string appName: \"" + app + "\"; property var hints: ({}); property bool tracked: true"
             + "; property string reason: \"\"; function expire() { reason = \"expired\"; tracked = false } }", root)
