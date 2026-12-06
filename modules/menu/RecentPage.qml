@@ -741,7 +741,7 @@ PageShell {
 
                     readonly property bool _critical: Number(modelData.urgency) === 2
                     readonly property bool _showSection: modelData.showSection === true
-                    // a run of one app shares one card and carries its name once
+                    // a run of one app or site shares one card and carries its name once
                     readonly property bool _showHeader: modelData.groupStart === true
                     readonly property bool _groupEnd: modelData.groupEnd === true
 
@@ -985,8 +985,8 @@ PageShell {
                         ColorFade on color { gate: _entry._heightReady }
 
                         Accessible.role: Accessible.Notification
-                        Accessible.name: String(_entry.modelData.appName || "").length > 0
-                            ? _entry.modelData.appName + ": " + _summary.text : _summary.text
+                        Accessible.name: [_entry.modelData.appName, _entry.modelData.webOrigin, _summary.text]
+                            .filter(part => part).join(": ")
                         Accessible.description: _body.text
                         Accessible.focusable: _entry._canInteract
                         Accessible.onPressAction: _entry._toggleExpand()
@@ -1116,7 +1116,8 @@ PageShell {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: Math.max(0, parent.width - _appIconSlot.width
                                         - parent.spacing - _entry._rightGutter)
-                                    text: Notifications.appLabel(_filtered.identityOf(_entry.modelData.appName))
+                                    text: [Notifications.appLabel(_filtered.identityOf(_entry.modelData.appName)),
+                                        _entry.modelData.webOrigin].filter(part => part).join(" · ")
                                     color: _entry._critical ? Theme.error : Theme.menuTextDetail
                                     font.pixelSize: Settings.fontCaption
                                     font.weight: Font.Medium

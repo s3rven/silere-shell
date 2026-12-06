@@ -219,6 +219,7 @@ Singleton {
             appName:      root.identityText(e.appName),
             appIcon:      SafeText.boundedText(e.appIcon, root._maxSourceChars),
             desktopEntry: root.identityText(e.desktopEntry),
+            webOrigin:    root.identityText(e.webOrigin),
             summary:      storedText === true ? root._boundedPlainText(e.summary, root.maxSummaryChars)
                 : root.plainText(e.summary, root.maxSummaryChars),
             body:         storedText === true ? root._boundedPlainText(e.body, root.maxBodyChars)
@@ -300,9 +301,9 @@ Singleton {
         // a row dated after now came from a clock that went back; walking past it buries the new arrival
         let at = 0
         while (at < _history.count && _history.get(at).time > e.time && _history.get(at).time <= now) at++
-        // repeats take one row; a different launcher or urgency is a distinct notification
+        // repeats take one row; two sites sending the same message still get their own rows
         const same = r => r.appName === e.appName && r.desktopEntry === e.desktopEntry
-            && r.urgency === e.urgency && r.summary === e.summary && r.body === e.body
+            && r.webOrigin === e.webOrigin && r.urgency === e.urgency && r.summary === e.summary && r.body === e.body
         if (at > 0 && same(_history.get(at - 1))) return
         if (at < _history.count && same(_history.get(at))) {
             const repeated = String(_history.get(at).id)
@@ -337,7 +338,7 @@ Singleton {
             const h = _history.get(i)
             out.push({
                 id: h.id, appName: h.appName, appIcon: h.appIcon, desktopEntry: h.desktopEntry,
-                summary: h.summary, body: h.body, urgency: h.urgency, time: h.time
+                webOrigin: h.webOrigin || undefined, summary: h.summary, body: h.body, urgency: h.urgency, time: h.time
             })
         }
         _persist.historyJson = JSON.stringify(out)
@@ -793,7 +794,7 @@ Singleton {
 
     function _historySnapshotKey(entry): string {
         return JSON.stringify([entry.id, entry.time, entry.appName, entry.appIcon,
-            entry.desktopEntry, entry.summary, entry.body, entry.urgency])
+            entry.desktopEntry, entry.webOrigin ?? "", entry.summary, entry.body, entry.urgency])
     }
 
     function clearHistoryEntries(entries): void {
@@ -839,6 +840,7 @@ Singleton {
             // notify-send's -i arrives as an image, so the card showed an icon the history row lost
             appIcon: notification.appIcon || IconResolver.hintedIconName(notification.image),
             desktopEntry: notification.desktopEntry,
+            webOrigin: root.webOrigin(notification),
             summary: notification.summary,
             body:    notification.body,
             urgency: root.urgencyOf(notification),
@@ -901,7 +903,7 @@ Singleton {
         if (progress !== undefined && progress !== null) return ""
         const summary = root.plainText(notification.summary, 256)
         if (summary.length === 0) return ""
-        return root.senderName(notification) + "\n" + summary
+        return root.senderName(notification) + "\n" + root.webOrigin(notification) + "\n" + summary
     }
 
     function threadFor(id: int): var {

@@ -48,6 +48,7 @@ settings file carries its own `__version` and migrates separately.
 - Persistent Chromium web notifications respect Do Not Disturb and muted apps. A reminder still stays up until dismissed when allowed.
 - Web notifications from Chrome and the browsers built on it show the site after the browser's name, instead of as
   the first two lines of the message, and leave out the browser's Settings button.
+- Notification History keeps the website name with web notifications and can find it in search.
 - Notifications show a picture the app saved to a file, such as a web page's icon or a screenshot from hyprshot or
   grimblast, instead of the app's logo. Silere shows its own copy of the file, as it does for a player's cover.
 - A Flatpak app's notifications sent through the desktop portal carry its name, so History no longer files them

@@ -9110,6 +9110,19 @@ ShellRoot {
                     && Notifications.historyModel.get(0).body === "Updated after confirmation",
                 "a notification updated after confirmation survives clearing an older snapshot")
 
+            Notifications.clearHistory()
+            Notifications._prependHistory({ id: 806, appName: "Chromium", webOrigin: "calendar.example",
+                summary: "Reminder", time: 1006 })
+            Notifications._prependHistory({ id: 807, appName: "Chromium", webOrigin: "work.example",
+                summary: "Reminder", time: 1007 })
+            filtered.revision = Notifications.historyRevision
+            filtered.query = "Reminder"
+            root._check(filtered.count === 2 && filtered.model.get(1).groupStart,
+                "the same message from two sites keeps two history rows with distinct headers")
+            filtered.query = "calendar.example"
+            root._check(filtered.count === 1 && filtered.model.get(0).webOrigin === "calendar.example",
+                "history search finds a browser notification by site")
+
             // the rail chip, the clear-by-app filter and the row label all have to spell a
             // nameless sender the same way, or search misses what the row visibly says
             Notifications.clearHistory()

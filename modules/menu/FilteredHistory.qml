@@ -43,12 +43,12 @@ Item {
         // stored rows are replaced, never edited in place, so their key stays valid
         if (e && typeof e.contentKey === "string") return e.contentKey
         return e ? [e.id, e.time, e.urgency, e.appName, e.appIcon,
-                    e.desktopEntry, e.summary, e.body].join("\u0001") : ""
+                    e.desktopEntry, e.webOrigin, e.summary, e.body].join("\u0001") : ""
     }
 
     function _copy(e): var {
         return { id: e.id, appName: e.appName, appIcon: e.appIcon,
-                 desktopEntry: e.desktopEntry, summary: e.summary,
+                 desktopEntry: e.desktopEntry, webOrigin: e.webOrigin ?? "", summary: e.summary,
                  body: e.body, urgency: e.urgency, time: e.time }
     }
 
@@ -77,22 +77,22 @@ Item {
         const n = _rows.count
         let prev = null
         let prevDay = 0
-        let prevName = ""
+        let prevSender = ""
         let prevCritical = false
         for (let i = 0; i < n; i++) {
             const e = _rows.get(i)
             const day = root._dayKey(e.time)
-            const name = root.identityOf(e.appName)
+            const sender = root.identityOf(e.appName) + "\u0001" + e.webOrigin
             const critical = Number(e.urgency) === 2
             const section = !prev || prevDay !== day
-            const start = section || prevName !== name || critical || prevCritical
+            const start = section || prevSender !== sender || critical || prevCritical
             root._flag(e, i, "first", i === 0)
             root._flag(e, i, "showSection", section)
             root._flag(e, i, "groupStart", start)
             if (prev) root._flag(prev, i - 1, "groupEnd", start)
             prev = e
             prevDay = day
-            prevName = name
+            prevSender = sender
             prevCritical = critical
         }
         if (prev) root._flag(prev, n - 1, "groupEnd", true)
@@ -125,7 +125,7 @@ Item {
             if (want.length > 0 && name !== want) continue
             if (searching) {
                 if (searchRows[i] === undefined)
-                    searchRows[i] = root._searchText([name, e.summary, e.body].join(" "))
+                    searchRows[i] = root._searchText([name, e.webOrigin, e.summary, e.body].join(" "))
                 if (!terms.every(term => searchRows[i].indexOf(term) >= 0)) continue
             }
             rows.push(e)
