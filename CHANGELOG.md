@@ -11,6 +11,38 @@ settings file carries its own `__version` and migrates separately.
 
 ## [Unreleased]
 
+### Added
+
+- Clicking the notice for a new release opens the update page in Settings.
+- Optional features in Settings › System › Overview names a stopped Bluetooth service and the command that starts it.
+- The uninstaller names any notification daemon still masked from setup, with the command that unmasks it.
+- The installer names swaybar as another bar, and `silere doctor` finds a Sway or labwc start line.
+
+### Changed
+
+- The docs and the installer start Silere with `silere restart`, which keeps it running after the terminal closes.
+- The Notifications badge on the menu rail counts missed notifications, not everything in history.
+- Lock & sleep is left out of the power list where the compositor cannot confirm the lock.
+- The popup stack's Clear all is now Dismiss all; the cards stay in History.
+- On a floating bar, the switch under Settings › Bar › Underline reads Outline, and searching "outline" finds it.
+- Settings search understands everyday phrases such as "turn off notifications", "night mode" and "blue light filter".
+- The network editor rows read Open editor, and both name it Advanced network settings.
+- Low battery alerts read "15% · 1h 20m left", and the battery dropdown marks a throttled Performance mode.
+- Confirming an update says Silere restarts to install it.
+- The preview lists brightness and power mode among the controls that change your computer.
+
+### Fixed
+
+- `silere update --apply` with no release waiting says so instead of reporting a failed update.
+- The installer no longer asks for a second menu bind where one is already bound, as in the niri starter config.
+- A pinned player that is paused no longer hides Now Playing while another one plays.
+- Log out, Sleep and Night Light in the preview say they don't work there instead of doing nothing.
+- The crash notice and the recording and Bluetooth failure notices say what to do next.
+- Weather in a UTC time zone says it needs a time zone named for a city.
+- `silere lock sleep` on Sway and labwc gives the real reason it is unavailable.
+- The scripting recipes no longer print "ok" or log their hooks as failing.
+- Install, troubleshooting and keyboard docs match what the commands and keys do.
+
 ## Releases
 
 - [1.11.2](docs/releases/1.11.2.md) — 2026-12-05
