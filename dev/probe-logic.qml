@@ -3172,6 +3172,11 @@ ShellRoot {
             "a muted app's popups are held back, other apps are not")
         root._check(!Notifications.mutesPopup(crit),
             "a critical alert from a muted app follows the same bypass as do not disturb")
+        const reminder = Object.assign({}, crit, { expireTimeout: 0, hints: { "x-kde-origin-name": "example.org" } })
+        root._check(Notifications.urgencyOf(reminder) === 1 && Notifications.mutesPopup(reminder)
+                && Notifications.urgencyOf(Object.assign({}, crit, { expireTimeout: 0 })) === 2
+                && Notifications.urgencyOf(Object.assign({}, reminder, { expireTimeout: 2500 })) === 2,
+            "a persistent web reminder respects muting while critical alerts keep their urgency")
         ShellSettings.notifCriticalBypass = false
         root._check(Notifications.mutesPopup(crit),
             "without the critical bypass a muted app stays muted")

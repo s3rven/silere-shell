@@ -130,7 +130,7 @@ Item {
     property var           _thread:       Notifications.threadFor(card.notifId)
     readonly property int  earlierCount:  card._thread ? card._thread.count - 1 : 0
     readonly property var  earlierLines:  card._thread ? card._thread.lines : []
-    readonly property bool isCritical: notification.urgency === NotificationUrgency.Critical
+    readonly property bool isCritical: Notifications.urgencyOf(notification) === NotificationUrgency.Critical
     readonly property bool hasInlineReply: notification.hasInlineReply === true
     property bool _replyOpen: false
 

@@ -45,6 +45,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- Persistent Chromium web notifications respect Do Not Disturb and muted apps. A reminder still stays up until dismissed when allowed.
 - Web notifications from Chrome and the browsers built on it show the site after the browser's name, instead of as
   the first two lines of the message, and leave out the browser's Settings button.
 - Notifications show a picture the app saved to a file, such as a web page's icon or a screenshot from hyprshot or

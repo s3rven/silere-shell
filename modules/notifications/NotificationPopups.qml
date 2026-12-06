@@ -264,12 +264,9 @@ PanelWindow {
         onTriggered: _countdownClock.tick()
     }
 
-    function _isCritical(n): bool {
-        return !!n && n.urgency === NotificationUrgency.Critical
-    }
     // loaded past the limit: a critical card until dismissed, and one with a reply being typed
     function _isPinned(n): bool {
-        return win._isCritical(n) || (!!n && n.id === Notifications.replyingId)
+        return Notifications.urgencyOf(n) === NotificationUrgency.Critical || (!!n && n.id === Notifications.replyingId)
     }
     // a critical card stays until dismissed, so newer ones must not fold it behind the more chip
     readonly property int _olderThanShown: win._showAll || ShellSettings.notifMaxVisible <= 0
@@ -623,7 +620,8 @@ PanelWindow {
                             // the decision depend on the card that the decision itself creates and folds
                             property bool _keepRemovedCard: false
                             readonly property bool _inLimit: StackLayout.slotInLimit(index, stack.count,
-                                ShellSettings.notifMaxVisible, win._showAll, win._isCritical(modelData), exitHeld,
+                                ShellSettings.notifMaxVisible, win._showAll,
+                                Notifications.urgencyOf(modelData) === NotificationUrgency.Critical, exitHeld,
                                 // the service's id, not the card's own flag: the card exists only while this is true
                                 Notifications.replyingId === modelData.id,
                                 index < 0 && _keepRemovedCard)

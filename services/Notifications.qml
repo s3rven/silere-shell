@@ -125,7 +125,7 @@ Singleton {
         if (!idle) return
         root._retireActive(e => {
             const n = e ? e.notification : null
-            return !n || (n.urgency === NotificationUrgency.Critical ? !(n.expireTimeout > 0) : n.expireTimeout === 0)
+            return !n || (root.urgencyOf(n) === NotificationUrgency.Critical ? !(n.expireTimeout > 0) : n.expireTimeout === 0)
         }, e => Date.now() - (root._times[e.id] ?? e.time ?? 0) < Idle.idleSeconds * 1000)
     }
 
@@ -179,6 +179,12 @@ Singleton {
     // it as this hint; the card shows it after the app's name
     function webOrigin(notification): string {
         return root.identityText(notification?.hints?.["x-kde-origin-name"] ?? "")
+    }
+    function urgencyOf(notification): int {
+        const urgency = notification?.urgency ?? NotificationUrgency.Normal
+        // chromium marks a web reminder critical to keep it on screen; the zero timeout already does that here
+        return urgency === NotificationUrgency.Critical && notification.expireTimeout === 0
+            && root.webOrigin(notification).length > 0 ? NotificationUrgency.Normal : urgency
     }
     // the Settings button such a browser adds to every web notification, which opens its own settings page
     function isWebSettingsAction(notification, action): bool {
@@ -367,7 +373,7 @@ Singleton {
     // rather than pushing the card about to be clicked out from under it. A critical one never waits
     function heldPopups(live, shown): var {
         return Array.from(live || []).filter(n => (shown || []).indexOf(n) >= 0
-            || n?.urgency === NotificationUrgency.Critical)
+            || root.urgencyOf(n) === NotificationUrgency.Critical)
     }
     readonly property Timer _arrivalHoldTimer: Timer {
         id: _arrivalHold
@@ -713,7 +719,7 @@ Singleton {
     function mutesPopup(notification): bool {
         if (!notification || !ShellSettings.notifAppMuted(root.appKey(root.senderName(notification))))
             return false
-        return notification.urgency !== NotificationUrgency.Critical || !ShellSettings.notifCriticalBypass
+        return root.urgencyOf(notification) !== NotificationUrgency.Critical || !ShellSettings.notifCriticalBypass
     }
     function toggleDnd(): void { root.setDnd(!ShellSettings.dnd, 0) }
 
@@ -835,7 +841,7 @@ Singleton {
             desktopEntry: notification.desktopEntry,
             summary: notification.summary,
             body:    notification.body,
-            urgency: notification.urgency,
+            urgency: root.urgencyOf(notification),
             time:    time,
             sessionCurrent: true,
             stackTag: root.stackTagOf(notification)
@@ -889,7 +895,7 @@ Singleton {
     // a stack tag already replaces by design, a progress sender's earlier lines are stale
     // percentages, and a critical card is never hidden inside another one
     function threadKeyOf(notification): string {
-        if (!notification || notification.urgency === NotificationUrgency.Critical) return ""
+        if (!notification || root.urgencyOf(notification) === NotificationUrgency.Critical) return ""
         if (root.stackTagOf(notification).length > 0) return ""
         const progress = notification.hints?.["value"]
         if (progress !== undefined && progress !== null) return ""
@@ -996,7 +1002,7 @@ Singleton {
     onEffectiveDndChanged: if (root.effectiveDnd) root._retireActive(e => root._keptThroughDnd(e), e => !root.isSeen(e.id))
     function _keptThroughDnd(e): bool {
         const n = e ? e.notification : null
-        return !n || n.urgency === NotificationUrgency.Critical || n.expireTimeout === 0 || e.id === root.replyingId
+        return !n || root.urgencyOf(n) === NotificationUrgency.Critical || n.expireTimeout === 0 || e.id === root.replyingId
     }
 
     // with a keep test, only the cards it turns away go; those the missed test picks count as missed, as a silenced
@@ -1300,15 +1306,15 @@ Singleton {
             // one reaching this server proves Silere owns the name: a daemon shown as blocking it has gone
             if (NotifWatch.conflict.length > 0) NotifWatch.owned()
             root._ensurePersistentState()
-            // a muted app is quiet by choice, not missed: it goes to history without counting.
-            // Urgency follows the same critical setting as do not disturb
+            // a muted app goes to history without counting as missed
             if (root.mutesPopup(n)) {
                 root._archiveNotification(n, n.id, Date.now())
                 n.expire()
                 return
             }
+            const critical = root.urgencyOf(n) === NotificationUrgency.Critical
             // expired, not dismissed: a sender may read a dismissal as the user having seen it
-            if (!root.allowsPopup(n.urgency === NotificationUrgency.Critical,
+            if (!root.allowsPopup(critical,
                     root.effectiveDnd, root.fullscreenSilenced || root.callSilenced,
                     root.screenShareSilenced, ShellSettings.notifCriticalBypass)) {
                 if (root.missedOnArrival(root._archiveNotification(n, n.id, Date.now()), n.transient, root.senderName(n)))
@@ -1322,8 +1328,7 @@ Singleton {
                 return
             }
             const arrivalTime = root._ensureTime(n.id)
-            root.lastCritical = n.urgency === NotificationUrgency.Critical
-
+            root.lastCritical = critical
             root._recordUpdateTime(n.id, Date.now())
             // an update like replaces_id: no hook run or arrival glow per keypress of a volume script
             const restacked = root._retireStacked(n)
@@ -1333,13 +1338,12 @@ Singleton {
             if (isNewObject) root._watchNotification(n)
             n.tracked = true
             if (!isNewObject || restacked) root.contentUpdated(n.id)
-            else root.notificationShown(root.senderName(n), String(n.summary || ""),
-                n.urgency === NotificationUrgency.Critical)
+            else root.notificationShown(root.senderName(n), String(n.summary || ""), critical)
             root._retireOverflow()
 
             if (ShellSettings.wsNotifPulse) {
                 const src = WindowActions.notificationSource(n)
-                if (src && src.wsId > 0) root.sourcePulse(src.wsId, src.output, n.urgency === NotificationUrgency.Critical)
+                if (src && src.wsId > 0) root.sourcePulse(src.wsId, src.output, critical)
             }
         }
     }
