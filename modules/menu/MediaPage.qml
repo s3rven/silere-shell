@@ -302,6 +302,19 @@ PageShell {
                 visible: opacity > 0.01
                 asyncSource: Media.metadataPrivacyProtected ? "" : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
             }
+            // the app's mark alone read as a missing cover; the setting that shows it is a click away
+            ActionButton {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 10
+                visible: Media.remoteArtOff && !Media.metadataPrivacyProtected && _cover._shown < 0.01
+                label: "Cover art from the web is off"
+                accessibleName: "Cover art from the web is off; open Media settings"
+                onTriggered: {
+                    MenuState.setSettingsSection("media")
+                    MenuState.selectTab(MenuState.settingsTab)
+                }
+            }
             Image {
                 id: _artA
                 anchors.fill: parent

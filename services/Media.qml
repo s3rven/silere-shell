@@ -18,6 +18,10 @@ Singleton {
         return isFinite(number) && number > 0 ? number : 0
     }
 
+    // the player offers its cover only from the web (Spotify does), which the setting keeps off: Now Playing says so
+    readonly property bool remoteArtOff: !ShellSettings.mediaRemoteArt && root.player !== null
+        && /^https:\/\//i.test(String(root.player.trackArtUrl ?? "").trim())
+
     // any process on the bus can set artUrl, and a remote one loaded by Qt goes through the pixmap
     // thread, where a QNetworkAccessManager first use has crashed the shell in OpenSSL; curl fetches it instead
     function artSource(raw): string {

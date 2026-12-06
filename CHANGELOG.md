@@ -22,6 +22,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Now Playing says when a cover is missing only because Cover art from the web is off, with a button to that setting.
 - The docs and the installer start Silere with `silere restart`, which keeps it running after the terminal closes.
 - The Notifications badge on the menu rail counts missed notifications, not everything in history.
 - Lock & sleep is left out of the power list where the compositor cannot confirm the lock.
