@@ -18121,7 +18121,7 @@ ShellRoot {
             ShellSettings.dndFrom = DateTime.hour24
             ShellSettings.dndTo = (DateTime.hour24 + 1) % 24
             ShellSettings.dndSchedule = true
-            const scheduled = silence && silence.expanded && silence._shown === "Quiet hours" && !silence.endable
+            const scheduled = silence && silence.expanded && silence._shown === "Quiet hours" && silence.endable
                 && root._findTrayNode(page, item => item.text === "Until " + DateTime.hourText(ShellSettings.dndTo)) !== null
             ShellSettings.dndSchedule = silenceWas.schedule
             ShellSettings.dndFrom = silenceWas.from
@@ -18129,7 +18129,7 @@ ShellRoot {
             Notifications.setDnd(silenceWas.dnd, silenceWas.until)
             Notifications.presentationMode = silenceWas.presenting
             root._check(quietAtFirst && dndBand && dndEnded && presenting && presentingEnded && scheduled,
-                "history says while popups are held, ends Do Not Disturb or Presentation Mode from there, and names quiet hours with their end")
+                "history says while popups are held, ends Do Not Disturb or Presentation Mode from there, and names quiet hours with their end and a pause")
             host.requestActivate()
             host.input.wait(40)
             MenuState.setRecentFilter("Mail")

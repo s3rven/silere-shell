@@ -456,12 +456,14 @@ PageShell {
             // the text stays put while the band folds away
             property string _shown: reason
             onReasonChanged: if (reason.length > 0) _shown = reason
-            readonly property bool endable: _shown === "Do Not Disturb" || _shown === "Presentation Mode"
+            readonly property bool endable: _shown === "Do Not Disturb" || _shown === "Presentation Mode" || _shown === "Quiet hours"
             anchors.top: _header.bottom
             expanded: reason.length > 0
 
+            // quiet hours pause until they end, as Quick actions does; the schedule itself stays
             function end(): void {
                 if (Notifications.dnd) Notifications.setDnd(false, 0)
+                else if (_shown === "Quiet hours" && Notifications.effectiveDnd) Notifications.toggleQuietHoursPause()
                 else if (Notifications.presentationMode) Notifications.presentationMode = false
             }
 
@@ -526,8 +528,8 @@ PageShell {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: _silenceNote.endable
                         width: _silenceNote.endable ? implicitWidth : 0
-                        label: "Turn off"
-                        accessibleName: "Turn off " + _silenceNote._shown
+                        label: _silenceNote._shown === "Quiet hours" ? "Pause" : "Turn off"
+                        accessibleName: (_silenceNote._shown === "Quiet hours" ? "Pause " : "Turn off ") + _silenceNote._shown
                         onTriggered: _silenceNote.end()
                     }
                 }

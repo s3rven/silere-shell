@@ -13,6 +13,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Quiet hours can be paused from Home's Do Not Disturb options and from the Notifications page, not only Quick actions.
 - On a computer without a battery, Home shows a wireless mouse or keyboard's charge, and its fold lists each one.
 - Clicking the notice for a new release opens the update page in Settings.
 - Optional features in Settings › System › Overview names a stopped Bluetooth service and the command that starts it.

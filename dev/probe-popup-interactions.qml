@@ -770,6 +770,23 @@ Item {
             "a later quiet interval still holds popups after sleeping through the end of the pause")
         DateTime.currentDate = dateWas
         QuickActionsState.open = false
+        // the Notifications page's band pauses them too, as Do Not Disturb's turns it off
+        if (Notifications.quietHoursPaused) Notifications.toggleQuietHoursPause()
+        const menuPanel = menu.popupCard
+        const tabWas = MenuState.activeTab
+        MenuState.selectTab(MenuState.recentTab)
+        MenuState.open = true
+        let bandPause = null
+        for (let i = 0; i < 300 && menuPanel && !bandPause; i++) {
+            bandPause = root._find(menuPanel, node => node.Accessible.name === "Pause Quiet hours" && node.visible)
+            if (!bandPause) input.wait(10)
+        }
+        if (bandPause) bandPause.Accessible.pressAction()
+        root._check(bandPause !== null && Notifications.quietHoursPaused && !Notifications.effectiveDnd,
+            "the Notifications page's quiet hours band pauses them")
+        if (Notifications.quietHoursPaused) Notifications.toggleQuietHoursPause()
+        MenuState.open = false
+        MenuState.selectTab(tabWas)
         ShellSettings.dndSchedule = false
 
         const awake = named("Keep Awake")

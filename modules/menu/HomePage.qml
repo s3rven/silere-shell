@@ -391,6 +391,7 @@ PageShell {
                     title: "Do Not Disturb"
                     status: Notifications.dndUntil > 0 ? Notifications.dndUntilText
                         : Notifications.effectiveDnd && !Notifications.dnd ? "Quiet hours until " + DateTime.hourText(ShellSettings.dndTo)
+                        : Notifications.quietHoursPaused && Notifications.inQuietHours && !Notifications.dnd ? "Quiet hours paused"
                         : Notifications.fullscreenSilenced ? "Fullscreen"
                         : Notifications.callSilenced ? "In a call"
                         : Notifications.presentationMode ? "Presentation Mode"
@@ -413,6 +414,17 @@ PageShell {
                         Column {
                             width: parent ? parent.width : 0
 
+                            // as Quick actions has it: popups through for the rest of tonight's quiet hours, or back
+                            InlineOptionRow {
+                                visible: Notifications.inQuietHours && !Notifications.dnd
+                                glyph: Notifications.quietHoursPaused ? "󰂠" : "󰂞"
+                                label: Notifications.quietHoursPaused ? "Resume quiet hours" : "Pause quiet hours"
+                                accessiblePrefix: "Do Not Disturb"
+                                onTriggered: {
+                                    Notifications.toggleQuietHoursPause()
+                                    root._closePicker()
+                                }
+                            }
                             InlineOptionRow {
                                 glyph: "󰔛"
                                 label: "For 1 hour"
