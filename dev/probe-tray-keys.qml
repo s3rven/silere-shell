@@ -259,20 +259,21 @@ ShellRoot {
         }
         MenuState.keybindToggle()
         for (let i = 0; i < 60 && railFocus() === ""; i++) root.wait(50)
-        // with no window holding the keys a key press throws QtQuickTest::fail, which named nothing
         if (railFocus() === "") {
             root.check(false, "the menu key gives the rail the keys")
             MenuState.close()
             return
         }
+        const railKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', menu.popupCard)
         const start = railFocus()
-        root.key(Qt.Key_Down, 150)
+        railKeys.keyClick(Qt.Key_Down)
+        root.wait(150)
         const above = railFocus()
-        root.key(Qt.Key_Down, 150)
+        railKeys.keyClick(Qt.Key_Down)
+        root.wait(150)
         const next = railFocus()
-        // Settings' first open: its section list lands well after the Up
-        root.keys.keyClick(Qt.Key_Right)
-        root.keys.keyClick(Qt.Key_Up)
+        railKeys.keyClick(Qt.Key_Right)
+        railKeys.keyClick(Qt.Key_Up)
         root.wait(900)
         root.check(start === "Home" && next === "Settings" && railFocus() === above,
             "Right on a tab then Up before its page shows leaves the keys on the rail ("
