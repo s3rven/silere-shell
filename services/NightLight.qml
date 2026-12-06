@@ -308,6 +308,7 @@ Singleton {
     }
 
     function toggle(): void {
+        if (toolAvailable && _sandboxed && SystemTools.preview) OsdBarState.scriptOsd("󰋼", "Not in the preview", -1)
         if (!toolAvailable || _sandboxed) return
         // a light another program started can only be stopped through pgrep: without it the light stays on, so the
         // saved state must not say off

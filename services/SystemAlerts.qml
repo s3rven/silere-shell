@@ -77,6 +77,8 @@ Singleton {
         // a test copy must never lock, suspend or end the real session
         if (Quickshell.env("SILERE_SANDBOX") === "1") {
             console.info("silere-shell: sandboxed power action skipped:", command.join(" "))
+            // someone trying Silere: Log out or Sleep closing the menu with nothing after reads as broken
+            if (SystemTools.preview) OsdBarState.scriptOsd("󰋼", "Not in the preview", -1)
             return
         }
         Compositor.launch(root.canAlert ? root.launchArgv(command, failTitle, session) : command)

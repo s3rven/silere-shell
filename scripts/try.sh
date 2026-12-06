@@ -281,7 +281,8 @@ cat > "$scratch/bus.conf" <<'EOF'
 EOF
 printf 'Starting a private preview of Silere with %s.\n' "$COMPOSITOR"
 # its settings are private, but PipeWire, NetworkManager and BlueZ are this computer's
-printf 'Its settings are its own; its sound, network and Bluetooth controls change this computer.\n'
+printf 'Its settings are its own; its sound, network, Bluetooth, brightness and power mode controls change this computer.\n'
+printf 'Apps on your desktop do not reach it: start one from its terminal (Alt+Return) to see the tray and media.\n'
 printf 'Session files: %s\n' "$scratch"
 
 # fonts and icons live in the real data dir, so that one stays; SILERE_SANDBOX keeps it from locking or suspending this desktop

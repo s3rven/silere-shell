@@ -34,8 +34,9 @@ bash silere-shell/scripts/silere try
 This opens Hyprland or niri in a window, with Silere inside it on a private session bus and with its own settings,
 state, cache and runtime folders. It needs `dbus-run-session`, `setsid`, and Hyprland or niri installed; on another
 compositor, `bash silere-shell/scripts/silere run` shows Silere on your own desktop until Ctrl+C. Inside the window,
-Alt+1 to Alt+5 change workspace, Alt+Return opens a terminal and Alt+/ opens the menu. Sound, network and Bluetooth
-are your real ones, so their controls work. The preview can't lock or suspend your session, and it leaves keyboard
+Alt+1 to Alt+5 change workspace, Alt+Return opens a terminal and Alt+/ opens the menu. Sound, network, Bluetooth,
+screen brightness and the power mode are your real ones, so their controls work. Apps on your desktop don't reach the
+preview: start one from its terminal to see the tray and media. The preview can't lock or suspend your session, and it leaves keyboard
 lighting, external monitor brightness and the battery's charge limit alone. Closing the window ends it and deletes
 its files. Once Silere is installed, the same preview is `silere try`.
 

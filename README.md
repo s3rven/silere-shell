@@ -67,7 +67,7 @@ The [requirements](docs/install.md#requirements) name the packages for Fedora, V
 the current Ubuntu ship a Quickshell too old for Silere.
 
 To try it first, run the preview. It opens Silere in a window with its own settings and leaves your desktop
-alone; its sound, network and Bluetooth controls are live.
+alone; its sound, network, Bluetooth, screen brightness and power mode controls are live.
 
 ```bash
 git clone --depth 1 https://github.com/s3rven/silere-shell
