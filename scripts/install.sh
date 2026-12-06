@@ -2176,7 +2176,7 @@ elif systemctl --user is-enabled --quiet silere-update.timer 2>/dev/null \
     # asked again, the [y/N] default would read as turning it off
     _ok "already enabled"
     had_update=true
-elif _ask_no "Install daily update-check timer (flags pending updates in the bar)?"; then
+elif _ask_no "Check for new Silere releases once a day (marks one on the bar, never installs on its own)?"; then
     _txn_timer_state || _die "could not journal update timer state"
     _txn_before_file "$CONFIG_HOME/systemd/user/silere-update.service" \
         || _die "could not journal silere-update.service"
@@ -2189,7 +2189,7 @@ elif _ask_no "Install daily update-check timer (flags pending updates in the bar
         _warn "units installed but enable failed — run: systemctl --user enable --now silere-update.timer"
     fi
 else
-    _skip "skipped — enable later with: $(_silere_pasteable "$ROOT/scripts/update.sh") --timer-enable"
+    _skip "skipped — turn it on later with Daily shell update check in Settings › System › Overview, or: $(_silere_pasteable "$ROOT/scripts/update.sh") --timer-enable"
 fi
 
 # ── summary ──────────────────────────────────────────────────────────────────────

@@ -80,7 +80,7 @@ each question that follows and prints it; no asks at every step. It:
   workspace and focus animations to the shell's pace and works around two Hyprland 0.57 animation faults.
   Anything your config sets after that line wins
 - names each line of your Hyprland or niri config that still starts another bar or notification daemon
-- offers a daily update-check timer (default no)
+- offers a daily check for new Silere releases (default no; Daily shell update check in Overview turns it on later)
 - offers to start Silere, when it runs inside a Wayland session
 
 ### Starting from an empty config
