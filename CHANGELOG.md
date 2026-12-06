@@ -20,6 +20,8 @@ settings file carries its own `__version` and migrates separately.
 - Optional features in Settings › System › Overview names a stopped Bluetooth service and the command that starts it.
 - The uninstaller names any notification daemon still masked from setup, with the command that unmasks it.
 - The installer names swaybar as another bar, and `silere doctor` finds a Sway or labwc start line.
+- The installer's optional tools include grim, slurp, wf-recorder, hyprpicker, tesseract and wl-copy, so the package
+  line it prints also covers screenshots, recording, the colour picker and Copy Text.
 
 ### Changed
 

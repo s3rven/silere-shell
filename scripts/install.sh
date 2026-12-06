@@ -1139,6 +1139,13 @@ _optdep fc-list       "font picker + font checks"
 # nothing for brightnessctl to drive without a backlight, or for blueman to pair without an adapter
 [ -z "$(compgen -G '/sys/class/backlight/*')" ] || _optdep brightnessctl "brightness control + popup"
 _optdep inotifywait   "screenshot flash + Hyprland restart recovery"
+# the README's capture features; Quick actions hides each one whose tool is missing, so name them here as the doctor does
+_optdep grim          "Screenshot and Copy Text in Quick actions"
+_optdep slurp         "region picker for screenshots, recording and Copy Text"
+_optdep wf-recorder   "Record Screen and Record with Sound"
+_optdep hyprpicker    "Pick Color in Quick actions"
+_optdep tesseract     "Copy Text in Quick actions (also needs a language pack)"
+_optdep wl-copy       "copy screenshots, colors and text to the clipboard"
 _optdep nmcli         "VPN indicator + saved VPN controls"
 [ -z "$(compgen -G '/sys/class/bluetooth/hci*')" ] || _optdep blueman-manager "PIN and passkey pairing"
 # the shell takes either, nmtui in a terminal
