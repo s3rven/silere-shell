@@ -13,6 +13,7 @@ FittedPopupWindow {
 
     targetScreen: ControlPopupState.surfaceScreen
     open: ControlPopupState.open
+    acceptsKeyboard: !win._yieldLayoutFocus
     layerNamespace: "silere-control"
     popupCard: card
     onDismissed: ControlPopupState.close()
@@ -29,6 +30,17 @@ FittedPopupWindow {
 
     readonly property string _kind: ControlPopupState.kind
     readonly property int _rowTextX: 14 + Metrics.glyphSlotWidth + 10
+    property int _keyboardChoice: -1
+    readonly property bool _yieldLayoutFocus: Compositor.caps.perWindowKeyboardLayout && win._keyboardChoice >= 0
+
+    function _applyKeyboardChoice(): void {
+        // with per-window layouts, wait until the compositor takes the keyboard back from the picker
+        if (win._keyboardChoice < 0 || (win._yieldLayoutFocus && card.Window.active)) return
+        const index = win._keyboardChoice
+        win._keyboardChoice = -1
+        ControlPopupState.close()
+        Compositor.selectKeyboardLayout(index)
+    }
 
     PopupShadow { card: card }
 
@@ -82,8 +94,10 @@ FittedPopupWindow {
         // a control that turns itself off under the focus leaves it on the window root, where no keys are handled
         Connections {
             target: card.Window.window
-            enabled: card.open
-            function onActiveFocusItemChanged() { if (card.Window.activeFocusItem === card.Window.contentItem) card.forceActiveFocus() }
+            function onActiveFocusItemChanged() {
+                if (card.open && card.Window.activeFocusItem === card.Window.contentItem) card.forceActiveFocus()
+            }
+            function onActiveChanged() { win._applyKeyboardChoice() }
         }
 
         ShellFlickable {
@@ -112,7 +126,7 @@ FittedPopupWindow {
             sourceComponent: win._kind === "network" ? _network : win._kind === "bt" ? _bt
                 : win._kind === "volume" ? _volume : win._kind === "brightness" ? _brightness
                 : win._kind === "battery" ? _battery : win._kind === "system" ? _system
-                : win._kind === "updates" ? _updates : null
+                : win._kind === "updates" ? _updates : win._kind === "keyboard" ? _keyboard : null
         }
 
         // as Home's Connectivity card, without Bluetooth; the Wi-Fi list is always out here, so its row is only the switch
@@ -176,6 +190,28 @@ FittedPopupWindow {
                     visible: Bluetooth.enabled
                     open: ControlPopupState.open && Bluetooth.enabled
                     lastRowRadius: Theme.radiusCard
+                }
+            }
+        }
+
+        Component {
+            id: _keyboard
+            SettingsCard {
+                dividerIndent: win._rowTextX
+                Repeater {
+                    model: Compositor.keyboardLayouts
+                    InlineOptionRow {
+                        required property string modelData
+                        required property int index
+                        glyph: "󰌌"
+                        label: InputState.layoutName(modelData)
+                        accessiblePrefix: "Keyboard layout"
+                        selected: InputState.matchesLayout(modelData)
+                        onTriggered: {
+                            win._keyboardChoice = index
+                            win._applyKeyboardChoice()
+                        }
+                    }
                 }
             }
         }

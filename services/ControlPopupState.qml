@@ -11,8 +11,7 @@ AnchoredPopupState {
     property var surfaceScreen: null
     controlSurface: true
     property bool barBottom: false
-    // "network", "bt", "volume", "brightness", "battery", "system" or "updates"; kept after a close so the card keeps its rows while
-    // it fades
+    // kept after a close so the card keeps its rows while it fades
     property string kind: ""
 
     function toggleAt(which: string, source, screen): void {

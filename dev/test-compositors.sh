@@ -20,7 +20,7 @@ if [ "${1:-}" = --inner ]; then
 hotkey-overlay { skip-at-startup; }
 input {
     keyboard {
-        xkb { layout "us,de"; }
+        xkb { layout "us,de,fr"; }
     }
 }
 workspace "silere-source"

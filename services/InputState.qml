@@ -48,6 +48,13 @@ Singleton {
     function _codeOf(layout: string): string {
         return Object.prototype.hasOwnProperty.call(root._layoutCodes, layout) ? String(root._layoutCodes[layout]) : layout
     }
+    function layoutName(layout: string): string {
+        const name = Object.keys(root._layoutCodes).find(label => root._layoutCodes[label] === layout)
+        return SafeText.singleLineText(name ?? layout, 128)
+    }
+    function matchesLayout(layout: string): bool {
+        return root._codeOf(layout) === root._codeOf(root.layout)
+    }
     function duplicateMark(configured, active: string): string {
         const base = code => code.replace(/\(.*$/, "")
         const code = root._codeOf(active)

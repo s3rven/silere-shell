@@ -28,9 +28,15 @@ Pill {
     accessibleName: ["Keyboard", InputState.layout,
         InputState.capsAvailable ? (InputState.capsLock ? "Caps Lock on" : "Caps Lock off") : ""]
         .filter(part => part.length > 0).join(", ")
-    // a click cycles layouts: with one there is nothing to cycle, so no hover fill or press promising one
+    readonly property bool offersLayoutChoice: Compositor.keyboardLayoutCount >= 3
     interactive: root.show && InputState.layout.length > 0 && Compositor.keyboardLayoutCount !== 1
-    onActivated: if (root.canActivate) Compositor.cycleKeyboardLayout()
+    onActivated: {
+        if (!root.canActivate) return
+        if (root.offersLayoutChoice) ControlPopupState.toggleAt("keyboard", root, root.screen)
+        else Compositor.cycleKeyboardLayout()
+    }
+    hasSecondary: root.offersLayoutChoice
+    onSecondaryActivated: if (root.canActivate && root.hasSecondary) Compositor.cycleKeyboardLayout()
     pressed: _tap.pressed
     TapHandler { id: _tap; enabled: root.canActivate; onTapped: root.activated() }
 }

@@ -26,11 +26,11 @@ Singleton {
     // what a backend offers past the contract, a key it leaves out reading false: hyprTools (hyprsunset's protocol,
     // hyprlock native), readsBinds (else bindsHint says where), screenshotEvents (it reports its own), lazyTitles
     // (refreshToplevels flushes held titles), unconfirmedLock (its lockers never tell logind), bindSyntax (the
-    // language Keybinds writes Silere's lines in where it cannot read binds), and the three below
+    // language Keybinds writes Silere's lines in where it cannot read binds), and perWindowKeyboardLayout
     // every key starts false here, so a raw read is a bool even on a backend (or a probe) that never names it
     readonly property var caps: Object.assign({ hasSpecialWorkspaces: false, perOutputWorkspaceIds: false,
         overviewIsLive: false, hyprTools: false, readsBinds: false, bindsHint: "", screenshotEvents: false,
-        lazyTitles: false, unconfirmedLock: false, bindSyntax: "" }, _be && _be.caps ? _be.caps : {})
+        lazyTitles: false, unconfirmedLock: false, bindSyntax: "", perWindowKeyboardLayout: false }, _be && _be.caps ? _be.caps : {})
     readonly property bool hasSpecialWorkspaces: !!caps.hasSpecialWorkspaces
     readonly property bool perOutputWorkspaceIds: !!caps.perOutputWorkspaceIds
     readonly property bool overviewIsLive: !!caps.overviewIsLive
@@ -65,6 +65,11 @@ Singleton {
     function cycleKeyboardLayout(): void {
         if (Quickshell.env("SILERE_SANDBOX") !== "1" && root._be && root._be.cycleKeyboardLayout)
             root._be.cycleKeyboardLayout()
+    }
+    function selectKeyboardLayout(index: int): void {
+        if (Quickshell.env("SILERE_SANDBOX") !== "1" && root._be && root._be.selectKeyboardLayout
+                && index >= 0 && index < root.keyboardLayoutCount)
+            root._be.selectKeyboardLayout(index)
     }
     readonly property bool activeFullscreen: !!(_be && _be.activeFullscreen)
     // the compositor's own exit ends the session the way its quit keybind would; empty where it has none

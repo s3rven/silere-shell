@@ -14,7 +14,7 @@ QtObject {
     signal sharingState(bool active)
     signal screenshotTaken(string path)
     readonly property var caps: ({ perOutputWorkspaceIds: true, overviewIsLive: true, screenshotEvents: true,
-        lazyTitles: true, bindsHint: "niri lists its own with Mod + Shift + /.", bindSyntax: "kdl" })
+        lazyTitles: true, bindsHint: "niri lists its own with Mod + Shift + /.", bindSyntax: "kdl", perWindowKeyboardLayout: true })
     readonly property var exitCommand: ["niri", "msg", "action", "quit", "--skip-confirmation"]
     function launch(argv): void {
         Quickshell.execDetached(["sh", "-c", "niri msg action spawn -- \"$@\" >/dev/null 2>&1 || exec \"$@\"", "sh"].concat(argv))
@@ -28,6 +28,9 @@ QtObject {
     readonly property var keyboardLayouts: root._keyboardNames
     function cycleKeyboardLayout(): void {
         root._sendAction({ SwitchLayout: { layout: "Next" } })
+    }
+    function selectKeyboardLayout(index: int): void {
+        root._sendAction({ SwitchLayout: { layout: { Index: index } } })
     }
 
     readonly property string socketPath: String(Quickshell.env("NIRI_SOCKET") || "")

@@ -29,7 +29,7 @@ other keybind can run `silere menu`.
 | Media | Play or pause | Now Playing | Jump to the player | Change track | The end of a cut title |
 | Network | Wi-Fi, Ethernet and VPN | nm-connection-editor, or nmtui | | | Network, signal, VPN, problems, traffic |
 | Bluetooth | The Bluetooth list | blueman-manager | | | Connected device and its battery |
-| Keyboard layout | Next layout on every keyboard | | | | Full layout name |
+| Keyboard layout | Switch between two layouts, or pick from the list with three or more | Next layout when three or more are set | | | Full layout name |
 | Volume | Volume, outputs, input and app volumes | pwvucontrol or pavucontrol | Mute | Volume | Level, and a low Bluetooth battery |
 | Microphone | Mute | pwvucontrol or pavucontrol | Next input | Input level | Level, and the apps listening |
 | Brightness | Brightness sliders, the keyboard light, Night Light | | | Every controllable display | |

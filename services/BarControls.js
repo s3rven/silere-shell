@@ -10,7 +10,7 @@ var rows = [
     ["media", "Play or pause", "Now Playing", "Jump to the player", "Change track"],
     ["network", "Wi-Fi, Ethernet and VPN", "nm-connection-editor, or nmtui", "", ""],
     ["bluetooth", "The Bluetooth list", "blueman-manager", "", ""],
-    ["keyboard", "Next layout on every keyboard", "", "", ""],
+    ["keyboard", "Switch between two layouts, or pick from the list with three or more", "Next layout when three or more are set", "", ""],
     ["volume", "Volume, outputs, input and app volumes", "pwvucontrol or pavucontrol", "Mute", "Volume"],
     ["microphone", "Mute", "pwvucontrol or pavucontrol", "Next input", "Input level"],
     ["brightness", "Brightness sliders, the keyboard light, Night Light", "", "", "Every controllable display"],

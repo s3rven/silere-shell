@@ -4114,6 +4114,9 @@ ShellRoot {
                 && InputState.duplicateMark(["us", "ee"], "English (US)") === ""
                 && InputState.duplicateMark([], "English (US)") === "",
             "two layouts of one language are told apart by their place, from Hyprland's codes or niri's names; others get no mark")
+        root._check(InputState.layoutName("us(intl)") === "English (US, intl., with dead keys)"
+                && InputState.layoutName("Estonian") === "Estonian" && InputState.layoutName("custom") === "custom",
+            "the layout picker expands XKB codes and keeps names supplied by the compositor")
         InputState._layoutCodes = codesWas
     }
 
@@ -10217,14 +10220,26 @@ ShellRoot {
                 hypr._keyboardRevision)
             root._check(hypr.keyboardLayout === "French" && hypr.keyboardLayoutCount === 1,
                 "a client-named virtual keyboard is skipped too, and one layout counts as one")
+            const layoutWidgetWas = ShellSettings.barShowKeyboard
+            ShellSettings.barShowKeyboard = true
+            const layoutWidget = Qt.createComponent("modules/bar/widgets/KeyboardWidget.qml").createObject(barFixtureHost)
+            root._check(!layoutWidget.interactive, "the keyboard pill is passive with one layout")
             hypr._acceptKeyboardSnapshot(JSON.stringify({ keyboards: [
                 { name: "at-translated-set-2-keyboard", main: true, layout: "us,fr,", active_keymap: "English (US)" }] }),
                 hypr._keyboardRevision)
-            root._check(hypr.keyboardLayoutCount === 2, "the main keyboard's comma-separated layouts are counted")
+            root._check(hypr.keyboardLayoutCount === 2 && layoutWidget.interactive && !layoutWidget.hasSecondary,
+                "the main keyboard's two configured layouts keep the one-click switch")
             hypr._acceptKeyboardSnapshot(JSON.stringify({ keyboards: [{ name: "at-translated-set-2-keyboard", main: true,
                 layout: "us,us,de", variant: ",dvorak", active_keymap: "English (Dvorak)" }] }), hypr._keyboardRevision)
             root._check(JSON.stringify(hypr.keyboardLayouts) === '["us","us(dvorak)","de"]' && hypr.keyboardLayoutCount === 3,
                 "each configured layout carries its variant, so two of one language can be told apart")
+            layoutWidget.activated()
+            root._check(layoutWidget.hasSecondary && ControlPopupState.open && ControlPopupState.kind === "keyboard"
+                    && ControlPopupState.anchorSource === layoutWidget,
+                "three keyboard layouts open an anchored picker and offer a way to cycle")
+            ControlPopupState.close()
+            layoutWidget.destroy()
+            ShellSettings.barShowKeyboard = layoutWidgetWas
             hypr._acceptKeyboardSnapshot('{"keyboards":[]}', hypr._keyboardRevision)
             root._check(hypr.keyboardLayout === "",
                 "a valid snapshot with no keyboard clears its removed layout")

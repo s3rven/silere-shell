@@ -22,6 +22,9 @@ QtObject {
     function cycleKeyboardLayout(): void {
         Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", "next"])
     }
+    function selectKeyboardLayout(index: int): void {
+        Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", String(index)])
+    }
     property string submap: ""
     // the event names the submap entered, empty on the way back; "default" is what hyprctl calls that normal one
     function submapFrom(data): string {

@@ -11,7 +11,6 @@ ShellRoot {
     property int _sourceIndex: -1
     property int _targetIndex: -1
     property int _step: 0
-    property string _previousLayout: ""
 
     FloatingWindow {
         id: window
@@ -49,8 +48,8 @@ ShellRoot {
     Connections {
         target: live
         function onScreenshotTaken(path) {
-            if (root._step !== 7 || path !== "") return
-            root._step = 8
+            if (root._step !== 8 || path !== "") return
+            root._step = 9
             console.log("PROBE-NIRI-WORKSPACES passed")
         }
     }
@@ -58,7 +57,7 @@ ShellRoot {
     Timer {
         interval: 50
         repeat: true
-        running: root._step < 7
+        running: root._step < 8
         onTriggered: {
             const source = live.workspaces.find(w => w.name === "silere-source")
             const target = live.workspaces.find(w => w.name === "silere-target")
@@ -98,15 +97,19 @@ ShellRoot {
                 break
             }
             case 5:
-                if (!target.active || live.activeToplevel?.title !== window.title || live.keyboardLayoutCount !== 2) return
-                root._previousLayout = live.keyboardLayout
+                if (!target.active || live.activeToplevel?.title !== window.title || live.keyboardLayoutCount !== 3) return
                 // the probe owns the nested keyboard; the facade's sandbox guard protects the host one
-                Compositor._be.cycleKeyboardLayout()
+                Compositor._be.selectKeyboardLayout(2)
                 root._step = 6
                 break
             case 6:
-                if (live.keyboardLayout === root._previousLayout || !live.keyboardLayout) return
+                if (live.keyboardLayout !== live.keyboardLayouts[2]) return
+                Compositor._be.cycleKeyboardLayout()
                 root._step = 7
+                break
+            case 7:
+                if (live.keyboardLayout !== live.keyboardLayouts[0]) return
+                root._step = 8
                 screenshot.running = true
                 break
             }

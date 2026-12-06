@@ -13,6 +13,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- The keyboard layout pill offers a picker when three or more layouts are configured.
 - The installer can create a Hyprland or niri starter config before first login.
 - On niri, Settings › System › Keybinds offers Silere's shortcuts as niri binds to copy.
 - Quiet hours can be paused from Home's Do Not Disturb options and from the Notifications page, not only Quick actions.

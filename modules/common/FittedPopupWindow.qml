@@ -10,6 +10,7 @@ PanelWindow {
 
     required property ShellScreen targetScreen
     property bool open: false
+    property bool acceptsKeyboard: true
     property string layerNamespace: "silere-popup"
     property FloatingPopupCard popupCard: null
     default property alias stageData: _stage.data
@@ -160,7 +161,7 @@ PanelWindow {
         exclusiveZone: -1
         WlrLayershell.namespace: win.layerNamespace
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: win.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: win.open && win.acceptsKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         visible: (win.open || (win.popupCard !== null && win.popupCard.drawn))
             && (win._grabsClicks || win._cardMayMap)
