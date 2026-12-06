@@ -560,6 +560,29 @@ _niri_validates() {
     env -u LC_ALL timeout 10 niri validate --config "$1" >/dev/null 2>&1
 }
 
+_create_starter_config() (
+    local template="$1" config="$2" launcher="$3" text staged
+    local default_launcher='"$HOME/.config/silere-shell/scripts/silere"'
+    text="$(cat -- "$template")" || exit 1
+    launcher="$(_lua_string "$(_silere_pasteable "$launcher")")"
+    if [ "$_starter" = hyprland ]; then
+        text="${text//\'$default_launcher\'/"$launcher"}"
+    else
+        default_launcher="$(_lua_string "$default_launcher")"
+        text="${text//"${default_launcher:1:-1}"/"${launcher:1:-1}"}"
+    fi
+    mkdir -p -- "${config%/*}" || exit 1
+    staged="$(mktemp --suffix=".${config##*.}" "${config%/*}/.silere-starter.XXXXXX")" || exit 1
+    trap 'rm -f -- "$staged"' EXIT
+    printf '%s\n' "$text" > "$staged" || exit 1
+    if [ "$_starter" = hyprland ] && command -v Hyprland >/dev/null 2>&1; then
+        HYPR_CONFIG="$staged" _hypr_config_verifies || exit 3
+    elif [ "$_starter" = niri ] && command -v niri >/dev/null 2>&1; then
+        _niri_validates "$staged" || exit 3
+    fi
+    ln -T -- "$staged" "$config"
+)
+
 _niri_append_checked() { # $1 = file, $2 = body between the silere-shell markers; 3 when niri rejects it
     local file="$1" target staged
     target="$file"
@@ -805,6 +828,7 @@ Usage:
   --yes, -y                     Accept the default answers without a terminal
   --dir PATH                    Choose the install directory (spaces are supported)
   --no-start                    Install without offering to start or restart Silere
+  --starter hyprland|niri       Set up a fresh compositor config before first login
 
   Combine these options, for example:
     bash scripts/install.sh --yes --dir "$HOME/.config/silere-shell" --no-start
@@ -846,6 +870,7 @@ EOF
 # parse every option before touching files; preview and install share the same path
 _repair_matugen=0
 _check_only=0
+_starter=""
 install_option_count=$#
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -855,6 +880,13 @@ while [ "$#" -gt 0 ]; do
         --repair-matugen) _repair_matugen=1 ;;
         --dry-run) _dry_run=1 ;;
         --check) _check_only=1 ;;
+        --starter)
+            [ -z "$_starter" ] || _die "--starter may only be specified once"
+            case "${2:-}" in
+                hyprland|niri) _starter="$2"; shift ;;
+                *) _die "--starter needs hyprland or niri" ;;
+            esac
+            ;;
         --dir|--dir=*)
             if [ -n "$_install_path_override" ]; then
                 _err "--dir may only be specified once"
@@ -1210,7 +1242,31 @@ _supported_compositor() { # prints what it found
 }
 
 _other_session=""
-if compositor_found="$(_supported_compositor)"; then
+starter_config=""
+case "$_starter" in
+    hyprland)
+        starter_example="hyprland/hyprland.lua"
+        starter_config="$CONFIG_HOME/hypr/hyprland.lua"
+        existing_config="$(_hypr_config_path)"
+        [ -n "$existing_config" ] || existing_config="$CONFIG_HOME/hypr/hyprland.conf"
+        ;;
+    niri)
+        starter_example="niri/config.kdl"
+        starter_config="$CONFIG_HOME/niri/config.kdl"
+        existing_config="$(_niri_config_path)"
+        ;;
+esac
+if [ -n "$starter_config" ]; then
+    if [ -e "$starter_config" ] || [ -L "$starter_config" ] \
+        || [ -e "$existing_config" ] || [ -L "$existing_config" ]; then
+        _die "a $_starter config already exists — run without --starter to wire Silere into it"
+    fi
+    if [ "$existing_config" != "$starter_config" ] \
+        && { [ "$_starter" = niri ] || [ -n "${SILERE_HYPR_CONFIG:-}" ]; }; then
+        _die "--starter writes $starter_config; remove your config path override to use it"
+    fi
+    _ok "setting up a fresh $_starter config"
+elif compositor_found="$(_supported_compositor)"; then
     _ok "$compositor_found"
 elif [ -n "${WAYLAND_DISPLAY:-}" ]; then
     # Sway, labwc, Mango and the rest: what the standard protocols give, and a start line the user places
@@ -1228,8 +1284,8 @@ else
     _warn "nothing starts the bar until you add its start line to your compositor."
     if ! _ask_no "Install anyway?"; then
         printf "\n  nothing was written\n"
-        printf "  to install for a compositor you have not started yet, point the\n"
-        printf "  installer at its config: ${DIM}SILERE_HYPR_CONFIG=... scripts/install.sh${R}\n\n"
+        printf "  before first login, pass --starter hyprland or --starter niri\n"
+        printf "  to use an existing config, pass SILERE_HYPR_CONFIG or SILERE_NIRI_CONFIG\n\n"
         exit 0
     fi
 fi
@@ -1673,10 +1729,41 @@ NIRI_CONFIG_OVERRIDE="${SILERE_NIRI_CONFIG:-}"
 NIRI_CONFIG="$(_niri_config_path)"
 _autostart_done=false
 
+if [ -n "$starter_config" ]; then
+    if _dry; then
+        _would "create $starter_config with Silere autostart and shortcuts for $ROOT"
+    else
+        starter_status=0
+        _create_starter_config "$ROOT/examples/$starter_example" "$starter_config" "$ROOT/scripts/silere" \
+            || starter_status=$?
+        case "$starter_status" in
+            0) ;;
+            3) _die "$_starter rejected the starter config" ;;
+            *) _die "could not create $starter_config" ;;
+        esac
+        # Record the creation only after the exclusive link succeeds, so rollback cannot remove a config created during install.
+        if ! _txn_append $'file\t'"$(_txn_escape "$starter_config")"$'\t0\t-\t'"$(_txn_escape "$starter_config")"; then
+            rm -f -- "$starter_config"
+            _die "could not journal $starter_config"
+        fi
+        _ok "created $(_tilde "$starter_config")"
+        did_autostart=true did_keybind=true
+    fi
+    receipt_compositor="$_starter"
+    receipt_autostart="$starter_config"
+    autostart_ready=true _autostart_done=true
+    if [ "$_starter" = hyprland ]; then
+        HYPR_CONFIG="$starter_config"
+        receipt_keybind="$starter_config"
+        receipt_layers="$starter_config"
+        if ! _dry; then did_layers=true; fi
+    fi
+fi
+
 # niri session wins; fall back to a niri config only when no Hyprland session is live
-if [ "$(_silere_compositor)" = niri ] || [ "${XDG_CURRENT_DESKTOP:-}" = "niri" ] \
+if ! $_autostart_done && { [ "$(_silere_compositor)" = niri ] || [ "${XDG_CURRENT_DESKTOP:-}" = "niri" ] \
     || [ -n "$NIRI_CONFIG_OVERRIDE" ] \
-    || { [ -z "$HYPR_CONFIG" ] && [ -f "$NIRI_CONFIG" ]; }; then
+    || { [ -z "$HYPR_CONFIG" ] && [ -f "$NIRI_CONFIG" ]; }; }; then
     NIRI_SPAWN="spawn-at-startup \"sh\" \"-c\" $(_lua_string "$LAUNCH_CMD")"
     receipt_compositor=niri
     receipt_autostart="$NIRI_CONFIG"
@@ -1898,7 +1985,9 @@ if $shot_bind; then
     LUA_BIND_BLOCK+=$'\n'"$LUA_SHOT_BIND"
 fi
 
-if [ "$receipt_compositor" = niri ] && _menu_bound_elsewhere "$(dirname -- "${NIRI_CONFIG:-.}")"; then
+if [ -n "$starter_config" ]; then
+    _info "included in the starter config"
+elif [ "$receipt_compositor" = niri ] && _menu_bound_elsewhere "$(dirname -- "${NIRI_CONFIG:-.}")"; then
     _ok "already bound in $(_tilde "$(dirname -- "$NIRI_CONFIG")")"
     bound_elsewhere=true
 elif [ "$receipt_compositor" = niri ]; then
@@ -1986,7 +2075,9 @@ else
 fi
 LAYERS_ASK="Turn off Hyprland's fade for Silere's popups? They animate themselves, and the two play on top of each other"
 
-if [ "$receipt_compositor" = niri ] || { [ -n "$_other_session" ] && [ -z "$HYPR_CONFIG" ]; }; then
+if [ "$_starter" = hyprland ]; then
+    _info "included in the starter config"
+elif [ "$receipt_compositor" = niri ] || { [ -n "$_other_session" ] && [ -z "$HYPR_CONFIG" ]; }; then
     _skip "Hyprland only"
 elif [ -z "$HYPR_CONFIG" ] || [ ! -f "$HYPR_CONFIG" ]; then
     _skip "no Hyprland config found — add manually:"
@@ -2045,7 +2136,9 @@ _section "window motion"
 MOTION_LUA="dofile($(_lua_string "$ROOT/hyprland/silere-motion.lua"))"
 MOTION_ASK="Move Hyprland's windows at Silere's pace? It replaces your window, workspace and focus animations; what your config sets after it still wins"
 
-if [ "$receipt_compositor" = niri ] || { [ -n "$_other_session" ] && [ -z "$HYPR_CONFIG" ]; }; then
+if [ "$_starter" = hyprland ] && _dry; then
+    _skip "the starter config leaves Hyprland's window animations enabled"
+elif [ "$receipt_compositor" = niri ] || { [ -n "$_other_session" ] && [ -z "$HYPR_CONFIG" ]; }; then
     _skip "Hyprland only"
 elif [ -z "$HYPR_CONFIG" ] || [ ! -f "$HYPR_CONFIG" ]; then
     _skip "no Hyprland config found — to opt in, add to hyprland.lua:"

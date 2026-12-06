@@ -85,21 +85,20 @@ each question that follows and prints it; no asks at every step. It:
 
 ### Starting from an empty config
 
-With a fresh Hyprland or niri and no config of your own, a starter config gives you a working desktop with Silere
-in it: [`examples/hyprland/hyprland.lua`](../examples/hyprland/hyprland.lua) for Hyprland 0.57 and later, and
-[`examples/niri/config.kdl`](../examples/niri/config.kdl) for niri 25.05 and later. Each starts Silere, binds its
-menu, quick actions, calendar, notifications and lock next to the usual window keys, sends the volume, brightness
-and media keys where Silere shows them, and on Hyprland turns off the fade on Silere's popups. Copy one in place
-before you run the installer, and it finds Silere already wired:
+Before your first login, the installer can create a starter config for Hyprland 0.57 or later or niri 25.05 or later.
+Use `--starter hyprland` for Hyprland or `--starter niri` for niri:
 
 ```bash
-mkdir -p ~/.config/hypr && cp examples/hyprland/hyprland.lua ~/.config/hypr/hyprland.lua
-mkdir -p ~/.config/niri && cp examples/niri/config.kdl ~/.config/niri/config.kdl
+curl -fsSL https://raw.githubusercontent.com/s3rven/silere-shell/main/scripts/install.sh | bash -s -- --starter hyprland
 ```
 
-Both expect Silere in `~/.config/silere-shell`, the installer's default; change that path in the file for another
-checkout. The terminal is kitty and the launcher hyprlauncher on Hyprland and fuzzel on niri; change them to yours.
-With a config of your own already, take the parts you want from a starter instead of replacing your file.
+The starter starts Silere at login and binds its menu, quick actions, calendar, notifications, lock and media keys.
+The installer wires those commands to the checkout you choose with `--dir` and refuses to replace an existing config.
+For a compositor you already use, run the usual installer to add Silere to your config.
+
+You can also copy the pieces you want from the [Hyprland starter](../examples/hyprland/hyprland.lua) or the
+[niri starter](../examples/niri/config.kdl). Both use kitty and expect Silere in `~/.config/silere-shell` when copied by
+hand. The launcher is hyprlauncher on Hyprland and fuzzel on niri. Change those commands to the ones you use.
 
 ## First start
 
@@ -128,6 +127,7 @@ If it does not appear, run `silere doctor` and see [troubleshooting](troubleshoo
 | `--dir PATH` | Installs to another directory. Quote a path with spaces. |
 | `--yes` or `-y` | Accepts the default answers without a terminal. |
 | `--no-start` | Leaves starting Silere for later. |
+| `--starter hyprland` or `--starter niri` | Creates the selected compositor's starter config if none exists. Also works from a TTY. |
 | `--check` | Runs the read-only diagnostics, as `silere doctor` does. Use it alone. |
 | `--repair-matugen` | Rewires Matugen without reinstalling, writing only Silere's template and its marked block in `config.toml`. Use it alone. |
 

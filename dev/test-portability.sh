@@ -3610,6 +3610,45 @@ test_starter_configs_read_as_wired() (
     done <<<"$words"
 )
 
+test_install_starter() (
+    local home="$TMP/starter-home" checkout="$TMP/starter copy" stubs="$TMP/starter-stubs" config out before compositor
+    mkdir -p "$home" "$checkout" "$stubs"
+    cp -R "$ROOT/scripts" "$ROOT/examples" "$ROOT/services" "$ROOT/assets" "$ROOT/shell.qml" "$ROOT/release.json" "$checkout/"
+    printf '#!/bin/sh\nexit 0\n' > "$checkout/scripts/update.sh"
+    git -C "$checkout" init -q
+    for tool in curl sudo pacman yay paru; do
+        printf '#!/bin/sh\nexit 1\n' > "$stubs/$tool"
+    done
+    printf '#!/bin/sh\nprintf "JetBrainsMono Nerd Font\\n"\n' > "$stubs/fc-list"
+    printf '#!/bin/sh\ncase "$1" in --version) echo "Hyprland 0.57.2" ;; *) [ -s "$3" ] ;; esac\n' > "$stubs/Hyprland"
+    printf '#!/bin/sh\n[ -s "$3" ]\n' > "$stubs/niri"
+    chmod +x "$stubs/"*
+    run() {
+        env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u NIRI_CONFIG \
+            -u SILERE_HYPR_CONFIG -u SILERE_NIRI_CONFIG HOME="$home" XDG_CONFIG_HOME="$home/config" \
+            XDG_STATE_HOME="$home/state" XDG_DATA_HOME="$home/data" XDG_CACHE_HOME="$home/cache" \
+            PATH="$stubs:$PATH" bash "$checkout/scripts/install.sh" --dir "$checkout" --yes --no-start "$@" </dev/null 2>&1
+    }
+    for compositor in hyprland niri; do
+        case "$compositor" in
+            hyprland) config="$home/config/hypr/hyprland.lua" ;;
+            niri) config="$home/config/niri/config.kdl" ;;
+        esac
+        out="$(run --dry-run --starter "$compositor")" || fail "the $compositor starter preview failed: $out"
+        [[ "$out" == *"create $config with Silere autostart and shortcuts for $checkout"* ]] \
+            || fail "the preview did not name the config and checkout: $out"
+        [ ! -e "$config" ] || fail "the preview wrote the $compositor config"
+        out="$(run --starter "$compositor")" || fail "the $compositor starter install failed: $out"
+        grep -qF "'$checkout/scripts/silere'" "$config" || fail "the starter did not name the chosen checkout"
+        ! grep -qF '$HOME/.config/silere-shell/scripts/silere' "$config" \
+            || fail "the $compositor starter kept a command pointing to the default checkout"
+        before="$(<"$config")"
+        if out="$(run --starter "$compositor")"; then fail "the installer accepted a second $compositor starter"; fi
+        [[ "$out" == *"a $compositor config already exists"* ]] || fail "the existing config error was unclear: $out"
+        assert_eq "$before" "$(<"$config")" "a repeated starter request leaves the $compositor config intact"
+    done
+)
+
 test_lua_block_is_checked() (
     local dir="$TMP/lua-block" stubs="$TMP/lua-block-stubs" before
     mkdir -p "$dir" "$stubs"
@@ -5189,6 +5228,7 @@ test_reset_workflow
 test_try_config_quotes_paths
 test_lua_block_is_checked
 test_starter_configs_read_as_wired
+test_install_starter
 test_niri_block_is_checked
 test_layer_rule_detection
 test_motion_block
