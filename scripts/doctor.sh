@@ -486,7 +486,7 @@ if command -v systemctl >/dev/null 2>&1 \
     fi
     if systemctl --user is-enabled --quiet silere-update.timer 2>/dev/null; then
         ok "update timer" "enabled"
-    else info "update timer" "disabled (optional)"
+    else info "update timer" "off (optional): Daily shell update check in Settings › System › Overview"
     fi
 else info "update timer" "systemd user manager unavailable"
 fi
