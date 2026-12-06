@@ -74,9 +74,16 @@ if [ "${1:-}" = --inner ]; then
     kscreen-doctor "output.$one.enable" >/dev/null 2>&1
     sleep 1
     expect "a returning screen does not pull surfaces back" "screens=2 notif=$two menu=$two keepawake=$two"
+    # popups now want the first screen, as after a focus change; the card that stayed up keeps its own until the next
+    # (another sender: a repeat of the same summary folds into the card that is up)
+    qs ipc -p "$TMP/copy/shell.qml" call settings set overlayMonitor "$one" >/dev/null
+    sleep 0.5
+    expect "a stack that stayed up keeps its screen until a new card comes" "screens=2 notif=$two menu=$two keepawake=$two"
+    notify-send -t 0 "Another sender" "a second card"
+    expect "a new notification moves the stack to the screen popups want" "screens=2 notif=$one menu=$two keepawake=$two"
 
     qs ipc -p "$TMP/copy/shell.qml" call quickActions keepAwake >/dev/null
-    expect "keep awake releases its surface" "screens=2 notif=$two menu=$two keepawake="
+    expect "keep awake releases its surface" "screens=2 notif=$one menu=$two keepawake="
 
     errs="$(_probe_errors "$log")"
     if [ -n "$errs" ]; then

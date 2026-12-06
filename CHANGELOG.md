@@ -33,6 +33,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- A new notification brings the popups to the screen in use, even while an earlier card stays up on another.
 - Escape in a bar widget's dropdown first closes what you unfolded, such as a Wi-Fi password, then the dropdown.
 - `silere update --apply` with no release waiting says so instead of reporting a failed update.
 - The installer no longer asks for a second menu bind where one is already bound, as in the niri starter config.

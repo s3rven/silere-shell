@@ -242,6 +242,11 @@ ShellRoot {
             _plLoader.active = true
         }
 
+        // an open surface keeps its screen until asked: a new notification moves its stack to where you are now
+        function follow(): void {
+            if (_pl.wantOpen) _pl._ensureLoaded()
+        }
+
         function _ensureWarm(): void {
             if (!_pl.warm || _pl.wantOpen || !_pl._surfaceReady()) return
             _plUnload.stop()
@@ -333,6 +338,11 @@ ShellRoot {
         requestedScreen: root.activeOverlayScreen
         onLatchedScreenChanged: Notifications.surfaceScreen = latchedScreen
         surfaceFile: "modules/notifications/NotificationPopups.qml"
+        // a card that stays up (a critical one has no timeout) held every later popup on the screen it opened on
+        Connections {
+            target: Notifications
+            function onNotificationShown() { _notificationPopup.follow() }
+        }
     }
 
     PopupLoader {
