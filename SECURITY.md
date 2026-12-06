@@ -31,8 +31,10 @@ Notification icons and images accept Quickshell's in-memory image provider, icon
 from the installed icon theme, and files under `/usr/share`, `/usr/lib`, `/usr/lib64`, the
 icon folders in `/usr/local/share`, the Flatpak icon exports and NixOS's system profile,
 which only root can write to. The Nix store is not among them, since any user can add a
-path there. Any other filesystem path supplied by the sender is refused, except the exact
-file Silere's own screenshot just saved, which its card shows.
+path there. Any other file a sender names as a notification's image (a browser's site icon,
+a screenshot tool's shot) is shown only as Silere's own copy: a time-limited script copies it
+into Silere's cache if it is a regular file of at most 10 MB, as it does a player's local
+cover, so Qt never opens the sender's path. Its icon field is held to the folders above.
 
 ## Update trust
 

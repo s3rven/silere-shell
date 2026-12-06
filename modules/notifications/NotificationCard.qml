@@ -78,7 +78,7 @@ Item {
         return Notifications.entryIconSource(notification.desktopEntry, card.appNameText)
     }
     readonly property string notificationImageSource:
-        Notifications.notificationImageSource(notification.image)
+        Notifications.notificationImageSource(notification.image, notification.id)
     readonly property bool hasNotificationImage: notificationImageSource.length > 0
 
     readonly property string contentImageSource: notificationImageSource

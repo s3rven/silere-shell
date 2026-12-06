@@ -1074,8 +1074,15 @@ Singleton {
         return root._boundedPlainText(plain, limit)
     }
 
-    function notificationImageSource(raw): string {
-        return Capture.shotSource(raw) || IconResolver.senderImageSource(raw)
+    // any other file a sender names, a browser's site icon in its temp folder or a screenshot tool's shot, shows as
+    // Silere's own copy, as a player's local cover does. One copy per notification: a tool may write each new image
+    // over the last
+    function notificationImageSource(raw, id): string {
+        const shown = Capture.shotSource(raw) || IconResolver.senderImageSource(raw)
+        if (shown.length > 0 || id === undefined) return shown
+        const path = IconResolver.senderImagePath(raw)
+        const copy = path.length > 0 ? IconResolver.fileCopy(path, true, path + "\n" + id) : false
+        return typeof copy === "string" ? copy : ""
     }
 
     function resolveIconSource(raw): string {

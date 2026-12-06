@@ -39,6 +39,8 @@ settings file carries its own `__version` and migrates separately.
 
 - Web notifications from Chrome and the browsers built on it show the site after the browser's name, instead of as
   the first two lines of the message, and leave out the browser's Settings button.
+- Notifications show a picture the app saved to a file, such as a web page's icon or a screenshot from hyprshot or
+  grimblast, instead of the app's logo. Silere shows its own copy of the file, as it does for a player's cover.
 - Running the installer again offers the folder Silere was installed to, instead of cloning a second copy.
 - A new notification brings the popups to the screen in use, even while an earlier card stays up on another.
 - Escape in a bar widget's dropdown first closes what you unfolded, such as a Wi-Fi password, then the dropdown.

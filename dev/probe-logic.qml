@@ -9934,6 +9934,23 @@ ShellRoot {
                 && IconResolver.senderImageSource("/home/user/Pictures/shot.png") === ""
                 && IconResolver.senderImageSource("/usr/share/icons/../../../dev/zero") === "",
             "notify-send's image-path shows a system icon file and nothing outside those directories")
+        root._check(IconResolver.senderImagePath("/tmp/shot.png") === "/tmp/shot.png"
+                && IconResolver.senderImagePath("file:///tmp/a%20b.png") === "/tmp/a b.png"
+                && IconResolver.senderImagePath("image://icon//home/user/Pictures/shot.png") === "/home/user/Pictures/shot.png"
+                && IconResolver.senderImagePath("image://icon/dialog-information") === ""
+                && IconResolver.senderImagePath("image://qsimage/1") === ""
+                && IconResolver.senderImagePath("/tmp/../etc/passwd") === ""
+                && IconResolver.senderImagePath("file:////host/x.png") === "",
+            "a notification image naming a file gives its absolute path, and nothing else does")
+        {
+            const before = IconResolver._copies
+            IconResolver._copies = { "/tmp/shot.png\n7": "file:///copies/seven" }
+            const own = Notifications.notificationImageSource("image://icon//tmp/shot.png", 7)
+            const bare = Notifications.notificationImageSource("image://icon//tmp/shot.png")
+            IconResolver._copies = before
+            root._check(own === "file:///copies/seven" && bare === "",
+                "a sender's image file shows only as that notification's own copy, never from the path itself")
+        }
         root._check(IconResolver.senderIconSource("/usr/lib/kitty/logo/kitty.png") === "file:///usr/lib/kitty/logo/kitty.png"
                 && IconResolver.senderImageSource("image://icon//usr/share/discord/discord.png")
                     === "file:///usr/share/discord/discord.png"

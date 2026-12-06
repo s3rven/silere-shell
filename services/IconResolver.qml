@@ -72,13 +72,16 @@ Singleton {
     // a player's local cover reaches an Image only as Silere's copy: Qt opens it on the one image thread every icon and
     // cover shares, and a music folder on a network mount that stopped answering stalled them all and kept the shell from
     // quitting. A mount that hangs blocks this bounded script instead.
-    // path -> the copy's file url, false when no regular file was there, undefined until looked at
-    function fileCopy(path: string, ask = true): var {
+    // path -> the copy's file url, false when no regular file was there, undefined until looked at. A key of its own
+    // makes a fresh copy of the same path, for a sender that writes each new image over the last
+    function fileCopy(path: string, ask = true, key = ""): var {
         if (!path.startsWith("/")) return false
-        const copy = root._copies[path]
+        const name = key.length > 0 ? key : path
+        const copy = root._copies[name]
         // called while a binding reads it: the list grows in place and the copy starts a turn later
-        if (copy === undefined && ask && root._copyWanted.indexOf(path) < 0 && root._copying.indexOf(path) < 0) {
-            root._copyWanted.push(path)
+        if (copy === undefined && ask && root._copyWanted.indexOf(name) < 0 && root._copying.indexOf(name) < 0) {
+            root._copyPaths[name] = path
+            root._copyWanted.push(name)
             Qt.callLater(root._copyFiles)
         }
         return copy
@@ -91,6 +94,7 @@ Singleton {
     }
     readonly property string _copyDir: XdgPaths.cacheHome.length > 0 ? XdgPaths.cacheHome + "/silere-shell/copies" : ""
     property var _copies: ({})
+    property var _copyPaths: ({})
     property var _copyWanted: []
     property var _copying: []
     property int _copiesMade: 0
@@ -104,13 +108,13 @@ Singleton {
         if (_copyProc.running || root._copyDir.length === 0) return
         // the folder starts over with each session and after 96 copies, and so do the urls pointing into it
         if (root._copiesMade >= 96) { root._copiesMade = 0; root._wipeCopies = true; root._copies = ({}) }
-        const paths = root._copyWanted.filter(p => root._copies[p] === undefined).slice(0, 16)
-        root._copyWanted = root._copyWanted.filter(p => paths.indexOf(p) < 0 && root._copies[p] === undefined)
-        if (paths.length === 0) return
-        root._copying = paths
+        const names = root._copyWanted.filter(n => root._copies[n] === undefined).slice(0, 16)
+        root._copyWanted = root._copyWanted.filter(n => names.indexOf(n) < 0 && root._copies[n] === undefined)
+        if (names.length === 0) return
+        root._copying = names
         const args = [root._copyDir, root._wipeCopies ? "1" : "0"]
         root._wipeCopies = false
-        for (const path of paths) args.push(path, Qt.md5(path))
+        for (const name of names) args.push(root._copyPaths[name] ?? name, Qt.md5(name))
         _copyProc.exec(["sh", "-c", root._copyScript, "silere-copy"].concat(args))
     }
     readonly property BoundedProcess _copyProcess: BoundedProcess {
@@ -118,14 +122,15 @@ Singleton {
         timeoutMs: 3000
         stdout: StdioCollector { id: _copyOut }
         onExited: {
-            const paths = root._copying
+            const names = root._copying
             root._copying = []
             // a printed index is a finished copy (moved before the echo), kept even when a slow mount ran out the bound
             const made = _copyOut.text.trim().split(/\s+/)
             const next = Object.keys(root._copies).length > 400 ? ({}) : Object.assign({}, root._copies)
-            for (let i = 0; i < paths.length; i++) {
+            for (let i = 0; i < names.length; i++) {
                 const copied = made.indexOf(String(i + 1)) >= 0
-                next[paths[i]] = copied ? root._fileUrl(root._copyDir + "/" + Qt.md5(paths[i])) : false
+                next[names[i]] = copied ? root._fileUrl(root._copyDir + "/" + Qt.md5(names[i])) : false
+                delete root._copyPaths[names[i]]
                 if (copied) root._copiesMade++
             }
             root._copies = next
@@ -236,14 +241,29 @@ Singleton {
         "/usr/local/share/icons/", "/usr/local/share/pixmaps/", "/var/lib/flatpak/exports/share/icons/",
         "/run/current-system/sw/share/"]
 
-    function _systemIconFile(value: string): string {
+    // an absolute path from a bare one or a local file URL; "" for anything else, or a path that steps through . or ..
+    function _localPath(value: string): string {
         let path = value
         if (/^file:/i.test(path)) {
             if (!/^file:\/\/\//i.test(path) || /^file:\/\/\/\//i.test(path)) return ""
             try { path = decodeURIComponent(path.slice(7)) } catch (e) { return "" }
         }
-        if (("/" + path + "/").indexOf("/../") >= 0 || ("/" + path + "/").indexOf("/./") >= 0) return ""
+        if (!path.startsWith("/")) return ""
+        return ("/" + path + "/").indexOf("/../") >= 0 || ("/" + path + "/").indexOf("/./") >= 0 ? "" : path
+    }
+
+    function _systemIconFile(value: string): string {
+        const path = root._localPath(value)
         return root._systemIconRoots.some(prefix => path.startsWith(prefix)) ? root._fileUrl(path) : ""
+    }
+
+    // the file a notification's image names, if it names one: a path, a file URL, or notify-send's -i as
+    // image://icon/<path>. Shown only through fileCopy
+    function senderImagePath(raw): string {
+        const value = String(raw ?? "").trim()
+        if (value.length > root.maxSourceChars) return ""
+        const hinted = root._hintedIcon.exec(value)
+        return root._localPath(hinted ? hinted[1] : value)
     }
 
     function senderIconSource(raw): string {
