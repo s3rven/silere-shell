@@ -439,6 +439,26 @@ add-zsh-hook precmd __silere_done
 
 For a card that waits in history while you are away, call `notify-send "$name finished"` in place of `silere osd`.
 
+### Back to the terminal that asked
+
+A click on a card brings up the window that sent it. A script has exited by then, so name the program that ran it
+in `sender-pid`: Silere follows that process up to its terminal. For Claude Code's Notification hook, in
+`~/.claude/settings.json`:
+
+```json
+{ "hooks": { "Notification": [{ "hooks": [{ "type": "command", "command": "~/.local/bin/agent-alert" }] }] } }
+```
+
+and in `~/.local/bin/agent-alert`, made executable:
+
+```sh
+#!/bin/sh
+# Claude Code runs the hook as its own child, so $PPID is Claude, still in its terminal when you click
+notify-send -a "Claude Code" -h "int:sender-pid:$PPID" "Claude Code" "$(jq -r '.message // "Waiting for you"')"
+```
+
+A terminal that shows notifications itself, such as kitty, already brings up the right window for Claude Code's own.
+
 ### A mark while something runs
 
 Save this as `mark` somewhere on your `PATH` and make it executable:
