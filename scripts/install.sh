@@ -560,10 +560,24 @@ _niri_validates() {
     env -u LC_ALL timeout 10 niri validate --config "$1" >/dev/null 2>&1
 }
 
+# the order Settings.terminalPrefix tries: xdg-terminal-exec opens the user's own choice
+_starter_terminal() {
+    local term
+    for term in xdg-terminal-exec kitty foot ghostty alacritty wezterm konsole; do
+        if command -v "$term" >/dev/null 2>&1; then printf '%s\n' "$term"; return 0; fi
+    done
+    return 1
+}
+
 _create_starter_config() (
-    local template="$1" config="$2" launcher="$3" text staged
+    local template="$1" config="$2" launcher="$3" text staged terminal
     local default_launcher='"$HOME/.config/silere-shell/scripts/silere"'
     text="$(cat -- "$template")" || exit 1
+    # niri's own config suggests alacritty and Hyprland's kitty: the terminal key opens one this machine has
+    if terminal="$(_starter_terminal)"; then
+        text="${text//'local terminal    = "kitty"'/"local terminal    = \"$terminal\""}"
+        text="${text//'{ spawn "kitty"; }'/"{ spawn \"$terminal\"; }"}"
+    fi
     launcher="$(_lua_string "$(_silere_pasteable "$launcher")")"
     if [ "$_starter" = hyprland ]; then
         text="${text//\'$default_launcher\'/"$launcher"}"
@@ -1747,6 +1761,7 @@ if [ -n "$starter_config" ]; then
             _die "could not journal $starter_config"
         fi
         _ok "created $(_tilde "$starter_config")"
+        _starter_terminal >/dev/null || _warn "no terminal found: the starter's terminal key opens kitty once it is installed"
         did_autostart=true did_keybind=true
     fi
     receipt_compositor="$_starter"

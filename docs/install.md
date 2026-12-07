@@ -93,6 +93,7 @@ curl -fsSL https://raw.githubusercontent.com/s3rven/silere-shell/main/scripts/in
 ```
 
 The starter starts Silere at login and binds its menu, quick actions, calendar, notifications, lock and media keys.
+Its terminal key opens xdg-terminal-exec, or the first of kitty, foot, ghostty, alacritty, wezterm and konsole you have.
 The installer wires those commands to the checkout you choose with `--dir` and refuses to replace an existing config.
 For a compositor you already use, run the usual installer to add Silere to your config.
 

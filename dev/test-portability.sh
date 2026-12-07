@@ -3678,6 +3678,25 @@ test_install_starter() (
     done
 )
 
+# niri's own package suggests alacritty, not kitty: a starter's terminal key opens the terminal this machine has
+test_starter_terminal_is_installed() (
+    local dir="$TMP/starter-term" stubs="$TMP/starter-term-bin" tool
+    mkdir -p "$dir" "$stubs"
+    for tool in cat mkdir mktemp ln rm; do ln -s "$(command -v "$tool")" "$stubs/$tool"; done
+    printf '#!/bin/sh\nexit 0\n' > "$stubs/alacritty"
+    chmod +x "$stubs/alacritty"
+    SILERE_SCRIPT_LIB_ONLY=1 source "$ROOT/scripts/install.sh"
+    PATH="$stubs" _starter=hyprland _create_starter_config "$ROOT/examples/hyprland/hyprland.lua" "$dir/hyprland.lua" \
+        "$dir/silere" || fail "the Hyprland starter could not be written"
+    grep -qF 'local terminal    = "alacritty"' "$dir/hyprland.lua" \
+        || fail "the Hyprland starter's terminal key does not open the installed terminal"
+    PATH="$stubs" _starter=niri _create_starter_config "$ROOT/examples/niri/config.kdl" "$dir/config.kdl" "$dir/silere" \
+        || fail "the niri starter could not be written"
+    grep -qF '{ spawn "alacritty"; }' "$dir/config.kdl" \
+        || fail "the niri starter's terminal key does not open the installed terminal"
+    ! grep -qF '"kitty"' "$dir/hyprland.lua" "$dir/config.kdl" || fail "a starter still opens kitty beside alacritty"
+)
+
 test_lua_block_is_checked() (
     local dir="$TMP/lua-block" stubs="$TMP/lua-block-stubs" before
     mkdir -p "$dir" "$stubs"
@@ -5257,6 +5276,7 @@ test_reset_workflow
 test_try_config_quotes_paths
 test_lua_block_is_checked
 test_starter_configs_read_as_wired
+test_starter_terminal_is_installed
 test_install_starter
 test_niri_block_is_checked
 test_layer_rule_detection

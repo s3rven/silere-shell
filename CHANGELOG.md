@@ -15,7 +15,8 @@ settings file carries its own `__version` and migrates separately.
 
 - The Disk row opens a list of mounted local filesystems and their free space in Home and the system dropdown.
 - The keyboard layout pill offers a picker when three or more layouts are configured.
-- The installer can create a Hyprland or niri starter config before first login.
+- The installer can create a Hyprland or niri starter config before first login. Its terminal key opens the first
+  terminal you have installed.
 - On niri, Settings › System › Keybinds offers Silere's shortcuts as niri binds to copy.
 - Quiet hours can be paused from Home's Do Not Disturb options and from the Notifications page, not only Quick actions.
 - On a computer without a battery, Home shows a wireless mouse or keyboard's charge, and its fold lists each one.
