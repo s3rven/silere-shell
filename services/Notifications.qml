@@ -199,6 +199,12 @@ Singleton {
     function caseOnlyLabel(sent: string, entryName: string): string {
         return sent === sent.toLowerCase() && entryName.toLowerCase() === sent ? entryName : sent
     }
+    // kitty titles a finished command's alert with its own name, which the caption already says: the message leads
+    function shownSummary(summary, body, sender): string {
+        const text = String(summary || "").trim()
+        const repeats = text.toLowerCase() === String(sender || "").trim().toLowerCase()
+        return repeats && String(body || "").trim().length > 0 ? "" : text
+    }
     function appLabel(name): string {
         void root.entriesTick
         const sent = root.identityText(name).trim()

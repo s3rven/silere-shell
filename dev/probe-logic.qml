@@ -9316,6 +9316,11 @@ ShellRoot {
                 && Notifications.appLabel("") === "" && Notifications.appLabel("Studio Notes") === "Studio Notes"
                 && Notifications.appLabel("silere-no-such-app") === "silere-no-such-app",
             "a lowercase app name takes its desktop entry's spelling, never another name")
+        root._check(Notifications.shownSummary(" kitty ", "Command make finished with status: 0.", "Kitty") === ""
+                && Notifications.shownSummary("kitty", "", "kitty") === "kitty"
+                && Notifications.shownSummary("kitty: build done", "status 0", "kitty") === "kitty: build done"
+                && Notifications.shownSummary("Mail", "1 new", "") === "Mail",
+            "a title that only repeats its sender's name gives the title line to the message, never leaving it blank")
         ShellSettings.notifHistoryLimit = 5
         Notifications._prependHistory({ id: 9801, appName: "Shot", summary: "saved", time: 1 })
         Notifications._prependHistory({ id: 9802, appName: "Mail", summary: "done", time: 2 })

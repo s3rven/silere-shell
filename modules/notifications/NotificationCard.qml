@@ -114,7 +114,8 @@ Item {
         }
     }
 
-    readonly property string summaryText: Notifications.plainText(notification.summary, 2048)
+    readonly property string summaryText: Notifications.shownSummary(
+        Notifications.plainText(notification.summary, 2048), card.bodyText, card.appNameText)
     readonly property string bodyText:    Notifications.plainText(notification.body)
     readonly property string appNameText: Notifications.senderName(notification)
     readonly property string captionText: [card.appNameText, Notifications.webOrigin(notification)]

@@ -761,8 +761,10 @@ PageShell {
                     // layout reads what the row holds, never effective visibility: the page goes invisible as its fade
                     // ends, and every row relaid itself out then and again on the first frame back (once in a binding loop)
                     readonly property bool _hasBody: _body.text.trim().length > 0
+                    readonly property string _title: Notifications.shownSummary(
+                        _entry.modelData.summary, _entry.modelData.body, _entry.modelData.appName)
                     function copyText(): string {
-                        return [_entry.modelData.summary, _entry.modelData.body].map(t => String(t || "").trim())
+                        return [_entry._title, _entry.modelData.body].map(t => String(t || "").trim())
                             .filter(t => t.length > 0).join("\n")
                     }
                     // a lone line has no bottom corner clear of the remove button, so the chevron joins that line
@@ -1129,8 +1131,7 @@ PageShell {
                                 id: _summary
                                 width: Math.max(0, parent.width
                                     - (_entry._showHeader ? 0 : _entry._rightGutter))
-                                text: (_entry.modelData.summary || "").trim()
-                                    || (_entry.modelData.body || "").trim() || "Notification"
+                                text: _entry._title || (_entry.modelData.body || "").trim() || "Notification"
                                 // a message in Hebrew or Arabic reads from the right, as in its popup
                                 horizontalAlignment: SafeText.startsRightToLeft(text) ? Text.AlignRight : Text.AlignLeft
                                 color: Theme.text
@@ -1151,8 +1152,7 @@ PageShell {
                                 width: parent.width
                                 rightPadding: 16
                                 visible: _entry._hasBody
-                                text: (_entry.modelData.summary || "").trim().length > 0
-                                    ? _entry.modelData.body || "" : ""
+                                text: _entry._title.length > 0 ? _entry.modelData.body || "" : ""
                                 horizontalAlignment: SafeText.startsRightToLeft(text) ? Text.AlignRight : Text.AlignLeft
                                 color: Theme.withAlpha(Theme.text, 0.78)
                                 font.pixelSize: Settings.fontLabel
