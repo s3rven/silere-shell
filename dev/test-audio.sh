@@ -202,6 +202,13 @@ set_volume lab-a 0
 expect "volume 0 reads as 0%, not as muted" 'vol=0 muted=0 osd=0%'
 set_volume lab-a 0.33
 expect "the level comes back from 0%" 'vol=33 muted=0 osd=33%'
+taps() { timeout 5 qs ipc -p "$scratch/project/probe-audio.qml" call probe volumeTaps "$1" >/dev/null 2>&1; }
+taps 1
+stays "one click on the volume pill mutes nothing" 'vol=33 muted=0'
+taps 2
+expect "a double click on the volume pill mutes the output" 'vol=0 muted=1'
+taps 2
+expect "another double click unmutes it" 'vol=33 muted=0'
 wait_node lab-b; timeout 4 wpctl set-mute "$id" 1
 set_default lab-b
 expect "a muted new default shows its name and mute state" 'sink=lab-b .*vol=0 muted=1 osd=lab-b · Muted'

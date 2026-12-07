@@ -25,7 +25,7 @@ is what `modules-left`, `modules-center` and `modules-right` did. Click a widget
 | `battery`, `upower` | Battery. Its dropdown has the power modes, the last day's charge and, where UPower supports one, a charge limit |
 | `power-profiles-daemon` | Power mode in the battery's dropdown and in Quick actions, or `silere toggle power-mode` |
 | `backlight` | Brightness. Scroll on it, or click for sliders; external monitors join in with `ddcutil` |
-| `pulseaudio`, `wireplumber` | Volume. Click for outputs, the microphone and each app's volume, middle-click to mute, right-click for pavucontrol |
+| `pulseaudio`, `wireplumber` | Volume. Click for outputs, the microphone and each app's volume, double-click or middle-click to mute, right-click for pavucontrol |
 | `network` | Network, through NetworkManager only: Wi-Fi, Ethernet and VPN in its dropdown |
 | `bluetooth` | Bluetooth, off to start; devices, pairing and their batteries in its dropdown |
 | `cpu`, `memory`, `temperature`, `disk` | System monitor: one widget for CPU, memory and temperature, with the disk and the busiest processes on a click |

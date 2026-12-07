@@ -55,14 +55,21 @@ Pill {
     }
 
     pressed: _tap.pressed && Audio.ready
-    // outputs, input and app volumes, as the Wi-Fi and brightness pills drop theirs; mute moves to the middle button, as Plasma's
+    // outputs, input and app volumes, as the Wi-Fi and brightness pills drop theirs; mute moves to the middle button, as
+    // Plasma's, and to a double click
     onActivated: if (root.canActivate) ControlPopupState.toggleAt("volume", root, root.screen)
+
+    // a double click mutes, as fast as a click did before the dropdown: its two clicks leave the dropdown as it was
+    function leftTap(count: int): void {
+        root.activated()
+        if (count % 2 === 0) Audio.toggleMute()
+    }
 
     TapHandler {
         id: _tap
         enabled: root.canActivate
         acceptedButtons: Qt.LeftButton
-        onTapped: root.activated()
+        onTapped: root.leftTap(_tap.tapCount)
     }
 
     TapHandler {

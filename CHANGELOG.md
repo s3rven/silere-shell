@@ -13,6 +13,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- A double-click on the volume pill mutes or unmutes.
 - The Disk row opens a list of mounted local filesystems and their free space in Home and the system dropdown.
 - The keyboard layout pill offers a picker when three or more layouts are configured.
 - The installer can create a Hyprland or niri starter config before first login. Its terminal key opens the first
