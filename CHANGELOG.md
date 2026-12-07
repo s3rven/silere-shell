@@ -38,6 +38,7 @@ settings file carries its own `__version` and migrates separately.
 ### Changed
 
 - Now Playing says when a cover is missing only because Cover art from the web is off, with a button to that setting.
+- Settings search finds more everyday words, such as internet, upload, language, upgrade, unmute and color picker.
 - A notification whose title only repeats the app's name, as kitty's finished-command alerts do, shows its message
   as the title, on its card and in history.
 - The docs and the installer start Silere with `silere restart`, which keeps it running after the terminal closes.

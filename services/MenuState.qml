@@ -114,20 +114,20 @@ AnchoredPopupState {
     readonly property var _settingsSearchAliases: ({
         theme: "accent wallpaper palette colors transparency transparent frosted matugen dark light mode black base border outline",
         interface: "font typeface text size bigger larger smaller zoom icons scale accessibility animations contrast menu groups",
-        keybinds: "shortcuts hotkeys bindings binds cheatsheet hyprland screenshot recording",
-        devices: "display monitor screen multi second external primary brightness ddc ddcutil external backlight keyboard light bluetooth controller adapter lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay",
+        keybinds: "shortcuts hotkeys bindings binds cheatsheet hyprland screenshot recording color picker ocr copy text",
+        devices: "display monitor screen multi second external primary brightness ddc ddcutil external backlight dim keyboard light bluetooth controller adapter lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay",
         surface: "bar position top bottom size shape corners rounded floating margin tooltip",
         underline: "underline glow screenshot pulse activity",
         separators: "spacing gaps padding dividers compact",
-        widgets: "widgets show hide arrange reorder move drag add remove position place left center right tray all apps layout caps lock window title battery wifi wi-fi network vpn bluetooth microphone status ram indicators collapse",
+        widgets: "widgets show hide arrange reorder move drag add remove position place left center right tray all apps layout caps lock language window title battery wifi wi-fi internet ethernet network vpn bluetooth microphone status ram processes indicators collapse double clicks",
         workspaces: "workspaces desktops markers numbers apps icons",
         clock: "clock time date calendar week sunday monday seconds temperature forecast",
         media: "music now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
-        popups: "notifications popup quiet hours do not disturb dnd critical",
-        history: "notification history retention saved muted mute apps clear limit",
-        osd: "on screen display volume sound audio brightness feedback popup integrated floating",
+        popups: "notifications popup quiet hours do not disturb dnd critical gaming privacy",
+        history: "notification history retention saved muted mute unmute apps clear limit",
+        osd: "on screen display volume sound audio speaker brightness feedback popup integrated floating",
         warnings: "battery cpu temperature hot overheating critical alerts threshold disk storage space full",
-        updates: "updates version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems"
+        updates: "updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems"
     })
 
     // the words a row shows besides its title (its chips) or answers to, so the row itself is found and flashed.
@@ -149,7 +149,8 @@ AnchoredPopupState {
         notifMaxVisible: "stack",
         notifDefaultTimeout: "notification popup timeout",
         calendarWeekStart: "first day",
-        weatherEnabled: "location forecast rain snow sunny",
+        weatherEnabled: "location city forecast rain snow sunny",
+        networkTrafficStats: "upload download traffic",
         systemShowMemory: "ram",
         barRadius: "rounded corners radius",
         updatesWidget: "flatpak",
