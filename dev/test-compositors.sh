@@ -116,7 +116,7 @@ EOF
     shell_pid=$!
     ready=0
     for _ in $(seq 1 300); do
-        if qs ipc -p "$ROOT/shell.qml" show 2>/dev/null | grep -q 'target menu'; then ready=1; break; fi
+        if grep -q 'target menu' < <(qs ipc -p "$ROOT/shell.qml" show 2>/dev/null); then ready=1; break; fi
         kill -0 "$shell_pid" 2>/dev/null || break
         sleep 0.1
     done
@@ -152,7 +152,7 @@ EOF
     if [ "$backend" = hyprland ]; then
         mapped=0
         for _ in $(seq 1 100); do
-            hyprctl layers | grep -q 'namespace: silere-menu' && { mapped=1; break; }
+            grep -q 'namespace: silere-menu' < <(hyprctl layers) && { mapped=1; break; }
             sleep 0.05
         done
         if [ "$mapped" != 1 ]; then
@@ -344,7 +344,7 @@ EOF
         layer_on silere-bar SILERE-2 1 "a second monitor was added"
         hyprctl output remove SILERE-2 > /dev/null
         layer_on silere-bar "$first_output" 1 "the second monitor was unplugged"
-        qs ipc -p "$ROOT/shell.qml" show | grep -q 'target menu' \
+        grep -q 'target menu' < <(qs ipc -p "$ROOT/shell.qml" show) \
             || { printf 'FAIL: the shell stopped answering after a monitor was unplugged\n' >&2; exit 1; }
         hyprctl output create headless SILERE-2 > /dev/null
         layer_on silere-bar SILERE-2 1 "the second monitor was plugged back in"

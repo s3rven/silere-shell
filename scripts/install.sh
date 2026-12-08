@@ -54,7 +54,7 @@ source "$SCRIPT_DIR/lib/instances.sh"
 TTY_HINT="interactive install requires a TTY — run it from a terminal, or pass --yes to accept the defaults"
 
 _reject_unsafe_path() {
-    if printf '%s' "$1" | LC_ALL=C grep -q '[[:cntrl:]]'; then
+    if [[ $1 == *[[:cntrl:]]* ]]; then
         _die "install path may not contain control characters or newlines: $1"
     fi
 }

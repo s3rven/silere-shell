@@ -154,7 +154,7 @@ start_probe() {
     qs -p "$scratch/project/probe-audio.qml" --no-color > "$scratch/probe.log" 2>&1 &
     probe_pid=$!
     for _ in $(seq 1 100); do
-        timeout 2 qs ipc -p "$scratch/project/probe-audio.qml" show 2>/dev/null | grep -q 'target probe' && return 0
+        grep -q 'target probe' < <(timeout 2 qs ipc -p "$scratch/project/probe-audio.qml" show 2>/dev/null) && return 0
         kill -0 "$probe_pid" 2>/dev/null || fail "the shell's services did not start"
         sleep 0.1
     done

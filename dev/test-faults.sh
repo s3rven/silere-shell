@@ -76,7 +76,7 @@ EOF
         PATH="$scratch/stubs:$PATH" qs -p "$ROOT/shell.qml" --no-duplicate --no-color > "$scratch/shell.log" 2>&1 &
         shell_pid=$!
         for _ in $(seq 1 300); do
-            qs ipc -p "$ROOT/shell.qml" show 2>/dev/null | grep -q 'target menu' && return 0
+            grep -q 'target menu' < <(qs ipc -p "$ROOT/shell.qml" show 2>/dev/null) && return 0
             kill -0 "$shell_pid" 2>/dev/null || break
             sleep 0.1
         done

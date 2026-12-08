@@ -1218,7 +1218,7 @@ test_atomic_units() (
     if REQUESTED_MODE='' SYSTEMD_EXEC_PID=1 _scheduled_update "$TMP/update-cgroup"; then
         fail "a child of the scheduled service was treated as the service process"
     fi
-    if find "$SYSTEMD_USER_DIR" -maxdepth 1 -name '.silere-update.*.??????' -print -quit | grep -q .; then
+    if [ -n "$(find "$SYSTEMD_USER_DIR" -maxdepth 1 -name '.silere-update.*.??????' -print -quit)" ]; then
         fail "temporary unit file was left behind"
     fi
 
@@ -1267,12 +1267,12 @@ test_atomic_update_cache() (
     assert_eq "do not replace" "$(<"$victim")" \
         "atomic update cache symlink target"
     [ ! -L "$FLAG" ] || fail "atomic update cache left the stale symlink in place"
-    if find "$CACHE_DIR" -maxdepth 1 -name '.update-pending.??????' -print -quit | grep -q .; then
+    if [ -n "$(find "$CACHE_DIR" -maxdepth 1 -name '.update-pending.??????' -print -quit)" ]; then
         fail "temporary update cache file was left behind"
     fi
 
     _record_update_error $'network\nfailure' || fail "update failure status was not written"
-    sed -n '1p' "$ERROR_FLAG" | grep -qE '^[0-9]{10,}$' \
+    grep -qE '^[0-9]{10,}$' <<<"$(sed -n '1p' "$ERROR_FLAG")" \
         || fail "update failure status has no timestamp"
     assert_eq "network failure" "$(sed -n '2p' "$ERROR_FLAG")" \
         "update failure status is single-line"
@@ -2007,7 +2007,7 @@ test_update_apply_with_nothing_waiting() (
 test_update_lists_release_notes() (
     local copy="$TMP/notes-cli" home="$TMP/notes-home" out i
     mkdir -p "$copy/scripts" "$home/cache/silere-shell"
-    cp -r "$ROOT/scripts/lib" "$ROOT/scripts/silere" "$copy/scripts/"
+    cp -R "$ROOT/scripts/lib" "$ROOT/scripts/silere" "$copy/scripts/"
     # the check is stubbed: it leaves a verified pending release and the notes cached for it, as update.sh does
     cat > "$copy/scripts/update.sh" <<'EOF'
 #!/usr/bin/env bash
@@ -2165,11 +2165,11 @@ EOF
     git -C "$client" checkout -q -- tracked.qml
 
     checked="$(cat "$cache/update-checked")"
-    printf '%s' "$checked" | grep -qE '^[0-9]{10,}$' \
+    grep -qE '^[0-9]{10,}$' <<<"$checked" \
         || fail "update check did not record a usable timestamp"
     assert_eq "1" "$(sed -n '1p' "$cache/update-pending")" "pending update count"
     target="$(sed -n '2p' "$cache/update-pending")"
-    printf '%s' "$target" | grep -qE '^target [0-9a-f]{7,} v9\.9\.1 verified$' \
+    grep -qE '^target [0-9a-f]{7,} v9\.9\.1 verified$' <<<"$target" \
         || fail "pending update flag has no resolvable target revision: $target"
     assert_eq "upstream update" "$(sed -n '3p' "$cache/update-pending" | cut -d' ' -f2-)" \
         "pending update summary"
@@ -2296,7 +2296,7 @@ EOF
     fi
     assert_eq "4242" "$(cat "$cache/update-checked")" \
         "failed fetch preserved the last successful check time"
-    sed -n '1p' "$cache/update-error" | grep -qE '^[0-9]{10,}$' \
+    grep -qE '^[0-9]{10,}$' <<<"$(sed -n '1p' "$cache/update-error")" \
         || fail "failed update check did not record when it failed"
     assert_eq "git fetch failed (check network / connectivity)" \
         "$(sed -n '2p' "$cache/update-error")" \
@@ -4774,7 +4774,7 @@ test_script_options() (
     case "$rc:$out" in "2:silere-update: unknown option --aply"*) ;; *) fail "update.sh took --aply: rc $rc, $out" ;; esac
     # a copy git cannot open, as a package or a checkout of another owner (CI's container) looks, refuses it the same way
     local copy="$TMP/script-options-copy"
-    mkdir -p "$copy" && cp -r "$ROOT/scripts" "$copy/" && cp "$ROOT/release.json" "$copy/"
+    mkdir -p "$copy" && cp -R "$ROOT/scripts" "$copy/" && cp "$ROOT/release.json" "$copy/"
     rc=0; out="$(env HOME="$home" GIT_CEILING_DIRECTORIES="$TMP" bash "$copy/scripts/update.sh" --aply </dev/null 2>&1)" || rc=$?
     case "$rc:$out" in "2:silere-update: unknown option --aply"*) ;; *) fail "a copy's update.sh took --aply: rc $rc, $out" ;; esac
 )
