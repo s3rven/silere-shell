@@ -727,6 +727,8 @@ link_completions() { # [checkout] [--dry-run]
 }
 
 package_manager() {
+    # the Nix package, on NixOS or beside another distribution's own
+    case "$ROOT" in /nix/store/*) printf 'Nix'; return ;; esac
     if command -v pacman >/dev/null 2>&1; then printf 'pacman'
     elif command -v dnf >/dev/null 2>&1; then printf 'dnf'
     elif command -v apt >/dev/null 2>&1; then printf 'apt'

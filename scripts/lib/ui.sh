@@ -254,8 +254,9 @@ _silere_notification_owner() {
         IFS= read -r notif_comm < "/proc/$pid/comm" 2>/dev/null || true
         notif_cmd="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)"
     fi
-    # silere run starts qs under its real name, quickshell, to dodge ananicy's rule for qs
-    case "$notif_comm" in quickshell) notif_comm=qs ;; esac
+    # silere run starts qs under its real name, quickshell, to dodge ananicy's rule for qs; Nix's wrapper runs the
+    # binary as .quickshell-wrapped, which the kernel cuts to 15 characters
+    case "$notif_comm" in quickshell|.quickshell-wra) notif_comm=qs ;; esac
     return 0
 }
 

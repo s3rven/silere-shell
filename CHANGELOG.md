@@ -19,6 +19,7 @@ settings file carries its own `__version` and migrates separately.
 - The keyboard layout pill offers a picker when three or more layouts are configured.
 - The installer can create a Hyprland or niri starter config before first login. Its terminal key opens the first
   terminal you have installed.
+- A Nix flake with a package and a Home Manager module, `programs.silere-shell`, that starts Silere with your session.
 - On niri, Settings › System › Keybinds offers Silere's shortcuts as niri binds to copy.
 - Quiet hours can be paused from Home's Do Not Disturb options and from the Notifications page, not only Quick actions.
 - On a computer without a battery, Home shows a wireless mouse or keyboard's charge, and its fold lists each one.

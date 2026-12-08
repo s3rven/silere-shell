@@ -101,6 +101,51 @@ You can also copy the pieces you want from the [Hyprland starter](../examples/hy
 [niri starter](../examples/niri/config.kdl). Both use kitty and expect Silere in `~/.config/silere-shell` when copied by
 hand. The launcher is hyprlauncher on Hyprland and fuzzel on niri. Change those commands to the ones you use.
 
+### With Nix
+
+Silere's flake builds it with Quickshell from nixos-unstable; the one in NixOS 25.11 is too old. If Silere's
+installer set it up before, run `silere uninstall` first: it takes out the autostart line and the service that would
+otherwise start a second copy or stop Home Manager from writing its own. Then, with Home Manager, add the flake to
+your inputs and turn the module on:
+
+```nix
+# flake.nix
+inputs.silere-shell.url = "github:s3rven/silere-shell";
+
+# your Home Manager configuration
+imports = [ inputs.silere-shell.homeModules.default ];
+programs.silere-shell.enable = true;
+```
+
+If your system follows nixos-unstable, also set `inputs.silere-shell.inputs.nixpkgs.follows = "nixpkgs";`, so
+Silere's Quickshell uses the same Qt as the rest of your desktop.
+
+This installs `silere` with its completions and JetBrainsMono Nerd Font, and starts Silere with your graphical
+session through its user service, which restarts it after a crash. Home Manager's Hyprland module starts that
+session by default, and so does `niri-session`. If yours doesn't, set `programs.silere-shell.systemd.enable = false`
+and start Silere from your compositor's config with `silere run --startup`. Bind the menu as
+[Keybinds on Hyprland](scripting.md#keybinds-on-hyprland) shows; on niri, `silere menu`.
+
+Without Home Manager, add `inputs.silere-shell.packages.${pkgs.stdenv.hostPlatform.system}.default` to
+`environment.systemPackages`, or run `nix profile add github:s3rven/silere-shell`, and start it from your
+compositor's config with `silere run --startup`. To look first, `nix run github:s3rven/silere-shell -- try` opens
+the preview.
+
+For colours from your wallpaper, run the installer's Matugen step once, which copies Silere's template into
+`~/.config/matugen/templates` and adds it to Matugen's config:
+
+```bash
+bash "$(dirname "$(readlink -f "$(command -v silere)")")/install.sh" --repair-matugen
+```
+
+If Home Manager writes your Matugen config, add the entry there instead: `input_path` is
+`"${config.programs.silere-shell.package}/share/silere-shell/assets/matugen-theme.json"` and `output_path` is
+`~/.config/matugen/silere-shell.json`.
+
+The flake follows `main`; a release tag pins it, such as `github:s3rven/silere-shell/v1.12.0` (1.12.0 is the first
+release with the flake). Silere's own updater stays off, and
+`nix flake update silere-shell` updates it.
+
 ## First start
 
 Stop your old bar and notification daemon (waybar and mako or dunst, for example, or another Quickshell shell),

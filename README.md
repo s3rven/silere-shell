@@ -65,7 +65,8 @@ sudo pacman -S --needed quickshell git curl ttf-jetbrains-mono-nerd
 ```
 
 The [requirements](docs/install.md#requirements) name the packages for Fedora, Void and Debian testing; Debian 13 and
-the current Ubuntu ship a Quickshell too old for Silere.
+the current Ubuntu ship a Quickshell too old for Silere. On NixOS or with Home Manager, use the
+[flake](docs/install.md#with-nix).
 
 To try it first, run the preview. It opens Silere in a window with its own settings and leaves your desktop
 alone; its sound, network, Bluetooth, screen brightness and power mode controls are live.

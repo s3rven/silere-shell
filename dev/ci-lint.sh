@@ -1361,63 +1361,71 @@ section "packaged payload"
 # package() once copied all of scripts/, shipping ~193 KB of linters and probes plus an
 # uninstall.sh that would tear down a pacman-owned install, and the assets/ trim that
 # followed nearly dropped the one file the packaged installer reads.
-pkgbuild="$aur_dir/PKGBUILD"
-if [ ! -f "$pkgbuild" ]; then
-  skip "package" "no PKGBUILD to check"
-else
-  # comments in package() name the very files these checks look for, so scan the code only
-  pkg_body="$(awk '/^package\(\)/ { inside = 1 } inside' "$pkgbuild" | sed 's/#.*//')"
-
-  # only the invocation form counts: the shell also names repair.sh in guidance strings,
-  # and a mentioned script is not a script the packaged shell has to be able to run
-  payload_missing=""
-  while IFS= read -r invoked; do
-    [ -n "$invoked" ] || continue
-    printf '%s\n' "$pkg_body" | grep -qF "scripts/$invoked" \
-      || payload_missing="$payload_missing $invoked"
-  done <<< "$(grep -rhoE 'shellDir \+ "/scripts/[A-Za-z0-9._-]+"' \
-    --include='*.qml' modules services config shell.qml 2>/dev/null \
-    | sed 's|.*/scripts/||; s|"$||' | sort -u)"
-
-  # allowlist, not a denylist of known dev tools: a new dev script only this check
-  # doesn't yet know the name of must still fail, not pass silently
-  allowed_scripts="install.sh update.sh repair.sh reset.sh try.sh doctor.sh doctor-json.sh session.sh display-brightness.sh keyboard-brightness.sh battery-limit.sh service.sh silere bluetooth-unblock.sh silere-update.service silere-update.timer silere-shell.service lib completions"
-  payload_extra=""
-  while IFS= read -r ref; do
-    [ -n "$ref" ] || continue
-    case " $allowed_scripts " in
-      *" $ref "*) ;;
-      *) payload_extra="$payload_extra $ref" ;;
-    esac
-  done <<< "$(printf '%s\n' "$pkg_body" | grep -oE 'scripts/[A-Za-z0-9._-]+' \
-    | sed 's|^scripts/||' | sort -u)"
-  # the wholesale copy that shipped all of the above in the first place
-  printf '%s\n' "$pkg_body" | grep -qE '(^|[^A-Za-z0-9._/-])scripts([^A-Za-z0-9._/-]|$)' \
-    && payload_extra="$payload_extra scripts/(whole directory)"
-
-  # scripts/lib is copied wholesale by name, so its own tracked contents are the allowlist:
-  # anything landing there ships, which is why the probe harness lives in dev/ instead
-  lib_extra="$(git ls-files scripts/lib | sed 's|^scripts/lib/||' \
-    | grep -vxE 'xdg\.sh|qml-modules\.sh|ui\.sh|unit\.sh|completions\.sh|instances\.sh|network\.sh|crash\.sh|compositor\.sh')"
-  [ -n "$lib_extra" ] && payload_extra="$payload_extra scripts/lib/{$(printf '%s' "$lib_extra" | tr '\n' ',')}"
-
-  # the packaged installer still reads this one out of the pruned assets/ tree
-  payload_asset=""
-  if grep -qF 'assets/matugen-theme.json' scripts/install.sh \
-    && ! printf '%s\n' "$pkg_body" | grep -qF 'assets/matugen-theme.json'; then
-    payload_asset="assets/matugen-theme.json"
-  fi
-
-  if [ -n "$payload_missing" ]; then
-    fail "the shell runs these scripts but package() does not ship them:$payload_missing"
-  elif [ -n "$payload_extra" ]; then
-    fail "package() ships developer tooling:$payload_extra"
-  elif [ -n "$payload_asset" ]; then
-    fail "package() must ship $payload_asset; the packaged installer reads it"
+# The Nix package copies the same list in its installPhase, so both bodies get the same checks.
+for pkg_file in "$aur_dir/PKGBUILD" nix/package.nix; do
+  if [ ! -f "$pkg_file" ]; then
+    skip "package" "no $pkg_file to check"
   else
-    ok "package" "ships every script the shell runs and no developer tooling"
+    # comments in the copy step name the very files these checks look for, so scan the code only
+    case "$pkg_file" in
+      *.nix) pkg_body="$(awk "/installPhase = ''/ { inside = 1 } inside { print } inside && /^  '';/ { exit }" "$pkg_file" \
+        | sed 's/#.*//')" ;;
+      *) pkg_body="$(awk '/^package\(\)/ { inside = 1 } inside' "$pkg_file" | sed 's/#.*//')" ;;
+    esac
+
+    # only the invocation form counts: the shell also names repair.sh in guidance strings,
+    # and a mentioned script is not a script the packaged shell has to be able to run
+    payload_missing=""
+    while IFS= read -r invoked; do
+      [ -n "$invoked" ] || continue
+      printf '%s\n' "$pkg_body" | grep -qF "scripts/$invoked" \
+        || payload_missing="$payload_missing $invoked"
+    done <<< "$(grep -rhoE 'shellDir \+ "/scripts/[A-Za-z0-9._-]+"' \
+      --include='*.qml' modules services config shell.qml 2>/dev/null \
+      | sed 's|.*/scripts/||; s|"$||' | sort -u)"
+
+    # allowlist, not a denylist of known dev tools: a new dev script only this check
+    # doesn't yet know the name of must still fail, not pass silently
+    allowed_scripts="install.sh update.sh repair.sh reset.sh try.sh doctor.sh doctor-json.sh session.sh display-brightness.sh keyboard-brightness.sh battery-limit.sh service.sh silere bluetooth-unblock.sh silere-update.service silere-update.timer silere-shell.service lib completions"
+    payload_extra=""
+    while IFS= read -r ref; do
+      [ -n "$ref" ] || continue
+      case " $allowed_scripts " in
+        *" $ref "*) ;;
+        *) payload_extra="$payload_extra $ref" ;;
+      esac
+    done <<< "$(printf '%s\n' "$pkg_body" | grep -oE 'scripts/[A-Za-z0-9._-]+' \
+      | sed 's|^scripts/||' | sort -u)"
+    # the wholesale copy that shipped all of the above in the first place
+    printf '%s\n' "$pkg_body" | grep -qE '(^|[^A-Za-z0-9._/-])scripts([^A-Za-z0-9._/-]|$)' \
+      && payload_extra="$payload_extra scripts/(whole directory)"
+
+    # scripts/lib is copied wholesale by name, so its own tracked contents are the allowlist:
+    # anything landing there ships, which is why the probe harness lives in dev/ instead
+    lib_extra="$(git ls-files scripts/lib | sed 's|^scripts/lib/||' \
+      | grep -vxE 'xdg\.sh|qml-modules\.sh|ui\.sh|unit\.sh|completions\.sh|instances\.sh|network\.sh|crash\.sh|compositor\.sh')"
+    [ -n "$lib_extra" ] && payload_extra="$payload_extra scripts/lib/{$(printf '%s' "$lib_extra" | tr '\n' ',')}"
+
+    # the packaged installer still reads this one out of the pruned assets/ tree
+    payload_asset=""
+    if grep -qF 'assets/matugen-theme.json' scripts/install.sh \
+      && ! printf '%s\n' "$pkg_body" | grep -qF 'assets/matugen-theme.json'; then
+      payload_asset="assets/matugen-theme.json"
+    fi
+
+    if [ -z "$pkg_body" ]; then
+      fail "$pkg_file: its copy step was not found"
+    elif [ -n "$payload_missing" ]; then
+      fail "the shell runs these scripts but $pkg_file does not ship them:$payload_missing"
+    elif [ -n "$payload_extra" ]; then
+      fail "$pkg_file ships developer tooling:$payload_extra"
+    elif [ -n "$payload_asset" ]; then
+      fail "$pkg_file must ship $payload_asset; the packaged installer reads it"
+    else
+      ok "package" "$pkg_file ships every script the shell runs and no developer tooling"
+    fi
   fi
-fi
+done
 
 section "qmldir integrity"
 missing=""

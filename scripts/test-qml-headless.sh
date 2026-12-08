@@ -98,6 +98,8 @@ trap 'rm -rf "$tmp"' EXIT
 CHECK_ROOT="$tmp/source"
 mkdir -p "$CHECK_ROOT"
 cp -R "$ROOT/assets" "$ROOT/config" "$ROOT/modules" "$ROOT/services" "$CHECK_ROOT/"
+# a read-only source (the Nix store) copies read-only, and the exit trap could not remove the copy
+chmod -R u+w "$CHECK_ROOT"
 cp "$ROOT/shell.qml" "$CHECK_ROOT/shell.qml"
 had_failure=0
 jobs_n="$(nproc 2>/dev/null || echo 4)"
@@ -123,9 +125,10 @@ EOS
 chmod +x "$tmp/cachegen-one.sh"
 
 printf 'checking QML bytecode (%s files, %s jobs)\n' "${#QML_FILES[@]}" "$jobs_n"
+# the helpers run through bash: a build sandbox (Nix's) has no /usr/bin/env for their shebang
 rc=0
 printf '%s\0' "${QML_FILES[@]}" \
-    | xargs -0 -P "$jobs_n" -n 1 "$tmp/cachegen-one.sh" || rc=$?
+    | xargs -0 -P "$jobs_n" -n 1 bash "$tmp/cachegen-one.sh" || rc=$?
 [ "$rc" -eq 130 ] && exit 130
 [ "$rc" -ne 0 ] && had_failure=1
 
@@ -238,7 +241,7 @@ EOS
         # qmllint takes a batch per process, so the run costs jobs × startup, not files × startup
         rc=0
         printf '%s\0' "${lint_files[@]}" \
-            | xargs -0 -P "$jobs_n" -n 8 "$tmp/qmllint-batch.sh" || rc=$?
+            | xargs -0 -P "$jobs_n" -n 8 bash "$tmp/qmllint-batch.sh" || rc=$?
         [ "$rc" -eq 130 ] && exit 130
         [ "$rc" -ne 0 ] && had_failure=1
     fi

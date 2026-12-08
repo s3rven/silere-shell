@@ -78,15 +78,13 @@ SILERE_REQUIRED_QML_MODULES=(
 )
 
 _silere_qml_import_roots=()
-if [ -n "${QML2_IMPORT_PATH:-}" ]; then
-    IFS=: read -r -a _silere_qml_import_roots <<< "$QML2_IMPORT_PATH"
-fi
-if [ -n "${QML_IMPORT_PATH:-}" ]; then
-    _silere_qml_extra_roots=()
-    IFS=: read -r -a _silere_qml_extra_roots <<< "$QML_IMPORT_PATH"
+# the Nix package's launcher names its Quickshell and Qt QML folders here, which no other Qt app reads
+for _silere_qml_list in "${SILERE_QML_IMPORT_PATH:-}" "${QML2_IMPORT_PATH:-}" "${QML_IMPORT_PATH:-}"; do
+    [ -n "$_silere_qml_list" ] || continue
+    IFS=: read -r -a _silere_qml_extra_roots <<< "$_silere_qml_list"
     _silere_qml_import_roots+=("${_silere_qml_extra_roots[@]}")
-    unset _silere_qml_extra_roots
-fi
+done
+unset _silere_qml_list _silere_qml_extra_roots
 for _silere_qtpaths in qtpaths6 qtpaths; do
     if command -v "$_silere_qtpaths" >/dev/null 2>&1; then
         # a plain qtpaths can be qt 5's, whose QtQuick.Shapes would fail the qt 6 floor

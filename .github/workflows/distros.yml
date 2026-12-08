@@ -1,13 +1,17 @@
 name: Distros
 
 # Debian and Fedora as a new user meets them: Quickshell installed the way docs/install.md says, then the installer's
-# plan, the doctor and the QML type-check. Its own workflow: a sid or COPR breakage should not block a release.
+# plan, the doctor and the QML type-check; and the Nix flake's own checks. Its own workflow: a sid, COPR or
+# nixos-unstable breakage should not block a release.
 on:
   push:
     branches: [main]
     paths:
       - "scripts/**"
       - "docs/install.md"
+      - "flake.nix"
+      - "flake.lock"
+      - "nix/**"
       - ".github/workflows/distros.yml"
   schedule:
     - cron: "41 6 * * 1"
@@ -84,3 +88,19 @@ jobs:
           path: /tmp/distro-*.log
           if-no-files-found: ignore
           retention-days: 7
+
+  nix:
+    name: Nix flake
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      # the package, its launcher and unit, the Home Manager module, and the QML type-check against the locked
+      # nixpkgs' Quickshell and Qt
+      - name: Check the flake
+        run: nix flake check -L --no-update-lock-file
