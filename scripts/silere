@@ -187,7 +187,7 @@ run_shell() {
         exit 0
     fi
     if [ "$startup" -eq 0 ] && other="$(other_shell)"; then
-        die "Silere is already running from $(dirname "$other"); silere use switches to this checkout"
+        die "Silere is already running from $(dirname "$other"); $(switch_hint "$other")"
     fi
 
     # a note for someone at a terminal: under the service it only reached the journal, at every login and restart
@@ -326,6 +326,12 @@ other_shell() {
     done <<< "$paths"
     [ -n "$found" ] || return 1
     printf '%s\n' "$found"
+}
+
+# what to do about that other copy: a package decides which copy runs, so it can only name the other one's own stop
+switch_hint() { # <other shell.qml>
+    if is_packaged; then printf '%s/scripts/silere stop stops it' "$(dirname "$1")"
+    else printf 'silere use switches to this checkout'; fi
 }
 
 IPC_QML="$ROOT/shell.qml"
@@ -557,7 +563,7 @@ restart_shell() {
     old_pid="$(running_pid)" || old_pid=""
     # restarting here would leave the other copy on screen and start a second bar beside it
     if [ -z "$old_pid" ] && ! _silere_unit_owns_shell "$ROOT" && other="$(other_shell)"; then
-        die "the shell on screen runs from $(dirname "$other"), not $ROOT; silere use switches to this checkout"
+        die "the shell on screen runs from $(dirname "$other"), not $ROOT; $(switch_hint "$other")"
     fi
     if _silere_unit_owns_shell "$ROOT"; then
         systemctl --user is-active --quiet silere-shell.service 2>/dev/null \
@@ -919,8 +925,8 @@ case "$command_name" in
                 printf 'Shell started at revision #%s. Run silere restart to load this checkout.\n' "${launch_revision:0:8}"
             fi
         elif other="$(other_shell)"; then
-            printf 'Shell: %srunning from another copy%s, %s; silere use switches to this one\n' \
-                "$YELLOW" "$R" "$(dirname "$other")"
+            printf 'Shell: %srunning from another copy%s, %s; %s\n' \
+                "$YELLOW" "$R" "$(dirname "$other")" "$(switch_hint "$other")"
         else
             printf 'Shell: %snot running%s\n' "$RED" "$R"
         fi

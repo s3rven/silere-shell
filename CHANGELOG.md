@@ -55,6 +55,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- With the Nix or AUR package, `silere status`, `run` and `restart` name another running copy's own `silere stop`
+  instead of `silere use`, which a package refuses.
 - Persistent Chromium web notifications respect Do Not Disturb and muted apps. A reminder still stays up until dismissed when allowed.
 - Web notifications from Chrome and the browsers built on it show the site after the browser's name, instead of as
   the first two lines of the message, and leave out the browser's Settings button.
