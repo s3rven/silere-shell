@@ -32,16 +32,21 @@ PanelWindow {
             Math.max(bar._screenH * ShellSettings.barWidth, bar._minimumLength)))
         : bar.height
     readonly property real radius: bar.floating ? Math.min(ShellSettings.barRadius, bar.thickness / 2) : 0
+    // against the screen edge (no edge gap) its corners there are square and its outline runs on past the edge, as a top
+    // bar's does against the top
+    readonly property bool edgeFlush: bar.inset < 0.5
+    readonly property int _bleed: bar.edgeFlush && bar.floating ? Math.ceil(bar.radius) + 2 : 0
     readonly property real lineAlpha: Math.min(0.9, (ShellSettings.neutralTheme ? 0.22 : 0.28) * ShellSettings.barLineStrength)
-    // room past the surface for its shadow, as the top bar keeps below itself
+    // room past the surface for its shadow, and for the details shown beside a hovered widget
     readonly property int effectPad: 36
+    readonly property int detailRoom: 360
 
     Component.onCompleted: OverlayCoordinator.addBar(bar)
     Component.onDestruction: OverlayCoordinator.removeBar(bar)
 
     anchors { top: true; bottom: true; left: !bar.onRight; right: bar.onRight }
     exclusiveZone: bar.concealed && !Compositor.overviewIsLive ? 0 : bar.thickness + bar.inset
-    implicitWidth: 4 * Math.ceil((bar.thickness + bar.inset + bar.effectPad) / 4)
+    implicitWidth: 4 * Math.ceil((bar.thickness + bar.inset + Math.max(bar.effectPad, bar.detailRoom)) / 4)
 
     // where the bar takes clicks, in screen coordinates: the surface and the gap between it and the screen's edge
     readonly property real _windowX: bar.onRight ? (bar.targetScreen ? bar.targetScreen.width : 0) - bar.width : 0
@@ -62,7 +67,10 @@ PanelWindow {
     ContextMenuGuard {}
     BackgroundEffect.blurRegion: Region {
         item: ShellSettings.surfaceBlur && Theme.panelOpacity < 1 && !bar.concealed ? surface : null
-        radius: Math.round(bar.radius)
+        topLeftRadius: bar.edgeFlush && !bar.onRight ? 0 : Math.round(bar.radius)
+        bottomLeftRadius: bar.edgeFlush && !bar.onRight ? 0 : Math.round(bar.radius)
+        topRightRadius: bar.edgeFlush && bar.onRight ? 0 : Math.round(bar.radius)
+        bottomRightRadius: bar.edgeFlush && bar.onRight ? 0 : Math.round(bar.radius)
     }
 
     Item {
@@ -75,8 +83,16 @@ PanelWindow {
         visible: opacity > 0.001
         MotionBehavior on opacity { NumberAnimation { duration: Motion.ms(170); easing.type: Easing.OutCubic } }
 
-        Loader {
+        // what draws the surface reaches past an edge it touches, so its rounded corners never notch the screen edge
+        Item {
+            id: _backdrop
             anchors.fill: parent
+            anchors.leftMargin: bar.onRight ? 0 : -bar._bleed
+            anchors.rightMargin: bar.onRight ? -bar._bleed : 0
+        }
+
+        Loader {
+            anchors.fill: _backdrop
             active: ShellSettings.barShadow && bar.floating
             sourceComponent: FloatingShadow {
                 hollow: Theme.panel.a < 0.999
@@ -89,14 +105,14 @@ PanelWindow {
         }
 
         Rectangle {
-            anchors.fill: parent
+            anchors.fill: _backdrop
             radius: bar.radius
             antialiasing: bar.radius > 0
             color: Theme.panel
         }
 
         Loader {
-            anchors.fill: parent
+            anchors.fill: _backdrop
             active: ShellSettings.barBorderVisible && bar.floating
             sourceComponent: OutlineBorder {
                 radius: bar.radius
@@ -116,7 +132,8 @@ PanelWindow {
         Item {
             id: _zones
             anchors.fill: parent
-            readonly property int pad: 6
+            // as far from the bar's ends as a top bar's widgets sit from its sides, less the pill's own padding
+            readonly property int pad: Math.max(6, Settings.hPad - Metrics.pillPadFor(ShellSettings.barCompact) - 4)
             readonly property real minimumLength: _top.height + _middle.height + _end.height + 4 * pad
 
             SideZone {
@@ -144,6 +161,76 @@ PanelWindow {
     }
 
     readonly property bool _active: !bar.concealed
+
+    // a reading a top bar shows inside the pill shows here, beside the hovered widget
+    readonly property Item _hoverSlot: _top.hoveredSlot ?? _middle.hoveredSlot ?? _end.hoveredSlot
+    readonly property Item _hoverItem: _top.hoveredItem ?? _middle.hoveredItem ?? _end.hoveredItem
+    readonly property string _detail: {
+        const it = bar._hoverItem
+        if (!it) return ""
+        const d = it.sideDetail ?? it.text
+        return typeof d === "string" ? d.trim() : ""
+    }
+    property bool _dwelled: false
+    on_HoverSlotChanged: {
+        if (bar._hoverSlot) {
+            bar._placeDetail()
+            _detailDwell.restart()
+        } else {
+            _detailDwell.stop()
+            bar._dwelled = false
+        }
+    }
+    // taken when the pointer arrives and again as the label shows: a widget above can still be folding away
+    function _placeDetail(): void {
+        const slot = bar._hoverSlot
+        if (slot) _flyout.slotY = slot.mapToItem(surface, 0, 0).y + surface.y + (slot.height - _flyout.height) / 2
+    }
+    // as long as a pill takes to reveal its reading on a top bar
+    Timer {
+        id: _detailDwell
+        interval: 80
+        onTriggered: {
+            bar._placeDetail()
+            bar._dwelled = true
+        }
+    }
+    readonly property bool _detailShown: bar._dwelled && bar._detail.length > 0 && !bar.concealed
+        && !OverlayCoordinator.anyOpen
+
+    Item {
+        id: _flyout
+        property real slotY: 0
+        width: Math.ceil(_label.implicitWidth) + 20
+        height: Metrics.barRowHeight
+        x: bar.onRight ? surface.x - 8 - width : surface.x + surface.width + 8
+        y: Math.round(_flyout.slotY)
+        opacity: bar._detailShown ? 1 : 0
+        visible: opacity > 0.001
+        MotionBehavior on opacity { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+        MotionBehavior on y {
+            gate: _flyout.opacity > 0.5
+            NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Metrics.hoverRadiusFor(height)
+            antialiasing: true
+            color: Theme.popup
+        }
+        OutlineBorder {
+            radius: Metrics.hoverRadiusFor(_flyout.height)
+            outlineColor: Theme.outline
+        }
+        ShellText {
+            id: _label
+            anchors.centerIn: parent
+            text: bar._detail
+            color: Theme.text
+            font.pixelSize: Settings.fontLabel
+        }
+    }
 
     // a row of its own turned to run down the bar; what it draws upright turns back inside it
     component Turned: Item {

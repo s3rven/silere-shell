@@ -18,8 +18,10 @@ Rectangle {
 
     anchors.centerIn: parent
     width: parent ? parent.width - cap._inset * 2 : 0
-    height: Metrics.barRowHeight - cap._inset * 2
-    radius: Metrics.hoverRadiusFor(height)
+    // a row high; down a side bar a widget can be taller than a row (the stacked clock), and the capsule covers it
+    height: (Metrics.barVertical && parent ? Math.max(Metrics.barRowHeight, parent.height) : Metrics.barRowHeight)
+        - cap._inset * 2
+    radius: Metrics.hoverRadiusFor(Math.min(width, height))
     color: cap.pressed ? Theme.barPressed : cap.selected ? Theme.barSelected : Theme.barHover
     opacity: cap.hot || cap.pressed || cap.selected ? 1 : 0
     visible: opacity > 0.001

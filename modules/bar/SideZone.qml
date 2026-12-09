@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../../config"
+import "../../services"
 
 // one zone of a side bar, top to bottom: the same widgets and the same rules for which show as a top bar's zone
 Column {
@@ -9,7 +10,12 @@ Column {
 
     required property var orderKeys
     required property var widgetComponents
-    spacing: 2
+    // the gap between widgets, as Settings › Bar › Spacing sets it for a top bar
+    spacing: Metrics.widgetGapFor(ShellSettings.barCompact)
+
+    // the widget under the pointer and its slot, for the details shown beside the bar
+    property Item hoveredSlot: null
+    property Item hoveredItem: null
 
     readonly property WidgetGate _gate: WidgetGate {}
 
@@ -25,6 +31,18 @@ Column {
             width: zone.width
             height: shown ? Metrics.snap4Up(_loader.item.height) : 0
             visible: shown
+
+            HoverHandler {
+                onHoveredChanged: {
+                    if (hovered) {
+                        zone.hoveredSlot = _slot
+                        zone.hoveredItem = _loader.item
+                    } else if (zone.hoveredSlot === _slot) {
+                        zone.hoveredSlot = null
+                        zone.hoveredItem = null
+                    }
+                }
+            }
 
             Loader {
                 id: _loader

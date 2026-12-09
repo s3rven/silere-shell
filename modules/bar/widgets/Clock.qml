@@ -289,6 +289,9 @@ Item {
         }
     }
 
+    // the date and weather a side bar's stacked clock has no room for
+    readonly property string sideDetail: DateTime.cachedWeekday + " " + DateTime.cachedMonthDay
+        + (root._weather.length > 0 ? " · " + root._weather : "")
     readonly property string accessibleName: "Clock, " + DateTime.cachedHour + ":" + DateTime.cachedMinute
         + (DateTime.cachedAmPm.length > 0 ? " " + DateTime.cachedAmPm : "")
         + ", " + DateTime.cachedWeekday + " " + DateTime.cachedMonthDay

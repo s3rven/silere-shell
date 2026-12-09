@@ -68,13 +68,16 @@ Item {
     readonly property bool hovered: root.hoverEnabled && _pillHover.hovered
     readonly property bool expanded: root.hoverEnabled && hoverActive
     // the reading shows at rest unless values wait for a hover; a function, as a derived property fed a text binding a stale frame
-    function valueShown(): bool { return !Metrics.barVertical && (!ShellSettings.valuesOnHover || root.expanded) }
+    // down a side bar a reading shows beside it while hovered, never inside the glyph-wide pill
+    function valueShown(): bool { return Metrics.barVertical ? root.expanded : !ShellSettings.valuesOnHover || root.expanded }
+    // what a side bar shows beside the pill while it is hovered
+    property string sideDetail: root.text
 
     property bool   pressed: false
     readonly property bool visualPressed: pressed && root.hoverEnabled
 
     signal activated()
-    // right-click, for the app that owns the pill's subject, as the volume pill opens the mixer
+    // right-click, for the app that owns the pill's subject, as the network pill opens its editor
     property bool   hasSecondary: false
     signal secondaryActivated()
 

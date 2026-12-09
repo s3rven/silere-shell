@@ -153,6 +153,7 @@ Pill {
             reserve: root.valueShown() && width > 0 ? p.reserve : "", color: root._levelTint(p.level, p.ready),
             ring: root._rings ? p.ring : -1, ringColor: root._ringTint(p.level) }
     })
+    sideDetail: root._parts.map(p => p.glyph + " " + p.value).join("  ")
     accessibleName: "System, " + root._parts.map(p => p.spoken).join(", ")
         + (root.severity === 2 ? ", critical" : root.severity === 1 ? ", high" : "")
 
