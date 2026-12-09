@@ -8606,7 +8606,15 @@ ShellRoot {
                 && ShellSettings._defaults.osdTimeout === 5000 && ShellSettings.osdTimeout === 3000
                 && declaredSaved.osdTimeout === 3000 && ShellSettings._defaults.barHeight === builtIn.barHeight,
             "defaults.json moves an untouched default, keeps the user's own value and leaves out what it cannot use")
+        ShellSettings._declareDefaults(JSON.stringify({ barWidgetOrderLeft: "clock" }))
+        ShellSettings.resetBarWidgets()
+        const declaredOrder = JSON.parse(ShellSettings._serialize())
+        root._check(ShellSettings.barWidgetOrderLeftKeys.indexOf("clock") >= 0
+                && ShellSettings.barWidgetOrderRightKeys.indexOf("clock") < 0
+                && !("barWidgetOrderLeft" in declaredOrder) && !("barWidgetOrderRight" in declaredOrder),
+            "a declared widget order that leaves widgets out still reads as the default after a reset")
         ShellSettings._defaults = builtIn
+        ShellSettings.resetBarWidgets()
         ShellSettings.setValue("showSeconds", builtIn.showSeconds)
         ShellSettings.setValue("osdTimeout", builtIn.osdTimeout)
         const settingsStore = ShellSettings._persistence

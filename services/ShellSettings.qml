@@ -1016,19 +1016,29 @@ Singleton {
             console.warn("silere-shell: defaults.json is not usable, so the built-in defaults stand:", String(e))
             return
         }
-        const defaults = Object.assign({}, root._defaults)
+        const values = {}
         const ignored = []
         for (const key in declared) {
             if (key === "__version") continue
             const s = root.schemaFor(key)
             const c = s ? root._coerced(s, declared[key]) : { ok: false }
-            if (!c.ok) {
-                ignored.push(key)
-                continue
-            }
+            if (c.ok) values[key] = c.value
+            else ignored.push(key)
+        }
+        // an order is kept as the order setter writes it, or a reset would read as a change and save the filled-in one
+        if ("barWidgetOrderLeft" in values || "barWidgetOrderCenter" in values || "barWidgetOrderRight" in values) {
+            const d = root._defaults
+            const order = root._normaliseBarWidgetLayout(values.barWidgetOrderLeft ?? d.barWidgetOrderLeft,
+                values.barWidgetOrderCenter ?? d.barWidgetOrderCenter, values.barWidgetOrderRight ?? d.barWidgetOrderRight)
+            values.barWidgetOrderLeft = order.left.join(",")
+            values.barWidgetOrderCenter = order.center.join(",")
+            values.barWidgetOrderRight = order.right.join(",")
+        }
+        const defaults = Object.assign({}, root._defaults)
+        for (const key in values) {
             // a value already moved off its default is the user's, not the old default's
-            if (root._sameValue(root[key], defaults[key])) root[key] = c.value
-            defaults[key] = c.value
+            if (root._sameValue(root[key], defaults[key])) root[key] = values[key]
+            defaults[key] = values[key]
         }
         root._defaults = defaults
         if (ignored.length > 0)
