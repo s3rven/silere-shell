@@ -22,7 +22,8 @@ settings file carries its own `__version` and migrates separately.
 - A Nix flake with a package and a Home Manager module, `programs.silere-shell`, that starts Silere with your session.
 - `~/.config/silere-shell/defaults.json` sets Silere's defaults for a configuration manager, and the Home Manager
   module writes it from `programs.silere-shell.settings`. Settings still saves your own changes, and a reset goes
-  back to the declared defaults.
+  back to the declared defaults. A read-only `settings.json`, such as a Home Manager link, now says so in Settings
+  and points there, instead of "Could not save settings".
 - On niri, Settings › System › Keybinds offers Silere's shortcuts as niri binds to copy.
 - Quiet hours can be paused from Home's Do Not Disturb options and from the Notifications page, not only Quick actions.
 - On a computer without a battery, Home shows a wireless mouse or keyboard's charge, and its fold lists each one.

@@ -1120,7 +1120,11 @@ Singleton {
             if (root._undoUnsaved) root._spendResetBackup()
         }
         onSaveFailed: error => {
-            root._writeError = "Could not save settings. Changes may be lost."
+            // a Home Manager link is read-only by design, so name where its values belong instead
+            root._writeError = error === FileViewError.PermissionDenied
+                ? "settings.json is read-only, so changes last until Silere restarts. A configuration manager's "
+                    + "defaults go in defaults.json."
+                : "Could not save settings. Changes may be lost."
             console.warn("silere-shell: failed to save settings.json:", error)
         }
     }

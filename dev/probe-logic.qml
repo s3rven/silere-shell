@@ -8638,6 +8638,10 @@ ShellRoot {
             settingsStore.writePaused = pausedWas
             settingsStore._reloading = reloadingWas
         }
+        settingsStore.saveFailed(FileViewError.PermissionDenied)
+        root._check(ShellSettings.settingsError.indexOf("defaults.json") > 0,
+            "a read-only settings.json (a Home Manager link) names defaults.json instead of a bare save failure")
+        ShellSettings._writeError = ""
         const trayWas = ShellSettings.trayWidget
         const readErrorWas = ShellSettings._readError
         ShellSettings.trayWidget = false
