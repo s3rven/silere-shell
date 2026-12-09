@@ -50,6 +50,7 @@ Row {
                 ShellText {
                     anchors.centerIn: parent
                     anchors.alignWhenCentered: false
+                    rotation: Metrics.barVertical ? -90 : 0
                     text: appIcon.app?.fallback || "?"
                     color: Theme.barSubtext
                     font.pixelSize: Math.max(9, Math.round(root.iconSize * 0.68))
@@ -80,6 +81,7 @@ Row {
     ShellText {
         objectName: "workspace-app-overflow"
         anchors.verticalCenter: parent.verticalCenter
+        rotation: Metrics.barVertical ? -90 : 0
         visible: root.overflowCount > 0
         width: Metrics.workspaceOverflowWidthFor(root.overflowCount, root.iconSize)
         text: root.overflowCount > 9 ? "9+" : "+" + root.overflowCount

@@ -773,6 +773,7 @@ Item {
         property string _lastMode: ""
         show: root._mode.length > 0
         visible: root._modeShown
+        rotation: Metrics.barVertical ? -90 : 0
         glyph: "󰌌"
         glyphColor: Theme.barAccentMark
         text: root._mode.length > 0 ? root._mode : modeChip._lastMode

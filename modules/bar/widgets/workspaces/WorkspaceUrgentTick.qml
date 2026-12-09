@@ -96,6 +96,8 @@ Item {
     ShellText {
         id: _label
         anchors.centerIn: parent
+        // a side bar turns the strip; the arrow and number stay upright
+        rotation: Metrics.barVertical ? -90 : 0
         text: (root._shownBefore ? "‹ " : "› ") + (root.targetLabel.length > 0 ? root.targetLabel : root.targetWs)
         font.pixelSize: Settings.fontLabel
         color: Theme.barInk(Theme.barWarning, true)
