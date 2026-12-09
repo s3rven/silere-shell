@@ -170,7 +170,7 @@ PanelWindow {
         if (!it) return ""
         const d = it.sideDetail ?? it.text
         // a reading already standing under the glyph needs no label repeating it
-        if (typeof d !== "string" || (it.sideValueShown === true && d === it.text)) return ""
+        if (typeof d !== "string" || (it.sideValueShown === true && d === it.sideValueText)) return ""
         return d.trim()
     }
     property bool _dwelled: false

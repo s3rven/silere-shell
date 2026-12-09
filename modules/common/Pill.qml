@@ -73,8 +73,11 @@ Item {
     property string sideDetail: root.text
     // down a side bar a reading short enough for the bar's width stands under the glyph, where a top bar's stands
     // beside it; a longer one shows only beside the bar while hovered
-    readonly property bool sideValueShown: Metrics.barVertical && root.hasText
+    readonly property bool sideValueShown: Metrics.barVertical && root.sideValueText.length > 0
         && Math.ceil(_sideValue.implicitWidth) <= Metrics.barHeight - 2
+    // the reading alone: what a hover adds after a " · " (a battery's time left, a muted output's battery) shows beside
+    // the bar, so the reading under the glyph holds still under the pointer
+    readonly property string sideValueText: Metrics.barVertical ? root.text.split(" · ")[0] : ""
     readonly property int _sideValueH: root.sideValueShown ? Math.ceil(_sideValue.implicitHeight) - 2 : 0
 
     property bool   pressed: false
@@ -665,7 +668,7 @@ Item {
         visible: root.sideValueShown
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.pillH - 4
-        text: Metrics.barVertical ? root.text : ""
+        text: root.sideValueText
         color: root._hoverTextColor
         font.pixelSize: Settings.fontCaption
     }
