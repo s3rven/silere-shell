@@ -68,10 +68,14 @@ Item {
     readonly property bool hovered: root.hoverEnabled && _pillHover.hovered
     readonly property bool expanded: root.hoverEnabled && hoverActive
     // the reading shows at rest unless values wait for a hover; a function, as a derived property fed a text binding a stale frame
-    // down a side bar a reading shows beside it while hovered, never inside the glyph-wide pill
-    function valueShown(): bool { return Metrics.barVertical ? root.expanded : !ShellSettings.valuesOnHover || root.expanded }
+    function valueShown(): bool { return !ShellSettings.valuesOnHover || root.expanded }
     // what a side bar shows beside the pill while it is hovered
     property string sideDetail: root.text
+    // down a side bar a reading short enough for the bar's width stands under the glyph, where a top bar's stands
+    // beside it; a longer one shows only beside the bar while hovered
+    readonly property bool sideValueShown: Metrics.barVertical && root.hasText
+        && Math.ceil(_sideValue.implicitWidth) <= Metrics.barHeight - 2
+    readonly property int _sideValueH: root.sideValueShown ? Math.ceil(_sideValue.implicitHeight) - 2 : 0
 
     property bool   pressed: false
     readonly property bool visualPressed: pressed && root.hoverEnabled
@@ -300,7 +304,7 @@ Item {
         }
     }
 
-    implicitHeight: Math.max(pillH, parent ? parent.height : 0)
+    implicitHeight: Metrics.barVertical ? root.pillH + root._sideValueH : Math.max(pillH, parent ? parent.height : 0)
     // only while it eases open into wider text, or the scan sweeps in from off-pill; a standing clip node breaks batching
     clip: _contentScan.active || _ghostEl.visible || row.x < 0 || row.x + row.width > width
 
@@ -376,7 +380,8 @@ Item {
         x: root.collapsed || root._unfolding
             ? Math.round(Math.min((parent.width - width) / 2, root.horizontalPadding))
             : root.horizontalPadding
-        height: parent.height
+        // down a side bar the glyph keeps its row and the reading stands under it
+        height: Metrics.barVertical ? root.pillH : parent.height
         // with several readings each part carries the gap before it, so the gap glides with its reading: a Row adds or
         // drops its spacing at once as a box crosses zero width, and each ring after a closing reading stepped 5 px
         spacing: root._glideReadings ? 0 : root._gap
@@ -652,6 +657,17 @@ Item {
                 }
             }
         }
+    }
+
+    // after the row: a probe finds the row as the first child that lays out, and Text lays out too
+    ShellText {
+        id: _sideValue
+        visible: root.sideValueShown
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.pillH - 4
+        text: Metrics.barVertical ? root.text : ""
+        color: root._hoverTextColor
+        font.pixelSize: Settings.fontCaption
     }
 
     HoverHandler {

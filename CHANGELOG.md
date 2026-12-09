@@ -15,8 +15,9 @@ settings file carries its own `__version` and migrates separately.
 
 - The bar can run down the left or right edge (Settings › Bar › Layout › Position). Its widgets show their icons,
   the clock stacks the hour over the minute, and the menu, calendar, dropdowns and quick actions open beside it,
-  grown from the widget you clicked. Hovering a widget shows its reading beside the bar (volume, the system
-  readings, the clock's date and weather), its widgets keep the gap Settings › Bar › Spacing sets, and with no edge
+  grown from the widget you clicked. A short reading stands under its icon, always or on hover as Reveal values on
+  hover says, a folded tray unfolds on hover as on a top bar, and hovering a widget shows a longer reading beside the
+  bar (the system readings, the clock's date and weather), its widgets keep the gap Settings › Bar › Spacing sets, and with no edge
   gap its corners against the screen are square. With the OSD set to show in the bar, it shows as its own card. The window and track titles, the underline and the visualizer stay on top and
   bottom bars. New, so expect rough edges.
 

@@ -169,7 +169,9 @@ PanelWindow {
         const it = bar._hoverItem
         if (!it) return ""
         const d = it.sideDetail ?? it.text
-        return typeof d === "string" ? d.trim() : ""
+        // a reading already standing under the glyph needs no label repeating it
+        if (typeof d !== "string" || (it.sideValueShown === true && d === it.text)) return ""
+        return d.trim()
     }
     property bool _dwelled: false
     on_HoverSlotChanged: {
@@ -238,6 +240,13 @@ PanelWindow {
         default property alias inner: _turn.data
         readonly property Item turnedItem: _turn.children.length > 0 ? _turn.children[0] : null
         readonly property bool layoutVisible: turnedItem ? (turnedItem.layoutVisible ?? turnedItem.show ?? true) : false
+        // the zone's hold, handed on to the row inside: it unfolds a folded tray
+        property bool holdOpen: false
+        Binding {
+            target: _turned.turnedItem && _turned.turnedItem.holdOpen !== undefined ? _turned.turnedItem : null
+            property: "holdOpen"
+            value: _turned.holdOpen
+        }
         width: bar.thickness
         height: turnedItem ? Math.ceil(turnedItem.implicitWidth) : 0
         Item {
@@ -253,16 +262,16 @@ PanelWindow {
     Component { id: _cTray;       Turned { TrayWidget { anchors.fill: parent; screen: bar.targetScreen; barActive: bar._active } } }
     Component { id: _cIndicators; IndicatorsWidget { screen: bar.targetScreen; barActive: bar._active } }
     Component { id: _cClock;      Clock { screen: bar.targetScreen; barActive: bar._active } }
-    Component { id: _cShellUpdate; ShellUpdateWidget { height: Metrics.barRowHeight; screen: bar.targetScreen; barActive: bar._active } }
-    Component { id: _cUpdates;     UpdatesWidget { height: Metrics.barRowHeight; screen: bar.targetScreen; barActive: bar._active } }
-    Component { id: _cNetwork;     NetworkWidget { height: Metrics.barRowHeight; screen: bar.targetScreen; barActive: bar._active } }
-    Component { id: _cBluetooth;   BluetoothWidget { height: Metrics.barRowHeight; screen: bar.targetScreen; barActive: bar._active } }
-    Component { id: _cSystem;      SystemWidget { height: Metrics.barRowHeight; screen: bar.targetScreen; barActive: bar._active } }
-    Component { id: _cKeyboard;    KeyboardWidget { height: Metrics.barRowHeight; screen: bar.targetScreen; barActive: bar._active } }
-    Component { id: _cVolume;      Volume { height: Metrics.barRowHeight; screen: bar.targetScreen; barActive: bar._active } }
-    Component { id: _cMic;         MicWidget { height: Metrics.barRowHeight; barActive: bar._active } }
-    Component { id: _cBrightness;  BrightnessWidget { height: Metrics.barRowHeight; screen: bar.targetScreen; barActive: bar._active } }
-    Component { id: _cBattery;     BatteryWidget { height: Metrics.barRowHeight; screen: bar.targetScreen; barActive: bar._active } }
+    Component { id: _cShellUpdate; ShellUpdateWidget { screen: bar.targetScreen; barActive: bar._active } }
+    Component { id: _cUpdates;     UpdatesWidget { screen: bar.targetScreen; barActive: bar._active } }
+    Component { id: _cNetwork;     NetworkWidget { screen: bar.targetScreen; barActive: bar._active } }
+    Component { id: _cBluetooth;   BluetoothWidget { screen: bar.targetScreen; barActive: bar._active } }
+    Component { id: _cSystem;      SystemWidget { screen: bar.targetScreen; barActive: bar._active } }
+    Component { id: _cKeyboard;    KeyboardWidget { screen: bar.targetScreen; barActive: bar._active } }
+    Component { id: _cVolume;      Volume { screen: bar.targetScreen; barActive: bar._active } }
+    Component { id: _cMic;         MicWidget { barActive: bar._active } }
+    Component { id: _cBrightness;  BrightnessWidget { screen: bar.targetScreen; barActive: bar._active } }
+    Component { id: _cBattery;     BatteryWidget { screen: bar.targetScreen; barActive: bar._active } }
 
     readonly property var _widgetComponents: ({
         workspaces: _cWorkspaces, tray: _cTray, indicators: _cIndicators, clock: _cClock,

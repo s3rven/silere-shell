@@ -29,7 +29,7 @@ Grid {
             id: pill
             required property string modelData
             readonly property var mark: Indicators.items.find(i => i.name === modelData) ?? { glyph: "", label: "" }
-            height: Metrics.barVertical ? Metrics.barRowHeight : root.height
+            height: Metrics.barVertical ? pill.implicitHeight : root.height
             compact: root.compact
             barActive: root.barActive
             glyph: mark.glyph

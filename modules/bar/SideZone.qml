@@ -17,6 +17,17 @@ Column {
     property Item hoveredSlot: null
     property Item hoveredItem: null
 
+    // as in a top bar's zone, the pointer anywhere over the zone holds open the widget it last settled on: that is
+    // what unfolds a folded tray, and a detail closing never slides the next widget out from under the pointer
+    readonly property bool _pointerInside: _zoneHover.hovered || _leaveGrace.running
+    property string _heldKey: ""
+    on_PointerInsideChanged: if (!_pointerInside) _heldKey = ""
+    HoverHandler {
+        id: _zoneHover
+        onHoveredChanged: if (hovered) _leaveGrace.stop(); else _leaveGrace.restart()
+    }
+    Timer { id: _leaveGrace; interval: 200 }
+
     readonly property WidgetGate _gate: WidgetGate {}
 
     Repeater {
@@ -37,11 +48,22 @@ Column {
                     if (hovered) {
                         zone.hoveredSlot = _slot
                         zone.hoveredItem = _loader.item
-                    } else if (zone.hoveredSlot === _slot) {
-                        zone.hoveredSlot = null
-                        zone.hoveredItem = null
+                        _claim.restart()
+                    } else {
+                        _claim.stop()
+                        if (zone.hoveredSlot === _slot) {
+                            zone.hoveredSlot = null
+                            zone.hoveredItem = null
+                        }
                     }
                 }
+            }
+            // settled on, not passed over on the way to another: as long as a pill's reveal waits
+            Timer { id: _claim; interval: 80; onTriggered: zone._heldKey = _slot.modelData }
+            Binding {
+                target: _loader.item && _loader.item.holdOpen !== undefined ? _loader.item : null
+                property: "holdOpen"
+                value: zone._pointerInside && zone._heldKey === _slot.modelData
             }
 
             Loader {
