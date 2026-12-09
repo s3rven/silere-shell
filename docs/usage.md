@@ -62,6 +62,10 @@ other keybind can run `silere menu`.
   each bar shows the workspaces your Hyprland rules give its screen (`workspace = 6, monitor:DP-2`), opened or not.
 - A crowded bar shortens window and media titles first. Compact widgets and Auto tighten under
   Settings › Bar › Spacing set the density.
+- The bar can also run down the left or right edge (Settings › Bar › Layout › Position, new in this release). There
+  the widgets show their icons only, with their readings in their dropdowns, the clock stacks the hour over the
+  minute, and the window and track titles, the underline and the visualizer are left out. Height sets how wide it
+  is, and Width how much of the screen's height a floating one runs. Its popups open beside it.
 
 ## Keyboard
 

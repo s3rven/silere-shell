@@ -518,7 +518,7 @@ Singleton {
         { k: "barShadow",           t: "bool", sec: "theme", l: "Shell shadows" },
         { k: "barShadowStrength",   t: "real", min: 0.3,  max: 1.6, sec: "theme", l: "Depth" },
         { k: "barAccentPills",      t: "bool", sec: "theme", l: "Accent widget icons" },
-        { k: "barPosition",         t: "enum", vals: ["top", "bottom"], sec: "surface", l: "Position" },
+        { k: "barPosition",         t: "enum", vals: ["top", "bottom", "left", "right"], sec: "surface", l: "Position" },
         { k: "barOpacity",          t: "real", min: 0.4,  max: 1.0, sec: "theme", l: "Bar opacity" },
         { k: "surfaceBlur",         t: "bool", sec: "theme", l: "Background blur" },
         { k: "popupMatchBarOpacity", t: "bool", sec: "theme", l: "Popups match bar opacity" },

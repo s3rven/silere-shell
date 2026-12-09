@@ -11,6 +11,13 @@ settings file carries its own `__version` and migrates separately.
 
 ## [Unreleased]
 
+### Added
+
+- The bar can run down the left or right edge (Settings › Bar › Layout › Position). Its widgets show their icons,
+  the clock stacks the hour over the minute, and the menu, calendar, dropdowns and quick actions open beside it,
+  grown from the widget you clicked. The window and track titles, the underline and the visualizer stay on top and
+  bottom bars. New, so expect rough edges.
+
 ### Changed
 
 - The release notes under Settings › System › Overview, where the "updated" notice leads, open with the release's

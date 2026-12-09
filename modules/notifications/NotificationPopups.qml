@@ -57,7 +57,8 @@ PanelWindow {
         targetScreen ? targetScreen.width - 24 - _shadowPad : 400))
     readonly property bool _hasBar: Metrics.barPresent(targetScreen)
     readonly property real _barSideGap: _hasBar && targetScreen ? Metrics.barSideGapOn(targetScreen, targetScreen.width) : 0
-    readonly property real _edgeMargin: ShellSettings.barFloating && _hasBar ? Math.max(0, _barSideGap) : 10
+    // under a floating top bar the stack lines up with the bar's end; beside a side bar it keeps clear of the bar instead
+    readonly property real _edgeMargin: ShellSettings.barFloating && _hasBar && !Metrics.barVertical ? Math.max(0, _barSideGap) : 10
     readonly property int _barClearance: Metrics.popupClearanceOn(targetScreen, 6)
     readonly property int _availableH: targetScreen
         ? Math.max(64, Math.floor(targetScreen.height - _barClearance - 12)) : 640
@@ -207,8 +208,10 @@ PanelWindow {
     margins {
         top:    win._barBottom ? 6 : Metrics.popupClearanceOn(win.targetScreen, 2)
         bottom: win._barBottom ? Metrics.popupClearanceOn(win.targetScreen, 2) : 0
-        right: win._pos === "top-right" ? Math.max(0, win._edgeMargin - win._shadowPad) : 0
-        left:  win._left              ? Math.max(0, win._edgeMargin - win._shadowPad) : 0
+        right: win._pos === "top-right" ? Math.max(0, win._edgeMargin - win._shadowPad)
+            + Metrics.barSideClearanceOn(win.targetScreen, true, 0) : 0
+        left:  win._left              ? Math.max(0, win._edgeMargin - win._shadowPad)
+            + Metrics.barSideClearanceOn(win.targetScreen, false, 0) : 0
     }
     mask: Region { item: outerCol }
     // the mask spans the whole column, so the window's empty top corner takes clicks too

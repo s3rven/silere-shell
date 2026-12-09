@@ -19,13 +19,13 @@ AnchoredPopupState {
             root.close()
             return
         }
-        const point = source ? source.mapToItem(null, source.width / 2, 0) : null
+        const along = Metrics.barAnchorOf(source)
         // close first, as the tray does stepping between apps: the card must not move with the old rows in it
         OverlayCoordinator.swap(() => {
             if (root.open) root.close()
             root.kind = which
             root.barBottom = Metrics.barAtBottom
-            root.openAt(point && isFinite(point.x) ? point.x : 10, screen, source)
+            root.openAt(isFinite(along) ? along : 10, screen, source)
         })
     }
 }

@@ -35,9 +35,9 @@ Item {
     readonly property bool _anchorFallbackBar: !!root.screen && root.screen.name === Monitors.overlayBarName
 
     function _syncMenuAnchor(): void {
-        const pt = root.mapToItem(null, marker.centerX, 0)
-        if (!isFinite(pt.x)) return
-        root.menuAnchorX = pt.x
+        const along = Metrics.barAlong(root, marker.centerX, root.height / 2)
+        if (!isFinite(along)) return
+        root.menuAnchorX = along
         root._publishFallbackAnchor()
     }
     // only for an open no widget holds: this runs as the menu opens, and over the network icon's anchor it sent the

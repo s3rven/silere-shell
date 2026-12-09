@@ -68,12 +68,12 @@ programs when the battery, network, media, workspace or theme changes.
 
 There is no `style.css`. Settings › Appearance › Theme takes the colours from your wallpaper through Matugen or
 from an accent you pick, and holds the bar's opacity, blur and shadow. Settings › Bar has what `position`,
-`height`, `margin` and `spacing` did: top or bottom, height, a floating bar (how it starts) or one docked to the
+`height`, `margin` and `spacing` did: top, bottom, left or right, height, a floating bar (how it starts) or one docked to the
 edge, its width and corners, its border, and the gaps between widgets. Changes apply as you make them, so there is no reload signal. Fonts and
 sizes are under Settings › Appearance › Interface.
 
 Silere draws one bar per screen. Settings › System › Devices picks which screens get one, as `"output"` did; a
-second bar on the same screen, or a bar on the left or right edge, is not there.
+second bar on the same screen is not there. A bar on the left or right shows its widgets' icons only.
 
 ## Notifications
 

@@ -3264,6 +3264,18 @@ ShellRoot {
         }
         media.destroy()
         ShellSettings.uiScale = scaleWas
+        const positionWas = ShellSettings.barPosition
+        ShellSettings.barPosition = "left"
+        const leftClear = Metrics.barSideClearanceOn(null, false, 0)
+        const rightClearOnLeft = Metrics.barSideClearanceOn(null, true, 0)
+        const sideTopClear = Metrics.popupClearance(8)
+        ShellSettings.barPosition = "right"
+        const rightClear = Metrics.barSideClearanceOn(null, true, 0)
+        ShellSettings.barPosition = positionWas
+        root._check(leftClear === Metrics.barEdgeInset + Metrics.barHeight && rightClearOnLeft === 0
+                && rightClear === leftClear && sideTopClear === 8 && !Metrics.barVertical
+                && Metrics.barSideClearanceOn(null, true, 0) === 0,
+            "a side bar is cleared beside it, on its own side only, and leaves the top edge to popups")
         ShellSettings.barHeight = heightWas
         ShellSettings.reduceMotion = motionWas
         ShellSettings.mediaWidgetHelper = helperWas

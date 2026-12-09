@@ -147,7 +147,7 @@ Pill {
 
     text: root._parts.length > 0 ? root._readout(root._parts[0], root.maxTextWidth) : ""
     // an empty reserve with the text: a held reserve would leave a reading's gap after each ring
-    segments: !root.valueShown() && !root._rings ? [] : root._parts.slice(1).map((p, index) => {
+    segments: Metrics.barVertical || !root.valueShown() && !root._rings ? [] : root._parts.slice(1).map((p, index) => {
         const width = root._readingWidths[index + 1] ?? 0
         return { glyph: p.glyph, text: root._readout(p, width), maxTextWidth: width,
             reserve: root.valueShown() && width > 0 ? p.reserve : "", color: root._levelTint(p.level, p.ready),

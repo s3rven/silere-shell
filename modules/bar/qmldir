@@ -1,9 +1,12 @@
 Bar          1.0 Bar.qml
+SideBar      1.0 SideBar.qml
 BarUnderline 1.0 BarUnderline.qml
 
 # bar-only implementation types
 internal BarContent BarContent.qml
 internal BarSpectrum BarSpectrum.qml
 internal BarZone BarZone.qml
+internal SideZone SideZone.qml
+internal WidgetGate WidgetGate.qml
 internal GlowLine GlowLine.qml
 internal EventGlow EventGlow.qml

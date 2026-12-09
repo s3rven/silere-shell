@@ -3,8 +3,13 @@ import "../../../config"
 import "../../../services"
 import "../../common"
 
-Row {
+// one row on a top or bottom bar, one column down a side bar
+Grid {
     id: root
+    rows: Metrics.barVertical ? -1 : 1
+    columns: Metrics.barVertical ? 1 : -1
+    verticalItemAlignment: Grid.AlignVCenter
+    horizontalItemAlignment: Grid.AlignHCenter
     property var screen: null
     property bool compact: ShellSettings.barCompact
     property bool barActive: true
@@ -24,8 +29,7 @@ Row {
             id: pill
             required property string modelData
             readonly property var mark: Indicators.items.find(i => i.name === modelData) ?? { glyph: "", label: "" }
-            anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-            height: root.height
+            height: Metrics.barVertical ? Metrics.barRowHeight : root.height
             compact: root.compact
             barActive: root.barActive
             glyph: mark.glyph

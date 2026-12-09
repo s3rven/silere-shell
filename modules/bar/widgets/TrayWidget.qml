@@ -339,8 +339,8 @@ Item {
 
                 function syncMenuAnchor(): void {
                     // the popup belongs to the icon, so its anchor must not wander with the label width
-                    const pt = _tile.mapToItem(null, _tile._iconX + root.iconSize / 2, 0)
-                    if (isFinite(pt.x)) _tile.menuAnchorX = pt.x
+                    const along = Metrics.barAlong(_tile, _tile._iconX + root.iconSize / 2, _tile.height / 2)
+                    if (isFinite(along)) _tile.menuAnchorX = along
                 }
 
                 function _arrive(): void {
@@ -442,12 +442,13 @@ Item {
                     color: Theme.barSubtext
                     text: SafeText.boundedText(_tile.label, 22)
                     // a name peek, like the clock's date and the workspace names: none of them while hover reveals are off
-                    expanded: _tile._dwelled && !root.compact && ShellSettings.valuesOnHover
+                    expanded: _tile._dwelled && !root.compact && ShellSettings.valuesOnHover && !Metrics.barVertical
                         && _tile.label.length > 0 && !TrayMenuState.open
                 }
 
                 ShellIcon {
                     id: _icon
+                    rotation: Metrics.barVertical ? -90 : 0
                     readonly property bool ready: status === Image.Ready
                     // an app that redraws its icon (an unread count, a sync spinner) sends a new
                     // pixmap url each time; the last frame stays up instead of dipping to nothing

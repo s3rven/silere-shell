@@ -12,16 +12,17 @@ Item {
     readonly property bool _canInteract: root.enabled && root.visible && root.show && root.barActive && !Idle.isIdle
     readonly property bool _animatable: root.visible && root.barActive && !Idle.isIdle
     property real menuAnchorX: 0
+    readonly property real menuAnchorWidth: Metrics.barSpanOf(root)
     readonly property int _horizontalPadding: Metrics.pillPadFor(compact)
 
     // a keybind opens with no trigger widget, so the state's fallback x has to stay fresh
     readonly property bool _anchorFallbackBar: !!root.screen && root.screen.name === Monitors.overlayBarName
 
     function _syncMenuAnchor(): void {
-        const pt = root.mapToItem(null, root.width / 2, 0)
-        if (!isFinite(pt.x)) return
-        root.menuAnchorX = pt.x
-        if (root._anchorFallbackBar) CalendarState.anchorX = pt.x
+        const along = Metrics.barAnchorOf(root)
+        if (!isFinite(along)) return
+        root.menuAnchorX = along
+        if (root._anchorFallbackBar) CalendarState.anchorX = along
     }
     on_AnchorFallbackBarChanged: root._syncMenuAnchor()
     // reordering widgets or moving the bar rebuilds this clock under an open calendar, and the anchor it held drops:
@@ -47,6 +48,7 @@ Item {
     onXChanged: if (!root._anchoring) root._syncMenuAnchor()
     onYChanged: if (!root._anchoring) root._syncMenuAnchor()
     onWidthChanged: if (!root._anchoring) root._syncMenuAnchor()
+    onHeightChanged: if (!root._anchoring) root._syncMenuAnchor()
     Component.onCompleted: {
         root._syncMenuAnchor()
         root._reclaimCalendarAnchor()
@@ -62,8 +64,11 @@ Item {
     readonly property bool show: ShellSettings.barShowClock
     property real _showProgress: show ? 1.0 : 0.0
     readonly property bool layoutVisible: show || _showProgress > 0.001
-    implicitWidth: (_content.implicitWidth + root._horizontalPadding * 2) * _showProgress
-    implicitHeight: _content.implicitHeight
+    // a side bar stacks the hour over the minute, under one mark for what is on: no room there for the date
+    readonly property bool _stacked: Metrics.barVertical
+    implicitWidth: root._stacked ? Metrics.barRowHeight
+        : (_content.implicitWidth + root._horizontalPadding * 2) * _showProgress
+    implicitHeight: root._stacked ? (_stack.implicitHeight + 8) * _showProgress : _content.implicitHeight
     visible: layoutVisible
     enabled: show
     opacity: _showProgress
@@ -137,8 +142,42 @@ Item {
         gate: root._animatable
     }
 
+    Column {
+        id: _stack
+        visible: root._stacked
+        anchors.centerIn: parent
+        readonly property string _mark: Capture.recording || Compositor.screenSharing ? "󰑊"
+            : Notifications.presentationMode ? "󰐨" : Idle.keepAwake ? "󰅶"
+            : root._missed && !Notifications.silencingActive ? "󱅫" : Notifications.effectiveDnd ? "󰂛" : ""
+        ShellText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: text.length > 0
+            text: _stack._mark
+            color: Capture.recording || Compositor.screenSharing ? Theme.barError
+                : root._missed ? Theme.barAccentMark : root._cSub
+        }
+        // a Column places them: RollingText centres itself for a Row
+        RollingText {
+            anchors.verticalCenter: undefined
+            anchors.horizontalCenter: parent.horizontalCenter
+            tabularDigits: true
+            text: DateTime.cachedHour
+            color: root._cText
+            animate: root._animatable
+        }
+        RollingText {
+            anchors.verticalCenter: undefined
+            anchors.horizontalCenter: parent.horizontalCenter
+            tabularDigits: true
+            text: DateTime.cachedMinute
+            color: root._cText
+            animate: root._animatable
+        }
+    }
+
     Row {
         id: _content
+        visible: !root._stacked
         x: root._horizontalPadding
         anchors.verticalCenter: parent.verticalCenter
         layoutDirection: root.mirrored ? Qt.RightToLeft : Qt.LeftToRight

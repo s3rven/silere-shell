@@ -149,12 +149,11 @@ PanelWindow {
         readonly property point _span: win.popupCard ? win.popupCard.placementSpan : Qt.point(0, 0)
         readonly property real _targetW: win.popupCard ? win.popupCard.targetWidth : 0
         // the widget a card grows out of, which a wide one can stretch past the card's slack
-        readonly property real _srcHalf: win.popupCard ? win.popupCard.anchorWidth / 2 : 0
+        readonly property point _src: win.popupCard ? win.popupCard.sourceSpanX : Qt.point(Infinity, -Infinity)
         readonly property int _left: Math.max(0, 64 * Math.floor(Math.min(cardWin._span.x - _slack - win.reachLeft,
-            _srcHalf > 0 ? win.popupCard.anchorX - _srcHalf - 8 : Infinity) / 64))
+            cardWin._src.x - 8) / 64))
         readonly property int _right: Math.min(Math.ceil(_screenW), 64 * Math.ceil(Math.max(
-            cardWin._span.y + cardWin._targetW + _slack + win.reachRight,
-            _srcHalf > 0 ? win.popupCard.anchorX + _srcHalf + 8 : -Infinity) / 64))
+            cardWin._span.y + cardWin._targetW + _slack + win.reachRight, cardWin._src.y + 8) / 64))
 
         screen:        win.screen
         color:         "transparent"

@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../config"
 import "SettingsTree.js" as SettingsTree
 
 AnchoredPopupState {
@@ -138,7 +139,7 @@ AnchoredPopupState {
         clock12h: "clock time 12 hour 24 hour twelve twenty four 12h 24h am pm",
         reduceMotion: "disable animations",
         surfaceBlur: "turn off blur",
-        barPosition: "bar top bottom",
+        barPosition: "bar top bottom left right side vertical",
         barBorderVisible: "underline border frame",
         barHeight: "compact tall",
         barSpacing: "tight wide",
@@ -396,9 +397,9 @@ AnchoredPopupState {
     }
 
     function showTabAt(tab: int, source, screen): void {
-        const point = source ? source.mapToItem(null, source.width / 2, 0) : null
+        const along = Metrics.barAnchorOf(source)
         root.selectTab(tab)
-        root.openAt(point && isFinite(point.x) ? point.x : 10, screen, source)
+        root.openAt(isFinite(along) ? along : 10, screen, source)
         root.tabRequested(tab)
     }
 

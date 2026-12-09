@@ -140,6 +140,19 @@ Singleton {
     // (Fitts). Whatever a widget draws against its own top or bottom sits this far in
     readonly property int barWidgetReach: barEdgeInset
     readonly property bool barAtBottom: ShellSettings.barPosition === "bottom"
+    // a side bar runs down the left or right edge: its thickness is barHeight, its length barWidth of the screen's height
+    readonly property bool barVertical: ShellSettings.barPosition === "left" || ShellSettings.barPosition === "right"
+    readonly property bool barOnRight: ShellSettings.barPosition === "right"
+
+    // where an item sits along the bar, in window coordinates: x on a top or bottom bar, y on a side bar
+    function barAlong(item, lx: real, ly: real): real {
+        if (!item) return NaN
+        const p = item.mapToItem(null, lx, ly)
+        return root.barVertical ? p.y : p.x
+    }
+    // an item's centre along the bar, and its length there: what a popup opened from it grows out of
+    function barAnchorOf(item): real { return item ? root.barAlong(item, item.width / 2, item.height / 2) : NaN }
+    function barSpanOf(item): real { return item ? (root.barVertical ? item.height : item.width) : 0 }
 
     // a floating bar's gap to each screen side. On the 4px grid, and never under the edge gap, or a full-width bar presses its rounded corners into the screen sides
     function barSideGap(screenWidth: real): int {
@@ -162,8 +175,15 @@ Singleton {
         return Math.min(root.barSideGap(screenWidth), grown ?? Infinity)
     }
 
+    // a side bar leaves the top and bottom edges to the screen
     function popupClearance(extraGap: real): real {
-        return root.barEdgeInset + root.barHeight + Math.max(0, extraGap)
+        return root.barVertical ? Math.max(6, extraGap)
+            : root.barEdgeInset + root.barHeight + Math.max(0, extraGap)
+    }
+    // what a surface held against the left or right screen edge keeps clear of a side bar there
+    function barSideClearanceOn(screen, right: bool, extraGap: real): real {
+        return root.barVertical && root.barOnRight === right && root.barPresent(screen)
+            ? root.barEdgeInset + root.barHeight + Math.max(0, extraGap) : 0
     }
 
     // nothing to clear on a screen with the bar off; a null screen is still settling, so it keeps the full clearance

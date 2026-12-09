@@ -68,7 +68,7 @@ Item {
     readonly property bool hovered: root.hoverEnabled && _pillHover.hovered
     readonly property bool expanded: root.hoverEnabled && hoverActive
     // the reading shows at rest unless values wait for a hover; a function, as a derived property fed a text binding a stale frame
-    function valueShown(): bool { return !ShellSettings.valuesOnHover || root.expanded }
+    function valueShown(): bool { return !Metrics.barVertical && (!ShellSettings.valuesOnHover || root.expanded) }
 
     property bool   pressed: false
     readonly property bool visualPressed: pressed && root.hoverEnabled
@@ -420,8 +420,9 @@ Item {
             readonly property bool _hasShownText: _textEl._hasShownText
             anchors.verticalCenter: parent.verticalCenter
             // gliding, it closes after its text clears: hidden at once, it pulled every ring after it 28 px left in a frame
-            visible: _targetW > 0 || (root._glideReadings && width > 0.5)
-            readonly property real _targetW: _hasShownText
+            visible: !Metrics.barVertical && (_targetW > 0 || (root._glideReadings && width > 0.5))
+            // a side bar is a glyph wide: its readings live in the dropdowns
+            readonly property real _targetW: _hasShownText && !Metrics.barVertical
                 ? Math.ceil(Math.min(Math.max(implicitWidth, root._reserveW), root.maxTextWidth)) : 0
             readonly property real _lead: _glyphBox.implicitWidth > 0 ? root._gap : 0
             readonly property real _spanW: _targetW > 0 ? _lead + _targetW : 0

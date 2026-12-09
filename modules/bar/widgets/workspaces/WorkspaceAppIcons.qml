@@ -33,6 +33,7 @@ Row {
                 id: _iconSrc
                 objectName: "workspace-app-icon"
                 anchors.centerIn: parent
+                rotation: Metrics.barVertical ? -90 : 0
                 side: root.iconSize
                 source: appIcon.app?.icon ?? ""
                 asynchronous: true

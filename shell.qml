@@ -164,8 +164,10 @@ ShellRoot {
                     active = false
                     Qt.callLater(() => _barLoader.active = _barLoader.barOn)
                 }
-                component: Bar { targetScreen: _barScope.modelData; visible: !root.unmappedBars }
+                component: Metrics.barVertical ? _sideBar : _topBar
             }
+            Component { id: _topBar; Bar { targetScreen: _barScope.modelData; visible: !root.unmappedBars } }
+            Component { id: _sideBar; SideBar { targetScreen: _barScope.modelData; visible: !root.unmappedBars } }
         }
     }
 

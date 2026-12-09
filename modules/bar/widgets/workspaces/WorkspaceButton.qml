@@ -314,6 +314,8 @@ Item {
             x: (parent.width - width - (root._inlineNumber ? _icons.width + Metrics.workspaceContentGap : 0)) / 2
             anchors.verticalCenter: parent.verticalCenter
             transform: Translate { x: root._shakeX }
+            // a side bar turns the strip to run down it; the number stays upright
+            rotation: Metrics.barVertical ? -90 : 0
             text:    root._paintedLabel.length > 0 ? root._paintedLabel : root._paintedWsId
             opacity: (ShellSettings.wsShowNumbers ? 1 : root._revealAmt)
                 * root._numberShown * root._pulseOpacity

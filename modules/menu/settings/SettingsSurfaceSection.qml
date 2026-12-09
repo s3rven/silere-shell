@@ -18,7 +18,9 @@ Column {
             glyph: "󰍹"; label: "Position"
             model: [
                 { value: "top",    label: "Top"    },
-                { value: "bottom", label: "Bottom" }
+                { value: "bottom", label: "Bottom" },
+                { value: "left",   label: "Left"   },
+                { value: "right",  label: "Right"  }
             ]
         }
         ChoiceChipRow {

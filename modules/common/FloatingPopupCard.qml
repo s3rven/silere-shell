@@ -46,8 +46,19 @@ Item {
     // the settle, so the open itself is never animated as a resize
     readonly property bool geometryMotionReady: root.open && root._transitionReady
         && root._placementSettled
-    readonly property real _originX: Math.max(0, Math.min(targetWidth, anchorX - x))
+    // beside a side bar the card stands next to it: anchorX is then where the widget sits along the bar, a y
+    readonly property bool _vertical: Metrics.barVertical
+    readonly property bool _rightBar: Metrics.barOnRight
+    readonly property real _originX: _vertical ? (_rightBar ? targetWidth : 0) : Math.max(0, Math.min(targetWidth, anchorX - x))
+    readonly property real _originY: _vertical ? Math.max(0, Math.min(height, anchorX - y)) : barBottom ? height : 0
+    // the card's slide and scale, for a sibling that mirrors them (its shadow)
     readonly property real motionOriginX: _originX
+    readonly property real motionOriginY: _originY
+    readonly property real motionTranslateX: _vertical ? edgeOffset : 0
+    readonly property real motionTranslateY: _vertical ? 0 : edgeOffset
+    // a card that does not scale uniformly scales only away from the bar
+    readonly property real motionScaleX: _vertical || scaleUniform ? scaleAmt : 1
+    readonly property real motionScaleY: !_vertical || scaleUniform ? scaleAmt : 1
 
     // an unmapped layer surface reports Qt's placeholder size — 100 while hidden, 500 for the
     // turn after show — so clamping against the window collapses the card while it is closed and
@@ -69,17 +80,26 @@ Item {
     // 0 is the widget's hover capsule, 1 the card; only an open from a widget runs it
     property real morph: 1
     property bool _morphing: false
-    property real _srcX: 0
-    property real _srcW: 0
+    // the widget's span along the bar, taken as the card opens and as it closes
+    property real _srcAlong: 0
+    property real _srcSpan: 0
     function _captureSource(): void {
         if (root.anchorWidth <= 0) return
-        root._srcW = root.anchorWidth
-        root._srcX = root.anchorX - root.anchorWidth / 2
+        root._srcSpan = root.anchorWidth
+        root._srcAlong = root.anchorX - root.anchorWidth / 2
     }
-    readonly property real _srcH: Metrics.barRowHeight
-    readonly property real _srcY: root.barBottom
-        ? winH - root._barInset - (Metrics.barHeight + root._srcH) / 2
-        : root._barInset + (Metrics.barHeight - root._srcH) / 2
+    // across the bar the widget is one row high, or one row wide on a side bar, centred in the bar's thickness
+    readonly property real _srcAcross: (Metrics.barHeight - Metrics.barRowHeight) / 2
+    readonly property real _srcX: !_vertical ? root._srcAlong
+        : _rightBar ? winW - root._barInset - Metrics.barHeight + root._srcAcross : root._barInset + root._srcAcross
+    readonly property real _srcW: _vertical ? Metrics.barRowHeight : root._srcSpan
+    readonly property real _srcY: _vertical ? root._srcAlong
+        : root.barBottom ? winH - root._barInset - Metrics.barHeight + root._srcAcross : root._barInset + root._srcAcross
+    readonly property real _srcH: _vertical ? root._srcSpan : Metrics.barRowHeight
+    // the widget's span across the screen's width, which the card's window must also cover while the card grows from it
+    readonly property point sourceSpanX: root.anchorWidth <= 0 ? Qt.point(Infinity, -Infinity)
+        : _vertical ? Qt.point(root._srcX, root._srcX + root._srcW)
+        : Qt.point(root.anchorX - root.anchorWidth / 2, root.anchorX + root.anchorWidth / 2)
     function _lerp(a: real, b: real, t: real): real { return a + (b - a) * t }
 
     function _hiddenScale(): real {
@@ -87,7 +107,7 @@ Item {
     }
 
     function _hiddenEdge(): real {
-        return root.barBottom ? Motion.popEdgeOffset : -Motion.popEdgeOffset
+        return (root._vertical ? root._rightBar : root.barBottom) ? Motion.popEdgeOffset : -Motion.popEdgeOffset
     }
 
     function _snapOpen(): void {
@@ -175,12 +195,16 @@ Item {
         const low = Math.max(_minX, _barSide)
         return Math.max(low, Math.min(root._screenClampedX(px, w, snapped), winW - _barSide - w))
     }
+    // against a right side bar the card keeps its right edge on the bar and widens to the left, as it is now
+    readonly property bool _pinnedRight: _vertical && _rightBar
     function _xAt(w: real, snapped: bool): real {
+        if (root._pinnedRight) return snapped ? Metrics.snap4Down(winW - root._edgeY - w) : winW - root._edgeY - w
+        if (root._vertical) return Metrics.snap4Up(root._edgeY)
         const t = Math.max(0, Math.min(winW, anchorX))
         return root._clampedX(t - w * t / Math.max(1, winW), w, snapped)
     }
     function _targetX(): real {
-        return Metrics.snap4(root._xAt(targetWidth, true))
+        return Metrics.snap4(root._xAt(root._pinnedRight ? width : targetWidth, true))
     }
     // what a window fitted around the card must cover: the whole glide while one runs, else where it sits; set here, as a binding on x re-entered when that window resized mid-glide
     property point placementSpan: Qt.point(0, 0)
@@ -202,12 +226,12 @@ Item {
     readonly property bool _followingWidth: placeFollowsWidth && open && _placementSettled
         && Math.abs(width - targetWidth) > 0.5
     // unsnapped, so x moves with the glided width frame by frame
-    onWidthChanged: if (_followingWidth) x = _xAt(width, false)
+    onWidthChanged: if (_followingWidth || _pinnedRight) x = _xAt(width, false)
     // the glide's end lands on the snapped placement
     on_FollowingWidthChanged: if (!_followingWidth && open) place()
     // only keeps the card on screen; the bar's ends were met when it was placed
     function reclamp(): void {
-        const nx = Metrics.snap4(_screenClampedX(x, targetWidth, true))
+        const nx = Metrics.snap4(_screenClampedX(x, _pinnedRight ? width : targetWidth, true))
         if (Math.abs(nx - x) <= 0.5) return
         // clamp corrections are geometry invariants, not placement motion. Snapping also avoids retargeting x on every radius-animation frame
         _hardClamping = true
@@ -253,7 +277,10 @@ Item {
     onBarBottomChanged: if (!root.open && !_exitAnimation.running && !_morphOut.running)
         root.edgeOffset = root._hiddenEdge()
 
-    y: Metrics.popupY(winH, height, barBottom, _edgeY)
+    // beside a side bar the card's top meets the widget's, and it rises only as far as it must to stay on screen
+    y: _vertical ? Metrics.snap4(Math.max(_minX, Math.min(anchorX - Math.max(anchorWidth, Metrics.barRowHeight) / 2,
+            winH - height - _minX)))
+        : Metrics.popupY(winH, height, barBottom, _edgeY)
 
     // the card's fill and outline: the card's own box once it has grown, with the card's scale and slide otherwise
     Rectangle {
@@ -265,19 +292,19 @@ Item {
         y: root._lerp(root._srcY, root.y, _m)
         width: root._lerp(root._srcW, root.width, _m)
         height: root._lerp(root._srcH, root.height, _m)
-        radius: root._lerp(Metrics.hoverRadiusFor(root._srcH), root.radius, _m)
+        radius: root._lerp(Metrics.hoverRadiusFor(Metrics.barRowHeight), root.radius, _m)
         antialiasing: true
         color: root.color
         // in over the first quarter of the growth, so a filled capsule never blinks onto the bar
         opacity: root._morphing ? Math.min(1, root.morph * 4) : root.opacity
         visible: opacity > 0.001
         transform: [
-            Translate { y: root.edgeOffset },
+            Translate { x: root.motionTranslateX; y: root.motionTranslateY },
             Scale {
                 origin.x: root._originX
-                origin.y: root.barBottom ? _surface.height : 0
-                xScale: root.scaleUniform ? root.scaleAmt : 1
-                yScale: root.scaleAmt
+                origin.y: root._originY
+                xScale: root.motionScaleX
+                yScale: root.motionScaleY
             }
         ]
 
@@ -312,27 +339,25 @@ Item {
     Item {
         id: _blurBox
         parent: root.parent
-        readonly property real _sx: root.scaleUniform ? root.scaleAmt : 1
-        readonly property real _oy: root.barBottom ? _surface.height : 0
-        x: _surface.x + root._originX * (1 - _sx)
-        y: _surface.y + _oy + (root.edgeOffset - _oy) * root.scaleAmt
-        width: _surface.width * _sx
-        height: _surface.height * root.scaleAmt
+        x: _surface.x + root._originX * (1 - root.motionScaleX) + root.motionTranslateX * root.motionScaleX
+        y: _surface.y + root._originY * (1 - root.motionScaleY) + root.motionTranslateY * root.motionScaleY
+        width: _surface.width * root.motionScaleX
+        height: _surface.height * root.motionScaleY
     }
 
     transform: [
-        Translate { y: root.edgeOffset },
+        Translate { x: root.motionTranslateX; y: root.motionTranslateY },
         Scale {
             origin.x: root._originX
-            origin.y: root.barBottom ? root.height : 0
-            xScale: root.scaleUniform ? root.scaleAmt : 1
-            yScale: root.scaleAmt
+            origin.y: root._originY
+            xScale: root.motionScaleX
+            yScale: root.motionScaleY
         }
     ]
 
     MotionBehavior on x {
         gate: root.animatePlacement && root.open && root._transitionReady
-            && root._placementSettled && !root._hardClamping && !root._followingWidth
+            && root._placementSettled && !root._hardClamping && !root._followingWidth && !root._pinnedRight
         NumberAnimation {
             id: _xGlide
             duration: Motion.medium
