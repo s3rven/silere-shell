@@ -9,6 +9,7 @@ self:
 let
   cfg = config.programs.silere-shell;
   unit = "${cfg.package}/lib/systemd/user/silere-shell.service";
+  json = pkgs.formats.json { };
 in
 {
   options.programs.silere-shell = {
@@ -19,6 +20,20 @@ in
       default = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
       defaultText = lib.literalExpression "silere-shell.packages.\${pkgs.stdenv.hostPlatform.system}.default";
       description = "The Silere package to use.";
+    };
+
+    settings = lib.mkOption {
+      inherit (json) type;
+      default = { };
+      example = {
+        barFloating = false;
+        clockShowWeather = true;
+      };
+      description = ''
+        Silere's defaults, by the keys `silere settings` lists, written to
+        `~/.config/silere-shell/defaults.json`. What you change in Silere's Settings still wins and is saved in its
+        own settings.json; a reset goes back to these. They apply at Silere's next start.
+      '';
     };
 
     systemd = {
@@ -50,6 +65,9 @@ in
         # the font above is Silere's default, and fontconfig sees fonts in the profile only with this on
         fonts.fontconfig.enable = lib.mkDefault true;
       }
+      (lib.mkIf (cfg.settings != { }) {
+        xdg.configFile."silere-shell/defaults.json".source = json.generate "silere-shell-defaults.json" cfg.settings;
+      })
       # Silere's own unit, as the package renders it: silere service leaves a linked unit alone, and silere stop,
       # restart and run --supervised go through this one
       (lib.mkIf cfg.systemd.enable {

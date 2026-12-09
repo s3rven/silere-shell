@@ -8596,6 +8596,19 @@ ShellRoot {
         root._check(ShellSettings._persistence.writeAllowed && !ShellSettings._persistence.writePaused
                 && (ShellSettings._persistence._reloading || ShellSettings.flushForUpdate()),
             "restoring the exact previous settings file re-enables saving")
+        const builtIn = ShellSettings._defaults
+        ShellSettings.setValue("osdTimeout", 3000)
+        ShellSettings._declareDefaults(JSON.stringify({ showSeconds: !builtIn.showSeconds, osdTimeout: 5000,
+            barHeight: "tall", noSuchSetting: 1 }))
+        ShellSettings._declareDefaults("[1]")
+        const declaredSaved = JSON.parse(ShellSettings._serialize())
+        root._check(ShellSettings.showSeconds === !builtIn.showSeconds && !("showSeconds" in declaredSaved)
+                && ShellSettings._defaults.osdTimeout === 5000 && ShellSettings.osdTimeout === 3000
+                && declaredSaved.osdTimeout === 3000 && ShellSettings._defaults.barHeight === builtIn.barHeight,
+            "defaults.json moves an untouched default, keeps the user's own value and leaves out what it cannot use")
+        ShellSettings._defaults = builtIn
+        ShellSettings.setValue("showSeconds", builtIn.showSeconds)
+        ShellSettings.setValue("osdTimeout", builtIn.osdTimeout)
         const settingsStore = ShellSettings._persistence
         root._check(settingsStore !== undefined, "the settings store is available for persistence barrier checks")
         if (settingsStore) {

@@ -59,11 +59,14 @@ in
                 default = false;
               };
               xdg.configFile = lib.mkOption {
-                type = lib.types.attrsOf (lib.types.submodule { options.source = lib.mkOption { type = lib.types.str; }; });
+                type = lib.types.attrsOf (lib.types.submodule { options.source = lib.mkOption { type = lib.types.path; }; });
                 default = { };
               };
             };
-            config.programs.silere-shell.enable = true;
+            config.programs.silere-shell = {
+              enable = true;
+              settings.barFloating = false;
+            };
           }
         ];
       };
@@ -74,6 +77,7 @@ in
     assert files."systemd/user/graphical-session.target.wants/silere-shell.service".source == unit;
     assert builtins.elem silere eval.config.home.packages;
     assert eval.config.fonts.fontconfig.enable;
+    assert files ? "silere-shell/defaults.json";
     pkgs.runCommand "silere-home-manager-check" { } "touch $out";
 
   qml = pkgs.runCommand "silere-qml-check" { } ''

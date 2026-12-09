@@ -212,6 +212,10 @@ Most changes apply at once. Only values that differ from the defaults are saved,
 when you save it. A value Silere can't use, or a key it doesn't know, stays at its default and is named in
 `silere log`; Silere's next save drops it.
 
+To set the defaults themselves, as a configuration manager does, write them to
+`~/.config/silere-shell/defaults.json` in the same form, such as `{ "barFloating": false }`. Silere reads that file
+at start and never writes it: `settings.json` then keeps only what differs from it, and a reset goes back to it.
+
 | Group | Page | Covers |
 |---|---|---|
 | Appearance | Theme | Colours, opacity, blur and shadows |

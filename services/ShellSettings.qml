@@ -1001,6 +1001,48 @@ Singleton {
         return d
     }
 
+    // defaults.json (Home Manager's settings option writes it) moves the defaults themselves, so settings.json stays
+    // the Settings page's: it keeps only what differs from a declared value, and a reset returns to it
+    function _declareDefaults(text: string): void {
+        if (text.trim().length === 0) return
+        let declared
+        try {
+            declared = JSON.parse(text)
+            if (declared === null || Array.isArray(declared) || typeof declared !== "object")
+                throw new Error("its root must be an object")
+            const version = Math.max(0, Math.floor(Number(declared.__version ?? root._settingsVersion) || 0))
+            if (version < root._settingsVersion) declared = root._migrateSettingsObject(declared, version).value
+        } catch (e) {
+            console.warn("silere-shell: defaults.json is not usable, so the built-in defaults stand:", String(e))
+            return
+        }
+        const defaults = Object.assign({}, root._defaults)
+        const ignored = []
+        for (const key in declared) {
+            if (key === "__version") continue
+            const s = root.schemaFor(key)
+            const c = s ? root._coerced(s, declared[key]) : { ok: false }
+            if (!c.ok) {
+                ignored.push(key)
+                continue
+            }
+            // a value already moved off its default is the user's, not the old default's
+            if (root._sameValue(root[key], defaults[key])) root[key] = c.value
+            defaults[key] = c.value
+        }
+        root._defaults = defaults
+        if (ignored.length > 0)
+            console.warn("silere-shell: defaults.json values left out:", ignored.join(", "))
+    }
+
+    // read once, before settings.json: a changed defaults.json applies at the next start
+    FileView {
+        id: _declaredDefaults
+        path: ConfigStore.directory.length > 0 ? ConfigStore.directory + "/defaults.json" : ""
+        blockLoading: true
+        printErrors: false
+    }
+
     function _onSettingChanged(key: string): void {
         if (!_loaded || _applying) return
         // sliders can emit dozens of changes per second. Track the one key that moved instead of rescanning the entire schema on every tick
@@ -1031,6 +1073,7 @@ Singleton {
 
     Component.onCompleted: {
         _defaults = _captureDefaults()
+        root._declareDefaults(_declaredDefaults.text())
         for (let i = 0; i < schema.length; i++) {
             const s = schema[i]
             const key = s.k

@@ -123,7 +123,9 @@ Silere's Quickshell uses the same Qt as the rest of your desktop.
 This installs `silere` with its completions and JetBrainsMono Nerd Font, and starts Silere with your graphical
 session through its user service, which restarts it after a crash. Home Manager's Hyprland module starts that
 session by default, and so does `niri-session`. If yours doesn't, set `programs.silere-shell.systemd.enable = false`
-and start Silere from your compositor's config with `silere run --startup`. Bind the menu as
+and start Silere from your compositor's config with `silere run --startup`. `programs.silere-shell.settings`
+sets Silere's defaults, by the keys `silere settings` lists, such as `{ barFloating = false; }`. Changes made in
+Settings still win, and a reset goes back to yours ([Settings](usage.md#settings)). Bind the menu as
 [Keybinds on Hyprland](scripting.md#keybinds-on-hyprland) shows; on niri, `silere menu`.
 
 Without Home Manager, add `inputs.silere-shell.packages.${pkgs.stdenv.hostPlatform.system}.default` to
