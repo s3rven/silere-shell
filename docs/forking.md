@@ -18,6 +18,9 @@ so you don't need to know the whole shell to change part of it.
 
 ## Changing things
 
+Different defaults need no fork: `~/.config/silere-shell/defaults.json` sets them, and the Home Manager module
+writes it from `programs.silere-shell.settings` ([Settings](usage.md#settings)).
+
 Colours all live in `config/Theme.qml`. Change a token and the whole shell follows; don't paste a hex into a
 widget.
 
