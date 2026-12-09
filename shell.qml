@@ -326,7 +326,7 @@ ShellRoot {
     PopupLoader {
         id: _osdPopup
         wantOpen: !root.smokeTest && ShellSettings.osdEnabled && OsdBarState.activeCount > 0
-            && (!ShellSettings.osdBarIntegrated || OsdBarState.barConcealed)
+            && (!ShellSettings.osdBarIntegrated || OsdBarState.barConcealed || Metrics.barVertical)
         requestedScreen: root.activeOverlayScreen
         unloadDelay: 50
         surface: Component { OsdWindow { targetScreen: _osdPopup.latchedScreen } }

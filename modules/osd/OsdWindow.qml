@@ -26,7 +26,8 @@ PanelWindow {
 
     readonly property bool _bottom: Metrics.barAtBottom
     readonly property real _edgeY: Metrics.popupClearanceOn(osd.targetScreen, 2)
-    readonly property bool _active: !ShellSettings.osdBarIntegrated || OsdBarState.barConcealed
+    // a side bar has no room for the OSD inside it, so it shows here instead
+    readonly property bool _active: !ShellSettings.osdBarIntegrated || OsdBarState.barConcealed || Metrics.barVertical
 
     anchors {
         top:    !osd._bottom
