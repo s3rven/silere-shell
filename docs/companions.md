@@ -138,7 +138,7 @@ and Screenshots folders with `inotifywait`. A script can also flash it with `sil
 
 | For | Silere opens |
 |---|---|
-| Sound settings (right-click volume or microphone) | pwvucontrol or pavucontrol |
+| Sound settings (middle-click volume, right-click microphone) | pwvucontrol or pavucontrol |
 | Network settings (right-click network) | nm-connection-editor, or nmtui in a terminal |
 | Bluetooth settings (right-click Bluetooth) | blueman-manager; PIN pairing also needs an agent such as blueman-applet |
 | System monitor (right-click the system monitor) | Mission Center, Resources, GNOME System Monitor or Plasma System Monitor, or btop or htop in a terminal |

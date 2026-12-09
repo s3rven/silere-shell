@@ -226,7 +226,7 @@ marked unavailable. `silere doctor` names missing tools and suggests packages wh
 | `checkupdates`, `apt`, `dnf`, `zypper` or `xbps-install` | the package update count; `checkupdates` also needs `fakeroot` |
 | `paru` or `yay` | AUR updates in that count |
 | `hyprlock`, `swaylock` or `gtklock` | the Lock action; without one, Lock asks `loginctl lock-session`, which locks only if an idle daemon answers it |
-| `pwvucontrol` or `pavucontrol` | sound settings, from a right-click on the volume widget |
+| `pwvucontrol` or `pavucontrol` | sound settings, from a middle click on the volume widget or a right-click on the microphone |
 | `nm-connection-editor` or `nmtui` | advanced network settings; `nmtui` opens in a terminal |
 | `blueman-manager` and a pairing agent | PIN and passkey pairing; see [Bluetooth pairing](troubleshooting.md#bluetooth-pairing-fails-for-a-passkey-device) |
 | `systemctl` or `loginctl` | sleep, hibernate, reboot and power off |

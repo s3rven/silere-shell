@@ -55,29 +55,28 @@ Pill {
     }
 
     pressed: _tap.pressed && Audio.ready
-    // outputs, input and app volumes, as the Wi-Fi and brightness pills drop theirs; mute moves to the middle button, as
-    // Plasma's, and to a double click
+    // a click mutes, the quickest thing a volume pill is for; the outputs, input and app volumes drop down on a
+    // right click, and from the keyboard
     onActivated: if (root.canActivate) ControlPopupState.toggleAt("volume", root, root.screen)
 
-    // a double click mutes, as fast as a click did before the dropdown: its two clicks leave the dropdown as it was
-    function leftTap(count: int): void {
-        root.activated()
-        if (count % 2 === 0) Audio.toggleMute()
+    // every click toggles once, a quick second one included
+    function leftTap(): void {
+        Audio.toggleMute()
     }
 
     TapHandler {
         id: _tap
         enabled: root.canActivate
         acceptedButtons: Qt.LeftButton
-        onTapped: root.leftTap(_tap.tapCount)
+        onTapped: root.leftTap()
     }
 
     TapHandler {
         enabled: root.canActivate
-        acceptedButtons: Qt.MiddleButton | (Audio.hasSoundSettings ? Qt.RightButton : Qt.NoButton)
+        acceptedButtons: Qt.RightButton | (Audio.hasSoundSettings ? Qt.MiddleButton : Qt.NoButton)
         gesturePolicy: TapHandler.ReleaseWithinBounds
-        // every middle click toggles once, a quick second one included; a double right click opens one window
-        onTapped: (point, button) => { if (root.canActivate && button === Qt.MiddleButton) Audio.toggleMute() }
-        onSingleTapped: (point, button) => { if (root.canActivate && button === Qt.RightButton) Audio.openSoundSettings() }
+        // a double right click opens and closes the dropdown, as a double click on any pill does; one window per middle click
+        onTapped: (point, button) => { if (root.canActivate && button === Qt.RightButton) root.activated() }
+        onSingleTapped: (point, button) => { if (root.canActivate && button === Qt.MiddleButton) Audio.openSoundSettings() }
     }
 }

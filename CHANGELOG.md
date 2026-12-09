@@ -20,6 +20,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- A click on the volume pill mutes or unmutes, and a right-click opens its dropdown, as before the dropdown came;
+  the double-click is gone. The sound settings app moves to the middle click.
 - The release notes under Settings › System › Overview, where the "updated" notice leads, open with the release's
   summary, and they and `silere update` list up to 80 notes instead of stopping at 40.
 

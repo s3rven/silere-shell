@@ -23,11 +23,11 @@ ShellRoot {
                 + " heard=" + (Audio._heardSink || "none")
                 + " mic=" + Audio.captureCount
         }
-        // left clicks on the volume pill, counted as a double click counts them
+        // left clicks on the volume pill
         function volumeTaps(count: int): string {
             const pill = Qt.createComponent(Qt.resolvedUrl("modules/bar/widgets/Volume.qml")).createObject(root)
             if (!pill) return "unavailable"
-            for (let i = 1; i <= count; i++) pill.leftTap(i)
+            for (let i = 1; i <= count; i++) pill.leftTap()
             pill.destroy()
             return "ok"
         }
