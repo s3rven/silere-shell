@@ -65,6 +65,8 @@ Hardware not already listed takes a new letter.
 | 1.11.0 | 2026-12-05 | A | warm | 129 MB | 247 MB | 2.5% | 22 | 61 |
 | 1.11.1 | 2026-12-05 | A | cold | 100 MB | 212 MB | 0.3% | 20 | 60 |
 | 1.11.1 | 2026-12-05 | A | warm | 111 MB | 224 MB | 0.9% | 21 | 60 |
+| 1.12.0 | 2026-12-09 | A | cold | 98 MB | 214 MB | 0.4% | 20 | 60 |
+| 1.12.0 | 2026-12-09 | A | warm | 112 MB | 230 MB | 0.3% | 22 | 61 |
 
 A dash means that release was not measured.
 
@@ -196,6 +198,15 @@ The code differs from 1.11.0 by one renamed variable.
 
 Raw reports: [cold](perf/1.11.1-cold.json) · [warm](perf/1.11.1-warm.json). They were collected
 from runtime commit `580d72f5` with uncommitted release preparation in the tree.
+
+The 1.12.0 runs use reference-A hardware with kernel `7.3.7-2-cachyos`, Qt 6.12.1 and Quickshell 0.3.2 rebuilt
+against it, sampled 70 and 120 s after a restart. Another program's Chromium used one to two and a half cores on and
+off: the warm sample was steady, and the cold one, taken after a second restart, flags "noisy" on a single 4.9%
+second, with a per-second median of 0.0%. The first restart's cold sample, under the same load, read 104 MB and
+0.8%. Memory is flat against 1.11.1.
+
+Raw reports: [cold](perf/1.12.0-cold.json) · [warm](perf/1.12.0-warm.json). They were collected
+from runtime commit `be64c454` with uncommitted release preparation in the tree.
 
 ## Reference B
 

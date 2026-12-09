@@ -7,13 +7,13 @@ their content after closing.
 
 ## Reference numbers
 
-These are the 1.11.1 release measurements on reference machine A in
+These are the 1.12.0 release measurements on reference machine A in
 [performance history](perf-history.md), not a memory limit for the current checkout.
 
 | State | PSS | What it is |
 |---|---|---|
-| cold | ~100 MB | Freshly started, menu never opened. Only the bar has drawn. |
-| warm | ~111 MB | The same session after opening and closing the menu once. |
+| cold | ~98 MB | Freshly started, menu never opened. Only the bar has drawn. |
+| warm | ~112 MB | The same session after opening and closing the menu once. |
 
 Popups and the menu's large pages compile the first time they are wanted, off the GUI thread, which starts the
 bar about 120 ms sooner with about 7 MB less memory. The menu itself compiles three seconds after startup, so its
@@ -27,7 +27,7 @@ Cover art downloads only while the menu shows its media rail or Now Playing, and
 the underline's event animations (a critical temperature warning stays lit but still).
 
 Use PSS to compare Silere's memory use. RSS, shown by `top` and `htop`, counts shared Qt, Mesa and font pages in
-full: the same 1.11.1 runs reported 212 MB cold and 224 MB warm RSS. Results vary with hardware, drivers, fonts
+full: the same 1.12.0 runs reported 214 MB cold and 230 MB warm RSS. Results vary with hardware, drivers, fonts
 and the widgets you enable. To measure your own setup, close other heavy programs first:
 
 ```bash
