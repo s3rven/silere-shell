@@ -412,17 +412,19 @@ Singleton {
         root.releaseNotes = header && header[1] === root.targetTag ? root.noteRows(lines) : []
     }
 
+    // markdown's links, code and bold read as their words
+    function _plainNote(text: string): string {
+        return text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/`([^`]*)`/g, "$1").replace(/\*\*/g, "")
+    }
+
     // "Category<tab>text" lines, as the updater caches them, to the rows the notes fold lists
     function noteRows(lines): var {
         const out = []
-        for (let i = 0; i < lines.length && out.length < 40; i++) {
+        for (let i = 0; i < lines.length && out.length < 80; i++) {
             const at = lines[i].indexOf("\t")
             if (at <= 0) continue
             const category = SafeText.boundedText(lines[i].slice(0, at), 16)
-            const subject = SafeText.boundedText(lines[i].slice(at + 1)
-                .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-                .replace(/`([^`]*)`/g, "$1")
-                .replace(/\*\*/g, ""), root.maxCommitSubjectChars)
+            const subject = SafeText.boundedText(root._plainNote(lines[i].slice(at + 1)), root.maxCommitSubjectChars)
             if (/^(Added|Changed|Fixed|Removed|Security)$/.test(category)
                     && subject.length > 0)
                 out.push({ category: category, subject: subject })
@@ -436,7 +438,7 @@ Singleton {
         const out = []
         let category = "", text = ""
         const emit = () => {
-            if (category.length > 0 && text.length > 0 && out.length < 40)
+            if (category.length > 0 && text.length > 0 && out.length < 80)
                 out.push(category + "\t" + text.replace(/\s+/g, " ").trim())
             text = ""
         }
@@ -452,9 +454,17 @@ Singleton {
         return out
     }
 
+    // the paragraphs a release's notes open with, between its date and **Upgrading:**: what a user notices first
+    function releaseLead(markdown: string): string {
+        const lead = /^Released [^\n]*\n([\s\S]*?)^(?:\*\*Upgrading|#)/m.exec(String(markdown || ""))
+        return lead ? SafeText.boundedText(lead[1].trim().split(/\n\s*\n/)
+            .map(p => root._plainNote(p.replace(/\s+/g, " "))).join("\n\n"), 4000) : ""
+    }
+
     // what came with the release this checkout is on, from its own copy of the notes: an update's notice opens them.
     // Read once Overview has been shown; a package ships no docs/releases, so its fold stays away
     property var installedNotes: []
+    property string installedLead: ""
     // a click on an update notice asks Overview to unfold the notes it lands on
     property bool notesWanted: false
     FileView {
@@ -462,8 +472,14 @@ Singleton {
         path: root._probed && !root.packaged && /^v[0-9]+\.[0-9]+\.[0-9]+$/.test(root.versionTag)
             ? Quickshell.shellDir + "/docs/releases/" + root.versionTag.slice(1) + ".md" : ""
         printErrors: false
-        onLoaded: root.installedNotes = root.noteRows(root.releaseNoteLines(_installedNotes.text()))
-        onLoadFailed: root.installedNotes = []
+        onLoaded: {
+            root.installedNotes = root.noteRows(root.releaseNoteLines(_installedNotes.text()))
+            root.installedLead = root.releaseLead(_installedNotes.text())
+        }
+        onLoadFailed: {
+            root.installedNotes = []
+            root.installedLead = ""
+        }
     }
 
     function _parse(t: string): void {

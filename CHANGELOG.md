@@ -11,6 +11,11 @@ settings file carries its own `__version` and migrates separately.
 
 ## [Unreleased]
 
+### Changed
+
+- The release notes under Settings › System › Overview, where the "updated" notice leads, open with the release's
+  summary, and they and `silere update` list up to 80 notes instead of stopping at 40.
+
 ## Releases
 
 - [1.12.0](docs/releases/1.12.0.md) — 2026-12-09

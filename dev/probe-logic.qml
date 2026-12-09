@@ -13538,6 +13538,14 @@ ShellRoot {
                 && installedNotes[1].subject === "Second item" && installedNotes[2].category === "Added"
                 && installedNotes[3].category === "Fixed" && installedNotes[3].subject === "A bug fixed",
             "the installed release's notes read as the updater reads them: wrapped items joined, other sections left out")
+        root._check(ShellUpdate.releaseLead("# Silere Shell 1.2.3\n\nReleased 2026-01-01.\n\nFirst `para`\nwraps.\n\n"
+                + "Second [link](https://example.invalid).\n\n**Upgrading:** none.\n\n## Added\n\n- An item\n")
+                    === "First para wraps.\n\nSecond link."
+                && ShellUpdate.releaseLead("# Silere Shell 1.2.3\n\nReleased 2026-01-01.\n\n**Upgrading:** none.\n") === "",
+            "the notes' opening paragraphs read as plain text, kept apart, and a release without them shows none")
+        const fiftyNotes = "## Fixed\n\n" + Array.from({ length: 50 }, (_, i) => "- Fix " + i).join("\n") + "\n"
+        root._check(ShellUpdate.noteRows(ShellUpdate.releaseNoteLines(fiftyNotes)).length === 50,
+            "a monthly release's fifty notes list whole")
         ShellUpdate._parse("1\ntarget abc1234 v1.2.3\nabc1234 legacy update")
         root._check(!ShellUpdate.targetVerified,
             "shell update rejects legacy status without a verification marker")

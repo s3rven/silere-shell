@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../../../config"
 import "../../../services"
+import "../../common"
 import "../controls"
 
 Column {
@@ -179,6 +180,24 @@ Column {
             CollapsibleSection {
                 id: _notesFold
                 expanded: root._notesExpanded
+                // the summary the notes open with, under the update notice's "what's new"; an update's cached notes
+                // carry none, so a pending release shows its list alone
+                Item {
+                    readonly property bool shown: !ShellUpdate.pending && ShellUpdate.installedLead.length > 0
+                    visible: shown
+                    width: parent.width
+                    height: shown ? Metrics.snap4Up(_lead.implicitHeight + 12) : 0
+                    ShellText {
+                        id: _lead
+                        x: 14 + Metrics.glyphSlotWidth + 10
+                        y: 4
+                        width: parent.width - x - 12
+                        text: ShellUpdate.installedLead
+                        wrapMode: Text.Wrap
+                        color: Theme.withAlpha(Theme.text, 0.80)
+                        font.pixelSize: Settings.fontLabel
+                    }
+                }
                 EntryList {
                     // kept through the fold, or closing emptied it first and the fold animated a blank card
                     model: _notesFold.expanded || _notesFold.layoutPresent ? root._notes : []
