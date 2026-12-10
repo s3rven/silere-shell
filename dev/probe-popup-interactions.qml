@@ -779,7 +779,7 @@ Item {
         MenuState.open = true
         let bandPause = null
         for (let i = 0; i < 300 && menuPanel && !bandPause; i++) {
-            bandPause = root._find(menuPanel, node => node.Accessible.name === "Pause Quiet hours" && node.visible)
+            bandPause = root._find(menuPanel, node => node.Accessible.name === "Pause Quiet hours" && node.Accessible.focusable)
             if (!bandPause) input.wait(10)
         }
         if (bandPause) bandPause.Accessible.pressAction()
