@@ -28,6 +28,6 @@ MotionBehavior {
         id: _animation
         duration: root._enter ? Motion.medium : Motion.fast
         easing.type: root._enter ? root.enterEasing : root.exitEasing
-        easing.bezierCurve: root._enter ? root.enterCurve : root.exitCurve
+        easing.bezierCurve: root._enter ? (root.enterCurve ?? []) : (root.exitCurve ?? [])
     }
 }

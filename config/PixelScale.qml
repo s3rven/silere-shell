@@ -10,10 +10,10 @@ Scale {
     property real hoverFactor: Motion.hoverScale
     property bool animate: true
 
-    origin.x: root.item.width / 2
-    origin.y: root.item.height / 2
-    xScale: Metrics.pixelScale(root.item.width, root.factor, root.dpr)
-    yScale: Metrics.pixelScale(root.item.height, root.factor, root.dpr)
+    origin.x: (root.item?.width ?? 0) / 2
+    origin.y: (root.item?.height ?? 0) / 2
+    xScale: Metrics.pixelScale(root.item?.width ?? 0, root.factor, root.dpr)
+    yScale: Metrics.pixelScale(root.item?.height ?? 0, root.factor, root.dpr)
 
     // a hover under a device pixel rounds to 1, and releasing onto it is still a hover
     function _timing(to: real, size: real): int {
@@ -24,11 +24,11 @@ Scale {
     MotionBehavior on xScale {
         id: _xMotion
         gate: root.animate
-        NumberAnimation { duration: root._timing(_xMotion.targetValue, root.item.width); easing.type: Easing.OutCubic }
+        NumberAnimation { duration: root._timing(_xMotion.targetValue, root.item?.width ?? 0); easing.type: Easing.OutCubic }
     }
     MotionBehavior on yScale {
         id: _yMotion
         gate: root.animate
-        NumberAnimation { duration: root._timing(_yMotion.targetValue, root.item.height); easing.type: Easing.OutCubic }
+        NumberAnimation { duration: root._timing(_yMotion.targetValue, root.item?.height ?? 0); easing.type: Easing.OutCubic }
     }
 }
