@@ -20187,6 +20187,27 @@ ShellRoot {
             MenuState.close()
             MenuState.selectTab(tabWas)
             clock.destroy()
+            const positionWas = ShellSettings.barPosition
+            Capture._file = "/probe/recording.mp4"
+            for (const edge of ["left", "right"]) {
+                ShellSettings.barPosition = edge
+                const sideClock = clockFactory.createObject(f.contentItem, { x: 215, y: 62 })
+                f.input.wait(10)
+                const mark = root._findTrayNode(sideClock, item => item.visible && item.text === "󰑊")
+                if (mark) {
+                    const point = mark.mapToItem(sideClock, mark.width / 2, mark.height / 2)
+                    f.input.mouseClick(sideClock, point.x, point.y, Qt.LeftButton)
+                }
+                root._check(mark && !CalendarState.open && sideClock.sideDetail.includes("Click the red dot to stop"),
+                    "the " + edge + " bar's recording mark takes a click instead of opening the calendar")
+                f.input.mouseClick(sideClock, sideClock.width / 2, sideClock.height - 8, Qt.LeftButton)
+                root._check(CalendarState.open && CalendarState.anchorSource === sideClock,
+                    "the " + edge + " bar's time still opens the calendar during recording")
+                CalendarState.close()
+                sideClock.destroy()
+            }
+            Capture._file = ""
+            ShellSettings.barPosition = positionWas
             ShellSettings.barShowClock = clockWas
             if (trayTile) root._checkBarWheelLifetimes(f, app, trayTile)
             f.media.forceActiveFocus(Qt.TabFocusReason)

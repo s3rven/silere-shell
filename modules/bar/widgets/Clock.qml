@@ -86,6 +86,8 @@ Item {
     readonly property bool _calendarOpen: CalendarState.open
         && (CalendarState.anchorSource === root
             || (CalendarState.anchorSource === null && root._anchorFallbackBar))
+    readonly property bool _capturing: Capture.recording || Compositor.screenSharing
+    readonly property string _captureGlyph: Capture.recording ? "󰑊" : "󱒃"
     readonly property bool _pressed: _tap.pressed
     readonly property bool _missed: Notifications.missedShown > 0
     readonly property bool _hov: root.barActive && root.show
@@ -146,14 +148,15 @@ Item {
         id: _stack
         visible: root._stacked
         anchors.centerIn: parent
-        readonly property string _mark: Capture.recording || Compositor.screenSharing ? "󰑊"
+        readonly property string _mark: root._capturing ? root._captureGlyph
             : Notifications.presentationMode ? "󰐨" : Idle.keepAwake ? "󰅶"
             : root._missed && !Notifications.silencingActive ? "󱅫" : Notifications.effectiveDnd ? "󰂛" : ""
         ShellText {
+            id: _stackMark
             anchors.horizontalCenter: parent.horizontalCenter
             visible: text.length > 0
             text: _stack._mark
-            color: Capture.recording || Compositor.screenSharing ? Theme.barError
+            color: root._capturing ? Theme.barError
                 : root._missed ? Theme.barAccentMark : root._cSub
         }
         // a Column places them: RollingText centres itself for a Row
@@ -228,10 +231,10 @@ Item {
             // its length, and a click on it stops it
             CollapsingText {
                 id: _captureMark
-                text:     Capture.recording ? "󰑊 " + Capture.elapsedText + " " : "󱒃 "
+                text:     root._captureGlyph + (Capture.recording ? " " + Capture.elapsedText : "") + " "
                 color:    Theme.barError
                 animate:  root._animatable
-                expanded: Compositor.screenSharing || Capture.recording
+                expanded: root._capturing
                 tabularDigits: true
             }
             CollapsingText {
@@ -289,9 +292,11 @@ Item {
         }
     }
 
-    // the date and weather a side bar's stacked clock has no room for
-    readonly property string sideDetail: DateTime.cachedWeekday + " " + DateTime.cachedMonthDay
-        + (root._weather.length > 0 ? " · " + root._weather : "")
+    // the recording timer, date and weather need more room than the stacked clock has
+    readonly property string sideDetail: Capture.recording
+        ? "Recording " + Capture.elapsedText + " · Click the red dot to stop"
+        : DateTime.cachedWeekday + " " + DateTime.cachedMonthDay
+            + (root._weather.length > 0 ? " · " + root._weather : "")
     readonly property string accessibleName: "Clock, " + DateTime.cachedHour + ":" + DateTime.cachedMinute
         + (DateTime.cachedAmPm.length > 0 ? " " + DateTime.cachedAmPm : "")
         + ", " + DateTime.cachedWeekday + " " + DateTime.cachedMonthDay
@@ -318,8 +323,14 @@ Item {
         onTapped: (eventPoint, button) => {
             if (!root._canInteract) return
             if (button === Qt.LeftButton && Capture.recording) {
-                const x = _captureMark.mapFromItem(root, eventPoint.position.x, 0).x
-                if (x >= 0 && x < _captureMark.width) { Capture.toggleRecording(); return }
+                const mark = root._stacked ? _stackMark : _captureMark
+                const point = mark.mapFromItem(root, eventPoint.position)
+                // the mark takes the full width of a side bar or the full height of a horizontal bar
+                const along = root._stacked ? point.y : point.x
+                if (along >= 0 && along < (root._stacked ? mark.height : mark.width)) {
+                    Capture.toggleRecording()
+                    return
+                }
             }
             if (button !== Qt.MiddleButton) {
                 // a double click opens once: a repeat tap may not close what the first opened, but it opens again what a
