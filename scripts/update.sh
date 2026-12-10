@@ -853,16 +853,20 @@ trap 'exit 130' INT TERM
 if ! git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then
     case "${1:-}" in
         --version)
-            # only a distro package writes package-version; a plain download has no updater at all
+            release_version=""
+            if [ -r "$ROOT/release.json" ]; then
+                release_version="$(sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
+                    "$ROOT/release.json" 2>/dev/null | head -n 1)"
+            fi
+            # only a distro package writes package-version; use the manifest version for its release notes
             if [ -r "$ROOT/package-version" ]; then
                 packaged_version="$(head -n 1 "$ROOT/package-version")"
                 packaged_mode=package
             else
-                packaged_version="$(sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
-                    "$ROOT/release.json" 2>/dev/null | head -n 1)"
+                packaged_version="$release_version"
                 packaged_mode=copy
             fi
-            printf 'packaged=1\nversion=%s\nmode=%s\n' "$packaged_version" "$packaged_mode"
+            printf 'packaged=1\nversion=%s\nmode=%s\nrelease=%s\n' "$packaged_version" "$packaged_mode" "$release_version"
             exit 0
             ;;
         --transaction-status) printf 'pending=0\n'; exit 0 ;;

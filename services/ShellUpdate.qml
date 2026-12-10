@@ -53,6 +53,8 @@ Singleton {
     // a distro package ships no .git, so every git-backed control hides instead of erroring
     property bool   packaged: false
     property string installationMode: ""
+    readonly property string packageManagerLabel: Quickshell.shellDir.startsWith("/nix/store/")
+        ? "Nix" : (SystemTools.packageFamily || "packages")
     readonly property bool development: installationMode === "development"
     readonly property bool plainCopy: installationMode === "copy"
     readonly property bool versionBusy: _versionProc.running
@@ -298,6 +300,7 @@ Singleton {
             }
             const kv = root._parseKv(_versionOut.text)
             if ((kv.packaged ?? "") === "1") {
+                root._packagedNotesTag = kv.release ? "v" + SafeText.boundedText(kv.release, root.maxVersionTextChars) : ""
                 root.packaged = true
                 root.installationMode = kv.mode === "copy" ? "copy" : "package"
                 root.versionTag = SafeText.boundedText(kv.version,
@@ -461,16 +464,17 @@ Singleton {
             .map(p => root._plainNote(p.replace(/\s+/g, " "))).join("\n\n"), 4000) : ""
     }
 
-    // what came with the release this checkout is on, from its own copy of the notes: an update's notice opens them.
-    // Read once Overview has been shown; a package ships no docs/releases, so its fold stays away
+    // the checkout's tag or the packaged release's manifest, independent of any build suffix in the package version
+    property string _packagedNotesTag: ""
+    readonly property string installedNotesTag: root.packaged ? root._packagedNotesTag : root.versionTag
     property var installedNotes: []
     property string installedLead: ""
     // a click on an update notice asks Overview to unfold the notes it lands on
     property bool notesWanted: false
     FileView {
         id: _installedNotes
-        path: root._probed && !root.packaged && /^v[0-9]+\.[0-9]+\.[0-9]+$/.test(root.versionTag)
-            ? Quickshell.shellDir + "/docs/releases/" + root.versionTag.slice(1) + ".md" : ""
+        path: root._probed && /^v[0-9]+\.[0-9]+\.[0-9]+$/.test(root.installedNotesTag)
+            ? Quickshell.shellDir + "/docs/releases/" + root.installedNotesTag.slice(1) + ".md" : ""
         printErrors: false
         onLoaded: {
             root.installedNotes = root.noteRows(root.releaseNoteLines(_installedNotes.text()))

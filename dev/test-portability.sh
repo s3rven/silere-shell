@@ -3207,6 +3207,9 @@ STUB
     [[ "$out" == *"managed by "*"reinstall its package"* && "$out" != *install.sh* ]] \
         || fail "silere install gave a packaged copy this advice: $out"
     out="$(run_update --version)" || fail "version query failed on a packaged copy"
+    release_version="$(sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$copy/release.json")"
+    grep -qxF "release=$release_version" <<<"$out" \
+        || fail "packaged release notes were pointed at the package build version instead of the release"
     case "$out" in
         *"version=9.9.9"*"mode=package"*) ;;
         *) fail "a copy carrying package-version was not reported as package-managed" ;;

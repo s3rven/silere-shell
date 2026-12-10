@@ -5,6 +5,7 @@
 let
   silere = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
   root = "${silere}/share/silere-shell";
+  releaseVersion = (pkgs.lib.importJSON ../release.json).version;
   # the export lines the package put under the launcher's shebang
   launcherEnv = ''eval "$(sed -n '2,3{/^export /p}' ${root}/scripts/silere)"'';
 in
@@ -14,6 +15,7 @@ in
     launcher=${root}/scripts/silere
     [ "$(readlink -f ${silere}/bin/silere)" = "$launcher" ]
     ${silere}/bin/silere help >/dev/null
+    test -s ${root}/docs/releases/${releaseVersion}.md
 
     (
       ${launcherEnv}

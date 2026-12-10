@@ -65,6 +65,9 @@ package() {
     cp -a --no-preserve=ownership \
         shell.qml release.json config modules services hyprland "$dest/"
     printf '%s\n' "$pkgver" > "$dest/package-version"
+    local release_version
+    release_version="$(sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' release.json)"
+    install -Dm644 "docs/releases/$release_version.md" "$dest/docs/releases/$release_version.md"
 
     # only the scripts the shell itself runs; tests, probes and linters are
     # developer tooling, and uninstall.sh would tear down a pacman-owned install

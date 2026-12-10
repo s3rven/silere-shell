@@ -13692,6 +13692,19 @@ ShellRoot {
             root._check(shellUpdatePill.show, "a managed checkout shows its pending release in the bar")
             ShellUpdate.packaged = true
             root._check(!shellUpdatePill.show, "a package install hides stale self-update cache entries")
+            const notesWas = ShellUpdate.installedNotes, tagWas = ShellUpdate._packagedNotesTag
+            ShellUpdate.installedNotes = installedNotes
+            ShellUpdate._packagedNotesTag = "v1.2.3"
+            const overview = Qt.createComponent("modules/menu/settings/SettingsUpdatesSection.qml")
+                .createObject(barFixtureHost, { width: 440 })
+            const notes = root._findTrayNode(overview, item => item.title === "Release notes")
+            ShellUpdate.notesWanted = true
+            root._check(notes && notes.visible && notes.expanded && notes.status === "v1.2.3, installed"
+                    && overview._notes[0]?.subject === installedNotes[0].subject,
+                "a packaged update notice opens the installed release notes even with a pending Git update in the cache")
+            overview.destroy()
+            ShellUpdate._packagedNotesTag = tagWas
+            ShellUpdate.installedNotes = notesWas
             ShellUpdate.packaged = false
             ShellUpdate.installationMode = "development"
             root._check(!shellUpdatePill.show, "a development checkout hides stale self-update cache entries")

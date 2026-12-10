@@ -13,6 +13,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Nix and AUR builds show their installed release notes in Settings › System › Overview.
 - The bar can run down the left or right edge (Settings › Bar › Layout › Position). Its widgets show their icons,
   the clock stacks the hour over the minute, and the menu, calendar, dropdowns and quick actions open beside it,
   grown from the widget you clicked. A short reading stands under its icon, always or on hover as Reveal values on

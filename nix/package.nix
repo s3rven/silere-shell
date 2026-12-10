@@ -10,6 +10,7 @@
 }:
 let
   release = lib.importJSON ../release.json;
+  releaseNotes = ../docs/releases + "/${release.version}.md";
 in
 assert lib.assertMsg (lib.versionAtLeast quickshell.version release.quickshellMin)
   "Silere needs Quickshell ${release.quickshellMin} or newer, and this nixpkgs has ${quickshell.version}";
@@ -29,6 +30,7 @@ stdenvNoCC.mkDerivation {
       ../hyprland
       ../scripts
       ../assets/matugen-theme.json
+      releaseNotes
     ];
   };
 
@@ -53,6 +55,7 @@ stdenvNoCC.mkDerivation {
       scripts/silere-update.service scripts/silere-update.timer scripts/silere-shell.service \
       scripts/lib "$dest/scripts/"
     cp assets/matugen-theme.json "$dest/assets/"
+    install -Dm644 docs/releases/${release.version}.md "$dest/docs/releases/${release.version}.md"
 
     # nixpkgs' Quickshell ahead of your PATH, and its QML folders for the module checks in try, doctor and the
     # installer, set in the script itself: the user unit starts this file, and the unit check in scripts/lib/unit.sh
