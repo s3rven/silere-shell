@@ -4,9 +4,6 @@ import "../../services"
 // whether a bar widget is wanted: switched on, and its device or reading there. One answer for both bar layouts
 QtObject {
     function enabled(key: string): bool {
-        if (key.length === 0) return false
-        const meta = ShellSettings.barWidgetMeta[key]
-        if (!meta) return false
         if (!ShellSettings.barWidgetConfiguredVisible(key)) return false
         if (key === "battery" && !Battery.available && !Battery.lowPeripheral) return false
         if (key === "bluetooth" && !Bluetooth.available) return false

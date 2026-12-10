@@ -466,7 +466,9 @@ Item {
             readonly property string zone: root._zones[index]
             readonly property var keys: zone === "left" ? root._leftKeys
                 : zone === "center" ? root._centerKeys : root._rightKeys
-            readonly property int shown: keys.filter(k => ShellSettings.barWidgetConfiguredVisible(k)).length
+            readonly property int enabledCount: keys.filter(key =>
+                ShellSettings.barWidgetSupportsOrientation(key, Metrics.barVertical)
+                    && ShellSettings.barWidgetConfiguredVisible(key)).length
             readonly property bool hot: root._dragZone === zone
 
             x: 0
@@ -485,7 +487,7 @@ Item {
                 text: (_zoneHeader.zone === "center" ? "Center"
                     : _zoneHeader.zone === "left" ? (Metrics.barVertical ? "Top" : "Left")
                     : (Metrics.barVertical ? "Bottom" : "Right"))
-                    + " · " + _zoneHeader.shown + " shown"
+                    + " · " + _zoneHeader.enabledCount + " enabled"
                 color: _zoneHeader.hot
                     ? Theme.accentInk : Theme.menuTextQuiet
                 font.pixelSize: Settings.fontMicro
@@ -545,8 +547,9 @@ Item {
             readonly property bool dragging: root._draggingKey === key
             readonly property bool hasToggle: meta.setting.length > 0
             readonly property bool checked: ShellSettings.barWidgetConfiguredVisible(key)
-            // the clock carries the status marks (screen sharing, Do Not Disturb, missed, Keep Awake), so they go with it
-            readonly property string note: checked ? root._noteFor(key) : key === "clock" ? "Marks beside it hide too" : ""
+            // the clock carries the status marks, so they go with it
+            readonly property string note: !ShellSettings.barWidgetSupportsOrientation(key, Metrics.barVertical)
+                ? "Top or bottom bar" : checked ? root._noteFor(key) : key === "clock" ? "Marks beside it hide too" : ""
             readonly property var panel: root._panels[key] ?? null
             readonly property string page: root._pages[key] ?? ""
             readonly property bool unfolded: root._panelKey === key

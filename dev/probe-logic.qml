@@ -17674,6 +17674,30 @@ ShellRoot {
 
         const layoutWas = [ShellSettings.barWidgetOrderLeft, ShellSettings.barWidgetOrderCenter,
             ShellSettings.barWidgetOrderRight]
+        const barWas = { position: ShellSettings.barPosition, media: ShellSettings.barShowMedia,
+            title: ShellSettings.showWindowTitle }
+        const horizontalWidgets = ["media", "windowTitle"]
+        const withoutTitles = keys => keys.filter(key => !horizontalWidgets.includes(key))
+        ShellSettings.setBarWidgetLayout(withoutTitles(ShellSettings.barWidgetOrderLeftKeys),
+            horizontalWidgets, withoutTitles(ShellSettings.barWidgetOrderRightKeys))
+        ShellSettings.barShowMedia = true
+        ShellSettings.showWindowTitle = true
+        ShellSettings.barPosition = "right"
+        const titleToggles = horizontalWidgets.map(key => root._findTrayNode(settings, item =>
+            item.Accessible.role === Accessible.CheckBox && item.Accessible.name === ShellSettings.barWidgetMeta[key].label))
+        const sideLabels = titleToggles.every(item => item && item.Accessible.checked
+            && item.Accessible.description === "Top or bottom bar")
+        const centerEmpty = root._findTrayNode(settings, item => item.text === "Center · 0 enabled") !== null
+        ShellSettings.barPosition = "top"
+        root._check(sideLabels && centerEmpty
+                && root._findTrayNode(settings, item => item.text === "Center · 2 enabled") !== null
+                && titleToggles.every(item => item && item.Accessible.checked
+                    && item.Accessible.description !== "Top or bottom bar"),
+            "widget settings explain where titles appear and keep the enabled count and saved toggles across an edge change")
+        ShellSettings.barPosition = barWas.position
+        ShellSettings.barShowMedia = barWas.media
+        ShellSettings.showWindowTitle = barWas.title
+        ShellSettings.setBarWidgetLayout(layoutWas[0], layoutWas[1], layoutWas[2])
         const where = key => ShellSettings.barWidgetLocate(key)
         const rightKeys = ShellSettings.barWidgetOrderRightKeys
         const lastKey = rightKeys[rightKeys.length - 1]

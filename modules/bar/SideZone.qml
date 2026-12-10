@@ -31,8 +31,7 @@ Column {
     readonly property WidgetGate _gate: WidgetGate {}
 
     Repeater {
-        // the window title and the track title are text a glyph-wide bar has no room for
-        model: zone.orderKeys.filter(k => k !== "windowTitle" && k !== "media")
+        model: zone.orderKeys.filter(key => ShellSettings.barWidgetSupportsOrientation(key, true))
         delegate: Item {
             id: _slot
             required property string modelData

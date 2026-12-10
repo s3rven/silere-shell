@@ -156,7 +156,7 @@ Singleton {
     readonly property var barWidgetMeta: ({
         // no setting: the diamond is the only way into the menu, so this one cannot be hidden
         workspaces:  { glyph: "󰕰", label: "Workspaces",      group: "workspaces",  zone: "left",   setting: "" },
-        windowTitle: { glyph: "󰖯", label: "Window title",    group: "windowTitle", zone: "center", setting: "showWindowTitle" },
+        windowTitle: { glyph: "󰖯", label: "Window title",    group: "windowTitle", zone: "center", setting: "showWindowTitle", horizontalOnly: true },
         shellUpdate: { glyph: "󰑐", label: "Shell update",    group: "updates",     zone: "right",  setting: "barShowShellUpdate" },
         tray:        { glyph: "󰇘", label: "System tray",     group: "tray",        zone: "right",  setting: "trayWidget" },
         updates:     { glyph: "󰚰", label: "Package updates", group: "updates",     zone: "right",  setting: "updatesWidget" },
@@ -168,7 +168,7 @@ Singleton {
         microphone:  { glyph: "󰍬", label: "Microphone",      group: "status",      zone: "right",  setting: "barShowMic" },
         brightness:  { glyph: "󰃟", label: "Brightness",      group: "status",      zone: "right",  setting: "barShowBrightness" },
         battery:     { glyph: "󰂄", label: "Battery",         group: "status",      zone: "right",  setting: "barShowBattery" },
-        media:       { glyph: "󰝚", label: "Media",           group: "media",       zone: "left",   setting: "barShowMedia" },
+        media:       { glyph: "󰝚", label: "Media",           group: "media",       zone: "left",   setting: "barShowMedia", horizontalOnly: true },
         // no setting either: it is empty until a script sets an indicator
         indicators:  { glyph: "󰈽", label: "Script indicators", group: "indicators", zone: "right", setting: "" },
         clock:       { glyph: "󰅐", label: "Clock",           group: "clock",       zone: "right",  setting: "barShowClock" }
@@ -350,6 +350,11 @@ Singleton {
         const meta = root.barWidgetMeta[key]
         if (!meta) return false
         return meta.setting.length === 0 || root[meta.setting] !== false
+    }
+
+    function barWidgetSupportsOrientation(key: string, vertical: bool): bool {
+        const meta = root.barWidgetMeta[key]
+        return !!meta && (!vertical || !meta.horizontalOnly)
     }
 
     function setBarWidgetConfiguredVisible(key: string, visible: bool): void {
