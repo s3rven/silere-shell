@@ -203,10 +203,9 @@ Singleton {
         return atBottom ? snap4Down(windowHeight - edge) - popupHeight : snap4Up(edge)
     }
 
-    // the middle of a bar is the span left free by its side zones, not the bar's own centre:
-    // an uneven pair of sides otherwise pulls a centred item underneath the wider one
-    function centeredSpanX(axis: real, span: real, freeLeft: real, freeRight: real): int {
-        return Math.round(Math.max(freeLeft, Math.min(axis - span / 2, freeRight - span)))
+    // keep the centred item in the span between the end zones when one end takes more room
+    function centeredSpanStart(axis: real, span: real, freeStart: real, freeEnd: real): int {
+        return Math.round(Math.max(freeStart, Math.min(axis - span / 2, freeEnd - span)))
     }
 
     // the track title sizes to its text and marquees past this; a reserved slot left the pill

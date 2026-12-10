@@ -146,7 +146,8 @@ PanelWindow {
             SideZone {
                 id: _middle
                 width: parent.width
-                y: Metrics.snap4((parent.height - height) / 2)
+                y: Metrics.centeredSpanStart(parent.height / 2, height,
+                    _top.y + _top.height + _zones.pad, _end.y - _zones.pad)
                 orderKeys: ShellSettings.barWidgetOrderCenterKeys
                 widgetComponents: bar._widgetComponents
             }

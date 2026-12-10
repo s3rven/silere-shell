@@ -9872,13 +9872,13 @@ ShellRoot {
         root._check(Metrics.popupY(1000, 204, true, popupEdge) % 4 === 0,
             "a settled bottom popup still lands on the shared pixel grid")
 
-        root._check(Metrics.centeredSpanX(500, 200, 100, 900) === 400,
+        root._check(Metrics.centeredSpanStart(500, 200, 100, 900) === 400,
             "a span that fits the free gap centres on its axis")
-        root._check(Metrics.centeredSpanX(500, 200, 450, 900) === 450,
+        root._check(Metrics.centeredSpanStart(500, 200, 450, 900) === 450,
             "a wide left zone pushes the centred span clear of it")
-        root._check(Metrics.centeredSpanX(500, 200, 100, 550) === 350,
+        root._check(Metrics.centeredSpanStart(500, 200, 100, 550) === 350,
             "a wide right zone pulls the centred span back inside the gap")
-        root._check(Metrics.centeredSpanX(500, 400, 400, 600) === 400,
+        root._check(Metrics.centeredSpanStart(500, 400, 400, 600) === 400,
             "a span wider than the free gap still starts at the gap")
 
         root._check(IconResolver.localSource("https://example.invalid/icon.png") === "",

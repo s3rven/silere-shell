@@ -34,6 +34,7 @@ Item {
     TextMetrics { id: osdLabelMetrics; elide: Text.ElideMiddle }
     // the shell builds the calendar on its first open, after the open edge its focus handler waits for
     Component { id: lateCalendar; CalendarPopup { targetScreen: root.targetScreen; visible: false } }
+    Component { id: sideBarFactory; SideBar { targetScreen: root.targetScreen; visible: false } }
     QtObject { id: traySource; property string id: "popup-probe-tray" }
     QtObject { id: anonymousTraySource; property string id: "" }
 
@@ -1312,6 +1313,28 @@ Item {
         }
     }
 
+    function _checkSideBarCenter(): void {
+        const positionWas = ShellSettings.barPosition
+        ShellSettings.barPosition = "left"
+        const sideBar = sideBarFactory.createObject(root)
+        const zones = root._find(sideBar.contentItem, item => item.minimumLength !== undefined)
+        const [top, middle, bottom] = zones.children.filter(item => item.orderKeys !== undefined)
+        zones.parent.height = 328
+        middle.height = 60
+        for (const [topHeight, bottomHeight] of [[176, 68], [68, 176]]) {
+            top.height = topHeight
+            bottom.height = bottomHeight
+            root._check(middle.y >= top.y + top.height + zones.pad
+                    && middle.y + middle.height <= bottom.y - zones.pad,
+                "a short side bar keeps the center clear of its loaded end zones")
+        }
+        zones.parent.height = 640
+        root._check(middle.y === (zones.height - middle.height) / 2,
+            "a side bar with room centers its middle zone on the screen")
+        sideBar.destroy()
+        ShellSettings.barPosition = positionWas
+    }
+
     function _run(): void {
         root._checkCalendar()
         root._checkCalendarFirstOpen()
@@ -1329,6 +1352,7 @@ Item {
         root._checkResponsiveHistory()
         root._checkShortPowerRail()
         root._checkReopenDuringFade()
+        root._checkSideBarCenter()
         console.warn("PROBE-POPUP-INTERACTIONS checked " + root._checks + " behaviors")
     }
 

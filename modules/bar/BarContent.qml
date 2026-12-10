@@ -273,14 +273,14 @@ Item {
     // shares the widgets' axis when the slot is filled; centres in the free span when it is not
     readonly property real _centerVizAnchor: root.centerHasWidgets
         ? root.centerAxis : (titleFreeLeft + titleFreeRight) / 2
-    readonly property int _centerVizX: Metrics.centeredSpanX(
+    readonly property int _centerVizX: Metrics.centeredSpanStart(
         _centerVizAnchor, _centerVizWidth, titleFreeLeft, titleFreeRight)
 
     BarZone {
         id: centerZone
         anchoredAt: Qt.AlignHCenter
         anchors.verticalCenter: parent.verticalCenter
-        x: Metrics.centeredSpanX(root.centerAxis, width,
+        x: Metrics.centeredSpanStart(root.centerAxis, width,
             root.titleFreeLeft, root.titleFreeRight)
         height: parent.height
         orderKeys: ShellSettings.barWidgetOrderCenterKeys
@@ -338,7 +338,7 @@ Item {
     Loader {
         id: _osdLoader
         anchors.verticalCenter: parent.verticalCenter
-        x: Metrics.centeredSpanX(root.centerAxis, width,
+        x: Metrics.centeredSpanStart(root.centerAxis, width,
             root.titleFreeLeft, root.titleFreeRight)
         width: item ? Math.min(item.implicitWidth, root.titleAvailableWidth) : 0
         height: parent.height
