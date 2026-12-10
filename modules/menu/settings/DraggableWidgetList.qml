@@ -482,8 +482,9 @@ Item {
                 anchors.rightMargin: 12
                 elide: Text.ElideRight
                 anchors.verticalCenter: parent.verticalCenter
-                text: (_zoneHeader.zone === "left" ? "Left"
-                    : _zoneHeader.zone === "center" ? "Center" : "Right")
+                text: (_zoneHeader.zone === "center" ? "Center"
+                    : _zoneHeader.zone === "left" ? (Metrics.barVertical ? "Top" : "Left")
+                    : (Metrics.barVertical ? "Bottom" : "Right"))
                     + " · " + _zoneHeader.shown + " shown"
                 color: _zoneHeader.hot
                     ? Theme.accentInk : Theme.menuTextQuiet

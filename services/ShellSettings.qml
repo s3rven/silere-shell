@@ -509,11 +509,11 @@ Singleton {
         { k: "barCenterInGap",      t: "bool", sec: "separators", l: "Center between widgets" },
         { k: "barHoverHighlight",   t: "bool", sec: "surface", l: "Hover highlight" },
         // stepped like their controls: the bar edge has to stay on the 4px grid for hairlines to land on whole pixels
-        { k: "barHeight",           t: "int",  min: 24,   max: 60, step: 4, sec: "surface", l: "Height" },
+        { k: "barHeight",           t: "int",  min: 24,   max: 60, step: 4, sec: "surface", l: "Thickness" },
         { k: "barIconSize",        t: "int",  min: 10,   max: 20, sec: "interface", l: "Icon size" },
         { k: "barFloating",         t: "bool", sec: "surface", l: "Floating bar" },
         { k: "barGap",              t: "int",  min: 0,    max: 24, step: 4, sec: "surface", l: "Edge gap" },
-        { k: "barWidth",            t: "real", min: 0.5,  max: 1.0, sec: "surface", l: "Width" },
+        { k: "barWidth",            t: "real", min: 0.5,  max: 1.0, sec: "surface", l: "Length" },
         { k: "barRadius",           t: "int",  min: 0,    max: 22, sec: "surface", l: "Roundness" },
         { k: "barShadow",           t: "bool", sec: "theme", l: "Shell shadows" },
         { k: "barShadowStrength",   t: "real", min: 0.3,  max: 1.6, sec: "theme", l: "Depth" },

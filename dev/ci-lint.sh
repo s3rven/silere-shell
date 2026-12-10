@@ -1720,15 +1720,15 @@ fi
 
 section "bar radius travel"
 # Same class as the glow check above: every surface that takes barRadius clamps it to half
-# its own height, so the setting stops doing anything at half the tallest bar the Height
-# chips offer. A schema max above that is slider travel that renders identically.
-radius_cap="$(awk '/label: "Height"/{take=1} take{print; if ($0 ~ /\]/) exit}' \
+# its own thickness, so the setting stops doing anything at half the largest Thickness
+# preset. A schema max above that is slider travel that renders identically.
+radius_cap="$(awk '/key: "barHeight"/{take=1} take{print; if ($0 ~ /\]/) exit}' \
   modules/menu/settings/SettingsSurfaceSection.qml \
   | grep -oE 'value: [0-9]+' | awk '{ if ($2 > m) m = $2 } END { if (m) print m / 2 }')"
 radius_max="$(grep -oE '\{ k: "barRadius".*max: [0-9]+' services/ShellSettings.qml \
   | grep -oE 'max: [0-9]+' | awk '{print $2}')"
 if [ -z "$radius_cap" ] || [ -z "$radius_max" ]; then
-  fail "cannot read the bar height chips or the barRadius schema max"
+  fail "cannot read the bar thickness presets or the barRadius schema max"
 elif awk -v a="$radius_max" -v b="$radius_cap" 'BEGIN { exit !(a > b) }'; then
   fail "barRadius max $radius_max exceeds half the tallest bar $radius_cap; the travel above it renders identically"
 else

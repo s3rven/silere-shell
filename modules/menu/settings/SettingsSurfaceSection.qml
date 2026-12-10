@@ -27,14 +27,14 @@ Column {
             id: _height
             key: "barHeight"
             chipWidthFloor: root._chipW
-            glyph: "󰲏"; label: "Height"
+            glyph: "󰲏"; label: "Thickness"
             // at a large interface size the widget row needs the Normal height anyway, and Compact drew the same bar
             readonly property bool _compactFits: Metrics.barRowHeight + 4 < 36
             currentValue: _compactFits ? ShellSettings.barHeight : Math.max(36, ShellSettings.barHeight)
             model: [
                 { value: 28, label: "Compact" },
                 { value: 36, label: "Normal"  },
-                { value: 44, label: "Tall"    }
+                { value: 44, label: Metrics.barVertical ? "Wide" : "Tall" }
             ].filter(o => o.value !== 28 || _compactFits)
         }
         // docked pins the bar's own corners to zero; the hover capsule and OSD pill still take
@@ -60,7 +60,7 @@ Column {
         CollapsibleSection {
             expanded: ShellSettings.barFloating
             SliderRow {
-                glyph: "󰡎"; label: "Width"
+                glyph: "󰡎"; label: "Length"
                 key: "barWidth"
                 step: 0.02
                 displayValue: Math.round(ShellSettings.barWidth * 100) + "%"

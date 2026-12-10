@@ -9584,6 +9584,7 @@ ShellRoot {
                 && top("quiet hours").key === "dndSchedule" && top("popup timeout").key === "notifDefaultTimeout"
                 && top("disable animations").key === "reduceMotion" && top("turn off blur").key === "surfaceBlur"
                 && top("bar bottom").key === "barPosition" && top("font size").key === "uiScale"
+                && top("bar height").key === "barHeight" && top("bar width").key === "barWidth"
                 && top("screenshot shortcut").section === "keybinds" && top("forecast").key === "weatherEnabled"
                 && top("rain").key === "weatherEnabled" && top("disk").section === "warnings"
                 && top("ram").key === "systemShowMemory" && top("rounded corners").key === "barRadius"
