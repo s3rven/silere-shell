@@ -9,15 +9,10 @@ Item {
     id: _ul
     anchors.fill: parent
 
-    property var  screen: null
     property real floatingProgress: ShellSettings.barFloating ? 1.0 : 0.0
     property real wrapRadius: 0
     property bool quiet: Idle.isQuiet
     readonly property real eventGlow: _lineEffect._eventGlow
-
-    // a bottom bar mirrors the whole item vertically in one step; conditional anchor flips leave elements on the stale edge
-    readonly property bool atBottom: Metrics.barAtBottom
-    transform: Scale { origin.y: _ul.height / 2; yScale: _ul.atBottom ? -1 : 1 }
 
     component TrackGlow: GlowLine {
         property real inset: 0

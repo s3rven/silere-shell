@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../../config"
 import "../../../services"
 import "../controls"
 
@@ -50,7 +51,8 @@ Column {
     SettingsCard {
         ToggleRow {
             // on a floating bar the line runs all the way round it
-            glyph: "󰍴"; label: ShellSettings.barFloating ? "Outline" : "Underline"
+            glyph: "󰍴"
+            label: ShellSettings.barFloating ? "Outline" : Metrics.barVertical ? "Edge line" : "Underline"
             searchKey: "barBorderVisible"
             checked: root._enabled
             onToggled: nextChecked => root._setEnabled(nextChecked)
@@ -89,7 +91,7 @@ Column {
             CollapsibleSection {
                 expanded: ShellSettings.underlineGlow
                 ToggleRow {
-                    glyph: "󱝊"; label: "Full width"
+                    glyph: "󱝊"; label: "Full length"
                     key: "underlineFullWidth"
                 }
                 ToggleRow {

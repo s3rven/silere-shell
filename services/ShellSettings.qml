@@ -494,7 +494,7 @@ Singleton {
         { k: "underlineGlow",       t: "bool", sec: "underline", l: "Mode" },
         { k: "underlineLastStyle",  t: "enum", vals: ["static", "glow"], sec: "-", scope: "state" },
         { k: "underlineIdleGlow",   t: "bool", sec: "underline", l: "Ambient glow" },
-        { k: "underlineFullWidth",  t: "bool", sec: "underline", l: "Full width" },
+        { k: "underlineFullWidth",  t: "bool", sec: "underline", l: "Full length" },
         { k: "underlineNotifGlow",  t: "bool", sec: "underline", l: "Notifications" },
         { k: "underlineBattGlow",   t: "bool", sec: "underline,warnings", l: "Battery low" },
         { k: "underlineNetGlow",    t: "bool", sec: "underline", l: "Network disconnect" },

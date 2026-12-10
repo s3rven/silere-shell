@@ -1335,6 +1335,48 @@ Item {
         ShellSettings.barPosition = positionWas
     }
 
+    function _checkBarFeedbackEdges(): void {
+        const keys = ["barPosition", "reduceMotion", "underlineGlow", "mediaVisualizerPosition"]
+        const saved = keys.map(key => ShellSettings[key])
+        ShellSettings.reduceMotion = true
+        ShellSettings.mediaVisualizerPosition = "underline"
+        const sideBar = sideBarFactory.createObject(root)
+        for (const [edge, edgeX, edgeY] of [["top", 280, 36], ["bottom", 280, 0],
+                ["left", 36, 280], ["right", 0, 280]]) {
+            ShellSettings.barPosition = edge
+            ShellSettings.underlineGlow = false
+            const window = Metrics.barVertical ? sideBar : bar
+            const effects = root._find(window.contentItem, item => item.innerRadius !== undefined
+                && item.wrapRadius !== undefined)
+            if (!effects) {
+                root._check(false, "the " + edge + " bar provides edge feedback")
+                continue
+            }
+            effects.anchors.fill = null
+            effects.width = Metrics.barVertical ? 36 : 560
+            effects.height = Metrics.barVertical ? 560 : 36
+            const onInnerEdge = item => {
+                if (!item) return false
+                const tip = item.mapToItem(effects, item.width / 2, item.height)
+                const start = item.mapToItem(effects, 0, item.height)
+                return Math.abs(tip.x - edgeX) < 0.1 && Math.abs(tip.y - edgeY) < 0.1
+                    && (Metrics.barVertical ? start.y < tip.y : start.x < tip.x)
+            }
+            input.wait(10)
+            const spectrum = root._find(effects, item => item.rimRadius !== undefined && item.duck !== undefined)
+            root._check(onInnerEdge(spectrum),
+                "the " + edge + " bar can draw its spectrum on the desktop-facing edge with reactive glow off")
+
+            ShellSettings.underlineGlow = true
+            input.wait(10)
+            const glow = root._find(effects, item => item.eventGlow !== undefined)
+            root._check(onInnerEdge(glow),
+                "the " + edge + " bar draws reactive glow and the spectrum in the same orientation")
+        }
+        sideBar.destroy()
+        keys.forEach((key, index) => ShellSettings[key] = saved[index])
+    }
+
     function _run(): void {
         root._checkCalendar()
         root._checkCalendarFirstOpen()
@@ -1353,6 +1395,7 @@ Item {
         root._checkShortPowerRail()
         root._checkReopenDuringFade()
         root._checkSideBarCenter()
+        root._checkBarFeedbackEdges()
         console.warn("PROBE-POPUP-INTERACTIONS checked " + root._checks + " behaviors")
     }
 

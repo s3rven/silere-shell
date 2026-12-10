@@ -18,8 +18,8 @@ settings file carries its own `__version` and migrates separately.
   grown from the widget you clicked. A short reading stands under its icon, always or on hover as Reveal values on
   hover says, a folded tray unfolds on hover as on a top bar, and hovering a widget shows a longer reading beside the
   bar (the system readings, the clock's date and weather), its widgets keep the gap Settings › Bar › Spacing sets, and with no edge
-  gap its corners against the screen are square. With the OSD set to show in the bar, it shows as its own card. The window and track titles, the underline and the visualizer stay on top and
-  bottom bars. New, so expect rough edges.
+  gap its corners against the screen are square. With the OSD set to show in the bar, it shows as its own card.
+  Reactive glow and the Underline visualizer follow the side bar's inner edge.
 - Click the red recording mark on a side bar to stop recording. Hover over the clock to see the elapsed time.
 
 ### Changed

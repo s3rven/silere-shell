@@ -129,6 +129,15 @@ PanelWindow {
             color: Theme.withAlpha(Theme.barLine, bar.lineAlpha)
         }
 
+        BarEdgeEffects {
+            anchors.fill: _backdrop
+            screen: bar.targetScreen
+            active: !bar.concealed
+            floatingProgress: bar.floating ? 1 : 0
+            wrapRadius: bar.radius
+            innerRadius: bar.radius
+        }
+
         Item {
             id: _zones
             anchors.fill: parent

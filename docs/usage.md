@@ -65,8 +65,8 @@ other keybind can run `silere menu`.
 - The bar can also run down the left or right edge (Settings › Bar › Layout › Position). The clock stacks hours
   over minutes, and short readings appear under their icons. Hover for longer details. The widget groups are
   Top, Center and Bottom, and popups open beside the bar. Thickness sets how wide it is. Length sets how much
-  of the screen's height a floating bar covers. Window and track titles, the underline and the visualizer are
-  available on top and bottom bars.
+  of the screen's height a floating bar covers. Reactive glow and the Underline visualizer follow the edge facing
+  your windows. Window and track titles are available on top and bottom bars.
 
 ## Keyboard
 
@@ -194,7 +194,8 @@ the player instead of letting it carry on through the speakers, and that track s
 outputs yourself never pauses. Pause
 when headphones disconnect, under Settings › Widgets › Media, turns that off. The headphone jack isn't covered.
 
-The Audio visualizer under Settings › Widgets › Media needs Cava. If it fails, Media settings says so, and Retry
+The Audio visualizer under Settings › Widgets › Media needs Cava. For a side bar, choose Underline under Position.
+If it fails, Media settings says so, and Retry
 visualizer starts it again once Cava and PipeWire are fixed.
 
 ## Calendar and weather

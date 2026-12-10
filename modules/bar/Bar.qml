@@ -342,40 +342,13 @@ PanelWindow {
                 anchors.rightMargin:  -surface.bleedSide
             }
 
-            Loader {
-                id: _underline
+            BarEdgeEffects {
                 anchors.fill: _outlineBox
-                active: ShellSettings.underlineGlow && contents.opacity > 0.001 && !bar.concealed
-                // by file name, so it compiles when first switched on: off by default, it and its glows (27 KB) compiled
-                // at every start before the bar showed
-                source: "BarUnderline.qml"
-                onLoaded: {
-                    item.screen = Qt.binding(() => bar.targetScreen)
-                    item.floatingProgress = Qt.binding(() => bar.floatingProgress)
-                    item.wrapRadius = Qt.binding(() => surface.radius)
-                }
-            }
-
-            Loader {
-                anchors.fill: _outlineBox
-                active: ShellSettings.mediaVisualizerPosition === "underline"
-                    && contents.opacity > 0.001 && !bar.concealed
-                sourceComponent: Component {
-                    Item {
-                        id: _spectrumWrap
-                        anchors.fill: parent
-                        // the underline mirrors itself onto a bottom bar's desktop-facing edge; the spectrum rides the same edge
-                        transform: Scale {
-                            origin.y: _spectrumWrap.height / 2
-                            yScale: bar.atBottom ? -1 : 1
-                        }
-                        BarSpectrum {
-                            screen: bar.targetScreen
-                            rimRadius: surface.innerRadius
-                            duck:   _underline.item ? Math.min(0.82, _underline.item.eventGlow * 1.7) : 0
-                        }
-                    }
-                }
+                screen: bar.targetScreen
+                active: contents.opacity > 0.001 && !bar.concealed
+                floatingProgress: bar.floatingProgress
+                wrapRadius: surface.radius
+                innerRadius: surface.innerRadius
             }
 
             BarContent {

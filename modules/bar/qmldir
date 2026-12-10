@@ -4,6 +4,7 @@ BarUnderline 1.0 BarUnderline.qml
 
 # bar-only implementation types
 internal BarContent BarContent.qml
+internal BarEdgeEffects BarEdgeEffects.qml
 internal BarSpectrum BarSpectrum.qml
 internal BarZone BarZone.qml
 internal SideZone SideZone.qml

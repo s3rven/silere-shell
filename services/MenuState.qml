@@ -140,7 +140,7 @@ AnchoredPopupState {
         reduceMotion: "disable animations",
         surfaceBlur: "turn off blur",
         barPosition: "bar top bottom left right side vertical",
-        barBorderVisible: "underline border frame",
+        barBorderVisible: "underline border frame edge line",
         barHeight: "height compact tall",
         barWidth: "width",
         barSpacing: "tight wide",
@@ -165,6 +165,7 @@ AnchoredPopupState {
         trayWidget: "systray",
         barIconSize: "tray",
         underlineGlow: "reactive",
+        underlineFullWidth: "full width",
         systemRings: "rings circles gauges",
         weatherUnit: "celsius fahrenheit"
     })
