@@ -90,6 +90,8 @@ Item {
     readonly property string _captureGlyph: Capture.recording ? "󰑊" : "󱒃"
     readonly property bool _pressed: _tap.pressed
     readonly property bool _missed: Notifications.missedShown > 0
+    readonly property string _missedText: Notifications.missedShown === 1 ? "1 missed notification"
+        : Notifications.missedShown + " missed notifications"
     readonly property bool _hov: root.barActive && root.show
         && _hover.hovered && ShellSettings.barHoverHighlight
     readonly property color _cSub:   _hov ? Theme.mix(Theme.barSubtext, Theme.barAccent, 0.30) : Theme.barSubtext
@@ -175,6 +177,22 @@ Item {
             text: DateTime.cachedMinute
             color: root._cText
             animate: root._animatable
+        }
+        RollingText {
+            anchors.verticalCenter: undefined
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: ShellSettings.showSeconds
+            tabularDigits: true
+            text: root._stacked && ShellSettings.showSeconds ? DateTime.cachedSeconds.slice(1) : ""
+            color: root._cSec
+            animate: root._animatable
+        }
+        ShellText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: ShellSettings.clock12h
+            text: DateTime.cachedAmPm
+            font.pixelSize: Settings.fontCaption
+            color: root._cFaint
         }
     }
 
@@ -293,10 +311,17 @@ Item {
     }
 
     // the recording timer, date and weather need more room than the stacked clock has
-    readonly property string sideDetail: Capture.recording
-        ? "Recording " + Capture.elapsedText + " · Click the red dot to stop"
-        : DateTime.cachedWeekday + " " + DateTime.cachedMonthDay
-            + (root._weather.length > 0 ? " · " + root._weather : "")
+    readonly property string sideDetail: {
+        const parts = [Capture.recording ? "Recording " + Capture.elapsedText + " · Click the red dot to stop"
+            : DateTime.cachedWeekday + " " + DateTime.cachedMonthDay]
+        if (Compositor.screenSharing && Capture.recording) parts.push("Sharing screen")
+        if (Notifications.presentationMode && _stack._mark !== "󰐨") parts.push("Presentation Mode")
+        if (Idle.keepAwake && _stack._mark !== "󰅶") parts.push("Keep Awake")
+        if (Notifications.effectiveDnd && _stack._mark !== "󰂛") parts.push("Do Not Disturb")
+        if (root._missed && _stack._mark !== "󱅫") parts.push(root._missedText)
+        if (!Capture.recording && root._weather.length > 0) parts.push(root._weather)
+        return parts.join(" · ")
+    }
     readonly property string accessibleName: "Clock, " + DateTime.cachedHour + ":" + DateTime.cachedMinute
         + (DateTime.cachedAmPm.length > 0 ? " " + DateTime.cachedAmPm : "")
         + ", " + DateTime.cachedWeekday + " " + DateTime.cachedMonthDay
@@ -307,8 +332,7 @@ Item {
         + (Idle.keepAwake ? ", Keep Awake" : "")
         + (Notifications.effectiveDnd ? ", Do Not Disturb" : "")
         + (Notifications.dndUntil > 0 ? " until " + DateTime.clockText(new Date(Notifications.dndUntil)) : "")
-        + (!root._missed ? "" : Notifications.missedShown === 1 ? ", 1 missed notification"
-            : ", " + Notifications.missedShown + " missed notifications")
+        + (root._missed ? ", " + root._missedText : "")
     Accessible.role: Accessible.Button
     Accessible.name: root.accessibleName
     Accessible.focusable: root._canInteract
@@ -345,6 +369,10 @@ Item {
                 } else {
                     root._openCalendar()
                 }
+                return
+            }
+            if (root._stacked) {
+                ShellSettings.showSeconds = !ShellSettings.showSeconds
                 return
             }
             // a peeked date would hide the step that turns the date off

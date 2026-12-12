@@ -63,12 +63,13 @@ other keybind can run `silere menu`.
 - A crowded bar shortens window and media titles first. Compact widgets and Auto tighten under
   Settings › Bar › Spacing set the density.
 - The bar can also run down the left or right edge (Settings › Bar › Layout › Position). The clock stacks hours over
-  minutes, and short readings appear under their icons. Hover for longer details. The system monitor's icon takes the
-  colour of its highest reading. The widget groups are Top, Center and Bottom, and popups open beside the bar.
-  Thickness sets how wide it is. Length sets how much of the screen's height a floating bar covers. Reactive glow and
-  the Underline visualizer follow the edge facing your windows. The media widget shows as a play mark. Hover over it
-  to see the track title beside the bar. Window titles and dividers stay on top and bottom bars; Settings says so on
-  each row that needs one.
+  minutes, with seconds and AM or PM under them when those are on; middle-click it for seconds. Short readings appear
+  under their icons. Hover for longer details: the date and whatever the clock's one mark leaves out. The system
+  monitor's icon takes the colour of its highest reading. The widget groups are Top, Center and Bottom, and popups
+  open beside the bar. Thickness sets how wide it is. Length sets how much of the screen's height a floating bar
+  covers. Reactive glow and the Underline visualizer follow the edge facing your windows. The media widget shows as a
+  play mark. Hover over it to see the track title beside the bar. Window titles and dividers stay on top and bottom
+  bars; Settings says so on each row that needs one.
 
 ## Keyboard
 
@@ -210,9 +211,10 @@ week numbers and weather are under Settings › Widgets › Clock.
 
 Weather is off by default. When on, the calendar and Home fetch the forecast from
 [Open-Meteo](https://open-meteo.com/) and reuse it for up to 30 minutes. Each request sends the coordinates of your
-time zone's main city, rounded to about a kilometre. Show on bar adds the temperature beside the clock, and the
-calendar shows the next twelve hours and the next four days under today's reading, from the same request. After a
-failed refresh the calendar shows the previous reading, marked as old; click it to retry.
+time zone's main city, rounded to about a kilometre. Show on bar adds the temperature beside the clock (on a side bar,
+to what a hover on the clock shows), and the calendar shows the next twelve hours and the next four days under today's
+reading, from the same request. After a failed refresh the calendar shows the previous reading, marked as old; click
+it to retry.
 
 ## Settings
 

@@ -7148,6 +7148,15 @@ ShellRoot {
             "presentation mode already keeps the screen awake, so the clock shows no second cup")
         Idle.keepAwake = false
         Notifications.presentationMode = false
+        // the bar stays where it is: the zone destroyed above is still alive this turn, and its pills loop if turned
+        Idle.keepAwake = true
+        ShellSettings.dnd = true
+        root._check(statusClock.sideDetail.startsWith(DateTime.cachedWeekday)
+                && statusClock.sideDetail.includes("Do Not Disturb") && statusClock.sideDetail.includes("2 missed notifications")
+                && !statusClock.sideDetail.includes("Keep Awake"),
+            "the stacked clock's cup leaves Do Not Disturb and missed notifications in the date label")
+        ShellSettings.dnd = false
+        Idle.keepAwake = false
         const unseenBell = statusGlyph("󱅫 ")
         root._check(Notifications.missedCount === 2 && statusGlyph("󰂛 ") === null && unseenBell !== null
                 && unseenBell.expanded && Qt.colorEqual(unseenBell.color, Theme.barAccentMark)
