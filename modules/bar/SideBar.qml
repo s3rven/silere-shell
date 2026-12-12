@@ -213,9 +213,11 @@ PanelWindow {
     Item {
         id: _flyout
         property real slotY: 0
-        width: Math.ceil(_label.implicitWidth) + 20
+        readonly property int gap: 8
+        readonly property int textPadding: 20
+        width: Math.min(Math.ceil(_label.implicitWidth) + textPadding, bar.detailRoom - gap)
         height: Metrics.barRowHeight
-        x: bar.onRight ? surface.x - 8 - width : surface.x + surface.width + 8
+        x: bar.onRight ? surface.x - gap - width : surface.x + surface.width + gap
         y: Math.round(_flyout.slotY)
         opacity: bar._detailShown ? 1 : 0
         visible: opacity > 0.001
@@ -238,6 +240,8 @@ PanelWindow {
         ShellText {
             id: _label
             anchors.centerIn: parent
+            width: _flyout.width - _flyout.textPadding
+            elide: Text.ElideRight
             text: bar._detail
             color: Theme.text
             font.pixelSize: Settings.fontLabel
@@ -282,12 +286,13 @@ PanelWindow {
     Component { id: _cMic;         MicWidget { barActive: bar._active } }
     Component { id: _cBrightness;  BrightnessWidget { screen: bar.targetScreen; barActive: bar._active } }
     Component { id: _cBattery;     BatteryWidget { screen: bar.targetScreen; barActive: bar._active } }
+    Component { id: _cMedia;       MediaMark { screen: bar.targetScreen; barActive: bar._active } }
 
     readonly property var _widgetComponents: ({
         workspaces: _cWorkspaces, tray: _cTray, indicators: _cIndicators, clock: _cClock,
         shellUpdate: _cShellUpdate, updates: _cUpdates, network: _cNetwork, bluetooth: _cBluetooth,
         system: _cSystem, keyboard: _cKeyboard, volume: _cVolume, microphone: _cMic,
-        brightness: _cBrightness, battery: _cBattery
+        brightness: _cBrightness, battery: _cBattery, media: _cMedia
     })
 
     // above every widget, and passive: it sees each press on the bar without taking it from the widget under it

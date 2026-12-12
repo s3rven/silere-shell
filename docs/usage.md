@@ -26,7 +26,7 @@ other keybind can run `silere menu`.
 | Clock | Calendar | Notification history | Add seconds, the date, or both | | The date, while it is off |
 | Window title | | | | | Scroll a title that is cut short |
 | System monitor | CPU, memory and disk, with the busiest processes | Your system monitor app | | | Busiest process, while the CPU is busy |
-| Media | Play or pause | Now Playing | Jump to the player | Change track | The end of a cut title |
+| Media | Play or pause | Now Playing | Jump to the player | Change track | The end of a cut title, or the title beside a side bar |
 | Network | Wi-Fi, Ethernet and VPN | nm-connection-editor, or nmtui | | | Network, signal, VPN, problems, traffic |
 | Bluetooth | The Bluetooth list | blueman-manager | | | Connected device and its battery |
 | Keyboard layout | Switch between two layouts, or pick from the list with three or more | Next layout when three or more are set | | | Full layout name |
@@ -66,7 +66,8 @@ other keybind can run `silere menu`.
   over minutes, and short readings appear under their icons. Hover for longer details. The widget groups are
   Top, Center and Bottom, and popups open beside the bar. Thickness sets how wide it is. Length sets how much
   of the screen's height a floating bar covers. Reactive glow and the Underline visualizer follow the edge facing
-  your windows. Window and track titles are available on top and bottom bars.
+  your windows. The media widget shows as a play mark. Hover over it to see the track title beside the bar.
+  Window titles stay on top and bottom bars.
 
 ## Keyboard
 

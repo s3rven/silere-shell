@@ -73,7 +73,8 @@ edge, its width and corners, its border, and the gaps between widgets. Changes a
 sizes are under Settings › Appearance › Interface.
 
 Silere draws one bar per screen. Settings › System › Devices picks which screens get one, as `"output"` did; a
-second bar on the same screen is not there. A bar on the left or right shows its widgets' icons only.
+second bar on the same screen is not there. A bar on the left or right shows each widget's icon with a short reading
+under it and a longer one beside the bar on hover; the window title stays on top and bottom bars.
 
 ## Notifications
 

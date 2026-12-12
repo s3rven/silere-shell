@@ -1,4 +1,5 @@
 import QtQuick
+import "../../../config"
 import "../../../services"
 import "../controls"
 
@@ -20,7 +21,7 @@ Column {
         }
         ToggleRow {
             glyph: "󰐊"; label: "Playback status"
-            description: "A play icon and a progress line"
+            description: Metrics.barVertical ? "A progress ring round the play mark" : "A play icon and a progress line"
             key: "mediaWidgetHelper"
         }
         ToggleRow {

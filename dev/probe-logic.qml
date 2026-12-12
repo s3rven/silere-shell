@@ -518,6 +518,28 @@ ShellRoot {
     Component { id: collapsingTextFactory; CollapsingText { animate: false; tabularDigits: true; reserveText: ":00" } }
     Component { id: clockFactory; Clock { screen: null } }
     Component { id: mediaWidgetFactory; MediaWidget { screen: null; height: 36 } }
+    Component {
+        id: mediaMarkPlayerFactory
+        QtObject {
+            readonly property string dbusName: "org.mpris.MediaPlayer2.silere_probe"
+            readonly property int playbackState: Mp.MprisPlaybackState.Playing
+            readonly property bool isPlaying: true
+            readonly property bool canTogglePlaying: true
+            readonly property bool canGoNext: false
+            readonly property bool canGoPrevious: false
+            readonly property bool canSeek: false
+            readonly property bool canControl: false
+            readonly property bool shuffle: false
+            readonly property int loopState: Mp.MprisLoopState.None
+            readonly property bool lengthSupported: true
+            readonly property bool positionSupported: true
+            readonly property real rate: 0
+            property real length: 100
+            property real position: 25.1
+            property string trackTitle: "Probe track"
+            signal trackChanged()
+        }
+    }
     Component { id: volumePillFactory; Volume {} }
     Component { id: microphonePillFactory; MicWidget {} }
     Component { id: brightnessPillFactory; BrightnessWidget {} }
@@ -5294,6 +5316,7 @@ ShellRoot {
         root._checksSettingsSearchAndText()
         root._checksWindowTextAndToolOutput()
         root._checksWindowTitle()
+        root._checkSideMediaMark()
         root._checksMediaWidgetAndTime()
         root._checksNowPlayingAndHomeDisplays()
         root._checksRailWavesAndAudioRoutes()
@@ -10802,6 +10825,64 @@ ShellRoot {
             glyphTitle.destroy()
             ShellSettings.fontFamily = fontWas
         }
+    }
+
+    function _checkSideMediaMark(): void {
+        const keys = ["barPosition", "barHeight", "barCompact", "uiScale", "reduceMotion", "barShowMedia", "mediaWidgetHelper"]
+        const saved = keys.map(key => ShellSettings[key])
+        const shownWas = Media.shown
+        ShellSettings.barPosition = "left"
+        ShellSettings.barHeight = 24
+        ShellSettings.barCompact = false
+        ShellSettings.uiScale = 1.25
+        ShellSettings.reduceMotion = true
+        ShellSettings.barShowMedia = true
+        ShellSettings.mediaWidgetHelper = false
+        root._check(ShellSettings.barWidgetSupportsOrientation("media", true)
+                && !ShellSettings.barWidgetSupportsOrientation("windowTitle", true),
+            "a side bar supports the media mark and leaves window titles on horizontal bars")
+
+        const players = Media._players
+        players.source = []
+        Media.shown = false
+        const player = mediaMarkPlayerFactory.createObject(root)
+        const component = Qt.createComponent("modules/bar/widgets/MediaMark.qml")
+        const mark = component.createObject(barFixtureHost)
+        root._check(mark !== null, "the side media mark builds")
+        if (mark) {
+            const hiddenWithoutPlayer = !mark.show
+            players.source = [player]
+            root._check(hiddenWithoutPlayer && mark.show && mark.text === "",
+                "the side media mark shows a glyph alone when playback starts")
+            player.trackTitle = "Another probe track"
+            root._check(mark.sideDetail === Media.label && mark.sideDetail.includes(player.trackTitle)
+                    && mark.accessibleName === "Pause " + Media.label,
+                "the side media mark follows the media label for hover and keyboard activation")
+            root._check(mark.glyphRing < 0 && !Media.positionVisible,
+                "the side media mark requests no ring or position ticks without Playback status")
+            ShellSettings.mediaWidgetHelper = true
+            const ringStarted = Media.positionVisible && mark.glyphRing === 0.25
+            let ringChanges = 0
+            mark.glyphRingChanged.connect(() => ringChanges++)
+            player.position = 25.4
+            const sameStep = mark.glyphRing === 0.25 && ringChanges === 0
+            player.position = 25.6
+            root._check(ringStarted && sameStep && mark.glyphRing === 0.26 && ringChanges === 1,
+                "Playback status on a side bar ticks the ring in whole percents")
+            root._check(mark.layoutWidthTarget <= Metrics.barHeight && mark.ringSize <= mark.height,
+                "the ring fits the narrow side bar at 1.25 scale")
+            player.length = 0
+            root._check(mark.glyphRing < 0, "a track with unknown length has no progress ring")
+            ShellSettings.barShowMedia = false
+            root._check(!mark.show && !Media.positionVisible,
+                "hiding the media widget hides the side mark and releases position ticks")
+            mark.destroy()
+        }
+        component.destroy()
+        players.source = Qt.binding(() => Media.playablePlayers(Mp.Mpris.players.values))
+        player.destroy()
+        Media.shown = shownWas
+        keys.forEach((key, index) => ShellSettings[key] = saved[index])
     }
 
     function _checksMediaWidgetAndTime(): void {
@@ -17689,24 +17770,23 @@ ShellRoot {
             ShellSettings.barWidgetOrderRight]
         const barWas = { position: ShellSettings.barPosition, media: ShellSettings.barShowMedia,
             title: ShellSettings.showWindowTitle }
-        const horizontalWidgets = ["media", "windowTitle"]
-        const withoutTitles = keys => keys.filter(key => !horizontalWidgets.includes(key))
-        ShellSettings.setBarWidgetLayout(withoutTitles(ShellSettings.barWidgetOrderLeftKeys),
-            horizontalWidgets, withoutTitles(ShellSettings.barWidgetOrderRightKeys))
+        const centerKeys = ["media", "windowTitle"]
+        const withoutCenter = keys => keys.filter(key => !centerKeys.includes(key))
+        ShellSettings.setBarWidgetLayout(withoutCenter(ShellSettings.barWidgetOrderLeftKeys),
+            centerKeys, withoutCenter(ShellSettings.barWidgetOrderRightKeys))
         ShellSettings.barShowMedia = true
         ShellSettings.showWindowTitle = true
         ShellSettings.barPosition = "right"
-        const titleToggles = horizontalWidgets.map(key => root._findTrayNode(settings, item =>
+        const [mediaToggle, titleToggle] = centerKeys.map(key => root._findTrayNode(settings, item =>
             item.Accessible.role === Accessible.CheckBox && item.Accessible.name === ShellSettings.barWidgetMeta[key].label))
-        const sideLabels = titleToggles.every(item => item && item.Accessible.checked
-            && item.Accessible.description === "Top or bottom bar")
-        const centerEmpty = root._findTrayNode(settings, item => item.text === "Center · 0 enabled") !== null
+        const sideLabels = mediaToggle?.Accessible.checked && mediaToggle.Accessible.description === "After playback starts"
+            && titleToggle?.Accessible.checked && titleToggle.Accessible.description === "Top or bottom bar"
+        const sideCount = root._findTrayNode(settings, item => item.text === "Center · 1 enabled") !== null
         ShellSettings.barPosition = "top"
-        root._check(sideLabels && centerEmpty
+        root._check(sideLabels && sideCount
                 && root._findTrayNode(settings, item => item.text === "Center · 2 enabled") !== null
-                && titleToggles.every(item => item && item.Accessible.checked
-                    && item.Accessible.description !== "Top or bottom bar"),
-            "widget settings explain where titles appear and keep the enabled count and saved toggles across an edge change")
+                && mediaToggle.Accessible.checked && titleToggle.Accessible.checked && titleToggle.Accessible.description === "",
+            "widget settings count media on every edge and explain where window titles appear without changing saved toggles")
         ShellSettings.barPosition = barWas.position
         ShellSettings.barShowMedia = barWas.media
         ShellSettings.showWindowTitle = barWas.title
