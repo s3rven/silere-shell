@@ -62,12 +62,12 @@ other keybind can run `silere menu`.
   each bar shows the workspaces your Hyprland rules give its screen (`workspace = 6, monitor:DP-2`), opened or not.
 - A crowded bar shortens window and media titles first. Compact widgets and Auto tighten under
   Settings › Bar › Spacing set the density.
-- The bar can also run down the left or right edge (Settings › Bar › Layout › Position). The clock stacks hours
-  over minutes, and short readings appear under their icons. Hover for longer details. The widget groups are
-  Top, Center and Bottom, and popups open beside the bar. Thickness sets how wide it is. Length sets how much
-  of the screen's height a floating bar covers. Reactive glow and the Underline visualizer follow the edge facing
-  your windows. The media widget shows as a play mark. Hover over it to see the track title beside the bar.
-  Window titles stay on top and bottom bars.
+- The bar can also run down the left or right edge (Settings › Bar › Layout › Position). The clock stacks hours over
+  minutes, and short readings appear under their icons. Hover for longer details. The system monitor's icon takes the
+  colour of its highest reading. The widget groups are Top, Center and Bottom, and popups open beside the bar.
+  Thickness sets how wide it is. Length sets how much of the screen's height a floating bar covers. Reactive glow and
+  the Underline visualizer follow the edge facing your windows. The media widget shows as a play mark. Hover over it
+  to see the track title beside the bar. Window titles stay on top and bottom bars.
 
 ## Keyboard
 

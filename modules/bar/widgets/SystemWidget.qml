@@ -86,7 +86,7 @@ Pill {
 
     // resting as the glyph alone, it speaks for every reading; beside the readings, each glyph speaks for its own
     glyph: root._parts.length > 0 ? root._parts[0].glyph : "󰍛"
-    glyphColor: (root.valueShown() || root._rings) && root._parts.length > 0
+    glyphColor: !Metrics.barVertical && (root.valueShown() || root._rings) && root._parts.length > 0
         ? root._levelTint(root._parts[0].level, root._parts[0].ready)
         : root._levelTint(root.severity, root._parts.some(p => p.ready))
     glyphRing: root._rings && root._parts.length > 0 ? root._parts[0].ring : -1
@@ -153,7 +153,7 @@ Pill {
             reserve: root.valueShown() && width > 0 ? p.reserve : "", color: root._levelTint(p.level, p.ready),
             ring: root._rings ? p.ring : -1, ringColor: root._ringTint(p.level) }
     })
-    sideDetail: root._parts.map(p => p.glyph + " " + p.value).join("  ")
+    sideDetail: root._parts.map((p, i) => p.glyph + " " + (i === 0 && root._cpuOn ? p.detail : p.value)).join("  ")
     accessibleName: "System, " + root._parts.map(p => p.spoken).join(", ")
         + (root.severity === 2 ? ", critical" : root.severity === 1 ? ", high" : "")
 

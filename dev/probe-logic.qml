@@ -3751,6 +3751,7 @@ ShellRoot {
         SysInfo._applyTop(thirdTop)
         root._check(topNotYet && SysInfo.topShown && SysInfo.topName === "ffmpeg" && SysInfo.topPid === 41
                 && w._parts[0].detail === "62% · ffmpeg" && w._parts[0].value === "62%"
+                && w.sideDetail.includes("62% · ffmpeg")
                 && w._parts[0].spoken === "CPU 62%, most by ffmpeg",
             "the monitor's hover names the busiest process while the CPU is busy")
         const topOwner = ({})
@@ -3864,6 +3865,12 @@ ShellRoot {
         root._check(Qt.colorEqual(w.segments[0].ringColor, Theme.barError)
                 && Qt.colorEqual(w.glyphRingColor, Theme.barAccentMark),
             "nearly full memory turns its own ring red and leaves the CPU's in the accent")
+        const positionWas = ShellSettings.barPosition
+        ShellSettings.barPosition = "right"
+        root._check(w.segments.length === 0 && w.glyphRing >= 0 && Qt.colorEqual(w.glyphColor, Theme.barError)
+                && w.sideDetail.includes("97%"),
+            "on a side bar the single ring's glyph warns of nearly full memory beside a quiet CPU")
+        ShellSettings.barPosition = positionWas
         SysInfo.cpuReady = false
         root._check(w.glyphRing === 0 && w.text === "—" && Qt.colorEqual(w.glyphColor, Theme.barSubtext)
                 && w.accessibleName.includes("CPU usage unavailable"),
