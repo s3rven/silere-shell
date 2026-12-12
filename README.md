@@ -97,6 +97,10 @@ again, `silere uninstall` [removes what the installer added](docs/install.md#rem
 step, and keeps your settings. The [installation guide](docs/install.md) has the details, and
 [Coming from Waybar](docs/from-waybar.md) says where each module and your own scripts go.
 
+<p align="center">
+  <img src="assets/shot-sidebar.webp" alt="The bar down the left edge of the screen with Now Playing open beside it, and down the right edge with the calendar open beside the clock" width="100%"/>
+</p>
+
 ## First steps
 
 | To open | Do this |
