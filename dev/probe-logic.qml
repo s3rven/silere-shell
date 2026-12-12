@@ -7,6 +7,7 @@ import Quickshell.Io
 import Quickshell.Bluetooth as Bt
 import Quickshell.Networking as Net
 import Quickshell.Services.Mpris as Mp
+import Quickshell.Services.Notifications
 import Quickshell.Services.SystemTray as St
 import Quickshell.Services.UPower as Up
 import "config"
@@ -3174,9 +3175,54 @@ ShellRoot {
         ShellSettings.notifGroupThreads = false
         root._check(!Notifications._foldThread(a5) && a4.tracked,
             "with grouping off every message keeps its own card")
-        Notifications._dropState([String(a4.id)])
+        const close = (n, reason) => {
+            Notifications.list = [{ notification: n, id: n.id, time: Date.now() }]
+            Notifications._onClosed(n.id, n, reason ?? NotificationCloseReason.CloseRequested)
+        }
+        close(a4)
+        ShellSettings.notifGroupThreads = true
         root._check(Notifications.threadFor(a4.id) === null,
             "forgetting a notification forgets its thread")
+        root._check(!Notifications._foldThread(a5),
+            "a sender close with grouping off leaves no conversation to resume when grouping returns")
+
+        const first = make(9117, "Chat", "Room", "first"), next = make(9118, "Chat", "Room", "next")
+        close(first, NotificationCloseReason.Dismissed)
+        root._check(!Notifications._foldThread(next), "a user dismissal ends the conversation")
+        close(first, NotificationCloseReason.Expired)
+        root._check(!Notifications._foldThread(next), "an expired card leaves no conversation to resume")
+        Notifications.replyingId = first.id
+        close(first)
+        Notifications.replyingId = -1
+        root._check(!Notifications._foldThread(next), "a sender close during a reply leaves no thread")
+        Notifications.stackHeld = true
+        close(first)
+        Notifications.stackHeld = false
+        root._check(!Notifications._foldThread(next), "a sender close under the pointer leaves no thread")
+        close(first)
+        root._check(!Notifications._foldThread(a5), "a different conversation does not inherit a sender's closed card")
+        close(first)
+        if (Notifications._closedThread) Notifications._closedThread.time -= 2000
+        root._check(!Notifications._foldThread(next), "a stale sender close does not fold into a later message")
+
+        close(first)
+        root._check(Notifications._foldThread(next) && Notifications.threadFor(next.id).count === 2
+                && Notifications.threadFor(next.id).lines.join("|") === "first",
+            "a message just after the sender closed its card keeps that card's body as the first earlier line")
+        const popupsWas = Notifications._popupValues, withdrawalsWas = Notifications._withdrawals
+        close(next)
+        Notifications._popupValues = [next]
+        Notifications._withdrawals = [{ notification: next, holders: 1, lock: null }]
+        foldedIn = []
+        const last = make(9119, "Chat", "Room", "last")
+        root._check(Notifications._foldThread(last) && Notifications.threadFor(last.id).count === 3
+                && Notifications.threadFor(last.id).lines.join("|") === "first|next",
+            "a second sender close carries the count and earlier lines through to the next message")
+        root._check(foldedIn.join("|") === "9118" && Notifications.isSeen(last.id) && !Notifications._withdrawalOf(next),
+            "a replacement takes the top card's place while it is still leaving and ends its withdrawal")
+        Notifications._withdrawals = withdrawalsWas
+        Notifications._popupValues = popupsWas
+        Notifications._dropState([String(last.id)])
 
         const mutedWas = ShellSettings.notifMutedApps
         const bypassWas = ShellSettings.notifCriticalBypass

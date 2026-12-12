@@ -894,6 +894,7 @@ Singleton {
     // a conversation takes one card: the same app and sender fold into the newest message,
     // and the card keeps the last few earlier lines. History still keeps every message
     property var _threads: Object.create(null)
+    property var _closedThread: null
     readonly property int _threadLineMax: 3
     // a card with an open reply keeps its own card: folding it would discard the draft
     property int replyingId: -1
@@ -916,28 +917,37 @@ Singleton {
         return root._threads[String(id)] ?? null
     }
 
+    function _foldKey(n): string {
+        return n && ShellSettings.notifGroupThreads && !root.stackHeld && n.id !== root.replyingId
+            ? root.threadKeyOf(n) : ""
+    }
+
+    function _threadLine(n): string {
+        return root.plainText(n.body, 512).replace(/\s+/g, " ").trim()
+    }
+
     function _foldThread(notification): bool {
-        if (!ShellSettings.notifGroupThreads || root.stackHeld) return false
-        const key = root.threadKeyOf(notification)
+        const closed = root._closedThread
+        root._closedThread = null
+        const key = root._foldKey(notification)
         if (key.length === 0) return false
-        const folded = root.list.filter(e => e.notification && e.id !== notification.id
-            && e.id !== root.replyingId && root.threadKeyOf(e.notification) === key)
-        if (folded.length === 0) return false
+        const resume = closed?.key === key && Date.now() - closed.time < 1000
+        const folded = root.list.filter(e => e.id !== notification.id && root._foldKey(e.notification) === key)
+        if (!resume && folded.length === 0) return false
         folded.sort((a, b) => (root._times[a.id] ?? a.time) - (root._times[b.id] ?? b.time))
 
-        const line = n => root.plainText(n.body, 512).replace(/\s+/g, " ").trim()
         let count = 1
         let lines = []
-        for (let i = 0; i < folded.length; i++) {
-            const earlier = root._threads[String(folded[i].id)]
+        const add = (earlier, body) => {
             count += earlier ? earlier.count : 1
             if (earlier) lines = lines.concat(earlier.lines)
-            const body = line(folded[i].notification)
             if (body.length > 0) lines.push(body)
         }
+        for (const e of folded) add(root.threadFor(e.id), root._threadLine(e.notification))
+        if (resume) add(closed.thread, closed.body)
         // an alert that repeats ("waiting for your input") says it once: the count says how often
         lines = lines.filter((l, i) => i === 0 || l !== lines[i - 1])
-        const latest = line(notification)
+        const latest = root._threadLine(notification)
         while (lines.length > 0 && lines[lines.length - 1] === latest) lines.pop()
         const ids = folded.map(e => String(e.id))
         const threads = NotificationHistory.cloneMap(root._threads)
@@ -946,11 +956,15 @@ Singleton {
         root._threads = threads
 
         // the newest card already on screen turns into this one in place instead of a second card sliding in
-        const newest = root.list.length > 0 ? root.list[root.list.length - 1] : null
-        if (newest && ids.indexOf(String(newest.id)) >= 0) {
+        const newest = root.list[root.list.length - 1]
+        const top = root._popupValues[root._popupValues.length - 1]
+        const leaving = resume && top?.id === closed.id ? root._withdrawalOf(top) : null
+        if (leaving || (newest && ids.indexOf(String(newest.id)) >= 0)) {
             root.markSeen(notification.id)
-            root.threadFoldedInPlace(ids)
+            root.threadFoldedInPlace(leaving ? ids.concat(String(closed.id)) : ids)
+            if (leaving) root._finishWithdrawal(leaving)
         }
+        if (folded.length === 0) return true
 
         // expired, not dismissed: a superseded message was not necessarily read
         let archived = false
@@ -1213,12 +1227,18 @@ Singleton {
     // action.invoke() before the card's exit animation reached dismissObject.
     // Without archiving here the entry is dropped, so acting on a notification
     // loses it from history while dismissing one keeps it
-    function _onClosed(id: int, notification): void {
+    function _onClosed(id: int, notification, reason): void {
         if (root._consumeClosing(id, notification)) return
         const n = root.list.find(e => e.id === id && e.notification === notification)
         // a late or repeated close belongs to that object, not a newer one that reused its id
         if (!n) return
         const entry = root._historyEntry(n)
+        // withdrawal cancels an open reply, so check before it starts
+        if (reason === NotificationCloseReason.CloseRequested) {
+            const key = root._foldKey(notification)
+            root._closedThread = key ? { id: id, key: key, time: Date.now(),
+                thread: root.threadFor(id), body: root._threadLine(notification) } : null
+        }
         root._beginWithdrawal(notification)
         if (entry && String(entry.stackTag ?? "").length > 0) root._replaceSessionRow(entry)
         if (entry) { root._prependHistory(entry); root._saveHistory() }
@@ -1270,7 +1290,7 @@ Singleton {
 
     // quickshell rewrites a replaced notification in place and never re-emits it
     function _watchNotification(n): void {
-        n.closed.connect(() => root._onClosed(n.id, n))
+        n.closed.connect(reason => root._onClosed(n.id, n, reason))
         const touched = () => {
             if (!n.tracked) return
             root._recordUpdateTime(n.id, Date.now())

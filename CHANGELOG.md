@@ -39,6 +39,8 @@ settings file carries its own `__version` and migrates separately.
 ### Fixed
 
 - On Hyprland with two monitors, a middle-click on an empty workspace sends the focused window to that bar's monitor.
+- A conversation in Signal, which takes its last notification down as it sends the next, stays one card with its
+  earlier messages; each message used to swap the card for a new one.
 
 ## Releases
 
