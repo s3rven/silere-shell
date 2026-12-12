@@ -139,7 +139,7 @@ AnchoredPopupState {
         clock12h: "clock time 12 hour 24 hour twelve twenty four 12h 24h am pm",
         reduceMotion: "disable animations",
         surfaceBlur: "turn off blur",
-        barPosition: "bar top bottom left right side vertical",
+        barPosition: "bar top bottom left right side sidebar vertical",
         barBorderVisible: "underline border frame edge line",
         barHeight: "height compact tall",
         barWidth: "width",

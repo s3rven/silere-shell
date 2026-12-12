@@ -9557,7 +9557,8 @@ ShellRoot {
         root._check(lockHits[0]?.section === "devices" && !lockHits.some(row => row.section === "clock")
                 && !MenuState.searchSettings("light").some(row => row.section === "surface")
                 && MenuState.searchSettings("wi-fi").some(row => row.section === "widgets")
-                && MenuState.searchSettings("12h")[0]?.key === "clock12h",
+                && MenuState.searchSettings("12h")[0]?.key === "clock12h"
+                && MenuState.searchSettings("sidebar")[0]?.key === "barPosition",
             "settings search matches word starts, so lock finds the screen lock rather than the clock")
         root._check(MenuState.searchSettings(" ".repeat(256) + "font").length === 0,
             "settings queries have a bounded input budget")
