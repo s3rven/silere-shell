@@ -30,6 +30,10 @@ settings file carries its own `__version` and migrates separately.
 - The release notes under Settings › System › Overview, where the "updated" notice leads, open with the release's
   summary, and they and `silere update` list up to 80 notes instead of stopping at 40.
 
+### Fixed
+
+- On Hyprland with two monitors, a middle-click on an empty workspace sends the focused window to that bar's monitor.
+
 ## Releases
 
 - [1.12.0](docs/releases/1.12.0.md) — 2026-12-09

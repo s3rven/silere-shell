@@ -328,6 +328,17 @@ EOF
             hyprctl -j clients >&2
             exit 1
         }
+        # an empty slot is a new workspace: the send must put it on the clicked output without switching either output
+        focus "$first_output"
+        step send-to-empty
+        step sent-to-empty
+        moved_result="PROBE-MONITORS sent-to-empty SILERE-2=1 $first_output=1 focus=$first_output .*outputs=silere-probe-window@SILERE-2 .* target=6\$"
+        grep -q "$moved_result" "$scratch/monitors.log" || {
+            printf 'FAIL: sending the window to an empty workspace did not keep focus and put it on the second output\n' >&2
+            grep 'PROBE-MONITORS sent-to-empty' "$scratch/monitors.log" >&2
+            hyprctl -j workspaces >&2
+            exit 1
+        }
         # unplugging the second monitor while it holds a workspace takes its bar with it, plugging it back brings one
         # back, and a config reload leaves the shell following focus
         layer_on() { # $1 = namespace, $2 = output, $3 = how many, $4 = what led to it
@@ -379,7 +390,7 @@ EOF
         done
         errors="$(_probe_errors "$scratch/monitors.log")"
         [ -z "$errors" ] || { printf '%s\n' "$errors" >&2; exit 1; }
-        checked="$checked, a special workspace open at start, a second monitor's named workspace, a window opened while busy, a shell started over a focused window, numeric workspace names, a monitor unplugged and plugged back, a config reload, a submap, the menu on each monitor"
+        checked="$checked, a special workspace open at start, a second monitor's named workspace, a window opened while busy, a shell started over a focused window, numeric workspace names, sending a window to another output's empty workspace, a monitor unplugged and plugged back, a config reload, a submap, the menu on each monitor"
         # last, as it locks this session: hyprlock never sets LockedHint, so Lock & sleep waits on Hyprland's own word
         # (broken from 1.5.0 to 1.8.0); a session id logind does not know leaves Hyprland the only one to answer
         if command -v hyprlock >/dev/null 2>&1; then

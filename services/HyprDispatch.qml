@@ -25,6 +25,8 @@ Singleton {
             return "hl.dsp.focus({ workspace = " + root._value(args) + " })"
         if (dispatcher === "movetoworkspacesilent")
             return "hl.dsp.window.move({ workspace = " + root._value(args) + ", follow = false })"
+        if (dispatcher === "moveworkspacetomonitor")
+            return "hl.dsp.workspace.move({ workspace = " + root._value(args[0]) + ", monitor = " + root._quote(args[1]) + " })"
         if (dispatcher === "focuswindow")
             return "hl.dsp.focus({ window = " + root._quote(args) + " })"
         if (dispatcher === "submap")
@@ -43,24 +45,13 @@ Singleton {
             const call = root._luaCall(dispatcher, args)
             if (call.length > 0) return call
         }
-        return (args !== undefined && args !== null && String(args).length > 0)
-            ? dispatcher + " " + String(args) : dispatcher
+        const argument = Array.isArray(args) ? args.join(" ") : String(args ?? "")
+        return argument.length > 0 ? dispatcher + " " + argument : dispatcher
     }
 
     function dispatch(dispatcher, args): void {
         if (!SystemTools.ready || !SystemTools.hasHyprctl) return
-        if (root.useLua && (dispatcher === "focusmonitor" || dispatcher === "workspace"
-            || dispatcher === "movetoworkspacesilent" || dispatcher === "focuswindow" || dispatcher === "submap"
-            || dispatcher === "togglespecialworkspace")) {
-            const call = root._luaCall(dispatcher, args)
-            if (call.length === 0) return
-            Quickshell.execDetached(["hyprctl", "dispatch", call])
-            return
-        }
-        const cmd = ["hyprctl", "dispatch", dispatcher]
-        if (args !== undefined && args !== null && String(args).length > 0)
-            cmd.push(String(args))
-        Quickshell.execDetached(cmd)
+        Quickshell.execDetached(["hyprctl", "dispatch", root._text(dispatcher, args)])
     }
 
     // ends the session the way Hyprland's default quit bind does: hyprshutdown lets apps close first

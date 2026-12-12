@@ -320,7 +320,13 @@ QtObject {
     }
 
     function moveActiveToWorkspace(wsId, output): void {
-        HyprDispatch.dispatch("movetoworkspacesilent", wsId)
+        // hyprland creates an unused workspace on the focused monitor unless a rule gives it a home
+        if (output && output !== root.focusedMonitor && root.workspaceHomes[wsId] !== output
+                && !root.workspaces.some(ws => ws.wsId === wsId)) {
+            HyprDispatch.dispatchPair("movetoworkspacesilent", wsId, "moveworkspacetomonitor", [wsId, output])
+        } else {
+            HyprDispatch.dispatch("movetoworkspacesilent", wsId)
+        }
     }
 
     // the toggle acts on the focused monitor, so the bar's own goes first, as a workspace click does

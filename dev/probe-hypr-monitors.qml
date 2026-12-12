@@ -22,15 +22,19 @@ ShellRoot {
         onLoaded: {
             const phase = _phase.text().trim()
             if (phase === "busy") for (const end = Date.now() + 1500; Date.now() < end;) {}
+            if (phase === "send-to-empty") Compositor.moveActiveToWorkspace(6, "SILERE-2")
             const active = Compositor.workspaces.filter(w => w.active)
                 .map(w => w.output + "=" + w.name).sort()
             const focused = Compositor.activeToplevel
-            const outputs = Compositor.toplevels.map(t => t.title + "@" + t.output).sort().join("|")
-            console.log("PROBE-MONITORS " + phase + " " + active.join(" ")
+            const windows = Compositor.toplevels
+            const outputs = windows.map(t => t.title + "@" + t.output).sort().join("|")
+            const sent = phase === "sent-to-empty" ? windows.find(t => t.title === "silere-probe-window") : null
+            console.log("PROBE-MONITORS " + phase + " " + active.join(" ") + " focus=" + Compositor.focusedMonitor
                 + " submap=" + Compositor.submap
                 + " outputs=" + outputs
                 + " window=" + (focused ? focused.title : "")
-                + " special=" + Compositor.specialOutputs.slice().sort().join(","))
+                + " special=" + Compositor.specialOutputs.slice().sort().join(",")
+                + (sent ? " target=" + sent.wsRef : ""))
             // the ringed workspace cell's click, after the line above has shown it open
             if (phase === "hide-special") Compositor.hideSpecial(Compositor.specialOutputs[0] ?? "")
         }
