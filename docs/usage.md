@@ -133,7 +133,8 @@ oldest one first.
 | Not be interrupted in a game or a call | On by default: popups wait in history while a window is fullscreen or an app is in a call. Hide in fullscreen and calls turns it off. |
 
 When a notification arrives while popups are held back, the bell beside the clock takes the accent colour until
-you open History.
+you open History. All of these hold back the popup. An app that plays its own message sound, as Telegram, Signal,
+Element and Discord do, still plays it: turn that off in the app.
 
 ## Home
 
