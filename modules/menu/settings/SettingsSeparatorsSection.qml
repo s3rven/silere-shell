@@ -1,4 +1,5 @@
 import QtQuick
+import "../../../config"
 import "../../../services"
 import "../../common"
 import "../controls"
@@ -39,6 +40,8 @@ Column {
                 glyph: "󰡌"; label: "Auto tighten"
                 description: "Compact widgets only when the bar is full"
                 key: "barAutoCompact"
+                blocked: Metrics.barVertical
+                dependsNote: "Top or bottom bar"
             }
         }
         ToggleRow {
@@ -47,7 +50,8 @@ Column {
             // with nothing in the centre it only places the OSD shown in the bar
             available: ShellSettings.barWidgetOrderCenterKeys.some(k => ShellSettings.barWidgetConfiguredVisible(k))
                 || ShellSettings.osdEnabled && ShellSettings.osdBarIntegrated
-            dependsNote: "Nothing in the center"
+            blocked: Metrics.barVertical
+            dependsNote: Metrics.barVertical ? "Top or bottom bar" : "Nothing in the center"
         }
     }
 
@@ -56,6 +60,7 @@ Column {
         SelectRow {
             key: "dotStyle"
             label: "Style"
+            enabled: !Metrics.barVertical
             optionPreview: _dividerPreview
             model: [
                 { value: "line",  label: "Line"       },
@@ -71,6 +76,7 @@ Column {
             expanded: ShellSettings.dotStyle !== "none"
             ChoiceChipRow {
                 key: "barSeparatorMode"
+                enabled: !Metrics.barVertical
                 glyph: "󰕯"; label: "Placement"
                 model: [
                     { value: "groups",  label: "Groups" },
@@ -78,5 +84,6 @@ Column {
                 ]
             }
         }
+        HintText { visible: Metrics.barVertical; text: "Dividers show on a top or bottom bar." }
     }
 }

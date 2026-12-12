@@ -1,4 +1,5 @@
 import QtQuick
+import "../../../config"
 import "../../../services"
 import "../controls"
 
@@ -17,9 +18,11 @@ Column {
             ToggleRow {
                 glyph: "󰀱"; label: "Show in bar"
                 key: "osdBarIntegrated"
+                blocked: Metrics.barVertical
+                dependsNote: "Top or bottom bar"
             }
             CollapsibleSection {
-                expanded: !ShellSettings.osdBarIntegrated
+                expanded: Metrics.barVertical || !ShellSettings.osdBarIntegrated
                 ToggleRow {
                     glyph: "󰖲"; label: "Match bar shape"
                     key: "osdMatchBar"

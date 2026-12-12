@@ -1128,6 +1128,8 @@ Item {
                 ToggleRow {
                     glyph: "󰐃"; label: "Always show speed"
                     key: "networkSpeedInline"
+                    blocked: Metrics.barVertical
+                    dependsNote: "Top or bottom bar"
                 }
             }
             ToggleRow {

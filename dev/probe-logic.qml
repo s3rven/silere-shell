@@ -4292,6 +4292,13 @@ ShellRoot {
             DateTime._update(new Date(next.getTime() + 30000))
             root._check(DateTime.minuteSample.getTime() === sample,
                 "a seconds tick does not refresh the format previews")
+            const positionWas = ShellSettings.barPosition
+            ShellSettings.barPosition = "left"
+            const date = root._findTrayNode(page, item => item.key === "clockShowDate")
+            if (date) date.Accessible.pressAction()
+            root._check(date && date.blocked && date.dependsNote === "Top or bottom bar" && ShellSettings.clockShowDate,
+                "the side clock leaves the date set for a horizontal bar")
+            ShellSettings.barPosition = positionWas
             page.destroy()
         }
         component.destroy()
@@ -4316,6 +4323,19 @@ ShellRoot {
             ShellSettings.osdBarIntegrated = true
             root._check(idle && titled && centre.available,
                 "Center between widgets says it waits for a centre widget or the OSD in the bar, and comes back with either")
+            const positionWas = ShellSettings.barPosition
+            ShellSettings.barPosition = "right"
+            const osd = Qt.createComponent("modules/menu/settings/SettingsOsdSection.qml")
+                .createObject(barFixtureHost, { width: 340 })
+            const row = (page, key) => root._findTrayNode(page, item => item.key === key)
+            const unavailable = item => item && item.blocked && item.dependsNote === "Top or bottom bar"
+            root._check(unavailable(centre) && unavailable(row(spacing, "barAutoCompact"))
+                    && !row(spacing, "dotStyle").enabled && !row(spacing, "barSeparatorMode").enabled
+                    && unavailable(row(osd, "osdBarIntegrated")) && row(osd, "osdMatchBar").enabled
+                    && row(osd, "osdMatchBar").visible && ShellSettings.osdBarIntegrated,
+                "a side bar explains horizontal spacing and OSD options and keeps Match bar shape in reach")
+            if (osd) osd.destroy()
+            ShellSettings.barPosition = positionWas
             if (spacing) spacing.destroy()
             ShellSettings.barWidgetOrderLeft = was.left
             ShellSettings.barWidgetOrderCenter = was.center
@@ -18043,6 +18063,12 @@ ShellRoot {
         settings._showPanel("", true)
         settings.revealOptions("networkSpeedInline")
         const revealed = settings._panelOpen && settings._panelKey === "network" && settings._panelReveal === 1
+        const speed = root._findTrayNode(settings, item => item.key === "networkSpeedInline")
+        ShellSettings.barPosition = "right"
+        const sideSpeed = speed && speed.blocked && speed.dependsNote === "Top or bottom bar"
+        ShellSettings.barPosition = barWas.position
+        root._check(sideSpeed && !speed.blocked,
+            "Always show speed is available again when the bar returns to a horizontal edge")
         settings.revealOptions("barHeight")
         root._check(revealed && settings._panelKey === "network",
             "a search result inside a widget's options unfolds that row at once; another page's setting unfolds none")

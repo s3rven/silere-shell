@@ -1,4 +1,5 @@
 import QtQuick
+import "../../../config"
 import "../../../services"
 import "../controls"
 
@@ -36,9 +37,11 @@ Column {
         ToggleRow {
             glyph: "󰃭"; label: "Date"
             key: "clockShowDate"
+            blocked: Metrics.barVertical
+            dependsNote: "Top or bottom bar"
         }
         CollapsibleSection {
-            expanded: ShellSettings.clockShowDate
+            expanded: ShellSettings.clockShowDate && !Metrics.barVertical
             ChoiceChipRow {
                 glyph: "󰸗"; label: "Style"
                 searchKey: "compactDate"

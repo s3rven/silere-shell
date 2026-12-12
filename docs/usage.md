@@ -67,7 +67,8 @@ other keybind can run `silere menu`.
   colour of its highest reading. The widget groups are Top, Center and Bottom, and popups open beside the bar.
   Thickness sets how wide it is. Length sets how much of the screen's height a floating bar covers. Reactive glow and
   the Underline visualizer follow the edge facing your windows. The media widget shows as a play mark. Hover over it
-  to see the track title beside the bar. Window titles stay on top and bottom bars.
+  to see the track title beside the bar. Window titles and dividers stay on top and bottom bars; Settings says so on
+  each row that needs one.
 
 ## Keyboard
 
