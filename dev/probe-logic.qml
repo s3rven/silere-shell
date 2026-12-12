@@ -20182,6 +20182,65 @@ ShellRoot {
         else Qt.callLater(root._finish)
     }
 
+    function _checkSidePointer(f, trayTile): void {
+        const keys = ["barPosition", "barFloating", "barGap", "barHeight", "uiScale",
+            "clock12h", "clockShowDate", "showSeconds"]
+        const saved = keys.map(key => ShellSettings[key])
+        ShellSettings.barPosition = "left"
+        ShellSettings.barFloating = true
+        ShellSettings.barGap = 8
+        ShellSettings.barHeight = 28
+        ShellSettings.uiScale = 1
+        ShellSettings.clock12h = true
+        ShellSettings.clockShowDate = true
+        ShellSettings.showSeconds = false
+        if (trayTile) {
+            f.input.mouseMove(trayTile, 8, 12)
+            f.input.wait(120)
+            const initial = root._findTrayNode(trayTile, item => item.text === "B")
+            root._check(f.tray.sideDetailItem === trayTile && f.tray.sideDetail === "Bar pointer app"
+                    && initial && initial.parent.rotation === -90,
+                "a dwelled side tray icon lends its name and position to the bar and keeps its fallback upright")
+        }
+        const strip = workspaceStripFactory.createObject(f.contentItem, { y: 80 })
+        strip._mode = "resize"
+        f.input.wait(20)
+        const chip = root._findTrayNode(strip, item => item.objectName === "workspace-submap")
+        if (chip) {
+            strip.x = 240 - chip.x
+            f.input.mouseMove(chip, chip.width / 2, chip.height / 2)
+        }
+        root._check(chip && strip.sideDetailItem === chip && strip.sideDetail === "resize",
+            "the side workspace strip names the submap at its keyboard mark")
+        strip.destroy()
+        const previous = Indicators.items
+        Indicators.items = []
+        Indicators.set("vpn", "󰦝", "Work VPN")
+        Indicators.set("build", "󰔟", "Building")
+        const zone = Qt.createComponent("modules/bar/SideZone.qml").createObject(f.contentItem, {
+            x: 288, y: 4, width: Metrics.barHeight + 2 * Metrics.barWidgetReach,
+            orderKeys: ["media", "indicators", "clock"],
+            widgetComponents: { media: Qt.createComponent("modules/bar/widgets/MediaMark.qml"),
+                indicators: Qt.createComponent("modules/bar/widgets/IndicatorsWidget.qml"), clock: clockFactory }
+        })
+        f.input.wait(20)
+        const mark = root._findTrayNode(zone, item => item.wheelKey?.startsWith("media-mark:"))
+        const clock = root._findTrayNode(zone, item => item.accessibleName?.startsWith("Clock, "))
+        const marks = root._findTrayNode(zone, item => item.sideDetailItem !== undefined)
+        root._check(mark && marks && clock, "the side zone loads the play mark, script indicators and stacked clock")
+        if (mark && marks && clock) {
+            f.input.mouseMove(marks, 1, 8)
+            const first = marks.sideDetailItem
+            const named = marks.sideDetail === "Work VPN"
+            f.input.mouseMove(marks, 1, marks.height - 8)
+            root._check(named && first && marks.sideDetailItem !== first && marks.sideDetail === "Building",
+                "moving within one script slot changes both the label and the mark it belongs to")
+        }
+        if (zone) zone.destroy()
+        Indicators.items = previous
+        keys.forEach((key, index) => ShellSettings[key] = saved[index])
+    }
+
     function _checkBarWheelLifetimes(f, app, tile): void {
         const wheel = (target, x, y) => f.input.mouseWheel(target,
             target.width / 2, target.height / 2, x, y, Qt.NoButton, Qt.NoModifier, 0)
@@ -20437,6 +20496,7 @@ ShellRoot {
             root._check(MenuState.open && MenuState.activeTab === MenuState.mediaTab && MenuState.anchorSource === f.media,
                 "a right click on the media widget opens Now Playing")
             MenuState.close()
+            root._checkSidePointer(f, trayTile)
             MenuState.selectTab(tabWas)
             clock.destroy()
             const positionWas = ShellSettings.barPosition

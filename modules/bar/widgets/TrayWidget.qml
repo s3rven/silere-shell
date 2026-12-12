@@ -16,6 +16,8 @@ Item {
     property bool holdOpen: false
     // as across the bar: the hold keeps the last icon rested on named, and resting on the next one closes it
     property Item _heldTile: null
+    readonly property Item sideDetailItem: root._heldTile?.hovered ? root._heldTile : null
+    readonly property string sideDetail: root.sideDetailItem?.label ?? ""
     onHoldOpenChanged: if (!root.holdOpen) {
         root._heldTile = null
         if (!root._focusInside) root._opened = false
@@ -291,6 +293,7 @@ Item {
                 property real attnPulse: 1.0
                 property bool _attentionSettled: false
                 property bool _dwelled: false
+                readonly property bool hovered: _iconHover.hovered
                 Connections {
                     target: root
                     function onHoldOpenChanged() { if (!root.holdOpen && !_iconHover.hovered) _tile._dwelled = false }
@@ -426,6 +429,7 @@ Item {
                     radius: Math.min(width, height) / 2
                     color: Theme.withAlpha(Theme.barSubtext, 0.12)
                     visible: _tile.fallbackVisible
+                    rotation: _icon.rotation
 
                     ShellText {
                         anchors.centerIn: parent

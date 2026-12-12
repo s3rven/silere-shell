@@ -762,12 +762,16 @@ Item {
     on_ModeChanged: if (root._mode.length > 0) modeChip._lastMode = root._mode
     // its own condition, not the chip's effective visibility: shown, or still folding away
     readonly property bool _modeShown: root._mode.length > 0 || modeChip.implicitWidth > 0.5
+    readonly property Item sideDetailItem: modeChip.hovered ? modeChip : null
+    readonly property string sideDetail: sideDetailItem ? root._mode : ""
     Pill {
         id: modeChip
         objectName: "workspace-submap"
-        x: wsRow.x + wsRow.implicitWidth + root._tickRoom
-        y: 0
-        height: root.height
+        // the upright chip's width runs across the turned strip
+        x: wsRow.x + wsRow.implicitWidth + root._tickRoom + (implicitWidth - width) / 2
+        y: (root.height - height) / 2
+        width: Metrics.barVertical ? root.height : implicitWidth
+        height: Metrics.barVertical ? Metrics.barHeight : root.height
         barActive: root.barActive
         compact: root.compact
         property string _lastMode: ""
@@ -776,7 +780,7 @@ Item {
         rotation: Metrics.barVertical ? -90 : 0
         glyph: "󰌌"
         glyphColor: Theme.barAccentMark
-        text: root._mode.length > 0 ? root._mode : modeChip._lastMode
+        text: Metrics.barVertical ? "" : root._mode.length > 0 ? root._mode : modeChip._lastMode
         maxTextWidth: Math.round((compact ? 140 : 220) * Metrics.typeGain)
         accessibleName: "Keyboard mode " + (root._mode.length > 0 ? root._mode : modeChip._lastMode) + ", press to leave it"
         interactive: show

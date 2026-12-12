@@ -15,6 +15,8 @@ Grid {
     property bool barActive: true
     readonly property bool show: Indicators.items.length > 0
     readonly property bool layoutVisible: show
+    readonly property Item sideDetailItem: Metrics.barVertical ? children.find(p => p.hovered) ?? null : null
+    readonly property string sideDetail: sideDetailItem?.sideDetail ?? ""
     visible: show
 
     function unfold(): void {

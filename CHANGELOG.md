@@ -18,10 +18,11 @@ settings file carries its own `__version` and migrates separately.
   clock stacks the hour over the minute, with seconds and AM or PM when those are on, and the menu, calendar,
   dropdowns and quick actions open beside it, grown from the widget you clicked. A short reading stands under its
   icon, always or on hover as Reveal values on hover says, a folded tray unfolds on hover as on a top bar, and
-  hovering a widget shows a longer reading beside the bar (the system readings, the clock's date and weather), its
-  widgets keep the gap Settings › Bar › Spacing sets, and with no edge gap its corners against the screen are square.
-  With the OSD set to show in the bar, it shows as its own card. Reactive glow and the Underline visualizer follow the
-  side bar's inner edge. Settings rows that only a top or bottom bar uses say so.
+  hovering a widget shows a longer reading beside the bar (the system readings, the clock's date and weather, a tray
+  app's name, a script indicator's text), its widgets keep the gap Settings › Bar › Spacing sets, and with no edge gap
+  its corners against the screen are square. With the OSD set to show in the bar, it shows as its own card. Reactive
+  glow and the Underline visualizer follow the side bar's inner edge. Settings rows that only a top or bottom bar uses
+  say so.
 - A side bar shows the media widget as a play mark: click it to pause or resume, hover for the track's title beside
   the bar, and with Playback status on a ring around it shows how far the track is.
 - Click the red recording mark on a side bar to stop recording. Hover over the clock to see the elapsed time.

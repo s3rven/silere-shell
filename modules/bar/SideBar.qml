@@ -175,6 +175,8 @@ PanelWindow {
     // a reading a top bar shows inside the pill shows here, beside the hovered widget
     readonly property Item _hoverSlot: _top.hoveredSlot ?? _middle.hoveredSlot ?? _end.hoveredSlot
     readonly property Item _hoverItem: _top.hoveredItem ?? _middle.hoveredItem ?? _end.hoveredItem
+    readonly property Item _detailItem: bar._hoverItem?.sideDetailItem ?? null
+    on_DetailItemChanged: if (bar._detailItem) bar._placeDetail()
     readonly property string _detail: {
         const it = bar._hoverItem
         if (!it) return ""
@@ -195,8 +197,9 @@ PanelWindow {
     }
     // taken when the pointer arrives and again as the label shows: a widget above can still be folding away
     function _placeDetail(): void {
-        const slot = bar._hoverSlot
-        if (slot) _flyout.slotY = slot.mapToItem(surface, 0, 0).y + surface.y + (slot.height - _flyout.height) / 2
+        const it = bar._detailItem ?? bar._hoverSlot
+        // the centre survives the tray's quarter turn
+        if (it) _flyout.slotY = it.mapToItem(surface, it.width / 2, it.height / 2).y + surface.y - _flyout.height / 2
     }
     // as long as a pill takes to reveal its reading on a top bar
     Timer {
@@ -254,6 +257,8 @@ PanelWindow {
         default property alias inner: _turn.data
         readonly property Item turnedItem: _turn.children.length > 0 ? _turn.children[0] : null
         readonly property bool layoutVisible: turnedItem ? (turnedItem.layoutVisible ?? turnedItem.show ?? true) : false
+        readonly property string sideDetail: turnedItem?.sideDetail ?? ""
+        readonly property Item sideDetailItem: turnedItem?.sideDetailItem ?? null
         // the zone's hold, handed on to the row inside: it unfolds a folded tray
         property bool holdOpen: false
         Binding {

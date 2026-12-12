@@ -64,12 +64,13 @@ other keybind can run `silere menu`.
   Settings › Bar › Spacing set the density.
 - The bar can also run down the left or right edge (Settings › Bar › Layout › Position). The clock stacks hours over
   minutes, with seconds and AM or PM under them when those are on; middle-click it for seconds. Short readings appear
-  under their icons. Hover for longer details: the date and whatever the clock's one mark leaves out. The system
-  monitor's icon takes the colour of its highest reading. The widget groups are Top, Center and Bottom, and popups
-  open beside the bar. Thickness sets how wide it is. Length sets how much of the screen's height a floating bar
-  covers. Reactive glow and the Underline visualizer follow the edge facing your windows. The media widget shows as a
-  play mark. Hover over it to see the track title beside the bar. Window titles and dividers stay on top and bottom
-  bars; Settings says so on each row that needs one.
+  under their icons. Hover a widget for the rest, beside the bar: a tray icon's app, a script indicator's text, a
+  submap's name, the date and whatever the clock's one mark leaves out. The system monitor's icon takes the colour of
+  its highest reading. The widget groups are Top, Center and Bottom, and popups open beside the bar. Thickness sets
+  how wide it is. Length sets how much of the screen's height a floating bar covers. Reactive glow and the Underline
+  visualizer follow the edge facing your windows. The media widget shows as a play mark. Hover over it to see the
+  track title beside the bar. Window titles and dividers stay on top and bottom bars; Settings says so on each row
+  that needs one.
 
 ## Keyboard
 
