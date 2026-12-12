@@ -11,9 +11,9 @@ outward, so you know which part of the tree a change belongs in and what it cost
 the click-away catchers on other monitors):
 
 - A bar per screen. A `Variants` over Quickshell's screens holds one `LazyLoader` per screen with
-  `modules/bar/Bar.qml`; `barDisabledMonitors` and the monitor identities decide which screens get one. The bar's
-  widgets are listed once in `barWidgetMeta` (`services/ShellSettings.qml`) and built by
-  `modules/bar/BarContent.qml`.
+  `modules/bar/Bar.qml`, or `modules/bar/SideBar.qml` when the bar is on the left or right;
+  `barDisabledMonitors` and the monitor identities decide which screens get one. The bar's widgets are listed once
+  in `barWidgetMeta` (`services/ShellSettings.qml`) and built by `modules/bar/BarContent.qml`, or by `SideBar.qml`.
 - Popup loaders. The menu, calendar, tray menus, quick actions, notification popups and the OSD each sit in a
   `PopupLoader`. All but the OSD name their surface by path (`surfaceFile`), so their QML compiles off the GUI
   thread the first time they are wanted, not at login. A surface that fails to compile sends one alert with a

@@ -130,8 +130,8 @@ Mod+Print { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" 
 
 The full path works where `~/.local/bin` is not on the compositor's `PATH`, as after a display manager login.
 
-To have the bar's underline flash when a screenshot is saved, open Settings › Bar › Underline, turn the underline on, set its Mode
-to Reactive and turn on Screenshots. niri reports its own screenshots; on Hyprland, Silere watches your Pictures
+To have the bar's line flash when a screenshot is saved, open Settings › Bar › Underline, turn on its first row (Outline
+on a floating bar, Underline on a docked one), set Mode to Reactive and turn on Screenshots. niri reports its own screenshots; on Hyprland, Silere watches your Pictures
 and Screenshots folders with `inotifywait`. A script can also flash it with `silere ipc screenshot flash`.
 
 ## Apps the bar opens

@@ -23,7 +23,8 @@ notification daemon such as mako or dunst. I use it every day on my own laptop.
 
 - A bar with workspaces and their app icons, the window title, media with a visualizer, a system monitor, the
   tray, network, Bluetooth, volume, brightness, battery, and a clock with a calendar and weather, in the order
-  you choose. Click network, Bluetooth, volume, brightness, battery or the system monitor for its own dropdown.
+  you choose. Click network, Bluetooth, brightness, battery or the system monitor for its own dropdown; volume
+  mutes on a click and opens its own on a right-click.
 - Notifications with actions and inline replies, grouped conversations, a searchable history and scheduled Do
   Not Disturb. Popups wait during fullscreen games, calls and while you are away.
 - A menu with per-app volume, brightness (external monitors too), Wi-Fi, Bluetooth, VPN, power mode, Night
@@ -97,7 +98,8 @@ each module and your own scripts go.
 | Calendar | Click the clock |
 | Notification history | Right-click the clock |
 | Now Playing | Right-click the media widget |
-| Wi-Fi, volume, brightness and the rest | Click its widget on the bar |
+| Wi-Fi, brightness, battery and the rest | Click its widget on the bar |
+| Outputs, the microphone and app volumes | Right-click the volume widget; a click mutes |
 | Screenshot, recording, colour picker, copy text off the screen | Quick actions; `silere ipc capture screenshot` for a key |
 | Settings | Open the menu and choose Settings; Ctrl+F searches |
 

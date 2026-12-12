@@ -88,15 +88,17 @@ A new bar widget goes in four places, five if it can be hidden:
 1. `modules/bar/widgets/MyThing.qml`. Start from `Volume.qml`, the smallest complete one: a widget is a `Pill`
    exposing `show`, and `BarZone` reads that.
 2. its line in `modules/bar/widgets/qmldir`
-3. a `Component` in `modules/bar/BarContent.qml`, added to `_widgetComponents` under the key you want
+3. a `Component` in `modules/bar/BarContent.qml`, added to `_widgetComponents` under the key you want, and the same
+   in `modules/bar/SideBar.qml` for a bar on the left or right. A `Pill` draws its glyph alone there and shows
+   `sideDetail` beside the bar on hover; a widget with no narrow form sets `horizontalOnly: true` in the next step
 4. an entry under that key in `barWidgetMeta` in `services/ShellSettings.qml`: glyph, label, group, the `zone` it
    ships in, and the `setting` that hides it (an empty string means it cannot be hidden)
 5. that `setting` as a property with a `schema` entry whose `sec:` names the `widgets` page, if it can be hidden
 
 `barWidgetMeta` is the catalog: the key list and the default layout are read from it, and an entry's place in it
 is the widget's default place in its zone. Someone with a saved layout gets the new widget just before the
-widget that follows it in the catalog. If it needs a backend that may be absent, gate it in `BarZone._widgetEnabled()` beside the
-`battery` and `brightness` cases; returning false there hides the widget rather than drawing a dead one.
+widget that follows it in the catalog. If it needs a backend that may be absent, gate it in `modules/bar/WidgetGate.qml` beside the
+`battery` and `brightness` cases; returning false there hides the widget on either bar rather than drawing a dead one.
 
 For less shell: surfaces don't import each other, so you can delete a `modules/` folder along with its `import`
 and loader in `shell.qml`, and the rest keeps working.

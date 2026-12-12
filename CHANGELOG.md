@@ -29,6 +29,8 @@ settings file carries its own `__version` and migrates separately.
 
 - A click on the volume pill mutes or unmutes, and a right-click opens its dropdown, as before the dropdown came;
   the double-click is gone. The sound settings app moves to the middle click.
+- Settings › Bar › Layout calls the bar's size Thickness and Length, which fit a bar on any edge; they were Height
+  and Width.
 - The release notes under Settings › System › Overview, where the "updated" notice leads, open with the release's
   summary, and they and `silere update` list up to 80 notes instead of stopping at 40.
 - A notification's reply field shows the prompt KDE apps send with it, so KDE Connect's reads "Reply to Bob…" and a

@@ -20,12 +20,12 @@ is what `modules-left`, `modules-center` and `modules-right` did. Click a widget
 | `hyprland/workspaces`, `niri/workspaces` | Workspaces. Five show to start, as `persistent-workspaces` would; Settings › Widgets › Workspaces has app icons, numbers and how many show |
 | `hyprland/window`, `niri/window` | Window title, off to start |
 | `hyprland/submap` | The submap's name appears after the workspaces while you are in one; click it to leave |
-| `hyprland/language`, `niri/language` | Keyboard layout, off to start; a click moves to the next layout |
+| `hyprland/language`, `niri/language` | Keyboard layout, off to start; a click switches between two layouts, or lists three or more |
 | `clock` | Clock. Click it for the calendar, right-click for notification history; the date, seconds and 12-hour time are under Settings › Widgets › Clock |
 | `battery`, `upower` | Battery. Its dropdown has the power modes, the last day's charge and, where UPower supports one, a charge limit |
 | `power-profiles-daemon` | Power mode in the battery's dropdown and in Quick actions, or `silere toggle power-mode` |
 | `backlight` | Brightness. Scroll on it, or click for sliders; external monitors join in with `ddcutil` |
-| `pulseaudio`, `wireplumber` | Volume. Click for outputs, the microphone and each app's volume, double-click or middle-click to mute, right-click for pavucontrol |
+| `pulseaudio`, `wireplumber` | Volume. Click to mute, scroll to change it, right-click for outputs, the microphone and each app's volume, middle-click for pwvucontrol or pavucontrol |
 | `network` | Network, through NetworkManager only: Wi-Fi, Ethernet and VPN in its dropdown |
 | `bluetooth` | Bluetooth, off to start; devices, pairing and their batteries in its dropdown |
 | `cpu`, `memory`, `temperature`, `disk` | System monitor: one widget for CPU, memory and temperature, with the disk and the busiest processes on a click |
@@ -68,8 +68,8 @@ programs when the battery, network, media, workspace or theme changes.
 
 There is no `style.css`. Settings › Appearance › Theme takes the colours from your wallpaper through Matugen or
 from an accent you pick, and holds the bar's opacity, blur and shadow. Settings › Bar has what `position`,
-`height`, `margin` and `spacing` did: top, bottom, left or right, height, a floating bar (how it starts) or one docked to the
-edge, its width and corners, its border, and the gaps between widgets. Changes apply as you make them, so there is no reload signal. Fonts and
+`height`, `margin` and `spacing` did: top, bottom, left or right, its thickness, a floating bar (how it starts) or one
+docked to the edge, its length and corners, its border, and the gaps between widgets. Changes apply as you make them, so there is no reload signal. Fonts and
 sizes are under Settings › Appearance › Interface.
 
 Silere draws one bar per screen. Settings › System › Devices picks which screens get one, as `"output"` did; a
