@@ -20235,6 +20235,25 @@ ShellRoot {
             f.input.mouseMove(marks, 1, marks.height - 8)
             root._check(named && first && marks.sideDetailItem !== first && marks.sideDetail === "Building",
                 "moving within one script slot changes both the label and the mark it belongs to")
+            f.input.mouseWheel(mark, 0, 8, 0, 60, Qt.NoButton, Qt.NoModifier, 0)
+            const scrolled = Scroll._accums[mark.wheelKey] === 60
+            Scroll.resetControl(mark.wheelKey)
+            f.input.mouseClick(mark, 0, 8, Qt.RightButton)
+            const cap = root._findTrayNode(mark, item => item.hot !== undefined && item.selected !== undefined)
+            root._check(scrolled && MenuState.anchorSource === mark && mark.width === zone.width
+                    && cap && cap.width === mark.implicitWidth && cap.width < mark.width,
+                "the play mark takes a wheel and right click at the screen edge without stretching its capsule")
+            MenuState.close()
+            f.input.mouseClick(clock, 0, 8, Qt.MiddleButton)
+            f.input.wait(20)
+            const suffix = root._findTrayNode(clock, item => item.visible && item.text === DateTime.cachedAmPm
+                && item.font?.pixelSize === Settings.fontCaption)
+            const digits = suffix ? suffix.parent.children.filter(item => item.visible && item.tabularDigits) : []
+            const seconds = digits.length === 3 && digits[2].text === DateTime.cachedSeconds.slice(1)
+            f.input.mouseClick(clock, clock.width - Metrics.barWidgetReach - 1, 8, Qt.MiddleButton)
+            root._check(seconds && !digits[2].visible && !ShellSettings.showSeconds && DateTime.cachedSeconds === ""
+                    && ShellSettings.clockShowDate,
+                "the stacked clock adds seconds above AM or PM and middle clicks at either edge leave the date set")
         }
         if (zone) zone.destroy()
         Indicators.items = previous

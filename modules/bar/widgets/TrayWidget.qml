@@ -216,6 +216,7 @@ Item {
         KeyboardFocus { ringY: Metrics.barWidgetReach; ringHeight: height - 2 * Metrics.barWidgetReach; interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
 
         HoverCap {
+            implicitHeight: Metrics.barVertical ? Metrics.barHeight : Metrics.barRowHeight
             hot: _arrowHover.hovered && _arrow._canActivate && ShellSettings.barHoverHighlight
             pressed: _arrowTap.pressed
         }

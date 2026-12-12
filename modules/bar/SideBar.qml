@@ -141,6 +141,9 @@ PanelWindow {
         Item {
             id: _zones
             anchors.fill: parent
+            // grow both ways so the targets reach the screen edge and the icons stay centred
+            anchors.leftMargin: -Metrics.barWidgetReach
+            anchors.rightMargin: -Metrics.barWidgetReach
             // as far from the bar's ends as a top bar's widgets sit from its sides, less the pill's own padding
             readonly property int pad: Math.max(6, Settings.hPad - Metrics.pillPadFor(ShellSettings.barCompact) - 4)
             readonly property real minimumLength: _top.height + _middle.height + _end.height + 4 * pad
@@ -266,7 +269,6 @@ PanelWindow {
             property: "holdOpen"
             value: _turned.holdOpen
         }
-        width: bar.thickness
         height: turnedItem ? Math.ceil(turnedItem.implicitWidth) : 0
         Item {
             id: _turn

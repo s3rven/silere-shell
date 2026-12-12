@@ -67,7 +67,8 @@ Column {
 
             Loader {
                 id: _loader
-                anchors.centerIn: parent
+                width: parent.width
+                anchors.verticalCenter: parent.verticalCenter
                 active: _slot.wanted
                 sourceComponent: zone.widgetComponents[_slot.modelData] ?? null
             }

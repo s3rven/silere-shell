@@ -140,6 +140,7 @@ Item {
     }
 
     HoverCap {
+        implicitWidth: root._stacked ? root.implicitWidth : root.width
         hot: root._hov
         pressed: root._pressed
         selected: root._anchoring

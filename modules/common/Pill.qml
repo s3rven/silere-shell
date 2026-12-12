@@ -97,6 +97,8 @@ Item {
     Accessible.focusable: root.canActivate
     Accessible.onPressAction: if (root.canActivate) root.activated()
     KeyboardFocus { ringY: Metrics.barWidgetReach; ringHeight: height - 2 * Metrics.barWidgetReach; interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
+    // down a side bar the pill is as wide as its slot, so a click at the screen edge lands; what it draws keeps its own width
+    readonly property real _visualWidth: Metrics.barVertical ? implicitWidth : width
 
     readonly property int  pillH:   Metrics.barRowHeight
     readonly property bool hasText: text.length > 0
@@ -314,6 +316,7 @@ Item {
     clip: _contentScan.active || _ghostEl.visible || row.x < 0 || row.x + row.width > width
 
     HoverCap {
+        implicitWidth: root._visualWidth
         // the cursor's own test: a reading nothing answers a click on gets no capsule
         hot: root.hovered && (root.interactive || root.adjustable) && ShellSettings.barHoverHighlight
         pressed: root.visualPressed
@@ -329,7 +332,7 @@ Item {
             Math.ceil(_capR - Math.sqrt(Math.max(0, 2 * _capR - 1))))
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round((parent.height + root.pillH) / 2) - 3
-        width: Math.max(10, parent.width - _inset * 2)
+        width: Math.max(10, root._visualWidth - _inset * 2)
         height: 2
         opacity: root.levelVisible && root.levelValue >= 0 ? 1 : 0
         visible: opacity > 0.001
@@ -382,7 +385,11 @@ Item {
         // the pill's edge uncovers a longer reading: centred against it, the glyph jumped half the new text's width in
         // the first frame of every hover reveal, partly clipped, then glided on (measured 14 of 28 px for "45%").
         // A held or releasing width keeps the padding too, or each shorter reading jumped right by half the slack
-        x: root.collapsed || root._unfolding
+        // down a side bar, where a centre anchor would put a pill of its own width: each half rounds up alone, so
+        // the glyph stands in one column with the tray and the clock
+        x: Metrics.barVertical
+            ? Math.floor((parent.width + 1) / 2) - Math.floor((root.implicitWidth + 1) / 2) + root.horizontalPadding
+            : root.collapsed || root._unfolding
             ? Math.round(Math.min((parent.width - width) / 2, root.horizontalPadding))
             : root.horizontalPadding
         // down a side bar the glyph keeps its row and the reading stands under it
