@@ -22,6 +22,7 @@ StatusActionPill {
         : expanded ? Updates.statusText
             + (Updates.lastFailed && Updates.upgradeError.length === 0 ? " · " + Updates.lastError : "")
         : Updates.count > 0 ? String(Updates.count) : ""
+    sideValue: Updates.upgrading ? Updates.upgradeFraction : Updates.count > 0 ? String(Updates.count) : ""
 
     // how far an update has got, on the track the volume and battery pills draw their level on
     levelValue: Updates.upgrading && Updates.upgradeFraction.length > 0 ? Updates.upgradeProgress : -1

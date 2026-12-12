@@ -76,8 +76,10 @@ Item {
     readonly property bool sideValueShown: Metrics.barVertical && root.sideValueText.length > 0
         && Math.ceil(_sideValue.implicitWidth) <= Metrics.barHeight - 2
     // the reading alone: what a hover adds after a " · " (a battery's time left, a muted output's battery) shows beside
-    // the bar, so the reading under the glyph holds still under the pointer
-    readonly property string sideValueText: Metrics.barVertical ? root.text.split(" · ")[0] : ""
+    // the bar, so the reading under the glyph holds still under the pointer. A widget whose hover swaps the whole
+    // reading for a longer one names the short one itself
+    property string sideValue: root.text.split(" · ")[0]
+    readonly property string sideValueText: Metrics.barVertical ? root.sideValue : ""
     readonly property int _sideValueH: root.sideValueShown ? Math.ceil(_sideValue.implicitHeight) - 2 : 0
 
     property bool   pressed: false
@@ -190,7 +192,7 @@ Item {
         const before = root._lastText
         root._lastText = root.text
         root._ghostText = ""
-        if (root._ready && root.motionActive && !root.expanded && !root.animateText
+        if (root._ready && root.motionActive && !Metrics.barVertical && !root.expanded && !root.animateText
                 && (!root._glideReadings || text.length === 0)
                 && root.concealsAs(before, root.text, root._expandedBefore)) {
             root._ghostText = before

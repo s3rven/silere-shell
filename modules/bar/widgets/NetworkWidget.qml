@@ -97,6 +97,7 @@ Pill {
     }
 
     text: expanded ? _detailText : _inlineText
+    sideValue: _inlineText
 
     PulseLoop {
         active: root.barActive && root._isPulsing && !Idle.isIdle

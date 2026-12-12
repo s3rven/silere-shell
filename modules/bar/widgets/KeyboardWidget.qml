@@ -11,6 +11,7 @@ Pill {
     glyphColor: InputState.capsLock ? Theme.barWarning : Theme.barSubtext
     text: [root.expanded ? root._hoverLayout : InputState.shortLayout, InputState.capsLock ? "CAPS" : ""]
         .filter(part => part.length > 0).join(" ")
+    sideValue: InputState.shortLayout
     // the hover cuts a long layout name, never the CAPS after it
     readonly property string _hoverLayout: InputState.capsLock ? _layoutFit.elidedText : InputState.layout
     TextMetrics {

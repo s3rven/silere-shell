@@ -3334,6 +3334,22 @@ ShellRoot {
         ShellSettings.uiScale = scaleWas
         const positionWas = ShellSettings.barPosition
         ShellSettings.barPosition = "left"
+        const pill = pillFactory.createObject(barFixtureHost)
+        pill.text = Qt.binding(() => pill.expanded ? "12 updates" : "12")
+        pill.sideValue = "12"
+        const restHeight = pill.height
+        pill.hoverActive = true
+        root._check(pill.sideValueShown && pill.sideValueText === "12" && pill.sideDetail === "12 updates"
+                && pill.height === restHeight,
+            "a widget that names its short reading keeps it, and its side pill's height, under a longer hover label")
+        pill.hoverActive = false
+        pill.sideValue = Qt.binding(() => pill.text.split(" · ")[0])
+        pill.text = Qt.binding(() => pill.expanded ? "45%" : "")
+        const bare = !pill.sideValueShown
+        pill.hoverActive = true
+        root._check(bare && pill.sideValueShown && pill.sideValueText === "45%",
+            "a reading that waits for a hover still shows under its side pill's glyph")
+        pill.destroy()
         const leftClear = Metrics.barSideClearanceOn(null, false, 0)
         const rightClearOnLeft = Metrics.barSideClearanceOn(null, true, 0)
         const sideTopClear = Metrics.popupClearance(8)
