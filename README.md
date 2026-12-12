@@ -22,17 +22,18 @@ notification daemon such as mako or dunst. I use it every day on my own laptop.
 ## What's included
 
 - A bar with workspaces and their app icons, the window title, media with a visualizer, a system monitor, the
-  tray, network, Bluetooth, volume, brightness, battery, and a clock with a calendar and weather, in the order
-  you choose. Click network, Bluetooth, brightness, battery or the system monitor for its own dropdown; volume
-  mutes on a click and opens its own on a right-click.
+  tray, network, Bluetooth, volume, brightness, battery, the keyboard layout, and a clock with a calendar and
+  weather, in the order you choose. It runs along the top or bottom of the screen, or down either side as a column
+  of icons. Click network, Bluetooth, brightness, battery or the system monitor for its own dropdown; volume mutes
+  on a click and opens its own on a right-click.
 - Notifications with actions and inline replies, grouped conversations, a searchable history and scheduled Do
   Not Disturb. Popups wait during fullscreen games, calls and while you are away.
 - A menu with per-app volume, brightness (external monitors too), Wi-Fi, Bluetooth, VPN, power mode, Night
   Light, battery health and charge limit, Now Playing and Settings.
 - An on-screen display for volume, brightness and power mode, and alerts for a low battery, a hot CPU or a
   nearly full disk.
-- Screenshots, screen recording with or without its sound and a stop button on the bar, a colour picker and text
-  copied off the screen, through grim, wf-recorder, hyprpicker and tesseract.
+- Screenshots, screen recording with or without sound, a colour picker and text copied off the screen, through
+  grim, wf-recorder, hyprpicker and tesseract. While it records, a click on the red mark by the clock stops it.
 - Colours from your wallpaper through Matugen, which can [colour your other apps](docs/companions.md#wallpaper-and-colours)
   to match, or a neutral dark theme with your own accent.
 - Signed updates with rollback, `silere doctor` for setup checks, and a preview that runs in a window.
@@ -85,9 +86,10 @@ curl -fsSL https://raw.githubusercontent.com/s3rven/silere-shell/main/scripts/in
 
 The installer asks before it changes your compositor config and backs up each file it edits. It offers autostart
 and, on Hyprland, Super + / for the menu and Print for a screenshot, and names the lines that still start your old
-bar and notification daemon. Stop those, then let it start Silere, or run `silere restart` later. The
-[installation guide](docs/install.md) has the details, and [Coming from Waybar](docs/from-waybar.md) says where
-each module and your own scripts go.
+bar and notification daemon. Stop those, then let it start Silere, or run `silere restart` later. To take it out
+again, `silere uninstall` [removes what the installer added](docs/install.md#removing-it), asking before each
+step, and keeps your settings. The [installation guide](docs/install.md) has the details, and
+[Coming from Waybar](docs/from-waybar.md) says where each module and your own scripts go.
 
 ## First steps
 
@@ -152,7 +154,7 @@ Run `silere doctor`, then check the [troubleshooting guide](docs/troubleshooting
 output of `silere doctor --json` (or Copy diagnostic report in Settings › System › Overview) and the steps to
 reproduce it.
 
-[All docs](docs/README.md) · [Ask a question](https://github.com/s3rven/silere-shell/discussions) · [Report a bug](https://github.com/s3rven/silere-shell/issues/new?template=bug_report.yml)
+[All docs](docs/README.md) · [Changelog](CHANGELOG.md) · [Ask a question](https://github.com/s3rven/silere-shell/discussions) · [Report a bug](https://github.com/s3rven/silere-shell/issues/new?template=bug_report.yml)
 
 ## Contributing
 
