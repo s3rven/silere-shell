@@ -277,9 +277,16 @@ Item {
     onBarBottomChanged: if (!root.open && !_exitAnimation.running && !_morphOut.running)
         root.edgeOffset = root._hiddenEdge()
 
-    // beside a side bar the card's top meets the widget's, and it rises only as far as it must to stay on screen
-    y: _vertical ? Metrics.snap4(Math.max(_minX, Math.min(anchorX - Math.max(anchorWidth, Metrics.barRowHeight) / 2,
-            winH - height - _minX)))
+    // hold the widget's top once settled, but still let a growing card rise to stay on screen
+    property real _sideTop: 0
+    Binding {
+        target: root
+        property: "_sideTop"
+        when: root.open ? !root._placementSettled : !root._closing
+        value: root.anchorX - Math.max(root.anchorWidth, Metrics.barRowHeight) / 2
+        restoreMode: Binding.RestoreNone
+    }
+    y: _vertical ? Metrics.snap4(Math.max(_minX, Math.min(_sideTop, winH - height - _minX)))
         : Metrics.popupY(winH, height, barBottom, _edgeY)
 
     // the card's fill and outline: the card's own box once it has grown, with the card's scale and slide otherwise

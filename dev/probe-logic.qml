@@ -3989,6 +3989,25 @@ ShellRoot {
         card.anchorX = 600
         root._check(fading && held && card.x === Metrics.snap4(card._targetX()),
             "a closing popup card holds its place when its anchor falls back, and follows the anchor once closed")
+        const positionWas = ShellSettings.barPosition
+        ShellSettings.barPosition = "left"
+        ShellSettings.reduceMotion = true
+        card.open = true
+        card.anchorX = 400
+        card.anchorWidth = 48
+        const y = card.y
+        card._placementSettled = true
+        card.anchorX = 200
+        card.anchorWidth = 64
+        const stayed = card.y === y && y === 376
+        card.height = 720
+        const fits = card.y < y && card.y + card.height <= host.height
+        card.open = false
+        card.height = 44
+        card.open = true
+        root._check(stayed && fits && card.y === 168,
+            "a settled side popup holds through bar edits, still fits the screen and reopens at the moved widget")
+        ShellSettings.barPosition = positionWas
         ShellSettings.reduceMotion = motionWas
         card.destroy(); host.destroy()
     }
