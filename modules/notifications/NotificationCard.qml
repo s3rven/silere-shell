@@ -133,6 +133,9 @@ Item {
     readonly property var  earlierLines:  card._thread ? card._thread.lines : []
     readonly property bool isCritical: Notifications.urgencyOf(notification) === NotificationUrgency.Critical
     readonly property bool hasInlineReply: notification.hasInlineReply === true
+    // kde apps name the chat in a hint ("Reply to Bob…"), where the action's own label only says Reply
+    readonly property string replyPlaceholder: Notifications.plainText(
+        notification.hints?.["x-kde-reply-placeholder-text"] ?? notification.inlineReplyPlaceholder, 128).trim() || "Reply"
     property bool _replyOpen: false
 
     readonly property real _cardRadius: Theme.surfaceRadius
@@ -1083,8 +1086,7 @@ Item {
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
                         visible: _replyInput.text.length === 0
-                        text: Notifications.plainText(
-                            card.notification.inlineReplyPlaceholder, 128).trim() || "Reply"
+                        text: card.replyPlaceholder
                         color: Theme.menuTextDetail
                         font.pixelSize: Settings.fontSize
                         elide: Text.ElideRight

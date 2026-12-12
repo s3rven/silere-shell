@@ -7508,6 +7508,13 @@ ShellRoot {
         root._check(!notificationCard._sendInlineReply("   ")
                 && root._sentInlineReply.length === 0,
             "an empty inline notification reply is not sent")
+        const plainReply = notificationCard.notification
+        const ownPlaceholder = notificationCard.replyPlaceholder
+        notificationCard.notification = Object.assign({}, plainReply,
+            { inlineReplyPlaceholder: "Reply", hints: { "x-kde-reply-placeholder-text": "Reply to Bob…" } })
+        root._check(ownPlaceholder === "Write a reply" && notificationCard.replyPlaceholder === "Reply to Bob…",
+            "a reply field names the chat a KDE app's hint says the answer goes to")
+        notificationCard.notification = plainReply
         const upperAction = { identifier: "Default", text: "Capitalized action", invoke: function() {} }
         const exactAction = { identifier: "default", text: "Open", invoke: function() {} }
         const actionCard = notificationCardFactory.createObject(root, {

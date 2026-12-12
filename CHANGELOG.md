@@ -31,6 +31,8 @@ settings file carries its own `__version` and migrates separately.
   the double-click is gone. The sound settings app moves to the middle click.
 - The release notes under Settings › System › Overview, where the "updated" notice leads, open with the release's
   summary, and they and `silere update` list up to 80 notes instead of stopping at 40.
+- A notification's reply field shows the prompt KDE apps send with it, so KDE Connect's reads "Reply to Bob…" and a
+  card that mixes chats says who the answer goes to.
 
 ### Fixed
 
