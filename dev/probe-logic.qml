@@ -3318,6 +3318,9 @@ ShellRoot {
         const media = mediaWidgetFactory.createObject(barFixtureHost)
         for (const scale of [1, 1.25, 1.5]) {
             ShellSettings.uiScale = scale
+            root._check(Metrics.sideDetailRoom % 4 === 0 && Metrics.sideDetailRoom >= 360 * Metrics.typeGain
+                    && Metrics.sideDetailRoom < 360 * Metrics.typeGain + 4,
+                "the side label keeps its room as type grows at " + scale + "x")
             for (const height of [24, 28, 36, 44]) {
                 ShellSettings.barHeight = height
                 const actualHeight = Metrics.barHeight ?? ShellSettings.barHeight

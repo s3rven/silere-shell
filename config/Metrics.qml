@@ -143,6 +143,7 @@ Singleton {
     // a side bar runs down the left or right edge: its thickness is barHeight, its length barWidth of the screen's height
     readonly property bool barVertical: ShellSettings.barPosition === "left" || ShellSettings.barPosition === "right"
     readonly property bool barOnRight: ShellSettings.barPosition === "right"
+    readonly property int sideDetailRoom: root.snap4Up(360 * root.typeGain)
 
     // where an item sits along the bar, in window coordinates: x on a top or bottom bar, y on a side bar
     function barAlong(item, lx: real, ly: real): real {

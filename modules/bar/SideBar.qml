@@ -39,7 +39,7 @@ PanelWindow {
     readonly property real lineAlpha: Math.min(0.9, (ShellSettings.neutralTheme ? 0.22 : 0.28) * ShellSettings.barLineStrength)
     // room past the surface for its shadow, and for the details shown beside a hovered widget
     readonly property int effectPad: 36
-    readonly property int detailRoom: 360
+    readonly property int detailRoom: Metrics.sideDetailRoom
 
     Component.onCompleted: OverlayCoordinator.addBar(bar)
     Component.onDestruction: OverlayCoordinator.removeBar(bar)
