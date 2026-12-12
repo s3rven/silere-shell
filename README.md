@@ -13,7 +13,9 @@
 
 Silere is a desktop shell for Hyprland and niri, built with [Quickshell](https://quickshell.org/). One process
 draws the bar, notifications, the on-screen display and a menu with quick settings, in place of Waybar and a
-notification daemon such as mako or dunst. I use it every day on my own laptop.
+notification daemon such as mako or dunst. You set it up in its own Settings instead of config files, and idle it
+uses about 110 MB of memory and well under 1% of one core ([measured each release](docs/performance.md)). I use it
+every day on my own laptop.
 
 <p align="center">
   <img src="assets/shot-hero.webp" alt="A desktop with Silere's floating bar along the top, the menu open on its Home page, and a notification card" width="100%"/>
@@ -22,24 +24,28 @@ notification daemon such as mako or dunst. I use it every day on my own laptop.
 ## What's included
 
 - A bar with workspaces and their app icons, the window title, media with a visualizer, a system monitor, the
-  tray, network, Bluetooth, volume, brightness, battery, the keyboard layout, and a clock with a calendar and
-  weather, in the order you choose. It runs along the top or bottom of the screen, or down either side as a column
-  of icons. Click network, Bluetooth, brightness, battery or the system monitor for its own dropdown; volume mutes
-  on a click and opens its own on a right-click.
+  tray, network, Bluetooth, volume, brightness, battery, the keyboard layout, package updates, and a clock with a
+  calendar and weather. You pick the widgets and their order.
+- The bar along the top or bottom of the screen, or down either side as a column of icons, on each monitor you
+  choose.
+- A dropdown for each widget: networks and VPN, Bluetooth devices, outputs and per-app volume, brightness and
+  Night Light, battery and power modes, the busiest processes, pending updates.
 - Notifications with actions and inline replies, grouped conversations, a searchable history and scheduled Do
   Not Disturb. Popups wait during fullscreen games, calls and while you are away.
 - A menu with per-app volume, brightness (external monitors too), Wi-Fi, Bluetooth, VPN, power mode, Night
-  Light, battery health and charge limit, Now Playing and Settings.
+  Light, battery health and charge limit, and Now Playing.
+- Settings for all of it in the menu, with search. Changes apply as you make them.
 - An on-screen display for volume, brightness and power mode, and alerts for a low battery, a hot CPU or a
   nearly full disk.
+- A microphone widget that appears while an app is listening, and a red mark by the clock while a recording runs
+  (a click stops it) or, on Hyprland, while the screen is shared.
 - Screenshots, screen recording with or without sound, a colour picker and text copied off the screen, through
-  grim, wf-recorder, hyprpicker and tesseract. While it records, a click on the red mark by the clock stops it.
+  grim, wf-recorder, hyprpicker and tesseract.
 - Colours from your wallpaper through Matugen, which can [colour your other apps](docs/companions.md#wallpaper-and-colours)
   to match, or a neutral dark theme with your own accent.
+- Commands and hooks for your own scripts: put a mark in the bar, show a message in the on-screen display, run
+  on events, change any setting ([scripting guide](docs/scripting.md)).
 - Signed updates with rollback, `silere doctor` for setup checks, and a preview that runs in a window.
-
-Idle, it uses about 110 MB of memory and well under 1% of one core
-([measured each release](docs/performance.md)).
 
 <p align="center">
   <img src="assets/shot-themes.webp" alt="One desktop on four wallpapers: the neutral theme with each wallpaper's accent, and the whole theme taken from the wallpaper" width="100%"/>
@@ -47,8 +53,8 @@ Idle, it uses about 110 MB of memory and well under 1% of one core
 
 ## Who it's for
 
-Silere fits if you run Hyprland or niri and want the bar, notifications and quick settings from one program,
-set up in its menu instead of config files. It runs on Sway, labwc and other Wayland compositors too, with a
+Silere fits if you run Hyprland or niri and want the bar, notifications and quick settings from one program
+rather than a tool and a config file for each. It runs on Sway, labwc and other Wayland compositors too, with a
 little less. You bring the rest of the desktop: a launcher, a lock screen and idle daemon, a wallpaper tool, and
 Matugen for colours from the wallpaper. [Companions](docs/companions.md) shows how they connect. I run Silere on
 Hyprland; on niri, CI checks its panels and popups.
