@@ -45,6 +45,8 @@ settings file carries its own `__version` and migrates separately.
   earlier messages; each message used to swap the card for a new one.
 - With two windows of one browser open, the media widget's middle-click and Now Playing's Open go to the window
   playing the track, not the one used last, and Firefox brings the playing tab forward.
+- The restart notice also shows on openSUSE after an update that asks for a reboot, and on NixOS after a switch to
+  a new kernel.
 
 ## Releases
 
