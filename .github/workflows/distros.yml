@@ -12,6 +12,8 @@ on:
       - "flake.nix"
       - "flake.lock"
       - "nix/**"
+      - ".copr/**"
+      - "packaging/rpm/**"
       - ".github/workflows/distros.yml"
   schedule:
     - cron: "41 6 * * 1"
@@ -33,7 +35,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ["debian:sid", "fedora:43"]
+        # the current Fedora, as sid is the current Debian: a numbered image outlives its release (43 ended 2026-12-02)
+        image: ["debian:sid", "fedora:latest"]
     steps:
       - name: Install Quickshell as the install guide says
         shell: bash
@@ -89,7 +92,8 @@ jobs:
           cd /home/silere-test/silere-shell
           dnf install -y make rpm-build
           make -f .copr/Makefile rpm
-          dnf install -y rpmbuild/RPMS/noarch/silere-shell-*.noarch.rpm
+          # without the recommended packages: the hard requirements are what has to resolve
+          dnf install -y --setopt=install_weak_deps=False rpmbuild/RPMS/noarch/silere-shell-*.noarch.rpm
           silere --version | tee /tmp/distro-rpm.log
           grep -q 'managed by dnf' /tmp/distro-rpm.log
           silere doctor 2>&1 | tee -a /tmp/distro-rpm.log || true

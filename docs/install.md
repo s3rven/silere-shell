@@ -22,7 +22,8 @@ Debian 13 backports and Ubuntu 26.10 ship Quickshell 0.3.0, which is too old, an
 still, hence the COPR. Elsewhere, follow [Quickshell's install guide](https://quickshell.org/docs/v0.3.2/guide/install-setup/).
 
 Every change runs the full behaviour checks on Arch. Every week, and on any installer change, Debian unstable and
-Fedora 43 install Quickshell as shown above, then run the installer's plan, `silere doctor` and the QML type-check.
+the current Fedora install Quickshell as shown above, then run the installer's plan, `silere doctor` and the QML
+type-check; Fedora also builds and installs the package.
 
 ## Try it without installing
 

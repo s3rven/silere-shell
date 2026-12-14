@@ -134,7 +134,7 @@ part of `dev/check.sh`.
 | UI compatibility | Logic, UI stress and layout fit at 125% and 150% display scaling; each finishes even if the other fails. |
 | Minimum Quickshell | Quickshell 0.3.2 built on a pinned Arch snapshot with Qt 6.10.2: QML types, logic and settings surfaces. |
 | Compositor integration | Private KWin, Hyprland and niri sessions. KWin also checks output removal, tray keyboard navigation and audio changes. Without a GPU render node, niri checks panels and popups and Hyprland skips; see [compositor checks](#compositor-checks) to run the full probes yourself. |
-| Distros | Debian sid and Fedora 43 containers with Quickshell installed as [the install guide](install.md#requirements) says, then the installer's dry run, `silere doctor` and the QML type-check. |
+| Distros | Debian sid and current Fedora containers with Quickshell installed as [the install guide](install.md#requirements) says, then the installer's dry run, `silere doctor` and the QML type-check; Fedora also builds the RPM and installs it with dnf. |
 
 Validate gates releases and runs weekly against current Arch packages, so upstream changes show up between
 releases; the pinned minimum job checks the supported floor. Distros runs on its own, weekly and when the

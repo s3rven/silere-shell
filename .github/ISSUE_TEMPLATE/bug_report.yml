@@ -30,7 +30,7 @@ body:
     attributes:
       label: Distribution
       description: Distribution name and version, including whether it is Arch-based.
-      placeholder: Arch Linux, Debian sid, Fedora 43...
+      placeholder: Arch Linux, Debian sid, Fedora 45...
     validations:
       required: true
 
