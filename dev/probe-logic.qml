@@ -6490,6 +6490,15 @@ ShellRoot {
                 && WindowActions.mediaPlayerSource(playerWindows, "celluloid", "", away)?.ref === "film"
                 && WindowActions.mediaPlayerSource(playerWindows.slice(1), "spotify", "A Song", away, false) === null,
             "the media card goes to the player's own window before one that only names it in a title, and a player that can raise itself is not guessed from titles")
+        const playingWindows = [
+            { ref: "mail", cls: "chromium", initialClass: "chromium", title: "Inbox - Chromium", wsId: 3, wsRef: 3, focusRank: 0 },
+            { ref: "video", cls: "chromium", initialClass: "chromium", title: "Night Drive - YouTube - Chromium", wsId: 2, wsRef: 2, focusRank: 4 }
+        ]
+        root._check(WindowActions.mediaPlayerSource(playingWindows, "chromium", "Night Drive", away)?.ref === "video"
+                && WindowActions.mediaPlayerSource(playingWindows, "chromium", "Night Drive", away, false)?.ref === "video"
+                && WindowActions.mediaPlayerSource(playingWindows, "chromium", "Another Song", away)?.ref === "mail"
+                && WindowActions.isBrowser("zen") && !WindowActions.isBrowser("spotify"),
+            "of a browser's two windows the media card goes to the one whose title carries the track, and to the last used one when neither does")
         const byStartup = WindowActions._resolveByDesktopEntry(
             matchingClients, "Probe.desktop", function(identity) {
                 return identity === "probe"

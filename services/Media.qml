@@ -916,8 +916,9 @@ Singleton {
     // that only names it in a title is a guess for players that cannot raise themselves
     function focusPlayer(): void {
         const raisable = !!(player && player.canRaise)
-        if (WindowActions.focusMediaPlayer(root.playerName, root.title, !raisable)) return
-        if (raisable) player.raise()
+        const found = WindowActions.focusMediaPlayer(root.playerName, root.title, !raisable)
+        // a browser's window is found by class; only the browser can bring the playing tab forward in it
+        if (raisable && (!found || WindowActions.isBrowser(root.playerName))) player.raise()
     }
 
     function togglePlay(): void {

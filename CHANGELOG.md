@@ -43,6 +43,8 @@ settings file carries its own `__version` and migrates separately.
 - On Hyprland with two monitors, a middle-click on an empty workspace sends the focused window to that bar's monitor.
 - A conversation in Signal, which takes its last notification down as it sends the next, stays one card with its
   earlier messages; each message used to swap the card for a new one.
+- With two windows of one browser open, the media widget's middle-click and Now Playing's Open go to the window
+  playing the track, not the one used last, and Firefox brings the playing tab forward.
 
 ## Releases
 

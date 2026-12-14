@@ -355,17 +355,20 @@ Singleton {
     function mediaPlayerSource(clients, playerName: string, songTitle: string, here = root._hereWorkspace(), titles = true): var {
         const name   = String(playerName || "").toLowerCase()
         const norm   = (s) => String(s || "").toLowerCase()
-        const browserName = root._browserClasses.some(b => root._hasBrowserToken(name, b))
+        const browserName = root.isBrowser(name)
         const pick = matches => root._chooseMatchingSource(clients, matches, here)
 
-        let best = name.length > 0
-            ? pick(c =>
-                (browserName
-                    ? root._browserClasses.some(b => root._hasBrowserToken(name, b)
-                        && (root._hasBrowserToken(c.cls, b)
-                            || root._hasBrowserToken(c.initialClass, b)))
-                    : norm(c.cls).includes(name) || norm(c.initialClass).includes(name)))
-            : null
+        const own = c => browserName
+            ? root._browserClasses.some(b => root._hasBrowserToken(name, b)
+                && (root._hasBrowserToken(c.cls, b)
+                    || root._hasBrowserToken(c.initialClass, b)))
+            : norm(c.cls).includes(name) || norm(c.initialClass).includes(name)
+        const track = String(songTitle || "").toLowerCase()
+
+        // of a browser's several windows, the one whose title carries the track is the one playing
+        let best = browserName && track.length > 4
+            ? pick(c => own(c) && norm(c.title).includes(track)) : null
+        if (!best && name.length > 0) best = pick(own)
 
         if (!best && titles && name.length > 0 && !browserName)
             best = pick(c => norm(c.title).includes(name))
@@ -376,11 +379,14 @@ Singleton {
                     root._hasBrowserToken(c.cls, b)
                     || root._hasBrowserToken(c.initialClass, b)))
 
-        if (!best && titles && songTitle && songTitle.length > 4) {
-            const t = songTitle.toLowerCase()
-            best = pick(c => norm(c.title).includes(t))
-        }
+        if (!best && titles && track.length > 4)
+            best = pick(c => norm(c.title).includes(track))
         return best
+    }
+
+    function isBrowser(playerName: string): bool {
+        const name = String(playerName || "").toLowerCase()
+        return root._browserClasses.some(b => root._hasBrowserToken(name, b))
     }
 
     function focusMediaPlayer(playerName: string, songTitle: string, titles: bool): bool {
