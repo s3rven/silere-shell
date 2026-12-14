@@ -49,6 +49,8 @@ settings file carries its own `__version` and migrates separately.
 - The restart notice also shows on openSUSE after an update that asks for a reboot, and on NixOS after a switch to
   a new kernel.
 - Turning Bluetooth on from a soft block works on Debian, where the system kept its switch tool out of reach.
+- On Ubuntu and Debian the update count leaves out updates the system is holding back, so it matches what
+  Update installs.
 
 ## Releases
 

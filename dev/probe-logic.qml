@@ -42,6 +42,7 @@ ShellRoot {
     property bool _ignoredUpdatesDone: false
     property bool _meteredUpdatesDone: false
     property bool _helperUpdatesDone: false
+    property bool _aptUpdatesDone: false
     property bool _updateWidthDone: false
     property bool _launchEnvDone: false
     property bool _zoneLinkDone: false
@@ -12586,8 +12587,8 @@ ShellRoot {
         ShellSettings.updatesIncludeAur = true
         updateCommand("apt", { apt: true })
         ShellSettings.updatesWidget = trackingWas
-        root._check(updateCommand("apt", { apt: true }).includes("apt list --upgradable"),
-            "package updates build the apt command")
+        root._check(updateCommand("apt", { apt: true }).includes("LC_ALL=C apt-get -s -q upgrade --with-new-pkgs"),
+            "package updates simulate apt upgrade including new dependencies")
         root._check(updateCommand("dnf", { dnf: true }).includes("dnf -q check-update"),
             "package updates build the dnf command")
         root._check(updateCommand("zypper", { zypper: true }).includes("zypper -q list-updates"),
@@ -12844,13 +12845,15 @@ ShellRoot {
             helperRun.destroy()
         })
         helperRun.running = true
+        // POSIX sh needs a function name without the hyphen in apt-get.
+        const stubApt = command => command.replace("apt-get ", "apt_get ")
         // every provider's generated check, each tool printing one runaway line beside a real one
         const widthStubs = "long=$(head -c 5000 /dev/zero | tr '\\0' x); "
             + "checkupdates() { printf 'core 1-1 -> 1-2\\n%s 1 -> 2\\n' \"$long\"; }; "
             + "paru() { if [ \"$1\" = -Qua ]; then printf 'aurpkg 1-1 -> 1-2\\n%s 1 -> 2\\n' \"$long\"; "
             + "else printf 'core 1-1 -> 1-2\\naurpkg 3-1 -> 3-2\\n%s 1 -> 2\\n' \"$long\"; fi; }; "
             + "pacman() { [ \"$*\" = -Qqm ] && printf 'aurpkg\\n'; }; "
-            + "apt() { printf 'Listing...\\nalpha/stable 2.0 amd64 [upgradable from: 1.0]\\n%s/stable 1 all\\n' \"$long\"; }; "
+            + "apt_get() { printf 'Inst alpha [1.0] (2.0 stable [amd64])\\nInst %s (1 stable [all])\\n' \"$long\"; }; "
             + "dnf() { printf 'alpha.x86_64 2.4-1 updates\\n%s.x86_64 1 updates\\n' \"$long\"; return 100; }; "
             + "zypper() { printf 'v | repo | alpha | 1.0 | 2.0 | x86_64\\nv | repo | %s | 1 | 2 | x86_64\\n' \"$long\"; }; "
             + "xbps-install() { printf 'alpha-2.0_1 update x86_64 https://r 1 2\\n%s-1_1 update x86_64 https://r 1 2\\n' \"$long\"; }; "
@@ -12861,7 +12864,7 @@ ShellRoot {
         const widthCases = [
             ["pacman", { checkupdates: true, paru: true }, "core 1-1 -> 1-2", "4"],
             ["pacman", { paru: true }, "aurpkg 3-1 -> 3-2", "3"],
-            ["apt", { apt: true }, "alpha/stable 2.0 amd64 [upgradable from: 1.0]", "2"],
+            ["apt", { apt: true }, "Inst alpha [1.0] (2.0 stable [amd64])", "2"],
             ["dnf", { dnf: true }, "alpha.x86_64 2.4-1 updates", "2"],
             ["zypper", { zypper: true }, "v | repo | alpha | 1.0 | 2.0 | x86_64", "2"],
             ["xbps", { "xbps-install": true }, "alpha-2.0_1 update x86_64 https://r 1 2", "2"]
@@ -12870,7 +12873,7 @@ ShellRoot {
             + c[2] + "' '" + c[3] + "' || fail=$((fail | " + (1 << i) + ")); ").join("") + "exit $fail"
         SystemTools.packageFamily = widthFamilyWas
         SystemTools._tools = widthToolsWas
-        const widthRun = processFactory.createObject(root, { command: ["bash", "-c", widthScript] })
+        const widthRun = processFactory.createObject(root, { command: ["bash", "-c", stubApt(widthScript)] })
         widthRun.exited.connect(function(code) {
             root._check(code === 0, "every package checker caps its line width and still reports its count and packages (failed mask "
                 + code + ": pacman 1, aur 2, apt 4, dnf 8, zypper 16, xbps 32)")
@@ -12905,13 +12908,43 @@ ShellRoot {
             "package details reserve and label the AUR tail after repo truncation")
         SystemTools.packageFamily = "apt"
         SystemTools._tools = { apt: true }
-        Updates.count = 2
-        Updates._parseDetail("2\nListing...\nlibalpha/stable 2.0 amd64 [upgradable from: 1.0]\nbeta/stable 3.1 all [upgradable from: 3.0]")
-        root._check(Updates.packages.length === 2
-                && Updates.packages[0].name === "libalpha"
-                && Updates.packages[0].from === "1.0"
-                && Updates.packages[0].to === "2.0",
-            "package updates parse apt details")
+        const aptRows = "Inst phased-security [1] (3 unstable-updates [all])\n"
+            + "Inst phased-security-same [1] (3 unstable-security, unstable-updates [all])\n"
+            + "Inst libssl3t64 [3.0.13-0ubuntu3.4] (3.0.13-0ubuntu3.5 Ubuntu:24.04/noble-security, Ubuntu:24.04/noble-updates [amd64])\n"
+            + "Inst linux-image-6.8.0-52-generic (6.8.0-52.53 Ubuntu:24.04/noble-updates [amd64])"
+        const aptSample = "NOTE: This is only a simulation!\n"
+            + "      apt-get needs root privileges for real execution.\n"
+            + "      Keep also in mind that locking is deactivated,\n"
+            + "      so don't depend on the relevance to the real current situation!\n"
+            + "Reading package lists...\nBuilding dependency tree...\nReading state information...\nCalculating upgrade...\n"
+            + "The following upgrades have been deferred due to phasing:\n  phased phased-dep phased-depends-ready-dep\n"
+            + "The following packages have been kept back:\n  depends-phased-dep depends-phased-new ready-dep\n"
+            + "The following NEW packages will be installed:\n  linux-image-6.8.0-52-generic\n"
+            + "The following packages will be upgraded:\n  phased-security phased-security-same\n"
+            + "2 upgraded, 1 newly installed, 0 to remove and 6 not upgraded.\n" + aptRows + "\n"
+            + "Conf phased-security (3 unstable-updates [all])\n"
+            + "Conf phased-security-same (3 unstable-security, unstable-updates [all])"
+        const aptExpected = "4\n" + aptRows
+        const aptRun = processFactory.createObject(root, { command: ["sh", "-c",
+            "sample=$1; apt_get() { printf '%s\\n' \"$sample\"; }; out=$(" + stubApt(Updates._cmd())
+            + "); [ \"$out\" = \"$2\" ]", "apt-check", aptSample, aptExpected] })
+        aptRun.exited.connect(function(code) {
+            root._check(code === 0, "apt counts only planned installs and skips deferred and kept-back packages")
+            root._aptUpdatesDone = true
+            aptRun.destroy()
+        })
+        aptRun.running = true
+        Updates._parseDetail(aptExpected)
+        const aptDetails = [
+            ["phased-security", "1", "3"],
+            ["phased-security-same", "1", "3"],
+            ["libssl3t64", "3.0.13-0ubuntu3.4", "3.0.13-0ubuntu3.5"],
+            ["linux-image-6.8.0-52-generic", "", "6.8.0-52.53"]
+        ]
+        root._check(Updates.repoCount === 4 && Updates.packages.length === 4
+                && Updates.packages.every((p, i) => p.name === aptDetails[i][0]
+                    && p.from === aptDetails[i][1] && p.to === aptDetails[i][2] && !p.aur),
+            "apt details show both versions for upgrades and only the new version for new dependencies")
         SystemTools.packageFamily = "dnf"
         SystemTools._tools = { dnf: true }
         Updates.count = 1
@@ -20674,6 +20707,7 @@ ShellRoot {
         root._check(root._ignoredUpdatesDone, "the ignored AUR package check completes")
         root._check(root._meteredUpdatesDone, "the metered package check completes")
         root._check(root._helperUpdatesDone, "the helper-only update split check completes")
+        root._check(root._aptUpdatesDone, "the apt simulation check completes")
         root._check(root._updateWidthDone, "the package checker width check completes")
         root._check(root._launchEnvDone, "the launch fallback environment check completes")
         root._check(root._zoneLinkDone, "the time zone link check completes")

@@ -203,10 +203,10 @@ Singleton {
                    "echo \"DETAIL AUR\"; " +
                    "printf '%s\\n' \"$aurout\" | " + root._head(root._maxDetail)
         }
-        case "apt":    return "out=$(" + root._limit(120, "apt list --upgradable") + " 2>/dev/null); rc=$?; " +
+        case "apt":    return "out=$(LC_ALL=C " + root._limit(120, "apt-get -s -q upgrade --with-new-pkgs") + " 2>/dev/null); rc=$?; " +
                               "if [ \"$rc\" -ne 0 ]; then echo \"ERR apt check failed (exit $rc)\"; exit 0; fi; " +
-                              "printf '%s\\n' \"$out\" | grep -c /; " +
-                              "printf '%s\\n' \"$out\" | " + root._head(root._maxDetail + 4)
+                              "printf '%s\\n' \"$out\" | awk '/^Inst / { rows[++n] = $0 } " +
+                              "END { print n + 0; for (i = 1; i <= n; i++) print rows[i] }' | " + root._head(root._maxDetail + 1)
         case "dnf":    return "out=$(" + root._limit(120, "dnf -q check-update") + " 2>/dev/null); rc=$?; " +
                               "if [ \"$rc\" -ne 0 ] && [ \"$rc\" -ne 100 ]; then echo \"ERR dnf check failed (exit $rc)\"; exit 0; fi; " +
                               "printf '%s\\n' \"$out\" | awk '/^Obsoleting/ { exit } NF == 3 && $1 ~ /\\./ && $3 !~ /^@/ { n++ } END { print n + 0 }'; " +
@@ -270,9 +270,8 @@ Singleton {
             }
 
             if (root.manager === "apt") {
-                // name/suite new-version arch [upgradable from: old-version]
-                const m = line.match(/^([^/\s]+)\/\S+\s+(\S+)\s+\S+(?:\s+\[upgradable from:\s+([^\]]+)\])?$/)
-                if (m) root._detail(out, m[1], m[3] ?? "", m[2], false)
+                const m = line.match(/^Inst (\S+)\s+(?:\[([^\]]+)\]\s+)?\(([^)\s]+)/)
+                if (m) root._detail(out, m[1], m[2] ?? "", m[3], false)
                 continue
             }
             if (root.manager === "dnf") {
