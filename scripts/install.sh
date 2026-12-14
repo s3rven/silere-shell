@@ -1255,8 +1255,10 @@ _section "optional tools"
 
 _optdeps_found=0
 _optdeps_missing=0
-# the command each missing row names first, for one line that installs them all
+# the command each missing row names, for one line that installs them all; of several that would do, the first
+# this distribution packages
 _optdeps_missing_tools=()
+_optdeps_family="$(_silere_package_family)"
 _optdep_result() {
     if [ "$1" = found ]; then
         _optdeps_found=$((_optdeps_found + 1))
@@ -1282,7 +1284,9 @@ _optdep_any() {
             return 0
         fi
     done
-    _optdeps_missing_tools+=("$1")
+    for tool in "$@"; do
+        if _silere_package_for "$_optdeps_family" "$tool" >/dev/null 2>&1; then _optdeps_missing_tools+=("$tool"); break; fi
+    done
     _optdep_result missing "$label" "$desc"
 }
 
@@ -1334,7 +1338,7 @@ if [ "$_optdeps_missing" -eq 0 ]; then
 else
     printf "    ${GREEN}ok${R}      %d others found; each missing tool only hides its feature\n" "$_optdeps_found"
     # the doctor's package names: a row of eighteen dashes on a fresh system told no one what to type
-    _optdeps_family="$(_silere_package_family)" _optdeps_packages=""
+    _optdeps_packages=""
     for _optdeps_tool in "${_optdeps_missing_tools[@]}"; do
         _optdeps_package="$(_silere_package_for "$_optdeps_family" "$_optdeps_tool")" || continue
         [ -n "$_optdeps_package" ] || continue

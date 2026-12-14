@@ -121,7 +121,10 @@ _silere_package_for() { # $1 = package family, $2 = command
         pacman:checkupdates) printf 'pacman-contrib' ;;
         apt:checkupdates|dnf:checkupdates|zypper:checkupdates|xbps:checkupdates) return 1 ;;
         pacman:grim|pacman:slurp|pacman:wf-recorder|pacman:hyprpicker|pacman:tesseract) printf '%s' "$tool" ;;
-        pacman:wl-copy)     printf 'wl-clipboard' ;;
+        dnf:grim|dnf:slurp|dnf:wf-recorder|dnf:tesseract|dnf:xdg-terminal-exec) printf '%s' "$tool" ;;
+        apt:grim|apt:slurp|apt:wf-recorder|apt:hyprpicker) printf '%s' "$tool" ;;
+        apt:tesseract)      printf 'tesseract-ocr' ;;
+        pacman:wl-copy|dnf:wl-copy|apt:wl-copy) printf 'wl-clipboard' ;;
         pacman:khal|apt:khal|dnf:khal|xbps:khal) printf '%s' "$tool" ;;
         *:powerprofilesctl) printf 'power-profiles-daemon' ;;
         *:inotifywait)      printf 'inotify-tools' ;;
@@ -134,12 +137,14 @@ _silere_package_for() { # $1 = package family, $2 = command
         *:pwvucontrol) printf 'pavucontrol' ;;
         *:wpctl)       printf 'wireplumber' ;;
         pacman:pw-dump) printf 'pipewire' ;;
+        dnf:pw-dump)    printf 'pipewire-utils' ;;
+        apt:pw-dump)    printf 'pipewire-bin' ;;
         # an apt or dnf line stops at the first name its release lacks, so hyprlock is named only where it is packaged
         pacman:hyprsunset|pacman:matugen|pacman:xdg-terminal-exec|pacman:fakeroot|pacman:hyprlock|zypper:hyprlock|zypper:hyprsunset|xbps:matugen)
             printf '%s' "$tool" ;;
         *:xdg-open) printf 'xdg-utils' ;;
-        pacman:nm-connection-editor|dnf:nm-connection-editor) printf '%s' "$tool" ;;
-        apt:nm-connection-editor) printf 'network-manager-gnome' ;;
+        # its own package since Debian 13 and Ubuntu 25.04; Debian 14 dropped network-manager-gnome
+        pacman:nm-connection-editor|dnf:nm-connection-editor|apt:nm-connection-editor) printf '%s' "$tool" ;;
         *:blueman-manager) printf 'blueman' ;;
         *:wireplumber|*:pipewire|*:upower|*:brightnessctl|*:cava|*:pavucontrol|*:wlsunset|*:ddcutil|*:swaylock|*:curl|*:git)
             printf '%s' "$tool" ;;

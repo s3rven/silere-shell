@@ -83,7 +83,10 @@ optional_any() {
     else
         warn "$label" "$desc unavailable (optional; need one of: $*)"
         optional_missing=$((optional_missing + 1))
-        _remember_package "$1"
+        # the first of them this distribution packages: Fedora has wlsunset and swaylock, not hyprsunset or hyprlock
+        for tool in "$@"; do
+            if _package_for "$tool" >/dev/null 2>&1; then _remember_package "$tool"; break; fi
+        done
     fi
 }
 

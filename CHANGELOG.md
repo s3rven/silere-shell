@@ -41,6 +41,8 @@ settings file carries its own `__version` and migrates separately.
   summary, and they and `silere update` list up to 80 notes instead of stopping at 40.
 - A notification's reply field shows the prompt KDE apps send with it, so KDE Connect's reads "Reply to Bob…" and a
   card that mixes chats says who the answer goes to.
+- On Fedora, Debian and Ubuntu, `silere doctor` and the installer name the packages for screenshots, recording and
+  Copy Text, and offer wlsunset and swaylock where the distribution packages no hyprsunset or hyprlock.
 
 ### Fixed
 
@@ -49,6 +51,8 @@ settings file carries its own `__version` and migrates separately.
   earlier messages; each message used to swap the card for a new one.
 - With two windows of one browser open, the media widget's middle-click and Now Playing's Open go to the window
   playing the track, not the one used last, and Firefox brings the playing tab forward.
+- On Debian 14 and unstable, the install line `silere doctor` and the installer print failed on
+  `network-manager-gnome`, a package Debian dropped; it names `nm-connection-editor`.
 - The restart notice also shows on openSUSE after an update that asks for a reboot, and on NixOS after a switch to
   a new kernel.
 - Turning Bluetooth on from a soft block works on Debian, where the system kept its switch tool out of reach.

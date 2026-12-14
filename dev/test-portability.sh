@@ -4738,6 +4738,11 @@ test_quickshell_install_hint() (
     assert_eq "qml6-module-qtquick-effects" "$(module apt QtQuick.Effects)" "a missing Qt module is named by its Debian package"
     assert_eq "quickshell" "$(module apt Quickshell.Services.Pipewire)" "a missing Quickshell module is named by its package"
     assert_eq "" "$(module pacman QtQuick.Effects)" "no module package is guessed where Qt ships whole"
+    package() { bash -c '. "$1/scripts/lib/ui.sh"; _silere_package_for "$2" "$3"' bash "$ROOT" "$1" "$2"; }
+    assert_eq "wl-clipboard tesseract-ocr nm-connection-editor" \
+        "$(package apt wl-copy) $(package apt tesseract) $(package apt nm-connection-editor)" "Debian's names for the capture tools and the connection editor"
+    assert_eq "wl-clipboard pipewire-utils swaylock" "$(package dnf wl-copy) $(package dnf pw-dump) $(package dnf swaylock)" "Fedora's names"
+    assert_eq "" "$(package dnf hyprlock)$(package apt xdg-terminal-exec)" "no package is named where the distribution has none"
 )
 
 # under sudo or doas the scripts would use root's home and user services: refused. Plain root, as a CI container runs
