@@ -80,6 +80,21 @@ jobs:
           as_user env SILERE_REQUIRE_QML_TOOLS=1 SILERE_ALLOW_OLD_QMLLINT=1 bash scripts/test-qml-headless.sh 2>&1 \
             | tee /tmp/distro-types.log
 
+      # the package a COPR builds: the same Makefile target, then a real dnf install over the COPR's Quickshell
+      - name: Build and install the RPM
+        if: ${{ startsWith(matrix.image, 'fedora:') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /home/silere-test/silere-shell
+          dnf install -y make rpm-build
+          make -f .copr/Makefile rpm
+          dnf install -y rpmbuild/RPMS/noarch/silere-shell-*.noarch.rpm
+          silere --version | tee /tmp/distro-rpm.log
+          grep -q 'managed by dnf' /tmp/distro-rpm.log
+          silere doctor 2>&1 | tee -a /tmp/distro-rpm.log || true
+          grep -E '^ok +QML modules ' /tmp/distro-rpm.log
+
       - name: Save distro logs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

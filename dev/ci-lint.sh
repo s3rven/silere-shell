@@ -1355,20 +1355,31 @@ if [ -f "$aur_dir/PKGBUILD" ] && command -v git >/dev/null 2>&1 \
   fi
 fi
 
+section "rpm metadata"
+rpm_spec="packaging/rpm/silere-shell.spec"
+if grep -qxE "Requires:[[:space:]]+quickshell >= ${SILERE_MIN_QUICKSHELL//./\\.}" "$rpm_spec" 2>/dev/null \
+    && grep -qF 'packaging/rpm/silere-shell.spec' .copr/Makefile 2>/dev/null; then
+  ok "RPM" "the spec requires Quickshell $SILERE_MIN_QUICKSHELL and .copr/Makefile builds it"
+else
+  fail "the RPM spec must require the documented Quickshell $SILERE_MIN_QUICKSHELL minimum and be built by .copr/Makefile"
+fi
+
 section "packaged payload"
 # The package ships a curated subset, so every drift here is invisible in a checkout and
 # only breaks users who installed from the AUR. Both directions have already bitten:
 # package() once copied all of scripts/, shipping ~193 KB of linters and probes plus an
 # uninstall.sh that would tear down a pacman-owned install, and the assets/ trim that
 # followed nearly dropped the one file the packaged installer reads.
-# The Nix package copies the same list in its installPhase, so both bodies get the same checks.
-for pkg_file in "$aur_dir/PKGBUILD" nix/package.nix; do
+# The Nix package copies the same list in its installPhase and the RPM in its %install, so each body gets the same checks.
+for pkg_file in "$aur_dir/PKGBUILD" nix/package.nix "$rpm_spec"; do
   if [ ! -f "$pkg_file" ]; then
     skip "package" "no $pkg_file to check"
   else
     # comments in the copy step name the very files these checks look for, so scan the code only
     case "$pkg_file" in
       *.nix) pkg_body="$(awk "/installPhase = ''/ { inside = 1 } inside { print } inside && /^  '';/ { exit }" "$pkg_file" \
+        | sed 's/#.*//')" ;;
+      *.spec) pkg_body="$(awk '/^%install/ { inside = 1; next } /^%files/ { inside = 0 } inside' "$pkg_file" \
         | sed 's/#.*//')" ;;
       *) pkg_body="$(awk '/^package\(\)/ { inside = 1 } inside' "$pkg_file" | sed 's/#.*//')" ;;
     esac

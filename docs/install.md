@@ -148,6 +148,24 @@ The flake follows `main`; a release tag pins it, such as `github:s3rven/silere-s
 release with the flake). Silere's own updater stays off, and
 `nix flake update silere-shell` updates it.
 
+### As a Fedora package
+
+There is no Silere repository for dnf yet, so build the package from a checkout. It takes a few seconds and compiles
+nothing:
+
+```bash
+sudo dnf copr enable errornointernet/quickshell
+sudo dnf install make rpm-build git
+git clone https://github.com/s3rven/silere-shell && cd silere-shell
+make -f .copr/Makefile rpm
+sudo dnf install rpmbuild/RPMS/noarch/silere-shell-*.noarch.rpm
+```
+
+dnf brings Quickshell and what the widgets read (NetworkManager, BlueZ, UPower, PipeWire's tools). Silere lands in
+`/usr/share/silere-shell` with the `silere` command, and its own updater stays off: pull and build again to update.
+Fedora packages no Nerd Font, so run `bash /usr/share/silere-shell/scripts/install.sh --font` once. Start it from
+your compositor's config with `silere run --startup`, or now as [First start](#first-start) says.
+
 ## First start
 
 Stop your old bar and notification daemon (waybar and mako or dunst, for example, or another Quickshell shell),

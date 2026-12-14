@@ -9,3 +9,4 @@ hooks/
 
 # legacy pre-0.5 generated theme; current Matugen output is per-user JSON
 config/MatugenTheme.qml
+/rpmbuild/
