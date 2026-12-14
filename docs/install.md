@@ -196,6 +196,7 @@ If it does not appear, run `silere doctor` and see [troubleshooting](troubleshoo
 | `--no-start` | Leaves starting Silere for later. |
 | `--starter hyprland` or `--starter niri` | Creates the selected compositor's starter config if none exists. Also works from a TTY. |
 | `--check` | Runs the read-only diagnostics, as `silere doctor` does. Use it alone. |
+| `--font` | Downloads JetBrainsMono Nerd Font if none is installed, and nothing else. Use it alone. |
 | `--repair-matugen` | Rewires Matugen without reinstalling, writing only Silere's template and its marked block in `config.toml`. Use it alone. |
 
 For a dotfiles script or another unattended setup:
