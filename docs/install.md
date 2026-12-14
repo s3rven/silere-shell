@@ -271,6 +271,9 @@ file and recolours as it changes. Choose Wallpaper under Settings › Appearance
 wallpaper as usual. If the file breaks, Silere keeps the last good colours, and Reload palette on the Theme page
 reads it again. A package install prints the one command that sets this up, `install.sh --repair-matugen`.
 
+Arch, Void and Nix package Matugen. Fedora, Debian and Ubuntu do not: `cargo install matugen` builds the same
+release there. Without it Silere keeps its neutral theme, and `silere theme <image>` takes an accent from a picture.
+
 ## The silere command
 
 The installer links `~/.local/bin/silere` to `scripts/silere` in your checkout, with bash and fish completions
