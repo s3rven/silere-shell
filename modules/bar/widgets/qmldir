@@ -12,6 +12,7 @@ KeyboardWidget 1.0 KeyboardWidget.qml
 SystemWidget 1.0 SystemWidget.qml
 MediaWidget   1.0 MediaWidget.qml
 MediaMark     1.0 MediaMark.qml
+VisualizerLoader 1.0 VisualizerLoader.qml
 MediaVisualizer 1.0 MediaVisualizer.qml
 UpdatesWidget 1.0 UpdatesWidget.qml
 ShellUpdateWidget 1.0 ShellUpdateWidget.qml

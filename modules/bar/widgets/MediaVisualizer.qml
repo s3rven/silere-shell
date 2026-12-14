@@ -7,29 +7,20 @@ Canvas {
     id: _viz
     anchors.fill: parent
 
-    property var screen: null
     property bool lowPower: false
-    property bool presentationActive: true
+    property bool presentationActive: false
     property real edgeFadeMax: 22
-    property real barWidthMax: 7
+    // the widget cap leaves thin bars stranded across a full-width spectrum
+    readonly property real barWidthMax: followRim ? 22 : 7
     // trace the surface's lower edge: its corner arcs carry the line and the spectrum rides the straight run between them
     property bool followRim: false
     property real rimRadius: 0
     // transparent margin each side, where a snapped canvas overhangs the surface
     property real rimInset: 0
-    readonly property bool _onActiveBar: Monitors.isActive(screen)
     readonly property string _style: ShellSettings.mediaVisualizerStyle
     property bool _registered: false
     property bool _registeredLowPower: false
 
-    // a parent that fades us out needs the last frame to survive the fade; painting and the cava client still stop at once
-    property bool holdFrame: false
-    readonly property bool _live: presentationActive && ShellSettings.mediaProgress
-        && !ShellSettings.reduceMotion && !Idle.isQuiet && !Motion.unseen
-        && Media.shown && Media.playing && Media.cavaReady && _onActiveBar
-        && width > 0 && height > 0
-
-    visible: _live || (holdFrame && width > 0 && height > 0)
     renderTarget: Canvas.Image
     // frozen once the context exists; binding it only logs "not changeable" and silently keeps the construction-time value
     renderStrategy: Canvas.Immediate
@@ -52,7 +43,7 @@ Canvas {
         const t = Math.max(0.05, Math.min(0.9, top / h))
         return { top: t, bottom: Math.max(t + 0.02, Math.min(0.97, bottom / h)) }
     }
-    readonly property bool _paintable: _live
+    readonly property bool _paintable: presentationActive && width > 0 && height > 0
     onWaveDataChanged:  if (_paintable) requestPaint()
     onWidthChanged:     if (_paintable) requestPaint()
     onHeightChanged:    if (_paintable) requestPaint()
