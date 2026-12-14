@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export LC_ALL=C
+# Debian keeps rfkill in /usr/sbin, which a user's PATH leaves out
+PATH="$PATH:/usr/sbin:/sbin"
 
 adapter="${1:-}"
 [[ "$adapter" =~ ^hci[0-9]+$ ]] || exit 2

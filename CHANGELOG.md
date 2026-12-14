@@ -47,6 +47,7 @@ settings file carries its own `__version` and migrates separately.
   playing the track, not the one used last, and Firefox brings the playing tab forward.
 - The restart notice also shows on openSUSE after an update that asks for a reboot, and on NixOS after a switch to
   a new kernel.
+- Turning Bluetooth on from a soft block works on Debian, where the system kept its switch tool out of reach.
 
 ## Releases
 
