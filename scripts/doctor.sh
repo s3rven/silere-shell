@@ -352,7 +352,7 @@ if command -v fc-list >/dev/null 2>&1; then
     elif [ "$font_status" -ne 0 ] || [ -n "$font_error" ]; then
         fail "Nerd Font" "fc-list could not list fonts (exit $font_status)${font_error:+: $font_error}"
     else
-        font_fix="run the installer again to download one"
+        font_fix="bash $ROOT/scripts/install.sh --font downloads one"
         [ "$package_family" != pacman ] || font_fix="sudo pacman -S ttf-jetbrains-mono-nerd"
         fail "Nerd Font" "none installed, so icons render as boxes; $font_fix"
     fi

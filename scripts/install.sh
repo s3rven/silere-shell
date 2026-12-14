@@ -858,6 +858,11 @@ Usage:
         update, or edit anything. The installed `silere doctor` command runs the
         same check.
 
+  bash scripts/install.sh --font
+        Download JetBrainsMono Nerd Font, a pinned release checked against a
+        known SHA-256, into ~/.local/share/fonts, and nothing else. For a
+        package install where the distribution packages no Nerd Font.
+
   bash scripts/install.sh --repair-matugen
         Rewire Matugen without reinstalling. Writes only Silere's own template
         and its marked block in config.toml, and refuses an entry it does not
@@ -883,6 +888,7 @@ EOF
 
 # parse every option before touching files; preview and install share the same path
 _repair_matugen=0
+_font_only=0
 _check_only=0
 _starter=""
 install_option_count=$#
@@ -892,6 +898,7 @@ while [ "$#" -gt 0 ]; do
         -y|--yes) _cli_yes=1 ;;
         --no-start) _no_start=1 ;;
         --repair-matugen) _repair_matugen=1 ;;
+        --font) _font_only=1 ;;
         --dry-run) _dry_run=1 ;;
         --check) _check_only=1 ;;
         --starter)
@@ -922,8 +929,8 @@ while [ "$#" -gt 0 ]; do
     esac
     shift
 done
-if [ "$install_option_count" -gt 1 ] && { [ "$_repair_matugen" = 1 ] || [ "$_check_only" = 1 ]; }; then
-    _err "--check and --repair-matugen must be used alone"
+if [ "$install_option_count" -gt 1 ] && { [ "$_repair_matugen" = 1 ] || [ "$_font_only" = 1 ] || [ "$_check_only" = 1 ]; }; then
+    _err "--check, --font and --repair-matugen must be used alone"
     _usage >&2
     exit 2
 fi
@@ -974,6 +981,100 @@ _install_file() {
         mkdir -p "${dst%/*}" || _die "could not create ${dst%/*}"
         cp "$src" "$dst" || _die "could not write $dst"
         _ok "installed"
+    fi
+}
+
+# ── font ─────────────────────────────────────────────────────────────────────────
+# grep -q exits on the first match and SIGPIPEs fc-list, which pipefail then reports
+# as a failure — so a font that is installed reads as missing. Let grep drain it all.
+_font_installed() {
+    command -v fc-list >/dev/null 2>&1 || return 1
+    fc-list : family 2>/dev/null | grep -i "JetBrainsMono Nerd" >/dev/null
+}
+
+# pinned release, not "latest": the hash below is only meaningful against a fixed artifact
+FONT_VERSION="v3.4.0"
+FONT_SHA256="ef552a3e638f25125c6ad4c51176a6adcdce295ab1d2ffacf0db060caf8c1582"
+FONT_URL="https://github.com/ryanoasis/nerd-fonts/releases/download/$FONT_VERSION/JetBrainsMono.tar.xz"
+
+_font_download_tools_ready() {
+    local -a missing=()
+    command -v curl >/dev/null 2>&1 || missing+=("curl")
+    command -v tar  >/dev/null 2>&1 || missing+=("tar")
+    # the release artifact is .tar.xz and tar shells out to xz to read it, so a
+    # missing xz otherwise surfaces as "extract failed" after a 30 MB download
+    command -v xz   >/dev/null 2>&1 || missing+=("xz")
+    command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1 || missing+=("sha256sum")
+    if [ "${#missing[@]}" -eq 0 ]; then
+        return 0
+    fi
+    _warn "font auto-install needs: ${missing[*]}"
+    _warn "install those tools or install JetBrainsMono Nerd Font manually"
+    return 1
+}
+
+_font_sha256() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum -- "$1" | awk '{print $1}'
+    else
+        shasum -a 256 -- "$1" | awk '{print $1}'
+    fi
+}
+
+FONT_DIR="$HOME/.local/share/fonts/JetBrainsMono"
+
+# one step of the install, and all of --font: a package install on a distribution that packages no Nerd Font
+_font_step() {
+    did_font=false
+    had_font=false
+    if _font_installed; then
+        _ok "already installed"
+        had_font=true
+    else
+        _warn "JetBrainsMono Nerd Font not found"
+        if _dry; then
+            if _font_download_tools_ready; then
+                _would "download JetBrainsMono $FONT_VERSION and install 4 faces to $FONT_DIR"
+            fi
+        elif _font_download_tools_ready && _ask "Download and install it now?"; then
+            for font_file in "${SILERE_FONT_FILES[@]}"; do
+                _txn_before_file "$FONT_DIR/$font_file" \
+                    || _die "could not journal $FONT_DIR/$font_file"
+            done
+            mkdir -p "$FONT_DIR"
+            font_tmp="$(mktemp "${TMPDIR:-/tmp}/silere-font.XXXXXX.tar.xz")"
+            spin_start "downloading..."
+            if ! curl -fsSL --proto '=https' --tlsv1.2 \
+                    --connect-timeout 10 --max-time 60 -o "$font_tmp" "$FONT_URL"; then
+                spin_stop
+                rm -f "$font_tmp"
+                _warn "download failed — install JetBrainsMono Nerd Font manually"
+            elif [ "$(_font_sha256 "$font_tmp")" != "$FONT_SHA256" ]; then
+                spin_stop
+                rm -f "$font_tmp"
+                # fail closed: a hash mismatch means the artifact is not the reviewed one
+                _warn "checksum mismatch on the font download — refusing to install it"
+                _warn "expected $FONT_SHA256"
+                _warn "install JetBrainsMono Nerd Font manually, or report this if it persists"
+            elif _extract_silere_fonts "$font_tmp" "$FONT_DIR" 2>/dev/null; then
+                spin_stop
+                rm -f "$font_tmp"
+                fc-cache -f "$FONT_DIR" 2>/dev/null || true
+                if ! command -v fc-list >/dev/null 2>&1 || _font_installed; then
+                    _ok "installed $FONT_VERSION to $FONT_DIR"
+                    did_font=true
+                else
+                    _warn "wrote $FONT_VERSION to $FONT_DIR but fontconfig does not list it"
+                    _warn "run fc-cache -fr, then re-check with fc-match monospace"
+                fi
+            else
+                spin_stop
+                rm -f "$font_tmp"
+                _warn "extract failed — install JetBrainsMono Nerd Font manually"
+            fi
+        else
+            _skip "skipped — install a Nerd Font manually before launching silere"
+        fi
     fi
 }
 
@@ -1083,6 +1184,15 @@ _cleanup() {
 }
 trap '_cleanup' EXIT
 trap '_cleanup; exit 130' INT TERM
+
+# ── font only ───────────────────────────────────────────────────────────────────
+if [ "$_font_only" = 1 ]; then
+    _cli_yes=1
+    _section "JetBrainsMono Nerd Font"
+    _font_step
+    $had_font || $did_font || exit 1
+    exit 0
+fi
 
 # ── header ───────────────────────────────────────────────────────────────────────
 printf "\n${BOLD}:: silere-shell installer${R}\n"
@@ -1320,96 +1430,7 @@ fi
 # ── font ─────────────────────────────────────────────────────────────────────────
 _section "JetBrainsMono Nerd Font"
 
-# grep -q exits on the first match and SIGPIPEs fc-list, which pipefail then reports
-# as a failure — so a font that is installed reads as missing. Let grep drain it all.
-_font_installed() {
-    command -v fc-list >/dev/null 2>&1 || return 1
-    fc-list : family 2>/dev/null | grep -i "JetBrainsMono Nerd" >/dev/null
-}
-
-# pinned release, not "latest": the hash below is only meaningful against a fixed artifact
-FONT_VERSION="v3.4.0"
-FONT_SHA256="ef552a3e638f25125c6ad4c51176a6adcdce295ab1d2ffacf0db060caf8c1582"
-FONT_URL="https://github.com/ryanoasis/nerd-fonts/releases/download/$FONT_VERSION/JetBrainsMono.tar.xz"
-
-_font_download_tools_ready() {
-    local -a missing=()
-    command -v curl >/dev/null 2>&1 || missing+=("curl")
-    command -v tar  >/dev/null 2>&1 || missing+=("tar")
-    # the release artifact is .tar.xz and tar shells out to xz to read it, so a
-    # missing xz otherwise surfaces as "extract failed" after a 30 MB download
-    command -v xz   >/dev/null 2>&1 || missing+=("xz")
-    command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1 || missing+=("sha256sum")
-    if [ "${#missing[@]}" -eq 0 ]; then
-        return 0
-    fi
-    _warn "font auto-install needs: ${missing[*]}"
-    _warn "install those tools or install JetBrainsMono Nerd Font manually"
-    return 1
-}
-
-_font_sha256() {
-    if command -v sha256sum >/dev/null 2>&1; then
-        sha256sum -- "$1" | awk '{print $1}'
-    else
-        shasum -a 256 -- "$1" | awk '{print $1}'
-    fi
-}
-
-did_font=false
-
-FONT_DIR="$HOME/.local/share/fonts/JetBrainsMono"
-
-had_font=false
-if _font_installed; then
-    _ok "already installed"
-    had_font=true
-else
-    _warn "JetBrainsMono Nerd Font not found"
-    if _dry; then
-        if _font_download_tools_ready; then
-            _would "download JetBrainsMono $FONT_VERSION and install 4 faces to $FONT_DIR"
-        fi
-    elif _font_download_tools_ready && _ask "Download and install it now?"; then
-        for font_file in "${SILERE_FONT_FILES[@]}"; do
-            _txn_before_file "$FONT_DIR/$font_file" \
-                || _die "could not journal $FONT_DIR/$font_file"
-        done
-        mkdir -p "$FONT_DIR"
-        font_tmp="$(mktemp "${TMPDIR:-/tmp}/silere-font.XXXXXX.tar.xz")"
-        spin_start "downloading..."
-        if ! curl -fsSL --proto '=https' --tlsv1.2 \
-                --connect-timeout 10 --max-time 60 -o "$font_tmp" "$FONT_URL"; then
-            spin_stop
-            rm -f "$font_tmp"
-            _warn "download failed — install JetBrainsMono Nerd Font manually"
-        elif [ "$(_font_sha256 "$font_tmp")" != "$FONT_SHA256" ]; then
-            spin_stop
-            rm -f "$font_tmp"
-            # fail closed: a hash mismatch means the artifact is not the reviewed one
-            _warn "checksum mismatch on the font download — refusing to install it"
-            _warn "expected $FONT_SHA256"
-            _warn "install JetBrainsMono Nerd Font manually, or report this if it persists"
-        elif _extract_silere_fonts "$font_tmp" "$FONT_DIR" 2>/dev/null; then
-            spin_stop
-            rm -f "$font_tmp"
-            fc-cache -f "$FONT_DIR" 2>/dev/null || true
-            if ! command -v fc-list >/dev/null 2>&1 || _font_installed; then
-                _ok "installed $FONT_VERSION to $FONT_DIR"
-                did_font=true
-            else
-                _warn "wrote $FONT_VERSION to $FONT_DIR but fontconfig does not list it"
-                _warn "run fc-cache -fr, then re-check with fc-match monospace"
-            fi
-        else
-            spin_stop
-            rm -f "$font_tmp"
-            _warn "extract failed — install JetBrainsMono Nerd Font manually"
-        fi
-    else
-        _skip "skipped — install a Nerd Font manually before launching silere"
-    fi
-fi
+_font_step
 
 # ── clone ────────────────────────────────────────────────────────────────────────
 _section "silere-shell"

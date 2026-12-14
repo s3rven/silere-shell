@@ -196,7 +196,8 @@ variables, such as `SILERE_MENU_BIND_KEY` for another menu key.
 Silere draws its glyphs from JetBrainsMono Nerd Font. If it is missing, the installer offers to download a
 pinned release, checks it against a known SHA-256 and refuses a mismatch. The font goes to
 `~/.local/share/fonts/JetBrainsMono`. Any other Nerd Font you have shows up in the font picker under
-Settings › Appearance › Interface.
+Settings › Appearance › Interface. `bash scripts/install.sh --font` does that download alone; a package install on a
+distribution with no Nerd Font package runs it from `/usr/share/silere-shell`.
 
 ## Optional tools
 
