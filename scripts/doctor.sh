@@ -364,6 +364,7 @@ optional_tool wf-recorder "Record Screen and Record with Sound in Quick actions"
 optional_tool hyprpicker "Pick Color in Quick actions"
 optional_tool tesseract "Copy Text in Quick actions (also needs a language pack)"
 optional_tool wl-copy "copy screenshots, colors and text to the clipboard"
+optional_tool khal "your events in the clock's calendar"
 optional_tool nmcli "VPN indicator + saved VPN controls"
 if compgen -G '/sys/class/bluetooth/hci*' >/dev/null; then
     optional_tool blueman-manager "PIN and passkey pairing"

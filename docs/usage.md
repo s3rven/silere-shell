@@ -210,6 +210,9 @@ on the header returns to today, and a date from the next or previous month takes
 scrolling moves through the calendar and forecast instead, and the arrow buttons change the month. Week start,
 week numbers and weather are under Settings › Widgets › Clock.
 
+With khal set up, the calendar marks days with events and lists the events for the day you pick.
+Silere reads from khal and never connects to your account.
+
 Weather is off by default. When on, the calendar and Home fetch the forecast from
 [Open-Meteo](https://open-meteo.com/) and reuse it for up to 30 minutes. Each request sends the coordinates of your
 time zone's main city, rounded to about a kilometre. Show on bar adds the temperature beside the clock (on a side bar,

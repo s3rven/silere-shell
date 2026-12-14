@@ -42,6 +42,11 @@ Mod+Ctrl+V { spawn "sh" "-c" "cliphist list | fuzzel --dmenu | cliphist decode |
 
 Both example configs use SUPER + V (Mod+V) for floating windows, so these take Ctrl as well.
 
+## Calendar events
+
+Set up khal to see your events in the clock's calendar. For Google Calendar or CalDAV, use vdirsyncer to
+sync your calendars to the folders khal reads.
+
 ## Lock screen and idle
 
 Silere draws no lock screen. Its Lock action, in the menu's power list, runs the first locker it finds:

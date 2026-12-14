@@ -12,6 +12,7 @@ import Quickshell.Services.SystemTray as St
 import Quickshell.Services.UPower as Up
 import "config"
 import "config/PixelGeometry.js" as PixelGeometry
+import "services/CalendarEvents.js" as Khal
 import "services/TimeZonePlace.js" as TimeZonePlace
 import "services/KeybindList.js" as KeybindList
 import "services/SettingsTree.js" as SettingsTree
@@ -4375,6 +4376,54 @@ ShellRoot {
         MenuState.open = savedOpen
     }
 
+    function _checkCalendarEvents(): void {
+        const dotted = Khal.datePattern("longdatetimeformat: 21.12.2013 21:45\ndatetimeformat: 21.12. 21:45\n"
+            + "longdateformat: 21.12.2013\ndateformat: 21.12.\ntimeformat: 21:45\n")
+        const us = Khal.datePattern("longdateformat: 12/21/2013")
+        const c = Khal.datePattern("longdateformat: 12/21/13")
+        root._check(dotted && Khal.formatDate(dotted, 2027, 1, 3) === "03.01.2027",
+            "khal's long date alone sets the order, separators and padding of grid dates")
+        root._check(us && c && Khal.formatDate(us, 2026, 11, 9) === "11/09/2026"
+                && Khal.formatDate(c, 2026, 11, 9) === "11/09/26",
+            "khal's default date formats keep four or two year digits")
+        root._check(!Khal.datePattern("longdateformat: 21 December 2013")
+                && !Khal.datePattern("critical: no config file"),
+            "khal needs a numeric long date to read a month")
+
+        const days = Khal.parseList("\x1e14.12.2026\n18:00-19:00\x1fDinner with Sam\x1fFalse\n"
+            + "\x1e16.12.2026\n\x1fBirthday of Alex\x1fTrue\n"
+            + "\x1e17.12.2026\n07:00-07:45\x1fGym\x1fFalse\n"
+            + "\x1e18.12.2026\n↦\x1fConference trip\x1fTrue\n"
+            + "\x1e19.12.2026\n↔\x1fConference trip\x1fTrue\n"
+            + "\x1e21.12.2026\n⇥\x1fConference trip\x1fTrue\n"
+            + "\x1e31.12.2026\n07:00-07:45\x1fGym\x1fFalse\n23:00→\x1fNew Year party\x1fFalse\n"
+            + "\x1e01.01.2027\n→02:00\x1fNew Year party\x1fFalse\n", dotted)
+        const last = days["2026-12-31"] ?? []
+        const first = days["2027-01-01"] ?? []
+        root._check(Object.keys(days).length === 8 && last.length === 2 && last[0].title === "Gym"
+                && last[1].time === "23:00→" && !last[1].allDay && first.length === 1
+                && first[0].time === "→02:00" && first[0].title === last[1].title,
+            "khal keeps time order and both halves of a party across the year turn")
+        root._check(["16", "18", "19", "21"].every(d => {
+            const rows = days["2026-12-" + d] ?? []
+            return rows.length === 1 && rows[0].allDay && rows[0].time === "All day"
+        }), "all-day events use the same label with or without khal's continuation arrows")
+
+        const noisy = Khal.parseList("critical: no config file\n07:00\x1fNo heading\x1fFalse\n"
+            + "\x1e12/21/26\n07:00:00 AM-07:45:00 AM\x1fMeet Sam :: at home\x1fFalse\n"
+            + "critical: bad date\x1fIgnored\x1fFalse\n\x1e02/30/26\n08:00\x1fBad heading\x1fFalse\n", c)
+        const rows = noisy["2026-12-21"] ?? []
+        root._check(Object.keys(noisy).length === 1 && rows.length === 1
+                && rows[0].time === "07:00 AM-07:45 AM" && rows[0].title === "Meet Sam :: at home",
+            "khal drops zero seconds, keeps title punctuation and ignores errors and rows without a valid day")
+        const newYear = Khal.parseList("\x1e01/01/2027\n\x1fNew Year\x1fTrue\n", us)
+        root._check(newYear["2027-01-01"] && newYear["2027-01-01"][0].title === "New Year",
+            "khal's four-digit default year reads back under the same day key")
+        root._check(Object.keys(Khal.parseList("", us)).length === 0
+                && Object.keys(Khal.parseList("critical: invalid date\n", us)).length === 0,
+            "empty and failed khal ranges mark no days")
+    }
+
     function _checkWeather(): void {
         const codes = [0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67,
             71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 97, 99]
@@ -5741,6 +5790,7 @@ ShellRoot {
         root._checkStackTags()
         root._checkThreadFolding()
         root._checkClockSettings()
+        root._checkCalendarEvents()
         root._checkWeather()
         root._checkInputRecovery()
         root._checkBarSizing()

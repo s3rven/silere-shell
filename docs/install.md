@@ -223,6 +223,7 @@ marked unavailable. `silere doctor` names missing tools and suggests packages wh
 | `wf-recorder` + `slurp` | Record Screen and Record with Sound in Quick actions |
 | `hyprpicker` + `wl-copy` | Pick Color in Quick actions |
 | `grim` + `slurp` + `wl-copy` + `tesseract` with a language pack | Copy Text in Quick actions |
+| `khal`, set up with your calendars | events in the clock's calendar |
 | `checkupdates`, `apt`, `dnf`, `zypper` or `xbps-install` | the package update count; `checkupdates` also needs `fakeroot` |
 | `paru` or `yay` | AUR updates in that count |
 | `hyprlock`, `swaylock` or `gtklock` | the Lock action; without one, Lock asks `loginctl lock-session`, which locks only if an idle daemon answers it |

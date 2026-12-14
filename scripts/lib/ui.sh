@@ -122,6 +122,7 @@ _silere_package_for() { # $1 = package family, $2 = command
         apt:checkupdates|dnf:checkupdates|zypper:checkupdates|xbps:checkupdates) return 1 ;;
         pacman:grim|pacman:slurp|pacman:wf-recorder|pacman:hyprpicker|pacman:tesseract) printf '%s' "$tool" ;;
         pacman:wl-copy)     printf 'wl-clipboard' ;;
+        pacman:khal|apt:khal|dnf:khal|xbps:khal) printf '%s' "$tool" ;;
         *:powerprofilesctl) printf 'power-profiles-daemon' ;;
         *:inotifywait)      printf 'inotify-tools' ;;
         pacman:ssh-keygen|zypper:ssh-keygen|xbps:ssh-keygen) printf 'openssh' ;;

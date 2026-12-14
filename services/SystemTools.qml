@@ -60,6 +60,7 @@ Singleton {
     readonly property bool hasSilere:        _tools.silere ?? false
     readonly property bool hasPwDump:        _tools["pw-dump"] ?? false
     readonly property bool hasCurl:          _tools.curl ?? false
+    readonly property bool hasKhal:          _tools.khal ?? false
     readonly property bool hasXdgOpen:       _tools["xdg-open"] ?? false
     readonly property bool hasBluemanManager: _tools["blueman-manager"] ?? false
     readonly property bool hasNmConnectionEditor: _tools["nm-connection-editor"] ?? false
@@ -191,7 +192,7 @@ Singleton {
             "for h in /sys/class/bluetooth/hci*; do [ -e \"$h\" ] && echo @btradio; break; done; " +
             "for b in /sys/class/backlight/*; do [ -e \"$b\" ] && echo @backlight; break; done; " +
             "for t in brightnessctl inotifywait nmcli cava matugen hyprsunset wlsunset hyprlock swaylock gtklock systemctl loginctl hyprctl pgrep notify-send " +
-            "busctl checkupdates paru yay timeout apt dnf zypper xbps-install powerprofilesctl fc-list pwvucontrol pavucontrol wpctl pw-dump pw-metadata tesseract curl xdg-open " +
+            "busctl checkupdates paru yay timeout apt dnf zypper xbps-install powerprofilesctl fc-list pwvucontrol pavucontrol wpctl pw-dump pw-metadata tesseract curl khal xdg-open " +
             "blueman-manager nm-connection-editor nmtui xdg-terminal-exec ddcutil silere grim slurp wf-recorder hyprpicker satty wl-copy " +
             "missioncenter resources gnome-system-monitor plasma-systemmonitor btop htop " +
             "kitty foot alacritty wezterm ghostty konsole; do " +

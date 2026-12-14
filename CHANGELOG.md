@@ -26,6 +26,7 @@ settings file carries its own `__version` and migrates separately.
 - A side bar shows the media widget as a play mark: click it to pause or resume, hover for the track's title beside
   the bar, and with Playback status on a ring around it shows how far the track is.
 - Click the red recording mark on a side bar to stop recording. Hover over the clock to see the elapsed time.
+- With khal set up, the calendar puts a dot under days with events and lists the events for the day you pick.
 
 ### Changed
 

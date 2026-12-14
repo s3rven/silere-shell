@@ -84,6 +84,7 @@ FittedPopupWindow {
         readonly property int _heightLimit: Math.max(1,
             Metrics.snap4Down(winH - Metrics.snap4Up(_edgeY) - 8))
         readonly property real _gridRoom: _heightLimit - pad * 2 - _gridWrap.y
+            - (_events.visible ? _col.spacing + _events.height : 0)
             - (_weather.visible ? _col.spacing + _weather.height : 0)
         readonly property int  rowH:     Math.max(Metrics.snap4Up(Settings.fontSize * 1.5),
             Math.min(_preferredCell, Metrics.snap4Down(_gridRoom / _rowCount)))
@@ -126,6 +127,10 @@ FittedPopupWindow {
         readonly property int _daysThis: new Date(shownYear, shownMonth + 1, 0).getDate()
         readonly property int _todayCell:
             (_todayY === shownYear && _todayM === shownMonth) ? _lead + _todayD - 1 : -1
+        readonly property bool _hasEvents: CalendarEvents.available && Object.keys(CalendarEvents.byDay).length > 0
+        property int _pickedDay: 0
+        readonly property date _pickedDate: _pickedDay > 0 ? new Date(shownYear, shownMonth, _pickedDay)
+            : new Date(_todayY, _todayM, _todayD)
         // six weeks for every month, as GtkCalendar and GNOME Shell do: a four or five week month resized the card,
         // which under a bottom bar moved the arrows out from under the pointer
         readonly property int _rowCount: 6
@@ -160,7 +165,11 @@ FittedPopupWindow {
         function _activateDay(index: int): void {
             if (!CalendarState.open || _gridSwap.running || index < 0 || index >= card._rowCount * 7) return
             const date = card._dateForCell(index)
-            if (date.getFullYear() === card.shownYear && date.getMonth() === card.shownMonth) return
+            if (date.getFullYear() === card.shownYear && date.getMonth() === card.shownMonth) {
+                if (CalendarEvents.eventsOn(date).length > 0)
+                    card._pickedDay = index === card._todayCell || card._pickedDay === date.getDate() ? 0 : date.getDate()
+                return
+            }
             card._go(date.getFullYear(), date.getMonth(), index < card._lead ? -1 : 1)
             // the day stops taking focus as its month leaves, and the grid it parks on has no ring and no keys
             if (_grid.activeFocus) _monthButton.forceActiveFocus(Qt.TabFocusReason)
@@ -183,6 +192,7 @@ FittedPopupWindow {
         }
         function _go(y: int, m: int, dir: int): void {
             if (!CalendarState.open) return
+            card._pickedDay = 0
             navDir = dir
             dispYear = y; dispMonth = m
             if (ShellSettings.reduceMotion) { card._settleMonth(); return }
@@ -195,6 +205,7 @@ FittedPopupWindow {
             shownMonth = dispMonth
             _grid.opacity = 1
             _grid.xOff = 0
+            card._requestEvents()
         }
         function _step(delta: int): void {
             let m = dispMonth + delta, y = dispYear
@@ -203,6 +214,7 @@ FittedPopupWindow {
             _go(y, m, delta < 0 ? -1 : 1)
         }
         function _goToday(): void {
+            card._pickedDay = 0
             const t = new Date()
             const cur = dispYear * 12 + dispMonth
             const tgt = t.getFullYear() * 12 + t.getMonth()
@@ -213,6 +225,7 @@ FittedPopupWindow {
             const following = card.onTodayMonth
             const previous = card._todayY * 12 + card._todayM
             card._readToday(t)
+            if (card.onTodayMonth && card._pickedDay === card._todayD) card._pickedDay = 0
             if (following && !card.onTodayMonth) card._go(card._todayY, card._todayM,
                 card._todayY * 12 + card._todayM > previous ? 1 : -1)
         }
@@ -223,8 +236,10 @@ FittedPopupWindow {
                     _viewport.scrollToTop()
                     card._snapToday()
                     card.forceActiveFocus()
+                    card._requestEvents()
                     card._requestWeather()
                 } else {
+                    card._pickedDay = 0
                     _gridSwap.stop()
                     Scroll.resetControl("calendar")
                 }
@@ -251,7 +266,19 @@ FittedPopupWindow {
         Component.onCompleted: {
             card._snapToday()
             if (CalendarState.open) card.forceActiveFocus()
+            card._requestEvents()
             card._requestWeather()
+        }
+        Connections {
+            target: CalendarEvents
+            function onAvailableChanged() { if (CalendarEvents.available) card._requestEvents() }
+            function onByDayChanged() {
+                if (card._pickedDay && !CalendarEvents.eventsOn(card._pickedDate).length) card._pickedDay = 0
+            }
+        }
+        function _requestEvents(): void {
+            if (CalendarState.open && CalendarEvents.available)
+                CalendarEvents.request(card._dateForCell(0), card._dateForCell(card._rowCount * 7 - 1))
         }
         function _requestWeather(): void {
             if (ShellSettings.weatherEnabled) Weather.request(false)
@@ -270,6 +297,7 @@ FittedPopupWindow {
                     card.shownYear = card.dispYear
                     card.shownMonth = card.dispMonth
                     _grid.xOff = card.navDir * 14
+                    card._requestEvents()
                 }
             }
             ParallelAnimation {
@@ -356,13 +384,12 @@ FittedPopupWindow {
                     Accessible.role: Accessible.Button
                     Accessible.name: "Today"
                     Accessible.description: [card._todayDateLabel, card._todayWeekLabel].filter(text => text.length > 0).join(", ")
-                    // skipped on today's month unless it holds the focus: Enter on it would park the focus ringless
-                    Accessible.focusable: CalendarState.open && (!card.onTodayMonth || _todayButton.activeFocus)
+                    readonly property bool canReturn: CalendarState.open && (!card.onTodayMonth || card._pickedDay > 0)
+                    Accessible.focusable: _todayButton.canReturn || (CalendarState.open && _todayButton.activeFocus)
                     Accessible.onPressAction: card._goToday()
                     KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
-                    // pointer feedback only once there is a month to return from
-                    HoverHandler { id: _todayH; enabled: CalendarState.open && !card.onTodayMonth; cursorShape: Qt.PointingHandCursor }
-                    TapHandler   { id: _todayTap; enabled: CalendarState.open && !card.onTodayMonth; onTapped: card._goToday() }
+                    HoverHandler { id: _todayH; enabled: _todayButton.canReturn; cursorShape: Qt.PointingHandCursor }
+                    TapHandler   { id: _todayTap; enabled: _todayButton.canReturn; onTapped: card._goToday() }
 
                     Rectangle {
                         anchors.fill: parent
@@ -611,14 +638,18 @@ FittedPopupWindow {
                             readonly property bool weekend: CalendarState.isWeekend(weekday)
                             readonly property var date: card._dateForCell(index)
                             readonly property int dayNum: date.getDate()
+                            readonly property bool marked: card._hasEvents && CalendarEvents.eventsOn(date).length > 0
+                            readonly property bool picked: cur && dayNum === card._pickedDay
+                            readonly property bool tight: marked && Math.min(width, height) < Settings.fontSize + 16
 
                             width: card.cell; height: card.rowH
 
-                            Accessible.role: _dayCell.cur ? Accessible.StaticText : Accessible.Button
+                            Accessible.role: !_dayCell.cur || _dayCell.marked ? Accessible.Button : Accessible.StaticText
                             Accessible.name: card._dateLabel(_dayCell.date)
-                            Accessible.description: _dayCell.today ? "Today" : _dayCell.cur ? ""
-                                : "Show " + card._monthName(_dayCell.date.getMonth()) + " " + _dayCell.date.getFullYear()
-                            Accessible.focusable: !_dayCell.cur && CalendarState.open && !_gridSwap.running
+                            Accessible.description: !_dayCell.cur
+                                ? "Show " + card._monthName(_dayCell.date.getMonth()) + " " + _dayCell.date.getFullYear()
+                                : _dayCell.today ? "Today" : _dayCell.picked ? "Selected" : _dayCell.marked ? "Show events" : ""
+                            Accessible.focusable: (!_dayCell.cur || _dayCell.marked) && CalendarState.open && !_gridSwap.running
                             Accessible.onPressAction: card._activateDay(_dayCell.index)
                             KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
                             HoverHandler {
@@ -634,7 +665,7 @@ FittedPopupWindow {
 
                             Rectangle {
                                 anchors.centerIn: parent
-                                width: Math.max(0, Math.min(card.cell, card.rowH) - 4)
+                                width: Math.max(0, Math.min(card.cell, card.rowH) - (_dayCell.tight ? 0 : 4))
                                 height: width; radius: Theme.radiusInline
                                 antialiasing: true
                                 color: _dayCell.today ? Theme.accent
@@ -655,9 +686,85 @@ FittedPopupWindow {
                                     font.weight: _dayCell.today ? Font.DemiBold : Font.Normal
                                 }
 
+                                Rectangle {
+                                    visible: _dayCell.marked
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    anchors.bottom: parent.bottom
+                                    anchors.bottomMargin: _dayCell.tight ? 0 : 4
+                                    width: 4; height: 4; radius: 2
+                                    color: _dayCell.today ? Theme.background : _dayCell.cur ? Theme.accent : Theme.menuTextQuiet
+                                }
+                                Loader {
+                                    anchors.fill: parent
+                                    active: _dayCell.picked
+                                    sourceComponent: OutlineBorder {
+                                        radius: Theme.radiusInline
+                                        outlineColor: Theme.accent
+                                    }
+                                }
                             }
                         }
                     }
+                }
+            }
+
+            Column {
+                id: _events
+                readonly property var entries: card._hasEvents ? CalendarEvents.eventsOn(card._pickedDate) : []
+                readonly property int countShown: entries.length > 4 ? 3 : entries.length
+                readonly property int lineH: Metrics.rowHeightFor(24)
+                visible: entries.length > 0
+                width: parent.width
+                Accessible.role: Accessible.StaticText
+                Accessible.name: !_events.visible ? "" : card._dateLabel(card._pickedDate) + ". "
+                    + _events.entries.map(e => SafeText.singleLineText(e.time + " " + e.title)).join(". ")
+
+                ShellText {
+                    width: parent.width
+                    height: _events.lineH
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    text: card._pickedDay > 0 ? card._dateLabel(card._pickedDate) : "Today"
+                    color: Theme.menuTextDetail
+                    font.pixelSize: Settings.fontCaption
+                }
+                Repeater {
+                    model: _events.entries.slice(0, _events.countShown)
+                    delegate: Item {
+                        id: _event
+                        required property var modelData
+                        width: _events.width
+                        height: _events.lineH
+                        ShellText {
+                            id: _time
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.right: parent.right
+                            width: Math.min(implicitWidth, parent.width / 2)
+                            text: SafeText.singleLineText(_event.modelData.time)
+                            textFormat: Text.PlainText
+                            color: Theme.menuTextDetail
+                            font.pixelSize: Settings.fontCaption
+                            elide: Text.ElideRight
+                        }
+                        ShellText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.max(0, parent.width - _time.width - 8)
+                            text: SafeText.singleLineText(_event.modelData.title)
+                            textFormat: Text.PlainText
+                            maximumLineCount: 1
+                            elide: Text.ElideRight
+                            color: Theme.text
+                            font.pixelSize: Settings.fontSize
+                        }
+                    }
+                }
+                ShellText {
+                    visible: _events.entries.length > _events.countShown
+                    height: _events.lineH
+                    verticalAlignment: Text.AlignVCenter
+                    text: "and " + (_events.entries.length - _events.countShown) + " more"
+                    color: Theme.menuTextQuiet
+                    font.pixelSize: Settings.fontCaption
                 }
             }
 

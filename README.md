@@ -28,6 +28,8 @@ every day on my own laptop.
   calendar and weather. You pick the widgets and their order.
 - The bar along the top or bottom of the screen, or down either side as a column of icons, on each monitor you
   choose.
+- Your events in the calendar when [khal](docs/companions.md#calendar-events) is set up: a dot on each day that has
+  one, and the day's events under the month.
 - A dropdown for each widget: networks and VPN, Bluetooth devices, outputs and per-app volume, brightness and
   Night Light, battery and power modes, the busiest processes, pending updates.
 - Notifications with actions and inline replies, grouped conversations, a searchable history and scheduled Do
