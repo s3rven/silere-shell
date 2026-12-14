@@ -20,7 +20,6 @@ Item {
     required property real anchorX
     // the clicked widget's width; 0 for a keybind or IPC open, which keeps the scale and slide
     property real anchorWidth: 0
-    required property bool barBottom
     // clamp against the width the card is headed for, not the live one, or an animating width fights the x Behavior every frame
     property real targetWidth: width
     property bool animateScale: true
@@ -47,6 +46,7 @@ Item {
     readonly property bool geometryMotionReady: root.open && root._transitionReady
         && root._placementSettled
     // beside a side bar the card stands next to it: anchorX is then where the widget sits along the bar, a y
+    readonly property bool barBottom: Metrics.barAtBottom
     readonly property bool _vertical: Metrics.barVertical
     readonly property bool _rightBar: Metrics.barOnRight
     readonly property real _originX: _vertical ? (_rightBar ? targetWidth : 0) : Math.max(0, Math.min(targetWidth, anchorX - x))

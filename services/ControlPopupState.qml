@@ -10,7 +10,6 @@ AnchoredPopupState {
     readonly property bool armed: true
     property var surfaceScreen: null
     controlSurface: true
-    property bool barBottom: false
     // kept after a close so the card keeps its rows while it fades
     property string kind: ""
 
@@ -24,7 +23,6 @@ AnchoredPopupState {
         OverlayCoordinator.swap(() => {
             if (root.open) root.close()
             root.kind = which
-            root.barBottom = Metrics.barAtBottom
             root.openAt(isFinite(along) ? along : 10, screen, source)
         })
     }

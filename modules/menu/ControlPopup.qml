@@ -20,10 +20,6 @@ FittedPopupWindow {
     onEscapePressed: if (!card.dismissInline()) ControlPopupState.close()
 
     Connections {
-        target: ShellSettings
-        function onBarPositionChanged() { if (ControlPopupState.open) ControlPopupState.close() }
-    }
-    Connections {
         target: ControlPopupState
         function onOpenChanged() { if (ControlPopupState.open) card.takeFocus() }
     }
@@ -50,7 +46,6 @@ FittedPopupWindow {
         open: ControlPopupState.open
         anchorX: ControlPopupState.effectiveAnchorX
         anchorWidth: ControlPopupState.effectiveAnchorWidth
-        barBottom: ControlPopupState.barBottom
 
         readonly property int pad: 8
         // as wide as Home's page at 100% type, so a network name and its signal fit as they do there

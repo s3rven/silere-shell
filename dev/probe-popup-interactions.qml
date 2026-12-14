@@ -481,6 +481,7 @@ Item {
                 && weekHead !== null && card.weekCol - weekHead.implicitWidth >= 12,
             "the week column widens with the type and keeps its numbers clear of the rule")
         const calendarWindow = card.win
+        const savedPosition = ShellSettings.barPosition
         const wideCell = card.cell
         card.win = { screen: null, width: 320, height: 640 }
         root._check(card.cell < wideCell && card.cell >= 4 && card.cell % 4 === 0
@@ -581,11 +582,11 @@ Item {
         ShellSettings.uiScale = ShellSettings.schemaFor("uiScale").max
         card.win = { screen: null, width: 320, height: 270 }
         const viewport = root._find(card, item => item.contentItem !== undefined && item.contentY !== undefined)
-        for (const bottom of [false, true]) {
-            card.barBottom = bottom
+        for (const position of ["top", "bottom"]) {
+            ShellSettings.barPosition = position
             input.wait(20)
             root._check(card.y >= 8 && card.y + card.height <= card.winH - 8,
-                "the calendar card fits a short output with the bar at the " + (bottom ? "bottom" : "top"))
+                "the calendar card fits a short output with the bar at the " + position)
             if (!viewport || !weather) continue
             viewport.contentY = viewport.originY + viewport.contentHeight - viewport.height
             const weatherBottom = weather.mapToItem(viewport, 0, weather.height).y
@@ -600,7 +601,7 @@ Item {
             "reopening the short calendar returns to the start of the month view")
         if (viewport) viewport.contentY = viewport.originY + viewport.contentHeight - viewport.height
         card.win = calendarWindow
-        card.barBottom = Qt.binding(() => Metrics.barAtBottom)
+        ShellSettings.barPosition = savedPosition
         input.wait(20)
         root._check(viewport !== null && !viewport.interactive && viewport.contentY === viewport.originY,
             "enlarging the output removes calendar scrolling and restores the full view")
@@ -716,15 +717,15 @@ Item {
 
         const popup = actions.popupCard
         const savedWindow = popup.win
-        const savedBottom = QuickActionsState.barBottom
+        const savedPosition = ShellSettings.barPosition
         const viewport = root._find(popup, item => item.contentItem !== undefined && item.contentY !== undefined)
         popup.win = { width: 320, height: 300, screen: null }
         optional.forEach(r => r.visible = true)
         ShellSettings.uiScale = ShellSettings.schemaFor("uiScale").max
         column.forceLayout()
         let fits = viewport !== null
-        for (const bottom of [false, true]) {
-            QuickActionsState.barBottom = bottom
+        for (const position of ["top", "bottom"]) {
+            ShellSettings.barPosition = position
             QuickActionsState.open = true
             fits = fits && popup.x >= 0 && popup.x + popup.width <= popup.winW
                 && popup.y >= 0 && popup.y + popup.height <= popup.winH
@@ -738,7 +739,7 @@ Item {
             "reopening quick actions starts at the first row after a previous scroll")
         QuickActionsState.open = false
         popup.win = savedWindow
-        QuickActionsState.barBottom = savedBottom
+        ShellSettings.barPosition = savedPosition
         optional.forEach((r, i) => r.visible = was[i])
         ShellSettings.uiScale = 1
 
@@ -823,7 +824,7 @@ Item {
         ShellSettings.trayWidget = true
         ShellSettings.trayHidden = ""
         ShellSettings.reduceMotion = true
-        TrayMenuState.toggleAt(100, root.targetScreen, null, false, null, traySource)
+        TrayMenuState.toggleAt(100, root.targetScreen, null, null, traySource)
         const hideRow = root._find(tray.popupCard,
             item => item.trayId === traySource.id && typeof item.hide === "function")
         root._check(hideRow !== null && hideRow.enabled,
@@ -857,22 +858,22 @@ Item {
         tray._activateEntry({ on: true, sub: false, modelData: action })
         root._check(triggered === 1 && !ShellSettings.trayItemHidden(traySource.id),
             "a closed tray popup cannot trigger its fading actions")
-        TrayMenuState.toggleAt(100, root.targetScreen, null, false, null, traySource)
+        TrayMenuState.toggleAt(100, root.targetScreen, null, null, traySource)
         if (hideRow) hideRow.hide()
         root._check(!TrayMenuState.open && ShellSettings.trayItemHidden(traySource.id),
             "the hide action hides only its tray app and closes the popup")
         ShellSettings.trayHidden = ""
 
-        TrayMenuState.toggleAt(100, root.targetScreen, null, false, null, traySource)
-        TrayMenuState.toggleAt(100, root.targetScreen, null, false, null, anonymousTraySource)
+        TrayMenuState.toggleAt(100, root.targetScreen, null, null, traySource)
+        TrayMenuState.toggleAt(100, root.targetScreen, null, null, anonymousTraySource)
         root._check(hideRow && !hideRow.visible && hideRow.trayId.length === 0,
             "switching to an app without an ID clears the previous app's hide action")
         if (hideRow) hideRow.hide()
         root._check(TrayMenuState.open && !ShellSettings.trayItemHidden(traySource.id),
             "an anonymous app cannot hide the previous tray app")
 
-        TrayMenuState.toggleAt(100, root.targetScreen, null, false, null, traySource)
-        TrayMenuState.toggleAt(100, root.targetScreen, null, false, null, null)
+        TrayMenuState.toggleAt(100, root.targetScreen, null, null, traySource)
+        TrayMenuState.toggleAt(100, root.targetScreen, null, null, null)
         root._check(hideRow && !hideRow.visible && hideRow.trayId.length === 0,
             "opening without a source clears any latched hide action")
         if (hideRow) hideRow.hide()
@@ -990,6 +991,17 @@ Item {
             f.popup._closeIfOutside(Qt.point(-5000, 40))
             root._check(!f.state.open, "a click on another monitor closes " + f.name)
 
+            const position = ShellSettings.barPosition
+            ShellSettings.barPosition = "top"
+            f.state.open = true
+            const topGap = card.y
+            ShellSettings.barPosition = "bottom"
+            const bottomGap = card.winH - card.height - card.y
+            root._check(f.state.open && topGap > 0 && Math.abs(topGap - bottomGap) < 4,
+                "the open " + f.name + " card follows the bar to the bottom")
+            f.state.close()
+            ShellSettings.barPosition = position
+
             const sub = f.popup.mask ? f.popup.mask.regions[0] : null
             const r = bar.inputRect
             root._check(f.popup._bar === bar && !!sub && sub.intersection === Intersection.Subtract && r.width > 0 && r.height > 0
@@ -1098,7 +1110,7 @@ Item {
         const step = tray.menuWidth + 12
         let covered = 0
         for (const anchorX of [0, winW * 0.25, winW * 0.5, winW * 0.75, winW - 200, winW]) {
-            TrayMenuState.toggleAt(anchorX, root.targetScreen, null, false, null, traySource)
+            TrayMenuState.toggleAt(anchorX, root.targetScreen, null, null, traySource)
             const l1 = Metrics.flyoutX(card.x + card.pad, tray.menuWidth, step, winW, false)
             const l2 = Metrics.flyoutX(l1 + 6, tray.menuWidth, step, winW, l1 < card.x)
             const lo = Math.min(l1, l2), hi = Math.max(l1, l2) + step
@@ -1108,7 +1120,7 @@ Item {
         }
         root._check(covered === 6, "the tray strip keeps room for two submenu levels wherever the card sits")
 
-        TrayMenuState.toggleAt(winW - 200, root.targetScreen, null, false, null, traySource)
+        TrayMenuState.toggleAt(winW - 200, root.targetScreen, null, null, traySource)
         const sub = fakeSubmenu.createObject(tray.stage, { x: 40, y: card.y, width: step, height: 120 })
         const inside = Qt.point(sub.x + 10, sub.y + 10)
         tray._closeIfOutside(inside)
@@ -1127,7 +1139,7 @@ Item {
             "a click where a submenu has closed closes the tray menu")
         sub.destroy()
 
-        TrayMenuState.toggleAt(winW / 2, root.targetScreen, null, false, null, traySource)
+        TrayMenuState.toggleAt(winW / 2, root.targetScreen, null, null, traySource)
         root._check(tray.shown, "an open tray menu reports itself shown")
         tray._heldLeft = 37
         TrayMenuState.close()
@@ -1142,7 +1154,7 @@ Item {
         const saved = [ShellSettings.barFloating, ShellSettings.barWidth]
         ShellSettings.barFloating = true
         ShellSettings.barWidth = 0.6
-        TrayMenuState.toggleAt(card.winW * 0.25, root.targetScreen, null, false, null, traySource)
+        TrayMenuState.toggleAt(card.winW * 0.25, root.targetScreen, null, null, traySource)
         // until settled the card follows its anchor by design; a fixed wait read it unsettled under a loaded check.sh
         for (let i = 0; i < 40 && !card._placementSettled; i++) input.wait(50)
         const placed = card.x
@@ -1153,7 +1165,7 @@ Item {
             "an open card holds still while the bar's width and its anchor move (" + placed + " -> " + card.x
                 + (TrayMenuState.open ? "" : ", the menu was closed from outside") + (card._placementSettled ? "" : ", unsettled") + ")")
         TrayMenuState.close()
-        TrayMenuState.toggleAt(card.winW * 0.35, root.targetScreen, null, false, null, traySource)
+        TrayMenuState.toggleAt(card.winW * 0.35, root.targetScreen, null, null, traySource)
         input.wait(50)
         root._check(card.x === Metrics.snap4(card._targetX()) && card.x !== placed,
             "reopening places the card for the bar and anchor as they are now")

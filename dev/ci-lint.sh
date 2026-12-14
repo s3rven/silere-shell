@@ -2638,22 +2638,6 @@ else
   structural_skip "search labels" "python3 or the search label check is unavailable"
 fi
 
-section "latched bar edge"
-# A popup that copies the bar edge at open time keeps drawing against it, so a bar that
-# moves underneath leaves the card hugging the edge the bar left. The popups that read
-# Metrics.barAtBottom live re-place themselves and need no guard; a latched one has to close.
-stale_edge_popups=""
-for f in modules/*/*.qml; do
-  grep -qE '^[[:space:]]*barBottom:[[:space:]]*[A-Za-z0-9_]+State\.barBottom' "$f" || continue
-  grep -qF 'onBarPositionChanged' "$f" && continue
-  stale_edge_popups="$stale_edge_popups $(basename "$f")"
-done
-if [ -n "$stale_edge_popups" ]; then
-  fail "these popups latch the bar edge but never close when the bar moves:$stale_edge_popups"
-else
-  ok "bar edge" "every popup latching the bar edge closes when the bar moves"
-fi
-
 section "origin right click"
 # an unclaimed right press at a window's (0,0) segfaults inside Qt 6.11+, and a layer
 # surface has no focus item to save it. A window with input needs the guard at its root.

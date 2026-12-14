@@ -148,7 +148,6 @@ Item {
             tile.menuAnchorX,
             root.screen,
             item.hasMenu ? item.menu : null,
-            Metrics.barAtBottom,
             tile,
             item,
             keyboard === true

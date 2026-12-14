@@ -23,10 +23,6 @@ FittedPopupWindow {
     }
 
     Connections {
-        target: ShellSettings
-        function onBarPositionChanged() { if (QuickActionsState.open) QuickActionsState.close() }
-    }
-    Connections {
         target: QuickActionsState
         function onOpenChanged() {
             if (QuickActionsState.open) card.takeFocus()
@@ -203,7 +199,6 @@ FittedPopupWindow {
         open: QuickActionsState.open
         anchorX: QuickActionsState.effectiveAnchorX
         anchorWidth: QuickActionsState.effectiveAnchorWidth
-        barBottom: QuickActionsState.barBottom
         property bool awakeOptionsOpen: false
 
         readonly property int pad: 6

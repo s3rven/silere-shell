@@ -125,20 +125,7 @@ FittedPopupWindow {
         }
         function onOpenChanged() {
             if (TrayMenuState.open) win._setActiveMenu(TrayMenuState.menuHandle)
-        }
-    }
-
-    Connections {
-        target: ShellSettings
-        function onBarPositionChanged() { if (TrayMenuState.open) TrayMenuState.close() }
-    }
-
-    Connections {
-        target: TrayMenuState
-        function onOpenChanged() {
-            if (!TrayMenuState.open) {
-                win._closeFlyouts()
-            }
+            else win._closeFlyouts()
         }
     }
 
@@ -544,7 +531,6 @@ FittedPopupWindow {
         open: TrayMenuState.open
         anchorX: TrayMenuState.effectiveAnchorX
         anchorWidth: TrayMenuState.effectiveAnchorWidth
-        barBottom: TrayMenuState.barBottom
 
         readonly property int pad: 6
         readonly property real _maxContentH: Math.max(48, winH - _edgeY - pad * 2 - 8)

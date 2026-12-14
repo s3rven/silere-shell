@@ -10,7 +10,6 @@ AnchoredPopupState {
     readonly property bool armed: true
     property var surfaceScreen: null
     property QtObject sourceItem: null
-    property bool barBottom: false
     // QtObject (not var) so the reference auto-nulls when the SNI item dies with the menu open
     property QtObject menuHandle: null
 
@@ -165,7 +164,7 @@ AnchoredPopupState {
         return false
     }
 
-    function toggleAt(x: real, screen, handle, bottom: bool, anchor, source, keyboard): void {
+    function toggleAt(x: real, screen, handle, anchor, source, keyboard): void {
         if (root.open && root.sourceItem === source) {
             root.close()
             return
@@ -174,7 +173,6 @@ AnchoredPopupState {
         OverlayCoordinator.swap(() => {
             if (root.open) root.close()
             sourceItem = source ?? null
-            barBottom = bottom
             menuHandle = handle
             keyboardEntry = keyboard === true
             openAt(x, screen, anchor, keyboardEntry)

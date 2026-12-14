@@ -587,8 +587,7 @@ Item {
 
     function openQuickActions(): void {
         root._syncMenuAnchor()
-        QuickActionsState.toggleAt(root.menuAnchorX, root.screen,
-            Metrics.barAtBottom, root)
+        QuickActionsState.toggleAt(root.menuAnchorX, root.screen, root)
     }
 
     // each bar targets a different monitor; fractional touchpad input must never complete a gesture that began on another output

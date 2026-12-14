@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell.Io
-import "../config"
 
 AnchoredPopupState {
     id: root
@@ -10,11 +9,9 @@ AnchoredPopupState {
     readonly property bool armed: true
     property var surfaceScreen: null
     controlSurface: true
-    property bool barBottom: false
 
-    function toggleAt(x: real, screen, bottom: bool, source): void {
+    function toggleAt(x: real, screen, source): void {
         if (open) { close(); return }
-        barBottom = bottom
         openAt(x, screen, source)
     }
 
@@ -77,7 +74,6 @@ AnchoredPopupState {
 
         function toggle(): string {
             if (root.open) { root.close(); return "ok" }
-            root.barBottom = Metrics.barAtBottom
             root.openUnanchored()
             return root.open ? "ok"
                 : "error: quick actions stay closed while the session is idle or the overview is open"

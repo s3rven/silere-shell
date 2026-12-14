@@ -60,7 +60,6 @@ FittedPopupWindow {
         anchorWidth: MenuState.effectiveAnchorWidth
         // glass makes the rail and pane tints over this, so the blur reads through; opaque, they cover every pixel and a translucent fill would only buy a blur pass nothing shows
         color: Theme.glass ? Theme.popup : Theme.background
-        barBottom: Metrics.barAtBottom
         targetWidth: placementW
         animateScale: true
         scaleUniform: false

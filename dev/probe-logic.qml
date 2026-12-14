@@ -3981,7 +3981,7 @@ ShellRoot {
     // not caught up when onTargetWidthChanged placed it, so a tray menu near the screen's end sat on the edge
     function _checkCardWidenKeepsMargin(): void {
         const host = Qt.createQmlObject("import QtQuick; Item { width: 1536; height: 960 }", root)
-        const card = popupCardFactory.createObject(root, { win: host, open: true, anchorX: 1500, barBottom: false, width: 232 })
+        const card = popupCardFactory.createObject(root, { win: host, open: true, anchorX: 1500, width: 232 })
         const inside = () => card.x + card.width <= host.width - card._minX && card.x >= card._minX
         const narrow = inside()
         card.width = 292
@@ -4006,7 +4006,7 @@ ShellRoot {
         const host = Qt.createQmlObject("import QtQuick; Item { width: 1536; height: 960 }", root)
         const motionWas = ShellSettings.reduceMotion
         ShellSettings.reduceMotion = false
-        const card = popupCardFactory.createObject(root, { win: host, open: true, anchorX: 900, barBottom: false, width: 232 })
+        const card = popupCardFactory.createObject(root, { win: host, open: true, anchorX: 900, width: 232 })
         card._transitionReady = true
         card.opacity = 1
         card.open = false
@@ -4047,7 +4047,7 @@ ShellRoot {
         const motionWas = ShellSettings.reduceMotion, unseenWas = Motion.unseen
         ShellSettings.reduceMotion = false
         Motion.unseen = false
-        const card = popupCardFactory.createObject(root, { win: host, open: false, anchorX: 900, anchorWidth: 60, barBottom: false, width: 232 })
+        const card = popupCardFactory.createObject(root, { win: host, open: false, anchorX: 900, anchorWidth: 60, width: 232 })
         card._transitionReady = true
         card.open = true
         const s = card.surface
@@ -7935,10 +7935,10 @@ ShellRoot {
         const traySourceB = Qt.createQmlObject("import QtQuick; QtObject {}", root)
         OverlayCoordinator._openCount = 0
         Notifications.list = []
-        TrayMenuState.toggleAt(100, null, null, false, null, traySourceA)
+        TrayMenuState.toggleAt(100, null, null, null, traySourceA)
         Notifications.list = [{ notification: { id: 92 }, id: 92, time: 1000 }]
         const trayHolds = OverlayCoordinator.notificationsHeld
-        TrayMenuState.toggleAt(140, null, null, false, null, traySourceB)
+        TrayMenuState.toggleAt(140, null, null, null, traySourceB)
         const stepKeepsHold = OverlayCoordinator.notificationsHeld && TrayMenuState.open
             && TrayMenuState.sourceItem === traySourceB
         TrayMenuState.close()
@@ -18464,19 +18464,19 @@ ShellRoot {
 
                 const popup = TrayMenuState
                 const handle = selectStubFactory.createObject(root)
-                popup.toggleAt(17, null, handle, false, tile, s.first)
-                popup.toggleAt(33, null, null, false, tile, s.second)
+                popup.toggleAt(17, null, handle, tile, s.first)
+                popup.toggleAt(33, null, null, tile, s.second)
                 root._check(popup.open && popup.sourceItem === s.second && popup.menuHandle === null,
                     "switching to a menu-less tray app keeps its own hide menu and source")
-                popup.toggleAt(33, null, null, false, tile, s.second)
+                popup.toggleAt(33, null, null, tile, s.second)
                 root._check(!popup.open, "clicking the same tray menu's source closes it")
-                popup.toggleAt(17, null, handle, false, tile, s.first)
+                popup.toggleAt(17, null, handle, tile, s.first)
                 popup.menuHandle = null
                 root._check(!popup.open, "a tray app losing its live menu closes the popup")
-                popup.toggleAt(33, null, null, false, tile, s.second)
+                popup.toggleAt(33, null, null, tile, s.second)
                 popup.sourceItem = null
                 root._check(!popup.open, "a menu-less app disappearing also closes its popup")
-                popup.toggleAt(17, null, null, false, tile, s.first)
+                popup.toggleAt(17, null, null, tile, s.first)
                 ShellSettings.setTrayItemHidden("probe-a", true)
                 root._check(!popup.open,
                     "hiding an app while its tray menu is open also closes that menu")

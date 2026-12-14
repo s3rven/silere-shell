@@ -74,7 +74,6 @@ FittedPopupWindow {
         open: CalendarState.open
         anchorX: CalendarState.effectiveAnchorX
         anchorWidth: CalendarState.effectiveAnchorWidth
-        barBottom: Metrics.barAtBottom
 
         readonly property int  _preferredCell: Metrics.rowHeightFor(32) + 4
         // leave room for both card insets on portrait outputs and at large interface sizes

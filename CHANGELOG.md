@@ -33,6 +33,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Quick Actions follows the bar when you move it between the top and bottom edges.
 - A click on the volume pill mutes or unmutes, and a right-click opens its dropdown, as before the dropdown came;
   the double-click is gone. The sound settings app moves to the middle click.
 - Settings › Bar › Layout calls the bar's size Thickness and Length, which fit a bar on any edge; they were Height
