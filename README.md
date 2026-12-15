@@ -44,6 +44,8 @@ every day on my own laptop.
   (a click stops it) or, on Hyprland, while the screen is shared.
 - Screenshots, screen recording with or without sound, a colour picker and text copied off the screen, through
   grim, wf-recorder, hyprpicker and tesseract.
+- Password prompts from apps and `pkexec` in its own dialog when no other polkit agent runs, so a new setup needs
+  none; one your session already starts keeps the job.
 - Colours from your wallpaper through Matugen, which can [colour your other apps](docs/companions.md#wallpaper-and-colours)
   to match, or a neutral dark theme with your own accent.
 - Commands and hooks for your own scripts: put a mark in the bar, show a message in the on-screen display, run
