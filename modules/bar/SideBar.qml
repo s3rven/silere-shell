@@ -138,6 +138,41 @@ PanelWindow {
             innerRadius: bar.radius
         }
 
+        // Media and Center have no title or centre slot here: the wave runs down the free middle, behind any widgets
+        // there as a top bar's does behind its centre. It rises from the edge that faces the windows, as a top bar's
+        // does, and its progress reads top to bottom on either side
+        Item {
+            id: _vizSlot
+            readonly property real freeTop: _top.y + _top.height + _zones.pad
+            readonly property real freeBottom: _end.y - _zones.pad
+            readonly property bool behindWidgets: _middle.height > 0
+            // snapped to an 8px grid: the canvas reallocates its texture at every size it takes
+            readonly property int length: 8 * Math.round(Math.max(0, Math.min(560, (freeBottom - freeTop) * 0.68)) / 8)
+            readonly property real lift: ShellSettings.barBorderVisible ? 1 / Math.max(1, bar.devicePixelRatio) : 0
+            width: parent.width
+            height: _vizSlot.length
+            y: Metrics.centeredSpanStart(_vizSlot.behindWidgets ? _middle.y + _middle.height / 2
+                : (_vizSlot.freeTop + _vizSlot.freeBottom) / 2, height, _vizSlot.freeTop, _vizSlot.freeBottom)
+            transform: Scale { origin.x: _vizSlot.width / 2; xScale: bar.onRight ? 1 : -1 }
+
+            Item {
+                anchors.centerIn: parent
+                width: parent.height
+                height: parent.width
+                rotation: 90
+
+                VisualizerLoader {
+                    screen: bar.targetScreen
+                    placement: ShellSettings.mediaVisualizerPosition === "center" ? "center" : "media"
+                    requested: !bar.concealed && _vizSlot.length >= 48
+                    peakOpacity: _vizSlot.behindWidgets ? 0.30 : 1
+                    lowPower: ShellSettings.barCompact || _vizSlot.length < 260 || _vizSlot.behindWidgets
+                    width: parent.width
+                    height: parent.height - _vizSlot.lift
+                }
+            }
+        }
+
         Item {
             id: _zones
             anchors.fill: parent

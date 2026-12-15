@@ -700,9 +700,8 @@ Singleton {
         if (!root.cavaReady) return ""
         if (root.visualizerError.length > 0) return root.visualizerError
         if (ShellSettings.reduceMotion) return "Paused by Reduce motion"
-        if (Metrics.barVertical && ShellSettings.mediaVisualizerPosition !== "underline")
-            return "Choose Underline for a side bar"
-        if (ShellSettings.mediaVisualizerPosition === "media" && !ShellSettings.barShowMedia)
+        // a side bar draws Media and Center down its middle, with or without the media mark
+        if (ShellSettings.mediaVisualizerPosition === "media" && !ShellSettings.barShowMedia && !Metrics.barVertical)
             return "Needs the media widget on the bar"
         if (root._fsBlocked) return "Paused while a window is fullscreen"
         // the preset chips still show the choice, which returns with the charger

@@ -203,7 +203,8 @@ the player instead of letting it carry on through the speakers, and that track s
 outputs yourself never pauses. Pause
 when headphones disconnect, under Settings › Widgets › Media, turns that off. The headphone jack isn't covered.
 
-The Audio visualizer under Settings › Widgets › Media needs Cava. For a side bar, choose Underline under Position.
+The Audio visualizer under Settings › Widgets › Media needs Cava. On a side bar it runs down the bar's middle, or
+along its inner edge with Edge under Position.
 If it fails, Media settings says so, and Retry
 visualizer starts it again once Cava and PipeWire are fixed.
 

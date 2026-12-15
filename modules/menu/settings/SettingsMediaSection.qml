@@ -64,7 +64,11 @@ Column {
                 key: "mediaVisualizerPosition"
                 chipWidthFloor: root._chipW
                 glyph: "󰍹"; label: "Position"
-                model: [
+                // a side bar draws Media and Center alike, down its middle: one chip keeps whichever was chosen
+                model: Metrics.barVertical ? [
+                    { value: ShellSettings.mediaVisualizerPosition === "center" ? "center" : "media", label: "Middle" },
+                    { value: "underline", label: "Edge" }
+                ] : [
                     { value: "media",     label: "Media" },
                     { value: "center",    label: "Center" },
                     { value: "underline", label: "Underline" }
