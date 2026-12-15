@@ -75,3 +75,4 @@ RequestSet              1.0 RequestSet.qml
 
 # service-only implementation types
 internal AnchoredPopupState AnchoredPopupState.qml
+internal PolkitAgentHost PolkitAgentHost.qml
