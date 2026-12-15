@@ -48,6 +48,8 @@ PanelWindow {
         _pw.forceActiveFocus()
     }
     onFlowChanged: win._take()
+    // answered, cancelled here or by polkit: nothing typed outlives the prompt, not even through the fade
+    onOpenChanged: if (!win.open) _pw.text = ""
     Component.onCompleted: win._take()
 
     readonly property var _identity: win.flow ? win.flow.selectedIdentity : null
