@@ -4351,10 +4351,10 @@ ShellRoot {
             const row = (page, key) => root._findTrayNode(page, item => item.key === key)
             const unavailable = item => item && item.blocked && item.dependsNote === "Top or bottom bar"
             root._check(unavailable(centre) && unavailable(row(spacing, "barAutoCompact"))
-                    && !row(spacing, "dotStyle").enabled && !row(spacing, "barSeparatorMode").enabled
+                    && row(spacing, "dotStyle").enabled && row(spacing, "barSeparatorMode").enabled
                     && unavailable(row(osd, "osdBarIntegrated")) && row(osd, "osdMatchBar").enabled
                     && row(osd, "osdMatchBar").visible && ShellSettings.osdBarIntegrated,
-                "a side bar explains horizontal spacing and OSD options and keeps Match bar shape in reach")
+                "a side bar explains horizontal spacing and OSD options, keeps its dividers and Match bar shape in reach")
             if (osd) osd.destroy()
             ShellSettings.barPosition = positionWas
             if (spacing) spacing.destroy()

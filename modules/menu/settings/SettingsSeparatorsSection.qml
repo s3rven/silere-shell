@@ -60,7 +60,6 @@ Column {
         SelectRow {
             key: "dotStyle"
             label: "Style"
-            enabled: !Metrics.barVertical
             optionPreview: _dividerPreview
             model: [
                 { value: "line",  label: "Line"       },
@@ -76,7 +75,6 @@ Column {
             expanded: ShellSettings.dotStyle !== "none"
             ChoiceChipRow {
                 key: "barSeparatorMode"
-                enabled: !Metrics.barVertical
                 glyph: "󰕯"; label: "Placement"
                 model: [
                     { value: "groups",  label: "Groups" },
@@ -84,6 +82,5 @@ Column {
                 ]
             }
         }
-        HintText { visible: Metrics.barVertical; text: "Dividers show on a top or bottom bar." }
     }
 }
