@@ -10588,6 +10588,11 @@ ShellRoot {
                     && hypr.blurBlockerFrom('{"version": "1.0.0"}{"bool": true}') === ""
                     && hypr.blurBlockerFrom("") === "",
                 "Hyprland's own blur switch is read, and an unreadable answer blames nothing")
+            root._check(hypr.enforcesPermissions('{"option": "ecosystem:enforce_permissions", "bool": true, "set": true }')
+                    && !hypr.enforcesPermissions('{"option": "ecosystem:enforce_permissions", "bool": false, "set": false }')
+                    && !hypr.enforcesPermissions('{"option": "decoration:blur:enabled", "bool": true}')
+                    && !hypr.enforcesPermissions(""),
+                "the workspace preview knows when Hyprland would stop a capture to ask")
             const seqWas = hypr._eventSeq
             hypr._seqAtFlip = -1
             hypr._silentFlips = 0

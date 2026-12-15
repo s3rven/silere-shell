@@ -172,6 +172,8 @@ Singleton {
         root._be.focusToplevel(c)
     }
 
+    // the compositor stops a capture to ask first (Hyprland's enforce_permissions), so nothing captures on a hover
+    readonly property bool capturePrompts: !!(_be && _be.capturePrompts)
     // only where caps.windowCapture says a hidden workspace's windows can be drawn
     function workspaceWindows(wsId: int): var {
         return root.caps.windowCapture ? root._be.workspaceWindows(wsId) : []

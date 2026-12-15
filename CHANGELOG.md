@@ -18,7 +18,8 @@ settings file carries its own `__version` and migrates separately.
   names the action it is for, shows the password on request, and takes Escape to cancel. Settings › System › Devices
   says which program answers them.
 - On Hyprland, rest the pointer on another workspace in the bar to see its windows. Settings › Widgets › Workspaces ›
-  Preview on hover turns it off.
+  Preview on hover turns it off. With Hyprland's `enforce_permissions` on, it draws each window's outline and app icon
+  instead of its contents, so a hover never brings up Hyprland's permission prompt.
 - Nix and AUR builds show their installed release notes in Settings › System › Overview.
 - The bar can run down the left or right edge (Settings › Bar › Layout › Position). Its widgets show their icons, the
   clock stacks the hour over the minute, with seconds and AM or PM when those are on, and the menu, calendar,

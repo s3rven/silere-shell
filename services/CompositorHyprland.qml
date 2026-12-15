@@ -272,6 +272,20 @@ QtObject {
             }
         }
     }
+    // Hyprland's ecosystem:enforce_permissions stops every program it was not told about at its first window capture
+    // to ask: a hover that brought that up would be worse than no preview, so there it draws windows without contents.
+    // Read once: Hyprland applies a change to it only on a restart
+    property bool capturePrompts: false
+    property BoundedProcess _captureProbe: BoundedProcess {
+        timeoutMs: 3000
+        command: ["hyprctl", "-j", "getoption", "ecosystem:enforce_permissions"]
+        stdout: StdioCollector { id: _captureOut }
+        onExited: code => root.capturePrompts = root._captureProbe.completedSuccessfully(code)
+            && root.enforcesPermissions(_captureOut.text)
+    }
+    function enforcesPermissions(out: string): bool {
+        return /"option":\s*"ecosystem:enforce_permissions",\s*"bool":\s*true/.test(out)
+    }
     function blurBlockerFrom(out: string): string {
         const v = /"(?:version|tag)":\s*"v?(\d+)\.(\d+)/.exec(out)
         if (v && Number(v[1]) === 0 && Number(v[2]) < 56) return "Needs Hyprland 0.56"
@@ -809,6 +823,7 @@ QtObject {
         _submapProbe.running = true
         root._probeUnit()
         root.checkBlur()
+        _captureProbe.running = true
         Qt.callLater(function() {
             root._syncLiveTitles()
             root._syncActiveTitle()

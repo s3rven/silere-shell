@@ -58,6 +58,8 @@ PanelWindow {
         function onFrameSwapped() { win.presented = true }
     }
     readonly property bool _shown: win.presented && WorkspacePreview.open
+    // where a capture would stop to ask first, each window is its outline and its app's icon
+    readonly property bool _live: !Compositor.capturePrompts
 
     // each workspace shown is a page laid over the last, which goes once the new one covers it
     ListModel { id: _pages }
@@ -167,9 +169,20 @@ PanelWindow {
                                 layer.textureSize: Qt.size(Math.ceil(sourceSize.width / 2), Math.ceil(sourceSize.height / 2))
                                 onHasContentChanged: if (hasContent) _page._ready++
                                 Component.onCompleted: {
+                                    if (!win._live) {
+                                        _page._ready++
+                                        return
+                                    }
                                     Compositor.expectCapture()
                                     _view.captureSource = _thumb.modelData.source
                                 }
+                            }
+                            ShellIcon {
+                                visible: !win._live
+                                anchors.centerIn: parent
+                                side: Math.round(Math.max(12, Math.min(32, Math.min(parent.width, parent.height) * 0.45)))
+                                source: win._live ? "" : (IconResolver.appMeta(_thumb.modelData.appId)?.icon ?? "")
+                                asynchronous: true
                             }
                             OutlineBorder { outlineColor: Theme.outline }
                         }

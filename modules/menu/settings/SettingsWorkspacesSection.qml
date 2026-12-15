@@ -47,7 +47,8 @@ Column {
         ToggleRow {
             glyph: "󰈈"; label: "Preview on hover"
             key: "wsPreview"
-            description: "Rest on a workspace to see its windows"
+            description: Compositor.capturePrompts ? "Outlines only: Hyprland asks before captures"
+                : "Rest on a workspace to see its windows"
             available: WorkspacePreview.supported
             dependsNote: "Hyprland only"
         }
