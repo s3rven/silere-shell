@@ -10439,6 +10439,17 @@ ShellRoot {
             hypr.workspaceActivated.disconnect(onActivated)
             root._check(activations === 0,
                 "the pointer moving to another monitor is not a workspace switch, so the popup open there stays")
+            // measured on 0.57.2: a start per captured window, its stop half a second later, the same events as a share
+            const own = { due: 2, until: 2000, open: 0 }
+            const dropped = [hypr.ownCast(own, "1,window", 1000), hypr.ownCast(own, "1,monitor", 1001),
+                hypr.ownCast(own, "1,1", 1002), hypr.ownCast(own, "1,window", 1003),
+                hypr.ownCast(own, "0,monitor", 1400), hypr.ownCast(own, "0,window", 1500),
+                hypr.ownCast(own, "0,1", 1501), hypr.ownCast(own, "0,window", 1502)]
+            root._check(dropped.join() === "true,false,true,false,false,true,true,false" && own.open === 0,
+                "the preview's window captures never count as a share, and a real one beside them still does")
+            root._check(!hypr.ownCast({ due: 1, until: 2000, open: 0 }, "1,window", 2000),
+                "a capture that never came stops covering for a real share after a second")
+
             root._check(!hypr.focusedMonLosesWorkspace("DP-2,3", [{ name: "1" }, { name: "3" }])
                     && hypr.focusedMonLosesWorkspace("DP-2,26", [{ name: "d2" }])
                     && hypr.focusedMonLosesWorkspace("DP-2,26", [])
@@ -14492,6 +14503,27 @@ ShellRoot {
                 && Idle.keepAwakeUntil === 0,
             "a timed Keep Awake setting reads as on and can be cleared with off")
         Idle.setKeepAwake(awakeWas, awakeUntilWas)
+
+        const previewWas = { strip: WorkspacePreview.stripAt, cell: WorkspacePreview.cellAt }
+        WorkspacePreview.stripAt = 600
+        WorkspacePreview.cellAt = 590
+        const previewHeld = WorkspacePreview.startFor(400, 2000, 8)
+        WorkspacePreview.cellAt = 620
+        const previewSame = WorkspacePreview.startFor(400, 2000, 8)
+        WorkspacePreview.cellAt = 900
+        const previewPulled = WorkspacePreview.startFor(400, 2000, 8)
+        WorkspacePreview.stripAt = 100
+        WorkspacePreview.cellAt = 100
+        const previewEdge = WorkspacePreview.startFor(400, 2000, 200)
+        root._check(previewHeld === 400 && previewSame === 400 && previewPulled === 540 && previewEdge === 200,
+            "the workspace preview holds still along the strip, follows a far cell, and stops at the bar's end")
+        WorkspacePreview.stripAt = previewWas.strip
+        WorkspacePreview.cellAt = previewWas.cell
+        const previewName = id => id === "kitty" ? "kitty" : "Files"
+        root._check(WorkspacePreview.captionOf([{ appId: "kitty", title: "notes" }, { appId: "kitty", title: "logs" }], previewName) === "logs · notes"
+                && WorkspacePreview.captionOf([{ appId: "kitty", title: "notes" }, { appId: "files", title: "Home" }], previewName) === "Files · kitty"
+                && WorkspacePreview.captionOf([{ appId: "kitty", title: "" }], previewName) === "kitty",
+            "the workspace preview names its apps, or the windows when there is only one app")
 
         // measured on hyprland 0.56: grim is one 250 ms burst, a recording a start per frame stopped 500 ms later
         const castIdle = { casts: 0, since: 0, last: 0, sharing: false }

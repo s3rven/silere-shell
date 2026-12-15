@@ -400,6 +400,14 @@ ShellRoot {
     }
 
     PopupLoader {
+        id: _workspacePreview
+        wantOpen: !root.smokeTest && WorkspacePreview.open
+        requestedScreen: root.smokeTest ? null : WorkspacePreview.screen
+        onLatchedScreenChanged: WorkspacePreview.surfaceScreen = latchedScreen
+        surfaceFile: "modules/bar/WorkspacePreviewCard.qml"
+    }
+
+    PopupLoader {
         id: _controlPopup
         onUnloaded: _collectAfterUnload.restart()
         wantOpen: !root.smokeTest && ControlPopupState.open

@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- On Hyprland, rest the pointer on another workspace in the bar to see its windows. Settings › Widgets › Workspaces ›
+  Preview on hover turns it off.
 - Nix and AUR builds show their installed release notes in Settings › System › Overview.
 - The bar can run down the left or right edge (Settings › Bar › Layout › Position). Its widgets show their icons, the
   clock stacks the hour over the minute, with seconds and AM or PM when those are on, and the menu, calendar,

@@ -26,6 +26,7 @@ every day on my own laptop.
 - A bar with workspaces and their app icons, the window title, media with a visualizer, a system monitor, the
   tray, network, Bluetooth, volume, brightness, battery, the keyboard layout, package updates, and a clock with a
   calendar and weather. You pick the widgets and their order.
+- On Hyprland, a look at another workspace's windows when you rest the pointer on it in the bar.
 - The bar along the top or bottom of the screen, or down either side as a column of icons, on each monitor you
   choose.
 - Your events in the calendar when [khal](docs/companions.md#calendar-events) is set up: a dot on each day that has

@@ -2360,8 +2360,8 @@ fi
 section "atlas textures"
 # mipmap moves an image out of the texture atlas, and on Qt 6.11 that path SEGV'd the
 # render thread (QSGRhiAtlasTexture::removedFromAtlas) while a tray tile was hidden.
-# Load icons at their device size instead.
-mipmapped="$(grep -rn -E '(^|[^A-Za-z_])mipmap:[[:space:]]*true' --include='*.qml' services modules config || true)"
+# Load icons at their device size instead. A layer's own texture is never in the atlas.
+mipmapped="$(grep -rn -E '(^|[^A-Za-z_.])mipmap:[[:space:]]*true' --include='*.qml' services modules config || true)"
 if [ -n "$mipmapped" ]; then
   fail "load the image at its device size instead of mipmapping it:"
   while IFS= read -r m; do printf '  %s\n' "$m"; done <<< "$mipmapped"

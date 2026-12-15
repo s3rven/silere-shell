@@ -26,11 +26,13 @@ Singleton {
     // what a backend offers past the contract, a key it leaves out reading false: hyprTools (hyprsunset's protocol,
     // hyprlock native), readsBinds (else bindsHint says where), screenshotEvents (it reports its own), lazyTitles
     // (refreshToplevels flushes held titles), unconfirmedLock (its lockers never tell logind), bindSyntax (the
-    // language Keybinds writes Silere's lines in where it cannot read binds), and perWindowKeyboardLayout
+    // language Keybinds writes Silere's lines in where it cannot read binds), perWindowKeyboardLayout, and windowCapture
+    // (workspaceWindows and expectCapture: the windows of a hidden workspace can be drawn)
     // every key starts false here, so a raw read is a bool even on a backend (or a probe) that never names it
     readonly property var caps: Object.assign({ hasSpecialWorkspaces: false, perOutputWorkspaceIds: false,
         overviewIsLive: false, hyprTools: false, readsBinds: false, bindsHint: "", screenshotEvents: false,
-        lazyTitles: false, unconfirmedLock: false, bindSyntax: "", perWindowKeyboardLayout: false }, _be && _be.caps ? _be.caps : {})
+        lazyTitles: false, unconfirmedLock: false, bindSyntax: "", perWindowKeyboardLayout: false,
+        windowCapture: false }, _be && _be.caps ? _be.caps : {})
     readonly property bool hasSpecialWorkspaces: !!caps.hasSpecialWorkspaces
     readonly property bool perOutputWorkspaceIds: !!caps.perOutputWorkspaceIds
     readonly property bool overviewIsLive: !!caps.overviewIsLive
@@ -169,6 +171,14 @@ Singleton {
         if (!c || !root._be) return
         root._be.focusToplevel(c)
     }
+
+    // only where caps.windowCapture says a hidden workspace's windows can be drawn
+    function workspaceWindows(wsId: int): var {
+        return root.caps.windowCapture ? root._be.workspaceWindows(wsId) : []
+    }
+
+    // said before each such capture, so it never counts as someone sharing the screen
+    function expectCapture(): void { if (root.caps.windowCapture) root._be.expectCapture() }
 
     function refreshToplevels(): void {
         if (root._be) root._be.refreshToplevels()

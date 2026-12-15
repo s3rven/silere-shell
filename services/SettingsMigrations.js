@@ -88,6 +88,11 @@ function _v6ToV7(input) {
     return out
 }
 
+// the same mark for 1.12: its file holds the workspace preview's switch, which 1.12 cannot read
+function _v7ToV8(input) {
+    return _copy(input)
+}
+
 const registry = [
     { from: 0, to: 1, apply: _v0ToV1 },
     { from: 1, to: 2, apply: _v1ToV2 },
@@ -95,7 +100,8 @@ const registry = [
     { from: 3, to: 4, apply: _v3ToV4 },
     { from: 4, to: 5, apply: _v4ToV5 },
     { from: 5, to: 6, apply: _v5ToV6 },
-    { from: 6, to: 7, apply: _v6ToV7 }
+    { from: 6, to: 7, apply: _v6ToV7 },
+    { from: 7, to: 8, apply: _v7ToV8 }
 ]
 
 function migrate(input, fromVersion, targetVersion) {

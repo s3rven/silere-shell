@@ -11,3 +11,4 @@ internal SideZone SideZone.qml
 internal WidgetGate WidgetGate.qml
 internal GlowLine GlowLine.qml
 internal EventGlow EventGlow.qml
+internal WorkspacePreviewCard WorkspacePreviewCard.qml

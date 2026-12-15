@@ -403,6 +403,7 @@ Item {
 
     // one input event can emit several compositor updates; coalesce to one hand-off
     onActiveIdChanged: {
+        WorkspacePreview.leave(root)
         const previous = root._previousActiveId
         root._previousActiveId = root.activeId
         // fires while the component is still building, before _displayIds has its default
@@ -478,6 +479,7 @@ Item {
         _initialized = true
     }
     onBarActiveChanged: if (!root.barActive) {
+        WorkspacePreview.leave(root)
         root._resetScroll()
         root._clearWorkspaceHandoffs()
         root._settleGroupMotion()
@@ -637,6 +639,16 @@ Item {
         interval: 900
         onTriggered: MenuState.cancelWarm(root)
     }
+
+    // only a pointer that moved onto a cell asks for its windows: one left on the bar while a key switches workspaces does not
+    function _syncPreview(): void {
+        const id = root._hoveredWsId
+        if (id > 0 && id !== root.activeId && root.barActive && root.monitorReady && !root._paging && root.occupied(id))
+            WorkspacePreview.hover(root, root.screen, id, Metrics.barAlong(root, root.width / 2, root.height / 2),
+                Metrics.barAlong(root, root._cellCenterX(id) - root._leadTrim, root.height / 2))
+        else WorkspacePreview.leave(root)
+    }
+    on_HoveredWsIdChanged: root._syncPreview()
 
     // one listener routes pulses to the matching button. Previously every visible workspace kept its own listener and renderer alive while idle
     Connections {

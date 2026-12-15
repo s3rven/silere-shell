@@ -45,6 +45,13 @@ Column {
             key: "wsScrollSwitch"
         }
         ToggleRow {
+            glyph: "󰈈"; label: "Preview on hover"
+            key: "wsPreview"
+            description: "Rest on a workspace to see its windows"
+            available: WorkspacePreview.supported
+            dependsNote: "Hyprland only"
+        }
+        ToggleRow {
             glyph: "󰗘"; label: "Switch animation"
             key: "workspaceShift"
             available: !ShellSettings.reduceMotion

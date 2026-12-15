@@ -145,6 +145,7 @@ AnchoredPopupState {
         barWidth: "width",
         barSpacing: "tight wide",
         wsActiveMarker: "gem dot line",
+        wsPreview: "thumbnail peek",
         dotStyle: "bullet ring slash",
         barSeparatorMode: "groups every",
         dndSchedule: "quiet hours",

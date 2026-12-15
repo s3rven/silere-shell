@@ -22,7 +22,7 @@ other keybind can run `silere menu`.
 
 | Widget | Click | Right-click | Middle-click | Scroll | Hover |
 |---|---|---|---|---|---|
-| Workspaces | Switch; on the active one, open the menu | Quick actions, on the marked workspace | Send the focused window there | Switch, once Scroll to switch is on | Its number, while numbers are off |
+| Workspaces | Switch; on the active one, open the menu | Quick actions, on the marked workspace | Send the focused window there | Switch, once Scroll to switch is on | Its number, while numbers are off, and on Hyprland its windows |
 | Clock | Calendar | Notification history | Add seconds, the date, or both | | The date, while it is off |
 | Window title | | | | | Scroll a title that is cut short |
 | System monitor | CPU, memory and disk, with the busiest processes | Your system monitor app | | | Busiest process, while the CPU is busy |
@@ -60,6 +60,10 @@ other keybind can run `silere menu`.
   arrow points to such a window on another page of workspaces, in the scratchpad, or on a monitor whose bar is
   off. On Hyprland, a submap you enter shows its name after the workspaces; click it to leave. With two screens,
   each bar shows the workspaces your Hyprland rules give its screen (`workspace = 6, monitor:DP-2`), opened or not.
+- On Hyprland, rest the pointer on another workspace to see its windows beside the bar, and move along the strip to
+  look through the rest. It is a still picture, taken as it opens. It stays away while you share your screen or use
+  Presentation Mode, and a window with Hyprland's `no_screen_share` rule keeps its content hidden. Preview on hover, under
+  Settings › Widgets › Workspaces, turns it off.
 - A crowded bar shortens window and media titles first. Compact widgets and Auto tighten under
   Settings › Bar › Spacing set the density.
 - The bar can also run down the left or right edge (Settings › Bar › Layout › Position). The clock stacks hours over
@@ -290,7 +294,7 @@ silere reset --undo             # put back what the last reset replaced
 
 A settings file that won't parse is saved aside, not discarded. A reset leaves hooks, the Matugen palette,
 autostart and the service alone. To reset by hand, stop Silere, back up `settings.json`, replace its contents
-with `{ "__version": 7 }` and start Silere again.
+with `{ "__version": 8 }` and start Silere again.
 
 ## Updates and diagnostics
 

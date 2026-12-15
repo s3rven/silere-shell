@@ -9,7 +9,7 @@ import "../config"
 
 QtObject {
     id: root
-    readonly property var caps: ({ hasSpecialWorkspaces: true, hyprTools: true, readsBinds: true })
+    readonly property var caps: ({ hasSpecialWorkspaces: true, hyprTools: true, readsBinds: true, windowCapture: true })
     readonly property bool sharingSupported: true
     readonly property bool activeFullscreen: !!(root.activeToplevel && root.activeToplevel.fullscreen)
     readonly property var exitCommand: SystemTools.hasHyprctl ? HyprDispatch.exitCommand() : []
@@ -349,6 +349,48 @@ QtObject {
         if (hasWs && !here && addr.length > 0) HyprDispatch.dispatchPair("workspace", target, "focuswindow", addr)
         else if (addr.length > 0) HyprDispatch.dispatch("focuswindow", addr)
         else if (hasWs && !here) HyprDispatch.dispatch("workspace", target)
+    }
+
+    // hyprland announces the shell's own window captures like anyone's share, and a few in a row read as one: each start
+    // expected is dropped, and one stop for it. Whose stop it is does not matter, the count left over is the same
+    readonly property var _ownCasts: ({ due: 0, until: 0, open: 0 })
+    function expectCapture(): void {
+        const own = root._ownCasts
+        const now = Date.now()
+        own.due = (now < own.until ? own.due : 0) + 1
+        own.until = now + 1000
+    }
+    function ownCast(own, data: string, nowMs: real): bool {
+        // the owner is a name since 0.57, 1 before
+        const parts = /^([01]),(?:window|1)$/.exec(data)
+        if (!parts) return false
+        if (parts[1] === "1") {
+            if (own.due < 1 || nowMs >= own.until) return false
+            own.due--
+            own.open++
+            return true
+        }
+        if (own.open < 1) return false
+        own.open--
+        return true
+    }
+
+    // a workspace's windows back to front, in layout coordinates, each with the handle a capture takes
+    function workspaceWindows(wsId: int): var {
+        const copies = root._ipcCopies
+        const out = []
+        for (const t of root._liveToplevels()) {
+            const c = copies[root._addr(t)]
+            // hidden: behind another tab of its group
+            if (!c || c.hidden || !t.wayland || root._wsNumber(c.workspace) !== wsId
+                    || !c.at || !c.size || !(c.size[0] > 0) || !(c.size[1] > 0)) continue
+            out.push({
+                appId: root._identity(t.wayland.appId || c.class || c.initialClass), title: root._title(t.title || c.title),
+                x: c.at[0], y: c.at[1], width: c.size[0], height: c.size[1], source: t.wayland,
+                layer: (Number(c.fullscreen) & 2) !== 0 ? 2 : c.floating ? 1 : 0, age: Number(c.focusHistoryID) || 0
+            })
+        }
+        return out.sort((a, b) => a.layer - b.layer || b.age - a.age)
     }
 
     function refreshToplevels(): void {
@@ -972,7 +1014,8 @@ QtObject {
             }
             // fires per captured frame: kept off the layout tick
             if (n === "screencast") {
-                root.screencast(String(event.data ?? "").startsWith("1,"))
+                if (!root.ownCast(root._ownCasts, String(event.data ?? ""), Date.now()))
+                    root.screencast(String(event.data ?? "").startsWith("1,"))
                 return
             }
             // none of these touch the workspace, monitor or toplevel lists: no floating, group, pin or minimize state is modelled (changefloatingmode alone fired 420 times in two hours)

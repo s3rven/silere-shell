@@ -377,6 +377,7 @@ Singleton {
     property bool   wsShowNumbers:       false
     property bool   wsScrollSwitch:      false
     property bool   wsShowAppIcons:      false
+    property bool   wsPreview:           true
     property bool   wsNotifPulse:        false
     property bool   wsUrgentPulse:       true
     property string wsActiveMarker:      "dot"
@@ -392,7 +393,7 @@ Singleton {
     readonly property bool firstRun: _firstRun
     readonly property string settingsError: ConfigStore.error.length > 0
         ? ConfigStore.error : _writeError.length > 0 ? _writeError : _readError
-    readonly property int _settingsVersion: 7
+    readonly property int _settingsVersion: 8
     property var _defaults: ({})
     property real _loadedVersion: _settingsVersion
     property var _futureSettings: ({})
@@ -547,6 +548,7 @@ Singleton {
         { k: "wsShowNumbers",       t: "bool", sec: "workspaces", l: "Numbers" },
         { k: "wsScrollSwitch",      t: "bool", sec: "workspaces", l: "Scroll to switch" },
         { k: "wsShowAppIcons",      t: "bool", sec: "workspaces", l: "Show app icons" },
+        { k: "wsPreview",           t: "bool", sec: "workspaces", l: "Preview on hover" },
         { k: "wsNotifPulse",        t: "bool", sec: "workspaces", l: "Notification pulse" },
         { k: "wsUrgentPulse",       t: "bool", sec: "workspaces", l: "Urgent window pulse" },
         { k: "wsActiveMarker",      t: "enum", vals: ["gem", "dot", "bar"], sec: "workspaces", l: "Active marker" }
