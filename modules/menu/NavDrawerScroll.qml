@@ -1,6 +1,7 @@
 import QtQuick
 import "../../config"
 import "../common"
+import "controls"
 
 // the body both rail drawers share: a titled list that glides to a row unless the pointer is holding it
 Item {
@@ -41,7 +42,7 @@ Item {
         onHeightChanged: root.viewportResized()
 
         MotionBehavior on contentY {
-            gate: !_scroll.moving
+            gate: !_scroll.moving && !_thumb.dragging
             NumberAnimation {
                 duration: Motion.normal
                 easing.type: Easing.BezierSpline
@@ -91,5 +92,13 @@ Item {
         z: 2
         list: _scroll
         maxOpacity: 0.72
+    }
+
+    // the bottom line above lands on the panel's own edge, so a rail one row too tall looked complete
+    MenuScrollThumb {
+        id: _thumb
+        z: 3
+        list: _scroll
+        rightInset: 2
     }
 }
