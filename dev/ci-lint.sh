@@ -266,7 +266,8 @@ imported_modules="$(
   grep -RhE --include='*.qml' \
     '^[[:space:]]*import[[:space:]]+[A-Za-z][A-Za-z0-9_.]*([[:space:]]|$)' \
     shell.qml modules config services \
-    | awk '$1 == "import" { print $2 }' | sort -u
+    | awk '$1 == "import" { print $2 }' | sort -u \
+    | comm -23 - <(printf '%s\n' "${SILERE_OPTIONAL_QML_MODULES[@]}" | sort -u)
 )"
 required_modules="$(printf '%s\n' "${SILERE_REQUIRED_QML_MODULES[@]}" | sort -u)"
 unlisted_modules="$(comm -23 <(printf '%s\n' "$imported_modules") \

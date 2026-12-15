@@ -23,6 +23,7 @@ import "modules/menu" // qmllint disable unused-imports
 import "modules/calendar" // qmllint disable unused-imports
 import "modules/traymenu" // qmllint disable unused-imports
 import "modules/quickactions" // qmllint disable unused-imports
+import "modules/polkit" // qmllint disable unused-imports
 import "modules/common"
 import "services"
 import "config"
@@ -414,6 +415,15 @@ ShellRoot {
         requestedScreen: root.smokeTest ? null : ControlPopupState.triggerScreen ?? root.anchoredPopupScreen
         onLatchedScreenChanged: ControlPopupState.surfaceScreen = latchedScreen
         surfaceFile: "modules/menu/ControlPopup.qml"
+    }
+
+    // a password prompt from polkit, which Silere answers only where no other agent runs
+    PopupLoader {
+        id: _polkitPopup
+        wantOpen: !root.smokeTest && PolkitPrompt.open
+        requestedScreen: root.activeOverlayScreen
+        onLatchedScreenChanged: PolkitPrompt.surfaceScreen = latchedScreen
+        surfaceFile: "modules/polkit/PolkitDialog.qml"
     }
 
     // a closed surface frees its objects, but the JS heap keeps their pages until the next

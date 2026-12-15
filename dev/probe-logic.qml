@@ -5478,6 +5478,7 @@ ShellRoot {
         root._checksWindowTextAndToolOutput()
         root._checksWindowTitle()
         root._checkSideMediaMark()
+        root._checkPolkitPrompt()
         root._checksMediaWidgetAndTime()
         root._checksNowPlayingAndHomeDisplays()
         root._checksRailWavesAndAudioRoutes()
@@ -11088,6 +11089,15 @@ ShellRoot {
         player.destroy()
         Media.shown = shownWas
         keys.forEach((key, index) => ShellSettings[key] = saved[index])
+    }
+
+    // the probe shares the real system bus: it must never take the session's agent slot
+    function _checkPolkitPrompt(): void {
+        root._check(!PolkitPrompt.allowed && PolkitPrompt.agent === null && !PolkitPrompt.open,
+            "a sandboxed shell leaves password prompts to the session's own agent")
+        PolkitPrompt.decide(true)
+        root._check(!PolkitPrompt._agentWanted && PolkitPrompt.agent === null,
+            "another agent running keeps Silere's out for the session")
     }
 
     function _checksMediaWidgetAndTime(): void {

@@ -77,6 +77,12 @@ SILERE_REQUIRED_QML_MODULES=(
     Quickshell.WindowManager
 )
 
+# loaded by file name where installed: a Quickshell built without one loses that feature alone
+# shellcheck disable=SC2034
+SILERE_OPTIONAL_QML_MODULES=(
+    Quickshell.Services.Polkit
+)
+
 _silere_qml_import_roots=()
 # the Nix package's launcher names its Quickshell and Qt QML folders here, which no other Qt app reads
 for _silere_qml_list in "${SILERE_QML_IMPORT_PATH:-}" "${QML2_IMPORT_PATH:-}" "${QML_IMPORT_PATH:-}"; do
