@@ -199,5 +199,20 @@ Column {
                     ? "Install hyprsunset or wlsunset to enable Night Light."
                     : "Install wlsunset to enable Night Light on this compositor."
         }
+        // who answers an app's password prompt: told, not chosen, since an agent the session starts keeps the job
+        ControlRow {
+            visible: PolkitPrompt.allowed
+            passive: true
+            glyph: "󰟵"; title: "Password prompts"
+            valueText: !PolkitPrompt.looked ? "Checking…"
+                : PolkitPrompt.otherAgent.length > 0 ? PolkitPrompt.otherAgent
+                : PolkitPrompt.registered ? "Silere"
+                : PolkitPrompt.unavailable ? "Off" : "Another program"
+            status: !PolkitPrompt.looked ? ""
+                : PolkitPrompt.otherAgent.length > 0 ? "Your session starts it, so it keeps them"
+                : PolkitPrompt.registered ? "Its own dialog, as no other agent runs"
+                : PolkitPrompt.unavailable ? "This Quickshell was built without polkit"
+                : "Another agent took them first"
+        }
     }
 }

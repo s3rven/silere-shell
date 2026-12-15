@@ -110,8 +110,8 @@ recolours the whole desktop.
 Apps that need an administrator's password, through `pkexec`, a disk utility or a system setting, ask a polkit
 agent for it. When nothing else answers, Silere does, in its own dialog, so a fresh Hyprland or niri setup needs no
 extra agent. If your session already starts one (hyprpolkitagent, polkit-kde, polkit-gnome), that one keeps the job:
-Silere looks once, ten seconds after it starts, and stays out. To hand the prompts to Silere instead, stop starting
-the other agent and run `silere restart`.
+Silere looks once, ten seconds after it starts, and stays out; Settings › System › Devices names the one that answers.
+To hand the prompts to Silere instead, stop starting the other agent and run `silere restart`.
 
 ## Night light
 

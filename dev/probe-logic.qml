@@ -11096,8 +11096,12 @@ ShellRoot {
         root._check(!PolkitPrompt.allowed && PolkitPrompt.agent === null && !PolkitPrompt.open,
             "a sandboxed shell leaves password prompts to the session's own agent")
         PolkitPrompt.decide(true)
-        root._check(!PolkitPrompt._agentWanted && PolkitPrompt.agent === null,
+        root._check(!PolkitPrompt._agentWanted && PolkitPrompt.agent === null && PolkitPrompt.looked,
             "another agent running keeps Silere's out for the session")
+        root._check(PolkitPrompt.agentName("1297 /usr/lib/polkit-kde-authentication-agent-1") === "polkit-kde"
+                && PolkitPrompt.agentName("44 /usr/libexec/hyprpolkitagent") === "hyprpolkitagent"
+                && PolkitPrompt.agentName("") === "",
+            "Devices names the agent that keeps password prompts by its program")
     }
 
     function _checksMediaWidgetAndTime(): void {

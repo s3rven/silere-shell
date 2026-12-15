@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // password prompts (pkexec, a disk tool, a system setting), answered only where nothing else does. Polkit keeps one
 // agent per session and the first to register wins, so this waits for the login's own agent to start, looks for one
@@ -16,7 +17,13 @@ Singleton {
         + "|lxpolkit|lxqt-policykit-agent|xfce-polkit|mate-polkit|soteria|cosmic-osd)( |$)"
 
     property bool _agentWanted: false
+    property bool looked: false
+    // the program found answering instead, as Settings › System › Devices names it
+    property string otherAgent: ""
     readonly property QtObject agent: _host.item
+    readonly property bool registered: root.agent ? root.agent.isRegistered : false
+    // asked for, loaded and still nothing: this Quickshell was built without its polkit module
+    readonly property bool unavailable: root._agentWanted && !_host.loading && root.agent === null
     readonly property QtObject flow: root.agent ? root.agent.flow : null
     readonly property bool open: root.flow !== null && !root.flow.isCompleted
     property ShellScreen surfaceScreen: null
@@ -24,7 +31,14 @@ Singleton {
     onOpenChanged: if (root.open) OverlayCoordinator.closeAll()
 
     function decide(otherAgentFound: bool): void {
+        root.looked = true
         root._agentWanted = !otherAgentFound
+    }
+
+    // "1297 /usr/lib/polkit-kde-authentication-agent-1" names polkit-kde
+    function agentName(pgrepLine: string): string {
+        const command = String(pgrepLine || "").trim().split(/\s+/)[1] ?? ""
+        return command.slice(command.lastIndexOf("/") + 1).replace(/-authentication-agent-1$/, "")
     }
 
     Timer {
@@ -37,9 +51,14 @@ Singleton {
         id: _look
         timeoutMs: 5000
         // exec, so the shell holding the pattern is gone before pgrep reads command lines
-        command: ["sh", "-c", "exec pgrep -u \"$(id -u)\" -f \"$1\"", "sh", root.otherAgents]
+        command: ["sh", "-c", "exec pgrep -a -u \"$(id -u)\" -f \"$1\"", "sh", root.otherAgents]
+        stdout: StdioCollector { id: _lookOut }
         // 0: found one. Without pgrep nothing can be told, and polkit refuses a second agent anyway
-        onExited: code => root.decide(code === 0 && !_look.timedOut)
+        onExited: code => {
+            const found = code === 0 && !_look.timedOut
+            root.otherAgent = found ? root.agentName(_lookOut.text.split("\n")[0]) : ""
+            root.decide(found)
+        }
     }
 
     // its own file: a Quickshell built without polkit fails this load alone

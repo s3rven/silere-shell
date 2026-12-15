@@ -15,7 +15,8 @@ settings file carries its own `__version` and migrates separately.
 
 - Password prompts from polkit (`pkexec`, disk tools, system settings) open in Silere's own dialog when no other agent
   runs, so a fresh setup needs no hyprpolkitagent. An agent your session already starts keeps the job. The dialog
-  names the action it is for, shows the password on request, and takes Escape to cancel.
+  names the action it is for, shows the password on request, and takes Escape to cancel. Settings › System › Devices
+  says which program answers them.
 - On Hyprland, rest the pointer on another workspace in the bar to see its windows. Settings › Widgets › Workspaces ›
   Preview on hover turns it off.
 - Nix and AUR builds show their installed release notes in Settings › System › Overview.
