@@ -16094,8 +16094,14 @@ ShellRoot {
                         const fitted = zones.map(zone => zone.fixed + zone.flexible * scale)
                         const span = Metrics.barLayoutWidth(fitted[0], fitted[1], fitted[2],
                             hasCenter, 12, centeredInGap)
+                        const sides = [zones[0], zones[2]].map(zone => Metrics.barSideTextFit(zone, zones[1], scale,
+                            hasCenter, capacity, 12, centeredInGap))
+                        const sideSpan = Metrics.barLayoutWidth(zones[0].fixed + zones[0].flexible * sides[0], fitted[1],
+                            zones[2].fixed + zones[2].flexible * sides[1], hasCenter, 12, centeredInGap)
                         if (!isFinite(scale) || scale < 0 || scale > 1
                                 || (fixed <= capacity && span > capacity + 0.001)) textFits = false
+                        if (sides.some(side => side < scale || side > 1)
+                                || (fixed <= capacity && sideSpan > capacity + 0.001)) textFits = false
                         if (scale < previous) fitIsMonotonic = false
                         previous = scale
                     }
@@ -16106,6 +16112,11 @@ ShellRoot {
             "flexible bar text fits around controls in every zone under both centring modes")
         root._check(fitIsMonotonic,
             "widening a bar never reduces the space allocated to flexible text")
+        const wideRight = [{ fixed: 80, flexible: 120 }, { fixed: 0, flexible: 180 }, { fixed: 300, flexible: 0 }]
+        const cutCentre = Metrics.barTextFit(wideRight[0], wideRight[1], wideRight[2], true, 700, 12, false)
+        root._check(cutCentre < 0.5 && Metrics.barSideTextFit(wideRight[0], wideRight[1], cutCentre, true, 700, 12, false) === 1
+                && Metrics.barSideTextFit(wideRight[2], wideRight[1], cutCentre, true, 700, 12, false) === cutCentre,
+            "a wide right zone cuts the centred title, not the left zone's text")
         root._check(Metrics.barTextFit({ fixed: 100, flexible: 0 }, { fixed: 0, flexible: 0 },
                 { fixed: 100, flexible: 0 }, false, 0, 12, false) === 1,
             "a bar without flexible text keeps finite budgets even with no available width")

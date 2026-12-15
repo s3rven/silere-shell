@@ -59,6 +59,14 @@ Singleton {
         return Math.max(0, Math.min(1, scale))
     }
 
+    // a side zone's text answers for its own half only: the far side may have cut the centre below what this one asked of it
+    function barSideTextFit(side, center, centerFit: real, hasCenter: bool,
+            capacity: real, gap: real, centerInGap: bool): real {
+        if (!hasCenter || centerInGap || side.flexible <= 0) return centerFit
+        const room = (capacity - center.fixed - centerFit * center.flexible) / 2 - gap - side.fixed
+        return Math.max(centerFit, Math.min(1, room / side.flexible))
+    }
+
     function pillPadFor(compact: bool): int { return compact ? 2 : 5 }
 
     // a visualizer stands on the bar's bottom rim instead of painting over it, or the translucent stroke vanishes

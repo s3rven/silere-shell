@@ -27,6 +27,10 @@ Item {
     readonly property real textFitScale: Metrics.barTextFit(leftZone.widthMetrics,
         centerZone.widthMetrics, rightZone.widthMetrics, centerHasWidgets,
         Math.max(0, _fitCapacity), gap, ShellSettings.barCenterInGap)
+    function _sideFit(side): real {
+        return Metrics.barSideTextFit(side, centerZone.widthMetrics, textFitScale, centerHasWidgets,
+            Math.max(0, _fitCapacity), gap, ShellSettings.barCenterInGap)
+    }
     readonly property var _zoneDemand: ({
         left: leftZone.widthMetrics.fixed + leftZone.widthMetrics.flexibleFloor,
         center: centerZone.widthMetrics.fixed + centerZone.widthMetrics.flexibleFloor,
@@ -245,7 +249,7 @@ Item {
         orderKeys: ShellSettings.barWidgetOrderLeftKeys
         widgetComponents: root._widgetComponents
         compact: root.effectiveCompact
-        textFitScale: root.textFitScale
+        textFitScale: root._sideFit(leftZone.widthMetrics)
         onImplicitWidthChanged: root._queueAutoCompact()
         onOrderKeysChanged: root._orderChanged()
     }
@@ -326,7 +330,7 @@ Item {
         orderKeys: ShellSettings.barWidgetOrderRightKeys
         widgetComponents: root._widgetComponents
         compact: root.effectiveCompact
-        textFitScale: root.textFitScale
+        textFitScale: root._sideFit(rightZone.widthMetrics)
         onImplicitWidthChanged: root._queueAutoCompact()
         onOrderKeysChanged: root._orderChanged()
     }

@@ -47,6 +47,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- The playing track stays on the bar when the widgets on the other side leave little room for a centred window title.
 - The Settings sidebar shows a scroll thumb when its sections do not all fit, as on a 1080p screen at 150% scale.
 - On Hyprland with two monitors, a middle-click on an empty workspace sends the focused window to that bar's monitor.
 - A conversation in Signal, which takes its last notification down as it sends the next, stays one card with its
