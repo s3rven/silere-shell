@@ -34,6 +34,7 @@ settings file carries its own `__version` and migrates separately.
   the bar, and with Playback status on a ring around it shows how far the track is.
 - Click the red recording mark on a side bar to stop recording. Hover over the clock to see the elapsed time.
 - With khal set up, the calendar puts a dot under days with events and lists the events for the day you pick.
+  Settings › Widgets › Clock says whether khal is there, and searching Settings for "events" finds it.
 - A Fedora package: `make -f .copr/Makefile rpm` builds an RPM from a checkout, which dnf installs with Quickshell
   from its COPR. `install.sh --font` downloads the icon font alone, for package installs on distributions that
   package no Nerd Font, and `silere doctor` names that command.

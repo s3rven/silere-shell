@@ -122,7 +122,7 @@ AnchoredPopupState {
         separators: "spacing gaps padding dividers compact",
         widgets: "widgets show hide arrange reorder move drag add remove position place left center right tray all apps layout caps lock language window title battery wifi wi-fi internet ethernet network vpn bluetooth microphone status ram processes indicators collapse double clicks",
         workspaces: "workspaces desktops markers numbers apps icons",
-        clock: "clock time date calendar week sunday monday seconds temperature forecast",
+        clock: "clock time date calendar week sunday monday seconds temperature forecast events khal agenda appointments",
         media: "music now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
         popups: "notifications popup quiet hours do not disturb dnd critical gaming privacy",
         history: "notification history retention saved muted mute unmute apps clear limit",

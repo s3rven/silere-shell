@@ -84,6 +84,13 @@ Column {
             glyph: "󰨲"; label: "Week numbers"
             key: "calendarWeekNumbers"
         }
+        // where the calendar's events come from: told, not chosen, since khal and its calendars are set up outside
+        ControlRow {
+            passive: true
+            glyph: "󰃵"; title: "Events"
+            valueText: SystemTools.hasKhal ? "khal" : "Off"
+            status: SystemTools.hasKhal ? "Pick a day to see its events" : "Install khal to see your events"
+        }
         ToggleRow {
             glyph: "󰖕"; label: "Weather"
             // off leaves the Weather service uncreated, so only read it when on
