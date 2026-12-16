@@ -62,8 +62,9 @@ other keybind can run `silere menu`.
   each bar shows the workspaces your Hyprland rules give its screen (`workspace = 6, monitor:DP-2`), opened or not.
 - On Hyprland, rest the pointer on another workspace to see its windows beside the bar, and move along the strip to
   look through the rest. It is a still picture, taken as it opens. It stays away while you share your screen or use
-  Presentation Mode, and a window with Hyprland's `no_screen_share` rule keeps its content hidden. Preview on hover, under
-  Settings › Widgets › Workspaces, turns it off.
+  Presentation Mode, and a window with Hyprland's `no_screen_share` rule keeps its content hidden. Where Hyprland's
+  `enforce_permissions` is on, it draws each window's outline and app icon instead, so it never brings up a
+  permission prompt. Preview on hover, under Settings › Widgets › Workspaces, turns it off.
 - A crowded bar shortens window and media titles first. Compact widgets and Auto tighten under
   Settings › Bar › Spacing set the density.
 - The bar can also run down the left or right edge (Settings › Bar › Layout › Position). The clock stacks hours over
