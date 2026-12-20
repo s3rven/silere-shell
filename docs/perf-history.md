@@ -67,6 +67,8 @@ Hardware not already listed takes a new letter.
 | 1.11.1 | 2026-12-05 | A | warm | 111 MB | 224 MB | 0.9% | 21 | 60 |
 | 1.12.0 | 2026-12-09 | A | cold | 98 MB | 214 MB | 0.4% | 20 | 60 |
 | 1.12.0 | 2026-12-09 | A | warm | 112 MB | 230 MB | 0.3% | 22 | 61 |
+| 1.13.0 | 2026-12-20 | A | cold | 97 MB | 215 MB | 0.4% | 24 | 56 |
+| 1.13.0 | 2026-12-20 | A | warm | 108 MB | 227 MB | 0.3% | 24 | 56 |
 
 A dash means that release was not measured.
 
@@ -207,6 +209,14 @@ second, with a per-second median of 0.0%. The first restart's cold sample, under
 
 Raw reports: [cold](perf/1.12.0-cold.json) · [warm](perf/1.12.0-warm.json). They were collected
 from runtime commit `be64c454` with uncommitted release preparation in the tree.
+
+The 1.13.0 runs use reference-A hardware with kernel `7.3.9-2-cachyos`, Qt 6.12.1 and Quickshell 0.3.2 rebuilt
+against it, sampled 71 and 151 s after a restart, on AC. A browser and a looping script held two to three cores
+throughout; both samples read steady. The first restart's cold sample, which drew the "updated" notice, read 117 MB;
+the cold row is from a second restart. Memory is flat against 1.12.0.
+
+Raw reports: [cold](perf/1.13.0-cold.json) · [warm](perf/1.13.0-warm.json). They were collected
+from runtime commit `89a321e1` with uncommitted release preparation in the tree.
 
 ## Reference B
 
