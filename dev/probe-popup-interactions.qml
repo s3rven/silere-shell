@@ -1394,9 +1394,10 @@ Item {
         root._checkCalendarFirstOpen()
         root._checkActions()
         root._checkTray()
-        root._checkOriginRightClick()
         root._checkControlDropdown()
+        // Check the bar mask before mapping it. A nested niri without a render node can leave the bar at zero height.
         root._checkDismissal()
+        root._checkOriginRightClick()
         root._checkBarClicks()
         root._checkTraySubmenus()
         root._checkHoldsPlace()
