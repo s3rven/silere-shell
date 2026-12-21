@@ -44,7 +44,8 @@ _usage_text() {
 Usage: silere <command> [options]
 
 Control the running shell
-  menu [page]            Open or close the menu; a page opens it there
+  menu [page]            Toggle the menu, or open home, settings, notifications,
+                         playing or a Settings page (e.g. silere menu clock)
   calendar               Open or close the calendar
   quick                  Open or close quick actions
   tray                   Open the first tray app's menu
@@ -71,7 +72,8 @@ Control the running shell
   ipc <target> <fn> ...  Any call the shell answers; alone, it lists them
 
 Run and maintain
-  try                    Preview Silere in a window; your bar and settings stay as they are
+  try                    Preview in a window with separate settings. Alt+/ opens
+                         the menu. Device controls still affect this computer.
   run [--startup]        Start Silere in this terminal; --startup waits for the compositor
   run --supervised       Start through the optional user service
   service install        Install the optional service; --dry-run previews it
