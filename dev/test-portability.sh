@@ -3644,7 +3644,7 @@ test_starter_configs_read_as_wired() (
 
 test_install_starter() (
     local home="$TMP/starter-home" checkout="$TMP/starter copy" stubs="$TMP/starter-stubs" config out before compositor
-    mkdir -p "$home" "$checkout" "$stubs"
+    mkdir -p "$home/proc" "$checkout" "$stubs"
     cp -R "$ROOT/scripts" "$ROOT/examples" "$ROOT/services" "$ROOT/assets" "$ROOT/shell.qml" "$ROOT/release.json" "$checkout/"
     printf '#!/bin/sh\nexit 0\n' > "$checkout/scripts/update.sh"
     git -C "$checkout" init -q
@@ -3659,7 +3659,7 @@ test_install_starter() (
         env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u NIRI_CONFIG \
             -u SILERE_HYPR_CONFIG -u SILERE_NIRI_CONFIG HOME="$home" XDG_CONFIG_HOME="$home/config" \
             XDG_STATE_HOME="$home/state" XDG_DATA_HOME="$home/data" XDG_CACHE_HOME="$home/cache" \
-            PATH="$stubs:$PATH" bash "$checkout/scripts/install.sh" --dir "$checkout" --yes --no-start "$@" </dev/null 2>&1
+            SILERE_PROC_ROOT="$home/proc" PATH="$stubs:$PATH" bash "$checkout/scripts/install.sh" --dir "$checkout" --yes --no-start "$@" </dev/null 2>&1
     }
     for compositor in hyprland niri; do
         case "$compositor" in
