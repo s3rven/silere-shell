@@ -13,7 +13,7 @@ settings file carries its own `__version` and migrates separately.
 
 ## Releases
 
-- [1.13.0](docs/releases/1.13.0.md) — 2026-12-20
+- [1.13.0](docs/releases/1.13.0.md) — 2026-12-21
 - [1.12.0](docs/releases/1.12.0.md) — 2026-12-09
 - [1.11.2](docs/releases/1.11.2.md) — 2026-12-05
 - [1.11.1](docs/releases/1.11.1.md) — 2026-12-05
