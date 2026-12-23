@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Io
 import "../../config"
 import "../../services"
 import "../common"
@@ -385,47 +384,7 @@ SettingsCard {
     InlinePicker {
         id: _diskPicker
         open: root.active && root.openFold === "disk"
-        content: Component {
-            Column {
-                id: _storage
-                property var filesystems: []
-
-                BoundedProcess {
-                    id: _volumes
-                    command: ["df", "-Pk", "-l", "-x", "tmpfs", "-x", "devtmpfs", "-x", "squashfs", "-x", "efivarfs", "-x", "ramfs"]
-                    environment: ({ "LC_ALL": "C" })
-                    timeoutMs: 5000
-                    stdout: StdioCollector { id: _volumeOut }
-                    onExited: code => {
-                        if (_volumes.completedSuccessfully(code)) _storage.filesystems = SystemAlerts.dfRows(_volumeOut.text, 1)
-                    }
-                }
-                Component.onCompleted: _volumes.running = true
-
-                HintText {
-                    visible: _storage.filesystems.length === 0
-                    text: _volumes.running ? "Reading mounted filesystems…" : "Storage details unavailable"
-                }
-                Repeater {
-                    model: _storage.filesystems
-                    ControlRow {
-                        required property var modelData
-                        glyph: "󰋊"
-                        title: SafeText.singleLineText(modelData.mount, 160)
-                        status: modelData.avail > 0 ? root.sizeText(modelData.avail) + " free of " + root.sizeText(modelData.total)
-                            : "Full · " + root.sizeText(modelData.total) + " total"
-                        valueText: Math.round(100 * modelData.used / Math.max(1, modelData.used + modelData.avail)) + "%"
-                        passive: true
-                    }
-                }
-                ControlRow {
-                    visible: Settings.systemMonitorCommand.length > 0
-                    glyph: "󰄪"
-                    title: "Open system monitor"
-                    onActivated: root.openMonitor()
-                }
-            }
-        }
+        content: Component { VolumeList { onMonitorRequested: root.openMonitor() } }
     }
 
     InlinePicker { id: _batteryAbove; mirror: _batteryPicker }

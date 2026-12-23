@@ -149,7 +149,8 @@ Element and Discord do, still plays it: turn that off in the app.
 ## Home
 
 Click Disk in Home or the system dropdown to see usage and free space for mounted local filesystems. The list
-also offers Open system monitor when one is available.
+also offers Open system monitor when one is available. A USB drive or card has Eject on its row: it writes out what
+is left, unmounts the drive and says when you can unplug it.
 
 ### Connections
 

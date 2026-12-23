@@ -31,6 +31,7 @@ internal SettingsNav SettingsNav.qml
 internal SignInRow SignInRow.qml
 internal SunArc SunArc.qml
 internal VitalsStrip VitalsStrip.qml
+internal VolumeList VolumeList.qml
 internal VolumeRow VolumeRow.qml
 internal WifiList WifiList.qml
 internal WifiRow WifiRow.qml
