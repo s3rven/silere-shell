@@ -315,7 +315,7 @@ Item {
             if (search) search.text = "First"
             const clear = waitForControl("Clear matches", Accessible.Button)
             const heading = clear?.parent.children.find(item => item.text === "Build Manager")
-            root._check(heading && heading.width > 48 && clear.y >= heading.y + heading.height
+            root._check(heading && heading.width > 48 && clear.x >= heading.x + heading.width
                     && Math.abs(search.mapToItem(panel, 0, 0).y - searchY) < 0.5,
                 "on a narrow screen Clear matches leaves room for the heading without moving the search field")
             if (search) search.text = ""

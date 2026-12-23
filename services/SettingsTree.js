@@ -30,7 +30,7 @@ var tree = [
         { glyph: "󰂚", label: "Notifications", section: "popups",
           description: "Popups and quiet hours" },
         { glyph: "󰋚", label: "History", section: "history",
-          description: "Saved notifications and muted apps" },
+          description: "Saved notifications and app rules" },
         { glyph: "󱀅", label: "OSD",    section: "osd",
           description: "Volume and brightness feedback" },
         { glyph: "󰀦", label: "Alerts", section: "warnings",

@@ -84,7 +84,7 @@ is in Settings › Feedback:
 | mako, dunst or swaync | In Silere |
 |---|---|
 | Timeouts, position, how many show | Settings › Feedback › Notifications |
-| Rules that silence one app | Mute, on the app's page in notification history |
+| Rules that silence one app, or let it through | Popups, on the app's page in notification history: Muted or Always |
 | Do Not Disturb, `makoctl mode` | Do Not Disturb in Home or Quick actions, `silere toggle dnd`, and a daily schedule in Settings › Feedback › Notifications |
 | History, `makoctl restore` | Right-click the clock; history is kept across restarts (Keep after restart, on to start) |
 | `makoctl dismiss`, `dunstctl close` | `silere dismiss` and `silere dismiss all` |

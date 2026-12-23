@@ -722,10 +722,14 @@ Singleton {
                          privateScreen: bool, criticalBypass: bool): bool {
         return !privateScreen && ((!quiet && !fullscreen) || (critical && criticalBypass))
     }
-    // the rail's key: a sender with no name is muted from the Unknown page
+    // the rail's key: a sender with no name takes its rule from the Unknown page
+    function _ruleOf(notification): string {
+        return notification ? ShellSettings.notifAppRule(root.appKey(root.senderName(notification))) : ""
+    }
+    // an app set to Always comes through what holds the rest back, as a critical alert does; a shared screen still hides it
+    function alwaysShows(notification): bool { return root._ruleOf(notification) === "always" }
     function mutesPopup(notification): bool {
-        if (!notification || !ShellSettings.notifAppMuted(root.appKey(root.senderName(notification))))
-            return false
+        if (root._ruleOf(notification) !== "muted") return false
         return root.urgencyOf(notification) !== NotificationUrgency.Critical || !ShellSettings.notifCriticalBypass
     }
     function toggleDnd(): void { root.setDnd(!ShellSettings.dnd, 0) }
@@ -1020,11 +1024,12 @@ Singleton {
     function _retireActiveNotifications(): void { root._retireActive(null) }
 
     // do not disturb from a key, or quiet hours starting, takes the cards already up as well (GNOME and COSMIC do too),
-    // but only those that would time out anyway: a critical or resident card, or one with a reply being typed, stays
+    // but only those that would time out anyway: a critical or resident card, one from an app set to Always, or one with a reply being typed stays
     onEffectiveDndChanged: if (root.effectiveDnd) root._retireActive(e => root._keptThroughDnd(e), e => !root.isSeen(e.id))
     function _keptThroughDnd(e): bool {
         const n = e ? e.notification : null
         return !n || root.urgencyOf(n) === NotificationUrgency.Critical || n.expireTimeout === 0 || e.id === root.replyingId
+            || root.alwaysShows(n)
     }
 
     // with a keep test, only the cards it turns away go; those the missed test picks count as missed, as a silenced
@@ -1341,10 +1346,11 @@ Singleton {
                 return
             }
             const critical = root.urgencyOf(n) === NotificationUrgency.Critical
+            const always = root.alwaysShows(n)
             // expired, not dismissed: a sender may read a dismissal as the user having seen it
-            if (!root.allowsPopup(critical,
+            if (!root.allowsPopup(critical || always,
                     root.effectiveDnd, root.fullscreenSilenced || root.callSilenced,
-                    root.screenShareSilenced, ShellSettings.notifCriticalBypass)) {
+                    root.screenShareSilenced, ShellSettings.notifCriticalBypass || always)) {
                 if (root.missedOnArrival(root._archiveNotification(n, n.id, Date.now()), n.transient, root.senderName(n)))
                     root.missedCount++
                 n.expire()

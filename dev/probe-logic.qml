@@ -3229,11 +3229,11 @@ ShellRoot {
         const mutedWas = ShellSettings.notifMutedApps
         const bypassWas = ShellSettings.notifCriticalBypass
         ShellSettings.notifMutedApps = ""
-        ShellSettings.setNotifAppMuted("Team, Inc.", true)
-        ShellSettings.setNotifAppMuted("Chat", true)
-        ShellSettings.setNotifAppMuted("Chat", true)
+        ShellSettings.setNotifAppRule("Team, Inc.", "muted")
+        ShellSettings.setNotifAppRule("Chat", "muted")
+        ShellSettings.setNotifAppRule("Chat", "muted")
         root._check(ShellSettings.notifMutedAppNames.length === 2
-                && ShellSettings.notifAppMuted("Team, Inc.") && !ShellSettings.notifAppMuted("Team")
+                && ShellSettings.notifAppRule("Team, Inc.") === "muted" && ShellSettings.notifAppRule("Team") === ""
                 && ShellSettings._coerced(ShellSettings.schemaFor("notifMutedApps"), ShellSettings.notifMutedApps).ok,
             "muted app names round-trip through the stored list, commas included, without duplicates")
         ShellSettings.notifCriticalBypass = true
@@ -3250,13 +3250,30 @@ ShellRoot {
         ShellSettings.notifCriticalBypass = false
         root._check(Notifications.mutesPopup(crit),
             "without the critical bypass a muted app stays muted")
-        ShellSettings.setNotifAppMuted("Chat", false)
-        root._check(!Notifications.mutesPopup(a1) && ShellSettings.notifAppMuted("Team, Inc."),
+        ShellSettings.setNotifAppRule("Chat", "")
+        root._check(!Notifications.mutesPopup(a1) && ShellSettings.notifAppRule("Team, Inc.") === "muted",
             "unmuting one app leaves the others muted")
-        ShellSettings.setNotifAppMuted("Unknown", true)
+        ShellSettings.setNotifAppRule("Unknown", "muted")
         root._check(Notifications.mutesPopup({ appName: " ", urgency: 1 })
                 && !Notifications.mutesPopup({ appName: "Probe", urgency: 1 }),
             "muting history's Unknown page mutes the senders with no name it lists")
+        const alwaysWas = ShellSettings.notifPriorityApps
+        ShellSettings.setNotifAppRule("Chat", "always")
+        root._check(Notifications.alwaysShows(a1) && !Notifications.alwaysShows(mail) && !Notifications.mutesPopup(a1)
+                && Notifications._keptThroughDnd({ id: 1, notification: a1 })
+                && !Notifications._keptThroughDnd({ id: 1, notification: mail }),
+            "an app set to Always keeps its cards as Do Not Disturb starts, and others go")
+        ShellSettings.setNotifAppRule("Chat", "muted")
+        root._check(!Notifications.alwaysShows(a1) && Notifications.mutesPopup(a1)
+                && ShellSettings.notifPriorityAppNames.indexOf("Chat") < 0,
+            "an app holds one rule: muting it ends Always")
+        ShellSettings.setNotifAppRule("Chat", "")
+        root._check(ShellSettings.notifAppRule("Chat") === "" && !Notifications.mutesPopup(a1),
+            "Normal ends an app's rule")
+        root._check(Notifications.allowsPopup(true, true, true, false, true)
+                && !Notifications.allowsPopup(true, false, false, true, true),
+            "what comes through Do Not Disturb still never shows on a shared screen")
+        ShellSettings.notifPriorityApps = alwaysWas
         ShellSettings.notifCriticalBypass = bypassWas
         ShellSettings.notifMutedApps = mutedWas
 
@@ -9954,9 +9971,9 @@ ShellRoot {
         const savedMuted = ShellSettings.notifMutedApps
         ShellSettings.notifMutedApps = ""
         const history = sectionFor("history")
-        root._check(revealPage._keyRow(history, "notifMutedApps")?.title === "No muted apps",
+        root._check(revealPage._keyRow(history, "notifMutedApps")?.title === "No app rules",
             "search for muted apps reveals the empty state when no apps are muted")
-        ShellSettings.setNotifAppMuted("Discord", true)
+        ShellSettings.setNotifAppRule("Discord", "muted")
         const mutedRow = revealPage._keyRow(history, "notifMutedApps")
         root._check(mutedRow?.Accessible.name === "Mute popups from Discord" && mutedRow.Accessible.checked,
             "a muted app's row says what its check box does")

@@ -1,6 +1,6 @@
 {
   "version": "1.13.0",
-  "settingsSchema": 8,
+  "settingsSchema": 9,
   "quickshellMin": "0.3.2",
   "compositors": ["hyprland", "niri", "wayland"]
 }

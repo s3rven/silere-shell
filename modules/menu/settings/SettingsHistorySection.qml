@@ -6,9 +6,9 @@ Column {
     id: root
     width: parent ? parent.width : 0
 
-    // unmuting removes the row, and a list model rebuilds every row: the keyboard goes on from the row now in its place
-    function _refocusMuted(index: int): void {
-        const row = _mutedRows.count > 0 ? _mutedRows.itemAt(Math.min(index, _mutedRows.count - 1)) : _keepFor
+    // switching a rule off removes its row, and a list model rebuilds every row: the keys go on from the row now in its place
+    function _refocus(index: int): void {
+        const row = _ruleRows.count > 0 ? _ruleRows.itemAt(Math.min(index, _ruleRows.count - 1)) : _keepFor
         if (row) row.forceActiveFocus(Qt.TabFocusReason)
     }
 
@@ -47,32 +47,37 @@ Column {
         }
     }
 
-    SectionLabel { label: "MUTED APPS" }
+    SectionLabel { label: "APPS" }
     SettingsCard {
         ControlRow {
-            visible: ShellSettings.notifMutedAppNames.length === 0
+            visible: _ruleRows.count === 0
             searchKey: "notifMutedApps"
+            // with no rule at all, a search for either kind lands here
+            readonly property string key: "notifPriorityApps"
             glyph: "󰂜"
-            title: "No muted apps"
-            status: "Pick an app in the Notifications tab, then Mute"
+            title: "No app rules"
+            status: "Pick an app in the Notifications tab"
             passive: true
         }
-        // switching one off unmutes it, and the row leaves with it
+        // switching one off gives the app back the settings above, and the row leaves with it
         Repeater {
-            id: _mutedRows
-            model: ShellSettings.notifMutedAppNames
+            id: _ruleRows
+            model: ShellSettings.notifMutedAppNames.map(n => ({ name: n, rule: "muted" }))
+                .concat(ShellSettings.notifPriorityAppNames.map(n => ({ name: n, rule: "always" })))
             delegate: ToggleRow {
-                required property string modelData
+                required property var modelData
                 required property int index
-                searchKey: "notifMutedApps"
-                glyph: "󰪑"
-                label: Notifications.appLabel(modelData)
+                readonly property bool _muted: modelData.rule === "muted"
+                searchKey: _muted ? "notifMutedApps" : "notifPriorityApps"
+                glyph: _muted ? "󰪑" : "󰂞"
+                label: Notifications.appLabel(modelData.name)
+                description: _muted ? "Muted" : "Always shown"
                 checked: true
-                Accessible.name: "Mute popups from " + label
-                onToggled: nextChecked => {
+                Accessible.name: (_muted ? "Mute popups from " : "Always show popups from ") + label
+                onToggled: {
                     const refocus = activeFocus ? index : -1
-                    ShellSettings.setNotifAppMuted(modelData, nextChecked)
-                    if (refocus >= 0) Qt.callLater(root._refocusMuted, refocus)
+                    ShellSettings.setNotifAppRule(modelData.name, "")
+                    if (refocus >= 0) Qt.callLater(root._refocus, refocus)
                 }
             }
         }

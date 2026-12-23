@@ -94,6 +94,7 @@ Singleton {
     property bool   notifScreenShareSilence: true
     property bool   notifGroupThreads:   true
     property string notifMutedApps:      ""
+    property string notifPriorityApps:   ""
     property string notifPosition:       "top-right"
     property int    notifMaxVisible:     3
     property bool   notifHistoryPersistent: true
@@ -279,13 +280,13 @@ Singleton {
     }
     readonly property bool barWidgetsModified: root._barWidgetsModified()
 
-    function _trayIds(value: string): var {
+    function _encodedNames(value: string): var {
         return value.split(",").filter(s => s.length > 0).map(s => {
             try { return decodeURIComponent(s) } catch (e) { return s }
         })
     }
-    readonly property var trayHiddenIds: root._trayIds(root.trayHidden)
-    readonly property var trayPinnedIds: root._trayIds(root.trayPinned)
+    readonly property var trayHiddenIds: root._encodedNames(root.trayHidden)
+    readonly property var trayPinnedIds: root._encodedNames(root.trayPinned)
     function trayItemPinned(id: string): bool { return id.length > 0 && root.trayPinnedIds.indexOf(id) >= 0 }
     function setTrayItemPinned(id: string, pinned: bool): void {
         if (id.length === 0 || root.trayItemPinned(id) === pinned) return
@@ -330,20 +331,26 @@ Singleton {
     }
 
     // app names as notifications report them; a muted app still reaches history
-    readonly property var notifMutedAppNames: root.notifMutedApps.split(",")
-        .filter(s => s.length > 0).map(s => {
-            try { return decodeURIComponent(s) } catch (e) { return s }
-        })
+    readonly property var notifMutedAppNames: root._encodedNames(root.notifMutedApps)
+    // apps whose popups come through Do Not Disturb, quiet hours, fullscreen and calls
+    readonly property var notifPriorityAppNames: root._encodedNames(root.notifPriorityApps)
 
-    function notifAppMuted(name: string): bool {
-        return name.length > 0 && root.notifMutedAppNames.indexOf(name) >= 0
+    // one rule an app: "muted", "always", or "" for the settings everything else follows
+    function notifAppRule(name: string): string {
+        if (name.length === 0) return ""
+        return root.notifMutedAppNames.indexOf(name) >= 0 ? "muted"
+            : root.notifPriorityAppNames.indexOf(name) >= 0 ? "always" : ""
     }
-
-    function setNotifAppMuted(name: string, muted: bool): void {
-        if (name.length === 0 || root.notifAppMuted(name) === muted) return
-        const names = root.notifMutedAppNames.filter(k => k !== name)
-        if (muted) names.push(name)
-        root.notifMutedApps = names.map(k => encodeURIComponent(k)).join(",")
+    function setNotifAppRule(name: string, rule: string): void {
+        if (name.length === 0 || root.notifAppRule(name) === rule) return
+        const without = names => names.filter(k => k !== name)
+        const muted = without(root.notifMutedAppNames), always = without(root.notifPriorityAppNames)
+        if (rule === "muted") muted.push(name)
+        else if (rule === "always") always.push(name)
+        root.batch(() => {
+            root.notifMutedApps = muted.map(k => encodeURIComponent(k)).join(",")
+            root.notifPriorityApps = always.map(k => encodeURIComponent(k)).join(",")
+        })
     }
 
     function barWidgetConfiguredVisible(key: string): bool {
@@ -393,7 +400,7 @@ Singleton {
     readonly property bool firstRun: _firstRun
     readonly property string settingsError: ConfigStore.error.length > 0
         ? ConfigStore.error : _writeError.length > 0 ? _writeError : _readError
-    readonly property int _settingsVersion: 8
+    readonly property int _settingsVersion: 9
     property var _defaults: ({})
     property real _loadedVersion: _settingsVersion
     property var _futureSettings: ({})
@@ -480,6 +487,7 @@ Singleton {
         { k: "notifScreenShareSilence", t: "bool", sec: "popups", l: "Hide while sharing screen" },
         { k: "notifGroupThreads",   t: "bool", sec: "popups", l: "Group conversations" },
         { k: "notifMutedApps",      t: "re",   re: /^[A-Za-z0-9%._~!*'()-]*(,[A-Za-z0-9%._~!*'()-]+)*$/, sec: "history", l: "Muted apps" },
+        { k: "notifPriorityApps",   t: "re",   re: /^[A-Za-z0-9%._~!*'()-]*(,[A-Za-z0-9%._~!*'()-]+)*$/, sec: "history", l: "Apps always shown" },
         { k: "notifPosition",       t: "enum", vals: ["top-right", "top-left", "top-center"], sec: "popups", l: "Position" },
         { k: "notifMaxVisible",     t: "int",  min: 0, max: 20, sec: "popups", l: "Max shown" },
         { k: "notifHistoryPersistent", t: "bool", sec: "history", l: "Keep after restart" },

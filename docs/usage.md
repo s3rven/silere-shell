@@ -122,7 +122,7 @@ keyboard and pointer waits for you to come back, unless a video or a web browser
 | Middle-click an entry | Jump to the sending app |
 | Ctrl+C on a focused entry | Copy its title and text |
 | Click Clear twice | Remove the entries shown |
-| Click Mute | Hold back that app's popups |
+| Popups, on an app's page | Normal, Always (through Do Not Disturb) or Muted |
 
 Search ignores case and accents (`cafe` finds `Café`), and Search all apps widens a search that found nothing in
 one app. A notification repeated word for word keeps one row. Keep history for, under Settings › Feedback › History,
@@ -133,7 +133,8 @@ oldest one first.
 
 | To | Use |
 |---|---|
-| Hold back one app | Mute on its history page. Its popups go straight to history. Unmute there or under Muted apps in Settings › Feedback › History. |
+| Hold back one app | Popups › Muted on its history page. Its popups go straight to history. Undo it there or under Apps in Settings › Feedback › History. |
+| Let one app through | Popups › Always on its history page. Its popups show through Do Not Disturb, quiet hours, fullscreen windows and calls, but never on a shared screen or in Presentation Mode. |
 | Hold back everything | Do Not Disturb in Home or Quick actions, or `silere toggle dnd`. It can end after an hour or when quiet hours end, and Scheduled Do Not Disturb in Settings › Feedback › Notifications sets quiet hours. Let critical through decides whether critical ones still show. |
 | Let popups through during this quiet period | Pause quiet hours, in Quick actions, Do Not Disturb's options in Home, or the band at the top of notification history. The pause ends with the current quiet period; Resume quiet hours ends it early. |
 | Dismiss the popups at once | Dismiss all, shown with two or more popups, or `silere dismiss all`. History keeps them. |
@@ -250,7 +251,7 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 | | Clock | Date, time, calendar and weather |
 | | Media | Track details and visualizer |
 | Feedback | Notifications | Popups and quiet hours |
-| | History | Saved notifications and muted apps |
+| | History | Saved notifications and app rules |
 | | OSD | Volume and brightness feedback |
 | | Alerts | Battery and temperature limits |
 | System | Overview | Updates, diagnostics and recovery |
@@ -308,7 +309,7 @@ silere reset --undo             # put back what the last reset replaced
 
 A settings file that won't parse is saved aside, not discarded. A reset leaves hooks, the Matugen palette,
 autostart and the service alone. To reset by hand, stop Silere, back up `settings.json`, replace its contents
-with `{ "__version": 8 }` and start Silere again.
+with `{ "__version": 9 }` and start Silere again.
 
 ## Updates and diagnostics
 

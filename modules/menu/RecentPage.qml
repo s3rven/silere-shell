@@ -32,8 +32,8 @@ PageShell {
     onPageShown: root._touchNow()
 
     readonly property string filter: MenuState.recentFilter
-    // the app a mute applies to: the rail's pick, or the only app in history, which gets no rail to pick from
-    readonly property string _muteApp: filter.length > 0 ? filter
+    // the app a rule applies to: the rail's pick, or the only app in history, which gets no rail to pick from
+    readonly property string _ruleApp: filter.length > 0 ? filter
         : Notifications.historyApps.length === 1 ? Notifications.historyApps[0].appName : ""
     readonly property int rowCount: _filtered.count
     readonly property bool hasHistory: Notifications.historyCount > 0
@@ -315,20 +315,16 @@ PageShell {
             id: _header
             width: parent.width
             readonly property int lineHeight: Metrics.rowHeightFor(32)
-            // reserve the second line before typing, so Clear matches cannot move the search field
-            readonly property bool clearBelow: root.hasHistory && root._muteApp.length > 0
-                && width < Settings.fontSize * 20
-            height: lineHeight + (clearBelow ? lineHeight + 4 : 0)
+            height: lineHeight
 
             ShellText {
                 id: _headerTitle
                 anchors.left: parent.left
                 y: (_header.lineHeight - height) / 2
                 width: Math.max(1, Math.min(implicitWidth,
-                    (_muteButton.visible ? _muteButton.x - 10
-                        : _clearButton.revealed && !_header.clearBelow ? _clearButton.x - 10 : _header.width)
+                    (_clearButton.revealed ? _clearButton.x - 10 : _header.width)
                     - (root.rowCount > 0 ? _countChip.width + 9 : 0)))
-                text: root._muteApp.length > 0 ? Notifications.appLabel(root._muteApp) : "Notifications"
+                text: root._ruleApp.length > 0 ? Notifications.appLabel(root._ruleApp) : "Notifications"
                 color: Theme.text
                 font.pixelSize: Settings.fontSize + 4
                 font.weight: Font.DemiBold
@@ -355,76 +351,6 @@ PageShell {
                     color: Theme.withAlpha(Theme.text, 0.82)
                     font.pixelSize: Settings.fontMicro
                     font.weight: Font.DemiBold
-                }
-            }
-
-            // muting belongs to one app: the rail's pick, or the only one there is
-            Rectangle {
-                id: _muteButton
-                readonly property bool muted: ShellSettings.notifAppMuted(root._muteApp)
-                readonly property bool _interactive: visible && enabled
-                visible: root._muteApp.length > 0
-                readonly property bool besideClear: _clearButton.revealed && !_header.clearBelow
-                anchors.right: besideClear ? _clearButton.left : parent.right
-                anchors.rightMargin: besideClear ? 8 : 0
-                anchors.verticalCenter: _headerTitle.verticalCenter
-                width: _muteRow.implicitWidth + 20
-                height: Metrics.rowHeightFor(30)
-                radius: Theme.radiusControl
-                antialiasing: true
-                color: _muteTap.pressed ? Theme.blend(Theme.menuControl, Theme.accent, 0.20)
-                    : _muteButton.muted ? Theme.blend(Theme.menuControl, Theme.accent, 0.12)
-                    : _muteHover.hovered ? Theme.blend(Theme.menuControl, Theme.subtext, 0.16)
-                    : Theme.menuControl
-                ColorFade on color {}
-
-                function toggle(): void {
-                    if (_muteButton._interactive)
-                        ShellSettings.setNotifAppMuted(root._muteApp, !_muteButton.muted)
-                }
-
-                OutlineBorder {
-                    radius: _muteButton.radius
-                    outlineColor: _muteButton.muted ? Theme.withAlpha(Theme.accent, 0.42)
-                        : _muteHover.hovered ? Theme.menuControlLineHot : Theme.menuControlLine
-                    ColorFade on outlineColor {}
-                }
-
-                Accessible.role: Accessible.CheckBox
-                Accessible.name: "Mute popups from " + Notifications.appLabel(root._muteApp)
-                Accessible.description: "Notifications still reach history"
-                Accessible.checkable: true
-                Accessible.checked: _muteButton.muted
-                Accessible.focusable: _muteButton._interactive
-                Accessible.onPressAction: _muteButton.toggle()
-                Accessible.onToggleAction: _muteButton.toggle()
-                KeyboardFocus { interactive: _muteButton._interactive; onActivated: _muteButton.toggle() }
-
-                HoverHandler { id: _muteHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { id: _muteTap; onTapped: _muteButton.toggle() }
-
-                Row {
-                    id: _muteRow
-                    anchors.centerIn: parent
-                    spacing: 4
-
-                    ShellText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: _muteButton.muted ? "󰪑" : "󰂜"
-                        color: _muteButton.muted ? Theme.accentInk
-                            : _muteHover.hovered ? Theme.withAlpha(Theme.text, 0.88)
-                            : Theme.menuTextDetail
-                        font.pixelSize: Settings.fontSize
-                        ColorFade on color {}
-                    }
-                    ShellText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: _muteButton.muted ? "Muted" : "Mute"
-                        color: _muteButton.muted || _muteHover.hovered
-                            ? Theme.withAlpha(Theme.text, 0.88) : Theme.withAlpha(Theme.text, 0.76)
-                        font.pixelSize: Settings.fontCaption
-                        ColorFade on color {}
-                    }
                 }
             }
 
@@ -536,10 +462,47 @@ PageShell {
             }
         }
 
+        // how this app's popups behave; held while it folds, so the chips do not flip to the next page's app
+        CollapsibleSection {
+            id: _ruleNote
+            property string _app: ""
+            readonly property string _rule: ShellSettings.notifAppRule(_ruleNote._app)
+            readonly property string _picked: root._ruleApp
+            on_PickedChanged: if (_picked.length > 0) _app = _picked
+            anchors.top: _silenceNote.bottom
+            expanded: root._ruleApp.length > 0
+
+            Item {
+                width: parent.width
+                height: _ruleCard.height + 8
+
+                SettingsCard {
+                    id: _ruleCard
+                    y: 8
+                    ChoiceChipRow {
+                        glyph: _ruleNote._rule === "muted" ? "󰪑" : _ruleNote._rule === "always" ? "󰂞" : "󰂜"
+                        label: "Popups"
+                        currentValue: _ruleNote._rule
+                        model: [
+                            { value: "",       label: "Normal" },
+                            { value: "always", label: "Always" },
+                            { value: "muted",  label: "Muted" }
+                        ]
+                        onChosen: rule => ShellSettings.setNotifAppRule(_ruleNote._app, rule)
+                    }
+                    HintText {
+                        visible: _ruleNote._rule.length > 0
+                        text: _ruleNote._rule === "muted" ? "Straight to history, without a popup."
+                            : "Shown through Do Not Disturb, quiet hours, fullscreen and calls."
+                    }
+                }
+            }
+        }
+
         Rectangle {
             id: _searchBox
             width: Math.max(1, parent.width - (root._showAppsButton ? _appsButton.width + 8 : 0))
-            anchors.top: _silenceNote.bottom
+            anchors.top: _ruleNote.bottom
             anchors.topMargin: root.hasHistory ? 8 : 0
             visible: root.hasHistory
             height: root.hasHistory ? Metrics.rowHeightFor(36) : 0

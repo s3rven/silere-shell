@@ -125,7 +125,7 @@ AnchoredPopupState {
         clock: "clock time date calendar week sunday monday seconds temperature forecast events khal agenda appointments",
         media: "music now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
         popups: "notifications popup quiet hours do not disturb dnd critical gaming privacy",
-        history: "notification history retention saved muted mute unmute apps clear limit",
+        history: "notification history retention saved muted mute unmute apps priority allow always breakthrough through clear limit",
         osd: "on screen display volume sound audio speaker brightness feedback popup integrated floating",
         warnings: "battery cpu temperature hot overheating critical alerts threshold disk storage space full",
         updates: "updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems"
