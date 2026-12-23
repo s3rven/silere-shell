@@ -14,7 +14,10 @@ ControlRow {
     title: "Bluetooth"
     status: serviceOff ? "Bluetooth service off"
         : Bluetooth.hardBlocked ? "Blocked by the hardware switch"
-        : Bluetooth.enabled ? Bluetooth.statusText : ""
+        : !Bluetooth.enabled ? ""
+        // a tile cuts the line short, and a headset's charge says more than the end of its name
+        : tile && Bluetooth.connectedCount === 1 && Bluetooth.connectedBattery >= 0
+            ? Bluetooth.connectedBattery + "% · " + Bluetooth.statusText.replace(/ · [0-9]+%$/, "") : Bluetooth.statusText
     statusColor: Bluetooth.hardBlocked || serviceOff ? Theme.warning
         : Bluetooth.enabled && Bluetooth.connectedCount === 0 ? Theme.menuTextDetail
         : Bluetooth.enabled && Bluetooth.connectedCount === 1 && Bluetooth.connectedBattery >= 0
