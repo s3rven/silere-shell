@@ -27,9 +27,6 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
-- Home shows Wi-Fi, Bluetooth, Night Light, Do Not Disturb, Keep Awake and Power Mode as tiles, two to a line, lit
-  while on. Click a tile to switch it; its arrow unfolds the same list as before across the page. Home is about a
-  fifth shorter and no longer scrolls on a 1080p laptop at 150%.
 - Now Playing shows a low tile with the app's icon while a track has no cover, in place of a full empty square.
 - With the power list open, the page behind it dims as one piece; only some of its rows did.
 - Quick actions put the capture tools on one row (Shot, Record, + Sound, Color and Text) in place of five, so the

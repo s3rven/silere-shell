@@ -149,9 +149,6 @@ Element and Discord do, still plays it: turn that off in the app.
 
 ## Home
 
-Wi-Fi, Bluetooth, Night Light, Do Not Disturb, Keep Awake and Power Mode are tiles, lit while they are on; Ethernet and
-a VPN get one where there is one. Click a tile to switch it, and its arrow for the networks, devices or choices.
-
 Click Disk in Home or the system dropdown to see usage and free space for mounted local filesystems. The list
 also offers Open system monitor when one is available. A USB drive or card has Eject on its row: it writes out what
 is left, unmounts the drive and says when you can unplug it.

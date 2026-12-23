@@ -6,7 +6,6 @@ PageShell          1.0 PageShell.qml
 PageLoader         1.0 PageLoader.qml
 PackageRows        1.0 PackageRows.qml
 SettingsCard       1.0 SettingsCard.qml
-TilePicker         1.0 TilePicker.qml
 
 # rows and inputs
 ArmConfirm      1.0 ArmConfirm.qml

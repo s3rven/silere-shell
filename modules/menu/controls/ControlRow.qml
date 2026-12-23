@@ -27,16 +27,9 @@ MenuRow {
     property bool   passive:      false
     property bool   valueIsAction: false
     property int    badgeCount:   0
-    // half a page wide, for Home's grid: its own card, lit while on in the switch's place, each text on one line so a
-    // line of tiles keeps one height
-    property bool   tile:         false
-    // what a tile needs for its title whole: the page gives each a line of its own once two no longer fit
-    readonly property int tileNeeds: Math.ceil(_titleText.implicitWidth) + 11 + Metrics.glyphSlotWidth + 8 + 22
-    readonly property string _detail: !root.tile || root.status.length > 0 ? root.status
-        : root.valueText.length > 0 ? root.valueText : !root.showSwitch ? "" : root.active ? "On" : "Off"
 
-    rowHovered:     _hover.hovered && !root.tile
-    rowPressed:     _tap.pressed && !root.tile
+    rowHovered:     _hover.hovered
+    rowPressed:     _tap.pressed
     rowInteractive: root._canTap
 
     signal activated()
@@ -95,36 +88,7 @@ MenuRow {
     Accessible.checked: root.showSwitch && root.active
     Accessible.onPressAction: root._activate()
     Accessible.onToggleAction: if (root.showSwitch) root._activate()
-    KeyboardFocus {
-        interactive: root._canTap
-        radius: root.tile ? Theme.radiusCard : Theme.radiusControl
-        onActivated: root._activate()
-    }
-
-    Rectangle {
-        visible: root.tile
-        anchors.fill: parent
-        z: -1
-        radius: Theme.radiusCard
-        antialiasing: true
-        color: Theme.menuCard
-
-        Rectangle {
-            anchors.fill: parent
-            radius: parent.radius
-            antialiasing: true
-            readonly property bool _hot: _hover.hovered && root._canTap
-            readonly property bool _down: _tap.pressed && root._canTap
-            color: root.active ? Theme.withAlpha(root.accentColor, (_down ? 0.24 : _hot ? 0.19 : 0.14) * (ShellSettings.highContrast ? 1.5 : 1))
-                : Theme.withAlpha(Theme.text, _down ? 0.07 : _hot ? 0.035 : 0)
-            ColorFade on color {}
-        }
-        OutlineBorder {
-            radius: parent.radius
-            outlineColor: root.active ? Theme.controlLineActive(root.accentColor) : Theme.menuCardBorder
-            ColorFade on outlineColor {}
-        }
-    }
+    KeyboardFocus { interactive: root._canTap; onActivated: root._activate() }
 
     HoverHandler { id: _hover; cursorShape: root._canTap ? Qt.PointingHandCursor : Qt.ArrowCursor }
     TapHandler {
@@ -140,7 +104,7 @@ MenuRow {
     Item {
         id: _iconSlot
         anchors.left:           parent.left
-        anchors.leftMargin:     root.tile ? 11 : 14
+        anchors.leftMargin:     14
         anchors.verticalCenter: parent.verticalCenter
         width: Metrics.glyphSlotWidth; height: 18
 
@@ -229,28 +193,26 @@ MenuRow {
     Column {
         id: _textCol
         anchors.left:           _iconSlot.right
-        anchors.leftMargin:     root.tile ? 8 : 10
+        anchors.leftMargin:     10
         anchors.right:          _rightSlot.left
-        anchors.rightMargin:    root.tile ? 0 : 10
+        anchors.rightMargin:    10
         anchors.verticalCenter: parent.verticalCenter
         spacing: 1
 
         ShellText {
-            id: _titleText
             width:          parent.width
             text:           root.title
             color:          root.active ? Theme.text : Theme.withAlpha(Theme.text, 0.85)
             font.pixelSize: Settings.fontSize
             font.weight:    Font.DemiBold
-            wrapMode:       root.tile ? Text.NoWrap : Text.WrapAtWordBoundaryOrAnywhere
-            elide:          root.tile ? Text.ElideRight : Text.ElideNone
+            wrapMode:       Text.WrapAtWordBoundaryOrAnywhere
             ColorFade on color {}
         }
 
         ShellText {
-            visible:        root._detail.length > 0
+            visible:        root.status.length > 0
             width:          parent.width
-            text:           root._detail
+            text:           root.status
             color:          root.statusColor.a > 0
                 ? Theme.withAlpha(Theme.mix(root.statusColor, Theme.text,
                     ShellSettings.highContrast ? 0.22 : 0.10), 0.94)
@@ -258,8 +220,7 @@ MenuRow {
                               : Theme.menuTextDetail
             font.pixelSize: Settings.fontCaption
             font.weight:    Font.Medium
-            wrapMode:       root.tile ? Text.NoWrap : Text.WrapAtWordBoundaryOrAnywhere
-            elide:          root.tile ? Text.ElideRight : Text.ElideNone
+            wrapMode:       Text.WrapAtWordBoundaryOrAnywhere
             ColorFade on color {}
         }
     }
@@ -267,18 +228,17 @@ MenuRow {
     Item {
         id: _rightSlot
         anchors.right:          parent.right
-        anchors.rightMargin:    root.tile ? 2 : 12
+        anchors.rightMargin:    12
         anchors.verticalCenter: parent.verticalCenter
         height: root.height
-        readonly property real _chevronW: _chevron.visible ? _chevron.width + (root.tile ? 0 : 8) : 0
+        readonly property real _chevronW: _chevron.visible ? _chevron.width + 8 : 0
         // the label's own layout, not TextMetrics: distance-field text measures wider than hinted metrics
         readonly property real _valNatural: Math.ceil(_valText.implicitWidth)
         // the title names the setting and the value only qualifies it, so a long value
         // gives way first: 42 of label inset + 22 of margins + the same 96 label floor
         // SelectRow reserves. Uncapped, the value took its full width and elided the title
         readonly property real _valMax: Math.max(0, root.width - 160 - _chevronW)
-        readonly property real _ctrlW: root.tile ? 0
-            : root.showSwitch || root.reserveSwitchSlot ? 36
+        readonly property real _ctrlW: root.showSwitch || root.reserveSwitchSlot ? 36
             : root.valueText.length === 0 ? 0
             : root.width <= 0 ? _valNatural
             : Math.min(_valNatural, _valMax)
@@ -286,7 +246,7 @@ MenuRow {
 
         ToggleSwitch {
             id: _switch
-            visible: root.showSwitch && !root.tile
+            visible: root.showSwitch
             anchors.right:          parent.right
             anchors.verticalCenter: parent.verticalCenter
             checked:     root.active
@@ -298,7 +258,7 @@ MenuRow {
 
         ShellText {
             id: _valText
-            visible: !root.showSwitch && !root.tile && root.valueText.length > 0
+            visible: !root.showSwitch && root.valueText.length > 0
             anchors.right:          parent.right
             anchors.verticalCenter: parent.verticalCenter
             width:          _rightSlot._ctrlW
@@ -317,9 +277,9 @@ MenuRow {
         Item {
             id: _chevron
             visible: root.expandable
-            width:  root.expandable ? (root.tile ? 20 : 24) : 0
+            width:  root.expandable ? 24 : 0
             height: parent.height
-            readonly property bool _beside: !root.tile && (root.showSwitch || root.reserveSwitchSlot || root.valueText.length > 0)
+            readonly property bool _beside: root.showSwitch || root.reserveSwitchSlot || root.valueText.length > 0
             anchors.right: _beside ? undefined : parent.right
             x: _beside
                 ? parent.width - _rightSlot._ctrlW - 8 - width

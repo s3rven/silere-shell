@@ -11875,41 +11875,24 @@ ShellRoot {
             home._btAvailable = false
             home._btServiceOff = true
             const btRow = root._findTrayNode(home, item => item.title === "Bluetooth" && item.expandable !== undefined)
-            root._check(btRow && btRow.visible && btRow.status === "Bluetooth service off" && !btRow.available,
-                "an adapter with bluetooth.service stopped keeps Home's Bluetooth tile, saying why it is off")
+            root._check(home._connShown && btRow && btRow.visible && btRow.status === "Bluetooth service off" && !btRow.available,
+                "an adapter with bluetooth.service stopped keeps Home's Bluetooth row, saying why its switch is off")
             home._btServiceOff = false
             Vpn.profiles = []
             Vpn._listError = ""
             Vpn._actionError = ""
             home._wiredShown = true
-            const tiles = root._findTrayNode(home, item => item.objectName === "homeTiles")
-            const titles = () => tiles.shown.map(t => t.title)
-            const wiredOnlyShown = titles()[0] === "Ethernet"
+            const wiredOnlyShown = home._connShown && home._wiredShown
             home._wiredShown = false
-            const emptyHidden = titles().indexOf("Ethernet") < 0 && titles().indexOf("Wi-Fi") < 0
-                && titles().indexOf("Bluetooth") < 0 && titles().indexOf("VPN") >= 0 === Network.hasVpn
+            const cardHasRow = Network.hasVpn || home._signInShown
+            const emptyHidden = home._connShown === cardHasRow && home._vpnShown === Network.hasVpn
             Vpn.profiles = [{ uuid: "probe-uuid", name: "Probe VPN", active: false }]
-            const savedShown = titles().indexOf("VPN") >= 0 === (Network.hasVpn || Vpn.available)
-            // however many are left: two to a line on one grid, an odd last one across the whole line, none overlapping
-            let laid = tiles.columns === 2
-            for (let n = 0; n < 2; n++) {
-                home._wiredShown = n === 1
-                const list = tiles.shown
-                list.forEach((t, i) => {
-                    const last = i === list.length - 1
-                    laid = laid && t.x === (i % 2 === 0 ? 0 : tiles.width - tiles.tileW)
-                        && t.width === (last && i % 2 === 0 ? tiles.width : tiles.tileW)
-                        && t.y === Math.floor(i / 2) * (tiles.tileH + tiles.gap)
-                })
-                laid = laid && tiles.height === Math.ceil(list.length / 2) * (tiles.tileH + tiles.gap) - tiles.gap
-            }
-            home._wiredShown = false
-            root._check(laid, "Home's tiles keep one grid whichever of them there are")
+            const savedShown = home._connShown === (cardHasRow || Vpn.available) && home._vpnShown === home._connShown
             Vpn.profiles = vpnWas.profiles
             Vpn._listError = vpnWas.list
             Vpn._actionError = vpnWas.action
             root._check(wiredOnlyShown && emptyHidden && savedShown,
-                "Home shows a tile for Ethernet, each radio and the VPN only where there is one")
+                "Home keeps Connectivity for Ethernet alone and hides it when there are no links, radios or VPNs")
             home._btServiceOff = Qt.binding(() => Bluetooth.serviceOff)
             home._wifiAvailable = true
             home._togglePicker("wifi")

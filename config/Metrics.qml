@@ -19,11 +19,6 @@ Singleton {
     readonly property int menuContentGrowth: root.snap4Up(
         388 * Math.max(0, ShellSettings.uiScale / 1.15 - 1))
 
-    // the Home pane is 332 wide at the stock type; it widens until two tiles seat "Do Not Disturb" whole beside their icon
-    // and arrow (41 of insets), which the growth above reaches only near 150%
-    readonly property int homeGrowth: Math.max(root.menuContentGrowth,
-        2 * root.snap4Up(14 * 0.6 * Settings.fontSize + root.glyphSlotWidth + 41) + 8 - 332)
-
     function widgetGapFor(compact: bool): int {
         return compact ? Math.max(3, Math.round(ShellSettings.barSpacing * 0.5))
                        : ShellSettings.barSpacing
