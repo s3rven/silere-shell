@@ -11614,7 +11614,16 @@ ShellRoot {
         root._check(loadedClean && brokenPage.status === Loader.Error && brokenPage.failed === true,
             "a page loader reports a page that failed to load, and not one that loaded")
         if (brokenPage) brokenPage.destroy()
+        const artWas = Media.stableArtUrl
         const mediaPageComponent = Qt.createComponent("modules/menu/MediaPage.qml")
+        Media.stableArtUrl = ""
+        const barePage = mediaPageComponent.status === Component.Ready
+            ? mediaPageComponent.createObject(root, { width: 332, active: false, powerOpen: false }) : null
+        const bareCover = root._findTrayNode(barePage, item => item._useA !== undefined && item._shown !== undefined)
+        root._check(bareCover !== null && bareCover.width === 332 && bareCover.height === 140,
+            "a track with no cover gets a low tile across the page, not an empty square")
+        barePage?.destroy()
+        Media.stableArtUrl = "file:///silere-probe-cover.png"
         const mediaPage = mediaPageComponent.status === Component.Ready
             ? mediaPageComponent.createObject(root, { width: 332, active: false, powerOpen: false }) : null
         root._check(mediaPage !== null && mediaPage.implicitHeight > 332,
@@ -11636,6 +11645,7 @@ ShellRoot {
                 "on a short screen the now playing cover gives up height so the controls stay in view: "
                 + shortSide + " + " + besideCover)
         }
+        Media.stableArtUrl = artWas
         const barsWas = Media.barHeights
         Media.barHeights = [0.4, 0.6]
         root._check(Media.loudness() === -1 && mediaPage !== null && !mediaPage._swellClient

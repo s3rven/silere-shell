@@ -193,9 +193,15 @@ PageShell {
             readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
             readonly property int _decode: Math.ceil(width * _dpr)
             readonly property real _shown: Math.max(_artA.opacity, _artB.opacity)
+            // with no picture to show, a low tile: the app's mark in a full square was the emptiest thing in the menu
+            readonly property bool _bare: Media.stableArtUrl.length === 0 && _cover._shown < 0.01
             x: Math.round((parent.width - width) / 2)
-            width: root._coverSide
-            height: width
+            width: _bare ? parent.width : root._coverSide
+            height: _bare ? Math.min(root._coverSide, Metrics.snap4(parent.width * 0.42)) : width
+            MotionBehavior on height {
+                gate: root._motionOk
+                NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic }
+            }
             radius: Theme.radiusCard
             color: _appMark.shown ? Theme.blend(Theme.menuControl, Theme.accent, 0.10) : Theme.menuControl
 
@@ -290,20 +296,22 @@ PageShell {
                 visible: opacity > 0.01
                 text: Media.metadataPrivacyProtected ? "󰌾" : "󰝚"
                 color: Theme.withAlpha(Theme.subtext, 0.45)
-                font.pixelSize: Math.round(_cover.width * 0.22)
+                font.pixelSize: Math.round(_cover.height * (_cover._bare ? 0.36 : 0.22))
             }
             ShellIcon {
                 id: _appMark
                 readonly property bool shown: status === Image.Ready
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: _cover._bare && _artOffNote.visible ? -18 : 0
                 anchors.alignWhenCentered: false
-                side: Math.round(_cover.width * 0.3)
+                side: Math.round(_cover.height * (_cover._bare ? 0.42 : 0.3))
                 opacity: 1 - _cover._shown
                 visible: opacity > 0.01
                 asyncSource: Media.metadataPrivacyProtected ? "" : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
             }
             // the app's mark alone read as a missing cover; the setting that shows it is a click away
             ActionButton {
+                id: _artOffNote
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 10
