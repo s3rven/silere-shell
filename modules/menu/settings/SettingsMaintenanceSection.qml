@@ -310,6 +310,7 @@ Column {
                     // TapHandler fires once per tap, so a double-click would arm and confirm in one gesture
                     if (age < Metrics.confirmGuardMs) return
                     root._disarm()
+                    Looks.remember()
                     ShellSettings.resetToDefaults()
                 } else {
                     root._armed = true
@@ -328,7 +329,7 @@ Column {
             }
         }
         HintText {
-            text: "Wallpaper colors and notification history are kept. In a terminal, silere reset also repairs edited files and clears caches."
+            text: "Wallpaper colors, notification history and your looks are kept, this one as Previous. In a terminal, silere reset also repairs edited files and clears caches."
         }
     }
     SectionLabel {

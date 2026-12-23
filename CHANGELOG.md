@@ -15,7 +15,7 @@ settings file carries its own `__version` and migrates separately.
 
 - Looks, at the top of Settings › Appearance › Theme: Silere, Docked, Glass and Sharp change the bar's shape and
   surfaces in one click, each drawn as a small preview. Save this keeps your own, colours included, and Previous
-  always holds what you had before trying one. `silere look <name>` switches from a terminal or a keybind.
+  always holds what you had before trying one, or before restoring the defaults. `silere look <name>` switches from a terminal or a keybind.
 - Popups on an app's page in notification history now has three choices: Normal, Muted, and Always, which shows that
   app through Do Not Disturb, quiet hours, fullscreen windows and calls. A shared screen still hides it.
 - The Disk list in Home and the system dropdown ejects USB drives and cards: click one, and it says when it can be

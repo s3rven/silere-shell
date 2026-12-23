@@ -69,15 +69,20 @@ Singleton {
             && (root.holds(values, base) || root.shipped.some(l => root.holds(values, Object.assign({}, base, l.values)))))
     }
 
-    function apply(look): void {
-        if (!look || !ShellSettings.ready) return
-        const before = root.current()
-        if (root.holds(before, look.values)) return
-        const keep = root._worthKeeping(before)
-        ShellSettings.applyValues(look.values)
-        if (!keep) return
-        root.previous = before
+    // before anything replaces the whole appearance: another look, or restoring the defaults
+    function remember(): void {
+        const now = root.current()
+        if (!root._worthKeeping(now)) return
+        root.previous = now
         _store.flush(false)
+    }
+
+    function apply(look): void {
+        if (!look || !ShellSettings.ready || root.holds(root.current(), look.values)) return
+        // read first: Previous is itself a look to go back to, and remembering replaces it
+        const values = look.values
+        root.remember()
+        ShellSettings.applyValues(values)
     }
 
     function _freeName(): string {

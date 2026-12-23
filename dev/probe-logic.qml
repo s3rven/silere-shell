@@ -8613,6 +8613,9 @@ ShellRoot {
         root._check(Looks.save("Glass") === "" && Looks.error.length > 0 && Looks.save("Previous") === ""
                 && Looks.save("a\u0007b") === "" && Looks.save("x".repeat(25)) === "" && Looks.saved.length === 1,
             "a look cannot take a shipped look's name, Previous, or one that cannot be shown")
+        ShellSettings.barRadius = 5
+        Looks.remember()
+        root._check(Looks.previous?.barRadius === 5, "restoring the defaults leaves the appearance it replaced in Previous")
         ShellSettings.barRadius = 3
         root._check(Looks.save("MINE") === "Mine" && Looks.saved.length === 1 && Looks.saved[0].values.barRadius === 3,
             "saving under a name in use updates that look")
