@@ -13,7 +13,7 @@ silere set osdTimeout 3000   # change a setting
 
 | command | does |
 |---|---|
-| `silere menu [page]` | opens or closes the menu; `home`, `settings`, `notifications` or `playing` opens it on that tab, and any other word on that [Settings page](#settings-page-names) |
+| `silere menu [page]` | opens or closes the menu; `home`, `settings`, `notifications` or `playing` opens it on that tab, `power` on the power list with Lock selected, and any other word on that [Settings page](#settings-page-names) |
 | `silere calendar`, `silere quick`, `silere tray` | open or close the calendar, quick actions, or the first tray app's menu |
 | `silere toggle <name>` | flips `dnd`, `wifi`, `bluetooth`, `airplane`, `night-light`, `keep-awake`, `presentation` or `power-mode` (to the next profile), or any true/false setting; alone, it lists the names |
 | `silere volume [up\|down\|mute\|next\|0-100]` | steps, mutes or sets the output volume, or moves to the next output; alone, it prints the level |
@@ -79,6 +79,7 @@ cannot use the arguments.
 |---|---|---|
 | `menu toggle` | the menu | `silere menu` |
 | `menu tab <n>` | the menu on `0` Home, `1` Settings, `2` Notifications or `3` Now Playing, while the media widget shows a track | `silere menu home` |
+| `menu power` | the menu's power list, with Lock selected; again closes it | `silere menu power` |
 | `menu settings <name>` | Settings on one page, named as below | `silere menu <name>` |
 | `calendar toggle` | the calendar | `silere calendar` |
 | `quickActions toggle` | quick actions | `silere quick` |
@@ -91,9 +92,6 @@ nothing: it lets a screenshot tool trigger the underline's flash without the fol
 
 Everything on the quick actions panel also answers on its own, so a keybind can flip one without the panel. The
 on-screen display says what it did, or why it could not; setting one (`silere set wifi off`) shows nothing.
-`silere toggle <name>` reaches each by its plain name, and `silere get <name>` and `silere set <name> on` read or
-set one without flipping it (`silere set keep-awake on`, `silere set power-mode performance`). `dnd` there stays the
-Do Not Disturb setting, which takes `on` and `off` too.
 `silere toggle <name>` reaches each by its plain name, and `silere get <name>` and `silere set <name> on` read or
 set one without flipping it (`silere set keep-awake on`, `silere set power-mode performance`). `dnd` there stays the
 Do Not Disturb setting, which takes `on` and `off` too.

@@ -35,6 +35,13 @@ Item {
         rail.menu.powerOpen = false
     }
 
+    // the power key lands on Lock, the one action there that takes nothing with it
+    function focusPowerList(): void {
+        const lock = _powerRailLoader.item?.lockRow ?? null
+        const row = lock && lock.enabled ? lock : lock?.nextItemInFocusChain(true)
+        if (rail.menu.powerOpen && row) row.forceActiveFocus(Qt.TabFocusReason)
+    }
+
     // the right arrow on a tab: its docked section or app list first, else the page's first control. A tab just
     // switched to loads and fades its page in first, and the tab chain skips a page not yet shown (wrapping to Home), so
     // this tries again on a short beat while the keys are still on the rail

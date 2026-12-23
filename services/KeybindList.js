@@ -47,6 +47,7 @@ function chord(modmask, key) {
 var silereCalls = {
     "menu toggle": "Open or close the Silere menu",
     "menu close": "Close the Silere menu",
+    "menu power": "Open or close the power menu",
     "calendar toggle": "Open or close the calendar",
     "calendar close": "Close the calendar",
     "quickActions toggle": "Open or close quick actions",
@@ -93,6 +94,7 @@ var menuTabs = ["Home", "Settings", "Notifications", "Now Playing"]
 // shortCall reads them back, as the launcher does
 var shortForms = {
     "menu toggle": "menu",
+    "menu power": "menu power",
     "calendar toggle": "calendar",
     "quickActions toggle": "quick",
     "tray toggle": "tray",
@@ -129,7 +131,7 @@ function shortCall(verb, word, extra) {
     switch (verb) {
     case "menu":
         if (!has) return "menu toggle"
-        if (w === "close") return "menu close"
+        if (w === "close" || w === "power") return "menu " + w
         if (w === "settings" && extra) return "menu settings " + extra
         if (menuWords.hasOwnProperty(w)) return "menu tab " + menuWords[w]
         return "menu settings " + word
@@ -154,6 +156,8 @@ function shortCall(verb, word, extra) {
         return !has ? "notifications dismiss" : String(word) === "all" ? "notifications dismissAll" : ""
     case "lock":
         return !has ? "session lock" : w === "sleep" ? "session lockAndSleep" : ""
+    case "look":
+        return has && w !== "save" && w !== "remove" && w !== "list" ? "looks apply " + word : ""
     case "brightness":
         return w === "up" || w === "down" ? "brightness " + w : ""
     case "media":
@@ -169,7 +173,7 @@ function silereCall(command) {
     var c = String(command || "")
     var m = /(?:^|[\s;&|/("'])silere['"]?\s+ipc\s+(?!call\s)([A-Za-z]+)\s+([A-Za-z]+)(?:\s+([^\s;&|"')]+))?/.exec(c)
     if (!m) {
-        var s = /(?:^|[\s;&|/("'])silere['"]?\s+(menu|calendar|quick|quick-actions|tray|toggle|volume|mic|dismiss|lock|media|brightness)(?=$|[\s;&|"')])(?:[ \t]+([^\s;&|"')]+))?(?:[ \t]+([^\s;&|"')]+))?/.exec(c)
+        var s = /(?:^|[\s;&|/("'])silere['"]?\s+(menu|calendar|quick|quick-actions|tray|toggle|volume|mic|dismiss|lock|media|brightness|look)(?=$|[\s;&|"')])(?:[ \t]+([^\s;&|"')]+))?(?:[ \t]+([^\s;&|"')]+))?/.exec(c)
         if (s) return shortCall(s[1], s[2], s[3])
     }
     // a quickshell call names Silere in its config or path; other shells' targets can share these names
@@ -185,6 +189,7 @@ function silereLabel(call) {
     if (silereCalls[key]) return silereCalls[key]
     if (key === "menu tab" && menuTabs[Number(words[2])]) return "Open the menu on " + menuTabs[Number(words[2])]
     if (key === "menu settings" && words.length > 2) return "Open Settings on " + words[2]
+    if (key === "looks apply" && words.length > 2) return "Switch to the " + words[2] + " look"
     return ""
 }
 
@@ -406,6 +411,7 @@ function filter(rows, query) {
 // is offered. A global shortcut answers without starting a process, so the menu and tray use one when the shell owns them
 var suggestions = [
     { call: "menu toggle", glyph: "󰍜", global: "silere:menu", keys: [[64, "slash"], [64, "backslash"], [72, "M"]] },
+    { call: "menu power", glyph: "󰐥", keys: [[64, "Escape"], [72, "Escape"], [68, "Escape"]] },
     { call: "quickActions toggle", glyph: "󰒓", keys: [[64, "A"], [72, "A"], [65, "A"]] },
     { call: "calendar toggle", glyph: "󰃭", keys: [[72, "C"], [68, "C"], [72, "D"]] },
     { call: "quickActions dnd", glyph: "󰂛", keys: [[72, "N"], [68, "N"], [72, "D"]] },

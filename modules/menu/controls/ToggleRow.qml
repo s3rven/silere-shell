@@ -65,8 +65,9 @@ MenuRow {
         NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic }
     }
 
-    readonly property real _controlOpacity: root.enabled && root.available
-        ? 1.0 : (root.enabled && root.checked ? 0.72 : Theme.disabledOpacity)
+    readonly property bool _reachable: root.enabled || MenuState.powerShown
+    readonly property real _controlOpacity: root._reachable && root.available
+        ? 1.0 : (root._reachable && root.checked ? 0.72 : Theme.disabledOpacity)
     opacity: root._showDependsNote ? 1.0 : root._controlOpacity
     MotionBehavior on opacity {NumberAnimation { duration: Motion.medium } }
 

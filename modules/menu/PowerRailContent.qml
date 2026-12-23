@@ -9,6 +9,7 @@ Item {
     id: root
 
     required property bool active
+    property alias lockRow: _powLock
 
     implicitHeight: _body.implicitHeight
     enabled: active
@@ -110,6 +111,7 @@ Item {
             }
 
             PowerRailRow {
+                id: _powLock
                 width: parent.width
                 label: "Lock"
                 glyph: "󰍁"

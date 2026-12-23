@@ -1132,6 +1132,11 @@ ShellRoot {
                 && KeybindList.shortCall("media", "louder") === "",
             "a keybind running silere media reads as the media call it makes")
         // sandboxed, so neither runs a locker or suspends: Lock & sleep refuses, as an unready session would
+        root._check(KeybindList.shortCall("menu", "power") === "menu power"
+                && KeybindList.silereLabel(KeybindList.silereCall("silere menu power")) === "Open or close the power menu"
+                && KeybindList.silereLabel(KeybindList.silereCall("silere look glass")) === "Switch to the glass look"
+                && KeybindList.silereCall("silere look save") === "" && KeybindList.silereCall("silere look") === "",
+            "a bind on the power list or a look reads as what it does")
         const note = (name, answer) => QuickActionsState.toggleNote(name, answer)
         root._check(note("dnd", "on").text === "Do Not Disturb on" && note("wifi", "off").text === "Wi-Fi off"
                 && note("dnd", "on").glyph !== note("dnd", "off").glyph
@@ -15320,7 +15325,7 @@ ShellRoot {
         const offer = (list, isLua, globals, launcher) => KeybindList.suggest(list, isLua, globals, launcher)
         const fresh = offer(stock, true, true)
         const byCall = (list, call) => list.find(s => s.call === call)
-        root._check(fresh.length === 12 && byCall(fresh, "menu toggle").bound === "Super + /"
+        root._check(fresh.length === 13 && byCall(fresh, "menu toggle").bound === "Super + /"
                 && byCall(fresh, "quickActions toggle").bound === "" && byCall(fresh, "quickActions toggle").free
                 && byCall(fresh, "quickActions toggle").line
                     === 'hl.bind("SUPER + A", hl.dsp.exec_cmd("silere quick"), { description = "Open or close quick actions" })'
@@ -15345,7 +15350,7 @@ ShellRoot {
         const shots = can => KeybindList.suggest(KeybindList.parse(JSON.stringify([conf(0, "Print", "exec", "grimblast copy area"),
             conf(64, "Print", "exec", "silere ipc capture record")]), 500), false, false, "silere", can)
         const withTools = shots({ screenshot: true, record: true, pick: false })
-        root._check(shots({ screenshot: false, record: false, pick: false }).length === 7 && withTools.length === 10
+        root._check(shots({ screenshot: false, record: false, pick: false }).length === 8 && withTools.length === 11
                 && byCall(withTools, "capture pick") === undefined && byCall(withTools, "capture text") === undefined
                 && byCall(shots({ text: true }), "capture text").line
                     === "bindd = SUPER SHIFT, T, Copy text from the screen, exec, silere ipc capture text"

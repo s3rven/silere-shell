@@ -32,7 +32,7 @@ Item {
 
     implicitHeight: Metrics.snap4Up(Metrics.rowHeightFor(48) * 2)
     height: implicitHeight
-    opacity: root._canInteract ? 1.0 : Theme.disabledOpacity
+    opacity: root._canInteract || MenuState.powerShown ? 1.0 : Theme.disabledOpacity
 
     Accessible.role: Accessible.Slider
     Accessible.name: "Hue and intensity"

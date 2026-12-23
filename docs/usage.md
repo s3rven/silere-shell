@@ -8,6 +8,7 @@
 |---|---|
 | Menu | Click the active workspace |
 | Quick actions | Right-click the active workspace |
+| Lock, sleep and power off | The power button in the menu, or `silere menu power` on a key |
 | Settings | Open the menu and choose Settings |
 | Notification history | Right-click the clock, or open the menu and choose Notifications |
 | Calendar | Click the clock |

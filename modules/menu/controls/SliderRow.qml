@@ -40,7 +40,7 @@ MenuRow {
     // 4px multiple so row.y inside SettingsCard lands on whole physical px and every divider renders one thickness
     height: Metrics.snap4Up(Math.max(Metrics.rowHeightFor(56),
         _head.y + _head.height + 4 + _track.height + 4))
-    opacity: root.enabled ? 1.0 : Theme.disabledOpacity
+    opacity: root.enabled || MenuState.powerShown ? 1.0 : Theme.disabledOpacity
     MotionBehavior on opacity {
         NumberAnimation { duration: Motion.medium }
     }

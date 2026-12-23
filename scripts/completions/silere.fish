@@ -151,7 +151,7 @@ complete -c silere -n "not __fish_seen_subcommand_from $commands" -a service -d 
 complete -c silere -n '__fish_seen_subcommand_from service; and not __fish_seen_subcommand_from install status remove' -a 'install status remove'
 complete -c silere -n '__fish_seen_subcommand_from service; and __fish_seen_subcommand_from install; and not contains -- --dry-run (commandline -opc)' -l dry-run -d 'Preview service installation'
 
-complete -c silere -n '__silere_verb_at menu 0' -a 'home settings notifications playing close' -d 'Menu tab'
+complete -c silere -n '__silere_verb_at menu 0' -a 'home settings notifications playing power close' -d 'Menu tab'
 complete -c silere -n '__silere_verb_at menu 0' -a "$pages" -d 'Settings page'
 complete -c silere -n __silere_menu_page -a "$pages" -d 'Settings page'
 complete -c silere -n '__silere_verb_at calendar 0; or __silere_verb_at quick 0; or __silere_verb_at tray 0' -a close

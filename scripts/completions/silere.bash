@@ -14,7 +14,7 @@ _silere() {
     else
         case "${COMP_WORDS[1]}" in
             menu)
-                if [ "$COMP_CWORD" -eq 2 ]; then words=(home settings notifications playing close "${_silere_pages[@]}")
+                if [ "$COMP_CWORD" -eq 2 ]; then words=(home settings notifications playing power close "${_silere_pages[@]}")
                 elif [ "$COMP_CWORD" -eq 3 ] && [ "${COMP_WORDS[2]}" = settings ]; then words=("${_silere_pages[@]}")
                 fi ;;
             calendar|quick|tray) [ "$COMP_CWORD" -eq 2 ] && words=(close) ;;

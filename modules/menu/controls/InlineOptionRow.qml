@@ -64,7 +64,7 @@ Item {
     width: parent ? parent.width : 0
     implicitHeight: rowHeight
     height: implicitHeight
-    opacity: root.enabled && (root.interactive || root.busy) ? 1.0 : Theme.disabledOpacity
+    opacity: (root.enabled || MenuState.powerShown) && (root.interactive || root.busy) ? 1.0 : Theme.disabledOpacity
     MotionBehavior on opacity { gate: root.motionReady; NumberAnimation { duration: Motion.medium } }
 
     Accessible.role: root.accessiblePrefix.length > 0

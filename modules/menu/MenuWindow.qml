@@ -19,7 +19,9 @@ FittedPopupWindow {
     onEscapePressed: {
         if (panel.dismissNav()) {
         } else if (panel.powerOpen) {
-            rail.closePower()
+            // opened by its own key, the list is all there was to step back from
+            if (panel._powerOnly) MenuState.close()
+            else rail.closePower()
         } else if (panel.activeTab === 0 && homeLoader.item && homeLoader.item.dismissInline()) {
         } else if (panel.activeTab === 1 && settingsLoader.item && settingsLoader.item.dismissInline()) {
         } else if (panel.activeTab === 2 && recentLoader.item && recentLoader.item.dismissInline()) {
@@ -157,7 +159,6 @@ FittedPopupWindow {
             _navOpen = false
             if (_compactRecentNav) Qt.callLater(panel._focusNavButton)
         }
-        onPowerOpenChanged: if (powerOpen) _navOpen = false
         // reveal when nearly all of the incoming layout fits. Width and rail can keep settling behind it without clipping the first visible frame
         readonly property bool pageViewportReady: innerW >= pageLayoutW - 12
         readonly property int idealMinH: activeTab === 2 ? 440 : 360
@@ -182,6 +183,16 @@ FittedPopupWindow {
         readonly property int activeTab: MenuState.activeTab
 
         property bool powerOpen: false
+        property bool _powerOnly: false
+        onPowerOpenChanged: {
+            MenuState.powerShown = powerOpen
+            if (powerOpen) _navOpen = false
+            else _powerOnly = false
+        }
+        function _takePower(): void {
+            powerOpen = MenuState.takePowerRequest()
+            _powerOnly = powerOpen
+        }
         property bool _loadedDeferred: false
         property bool _geometryReady:  false
         property bool _outerHeightMotion: false
@@ -202,7 +213,10 @@ FittedPopupWindow {
             panel._syncPageRetention()
             Qt.callLater(function() { panel._geometryReady = true })
             // a keybind open usually builds the window: the open edge came before it
-            if (MenuState.open) Qt.callLater(panel._focusOnOpen)
+            if (MenuState.open) {
+                panel._takePower()
+                Qt.callLater(panel._focusOnOpen)
+            }
         }
 
         function _syncPageRetention(): void {
@@ -286,7 +300,8 @@ FittedPopupWindow {
         function _focusOnOpen(): void {
             if (!MenuState.open) return
             if (MenuState.keyboardEntry) {
-                rail.focusEntryTab()
+                if (panel.powerOpen) rail.focusPowerList()
+                else rail.focusEntryTab()
                 return
             }
             const focused = panel.Window.activeFocusItem
@@ -384,6 +399,10 @@ FittedPopupWindow {
                 // a menu keybind while the menu is already up: the ring follows, as Ctrl+Tab's does
                 if (MenuState.open && MenuState.keyboardEntry) Qt.callLater(rail.focusEntryTab)
             }
+            function onPowerRequested() {
+                panel.powerOpen = MenuState.takePowerRequest()
+                Qt.callLater(rail.focusPowerList)
+            }
             function onTabChanging() {
                 if (!panel._tabHeightHeld) panel._beginTabHeightHold()
                 // snapshot before activeTab changes its dependent geometry
@@ -411,7 +430,7 @@ FittedPopupWindow {
                     Qt.callLater(panel._focusOnOpen)
                     panel._syncPageRetention()
                     // closeFinished is canceled when a close animation reverses; transient drawer state must not depend on that callback
-                    panel.powerOpen = false
+                    panel._takePower()
                     if (panel.activeTab === MenuState.mediaTab && !Media.menuShown)
                         MenuState.selectTab(MenuState.homeTab)
                     // a reopen during the fade reverses it: keep the switch a tab picked meanwhile started
@@ -649,6 +668,9 @@ FittedPopupWindow {
                     + panel.pageBottomInset
                 interactive: !panel.powerOpen && panel.activeTab !== 2
                     && _contentSettle.overflows
+                // the whole page steps back behind the power list: row by row, only the kinds that dim when off did
+                opacity: panel.powerOpen ? Theme.disabledOpacity : 1.0
+                MotionBehavior on opacity { NumberAnimation { duration: Motion.medium } }
                 // settings pins its header over the top of the viewport, so a revealed row has to land below it
                 readonly property real revealTopInset: panel.activeTab === 1 && settingsLoader.item
                     ? panel.pageTopInset + (settingsLoader.item.pinnedHeight ?? 0) : 0

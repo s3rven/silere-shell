@@ -196,7 +196,7 @@ Item {
     width:  parent ? parent.width : 0
     height: _headerH + _options.height
     implicitHeight: height
-    opacity: enabled ? 1.0 : Theme.disabledOpacity
+    opacity: enabled || MenuState.powerShown ? 1.0 : Theme.disabledOpacity
     MotionBehavior on opacity {NumberAnimation { duration: Motion.medium } }
 
     Accessible.role: Accessible.ComboBox

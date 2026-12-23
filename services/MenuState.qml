@@ -478,10 +478,33 @@ AnchoredPopupState {
         return root.open ? "ok" : root._refusedText
     }
 
+    // the power list on its own key: the menu's window takes the request as it opens, or from the signal if it is up
+    property bool _powerWanted: false
+    property bool powerShown: false
+    signal powerRequested()
+    function takePowerRequest(): bool {
+        const wanted = root._powerWanted
+        root._powerWanted = false
+        return wanted
+    }
+    function togglePower(): string {
+        if (root.open && root.powerShown) { root.close(); return "ok" }
+        root.keyboardEntry = true
+        root._powerWanted = true
+        if (root.open) root.powerRequested()
+        else {
+            root.selectTab(root.homeTab)
+            root.openUnanchored()
+            if (!root.open) root._powerWanted = false
+        }
+        return root.open ? "ok" : root._refusedText
+    }
+
     IpcHandler {
         target: "menu"
 
         function toggle(): string { return root.keybindToggle() }
+        function power(): string { return root.togglePower() }
         function close(): void { root.close() }
         function tab(index: int): string {
             if (index < root.homeTab || index > root.mediaTab)

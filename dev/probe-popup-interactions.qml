@@ -48,6 +48,12 @@ Item {
         return null
     }
 
+    function _findAll(item, predicate): var {
+        const found = predicate(item) ? [item] : []
+        for (const child of item.children || []) found.push(...root._findAll(child, predicate))
+        return found
+    }
+
     function _layOut(item): void {
         for (const child of item.children || []) root._layOut(child)
         if (typeof item.forceLayout === "function") item.forceLayout()
@@ -154,6 +160,30 @@ Item {
         ShellSettings.settingsNavPinned = previousPinned
         ShellSettings.uiScale = previousScale
         ShellSettings.reduceMotion = previousMotion
+    }
+
+    function _checkPowerKey(): void {
+        const panel = menu.popupCard
+        const wasOpen = MenuState.open
+        MenuState.close()
+        MenuState.togglePower()
+        root._check(MenuState.open && panel.powerOpen && MenuState.powerShown,
+            "the power key opens the menu on its power list")
+        const rows = root._findAll(panel, item => item._explainsUnavailable !== undefined && item.available && item.visible)
+        root._check(rows.length > 2 && rows.every(r => r.opacity === rows[0].opacity),
+            "the page behind the power list dims as one piece, not row by row")
+        menu.escapePressed()
+        root._check(!MenuState.open, "Escape closes a menu opened for its power list in one step")
+        MenuState.showTab(MenuState.homeTab)
+        root._check(MenuState.open && !panel.powerOpen, "the next open is the menu's own")
+        MenuState.togglePower()
+        root._check(MenuState.open && panel.powerOpen, "the power key opens the list in a menu that is already up")
+        menu.escapePressed()
+        root._check(MenuState.open && !panel.powerOpen, "there Escape steps back to the page under it")
+        MenuState.togglePower()
+        MenuState.togglePower()
+        root._check(!MenuState.open, "the power key pressed again closes the menu")
+        if (wasOpen) MenuState.showTab(MenuState.homeTab)
     }
 
     function _checkShortPowerRail(): void {
@@ -1408,6 +1438,7 @@ Item {
         root._checkResponsiveSettings()
         root._checkResponsiveHistory()
         root._checkShortPowerRail()
+        root._checkPowerKey()
         root._checkReopenDuringFade()
         root._checkSideBarCenter()
         root._checkBarFeedbackEdges()

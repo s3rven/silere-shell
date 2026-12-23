@@ -73,7 +73,8 @@ MenuRow {
     // visibility gates input, but should not change the resting appearance. A row that says why it cannot be used (the
     // hardware switch) stays readable, as Quick Actions and Settings keep theirs; only its switch dims
     readonly property bool _explainsUnavailable: root.enabled && !root.available && root.statusColor.a > 0
-    opacity: root.passive || (root.enabled && root.available) || root._explainsUnavailable ? 1.0 : Theme.disabledOpacity
+    opacity: root.passive || ((root.enabled || MenuState.powerShown) && root.available) || root._explainsUnavailable
+        ? 1.0 : Theme.disabledOpacity
     MotionBehavior on opacity {NumberAnimation { duration: Motion.medium } }
 
     Accessible.role: root.showSwitch ? Accessible.CheckBox
