@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell.Io
+import "../config"
 
 AnchoredPopupState {
     id: root
@@ -62,7 +63,40 @@ AnchoredPopupState {
             Idle.setKeepAwake(want === "on", 0)
             return want
         }
-        return want === now ? now : _ipc[name]()
+        if (want === now) return now
+        root._quiet = true
+        const answer = _ipc[name]()
+        root._quiet = false
+        return answer
+    }
+
+    // a switch flipped from a keybind says what it did, as the volume keys do, and one that could not says why: the
+    // answer the call prints reaches nobody there. An open panel shows its own switch, and a script's `set` stays quiet
+    readonly property var _toggles: ({
+        dnd: { label: "Do Not Disturb", on: "󰂛", off: "󰂚" },
+        presentation: { label: "Presentation Mode", on: "󰐨", off: "󰐨" },
+        keepAwake: { label: "Keep Awake", on: "󰅶", off: "󰛊" },
+        nightLight: { label: "Night Light", on: "󰖔", off: "󰖙" },
+        wifi: { label: "Wi-Fi", on: "󰤨", off: "󰤭" },
+        bluetooth: { label: "Bluetooth", on: "󰂯", off: "󰂲" },
+        airplane: { label: "Airplane Mode", on: "󰀝", off: "󰀝" }
+    })
+    property bool _quiet: false
+    function toggleNote(name: string, answer: string): var {
+        const t = root._toggles[name]
+        if (answer.startsWith("error: ")) {
+            const why = answer.slice(7)
+            return { glyph: t.off, text: why.charAt(0).toUpperCase() + why.slice(1), failed: true }
+        }
+        return { glyph: answer === "on" ? t.on : t.off, failed: false,
+            text: t.label + (answer === "on" ? " on" : answer === "off" ? " off" : " off, quiet hours still on") }
+    }
+    function _answer(name: string, answer: string): string {
+        if (!root._quiet && !ControlSurfaces.anyOpen) {
+            const note = root.toggleNote(name, answer)
+            OsdBarState.showAlert("toggle", note.glyph, 0, note.text, note.failed ? Theme.warning : Theme.accent)
+        }
+        return answer
     }
 
     IpcHandler {
@@ -83,13 +117,13 @@ AnchoredPopupState {
         function dnd(): string {
             Notifications.toggleDnd()
             // the schedule still holds popups, which a key press would never show
-            return Notifications.dnd ? "on" : Notifications.effectiveDnd
-                ? "off; quiet hours hold popups until " + DateTime.hourText(ShellSettings.dndTo) : "off"
+            return root._answer("dnd", Notifications.dnd ? "on" : Notifications.effectiveDnd
+                ? "off; quiet hours hold popups until " + DateTime.hourText(ShellSettings.dndTo) : "off")
         }
 
         function presentation(): string {
             Notifications.togglePresentation()
-            return Notifications.presentationMode ? "on" : "off"
+            return root._answer("presentation", Notifications.presentationMode ? "on" : "off")
         }
         function setPresentation(on: bool): string {
             Notifications.presentationMode = on
@@ -98,18 +132,18 @@ AnchoredPopupState {
 
         function keepAwake(): string {
             Idle.toggleKeepAwake()
-            return Idle.keepAwake ? "on" : "off"
+            return root._answer("keepAwake", Idle.keepAwake ? "on" : "off")
         }
 
         function nightLight(): string {
             // the optional-tool scan runs at startup; before it lands no tool looks installed
             if (!SystemTools.ready) return "error: still looking for a night light tool"
             if (!NightLight.toolAvailable)
-                return Compositor.caps.hyprTools
+                return root._answer("nightLight", Compositor.caps.hyprTools
                     ? "error: night light needs hyprsunset or wlsunset"
-                    : "error: night light needs wlsunset on this compositor"
+                    : "error: night light needs wlsunset on this compositor")
             NightLight.toggle()
-            return NightLight.enabled ? "on" : "off"
+            return root._answer("nightLight", NightLight.enabled ? "on" : "off")
         }
 
         // the daemon answers over DBus, so the profile that landed is not readable yet
@@ -122,32 +156,32 @@ AnchoredPopupState {
 
         function wifi(): string {
             if (!root.wifiControllable)
-                return Network.wifiHardBlocked
+                return root._answer("wifi", Network.wifiHardBlocked
                     ? "error: the Wi-Fi radio is blocked in hardware"
-                    : "error: no Wi-Fi device the shell can control"
+                    : "error: no Wi-Fi device the shell can control")
             // the radios answer over dbus, so report the state that was asked for
             const next = !Network.wifiEnabled
             Network.toggleWifi()
-            return next ? "on" : "off"
+            return root._answer("wifi", next ? "on" : "off")
         }
 
         function bluetooth(): string {
             if (!root.btControllable)
-                return Bluetooth.hardBlocked
+                return root._answer("bluetooth", Bluetooth.hardBlocked
                     ? "error: the Bluetooth radio is blocked in hardware"
                     : Bluetooth.serviceOff ? "error: bluetooth.service is not running"
-                    : "error: no Bluetooth adapter"
+                    : "error: no Bluetooth adapter")
             const next = !Bluetooth.enabled
             Bluetooth.toggle()
-            return next ? "on" : "off"
+            return root._answer("bluetooth", next ? "on" : "off")
         }
 
         function airplane(): string {
             if (!root.airplaneAvailable)
-                return "error: no Wi-Fi or Bluetooth radio the shell can control"
+                return root._answer("airplane", "error: no Wi-Fi or Bluetooth radio the shell can control")
             const entering = root.radiosOn
             root.toggleAirplane()
-            return entering ? "on" : "off"
+            return root._answer("airplane", entering ? "on" : "off")
         }
     }
 

@@ -20,6 +20,8 @@ settings file carries its own `__version` and migrates separately.
   app through Do Not Disturb, quiet hours, fullscreen windows and calls. A shared screen still hides it.
 - The Disk list in Home and the system dropdown ejects USB drives and cards: click one, and it says when it can be
   unplugged, or that something still has it open. Needs `udisksctl`.
+- Do Not Disturb, Night Light, Keep Awake, Presentation Mode, Airplane Mode, Wi-Fi and Bluetooth say what they did in
+  the on-screen display when a keybind flips them, or why they could not. `silere set` stays quiet, for scripts.
 
 ### Changed
 

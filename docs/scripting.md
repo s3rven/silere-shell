@@ -89,7 +89,11 @@ nothing: it lets a screenshot tool trigger the underline's flash without the fol
 
 ### Quick actions
 
-Everything on the quick actions panel also answers on its own, so a keybind can flip one without the panel.
+Everything on the quick actions panel also answers on its own, so a keybind can flip one without the panel. The
+on-screen display says what it did, or why it could not; setting one (`silere set wifi off`) shows nothing.
+`silere toggle <name>` reaches each by its plain name, and `silere get <name>` and `silere set <name> on` read or
+set one without flipping it (`silere set keep-awake on`, `silere set power-mode performance`). `dnd` there stays the
+Do Not Disturb setting, which takes `on` and `off` too.
 `silere toggle <name>` reaches each by its plain name, and `silere get <name>` and `silere set <name> on` read or
 set one without flipping it (`silere set keep-awake on`, `silere set power-mode performance`). `dnd` there stays the
 Do Not Disturb setting, which takes `on` and `off` too.

@@ -1132,6 +1132,17 @@ ShellRoot {
                 && KeybindList.shortCall("media", "louder") === "",
             "a keybind running silere media reads as the media call it makes")
         // sandboxed, so neither runs a locker or suspends: Lock & sleep refuses, as an unready session would
+        const note = (name, answer) => QuickActionsState.toggleNote(name, answer)
+        root._check(note("dnd", "on").text === "Do Not Disturb on" && note("wifi", "off").text === "Wi-Fi off"
+                && note("dnd", "on").glyph !== note("dnd", "off").glyph
+                && note("dnd", "off; quiet hours hold popups until 08:00").text === "Do Not Disturb off, quiet hours still on"
+                && note("bluetooth", "error: no Bluetooth adapter").failed
+                && note("bluetooth", "error: no Bluetooth adapter").text === "No Bluetooth adapter"
+                && Object.keys(QuickActionsState._toggles).concat(["powerMode"]).sort().join() === QuickActionsState.stateNames.slice().sort().join(),
+            "a switch flipped from a key says what it did, or why it could not, for every quick action")
+        root._check(OsdBarState.holdFor("toggle", 1200) === 1200 && OsdBarState.holdFor("power", 1200) === 5000
+                && !OsdBarState._hasBarKind("toggle"),
+            "a flipped switch is glanced at, with no level bar")
         root._check(KeybindList.shortCall("lock") === "session lock"
                 && KeybindList.shortCall("lock", "sleep") === "session lockAndSleep"
                 && KeybindList.shortCall("lock", "now") === ""

@@ -74,6 +74,7 @@ Singleton {
 
     function _hasBarKind(kind: string): bool {
         return kind !== "battery" && kind !== "temp" && kind !== "notif" && kind !== "power" && kind !== "script-note"
+            && kind !== "toggle"
     }
 
     // a script's own key or toggle answers in the shell's OSD: a level draws the bar volume uses, none holds a note
@@ -130,9 +131,9 @@ Singleton {
         return false
     }
 
-    // volume and brightness are glanced at; an alert is read, and a low battery has no other channel
+    // volume, brightness and a switch just flipped are glanced at; an alert is read, and a low battery has no other channel
     function holdFor(kind: string, timeout: int): int {
-        return root._hasBarKind(kind) ? Math.max(500, timeout) : Math.max(5000, timeout)
+        return root._hasBarKind(kind) || kind === "toggle" ? Math.max(500, timeout) : Math.max(5000, timeout)
     }
 
     function pillX(columnWidth: real, pillWidth: real): real {
