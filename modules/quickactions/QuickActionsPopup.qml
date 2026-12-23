@@ -176,6 +176,81 @@ FittedPopupWindow {
         }
     }
 
+    // a capture tool: five of them as rows made the card half as long again for things each used once in a while
+    component CaptureTile: Item {
+        id: _tile
+
+        property bool offered: false
+        property bool recording: false
+        property string glyph: ""
+        property string label: ""
+        property string caption: ""
+        readonly property bool _canActivate: card.open && _tile.visible && _tile.enabled
+        signal triggered()
+        // the card closes first, so it is in neither the shot nor the picker's frozen frame
+        function _activate(): void {
+            if (!_tile._canActivate) return
+            QuickActionsState.close()
+            _tile.triggered()
+        }
+
+        visible: _tile.offered
+        width: _capture.tileW
+        height: Metrics.rowHeightFor(48)
+
+        Accessible.role: Accessible.Button
+        Accessible.name: _tile.label
+        Accessible.description: _tile.recording ? _tile.caption : ""
+        Accessible.focusable: _tile._canActivate
+        Accessible.onPressAction: _tile._activate()
+        KeyboardFocus { interactive: _tile._canActivate; listNavigation: true; onActivated: _tile._activate() }
+        Keys.onLeftPressed: _tile._step(-1)
+        Keys.onRightPressed: _tile._step(1)
+        function _step(by: int): void {
+            const tiles = _capture.tiles
+            const next = tiles[tiles.indexOf(_tile) + by]
+            if (next) next.forceActiveFocus(Qt.TabFocusReason)
+        }
+
+        HoverHandler {
+            id: _tileHover
+            enabled: _tile._canActivate
+            cursorShape: Qt.PointingHandCursor
+        }
+        TapHandler {
+            id: _tileTap
+            enabled: _tile._canActivate
+            onTapped: _tile._activate()
+        }
+        HoverFill {
+            anchors.fill: parent
+            hovered: _tileHover.hovered
+            pressed: _tileTap.pressed
+        }
+
+        ShellText {
+            id: _tileGlyph
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Math.round((parent.height - height - 2 - _tileCaption.height) / 2)
+            text: _tile.glyph
+            color: _tile.recording ? Theme.error : _tileHover.hovered ? Theme.text : Theme.withAlpha(Theme.text, 0.80)
+            font.pixelSize: Settings.fontSize + 4
+            ColorFade on color {}
+        }
+        ShellText {
+            id: _tileCaption
+            anchors.top: _tileGlyph.bottom
+            anchors.topMargin: 2
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: _tile.caption
+            color: _tile.recording ? Theme.error : _tileHover.hovered ? Theme.text : Theme.menuTextDetail
+            font.pixelSize: Settings.fontCaption
+            elide: Text.ElideRight
+            ColorFade on color {}
+        }
+    }
+
     // between the groups: what holds notifications back, what the machine is doing, the radios
     component GroupBreak: Item {
         readonly property bool groupBreak: true
@@ -228,7 +303,7 @@ FittedPopupWindow {
         // the card holds the focus as it opens, so the arrows have to reach the rows from here or they do nothing until Tab
         function focusRow(last: bool): void {
             if (!QuickActionsState.open) return
-            const rows = _rows.children.filter(r => r._canActivate === true)
+            const rows = [].concat(..._rows.children.map(r => r === _capture ? _capture.tiles : r)).filter(r => r._canActivate === true)
             const row = last ? rows[rows.length - 1] : rows[0]
             if (row) row.forceActiveFocus(Qt.TabFocusReason)
         }
@@ -406,52 +481,58 @@ FittedPopupWindow {
                 onTriggered: QuickActionsState.toggleAirplane()
             }
             // the card closes first, so it is in neither the shot nor the picker's frozen frame
-            GroupBreak { visible: _shotRow.visible || _recordRow.visible || _soundRow.visible || _pickRow.visible
-                || _textRow.visible }
-            QuickActionRow {
-                id: _shotRow
-                visible: Capture.canScreenshot
-                glyph: "󰹑"
-                label: "Screenshot"
-                checkable: false
-                onTriggered: { QuickActionsState.close(); Capture.screenshot() }
-            }
-            QuickActionRow {
-                id: _recordRow
-                visible: Capture.canRecord
-                glyph: Capture.recording ? "󰙦" : "󰑋"
-                // an action like the rows around it, until a recording runs: then it stops that one, its length beside
-                label: Capture.recording ? "Stop Recording" : "Record Screen"
-                checkable: false
-                active: Capture.recording
-                error: Capture.recording
-                stateText: Capture.recording ? Capture.elapsedText : ""
-                onTriggered: { QuickActionsState.close(); Capture.toggleRecording() }
-            }
-            QuickActionRow {
-                id: _soundRow
-                // while a recording runs, the row above stops it
-                visible: Capture.canRecord && !Capture.recording
-                glyph: "󰕾"
-                label: "Record with Sound"
-                checkable: false
-                onTriggered: { QuickActionsState.close(); Capture.toggleRecordingWithSound() }
-            }
-            QuickActionRow {
-                id: _pickRow
-                visible: Capture.canPick
-                glyph: "󰈊"
-                label: "Pick Color"
-                checkable: false
-                onTriggered: { QuickActionsState.close(); Capture.pickColor() }
-            }
-            QuickActionRow {
-                id: _textRow
-                visible: Capture.canCopyText
-                glyph: "󱄽"
-                label: "Copy Text"
-                checkable: false
-                onTriggered: { QuickActionsState.close(); Capture.copyText() }
+            GroupBreak { visible: _capture.visible }
+            Row {
+                id: _capture
+                readonly property var tiles: [_shotTile, _recordTile, _soundTile, _pickTile, _textTile].filter(t => t.offered)
+                // two or three tools keep a tile's size and sit in the middle, not stretched across the card
+                readonly property real tileW: Math.floor(parent.width / Math.max(3, _capture.tiles.length))
+                visible: _capture.tiles.length > 0
+                x: Math.floor((parent.width - _capture.tiles.length * _capture.tileW) / 2)
+
+                CaptureTile {
+                    id: _shotTile
+                    offered: Capture.canScreenshot
+                    glyph: "󰹑"
+                    label: "Screenshot"
+                    caption: "Shot"
+                    onTriggered: Capture.screenshot()
+                }
+                CaptureTile {
+                    id: _recordTile
+                    offered: Capture.canRecord
+                    recording: Capture.recording
+                    glyph: Capture.recording ? "󰙦" : "󰑋"
+                    // until a recording runs: then it stops that one, its length in the caption's place
+                    label: Capture.recording ? "Stop Recording" : "Record Screen"
+                    caption: Capture.recording ? Capture.elapsedText : "Record"
+                    onTriggered: Capture.toggleRecording()
+                }
+                CaptureTile {
+                    id: _soundTile
+                    // while a recording runs, the tile before it stops it
+                    offered: Capture.canRecord && !Capture.recording
+                    glyph: "󰕾"
+                    label: "Record with Sound"
+                    caption: "+ Sound"
+                    onTriggered: Capture.toggleRecordingWithSound()
+                }
+                CaptureTile {
+                    id: _pickTile
+                    offered: Capture.canPick
+                    glyph: "󰈊"
+                    label: "Pick Color"
+                    caption: "Color"
+                    onTriggered: Capture.pickColor()
+                }
+                CaptureTile {
+                    id: _textTile
+                    offered: Capture.canCopyText
+                    glyph: "󱄽"
+                    label: "Copy Text"
+                    caption: "Text"
+                    onTriggered: Capture.copyText()
+                }
             }
         }
     }

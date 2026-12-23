@@ -186,9 +186,9 @@ None of these ask for administrator rights.
 
 ## Screenshots and recording
 
-Quick actions show Screenshot, Record Screen, Record with Sound, Pick Color and Copy Text once their tools are
-installed. Click a screen, or on Hyprland a window, to take all of it, or drag a region. Escape cancels the selection.
-Click the red recording mark by the clock to stop. On a left or right bar, hover over the clock to see the elapsed time.
+The last row of Quick actions has a screenshot, a recording (Record, or + Sound), the color picker (Color) and Copy
+Text (Text), each once its tools are installed. Click a screen, or on Hyprland a window, to take all of it, or drag
+a region. Escape cancels the selection. Click the red recording mark by the clock to stop. On a left or right bar, hover over the clock to see the elapsed time.
 Record with Sound keeps the audio playing through your speakers or headphones. [Screenshots and recording](companions.md#screenshots-and-recording)
 says which tools to install, where the files go and how to bind keys.
 

@@ -681,28 +681,30 @@ Item {
 
         // a group with nothing showing takes its break with it, so no rule leads, trails or doubles up
         const column = row.parent
-        const named = name => root._find(column, item => item.label === name && item._mainHeight !== undefined)
+        const named = name => root._find(column, item => item.label === name && item._canActivate !== undefined)
+        // the capture tiles share one row, which shows while any of them is offered
+        const show = (r, on) => { if (r.offered === undefined) r.visible = on; else r.offered = on }
         const optional = ["Night Light", "Power Mode", "Wi-Fi", "Bluetooth", "Airplane Mode",
             "Screenshot", "Record Screen", "Record with Sound", "Pick Color", "Copy Text"].map(named)
         root._check(optional.every(r => r !== null) && column.children.some(c => c.groupBreak === true),
             "quick actions has its optional rows and group breaks")
         if (optional.some(r => r === null)) return
-        const was = optional.map(r => r.visible)
+        const was = optional.map(r => r.offered ?? r.visible)
         let sound = true
         for (let mask = 0; mask < 1024; mask++) {
-            optional.forEach((r, i) => { r.visible = (mask & (1 << i)) !== 0 })
+            optional.forEach((r, i) => show(r, (mask & (1 << i)) !== 0))
             const shown = column.children.filter(c => c.visible && c.height > 0)
             const breaks = shown.map(c => c.groupBreak === true)
             const expected = (mask & 3 ? 1 : 0) + (mask & 28 ? 1 : 0) + (mask & 992 ? 1 : 0)
             if (breaks[0] || breaks[breaks.length - 1] || breaks.some((b, i) => b && breaks[i + 1])
                     || breaks.filter(b => b).length !== expected) sound = false
         }
-        optional.forEach((r, i) => { r.visible = was[i] })
+        optional.forEach((r, i) => show(r, was[i]))
         root._check(sound, "every mix of optional quick actions draws one break between each pair of groups that show")
 
         // the card holds the focus as it opens; the arrows and a keybind open have to land on a row
         QuickActionsState.open = true
-        const stops = column.children.filter(r => r.label !== undefined && r.visible && r.enabled)
+        const stops = [].concat(...column.children.map(r => r.tiles ?? r)).filter(r => r.label !== undefined && r.visible && r.enabled)
         actions.popupCard.focusRow(false)
         const firstHeld = stops.length > 0 && stops[0].focus
         actions.popupCard.focusRow(true)
@@ -720,7 +722,7 @@ Item {
         const savedPosition = ShellSettings.barPosition
         const viewport = root._find(popup, item => item.contentItem !== undefined && item.contentY !== undefined)
         popup.win = { width: 320, height: 300, screen: null }
-        optional.forEach(r => r.visible = true)
+        optional.forEach(r => show(r, true))
         ShellSettings.uiScale = ShellSettings.schemaFor("uiScale").max
         column.forceLayout()
         let fits = viewport !== null
@@ -740,7 +742,7 @@ Item {
         QuickActionsState.open = false
         popup.win = savedWindow
         ShellSettings.barPosition = savedPosition
-        optional.forEach((r, i) => r.visible = was[i])
+        optional.forEach((r, i) => show(r, was[i]))
         ShellSettings.uiScale = 1
 
         ShellSettings.dndSchedule = true

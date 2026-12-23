@@ -17,6 +17,11 @@ settings file carries its own `__version` and migrates separately.
   surfaces in one click, each drawn as a small preview. Save this keeps your own, colours included, and Previous
   always holds what you had before trying one. `silere look <name>` switches from a terminal or a keybind.
 
+### Changed
+
+- Quick actions put the capture tools on one row (Shot, Record, + Sound, Color and Text) in place of five, so the
+  card is about a quarter shorter. Left and Right move between them.
+
 ## Releases
 
 - [1.13.0](docs/releases/1.13.0.md) — 2026-12-21
