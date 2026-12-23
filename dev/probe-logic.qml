@@ -5473,6 +5473,7 @@ ShellRoot {
         root._checksConfirmButtonsAndCpuSensors()
         root._checksWorkspaceHandoffAndSettingsFile()
         root._checksSettingsMarksAndVisualizerProfiles()
+        root._checkLooks()
         root._checksNotificationHistory()
         root._checksSettingsSearchAndText()
         root._checksWindowTextAndToolOutput()
@@ -8527,6 +8528,83 @@ ShellRoot {
         // per-key tracking gates on a completed load, which this offscreen probe never gets
         root._check(Object.keys(ShellSettings.modifiedSections).length === 0,
             "an unmodified settings file marks no settings page")
+    }
+
+    // looks: what a switch sets, what it leaves, and that trying them never costs a tuned appearance
+    function _checkLooks(): void {
+        const readyWas = ShellSettings._loaded
+        ShellSettings._loaded = true
+        const before = Looks.current()
+        const accentWas = ShellSettings.neutralAccent, edgeWas = ShellSettings.barPosition
+        const kept = () => Looks.previous
+        root._check(Looks.keys.every(k => ShellSettings.schemaFor(k) && !ShellSettings.schemaFor(k).scope)
+                && Looks.shipped.every(l => Looks._shapeKeys.every(k => {
+                    const c = ShellSettings.coerced(k, l.values[k])
+                    return c.ok && ShellSettings.sameValue(c.value, l.values[k])
+                }) && Object.keys(l.values).length === Looks._shapeKeys.length),
+            "every look key is a preference, and each shipped look sets every shape key within its range")
+        root._check(Looks.holds(before, Looks.find("silere").values), "a fresh profile is on the Silere look")
+        Looks.apply(Looks.find("Glass"))
+        Looks.apply(Looks.find("Silere"))
+        root._check(Looks.previous === null && Looks.holds(Looks.current(), before),
+            "looks tried on an untouched profile leave nothing to go back to")
+
+        ShellSettings.barRadius = 7
+        ShellSettings.neutralAccent = "#aabbcc"
+        ShellSettings.barPosition = "left"
+        const tuned = Looks.current()
+        Looks.apply(Looks.find("GLASS"))
+        root._check(Looks.holds(Looks.current(), Looks.find("Glass").values) && ShellSettings.neutralAccent === "#aabbcc"
+                && ShellSettings.barPosition === "left" && kept()?.barRadius === 7,
+            "a shipped look leaves the accent and the edge alone, and what it replaced is kept")
+        Looks.apply(Looks.find("Docked"))
+        Looks.apply(Looks.find("Sharp"))
+        root._check(kept()?.barRadius === 7, "trying one look after another still keeps the tuned one")
+        Looks.apply(Looks.find("previous"))
+        root._check(Looks.holds(Looks.current(), tuned), "Previous puts the tuned appearance back whole")
+        ShellSettings.barRadius = 9
+        Looks.apply(Looks.find("Docked"))
+        root._check(kept()?.barRadius === 9, "tuning again before a switch is what Previous then holds")
+
+        Looks.apply(Looks.find("previous"))
+        const name = Looks.save("")
+        root._check(name === "Mine" && Looks.saved.length === 1 && Looks.previous === null,
+            "saving names the look, and Previous does not repeat it")
+        Looks.apply(Looks.find("Glass"))
+        Looks.apply(Looks.find("mine"))
+        root._check(Looks.previous === null, "leaving a saved look for a shipped one keeps no second copy of it")
+        ShellSettings.neutralAccent = "#112233"
+        Looks.apply(Looks.find("mine"))
+        root._check(ShellSettings.neutralAccent === "#aabbcc" && kept()?.neutralAccent === "#112233",
+            "a saved look brings its colours back")
+        root._check(Looks.save("Glass") === "" && Looks.error.length > 0 && Looks.save("Previous") === ""
+                && Looks.save("a\u0007b") === "" && Looks.save("x".repeat(25)) === "" && Looks.saved.length === 1,
+            "a look cannot take a shipped look's name, Previous, or one that cannot be shown")
+        ShellSettings.barRadius = 3
+        root._check(Looks.save("MINE") === "Mine" && Looks.saved.length === 1 && Looks.saved[0].values.barRadius === 3,
+            "saving under a name in use updates that look")
+        for (let i = 0; i < 10; i++) Looks.save("")
+        root._check(Looks.saved.length === Looks.maxSaved && Looks.error.indexOf("Remove one") > 0,
+            "the looks stop at their limit and say why")
+
+        Looks._read(JSON.stringify({ looks: [
+            { name: "Kept", values: { barRadius: 999, barFloating: "maybe", barPosition: "left", nonsense: 1 } },
+            { name: "kept", values: { barRadius: 1 } }, { name: "", values: { barRadius: 1 } }, null, 4,
+            { name: "Empty", values: {} } ], previous: [1] }))
+        root._check(Looks.saved.length === 1 && Looks.saved[0].values.barRadius === 22
+                && Object.keys(Looks.saved[0].values).length === 1 && Looks.previous === null,
+            "a hand-written looks file is held to the settings' own types, ranges and look keys")
+        Looks._read("{ broken")
+        root._check(Looks.saved.length === 1 && Looks.error.length > 0 && Looks.save("Lost") === "" && !Looks.remove("Kept"),
+            "a looks file that will not parse is never written over")
+        Looks._read("{}")
+        root._check(Looks.saved.length === 0 && Looks.error === "" && !Looks.remove("Kept"),
+            "a repaired looks file is taken up again")
+
+        ShellSettings.applyValues(before)
+        ShellSettings.neutralAccent = accentWas
+        ShellSettings.barPosition = edgeWas
+        ShellSettings._loaded = readyWas
     }
 
     function _checksSettingsMarksAndVisualizerProfiles(): void {

@@ -44,6 +44,9 @@ Scope {
         if (Date.now() - root._burstStart < 2000) _debounce.restart()
     }
 
+    // reads the file now, for an owner whose first caller cannot wait for it
+    function load(): void { _file.waitForJob() }
+
     function stop(): void {
         _debounce.stop()
         _retry.stop()

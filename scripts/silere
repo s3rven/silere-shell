@@ -62,6 +62,8 @@ Control the running shell
   osd <glyph> <text> [0-100]
                          Show a script's own message in the OSD, with a level bar if given
   theme <image>          Take the accent from a picture, on the neutral theme
+  look [name]            Switch the whole appearance; alone, list the looks
+  look save [name]       Keep how Silere looks now; look remove <name> drops one
   indicator set <name> <glyph> [text] [--warn] [--for <seconds>] [--click <program> [args...]]
                          Show a script's own mark in the bar; indicator clear <name> removes it
   get <setting>          Print a setting, or a quick action's state (get wifi)
@@ -1098,6 +1100,15 @@ case "$command_name" in
         [ -f "$1" ] || { echo "silere: not a picture file: $1" >&2; exit 1; }
         ipc_call theme fromImage "$(realpath -e -- "$1")"
         ;;
+    look)
+        case "${1:-}:$#" in
+            :0|list:1) ipc_call looks list ;;
+            save:1|save:2) ipc_call looks save "${2:-}" ;;
+            remove:2) ipc_call looks remove "$2" ;;
+            save:*|remove:*|:*|*:[2-9]*) bad_usage "look [name] | save [name] | remove <name>" ;;
+            *) ipc_call looks apply "$1" ;;
+        esac
+        ;;
     # the quick actions by the names toggle takes, read or set without flipping; dnd stays the setting of that name
     get)
         [ "$#" -eq 1 ] || bad_usage "get <setting>"
@@ -1245,7 +1256,7 @@ case "$command_name" in
         printf '%ssilere:%s unknown command: %s\n' "$ERED" "$ER" "$command_name" >&2
         # within two edits of a real command is a typo, not a guess; uninstall and reset only one edit away, or
         # "-install" was answered with uninstall
-        near="$(printf '%s\n' menu calendar quick tray toggle volume mic brightness dismiss lock media osd theme indicator get set settings ipc \
+        near="$(printf '%s\n' menu calendar quick tray toggle volume mic brightness dismiss lock media osd theme look indicator get set settings ipc \
             try reset run stop restart use status log doctor link update repair service version uninstall help \
             | awk -v w="$command_name" '
                 BEGIN { sub(/^-+/, "", w) }

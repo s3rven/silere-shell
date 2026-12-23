@@ -603,6 +603,19 @@ Singleton {
         return { ok: false }
     }
 
+    // for what is kept beside settings.json (saved looks), held to the same types and ranges
+    function coerced(key: string, value): var {
+        const entry = root.schemaFor(key)
+        return entry ? root._coerced(entry, value) : { ok: false }
+    }
+    function defaultOf(key: string): var { return root._defaults[key] }
+    function sameValue(a, b): bool { return root._sameValue(a, b) }
+    function applyValues(values): void {
+        root.batch(() => { for (const key in values) root.setValue(key, values[key]) })
+    }
+    // the answer to a command that changed settings: `value`, or an error where it could not be saved
+    function saveReply(value: string): string { return root._ipcSaveReply(value) }
+
     function _coerce(s, v): bool {
         const c = root._coerced(s, v)
         if (c.ok) root[s.k] = c.value

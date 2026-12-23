@@ -42,7 +42,17 @@ Column {
         return s.length < 2 ? "0" + s : s
     }
 
-    SectionLabel { label: "COLORS"; first: true }
+    SectionLabel { label: "LOOKS"; first: true }
+    SettingsCard {
+        LookGrid {}
+        HintText {
+            visible: Looks.error.length > 0
+            text: Looks.error
+            textColor: Theme.menuTextWarning
+        }
+    }
+
+    SectionLabel { label: "COLORS" }
     SettingsCard {
         ChoiceChipRow {
             glyph: "󰉦"; label: "Source"

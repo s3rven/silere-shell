@@ -10,7 +10,7 @@ _silere() {
     COMPREPLY=()
     if [ "$COMP_CWORD" -eq 1 ]; then
         words=(try reset run stop restart use status log doctor ipc link update repair service version uninstall help
-            menu calendar quick tray toggle volume mic brightness dismiss lock media osd theme indicator get set settings)
+            menu calendar quick tray toggle volume mic brightness dismiss lock media osd theme look indicator get set settings)
     else
         case "${COMP_WORDS[1]}" in
             menu)
@@ -21,6 +21,12 @@ _silere() {
             # as for use: readline quotes names with spaces and adds a slash to folders
             theme) [ "$COMP_CWORD" -eq 2 ] && { compopt -o filenames 2>/dev/null || true
                 mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return; } ;;
+            look)
+                [ "$COMP_CWORD" -eq 2 ] && words=(save remove)
+                if [ "$COMP_CWORD" -eq 2 ] || { [ "$COMP_CWORD" -eq 3 ] && [ "${COMP_WORDS[2]}" = remove ]; }; then
+                    while IFS= read -r line; do words+=("${line% (on)}"); done \
+                        < <(command silere ipc looks list 2>/dev/null)
+                fi ;;
             indicator) [ "$COMP_CWORD" -eq 2 ] && words=(set clear list) ;;
             volume|mic) [ "$COMP_CWORD" -eq 2 ] && words=(up down mute next) ;;
             dismiss) [ "$COMP_CWORD" -eq 2 ] && words=(all) ;;

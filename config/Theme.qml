@@ -635,6 +635,31 @@ Singleton {
             })
         }
     }
+    // here and not in Looks, which nothing builds until a look is asked for
+    readonly property IpcHandler _looksIpc: IpcHandler {
+        target: "looks"
+
+        function list(): string {
+            const now = Looks.current()
+            return Looks.saved.concat(Looks.shipped).concat(Looks.previous ? [{ name: "Previous", values: Looks.previous }] : [])
+                .map(l => l.name + (Looks.holds(now, l.values) ? " (on)" : "")).join("\n")
+        }
+        function apply(name: string): string {
+            if (!ShellSettings.ready) return "error: settings are still loading; try again"
+            const look = Looks.find(name)
+            if (!look) return "error: no look named '" + name + "'; `list` names them"
+            Looks.apply(look)
+            return ShellSettings.saveReply(look.name)
+        }
+        function save(name: string): string {
+            const saved = Looks.save(name)
+            return saved.length > 0 ? saved : "error: " + Looks.error
+        }
+        function remove(name: string): string {
+            return Looks.remove(name) ? "removed" : "error: no saved look named '" + name + "'"
+        }
+    }
+
     readonly property IpcHandler _themeIpc: IpcHandler {
         target: "theme"
         function fromImage(path: string): string {

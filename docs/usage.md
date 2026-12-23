@@ -240,7 +240,7 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 
 | Group | Page | Covers |
 |---|---|---|
-| Appearance | Theme | Colours, opacity, blur and shadows |
+| Appearance | Theme | Looks, colours, opacity, blur and shadows |
 | | Interface | Text, scale and accessibility |
 | Bar | Layout | Position, size, shape and hover |
 | | Underline | Line and event glow |
@@ -260,6 +260,17 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 Ctrl+F, or the search icon beside the page title, finds a setting by its name, an everyday word (`zoom`,
 `night light`) or its config key (`notifHistoryDays`), and copes with common typos. Enter opens the top result and puts the keyboard on it.
 On a narrow display, Sections in the header opens the page list.
+
+### Looks
+
+A look is the bar's shape, its surfaces and the menu's corners in one click, at the top of Settings › Appearance ›
+Theme: Silere (the defaults), Docked, Glass or Sharp. These four leave your accent and its source alone. Save this
+keeps how Silere looks now, colours included, as a tile of your own; hover a saved tile for its remove button, or
+press Delete on it. Previous holds what you had before you tried one, so changing back is one click too.
+
+No look changes the bar's edge, its widgets or the text size. Saved looks live in `looks.json` beside
+`settings.json`, up to seven, and restoring the defaults leaves them there. `silere look glass` switches from a
+terminal or a keybind.
 
 ### Colours
 

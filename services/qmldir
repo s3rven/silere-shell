@@ -48,6 +48,7 @@ singleton Idle          1.0 Idle.qml
 singleton InputState    1.0 InputState.qml
 singleton Session       1.0 Session.qml
 singleton Media         1.0 Media.qml
+singleton Looks         1.0 Looks.qml
 singleton MenuState     1.0 MenuState.qml
 singleton Monitors      1.0 Monitors.qml
 singleton NotifWatch    1.0 NotifWatch.qml

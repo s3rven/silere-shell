@@ -4,7 +4,7 @@
 var tree = [
     { glyph: "󰉦", label: "Appearance", children: [
         { glyph: "󰉦", label: "Theme",       section: "theme",
-          description: "Colors, opacity, blur, and shadows" },
+          description: "Looks, colors, opacity, and shadows" },
         { glyph: "󰛖", label: "Interface", section: "interface",
           description: "Text, scale, and accessibility" }
     ]},

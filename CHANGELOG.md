@@ -11,6 +11,12 @@ settings file carries its own `__version` and migrates separately.
 
 ## [Unreleased]
 
+### Added
+
+- Looks, at the top of Settings › Appearance › Theme: Silere, Docked, Glass and Sharp change the bar's shape and
+  surfaces in one click, each drawn as a small preview. Save this keeps your own, colours included, and Previous
+  always holds what you had before trying one. `silere look <name>` switches from a terminal or a keybind.
+
 ## Releases
 
 - [1.13.0](docs/releases/1.13.0.md) — 2026-12-21

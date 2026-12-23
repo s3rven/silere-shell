@@ -25,6 +25,7 @@ silere set osdTimeout 3000   # change a setting
 | `silere osd <glyph> <text> [0-100]` | shows your own message in the OSD: with a level it draws the bar volume uses, without one it stays up as long as a battery alert. Nothing shows while the OSD is off or the session is idle |
 | `silere indicator set <name> <glyph> [text]` | shows your own mark, one character, in the bar until `silere indicator clear <name>` or a restart; a script pushes it, nothing polls. Up to six, named in lowercase letters, digits and dashes. `--warn` draws the glyph in the warning colour, and `--for <seconds>` takes the mark down by itself after that long. [An example](#a-mark-in-the-bar) |
 | `silere theme <image>` | takes the accent from a picture and switches to the neutral theme, for a desktop without Matugen; a grey picture changes nothing |
+| `silere look [name]` | switches the whole appearance to one of the looks in Settings › Appearance › Theme; alone, it lists them. `silere look save [name]` keeps how Silere looks now, and `silere look remove <name>` drops a saved one. [An example](#a-look-for-the-battery) |
 | `silere get <key>`, `silere set <key> <value>` | reads or writes a setting; `on` and `off` work for true/false. A value that cannot be saved yet, or at all, still applies, and the command fails saying why. A quick action's name (`wifi`, `keep-awake`, `power-mode`...) reads or sets that instead |
 | `silere settings [filter]` | lists settings with the values each takes; `--changed` lists only the ones you changed |
 | `silere settings export [file]` | writes the settings you changed, without this computer's displays and devices; see [Moving your settings](#moving-your-settings) |
@@ -239,6 +240,17 @@ that puts it back.
 | `exportJson` | prints the export as JSON |
 | `importPreview <json>` | prints each change an import would make, as `key: now -> then` |
 | `importApply <json>` | makes them, and prints how many settings changed |
+
+### Looks
+
+`looks` switches the shell's whole appearance, as the tiles in Settings › Appearance › Theme do.
+
+| call | does |
+|---|---|
+| `list` | prints the looks, one a line, with `(on)` after the one in use |
+| `apply <name>` | switches to it; names match without case, and `previous` is what the last switch replaced |
+| `save <name>` | keeps how Silere looks now and prints the name; `""` picks one, a saved name takes the new look |
+| `remove <name>` | drops a saved look |
 
 ### Settings page names
 
@@ -499,6 +511,15 @@ With playerctl installed, as the `idle-changed` [hook](#hooks):
 #!/bin/sh
 [ "$1" = idle ] || exit 0
 playerctl -a pause || true   # nothing playing is not a failure
+```
+
+### A look for the battery
+
+A solid bar costs the compositor less than a blurred one. As the `power-source-changed` hook:
+
+```sh
+#!/bin/sh
+if [ "$1" = battery ]; then silere look docked; else silere look previous; fi
 ```
 
 ### A sound for notifications
