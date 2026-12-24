@@ -113,9 +113,9 @@ AnchoredPopupState {
     readonly property var flatSections: SettingsTree.flatSections
 
     readonly property var _settingsSearchAliases: ({
-        theme: "looks preset presets saved previous accent wallpaper palette colors transparency transparent frosted matugen dark light mode black base border outline",
+        theme: "looks preset presets saved previous glass docked sharp accent wallpaper palette colors transparency transparent frosted matugen dark light mode black base border outline",
         interface: "font typeface text size bigger larger smaller zoom icons scale accessibility animations contrast menu groups",
-        keybinds: "shortcuts hotkeys bindings binds cheatsheet hyprland screenshot recording color picker ocr copy text",
+        keybinds: "shortcuts hotkeys bindings binds cheatsheet hyprland power menu lock key screenshot recording color picker ocr copy text",
         devices: "display monitor screen multi second external primary brightness ddc ddcutil external backlight dim keyboard light bluetooth controller adapter lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay polkit pkexec password prompt authentication agent",
         surface: "bar position top bottom size shape corners rounded floating margin tooltip",
         underline: "underline glow screenshot pulse activity",

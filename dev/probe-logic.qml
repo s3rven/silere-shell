@@ -10036,6 +10036,11 @@ ShellRoot {
         root._check(sameAs("colour", "color") && sameAs("transparncy", "transparency")
                 && MenuState.searchSettings("such").length === 0,
             "settings search tolerates a longer prefix with a missing letter and leaves unrelated four-letter terms alone")
+        const firstPage = query => (MenuState.searchSettings(query)[0] ?? {}).section
+        const pages = [["looks", "theme"], ["glass", "theme"], ["docked", "theme"], ["priority", "history"],
+            ["always shown", "history"], ["power menu", "keybinds"], ["bypass", "popups"]].filter(q => firstPage(q[0]) !== q[1])
+        root._check(pages.length === 0, "a look, an app's rule and the power key are found by the words people use: "
+            + pages.map(q => q[0] + " finds " + firstPage(q[0])).join())
         const landsOn = (query, key) => (MenuState.searchSettings(query)[0] ?? {}).key === key
         root._check(landsOn("wave", "mediaVisualizerStyle") && landsOn("balanced", "mediaVisualizerPreset")
                 && landsOn("tall", "barHeight") && landsOn("wide", "barSpacing") && landsOn("warm", "nightLightProvider")
