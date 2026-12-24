@@ -189,6 +189,8 @@ FittedPopupWindow {
             if (powerOpen) _navOpen = false
             else _powerOnly = false
         }
+        // a screen unplugged under the list takes the window with no close to finish
+        Component.onDestruction: MenuState.powerShown = false
         function _takePower(): void {
             powerOpen = MenuState.takePowerRequest()
             _powerOnly = powerOpen
