@@ -20,6 +20,7 @@ Item {
     // held here, not in the delegate: a recycled row would lose it
     property string _passwordDraft: ""
     property bool _passwordVisible: false
+    property string _askedFor: ""
     // an enterprise or WEP network is set up there: the shell has no way to collect those credentials
     readonly property bool _canSetUp: Settings.networkSettingsCommand.length > 0
     // the model is a held snapshot: any content change in Network.wifiNetworks destroys every delegate, and with it the password field being typed into
@@ -145,6 +146,12 @@ Item {
         function onWifiConnectingChanged() {
             if (Network.wifiConnecting === "" && Network.wifiError === "") root._selected = ""
         }
+        // a saved network whose key no longer fits: its field opens with the failure, not on another click
+        function onWifiKeyAsked(ssid) {
+            if (!root.open || root._selected !== "" || !root._networks.some(n => n.ssid === ssid && n.psk)) return
+            root._askedFor = ssid
+            root._selected = ssid
+        }
         function onWifiEnabledChanged() { root._searched = false; root._syncScanState() }
         function onToolAvailableChanged() { root._syncScanState() }
         function onWifiScanningChanged() { if (!Network.wifiScanning) root._searched = true }
@@ -233,7 +240,12 @@ Item {
                     if (secret.length > 0) Network.connectWifi(modelData.ssid, secret)
                 }
 
-                on_SelChanged: if (!_sel) _pw.focus = false
+                on_SelChanged: {
+                    if (!_sel) { _pw.focus = false; return }
+                    if (root._askedFor !== modelData.ssid) return
+                    root._askedFor = ""
+                    Qt.callLater(() => { if (_entry._sel && _pw) _pw.forceActiveFocus() })
+                }
 
                 function _revealField(): void {
                     if (_entry._sel) _list.positionViewAtIndex(_entry.index, ListView.Contain)

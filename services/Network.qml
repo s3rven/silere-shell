@@ -457,8 +457,13 @@ Singleton {
         id: _cipherCheck
         timeoutMs: 3000
         command: ["sh", "-c", root._cipherScript, "silere-wifi-check", "/usr/lib/modules", "/proc/modules"]
-        onExited: code => root.wifiNeedsRestart = code === 3 && !timedOut
+        onExited: code => {
+            root.wifiNeedsRestart = code === 3 && !timedOut
+            if (root.wifiErrorNeedsSecret) root.wifiKeyAsked(root.wifiError)
+        }
     }
+    // a key was refused and it is the key that is wrong: the open list asks for another where it stands
+    signal wifiKeyAsked(string ssid)
 
     function _finishWifi(success: bool, reason: int): void {
         _connectTimeout.stop()

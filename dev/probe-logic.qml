@@ -1923,6 +1923,21 @@ ShellRoot {
             const rows = root._findTrayNode(picker, item => typeof item.positionViewAtIndex === "function")
             root._check(rows !== null && rows.count === 1,
                 "a closed Wi-Fi picker keeps its rows drawn: Home unloads it once its fold ends, not before")
+            // a saved network whose key is refused opens its field by itself, unless another one is being typed into
+            picker.open = true
+            picker._networks = [Object.assign({}, row, { known: true })]
+            Network.wifiError = row.ssid
+            Network.wifiKeyAsked("somewhere else")
+            const ignored = picker._selected === ""
+            Network.wifiKeyAsked(row.ssid)
+            root._check(ignored && picker._selected === row.ssid && picker._askedFor === "",
+                "a refused saved key opens that network's password field")
+            picker._selected = "being typed"
+            Network.wifiKeyAsked(row.ssid)
+            root._check(picker._selected === "being typed", "a refused key never closes a field being typed into")
+            picker._selected = ""
+            Network.wifiError = ""
+            picker.open = false
             // an enterprise network the shell can't collect credentials for: a dead row only where no editor can set it up
             const toolsWas = SystemTools._tools
             const enterprise = Object.assign({}, row, { ssid: "__silere_eap_probe__", psk: false, profileOnly: true })

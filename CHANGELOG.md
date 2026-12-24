@@ -36,6 +36,7 @@ settings file carries its own `__version` and migrates separately.
 
 - After a kernel update and before the restart, Arch has no module left to encrypt Wi-Fi with, and every join failed as
   "Wrong password"; retyping it replaced the right one. The list now says "Restart first" and leaves the password alone.
+- A saved Wi-Fi network whose password was refused opens its password field at once; it took another click.
 - The CPU and memory lists count Firefox's and its relatives' tab processes as the browser. They were a second row,
   "Isolated Web Co", which hid what the browser holds, and End on it crashed every tab.
 
