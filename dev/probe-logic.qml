@@ -8634,6 +8634,21 @@ ShellRoot {
         ShellSettings.barRadius = 3
         root._check(Looks.save("MINE") === "Mine" && Looks.saved.length === 1 && Looks.saved[0].values.barRadius === 3,
             "saving under a name in use updates that look")
+        const rowsFactory = Qt.createComponent("modules/menu/settings/LookActions.qml")
+        const rows = rowsFactory.status === Component.Ready ? rowsFactory.createObject(barFixtureHost, { width: 320 }) : null
+        const rowNamed = label => root._findTrayNode(rows, item => item.label === label && item.trigger !== undefined)
+        rowNamed("Save this look")?.trigger()
+        const asked = rows?._naming === true
+        if (rows) rows._draft = "Night"
+        rows?._save()
+        root._check(asked && !rows._naming && Looks.saved.some(l => l.name === "Night"),
+            "saving a look asks for its name and keeps it under that")
+        if (rows) rows.savedName = "Night"
+        rowNamed("Remove Night")?.trigger()
+        root._check(rowNamed("Remove Night")?.status === "Press again" && Looks.saved.some(l => l.name === "Night"),
+            "removing a saved look takes a second press")
+        rows?.destroy()
+        Looks.remove("Night")
         for (let i = 0; i < 10; i++) Looks.save("")
         root._check(Looks.saved.length === Looks.maxSaved && Looks.error.indexOf("Remove one") > 0,
             "the looks stop at their limit and say why")

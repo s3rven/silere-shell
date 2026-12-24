@@ -42,9 +42,23 @@ Column {
         return s.length < 2 ? "0" + s : s
     }
 
+    // the look in use by name, a saved one first; none of them once something was tuned since
+    readonly property var _look: Looks.current()
+    readonly property string _savedLook: Looks.saved.find(l => Looks.holds(root._look, l.values))?.name ?? ""
+
     SectionLabel { label: "LOOKS"; first: true }
     SettingsCard {
-        LookGrid {}
+        SelectRow {
+            glyph: "󰸌"; label: "Current look"
+            model: Looks.shipped.concat(Looks.saved)
+                .concat(Looks.previous && !Looks.holds(root._look, Looks.previous) ? [{ name: "Previous", note: "Before the last switch" }] : [])
+                .map(l => ({ value: l.name, label: l.name, note: l.note ?? "Yours" }))
+            currentValue: root._savedLook.length > 0 ? root._savedLook
+                : Looks.shipped.find(l => Looks.holds(root._look, l.values))?.name ?? ""
+            fallbackLabel: "Custom"
+            onChosen: name => Looks.apply(Looks.find(name))
+        }
+        LookActions { savedName: root._savedLook }
         HintText {
             visible: Looks.error.length > 0
             text: Looks.error

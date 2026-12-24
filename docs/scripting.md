@@ -245,7 +245,7 @@ that puts it back.
 
 ### Looks
 
-`looks` switches the shell's whole appearance, as the tiles in Settings › Appearance › Theme do.
+`looks` switches the shell's whole appearance, as Current look in Settings › Appearance › Theme does.
 
 | call | does |
 |---|---|

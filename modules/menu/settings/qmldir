@@ -3,8 +3,7 @@ SettingsPage 1.0 SettingsPage.qml
 
 # settings-only implementation types
 internal SettingsSearch SettingsSearch.qml
-internal LookGrid LookGrid.qml
-internal LookTile LookTile.qml
+internal LookActions LookActions.qml
 internal LockCommandEditor LockCommandEditor.qml
 internal CommandEditor CommandEditor.qml
 internal DraggableWidgetList DraggableWidgetList.qml

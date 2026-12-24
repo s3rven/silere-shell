@@ -456,6 +456,7 @@ Item {
             width: _options.width
             enabled: root.enabled && root._open
             label: String(modelData.label ?? "")
+            status: String(modelData.note ?? "")
             accessiblePrefix: root.label
             labelFontFamily: optionFont
             preview: root.optionPreview

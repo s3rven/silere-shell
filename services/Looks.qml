@@ -22,17 +22,17 @@ Singleton {
 
     // each names only what differs from the defaults, so the first is whatever a fresh profile gets
     readonly property var shipped: [
-        { name: "Silere", values: {} },
-        { name: "Docked", values: { barFloating: false, barHeight: 32, barOpacity: 1, barLineStrength: 1,
+        { name: "Silere", note: "The default", values: {} },
+        { name: "Docked", note: "Full width, solid", values: { barFloating: false, barHeight: 32, barOpacity: 1, barLineStrength: 1,
             baseTone: "charcoal", matugenDepth: "deep" } },
-        { name: "Glass", values: { barWidth: 0.8, barGap: 8, barHeight: 32, barRadius: 16, barOpacity: 0.58,
+        { name: "Glass", note: "Rounded, see-through", values: { barWidth: 0.8, barGap: 8, barHeight: 32, barRadius: 16, barOpacity: 0.58,
             popupMatchBarOpacity: true, barShadow: true, barLineStrength: 1, baseTone: "graphite", matugenDepth: "none" } },
-        { name: "Sharp", values: { barWidth: 0.72, barRadius: 0, barOpacity: 0.94, outlineStrength: 1.4,
+        { name: "Sharp", note: "Square corners", values: { barWidth: 0.72, barRadius: 0, barOpacity: 0.94, outlineStrength: 1.4,
             barLineStrength: 2 } }
     ].map(look => {
         const values = {}
         for (const k of root._shapeKeys) values[k] = look.values[k] ?? ShellSettings.defaultOf(k)
-        return { name: look.name, values: values }
+        return { name: look.name, note: look.note, values: values }
     })
 
     property var saved: []
@@ -85,7 +85,7 @@ Singleton {
         ShellSettings.applyValues(values)
     }
 
-    function _freeName(): string {
+    function freeName(): string {
         for (let i = 1; ; i++) {
             const name = i === 1 ? "Mine" : "Mine " + i
             if (!root.find(name)) return name
@@ -94,7 +94,7 @@ Singleton {
 
     // the name it was saved under, or "" with the reason in error. A name in use takes the new values
     function save(name: string): string {
-        const label = name.trim() || root._freeName()
+        const label = name.trim() || root.freeName()
         const at = root.saved.findIndex(l => l.name.toLowerCase() === label.toLowerCase())
         const refused = !ShellSettings.ready ? "Settings are still loading."
             : !_store.writeAllowed ? root.error || "looks.json cannot be written."
