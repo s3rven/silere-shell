@@ -244,14 +244,19 @@ Singleton {
     property string wifiConnecting: ""
     property string wifiError: ""
     property int wifiErrorReason: ConnectionFailReason.Unknown
-    // the saved profile's key is the thing that is wrong, so the row has to offer a retype
-    readonly property bool wifiErrorNeedsSecret: wifiError.length > 0
+    readonly property bool _wifiKeyRefused: wifiError.length > 0
         && (wifiErrorReason === ConnectionFailReason.NoSecrets
             || wifiErrorReason === ConnectionFailReason.WifiAuthTimeout
             || wifiErrorReason === ConnectionFailReason.WifiClientFailed)
+    // the kernel was replaced under the running one and took the module that encrypts Wi-Fi with it: every join then
+    // fails as a wrong password does, on any network, until a restart. A retype would only put a guess over the right key
+    property bool wifiNeedsRestart: false
+    // the saved profile's key is the thing that is wrong, so the row has to offer a retype
+    readonly property bool wifiErrorNeedsSecret: _wifiKeyRefused && !wifiNeedsRestart
     // NetworkManager reports a mistyped key as NoSecrets, so that reads as a wrong password too
     readonly property string wifiErrorText: wifiError.length === 0 ? ""
         : wifiErrorNeedsSecret ? "Wrong password"
+        : _wifiKeyRefused ? "Restart first"
         : wifiErrorReason === ConnectionFailReason.WifiNetworkLost ? "Out of range" : "Failed"
     property var _pendingNetwork: null
     readonly property bool wifiScanning: _scanWarmup.running
@@ -445,11 +450,23 @@ Singleton {
         return best
     }
 
+    // the running kernel's modules are gone and this one was never loaded; exit 3 says so
+    readonly property string _cipherScript: '[ -d "$1/$(cat /proc/sys/kernel/osrelease)/kernel" ] || [ -z "$(ls -A "$1" 2>/dev/null)" ] '
+        + '|| grep -q "^ccm " "$2" || exit 3'
+    BoundedProcess {
+        id: _cipherCheck
+        timeoutMs: 3000
+        command: ["sh", "-c", root._cipherScript, "silere-wifi-check", "/usr/lib/modules", "/proc/modules"]
+        onExited: code => root.wifiNeedsRestart = code === 3 && !timedOut
+    }
+
     function _finishWifi(success: bool, reason: int): void {
         _connectTimeout.stop()
+        if (success) wifiNeedsRestart = false
         if (!success && wifiConnecting.length > 0) {
             wifiError = wifiConnecting
             wifiErrorReason = reason
+            if (_wifiKeyRefused && !_cipherCheck.running) _cipherCheck.running = true
         } else if (success) {
             wifiError = ""
             wifiErrorReason = ConnectionFailReason.Unknown

@@ -13761,6 +13761,10 @@ ShellRoot {
         Network.wifiErrorReason = Net.ConnectionFailReason.NoSecrets
         root._check(Network.wifiErrorText === "Wrong password" && Network.wifiErrorNeedsSecret,
             "a refused key reads as a wrong password, the way NetworkManager reports a mistyped one")
+        Network.wifiNeedsRestart = true
+        root._check(Network.wifiErrorText === "Restart first" && !Network.wifiErrorNeedsSecret,
+            "with the kernel's Wi-Fi cipher gone, a refused key asks for a restart, not for another password")
+        Network.wifiNeedsRestart = false
         Network.wifiErrorReason = Net.ConnectionFailReason.WifiNetworkLost
         root._check(Network.wifiErrorText === "Out of range" && !Network.wifiErrorNeedsSecret,
             "a lost Wi-Fi network says it is out of range rather than offering a password retry")

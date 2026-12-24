@@ -168,6 +168,12 @@ Item {
             onTriggered: root._openNetworkSettings()
         }
 
+        HintText {
+            visible: Network.wifiNeedsRestart && Network.wifiErrorText.length > 0
+            text: "An update replaced the running kernel, so Wi-Fi cannot join until you restart. The password is not the problem."
+            textColor: Theme.menuTextWarning
+        }
+
         ShellText {
             visible: root._networks.length === 0
             width: parent.width

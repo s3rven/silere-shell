@@ -226,6 +226,13 @@ Use Lock & sleep, which waits for the session to confirm the lock before suspend
 lid closes and other sleep requests, have your idle daemon lock first, for example
 `before_sleep_cmd = loginctl lock-session` in hypridle ([Companions](companions.md#lock-screen-and-idle)).
 
+### Wi-Fi refuses a password you know is right
+
+On Arch, a kernel update removes the running kernel's modules. If Wi-Fi was not in use before it, the one that encrypts
+the link can no longer load, and every network fails as if its password were wrong until you restart. The Wi-Fi list
+says "Restart first" when that is the cause; your saved passwords stay as they are. The `kernel-modules-hook` package
+keeps the old modules until the next start.
+
 ### Bluetooth pairing fails for a passkey device
 
 Pairing with a PIN or a confirmation needs a separate Bluetooth agent. Start `blueman-applet` or `bt-agent` in
