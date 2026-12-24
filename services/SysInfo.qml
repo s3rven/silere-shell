@@ -164,7 +164,8 @@ Singleton {
     function programOf(processes, id: string): string {
         let at = id
         for (let depth = 0; depth < 4 && processes[at] && root._geckoJobs.test(processes[at].name); depth++) at = processes[at].ppid
-        return processes[at] ? at : id
+        // left behind by a crash, they belong to the session's systemd, which runs no browser
+        return processes[at] && processes[at].name !== "systemd" ? at : id
     }
     // a program's processes sum into one row under the name they share, a browser's tabs into the browser's
     function processGroups(last, next, pageKb: real): var {

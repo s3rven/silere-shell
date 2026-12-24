@@ -15600,7 +15600,8 @@ ShellRoot {
             const browser = SysInfo.processGroups(null, { cpus: 2, total: 1, processes: {
                 "30": gecko("30", "35", "Isolated Web Co", 500), "31": gecko("31", "35", "RDD Process", 10),
                 "20": gecko("20", "1", "zen-bin", 100), "35": gecko("35", "20", "forkserver", 1),
-                "40": gecko("40", "20", "yt-dlp", 7), "50": gecko("50", "1", "Web Content", 3) } }, 1)
+                "40": gecko("40", "20", "yt-dlp", 7), "1": gecko("1", "0", "systemd", 0),
+                "50": gecko("50", "1", "Web Content", 3) } }, 1)
             const zen = browser.find(g => g.name === "zen-bin")
             root._check(browser.length === 3 && zen && zen.count === 4 && zen.memKb === 611 && zen.pid === 20
                     && zen.pids.join() === "20" && browser.some(g => g.name === "yt-dlp") && browser.some(g => g.name === "Web Content"),
