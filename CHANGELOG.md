@@ -32,6 +32,11 @@ settings file carries its own `__version` and migrates separately.
 - Quick actions put the capture tools on one row (Shot, Record, + Sound, Color and Text) in place of five, so the
   card is about a quarter shorter. Left and Right move between them.
 
+### Fixed
+
+- The CPU and memory lists count Firefox's and its relatives' tab processes as the browser. They were a second row,
+  "Isolated Web Co", which hid what the browser holds, and End on it crashed every tab.
+
 ## Releases
 
 - [1.13.0](docs/releases/1.13.0.md) — 2026-12-21

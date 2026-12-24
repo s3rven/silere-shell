@@ -157,7 +157,16 @@ Singleton {
         const tenths = Math.round(v * 10) / 10
         return (tenths < 10 ? tenths.toFixed(1) : String(Math.round(v))) + units[i]
     }
-    // a browser's content processes sum into one row under the name they share
+    // Firefox and its kin name each tab's process for its job ("Isolated Web Co") and start them from a fork server: the
+    // browser that runs them, or the process itself. As rows of their own they hid what the browser really holds, and
+    // End on them killed every tab
+    readonly property var _geckoJobs: /^(forkserver|Web Content|Isolated (Web Co|Servic)|WebExtensions|Privileged Cont|file:\/\/ Content|WebCOOP\+COEP Co|(RDD|Utility|Socket|GPU) Process)$/
+    function programOf(processes, id: string): string {
+        let at = id
+        for (let depth = 0; depth < 4 && processes[at] && root._geckoJobs.test(processes[at].name); depth++) at = processes[at].ppid
+        return processes[at] ? at : id
+    }
+    // a program's processes sum into one row under the name they share, a browser's tabs into the browser's
     function processGroups(last, next, pageKb: real): var {
         if (!next) return []
         const span = last && last.cpus === next.cpus ? next.total - last.total : 0
@@ -171,13 +180,16 @@ Singleton {
             const memKb = Math.max(0, p.rss) * pageKb
             // kernel threads hold no memory of their own; one shows only while it works
             if (memKb <= 0 && cpu <= 0) continue
-            const key = id === self ? "\u0000self" : p.name
-            const g = groups[key] ?? (groups[key] = { key: key, name: id === self ? "Silere" : p.name, self: id === self,
-                pid: Number(id), pids: [], cpu: span > 0 ? 0 : -1, memKb: 0, count: 0 })
+            const main = root.programOf(next.processes, id)
+            const name = next.processes[main].name
+            const key = id === self ? "\u0000self" : name
+            const g = groups[key] ?? (groups[key] = { key: key, name: id === self ? "Silere" : name, self: id === self,
+                pid: Number(main), pids: [], cpu: span > 0 ? 0 : -1, memKb: 0, count: 0 })
             if (span > 0) g.cpu += cpu
             g.memKb += memKb
             g.count++
-            g.pids.push(Number(id))
+            // only the browser itself is asked to end; its tab processes leave with it
+            if (main === id) g.pids.push(Number(id))
         }
         return Object.values(groups)
     }

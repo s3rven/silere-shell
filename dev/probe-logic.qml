@@ -15592,6 +15592,15 @@ ShellRoot {
                     && web.memKb === 1600 && groups.find(g => g.name === "late").cpu === 0
                     && byMemory[0].name === "web" && SysInfo.processGroups(null, next, 4)[0].cpu === -1,
                 "processes sum by name into machine shares and resident memory; idle kernel threads and a first read's CPU stay out")
+            const gecko = (id, ppid, name, rss) => ({ ticks: 0, started: id, rss: rss, name: name, ppid: ppid })
+            const browser = SysInfo.processGroups(null, { cpus: 2, total: 1, processes: {
+                "30": gecko("30", "35", "Isolated Web Co", 500), "31": gecko("31", "35", "RDD Process", 10),
+                "20": gecko("20", "1", "zen-bin", 100), "35": gecko("35", "20", "forkserver", 1),
+                "40": gecko("40", "20", "yt-dlp", 7), "50": gecko("50", "1", "Web Content", 3) } }, 1)
+            const zen = browser.find(g => g.name === "zen-bin")
+            root._check(browser.length === 3 && zen && zen.count === 4 && zen.memKb === 611 && zen.pid === 20
+                    && zen.pids.join() === "20" && browser.some(g => g.name === "yt-dlp") && browser.some(g => g.name === "Web Content"),
+                "a browser's tab processes count as the browser, whose own process alone End asks; what it started keeps its name")
             const session = SysInfo.topGroups([{ key: "niri", name: "niri", self: false, pid: 3, pids: [3], cpu: 0, memKb: 9,
                 count: 1 }], "memKb", 5, null)
             const webRow = byMemory.find(g => g.name === "web")
