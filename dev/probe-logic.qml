@@ -15264,6 +15264,10 @@ ShellRoot {
             "the microphone names one app recording twice (two browser tabs) as that app, not as two apps")
         const capStream = { isStream: true }, mutedMic = { isStream: false, audio: { muted: true } }
         const liveMic = { isStream: false, audio: { muted: false } }
+        const micLinks = [{ source: liveMic, target: capStream }, { source: mutedMic, target: { isStream: true } }, { source: liveMic, target: capStream }, null]
+        root._check(Audio.recordedMics([capStream], micLinks).length === 1 && Audio.recordedMics([capStream], micLinks)[0] === liveMic
+                && Audio.recordedMics([], micLinks).length === 0,
+            "the mute key acts on the microphones being recorded, each once, and leaves the others alone")
         root._check(Audio.streamHeard(capStream, [{ source: liveMic, target: capStream }], true)
                 && !Audio.streamHeard(capStream, [{ source: mutedMic, target: capStream }], false)
                 && Audio.streamHeard(capStream, [], false) && !Audio.streamHeard(capStream, [], true),

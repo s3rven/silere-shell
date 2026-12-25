@@ -243,6 +243,27 @@ expect "a recording app lights the microphone" 'mic=1$'
 _probe_stop "$recorder_pid"; _probe_stop "$meter_pid"
 expect "the microphone goes quiet when the recording stops" 'mic=0$'
 
+# a call on a headset's microphone while another one is the default: the mute has to reach the one the call uses
+mic_mute() { timeout 5 qs ipc -p "$scratch/project/probe-audio.qml" call probe micMute | tail -n 1; }
+muted_in() { [[ "$(level_of "$1")" == *MUTED* ]]; }
+add_node lab-headset Audio/Source
+wait_node lab-headset
+pw-record --target lab-headset -P '{ node.name = lab-call }' "$scratch/call.wav" > /dev/null 2>&1 &
+call_pid=$!
+expect "a call on another microphone is an app listening" 'mic=1$'
+said="$(mic_mute)"
+expect "the mute shows" 'osd=Microphone · Muted'
+[[ "$said" = muted ]] && muted_in lab-headset && ! muted_in lab-mic \
+    || fail "muting in a call said '$said': headset $(level_of lab-headset), default $(level_of lab-mic)"
+said="$(mic_mute)"
+[[ "$said" = unmuted ]] && ! muted_in lab-headset || fail "unmuting in a call said '$said': $(level_of lab-headset)"
+wait_node lab-mic; timeout 4 wpctl set-mute "$id" 1
+expect "the default's own mute names the microphone the call goes on hearing" 'osd=Microphone · On · lab-headset'
+timeout 4 wpctl set-mute "$id" 0
+_probe_stop "$call_pid"
+expect "the call ends" 'mic=0$'
+checks=$((checks + 2))
+
 expect "the OSD times out" 'osd=none'
 # the spare goes first: losing the default with a spare around is a device change, and rightly named on the OSD
 while read -r gone; do timeout 4 pw-cli destroy "$gone" > /dev/null 2>&1; sleep 0.2; done < <(node_ids lab-b; node_ids lab-a)

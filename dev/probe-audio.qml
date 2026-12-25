@@ -23,6 +23,8 @@ ShellRoot {
                 + " heard=" + (Audio._heardSink || "none")
                 + " mic=" + Audio.captureCount
         }
+        // the bar's microphone and `silere mic mute`
+        function micMute(): string { return Audio._ipcToggleMute(true) }
         // left clicks on the volume pill
         function volumeTaps(count: int): string {
             const pill = Qt.createComponent(Qt.resolvedUrl("modules/bar/widgets/Volume.qml")).createObject(root)

@@ -356,12 +356,10 @@ Singleton {
             : level
         root.show("volume", Audio.icon, Audio.uiVolume, lbl, effectiveMuted)
     }
+    // an app follows the default to the new microphone a moment later
+    Timer { id: _micMoved; interval: 500; onTriggered: root._showMicMute() }
     // with nothing recording the bar shows no microphone, so a mute key had no visible answer
-    function _showMicMute(): void {
-        if (!Audio.micReady) return
-        root.show("microphone", Audio.micIcon, Audio.micVolume,
-            "Microphone · " + (Audio.micMuted ? "Muted" : Audio.micLabel), Audio.micMuted)
-    }
+    function _showMicMute(): void { if (Audio.micReady) Audio.showMic(Audio.micSilent) }
     function _queueVolumeUpdate(): void {
         if (_volumeUpdateQueued) return
         _volumeUpdateQueued = true
@@ -379,7 +377,10 @@ Singleton {
         }
         function onMutedChanged() { root._queueVolumeUpdate() }
         function onReadyChanged() { if (Audio.ready) _readySettle.restart() }
-        function onMicMutedExternally() { root._showMicMute() }
+        // later: what the apps hear follows the default's mute a moment after it
+        function onMicMutedExternally() { Qt.callLater(root._showMicMute) }
+        // a headset brings its own mute, so a microphone muted before it was plugged in could be live again unseen
+        function onSourceNameChanged() { if (Audio.micActive && !Audio.profileSwitching && !Idle.isIdle) _micMoved.restart() }
         // what played in the headphones stops rather than moving to the speakers; the osd says why it went quiet
         function onPausedForSpeakers() {
             if (Idle.isIdle) return

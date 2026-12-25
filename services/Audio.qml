@@ -356,6 +356,33 @@ Singleton {
     }
     function heard(stream): bool { return root.streamHeard(stream, root._linkGroups, root.micMuted) }
     readonly property bool micHeard: root.captureStreams.some(s => root.heard(s))
+    // the microphones being recorded now, which an app can pick for itself
+    function recordedMics(streams, links): var {
+        const out = []
+        for (const l of links)
+            if (l && l.source && !l.source.isStream && streams.indexOf(l.target) >= 0 && out.indexOf(l.source) < 0) out.push(l.source)
+        return out
+    }
+    readonly property bool micSilent: root.micActive ? !root.micHeard : root.micMuted
+    // the bar's microphone and the mute key act on what is being recorded: with a call on another microphone than the
+    // default, muting the default read Muted while the call went on hearing. True when it is muted now
+    function toggleRecordedMics(): bool {
+        const mute = !root.micSilent
+        const mics = root.recordedMics(root.captureStreams, root._linkGroups)
+        if (mics.length === 0 || mics.indexOf(root.source) >= 0) {
+            if (root.micMuted !== mute) root._in.toggleMute()
+        }
+        for (const mic of mics) if (mic !== root.source && mic.audio) mic.audio.muted = mute
+        return mute
+    }
+    // muted is what the app hears; with only the default muted, the one it goes on hearing is named
+    function showMic(muted: bool): void {
+        const other = !muted && root.micActive && root.micMuted
+            ? root.recordedMics(root.captureStreams, root._linkGroups).find(m => m !== root.source) : null
+        OsdBarState.show("microphone", muted ? "󰍭" : other ? "󰍬" : root.micIcon,
+            muted ? 0 : other && other.audio ? Math.min(1, other.audio.volume) : root.micVolume,
+            "Microphone · " + (muted ? "Muted" : other ? "On · " + root.sinkLabel(other) : root.micLabel), muted)
+    }
     readonly property string captureSummary: root.captureSummaryOf(root.captureStreams)
     // by app, not stream: two browser tabs recording are one app listening
     function captureSummaryOf(nodes): string {
@@ -515,7 +542,7 @@ Singleton {
         const control = microphone ? root._in : root._out
         if (!control.ready) return microphone ? "error: no audio input available" : "error: no audio output available"
         control.setVolume(percent / 100)
-        if (microphone) root._ipcMicFeedback()
+        if (microphone) root.showMic(root.micMuted)
         return Math.round(control.effectiveVolume * 100) + "%"
     }
 
@@ -524,7 +551,7 @@ Singleton {
         const control = microphone ? root._in : root._out
         if (!control.ready) return microphone ? "error: no audio input available" : "error: no audio output available"
         control.bumpBy(direction * root.stepPct)
-        if (microphone) root._ipcMicFeedback()
+        if (microphone) root.showMic(root.micMuted)
         return Math.round(control.effectiveVolume * 100) + "%"
     }
 
@@ -532,9 +559,10 @@ Singleton {
         if (root.profileSwitching) return "error: audio device is changing"
         const control = microphone ? root._in : root._out
         if (!control.ready) return microphone ? "error: no audio input available" : "error: no audio output available"
-        control.toggleMute()
-        if (microphone) root._ipcMicFeedback()
-        return control.muted ? "muted" : "unmuted"
+        const muted = microphone ? root.toggleRecordedMics() : !control.muted
+        if (microphone) root.showMic(muted)
+        else control.toggleMute()
+        return muted ? "muted" : "unmuted"
     }
 
     function _ipcCycleDevice(microphone: bool): string {
@@ -544,11 +572,6 @@ Singleton {
         if (devices.length < 2) return microphone ? "error: only one audio input available" : "error: only one audio output available"
         // defaults change asynchronously; return the device requested by this call
         return microphone ? root.cycleSource() : root.cycleSink()
-    }
-
-    function _ipcMicFeedback(): void {
-        OsdBarState.show("microphone", root.micIcon, root.micVolume,
-            "Microphone · " + (root.micMuted ? "Muted" : root.micLabel), root.micMuted)
     }
 
     readonly property IpcHandler _ipc: IpcHandler {

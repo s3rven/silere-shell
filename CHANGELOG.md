@@ -59,6 +59,8 @@ settings file carries its own `__version` and migrates separately.
   "gamescope". They go by the window's title now.
 - On a docked laptop with the lid closed, brightness read and moved the panel nobody could see. It is the monitor's now,
   with External brightness on.
+- Muting the microphone in a call that uses another one than the default said Muted while the call still heard you. The
+  bar's microphone and `silere mic mute` now act on the one being recorded.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification.
 - A second script mark set in the bar, or one cleared, pushed the widgets beside it across in one jump. Each mark now

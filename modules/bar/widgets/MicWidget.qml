@@ -7,8 +7,7 @@ Pill {
     id: root
 
     show: ShellSettings.barShowMic && Audio.micActive
-    // muted as the apps hear it while one records; with none, the default's own mute
-    readonly property bool _heardMuted: Audio.micActive ? !Audio.micHeard : Audio.micMuted
+    readonly property bool _heardMuted: Audio.micSilent
     readonly property bool _live: Audio.micActive && Audio.micHeard
     readonly property bool _canSwitch: Audio.sourceCount > 1
 
@@ -61,7 +60,7 @@ Pill {
     }
 
     pressed: _tap.pressed && Audio.micReady
-    onActivated: if (root.canActivate) Audio.toggleMicMute()
+    onActivated: if (root.canActivate) Audio.toggleRecordedMics()
 
     TapHandler {
         id: _tap
