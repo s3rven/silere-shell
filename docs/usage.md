@@ -54,7 +54,8 @@ other keybind can run `silere menu`.
 - Hover a widget for the detail in the table's last column. With Reveal values on hover (Settings › Bar › Layout,
   on by default), plain readings such as the volume and battery percentages also wait for the pointer; turn it
   off to show them all the time, and the clock's date, the tray's app names and the workspace numbers no longer
-  peek out on hover. A battery that runs low, or a Bluetooth device at 20% or less, always shows its number. A
+  peek out on hover. A battery that runs low, or a Bluetooth device at 20% or less, always shows its number, and a
+  battery with under an hour left also shows the time, such as `58% · 31m`. A
   detail stays open while the pointer moves along the same part of the bar, so the widgets beside it don't shift.
 - The window title's menu acts on the window it names: send it to a workspace, float it, show a floating one on every
   workspace (Hyprland), make it fullscreen, copy its app ID for a window rule, or close it. On Sway and other

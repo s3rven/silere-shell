@@ -2787,6 +2787,10 @@ ShellRoot {
                 ? component.createObject(barFixtureHost, { screen: screen }) : null
             root._check(widget !== null && widget.interactive === widget.show,
                 name + " offers its click whenever its status is shown")
+            if (widget && name === "BatteryWidget")
+                root._check(widget.restText(false, "58%", "") === "" && widget.restText(true, "58%", "") === "58%"
+                        && widget.restText(false, "58%", "31m") === "58% · 31m",
+                    "the battery shows its time left at rest once it is short, with or without values on hover")
             if (widget) {
                 // exercise routing without requiring physical devices in CI
                 widget.interactive = true
@@ -16013,6 +16017,9 @@ ShellRoot {
                 && SystemAlerts.batteryAlertText(5, "", true, "HybridSleep").indexOf("goes to sleep soon") > 0
                 && SystemAlerts.batteryAlertText(5, "", true, "Ignore") === "5%. Plug in now.",
             "a critical battery's alert says how long is left, and the last one what the computer does then")
+        root._check(!Battery.isShort(false, 3600) && Battery.isShort(false, 3599) && Battery.isShort(true, 4199)
+                && !Battery.isShort(true, 4200) && !Battery.isShort(true, 0),
+            "under an hour counts as short until it is ten minutes past the hour again, and no estimate never does")
         const batteryNoticeBeforeDropout = batteryNotice
         batteryNotice = Battery.notificationStateFor(batteryNotice, false, 0,
             false, false, false, 20, 10)

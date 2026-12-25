@@ -37,6 +37,7 @@ settings file carries its own `__version` and migrates separately.
 ### Changed
 
 - A battery running low, or a Bluetooth device at 20% or less, shows its number in the bar without a hover.
+- With under an hour of battery left, the bar shows the time beside the charge without a hover, such as `58% · 31m`.
 - The critical battery alert says how long is left, and a last one at 5% says what the computer does when the battery
   runs out: turn off, hibernate or go to sleep.
 - Now Playing shows a low tile with the app's icon while a track has no cover, in place of a full empty square.

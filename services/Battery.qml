@@ -254,6 +254,15 @@ Singleton {
     }
     readonly property string estimateLabel: root.estimateFor(timeLabel, charging, chargeStop)
 
+    // under an hour left, the percentage misleads: 60% can be two hours or fifty minutes. Ten minutes of slack on the way
+    // out, so a reading that wobbles around the hour does not come and go
+    function isShort(was: bool, seconds: real): bool {
+        return seconds > 0 && seconds < (was ? 4200 : 3600)
+    }
+    readonly property real _runtime: available && onBattery && !charging ? timeToEmpty : 0
+    property bool shortTime: false
+    on_RuntimeChanged: shortTime = root.isShort(shortTime, _runtime)
+
     function timeText(seconds: real): string {
         if (!isFinite(seconds) || seconds <= 0) return ""
         const minutes = Math.ceil(seconds / 60)

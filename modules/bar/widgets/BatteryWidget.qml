@@ -42,11 +42,16 @@ Pill {
     }
 
 
+    // the time left stands beside the charge once it is short
+    function restText(shown: bool, charge: string, left: string): string {
+        return left.length > 0 ? charge + " · " + left : shown ? charge : ""
+    }
     text: {
         // the reading first, as the laptop's own is: a long device name is cut, not the percent
         if (_device) return expanded ? _device.pct + "% · " + _device.name : _device.pct + "%"
         if (!expanded)
-            return valueShown() || Battery.low || Battery.critical ? Battery.label : ""
+            return restText(valueShown() || Battery.low || Battery.critical, Battery.label,
+                Battery.shortTime ? Battery.timeLabel : "")
 
         const detail = Battery.estimateLabel
             || Battery.statusLabel.charAt(0).toUpperCase() + Battery.statusLabel.slice(1)
