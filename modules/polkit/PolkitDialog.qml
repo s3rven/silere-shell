@@ -262,37 +262,24 @@ PanelWindow {
                         ColorFade on outlineColor {}
                     }
 
-                    TextInput {
+                    ShellTextInput {
                         id: _pw
                         anchors.left: parent.left
                         anchors.leftMargin: 12
                         anchors.right: _reveal.left
                         anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
-                        activeFocusOnTab: true
                         readOnly: !win._canType
                         echoMode: win._shownInClear ? TextInput.Normal : TextInput.Password
                         passwordCharacter: "•"
                         inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
                             | (win._shownInClear ? 0 : Qt.ImhHiddenText)
                         Accessible.name: win._prompt
-                        color: Theme.text
-                        selectionColor: Theme.withAlpha(Theme.accent, 0.4)
-                        font.family: Settings.font
-                        font.pixelSize: Settings.fontSize
-                        clip: true
                         onAccepted: win._submit()
                         Keys.onEscapePressed: event => { win.cancel(); event.accepted = true }
 
-                        ShellText {
-                            anchors.fill: parent
-                            verticalAlignment: Text.AlignVCenter
-                            visible: _pw.text.length === 0 && win._canType
-                            text: win._prompt
-                            color: Theme.menuTextQuiet
-                            font.pixelSize: Settings.fontSize
-                            elide: Text.ElideRight
-                        }
+                        placeholder: win._canType ? win._prompt : ""
+                        placeholderColor: Theme.menuTextQuiet
                     }
 
                     IconButton {

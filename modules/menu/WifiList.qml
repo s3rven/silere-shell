@@ -351,9 +351,8 @@ Item {
                             ColorFade on outlineColor { gate: _entry.motionReady }
                         }
 
-                        TextInput {
+                        ShellTextInput {
                             id: _pw
-                            activeFocusOnTab: true
                             anchors.left: parent.left; anchors.leftMargin: 12
                             anchors.right: _revealPassword.left; anchors.rightMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
@@ -366,11 +365,7 @@ Item {
                             inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
                                 | Qt.ImhNoAutoUppercase | (root._passwordVisible ? 0 : Qt.ImhHiddenText)
                             Accessible.name: "Wi-Fi password"
-                            FocusScroll { revealTarget: _pwField }
-                            color: Theme.text
-                            selectionColor: Theme.withAlpha(Theme.accent, 0.4)
-                            font.family: Settings.font; font.pixelSize: Settings.fontSize
-                            clip: true
+                            revealTarget: _pwField
                             onAccepted: _entry._submitPassword()
                             Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true }
                             Keys.onEscapePressed: event => {
@@ -379,16 +374,9 @@ Item {
                                 event.accepted = true
                             }
 
-                            ShellText {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                visible: _pw.text.length === 0
-                                text: _entry._connecting ? "Connecting…"
-                                    : !_entry._failed ? "Password" : Network.wifiErrorText
-                                color: _entry._failed ? Theme.withAlpha(Theme.error, 0.7)
-                                                      : Theme.menuTextQuiet
-                                font.pixelSize: Settings.fontSize
-                            }
+                            placeholder: _entry._connecting ? "Connecting…"
+                                : !_entry._failed ? "Password" : Network.wifiErrorText
+                            placeholderColor: _entry._failed ? Theme.withAlpha(Theme.error, 0.7) : Theme.menuTextQuiet
                         }
 
                         IconButton {

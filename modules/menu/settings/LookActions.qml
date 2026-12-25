@@ -77,9 +77,8 @@ Column {
                 outlineColor: _name.activeFocus ? Theme.withAlpha(Theme.accent, Theme.focusRingSoftAlpha) : Theme.menuControlLine
                 ColorFade on outlineColor {}
             }
-            TextInput {
+            ShellTextInput {
                 id: _name
-                activeFocusOnTab: true
                 anchors { left: parent.left; leftMargin: 12; right: _ok.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 text: root._draft
                 onTextEdited: root._draft = text
@@ -87,22 +86,9 @@ Column {
                 Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true }
                 Keys.onEscapePressed: event => { root._close(); event.accepted = true }
                 maximumLength: 24
-                selectByMouse: true
-                color: Theme.text
-                selectionColor: Theme.withAlpha(Theme.accent, 0.4)
-                font.family: Settings.font
-                font.pixelSize: Settings.fontSize
-                clip: true
                 Accessible.name: "Name for this look"
-                FocusScroll { revealTarget: _field }
-                ShellText {
-                    anchors.fill: parent
-                    verticalAlignment: Text.AlignVCenter
-                    visible: _name.text.length === 0
-                    text: root._naming ? Looks.freeName() : ""
-                    color: Theme.menuTextDetail
-                    font.pixelSize: Settings.fontSize
-                }
+                revealTarget: _field
+                placeholder: root._naming ? Looks.freeName() : ""
             }
             IconButton {
                 id: _ok

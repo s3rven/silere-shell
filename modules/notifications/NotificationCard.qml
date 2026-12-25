@@ -1060,19 +1060,13 @@ Item {
                     ColorFade on outlineColor {}
                 }
 
-                TextInput {
+                ShellTextInput {
                     id: _replyInput
-                    activeFocusOnTab: true
                     anchors.left: parent.left
                     anchors.leftMargin: 11
                     anchors.right: _replyCancel.left
                     anchors.rightMargin: 7
                     anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.text
-                    selectionColor: Theme.withAlpha(Theme.accent, 0.4)
-                    font.family: Settings.font
-                    font.pixelSize: Settings.fontSize
-                    clip: true
                     maximumLength: 2048
                     onAccepted: card.submitReply()
                     Keys.onEscapePressed: event => {
@@ -1081,17 +1075,9 @@ Item {
                     }
 
                     Accessible.name: "Reply to " + (card.appNameText || "notification")
-                    FocusScroll { revealTarget: _replyField }
+                    revealTarget: _replyField
 
-                    ShellText {
-                        anchors.fill: parent
-                        verticalAlignment: Text.AlignVCenter
-                        visible: _replyInput.text.length === 0
-                        text: card.replyPlaceholder
-                        color: Theme.menuTextDetail
-                        font.pixelSize: Settings.fontSize
-                        elide: Text.ElideRight
-                    }
+                    placeholder: card.replyPlaceholder
                 }
 
                 IconButton {

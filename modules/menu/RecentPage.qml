@@ -533,37 +533,22 @@ PageShell {
                 ColorFade on color { gate: root.active && MenuState.open }
             }
 
-            TextInput {
+            ShellTextInput {
                 id: _searchInput
-                activeFocusOnTab: true
                 anchors.left: parent.left
                 anchors.leftMargin: _searchBox.height - 2
                 anchors.right: _resetSearch.left
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
-                color: Theme.text
-                selectionColor: Theme.withAlpha(Theme.accent, 0.4)
-                font.family: Settings.font
-                font.pixelSize: Settings.fontSize
                 maximumLength: 256
-                selectByMouse: true
-                clip: true
                 inputMethodHints: Qt.ImhNoAutoUppercase
                 Accessible.name: "Search notifications"
                 Accessible.description: "Enter or Down reads the results"
-                FocusScroll { revealTarget: _searchBox }
+                revealTarget: _searchBox
                 onAccepted: root._focusRow(0)
                 Keys.onDownPressed: event => { event.accepted = root._focusRow(0) }
 
-                ShellText {
-                    anchors.fill: parent
-                    verticalAlignment: Text.AlignVCenter
-                    visible: _searchInput.text.length === 0
-                    text: root.filter.length > 0 ? "Search this app" : "Search notifications"
-                    color: Theme.menuTextDetail
-                    font.pixelSize: Settings.fontSize
-                    elide: Text.ElideRight
-                }
+                placeholder: root.filter.length > 0 ? "Search this app" : "Search notifications"
             }
 
             IconButton {

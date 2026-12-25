@@ -218,24 +218,17 @@ Column {
                     x: _fieldViewport.width - width - _fieldClip.x
                     width: root.width
                     height: parent.height
-                    TextInput {
+                    ShellTextInput {
                         id: _input
-                        activeFocusOnTab: true
                         x: root.fieldHeight - 2
                         width: Math.max(0, (root.searching ? _clear.x : _close.x) - x - 4)
                         anchors.verticalCenter: parent.verticalCenter
                         visible: root.expanded
                         enabled: root._canSearch && root.expanded
                         maximumLength: 256
-                        selectByMouse: true
-                        clip: true
-                        color: Theme.text
-                        selectionColor: Theme.withAlpha(Theme.accent, 0.4)
-                        font.family: Settings.font
-                        font.pixelSize: Settings.fontSize
                         inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
                         Accessible.name: "Search settings"
-                        FocusScroll { revealTarget: root }
+                        revealTarget: root
                         Accessible.description: root.searching ? root.resultSummary : "Search by feature name or setting key"
                         onAccepted: root.submit()
                         Keys.onDownPressed: event => { event.accepted = root._focusResult(0) }
@@ -243,14 +236,7 @@ Column {
                             event.accepted = root.dismissInline()
                             if (!event.accepted) _input.focus = false
                         }
-                        ShellText {
-                            anchors.fill: parent
-                            visible: _input.text.length === 0
-                            text: "Find a setting"
-                            color: Theme.menuTextDetail
-                            font.pixelSize: Settings.fontSize
-                            elide: Text.ElideRight
-                        }
+                        placeholder: "Find a setting"
                     }
                     IconButton {
                         id: _clear

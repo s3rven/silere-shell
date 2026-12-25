@@ -88,9 +88,8 @@ Column {
                 : Theme.menuControlLine
             ColorFade on outlineColor {}
         }
-        TextInput {
+        ShellTextInput {
             id: _input
-            activeFocusOnTab: true
             anchors.fill: parent
             anchors.margins: 10
             enabled: root._canEdit
@@ -99,28 +98,14 @@ Column {
             onAccepted: root.save()
             Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true }
             Keys.onEscapePressed: event => { root.revert(); event.accepted = true }
-            selectByMouse: true
             // keep a too-long paste visible for validation instead of silently saving a truncated command
             maximumLength: 4096
-            verticalAlignment: TextInput.AlignVCenter
-            color: Theme.text
-            selectionColor: Theme.withAlpha(Theme.accent, 0.4)
-            font.family: Settings.font
-            font.pixelSize: Settings.fontSize
             inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
-            clip: true
             Accessible.name: root.label
             Accessible.description: root.validationMessage.length > 0
                 ? root.validationMessage : root.inputDescription
-            FocusScroll { revealTarget: _field }
-            ShellText {
-                anchors.fill: parent
-                verticalAlignment: Text.AlignVCenter
-                visible: _input.text.length === 0
-                text: root.example
-                color: Theme.menuTextDetail
-                font.pixelSize: Settings.fontSize
-            }
+            revealTarget: _field
+            placeholder: root.example
         }
     }
 

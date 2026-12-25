@@ -100,9 +100,8 @@ Column {
                         : Theme.menuControlLine
                     ColorFade on outlineColor {}
                 }
-                TextInput {
+                ShellTextInput {
                     id: _input
-                    activeFocusOnTab: true
                     anchors.fill: parent
                     anchors.margins: 10
                     onTextEdited: root.query = text
@@ -113,26 +112,12 @@ Column {
                         root.query = ""
                         event.accepted = true
                     }
-                    selectByMouse: true
                     maximumLength: 128
-                    verticalAlignment: TextInput.AlignVCenter
-                    color: Theme.text
-                    selectionColor: Theme.withAlpha(Theme.accent, 0.4)
-                    font.family: Settings.font
-                    font.pixelSize: Settings.fontSize
                     inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
-                    clip: true
                     Accessible.name: "Filter keybinds"
                     Accessible.description: "Words from what a bind does or its keys"
-                    FocusScroll { revealTarget: _field }
-                    ShellText {
-                        anchors.fill: parent
-                        verticalAlignment: Text.AlignVCenter
-                        visible: _input.text.length === 0
-                        text: "Filter, such as volume or Super + Q"
-                        color: Theme.menuTextDetail
-                        font.pixelSize: Settings.fontSize
-                    }
+                    revealTarget: _field
+                    placeholder: "Filter, such as volume or Super + Q"
                 }
             }
         }
