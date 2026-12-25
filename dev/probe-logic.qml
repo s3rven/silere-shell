@@ -4570,6 +4570,20 @@ ShellRoot {
                 && last[1].time === "23:00→" && !last[1].allDay && first.length === 1
                 && first[0].time === "→02:00" && first[0].title === last[1].title,
             "khal keeps time order and both halves of a party across the year turn")
+        const endOf = time => Khal.endMinute(time)
+        root._check([endOf("07:00-07:45"), endOf("11:30 AM-12:15 PM"), endOf("9:00 PM-12:10 AM"), endOf("17:00"), endOf("23:00→"),
+                endOf("→02:00")].join() === "465,735,-1,1020,-1,120",
+            "an event's end is read from either clock, and one that runs past midnight is not over")
+        const busy = [480, 540, 600, 660, -1].map((end, i) => ({ title: String(i), end: end }))
+        const names = minute => Khal.nextThree(busy, minute).map(event => event.title).join("")
+        root._check(names(0) === "012" && names(560) === "234" && names(700) === "234" && names(-1) === "012"
+                && Khal.nextThree(busy.slice(0, 4), 900).map(event => event.title).join("") === "123",
+            "a busy day leads with what is still to come")
+        const kept = Khal.merged({ "2026-12-31": ["old"], "2027-01-02": ["gone"], "2027-02-08": ["far"] }, "2026-12-28", "2027-02-07",
+            { "2027-01-05": ["new"], "2026-12-31": ["read again"] })
+        root._check(Object.keys(kept).sort().join() === "2026-12-31,2027-01-05,2027-02-08" && kept["2026-12-31"][0] === "read again"
+                && Khal.dayAfter(kept, "2027-01-05") === "2027-02-08" && Khal.dayAfter(kept, "2027-02-08") === "",
+            "reading another month keeps the days outside it, and a free day finds the next one with an event")
         root._check(["16", "18", "19", "21"].every(d => {
             const rows = days["2026-12-" + d] ?? []
             return rows.length === 1 && rows[0].allDay && rows[0].time === "All day"
@@ -5066,6 +5080,7 @@ ShellRoot {
             return ""
         }
         const deviceList = root._findTrayNode(focusPicker, item => item.objectName === "bluetooth-devices")
+        const showDevices = devices => { deviceList.source = devices }
         const focusOn = index => {
             deviceList.currentIndex = index
             deviceList.forceLayout()
@@ -5080,7 +5095,6 @@ ShellRoot {
         showDevices([mouse, headset, speaker])
         const focusMoved = focusedDevice()
         showDevices([headset, mouse])
-        const showDevices = devices => { deviceList.source = devices }
         focusOn(1)
         showDevices([headset, speaker])
         root._check(focusStart === "mouse" && focusFound === "mouse" && focusMoved === "mouse"

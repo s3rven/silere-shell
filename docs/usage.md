@@ -239,7 +239,8 @@ on the header returns to today, and a date from the next or previous month takes
 scrolling moves through the calendar and forecast instead, and the arrow buttons change the month. Week start,
 week numbers and weather are under Settings › Widgets › Clock.
 
-With khal set up, the calendar marks days with events and lists the events for the day you pick.
+With khal set up, the calendar marks days with events and lists the events for the day you pick. Until you pick one, it
+shows today, or on a free day the next one with something on it.
 Silere reads from khal and never connects to your account.
 
 Weather is off by default. When on, the calendar and Home fetch the forecast from

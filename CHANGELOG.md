@@ -145,6 +145,8 @@ settings file carries its own `__version` and migrates separately.
   full, and its order holds while you point at it.
 - A click on a bar icon did nothing when the pointer moved a few pixels before the button came up.
 - A click just beside a notification's X opened the app. It closes the notification now, in history too.
+- Stepping to another month took today's events off the calendar and resized it under the arrow. A long day now leads
+  with what is still to come, what is over goes quiet, and a free day shows the next one with an event.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

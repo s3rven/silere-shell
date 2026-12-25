@@ -49,7 +49,37 @@ function parseList(text, pattern) {
         const allDay = fields[2] === "True"
         const time = allDay ? "All day" : fields[0].replace(/(\d{1,2}:\d{2}):00\b/g, "$1")
         if (!days[key]) days[key] = []
-        days[key].push({ time, title: fields[1], allDay })
+        days[key].push({ time, title: fields[1], allDay, end: allDay ? -1 : endMinute(time) })
     }
     return days
+}
+
+// the minute of the day it ends, -1 for one that runs past midnight
+function endMinute(time) {
+    const at = (time.match(/\d{1,2}:\d{2}(\s*[ap]m)?/gi) || []).map(text => {
+        const hour = parseInt(text)
+        return (/[ap]m$/i.test(text) ? hour % 12 + (/pm$/i.test(text) ? 12 : 0) : hour) * 60 + Number(text.split(":")[1].slice(0, 2))
+    })
+    if (at.length === 0 || /→\s*$/.test(time) || (at.length > 1 && at[1] <= at[0])) return -1
+    return at[at.length - 1]
+}
+
+// a month read again in place of what was known of it. The days outside it stay: stepping one month on took today's
+// events off the card, which shrank under the arrow
+function merged(known, first, last, days) {
+    const out = Object.assign({}, days)
+    for (const key in known) if (key < first || key > last) out[key] = known[key]
+    return out
+}
+
+// three of a day's events, from the first not over by that minute; the last three once all are
+function nextThree(events, minute) {
+    const open = events.findIndex(event => event.end < 0 || event.end > minute)
+    const from = Math.min(open < 0 ? events.length : open, events.length - 3)
+    return events.slice(from, from + 3)
+}
+
+// the first day after this one with something on it, "" for none known
+function dayAfter(days, key) {
+    return Object.keys(days).filter(other => other > key).sort()[0] ?? ""
 }

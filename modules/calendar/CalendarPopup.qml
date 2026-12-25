@@ -695,17 +695,22 @@ FittedPopupWindow {
 
             Column {
                 id: _events
-                readonly property var entries: card._hasEvents ? CalendarEvents.eventsOn(card._pickedDate) : []
+                // with no day picked: today's, or on a free day what comes next
+                readonly property date day: card._pickedDay > 0 || !card._hasEvents ? card._pickedDate
+                    : CalendarEvents.busyFrom(card._pickedDate)
+                readonly property bool today: Qt.formatDate(day, "yyyyMMdd") === Qt.formatDate(new Date(card._todayY, card._todayM, card._todayD), "yyyyMMdd")
+                readonly property int _minute: today ? DateTime.minuteSample.getHours() * 60 + DateTime.minuteSample.getMinutes() : -1
+                readonly property var entries: card._hasEvents ? CalendarEvents.eventsOn(day) : []
                 property bool all: false
-                readonly property int countShown: entries.length > 4 && !all ? 3 : entries.length
-                readonly property real _day: card._pickedDate.getTime()
+                readonly property var shown: entries.length > 4 && !all ? CalendarEvents.nextThree(entries, _minute) : entries
+                readonly property real _day: day.getTime()
                 on_DayChanged: all = false
                 Connections { target: CalendarState; function onOpenChanged() { _events.all = false } }
                 readonly property int lineH: Metrics.rowHeightFor(24)
                 visible: entries.length > 0
                 width: parent.width
                 Accessible.role: Accessible.StaticText
-                Accessible.name: !_events.visible ? "" : card._dateLabel(card._pickedDate) + ". "
+                Accessible.name: !_events.visible ? "" : card._dateLabel(_events.day) + ". "
                     + _events.entries.map(e => SafeText.singleLineText(DateTime.retimed(e.time) + " " + e.title)).join(". ")
 
                 ShellText {
@@ -713,15 +718,16 @@ FittedPopupWindow {
                     height: _events.lineH
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
-                    text: card._pickedDay > 0 ? card._dateLabel(card._pickedDate) : "Today"
+                    text: _events.today && card._pickedDay <= 0 ? "Today" : card._dateLabel(_events.day)
                     color: Theme.menuTextDetail
                     font.pixelSize: Settings.fontCaption
                 }
                 Repeater {
-                    model: _events.entries.slice(0, _events.countShown)
+                    model: _events.shown
                     delegate: Item {
                         id: _event
                         required property var modelData
+                        readonly property bool over: modelData.end >= 0 && modelData.end <= _events._minute
                         width: _events.width
                         height: _events.lineH
                         ShellText {
@@ -742,13 +748,13 @@ FittedPopupWindow {
                             textFormat: Text.PlainText
                             maximumLineCount: 1
                             elide: Text.ElideRight
-                            color: Theme.text
+                            color: _event.over ? Theme.menuTextDetail : Theme.text
                             font.pixelSize: Settings.fontSize
                         }
                     }
                 }
                 Item {
-                    visible: _events.entries.length > _events.countShown
+                    visible: _events.entries.length > _events.shown.length
                     width: parent.width
                     height: _events.lineH
                     Accessible.role: Accessible.Button
@@ -761,7 +767,7 @@ FittedPopupWindow {
                     ShellText {
                         height: parent.height
                         verticalAlignment: Text.AlignVCenter
-                        text: "and " + (_events.entries.length - _events.countShown) + " more"
+                        text: "and " + (_events.entries.length - _events.shown.length) + " more"
                         color: _moreH.hovered ? Theme.text : Theme.menuTextDetail
                         font.pixelSize: Settings.fontCaption
                     }

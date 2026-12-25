@@ -13,12 +13,18 @@ Singleton {
     property var byDay: ({})
     property var _pattern: null
     property var _pending: null
+    property var _reading: null
     property bool _discard: false
     property bool _retryOnOpen: false
 
-    function eventsOn(date: date): var {
-        return root.byDay[Qt.formatDate(date, "yyyy-MM-dd")] ?? []
+    function keyOf(date: date): string { return Qt.formatDate(date, "yyyy-MM-dd") }
+    function eventsOn(date: date): var { return root.byDay[root.keyOf(date)] ?? [] }
+    // a free day's next one with something on it, or the day itself
+    function busyFrom(date: date): date {
+        const next = root.eventsOn(date).length > 0 ? "" : Khal.dayAfter(root.byDay, root.keyOf(date))
+        return next.length > 0 ? new Date(Number(next.slice(0, 4)), Number(next.slice(5, 7)) - 1, Number(next.slice(8))) : date
     }
+    function nextThree(events, minute: int): var { return Khal.nextThree(events, minute) }
 
     function request(first: date, last: date): void {
         if (!root.available || !CalendarState.open || root._retryOnOpen) return
@@ -39,6 +45,7 @@ Singleton {
         }
         const range = root._pending
         root._pending = null
+        root._reading = range
         _khal.exec(["khal", "--no-color", "list", "--day-format", "\x1e{date-long}",
             "--format", "{start-end-time-style}\x1f{title}\x1f{all-day}",
             root._dateArg(range.first), root._dateArg(range.last)])
@@ -82,7 +89,8 @@ Singleton {
                     Qt.callLater(root._start)
                     return
                 }
-                root.byDay = ok ? Khal.parseList(_out.text, root._pattern) : {}
+                root.byDay = !ok ? {} : Khal.merged(root.byDay, root.keyOf(root._reading.first), root.keyOf(root._reading.last),
+                    Khal.parseList(_out.text, root._pattern))
                 return
             }
             root._pattern = ok ? Khal.datePattern(_out.text) : null
