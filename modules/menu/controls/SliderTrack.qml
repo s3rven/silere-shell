@@ -79,6 +79,8 @@ Item {
     KeyboardFocus {
         interactive: root._canInteract
         adjustable: true
+        // on the way down a page, Down once lowered the volume it had only come to pass
+        listNavigation: true
         onStepped: (direction, multiplier) => { root._keyHeld = true; root.nudge(direction, multiplier) }
         onBounded: maximum => { root._keyHeld = true; if (root._canInteract && !root.dragging) root._setFromUser(maximum ? root.max : root.min) }
     }

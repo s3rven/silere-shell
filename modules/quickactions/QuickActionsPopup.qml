@@ -282,16 +282,8 @@ FittedPopupWindow {
         // Do Not Disturb beside its longest states, Sharing screen and a 12-hour Until time
         readonly property int contentW: Math.max(260,
             Metrics.snap4(260 * Settings.fontSize / 12))
-        readonly property int _heightLimit: Math.max(1,
-            Metrics.snap4Down(winH - Metrics.snap4Up(_edgeY) - 8))
         width: Math.max(1, Math.min(contentW + pad * 2, Metrics.snap4Down(winW - 2 * _minX)))
-        height: Math.min(_heightGlide.value, _heightLimit)
-        SmoothGlide {
-            id: _heightGlide
-            target: Math.min(card._heightLimit, Metrics.snap4Up(_rows.implicitHeight + card.pad * 2))
-            gate: card.geometryMotionReady
-            duration: Motion.normal
-        }
+        naturalHeight: Metrics.snap4Up(_rows.implicitHeight + card.pad * 2)
 
         Component.onCompleted: if (open) takeFocus()
         function takeFocus(): void {
@@ -311,12 +303,6 @@ FittedPopupWindow {
             if (e.key !== Qt.Key_Down && e.key !== Qt.Key_Up) return
             e.accepted = true
             card.focusRow(e.key === Qt.Key_Up)
-        }
-        // a control that turns itself off under the focus leaves it on the window root, where no keys are handled
-        Connections {
-            target: card.Window.window
-            enabled: card.open
-            function onActiveFocusItemChanged() { if (card.Window.activeFocusItem === card.Window.contentItem) card.forceActiveFocus() }
         }
 
         ShellFlickable {

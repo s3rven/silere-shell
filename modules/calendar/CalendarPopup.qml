@@ -80,9 +80,7 @@ FittedPopupWindow {
         readonly property int  cell: Math.max(4, Math.min(_preferredCell,
             Metrics.snap4Down((winW - 2 * (_minX + pad) - weekCol) / 7)))
         // tighten the rows first, then scroll if the text and day targets still need more room
-        readonly property int _heightLimit: Math.max(1,
-            Metrics.snap4Down(winH - Metrics.snap4Up(_edgeY) - 8))
-        readonly property real _gridRoom: _heightLimit - pad * 2 - _gridWrap.y
+        readonly property real _gridRoom: heightLimit - pad * 2 - _gridWrap.y
             - (_events.visible ? _col.spacing + _events.height : 0)
             - (_weather.visible ? _col.spacing + _weather.height : 0)
         readonly property int  rowH:     Math.max(Metrics.snap4Up(Settings.fontSize * 1.5),
@@ -101,8 +99,8 @@ FittedPopupWindow {
         }
         readonly property int  gridW:    weekCol + cell * 7
         readonly property int  panelW:   Metrics.snap4Up(gridW + pad * 2)
-        readonly property int _naturalHeight: Metrics.snap4Up(_col.implicitHeight + card.pad * 2)
-        readonly property bool _needsScroll: _naturalHeight > _heightLimit
+        naturalHeight: Metrics.snap4Up(_col.implicitHeight + card.pad * 2)
+        readonly property bool _needsScroll: naturalHeight > heightLimit
         on_NeedsScrollChanged: {
             Scroll.resetControl("calendar")
             if (!_needsScroll) _viewport.scrollToTop()
@@ -306,13 +304,6 @@ FittedPopupWindow {
         }
 
         width:  panelW
-        height: Math.min(_heightGlide.value, _heightLimit)
-        SmoothGlide {
-            id: _heightGlide
-            target: Math.min(card._naturalHeight, card._heightLimit)
-            gate: card.geometryMotionReady
-            duration: Motion.normal
-        }
 
         function _navigateKey(key: int, modifiers: int): bool {
             if (!CalendarState.open || (modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
@@ -326,12 +317,9 @@ FittedPopupWindow {
             card._step((key === Qt.Key_PageUp ? -1 : 1) * (shift ? 12 : 1))
             return true
         }
-        Keys.onPressed: (e) => { e.accepted = card._navigateKey(e.key, e.modifiers) }
-        // a control that turns itself off under the focus leaves it on the window root, where no keys are handled
-        Connections {
-            target: card.Window.window
-            enabled: card.open
-            function onActiveFocusItemChanged() { if (card.Window.activeFocusItem === card.Window.contentItem) card.forceActiveFocus() }
+        Keys.onPressed: (e) => {
+            if (card._navigateKey(e.key, e.modifiers)) e.accepted = true
+            else card.stepFocus(e)
         }
 
         WheelHandler {

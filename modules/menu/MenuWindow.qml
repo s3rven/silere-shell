@@ -58,6 +58,8 @@ FittedPopupWindow {
 
         win: win
         open: MenuState.open
+        // a control closing inside a page parks the focus on that page itself
+        holdsFocus: false
         anchorX: MenuState.effectiveAnchorX
         anchorWidth: MenuState.effectiveAnchorWidth
         // glass makes the rail and pane tints over this, so the blur reads through; opaque, they cover every pixel and a translucent fill would only buy a blur pass nothing shows
@@ -310,8 +312,11 @@ FittedPopupWindow {
             if (!focused || focused === panel.Window.contentItem) panel.forceActiveFocus()
         }
         Keys.onPressed: (event) => {
-            if (panel.Window.activeFocusItem !== panel
-                    || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+            if (panel.Window.activeFocusItem !== panel) {
+                panel.stepFocus(event)
+                return
+            }
+            if ((event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
                     || [Qt.Key_Down, Qt.Key_Up, Qt.Key_Left, Qt.Key_Right].indexOf(event.key) < 0) return
             event.accepted = true
             rail.focusActiveTab()

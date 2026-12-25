@@ -72,11 +72,10 @@ Item {
         if (!root.canInteract || !root.control.activeFocus
                 || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) return
         const key = event.key
-        if (root.adjustable && [Qt.Key_Left, Qt.Key_Down, Qt.Key_Right, Qt.Key_Up,
-                Qt.Key_PageDown, Qt.Key_PageUp, Qt.Key_Home, Qt.Key_End].indexOf(key) >= 0) {
+        if (root.adjustable && [Qt.Key_Left, Qt.Key_Right, Qt.Key_PageDown, Qt.Key_PageUp, Qt.Key_Home, Qt.Key_End].indexOf(key) >= 0) {
             event.accepted = true
             if (key === Qt.Key_Home || key === Qt.Key_End) root.bounded(key === Qt.Key_End)
-            else root.stepped(key === Qt.Key_Left || key === Qt.Key_Down || key === Qt.Key_PageDown ? -1 : 1,
+            else root.stepped(key === Qt.Key_Left || key === Qt.Key_PageDown ? -1 : 1,
                 key === Qt.Key_PageDown || key === Qt.Key_PageUp || (event.modifiers & Qt.ShiftModifier) ? 10 : 1)
         } else if (key === Qt.Key_Return || key === Qt.Key_Enter
                 || (key === Qt.Key_Space && !root.spaceIsText)) {
@@ -85,12 +84,12 @@ Item {
         } else if (root.listNavigation && (key === Qt.Key_Down || key === Qt.Key_Up)) {
             event.accepted = true
             if (root.customNavigation) root.navigated(key === Qt.Key_Down ? 1 : -1)
+            else root.moveFocus(key === Qt.Key_Down ? 1 : -1)
         } else if (root.sideways && (key === Qt.Key_Right || key === Qt.Key_Left)) {
             const next = root.control.nextItemInFocusChain(key === Qt.Key_Right)
             if (!next || next.parent !== root.control.parent) return
             event.accepted = true
             next.forceActiveFocus(Qt.TabFocusReason)
-            else root.moveFocus(key === Qt.Key_Down ? 1 : -1)
         }
     }
     function moveFocus(direction: int): void {

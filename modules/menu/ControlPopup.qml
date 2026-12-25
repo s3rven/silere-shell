@@ -50,20 +50,12 @@ FittedPopupWindow {
         readonly property int pad: 8
         // as wide as Home's page at 100% type, so a network name and its signal fit as they do there
         readonly property int contentW: Math.max(320, Metrics.snap4(320 * Settings.fontSize / 12))
-        readonly property int _heightLimit: Math.max(1,
-            Metrics.snap4Down(winH - Metrics.snap4Up(_edgeY) - 8))
         width: Math.max(1, Math.min(contentW + pad * 2, Metrics.snap4Down(winW - 2 * _minX)))
-        height: Math.min(_heightGlide.value, _heightLimit)
-        SmoothGlide {
-            id: _heightGlide
-            target: Math.min(card._heightLimit, Metrics.snap4Up(_content.implicitHeight + card.pad * 2))
-            gate: card.geometryMotionReady
-            duration: Motion.normal
-        }
+        naturalHeight: Metrics.snap4Up(_content.implicitHeight + card.pad * 2)
 
         Component.onCompleted: if (open) takeFocus()
-        // one level at a time, as Home does: what the user unfolded closes before the dropdown, so Escape from Join
-        // no longer threw away a typed Wi-Fi password. The folds a dropdown opens with stay as they are
+        // one level at a time, as Home does: what the user unfolded closes before the dropdown. The folds a dropdown opens
+        // with stay as they are
         function dismissInline(): bool {
             if (MenuState.settingsSelectOpen) {
                 MenuState.closeSettingsSelect()
@@ -77,21 +69,9 @@ FittedPopupWindow {
             if (win._kind === "network" && Network.connectivityIssue.length > 0)
                 Qt.callLater(Network.recheckInternet)
         }
-        // the card holds the focus as it opens, so the arrows reach the first or last row from here. A row that takes no
-        // arrows hands them up to here as well, and they step on from that row: from the card, every Down went to the first
-        Keys.onPressed: (e) => {
-            if (e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
-            if (e.key !== Qt.Key_Down && e.key !== Qt.Key_Up) return
-            e.accepted = true
-            const next = (card.Window.activeFocusItem ?? card).nextItemInFocusChain(e.key === Qt.Key_Down)
-            if (next && next !== card) next.forceActiveFocus(Qt.TabFocusReason)
-        }
-        // a control that turns itself off under the focus leaves it on the window root, where no keys are handled
+        Keys.onPressed: (e) => card.stepFocus(e)
         Connections {
             target: card.Window.window
-            function onActiveFocusItemChanged() {
-                if (card.open && card.Window.activeFocusItem === card.Window.contentItem) card.forceActiveFocus()
-            }
             function onActiveChanged() { win._applyKeyboardChoice() }
         }
 

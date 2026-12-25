@@ -98,7 +98,8 @@ other keybind can run `silere menu`.
 |---|---|
 | Tab, Shift+Tab | Move between controls |
 | Enter, Space | Activate |
-| Arrows | Move through lists, adjust sliders |
+| Up, Down | Move through rows and lists |
+| Left, Right | Adjust a slider, move along a row of buttons |
 | Home, End, Page Up, Page Down | Jump further in sliders, open choice lists and notification history; in the calendar, turn the month or return to today |
 | Right, Left on the menu's side rail | Right moves into the page, or into Settings' section list or history's app list; Left from those lists returns to the rail |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next or previous menu page |
@@ -212,7 +213,7 @@ says which tools to install, where the files go and how to bind keys.
 
 ## Now Playing
 
-Drag the slider to seek, or scroll on it or use the arrow keys for 5 seconds, Shift with an arrow or Page Up
+Drag the slider to seek, or scroll on it or use the left and right arrow keys for 5 seconds, Shift with an arrow or Page Up
 and Page Down for 50 seconds, and Home or End for the start or end. Click the track length to show the time
 left instead. With several players open, choose one under Players to keep it for the session, or Automatic to
 follow playback.

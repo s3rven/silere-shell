@@ -73,6 +73,35 @@ Item {
     readonly property real _edgeY: _barInset + Metrics.barHeight + 8
     readonly property real _minX: Metrics.snap4Up(radius + 4)
 
+    // a card as tall as its content says it that, and scrolls past what the screen leaves beside the bar; one with rules
+    // of its own sets height instead
+    property real naturalHeight: 0
+    readonly property int heightLimit: Math.max(1, Metrics.snap4Down(winH - Metrics.snap4Up(_edgeY) - 8))
+    height: Math.min(_heightGlide.value, heightLimit)
+    SmoothGlide {
+        id: _heightGlide
+        target: Math.min(root.heightLimit, root.naturalHeight)
+        gate: root.geometryMotionReady
+        duration: Motion.normal
+    }
+
+    // the card holds the focus as it opens, so Up and Down reach the first or last row from here. A row that takes no
+    // arrows hands them up to here as well, and they step on from that row
+    function stepFocus(event): void {
+        if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
+        if (event.key !== Qt.Key_Down && event.key !== Qt.Key_Up) return
+        event.accepted = true
+        const next = (root.Window.activeFocusItem ?? root).nextItemInFocusChain(event.key === Qt.Key_Down)
+        if (next && next !== root) next.forceActiveFocus(Qt.TabFocusReason)
+    }
+    // a control that turns itself off under the focus leaves it on the window root, where no keys are handled
+    property bool holdsFocus: true
+    Connections {
+        target: root.Window.window
+        enabled: root.open && root.holdsFocus
+        function onActiveFocusItemChanged() { if (root.Window.activeFocusItem === root.Window.contentItem) root.forceActiveFocus() }
+    }
+
     property real scaleAmt: 1
     property real edgeOffset: 0
     opacity: 0
