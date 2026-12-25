@@ -82,6 +82,28 @@ and niri sets logind's lock flag. If no confirmation comes within ten seconds, t
 and other compositors report neither, so there the power list leaves Lock & sleep out. Sleep suspends at once, so
 let the idle daemon lock first, as `before_sleep_cmd` and swayidle's `before-sleep` do above.
 
+### The laptop's power button
+
+`silere menu power` can sit on the button itself, once nothing else acts on it first. logind powers off by default: put
+this in `/etc/systemd/logind.conf.d/power-button.conf` and reboot.
+
+```ini
+[Login]
+HandlePowerKey=ignore
+```
+
+niri takes the button over to sleep, so it also needs `disable-power-key-handling` in its `input` section. Then bind it:
+
+```lua
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("$HOME/.config/silere-shell/scripts/silere menu power"))
+```
+
+```kdl
+XF86PowerOff { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" menu power"; }
+```
+
+Holding the button still cuts the power.
+
 ## Wallpaper and colours
 
 Silere doesn't set the wallpaper. Any wallpaper tool works, such as awww, swaybg or hyprpaper, and Silere can

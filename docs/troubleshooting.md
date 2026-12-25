@@ -118,6 +118,19 @@ set Bar opacity below 100%. Silere tells the compositor where to blur, so no lay
 `silere doctor` does; neither checks niri's version. Notifications, the calendar, tray menus and quick actions blur too once
 Popups match bar opacity is on; without blur they stay solid, since a window under them would drown their text.
 
+### The gap under the floating bar is too wide
+
+The bar reserves its own height and its Gap from the edge; the rest is your compositor's outer gap, which starts below
+it. On niri, pull windows up by as much as you like in `layout`, and keep the other sides as they are:
+
+```kdl
+struts {
+    top -8
+}
+```
+
+On Hyprland, lower `gaps_out` in `general`.
+
 ### Blur spreads past the bar and panels
 
 Hyprland's `render:use_shader_blur_blend` skips the blur regions Silere declares, so each layer blurs as a whole: a

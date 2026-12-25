@@ -248,11 +248,13 @@ it to retry.
 Most changes apply at once. Only values that differ from the defaults are saved, in
 `~/.config/silere-shell/settings.json`, and a dot beside a page marks one you changed. Edits to the file apply
 when you save it. A value Silere can't use, or a key it doesn't know, stays at its default and is named in
-`silere log`; Silere's next save drops it.
+`silere log`; Silere's next save drops it. A file you write from scratch needs `"__version": 9` in it, or Silere takes it
+for one from an old release and keeps that release's bar.
 
 To set the defaults themselves, as a configuration manager does, write them to
 `~/.config/silere-shell/defaults.json` in the same form, such as `{ "barFloating": false }`. Silere reads that file
 at start and never writes it: `settings.json` then keeps only what differs from it, and a reset goes back to it.
+`silere settings export` and `import` [take your settings to another computer](scripting.md#moving-your-settings).
 
 | Group | Page | Covers |
 |---|---|---|
