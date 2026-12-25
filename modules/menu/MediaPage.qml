@@ -311,6 +311,12 @@ PageShell {
                 visible: opacity > 0.01
                 asyncSource: Media.metadataPrivacyProtected ? "" : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
             }
+            HoverHandler { enabled: _coverTap.enabled; cursorShape: Qt.PointingHandCursor }
+            TapHandler {
+                id: _coverTap
+                enabled: Media.playerName.length > 0 && !_artOffNote.visible
+                onTapped: root._openPlayer()
+            }
             // the app's mark alone read as a missing cover; the setting that shows it is a click away
             ActionButton {
                 id: _artOffNote
