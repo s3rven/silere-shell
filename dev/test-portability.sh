@@ -4927,6 +4927,7 @@ set -euo pipefail
 case " $* " in
     *' tree '*)
         [ "${SILERE_KBD_TREE_FAIL:-0}" = 0 ] || exit 1
+        [ "${SILERE_KBD_ONE:-0}" = 0 ] || { printf '%s\n' /org/freedesktop/UPower/KbdBacklight /org/freedesktop/UPower/KbdBacklight/led0; exit 0; }
         printf '%s\n' /org/freedesktop/UPower/KbdBacklight \
             /org/freedesktop/UPower/KbdBacklight/led0 /org/freedesktop/UPower/KbdBacklight/led1 \
             /org/freedesktop/UPower/KbdBacklight/unsupported /org/freedesktop/UPower/KbdBacklight/invalid \
@@ -4940,6 +4941,7 @@ case " $* " in
     *' get-property '*)
         case "$5" in
             */led1) printf 's "keyboard-1"\n' ;;
+            */KbdBacklight) printf 's "%s"\n' "${SILERE_KBD_COMBINED-${SILERE_KBD_IDENTITY:-keyboard-0}}" ;;
             *) printf 's "%s"\n' "${SILERE_KBD_IDENTITY:-keyboard-0}" ;;
         esac
         ;;
@@ -4979,6 +4981,11 @@ EOF
     actual="$(bash "$ROOT/scripts/keyboard-brightness.sh" list)"
     assert_eq "$path"$'\t1\t2\ts "keyboard-0"\n'"$path/led1"$'\t1\t2\ts "keyboard-1"' "$actual" \
         "keyboard discovery deduplicates UPower aliases and hides unsupported or malformed levels"
+    actual="$(SILERE_KBD_COMBINED='' bash "$ROOT/scripts/keyboard-brightness.sh" list)"
+    assert_eq "$path"$'\t1\t2\ts ""\n'"$path/led0"$'\t1\t2\ts "keyboard-0"\n'"$path/led1"$'\t1\t2\ts "keyboard-1"' "$actual" \
+        "keyboard discovery keeps UPower's light for all of them beside several"
+    actual="$(SILERE_KBD_COMBINED='' SILERE_KBD_ONE=1 bash "$ROOT/scripts/keyboard-brightness.sh" list)"
+    assert_eq "$path/led0"$'\t1\t2\ts "keyboard-0"' "$actual" "one keyboard light is listed once beside UPower's light for all of them"
     if actual="$(SILERE_KBD_READ_FAIL=1 bash "$ROOT/scripts/keyboard-brightness.sh" list)"; then
         fail "keyboard discovery hid a light whose level could not be read"
     fi

@@ -29,11 +29,12 @@ Singleton {
         const led = String(identity || "").replace(/^s "|"$/g, "").split("/").pop().split(":")
         return identity === "unknown" ? "" : (led[0] || led[1] || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 32)
     }
-    // two lights told apart by name; the ordinal stays for a nameless or repeated one
+    // two lights told apart by name; the ordinal stays for a nameless or repeated one. UPower's own light for all of
+    // them is the one with an empty name
     function choicesFor(devices): var {
         const names = devices.map(d => root.lightName(d.identity))
         return devices.map((d, i) => ({ value: d.key,
-            label: names[i] && names.indexOf(names[i]) === names.lastIndexOf(names[i])
+            label: d.identity === 's ""' && devices.length > 1 ? "All keyboard lights" : names[i] && names.indexOf(names[i]) === names.lastIndexOf(names[i])
                 ? "Keyboard light · " + names[i] : "Keyboard light " + (i + 1) }))
     }
     readonly property var choices: root.choicesFor(root.devices)

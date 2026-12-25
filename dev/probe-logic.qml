@@ -12457,6 +12457,8 @@ ShellRoot {
             { key: "b", identity: 's "dell::kbd_backlight"' }, { key: "c", identity: "unknown" }]).map(c => c.label)
         const twinLights = KeyboardBrightness.choicesFor([{ key: "a", identity: 's "asus::kbd_backlight"' },
             { key: "b", identity: 's "asus::kbd_backlight_1"' }]).map(c => c.label)
+        root._check(KeyboardBrightness.choicesFor([{ key: "all", identity: 's ""' }, { key: "a", identity: 's "asus::kbd_backlight"' }])[0].label
+                    === "All keyboard lights", "UPower's light for every keyboard light says so")
         root._check(namedLights.join("|") === "Keyboard light · asus|Keyboard light · dell|Keyboard light 3"
                 && twinLights.join("|") === "Keyboard light 1|Keyboard light 2",
             "several keyboard lights are told apart by name, and a nameless or repeated one keeps its number")

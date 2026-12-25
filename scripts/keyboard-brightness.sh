@@ -38,6 +38,7 @@ case "${1:-}" in
         tree="$(busctl --system --timeout=2 --list tree org.freedesktop.UPower 2>/dev/null)" || { upower_on_bus || exit 0; exit 1; }
         mapfile -t paths <<< "$tree"
         seen=()
+        rows=()
         failed=0
         for path in "${paths[@]}"; do
             valid_path "$path" || continue
@@ -57,8 +58,11 @@ case "${1:-}" in
             done
             [ "$duplicate" -eq 0 ] || continue
             seen+=("$native")
-            printf '%s\t%s\t%s\t%s\n' "$path" "$current" "$maximum" "$native"
+            rows+=("$path"$'\t'"$current"$'\t'"$maximum"$'\t'"$native")
         done
+        # from 1.91.4 UPower adds one nameless light that moves them all; beside a single light it is that light again
+        if [ "${#rows[@]}" -eq 2 ] && [ "${seen[0]}" = 's ""' ]; then rows=("${rows[1]}"); fi
+        [ "${#rows[@]}" -eq 0 ] || printf '%s\n' "${rows[@]}"
         [ "$failed" -eq 0 ] || exit 1
         ;;
     write)
