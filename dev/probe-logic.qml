@@ -14479,6 +14479,9 @@ ShellRoot {
         ], ["DP-1"])
         root._check(swayWs.map(w => w.wsId + "=" + w.label).join(" ") === "1=1 2=3",
             "a workspace named with a number keeps that number on its slot")
+        root._check(["mail", "3", "10: web", "1", "chat"].map((name, i) => ({ name: name, at: WaylandWorkspaces.place(name, i) }))
+                .sort((a, b) => a.at - b.at).map(w => w.name).join() === "1,3,10: web,mail,chat",
+            "without coordinates workspaces go by their leading number as Sway sorts them, then as they were made")
 
         const wsRows = [
             { id: 1, output: "DP-1", is_active: true,  is_focused: true },

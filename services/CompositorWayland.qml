@@ -40,7 +40,7 @@ QtObject {
             const set = sets[i]
             if (!set || !set.shouldDisplay) continue
             const at = set.coordinates
-            rows.push({ ref: i + 1, name: SafeText.singleLineText(set.name, 64), order: at.length > 0 ? at[0] : i,
+            rows.push({ ref: i + 1, name: SafeText.singleLineText(set.name, 64), order: at.length > 0 ? at[0] : WaylandWorkspaces.place(set.name, i),
                 active: set.active, urgent: set.urgent,
                 outputs: set.projection ? set.projection.screens.map(screen => screen.name) : [] })
         }
