@@ -178,8 +178,13 @@ Item {
 
     function wsObjFor(id: int): var { return root._wsMap[id] ?? null }
     function appsFor(id: int): var { return appModel.appsFor(id) }
+    // a tight bar draws one of several; of two it draws both, as "+1" is wider than the icon it would stand for
+    function _shownApps(id: int): var {
+        const apps = root.appsFor(id)
+        return root.compact && appModel.appCountFor(id) > 2 ? apps.slice(0, 1) : apps
+    }
     function hiddenAppsFor(id: int): int {
-        return Math.max(0, appModel.appCountFor(id) - (root.compact ? 1 : 3))
+        return Math.max(0, appModel.appCountFor(id) - root._shownApps(id).length)
     }
     function occupied(id: int): bool {
         const ws = root.wsObjFor(id)
@@ -286,9 +291,8 @@ Item {
         if (!root._contentVisible(wsId)) return btnW
         const numberWidth = ShellSettings.wsShowNumbers || ShellSettings.valuesOnHover
             ? Math.ceil(root._numberInkWidth(wsId)) : 0
-        const count = ShellSettings.wsShowAppIcons ? root.appsFor(wsId).length : 0
-        if (count === 0) return Math.max(btnW, numberWidth + 10)
-        const shown = root.compact ? 1 : count
+        const shown = ShellSettings.wsShowAppIcons ? root._shownApps(wsId).length : 0
+        if (shown === 0) return Math.max(btnW, numberWidth + 10)
         const overflow = root.hiddenAppsFor(wsId)
         const gap = Metrics.workspaceContentGap
         const iconsWidth = shown * _iconSz + (shown - 1) * gap
@@ -703,11 +707,10 @@ Item {
                 occupied:     root.occupied(wsId)
                 urgent:       root.urgent(wsId)
                 noticed:      root.noticed(wsId)
-                apps:         root.appsFor(wsId)
+                apps:         root._shownApps(wsId)
                 hiddenAppCount: root.hiddenAppsFor(wsId)
                 workspaceName: SafeText.singleLineText(root.wsObjFor(wsId)?.name ?? "", 128)
                 numberLabel:  root.wsObjFor(wsId)?.label ?? ""
-                compact:      root.compact
                 iconSize:     root._iconSz
                 cellWidth:    root._btnW(wsId)
                 rowHeight:    root.btnH

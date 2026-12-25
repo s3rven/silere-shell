@@ -15,7 +15,6 @@ Item {
     required property bool occupied
     required property bool urgent
     required property var apps
-    required property bool compact
     required property int iconSize
     required property real cellWidth
     required property real rowHeight
@@ -144,8 +143,7 @@ Item {
         const parts = [root.occupied ? "Occupied" : "Empty"]
         if (root.urgent) parts.push("Needs attention")
         else if (root._noticed) parts.push("Sent a notification")
-        const shownApps = root.compact ? root.apps.slice(0, 1) : root.apps
-        if (shownApps.length > 0) parts.push(shownApps.map(app => app.name).join(", "))
+        if (root.apps.length > 0) parts.push(root.apps.map(app => app.name).join(", "))
         if (root.hiddenAppCount > 0) parts.push(root.hiddenAppCount + (root.hiddenAppCount === 1 ? " more application" : " more applications"))
         return parts.join(". ")
     }
@@ -351,7 +349,7 @@ Item {
             active: root._showIcons || (root._iconCell && root._dotFade > 0.01)
             sourceComponent: Component {
                 WorkspaceAppIcons {
-                    apps: root.compact ? root.apps.slice(0, 1) : root.apps
+                    apps: root.apps
                     overflowCount: root.hiddenAppCount
                     iconSize: root.iconSize
                     pulseOpacity: root._pulseOpacity

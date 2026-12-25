@@ -444,7 +444,7 @@ ShellRoot {
                 id: cell
                 x: 12; y: 20
                 wsId: 2; monitorReady: true; active: false; occupied: true
-                urgent: false; apps: []; compact: false; iconSize: 12
+                urgent: false; apps: []; iconSize: 12
                 cellWidth: 26; rowHeight: 24; barActive: true
                 paging: false; markerCovers: true
                 onHoverReported: (id, on) => fixture.reports = fixture.reports.concat(id + ":" + on)
@@ -1385,7 +1385,7 @@ ShellRoot {
         })
         const workspace = workspaceButtonFactory.createObject(host, {
             wsId: 2, monitorReady: true, active: false, occupied: false,
-            urgent: false, apps: [], compact: false, iconSize: 12,
+            urgent: false, apps: [], iconSize: 12,
             cellWidth: 26, rowHeight: 24, barActive: true,
             paging: false, markerCovers: true
         })
@@ -3488,7 +3488,7 @@ ShellRoot {
         ShellSettings.wsUrgentPulse = false
         const cell = workspaceButtonFactory.createObject(barFixtureHost, {
             wsId: 12, monitorReady: true, active: false, occupied: false,
-            urgent: false, apps: [], compact: false, iconSize: 14,
+            urgent: false, apps: [], iconSize: 14,
             cellWidth: 100, rowHeight: 24, barActive: true,
             paging: false, markerCovers: true,
             workspaceName: "Research"
@@ -3554,11 +3554,6 @@ ShellRoot {
         root._check(number.opacity === 0 && !cell._showIcons && !cell.Accessible.selected && returnedToNumber,
             "a marker on a named workspace hides the underlying number and icons while a primary click returns to that number")
         cell.markerHere = false
-        cell.apps = cell.apps.concat([{ icon: "", fallback: "T", name: "Terminal", count: 1 }])
-        cell.compact = true
-        root._check(cell.Accessible.description.indexOf("Firefox") >= 0
-                && cell.Accessible.description.indexOf("Terminal") < 0,
-            "compact workspace descriptions count hidden icons without listing them twice")
         cell.urgent = false
         root._check(urgent && !urgent.visible,
             "the persistent urgent indicator clears when the workspace no longer needs attention")
@@ -3569,7 +3564,7 @@ ShellRoot {
         ShellSettings.wsShowAppIcons = true
         const fadeCell = workspaceButtonFactory.createObject(barFixtureHost, {
             wsId: 13, monitorReady: true, active: false, occupied: false,
-            urgent: false, apps: [], compact: false, iconSize: 14,
+            urgent: false, apps: [], iconSize: 14,
             cellWidth: 100, rowHeight: 24, barActive: true,
             paging: false, markerCovers: true, workspaceName: ""
         })
@@ -6861,7 +6856,7 @@ ShellRoot {
 
         const hitCell = workspaceButtonFactory.createObject(root, {
             wsId: 3, monitorReady: true, active: false, occupied: true,
-            urgent: false, apps: [], compact: false, iconSize: 14,
+            urgent: false, apps: [], iconSize: 14,
             cellWidth: 26, rowHeight: 24, barActive: true,
             paging: false, markerCovers: true,
             hitTop: 6, hitBottom: 6, hitGap: 3
@@ -6922,7 +6917,7 @@ ShellRoot {
             const legible = ink => Math.min(Theme.contrastRatio(ink, overWhite), Theme.contrastRatio(ink, overBlack))
             const urgentCell = workspaceButtonFactory.createObject(barFixtureHost, {
                 wsId: 7, monitorReady: true, active: false, occupied: true,
-                urgent: true, apps: [], compact: false, iconSize: 14,
+                urgent: true, apps: [], iconSize: 14,
                 cellWidth: 26, rowHeight: 24, barActive: true,
                 paging: false, markerCovers: true
             })
