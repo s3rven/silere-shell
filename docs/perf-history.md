@@ -69,6 +69,8 @@ Hardware not already listed takes a new letter.
 | 1.12.0 | 2026-12-09 | A | warm | 112 MB | 230 MB | 0.3% | 22 | 61 |
 | 1.13.0 | 2026-12-20 | A | cold | 97 MB | 215 MB | 0.4% | 24 | 56 |
 | 1.13.0 | 2026-12-20 | A | warm | 108 MB | 227 MB | 0.3% | 24 | 56 |
+| 1.14.0 | 2026-12-25 | A | cold | 110 MB | 241 MB | 0.3% | 25 | 57 |
+| 1.14.0 | 2026-12-25 | A | warm | 128 MB | 267 MB | 0.3% | 25 | 57 |
 
 A dash means that release was not measured.
 
@@ -217,6 +219,14 @@ the cold row is from a second restart. Memory is flat against 1.12.0.
 
 Raw reports: [cold](perf/1.13.0-cold.json) · [warm](perf/1.13.0-warm.json). They were collected
 from runtime commit `89a321e1` with uncommitted release preparation in the tree.
+
+The 1.14.0 runs use reference-A hardware with kernel `7.4.0-4-cachyos`, Mesa 26.3.3, Qt 6.12.1 and Quickshell 0.3.2,
+sampled 76 and 117 s after one restart, on AC, with the window title added to the bar. A 3D render held about ten
+cores during the runs; both samples read steady. They read 13 MB (cold) and 20 MB (warm) above 1.13.0. The two
+releases were not measured side by side, so how much of that is Silere's own is not known.
+
+Raw reports: [cold](perf/1.14.0-cold.json) · [warm](perf/1.14.0-warm.json). They were collected
+from runtime commit `ed97552c`.
 
 ## Reference B
 

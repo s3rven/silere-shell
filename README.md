@@ -27,7 +27,8 @@ Silere can take over from [Waybar and a notification daemon](docs/from-waybar.md
 Keep your own launcher, locker, idle daemon and wallpaper tool. [Companions](docs/companions.md) shows how
 to connect them. For Sway, labwc and other compositors, [check compatibility](#questions).
 
-On my laptop, Silere uses about 110 MB of memory (PSS) and less than 1% of one CPU core at idle.
+On my laptop, Silere uses about 110 MB of memory (PSS) after it starts, about 130 MB once the menu has been opened,
+and less than 1% of one CPU core at idle.
 [See how I measure it](docs/performance.md).
 
 ## Try it
