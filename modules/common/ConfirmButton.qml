@@ -144,7 +144,7 @@ Rectangle {
         id: _restRow
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -4 * root._armT
-        spacing: 4
+        spacing: 6
         opacity: 1 - root._armT
         visible: opacity > 0.001
 
@@ -183,7 +183,7 @@ Rectangle {
         id: _armedRow
         anchors.centerIn: parent
         anchors.verticalCenterOffset: 4 * (1 - root._armT)
-        spacing: 4
+        spacing: 6
         opacity: root._armT
         visible: opacity > 0.001
 

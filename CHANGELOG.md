@@ -155,6 +155,7 @@ settings file carries its own `__version` and migrates separately.
 - Without a cover, the media icon in the menu's rail was a grey note in a box, in the accent colour's place too.
 - The Disk list missed a USB drive plugged in while it was open.
 - "Do Not Disturb" broke onto two lines in Quick Actions while a screen was shared.
+- Dismiss all and Show more, above and below a stack of notifications, are the same size.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

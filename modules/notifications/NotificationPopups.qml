@@ -144,8 +144,7 @@ PanelWindow {
                 : parent.width - width
             anchors.verticalCenter: parent.verticalCenter
             width:  _row.implicitWidth + 20
-            height: Metrics.rowHeightFor(24)
-            // the Clear all button above follows Roundness, so this chip does too
+            height: Metrics.rowHeightFor(26)
             radius: Theme.capsuleRadius(height)
             antialiasing: true
             // the popup window is transparent, so an alpha tint would let the desktop through - blend into the base
@@ -156,7 +155,7 @@ PanelWindow {
 
             OutlineBorder {
                 radius: _surface.radius
-                outlineWidth: 1.5
+                outlineWidth: 1
                 outlineColor: _hover.hovered
                     ? Theme.withAlpha(chip.tint, 0.42) : Theme.menuControlLine
                 ColorFade on outlineColor {}
@@ -174,7 +173,7 @@ PanelWindow {
             Row {
                 id: _row
                 anchors.centerIn: parent
-                spacing: 5
+                spacing: 6
 
                 ShellText {
                     anchors.verticalCenter: parent.verticalCenter
@@ -565,6 +564,9 @@ PanelWindow {
                 // dismissed cards stay in history, so there is nothing to confirm; History's Clear all deletes
                 needsConfirm: false
                 tint: Theme.accent
+                // the size and corner of Show more under the stack
+                designHeight: 26
+                radius: Theme.capsuleRadius(height)
                 onConfirmed: win.dismissAll()
             }
         }
