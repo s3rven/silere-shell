@@ -3235,9 +3235,18 @@ ShellRoot {
                 && Notifications.threadFor(9113).count === 3 && Notifications.threadFor(9113).lines.length === 0,
             "an alert repeated word for word shows once on its card, with how many times it came")
         const echo = [9114, 9115, 9116].map((id, i) => make(id, "Chat", "Sam", ["ok", "sure", "ok"][i]))
-        Notifications.list = echo.slice(0, 2).map((n, i) => ({ notification: n, id: n.id, time: 1007 + i }))
+        const missedWas = { count: Notifications.missedCount, rows: Notifications.missedRows }
+        Notifications.list = echo.slice(0, 2).map((n, i) => ({ notification: n, id: n.id, time: i === 0 ? 1007 : Date.now() }))
         root._check(Notifications._foldThread(echo[2]) && Notifications.threadFor(9116).lines.join("|") === "ok|sure",
             "a conversation keeps an earlier line that a later one only happens to repeat")
+        Notifications.missedCount = 0
+        Notifications.missedRows = []
+        Notifications._noteMissedCard(9116)
+        root._check(Notifications.missedCount === 2 && Notifications.missedRows.join() === "9115,9116"
+                && Notifications.forgetMissed(9115) && !Notifications.forgetMissed(9115) && Notifications.missedCount === 1,
+            "a conversation's card missed while away counts each message that came then: " + Notifications.missedRows.join())
+        Notifications.missedCount = missedWas.count
+        Notifications.missedRows = missedWas.rows
         Notifications._dropState(["9113", "9116"])
 
         const a5 = make(9110, "Chat", "Alex", "five")
@@ -9792,6 +9801,11 @@ ShellRoot {
         archivedNotification.summary = "Current session update"
         const replacementArchive = Notifications._archiveNotification(
             archivedNotification, 71, 3, false)
+        Notifications._noteMissed(71)
+        const missedBefore = Notifications.missedCount
+        const missedReplaced = Notifications._archiveNotification(archivedNotification, 71, 3, false)
+        root._check(missedReplaced && Notifications.missedCount === missedBefore - 1 && Notifications.missedRows.indexOf(71) < 0,
+            "an update that takes a missed row's place counts as the missed one")
         root._check(firstArchive && !replacementArchive
                 && Notifications.historyCount === 2
                 && Notifications.historyModel.get(0).summary === "Current session update"
@@ -15478,6 +15492,11 @@ ShellRoot {
             SystemAlerts.btAlertStep(btStep.warned, [], 20, 25).warned, bt(18), 20, 25).alerts.length === 0
         root._check(btFirst && btOnce && btHeld && btRearmed && btReconnect,
             "a bluetooth device warns once when low, however often it reconnects, and again only after charging")
+        const mouse18 = { id: "hidpp_battery_3", name: "Mouse", pct: 18 }
+        root._check(JSON.stringify(SystemAlerts.withWired([{ address: "AA", name: "Mouse", pct: 18 }, { address: "BB", name: "Pad", pct: -1 }],
+                    [mouse18, { id: "x", name: "Pad", pct: 9 }]).map(r => r.address)) === '["AA","BB","Pad"]'
+                && SystemAlerts.withWired([], [mouse18])[0].address === SystemAlerts.withWired([], [Object.assign({}, mouse18, { id: "hidpp_battery_4" })])[0].address,
+            "a mouse in both battery lists is read once, and is the same mouse after the kernel renumbers it")
         // a headset reporting in 10% steps: 30, 20, then back to 30 and 20 as the reading flips near the mark
         const coarseStep = (warned, pct) => SystemAlerts.btAlertStep(warned, bt(pct), SystemAlerts.btLowPct, SystemAlerts.btRearmPct)
         let coarse = coarseStep(coarseStep({}, 30).warned, 20)

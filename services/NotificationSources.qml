@@ -40,7 +40,10 @@ Singleton {
     Connections {
         target: Media
         function onTitleChanged() {
-            for (const s of root._sources) if (Media.title.length > 0 && s.summary === Media.title) root.unmark(s.id)
+            for (const s of root._sources) if (Media.title.length > 0 && s.summary === Media.title) {
+                root.unmark(s.id)
+                Notifications.forgetMissed(s.id)
+            }
         }
     }
 

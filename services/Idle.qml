@@ -13,11 +13,12 @@ Singleton {
     // simple animation driver paces by wall time, so nothing stops on its own behind it
     readonly property bool isQuiet: _quiet.isIdle || _monitor.isIdle
 
+    readonly property int quietSeconds: 240
     IdleMonitor {
         id: _quiet
         // seconds — unbounded per-frame work only; surfaces stay put. Sits on the usual dim
         // stage, since audio alone holds no inhibitor and a freeze on a lit screen is visible
-        timeout: 240
+        timeout: root.quietSeconds
         respectInhibitors: true
     }
 

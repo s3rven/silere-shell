@@ -160,7 +160,13 @@ Singleton {
     // one history does not keep is missed only when it is transient and leaves no trace at all
     // a card that came while you were away and was filed at idle, unread
     function noteMissedAway(id: int): void {
-        if (!MenuState.recentActive) root._noteMissed(id)
+        if (!MenuState.recentActive) root._noteMissedCard(id)
+    }
+    // a conversation's card stands for each message folded into it since the last input
+    function _noteMissedCard(id: int): void {
+        const left = Date.now() - (Idle.isIdle ? Idle.idleSeconds : Idle.quietSeconds) * 1000
+        for (const row of root.threadFor(id)?.rows ?? []) if (row.time > left) root._noteMissed(row.id)
+        root._noteMissed(id)
     }
 
     // which ones were missed, by id: only this session's rows have one of their own. Opening History makes them the new
@@ -171,6 +177,12 @@ Singleton {
     function _noteMissed(id: int): void {
         root.missedCount++
         root.missedRows = root.missedRows.filter(row => row !== id).concat([id]).slice(-200)
+    }
+    function forgetMissed(id: int): bool {
+        if (root.missedRows.indexOf(id) < 0) return false
+        root.missedRows = root.missedRows.filter(row => row !== id)
+        root.missedCount = Math.max(0, root.missedCount - 1)
+        return true
     }
     // "Mail 3 · Chat 1", the app that spoke last first
     readonly property string missedApps: {
@@ -988,12 +1000,16 @@ Singleton {
 
         let count = 1
         let lines = []
+        let rows = []
         const add = (earlier, body) => {
             count += earlier ? earlier.count : 1
             if (earlier) lines = lines.concat(earlier.lines)
             if (body.length > 0) lines.push(body)
         }
-        for (const e of folded) add(root.threadFor(e.id), root._threadLine(e.notification))
+        for (const e of folded) {
+            add(root.threadFor(e.id), root._threadLine(e.notification))
+            rows = rows.concat(root.threadFor(e.id)?.rows ?? [], [{ id: e.id, time: root._times[e.id] ?? e.time }])
+        }
         if (resume) add(closed.thread, closed.body)
         // an alert that repeats ("waiting for your input") says it once: the count says how often
         lines = lines.filter((l, i) => i === 0 || l !== lines[i - 1])
@@ -1002,7 +1018,7 @@ Singleton {
         const ids = folded.map(e => String(e.id))
         const threads = NotificationHistory.cloneMap(root._threads)
         for (let i = 0; i < ids.length; i++) delete threads[ids[i]]
-        threads[String(notification.id)] = { count: count, lines: lines.slice(-root._threadLineMax) }
+        threads[String(notification.id)] = { count: count, lines: lines.slice(-root._threadLineMax), rows: rows.slice(-50) }
         root._threads = threads
 
         // the newest card already on screen turns into this one in place instead of a second card sliding in
@@ -1047,14 +1063,18 @@ Singleton {
             const previous = _history.get(i)
             if (previous.sessionCurrent === true && (previous.id === entry.id
                     || (tag.length > 0 && previous.stackTag === tag && previous.appName === app))) {
+                // before the row goes: its id goes with it
+                if (!root.forgetMissed(previous.id)) replaced = true
                 _history.remove(i)
                 root.historyRevision++
-                replaced = true
             }
         }
         return replaced
     }
 
+    function _namesTrack(n): bool { return Media.playerList.some(p => p && p.trackTitle && p.trackTitle === n.summary) }
+
+    // whether it is new to history. One that takes the row of a missed one is, and that one no longer counts
     function _archiveNotification(notification, id: int, time: real,
             saveHistory): bool {
         const entry = root._notificationHistoryEntry(notification, id, time)
@@ -1098,7 +1118,7 @@ Singleton {
                     root._times[e.id] ?? e.time ?? Date.now(), false)
                 if (missed && missed(e)
                         && root.missedOnArrival(archived, e.notification.transient, root.senderName(e.notification)))
-                    root._noteMissed(e.id)
+                    root._noteMissedCard(e.id)
                 // untracking closes as dismissed by the user, which an app can take as read
                 e.notification.expire()
             }
@@ -1404,8 +1424,8 @@ Singleton {
             if (!root.allowsPopup(critical || always,
                     root.effectiveDnd, root.fullscreenSilenced || root.callSilenced,
                     root.screenShareSilenced, ShellSettings.notifCriticalBypass || always)) {
-                if (root.missedOnArrival(root._archiveNotification(n, n.id, Date.now()), n.transient, root.senderName(n)))
-                    root._noteMissed(n.id)
+                if (root.missedOnArrival(root._archiveNotification(n, n.id, Date.now()), n.transient, root.senderName(n))
+                        && !root._namesTrack(n)) root._noteMissed(n.id)
                 n.expire()
                 return
             }
@@ -1430,7 +1450,7 @@ Singleton {
 
             // a passing note, or a player naming its next track, is not waiting for anyone
             if (ShellSettings.wsNotifPulse && !n.transient && root.urgencyOf(n) !== NotificationUrgency.Low
-                    && !Media.playerList.some(p => p && p.trackTitle && p.trackTitle === n.summary))
+                    && !root._namesTrack(n))
                 NotificationSources.mark(n.id)
         }
     }
