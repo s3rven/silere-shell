@@ -210,9 +210,12 @@ Singleton {
     function appLabel(name): string {
         void root.entriesTick
         const sent = root.identityText(name).trim()
-        if (sent.length === 0 || sent !== sent.toLowerCase()) return sent
-        const entry = DesktopEntries.heuristicLookup(sent)
-        return root.caseOnlyLabel(sent, entry ? root.identityText(entry.name).trim() : "")
+        // some apps send their id (io.github.someone.Mail) where their name belongs
+        const id = /^[a-z][\w-]*(\.[\w-]+){2,}$/i.test(sent)
+        if (sent.length === 0 || (!id && sent !== sent.toLowerCase())) return sent
+        const entry = id ? DesktopEntries.byId(sent) : DesktopEntries.heuristicLookup(sent)
+        const listed = entry ? root.identityText(entry.name).trim() : ""
+        return id ? listed || sent : root.caseOnlyLabel(sent, listed)
     }
 
     // roles are fixed by the first insert, so every entry (incl. one revived from JSON) needs the full shape

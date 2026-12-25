@@ -79,6 +79,8 @@ settings file carries its own `__version` and migrates separately.
   notifications, or `silere` is not on your PATH. `silere help` names the screenshot commands.
 - Lines copied from Settings › System › Keybinds could do nothing when pressed, as the compositor often starts without
   `~/.local/bin` on its PATH. They name the script in full now, as the binds in the scripting guide do.
+- An app that sends its id for its name, such as io.github.someone.Mail, goes by its launcher's name on cards and in
+  history.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.
