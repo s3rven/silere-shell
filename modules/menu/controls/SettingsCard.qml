@@ -51,33 +51,26 @@ Rectangle {
     // bindings, not a height handler: these identities change only when a row appears or disappears
     readonly property var _firstEdge: root._edgeEl(col, true)
     readonly property var _lastEdge: root._edgeEl(col, false)
-    function _applyRows(container, leftOffset, first, last) {
-        const baseX = leftOffset ?? 0
+    function _applyRows(container, first, last) {
         const ch = container.children
         for (let i = 0; i < ch.length; i++) {
             const c = ch[i]
             if (!c) continue
-            const childX = baseX + Math.max(0, Number(c.x) || 0)
             if (c.isRadiusGroup === true && c.radiusColumn) {
-                const contentX = childX
-                    + Math.max(0, Number(c.radiusColumn.x) || 0)
-                root._applyRows(c.radiusColumn, contentX, first, last)
+                root._applyRows(c.radiusColumn, first, last)
                 continue
             }
             if (c.topRadius === undefined || c.bottomRadius === undefined) continue
 
-            const bleed = Math.round(childX)
             const top = c === first ? root.radius : 0
             const bottom = c === last ? root.radius : 0
-            if (c.cardLeftBleed !== undefined && c.cardLeftBleed !== bleed)
-                c.cardLeftBleed = bleed
             if (c.topRadius !== top) c.topRadius = top
             if (c.bottomRadius !== bottom) c.bottomRadius = bottom
         }
     }
 
     function _applyRadii() {
-        root._applyRows(col, 0, root._firstEdge, root._lastEdge)
+        root._applyRows(col, root._firstEdge, root._lastEdge)
     }
 
     // zero-interval timer, not Qt.callLater: it dies with the card, where a callLater deferred past a section swap fires in a dead context and warns

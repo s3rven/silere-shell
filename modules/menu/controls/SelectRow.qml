@@ -25,7 +25,6 @@ Item {
     property real   topRadius:    0
     property real   bottomRadius: 0
     property real   cardInset:    1
-    property real   cardLeftBleed: 0
     readonly property bool _hasDesc: description.length > 0
     readonly property bool _hasLead: glyph.length > 0 || optionPreview !== null
     readonly property int _controlH: Metrics.rowHeightFor(28)
@@ -263,7 +262,6 @@ Item {
         topRadius:    root._open && root._above ? 0 : root.topRadius
         bottomRadius: root._open && !root._above ? 0 : root.bottomRadius
         cardInset:    root.cardInset
-        leftBleed:    root.cardLeftBleed
         active:       (_hov.hovered) && root.enabled
         pressed:      _headerTap.pressed && root.enabled
     }

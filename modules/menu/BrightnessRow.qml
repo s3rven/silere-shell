@@ -15,7 +15,6 @@ Item {
     property real topRadius: 0
     property real bottomRadius: 0
     property real cardInset: 1
-    property real cardLeftBleed: 0
     property bool reserveExpandSlot: false
     // external displays fold under the backlight's slider, one Home row for every display; one the selected kernel DDC
     // backlight already drives is that slider
@@ -51,7 +50,6 @@ Item {
         topRadius:    root._optionsShown && root._optionsAbove ? 0 : root.topRadius
         bottomRadius: root._optionsShown && !root._optionsAbove ? 0 : root.bottomRadius
         cardInset: root.cardInset
-        cardLeftBleed: root.cardLeftBleed
         glyph: Brightness.icon
         accessibleName: "Brightness"
         wheelKey: "brightness"

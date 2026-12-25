@@ -18,7 +18,6 @@ Item {
     property real topRadius:    0
     property real bottomRadius: 0
     property real cardInset:    1
-    property real cardLeftBleed: 0
     property bool reserveExpandSlot: false
     // the volume pill's dropdown keeps the choices out: they are what it opens for
     property bool foldable: true
@@ -145,7 +144,6 @@ Item {
         topRadius:    root._optionsShown && root._optionsAbove ? 0 : root.topRadius
         bottomRadius: root._optionsShown && !root._optionsAbove ? 0 : root.bottomRadius
         cardInset:    root.cardInset
-        cardLeftBleed: root.cardLeftBleed
         glyph: Audio.icon
         accessibleName: "Volume"
         wheelKey: "volume"
