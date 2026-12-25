@@ -23,5 +23,8 @@ srpm: tools
 	printf '* %s s3rven <s3rven@users.noreply.github.com> - %s-1\n- See CHANGELOG.md\n' "$$(LC_ALL=C date -u +'%a %b %d %Y')" '$(version)' >> "$(work)/SPECS/silere-shell.spec"
 	rpmbuild -bs --define "_topdir $(work)" --define "_srcrpmdir $(outdir)" "$(work)/SPECS/silere-shell.spec"
 
-rpm: srpm
+# earlier builds go first, or the globs here and in the install guide match two versions of the package
+rpm:
+	rm -f "$(outdir)"/silere-shell-*.src.rpm "$(work)"/RPMS/noarch/silere-shell-*.rpm
+	$(MAKE) -f "$(top)/.copr/Makefile" srpm
 	rpmbuild --rebuild --define "_topdir $(work)" $(outdir)/silere-shell-*.src.rpm

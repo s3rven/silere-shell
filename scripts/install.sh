@@ -1298,7 +1298,7 @@ fi
 _optdep fc-list       "font picker + font checks"
 # nothing for brightnessctl to drive without a backlight, or for blueman to pair without an adapter
 [ -z "$(compgen -G '/sys/class/backlight/*')" ] || _optdep brightnessctl "brightness control + popup"
-_optdep inotifywait   "screenshot flash + Hyprland restart recovery"
+[ "$(_silere_compositor)" = niri ] || _optdep inotifywait "screenshot flash + Hyprland restart recovery"
 # the README's capture features; Quick actions hides each one whose tool is missing, so name them here as the doctor does
 _optdep grim          "Screenshot and Copy Text in Quick actions"
 _optdep slurp         "region picker for screenshots, recording and Copy Text"

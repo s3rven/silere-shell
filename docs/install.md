@@ -17,6 +17,9 @@ sudo dnf copr enable errornointernet/quickshell && sudo dnf install quickshell g
 sudo xbps-install -S quickshell git curl                               # Void
 ```
 
+Only the Arch line brings a Nerd Font, which Silere's icons need. Elsewhere the installer offers to download one;
+to have it for the preview too, run `bash silere-shell/scripts/install.sh --font` after cloning.
+
 Debian and Ubuntu's `quickshell` package does not pull in `qml6-module-qtquick-effects`, which Silere needs.
 Debian 13 backports and Ubuntu 26.10 ship Quickshell 0.3.0, which is too old, and Fedora's own package is older
 still, hence the COPR. Elsewhere, follow [Quickshell's install guide](https://quickshell.org/docs/v0.3.2/guide/install-setup/).
@@ -131,8 +134,8 @@ Settings still win, and a reset goes back to yours ([Settings](usage.md#settings
 
 Without Home Manager, add `inputs.silere-shell.packages.${pkgs.stdenv.hostPlatform.system}.default` to
 `environment.systemPackages`, or run `nix profile add github:s3rven/silere-shell`, and start it from your
-compositor's config with `silere run --startup`. To look first, `nix run github:s3rven/silere-shell -- try` opens
-the preview.
+compositor's config with `silere run --startup`. The icons need a Nerd Font: add `pkgs.nerd-fonts.jetbrains-mono` to
+`fonts.packages`. To look first, `nix run github:s3rven/silere-shell -- try` opens the preview.
 
 For colours from your wallpaper, run the installer's Matugen step once, which copies Silere's template into
 `~/.config/matugen/templates` and adds it to Matugen's config:
@@ -161,6 +164,9 @@ git clone https://github.com/s3rven/silere-shell && cd silere-shell
 make -f .copr/Makefile rpm
 sudo dnf install rpmbuild/RPMS/noarch/silere-shell-*.noarch.rpm
 ```
+
+If you cloned it for the preview, run `git fetch --unshallow --tags` in that folder instead of cloning again: the
+package's version comes from the tags.
 
 dnf brings Quickshell and what the widgets read (NetworkManager, BlueZ, UPower, PipeWire's tools). Silere lands in
 `/usr/share/silere-shell` with the `silere` command, and its own updater stays off: pull and build again to update.

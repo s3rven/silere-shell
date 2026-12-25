@@ -235,7 +235,7 @@ if command -v fc-list >/dev/null 2>&1; then
     case "${fonts,,}" in
         *nerd*) ;;
         *)  font_hint="On Arch: sudo pacman -S ttf-jetbrains-mono-nerd"
-            [ "$(_silere_package_family)" = pacman ] || font_hint="The installer can download JetBrainsMono Nerd Font"
+            [ "$(_silere_package_family)" = pacman ] || font_hint="To download one: bash $(_sh_word "$ROOT/scripts/install.sh") --font"
             printf '%snote:%s no Nerd Font found, so icons will show as boxes. %s\n' "$YELLOW" "$R" "$font_hint" ;;
     esac
 fi

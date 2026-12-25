@@ -360,7 +360,7 @@ if command -v fc-list >/dev/null 2>&1; then
         fail "Nerd Font" "none installed, so icons render as boxes; $font_fix"
     fi
 fi
-optional_tool inotifywait "screenshot feedback + Hyprland restart recovery"
+[ "$compositor" = niri ] || optional_tool inotifywait "screenshot feedback + Hyprland restart recovery"
 optional_tool grim "Screenshot and Copy Text in Quick actions"
 optional_tool slurp "region picker for screenshots, recording and Copy Text"
 optional_tool wf-recorder "Record Screen and Record with Sound in Quick actions"
