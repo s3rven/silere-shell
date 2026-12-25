@@ -135,6 +135,8 @@ settings file carries its own `__version` and migrates separately.
   each press.
 - The missed count now matches History: an alert repeated word for word counts once and a song change not at all, and
   it also counts what arrives with popups turned off or waits as a screen share starts.
+- A scan sent the Wi-Fi list back to the top and moved networks and devices under the pointer. The order holds while
+  you point at the list or walk it with the keyboard, and what a scan finds joins at the end.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

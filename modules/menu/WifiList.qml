@@ -15,6 +15,7 @@ Item {
 
     width: parent ? parent.width : 0
     implicitHeight: _col.implicitHeight
+    HoverHandler { id: _over }
 
     property string _selected: ""
     // held here, not in the delegate: a recycled row would lose it
@@ -23,12 +24,8 @@ Item {
     property string _askedFor: ""
     // an enterprise or WEP network is set up there: the shell has no way to collect those credentials
     readonly property bool _canSetUp: Settings.networkSettingsCommand.length > 0
-    // the model is a held snapshot: any content change in Network.wifiNetworks destroys every delegate, and with it the password field being typed into
-    property var _networks: []
+    property alias _networks: _list.rows
     readonly property ArmConfirm _confirm: ArmConfirm {}
-    property string _focusSsid: ""
-    property int _focusIndex: 0
-    property Item _focusOrigin: null
 
     // Escape from the password row's buttons, where the field's own Escape does not reach
     function cancelPassword(): bool {
@@ -41,45 +38,6 @@ Item {
         if (!root._canSetUp) return
         OverlayCoordinator.closeAll()
         SystemAlerts.runOrNotify(Settings.networkSettingsCommand, "Network settings failed")
-    }
-
-    function _syncNetworks(): void {
-        // closing releases the scan and Network publishes no networks at once: the rows stay through the fold after it
-        if (root._selected !== "" || !root.open) return
-        const window = root.Window.window
-        const focused = window ? window.activeFocusItem : null
-        let restore = false
-        // a second scan can arrive while Qt still hands focus out of the old delegates
-        for (let item = _focusRestore.running ? null : focused; item && item !== root; item = item.parent) {
-            if (item.ListView.view !== _list || !item.modelData) continue
-            root._focusSsid = item.modelData.ssid
-            root._focusIndex = item.index
-            root._focusOrigin = focused
-            restore = true
-            break
-        }
-        root._networks = Network.wifiNetworks
-        if (restore) _focusRestore.restart()
-    }
-
-    Timer {
-        id: _focusRestore
-        interval: 0
-        onTriggered: {
-            const window = root.Window.window
-            if (!root.open || !root.visible || !root.enabled || root._selected !== ""
-                    || !window || !window.active || _list.count === 0) return
-            const focused = window.activeFocusItem
-            // another real tab stop takes ownership while the replacement delegates are built
-            if (focused && focused !== root._focusOrigin && focused.activeFocusOnTab) return
-            const found = root._networks.findIndex(item => item.ssid === root._focusSsid)
-            const index = found >= 0 ? found : Math.min(root._focusIndex, _list.count - 1)
-            _list.currentIndex = index
-            _list.positionViewAtIndex(index, ListView.Contain)
-            _list.forceLayout()
-            if (_list.currentItem) _list.currentItem.focusRow()
-            root._focusOrigin = null
-        }
     }
 
     function _canScan(): bool {
@@ -95,21 +53,18 @@ Item {
     }
 
     on_SelectedChanged: {
-        if (root._selected !== "") _focusRestore.stop()
         root._passwordDraft = ""
         root._passwordVisible = false
-        _syncNetworks()
     }
     onOpenChanged: {
         if (root.open) {
             root._scanStart.restart()
-            _syncNetworks()
         } else {
             root._scanStart.stop()
-            _syncScanState()
+            // once the rows are held: letting go of the scan empties the networks at once
+            Qt.callLater(root._syncScanState)
             _selected = ""
             root._confirm.clear()
-            _focusRestore.stop()
         }
     }
     // asked for as the list opens, the scan held its window's first frame back 30-50 ms (the network dropdown,
@@ -118,7 +73,6 @@ Item {
     readonly property Timer _scanStart: Timer { interval: 200; onTriggered: root._syncScanState() }
     Component.onCompleted: {
         if (root.open) root._scanStart.start()
-        _syncNetworks()
     }
     Component.onDestruction: {
         Network.requestWifiScan(root, false)
@@ -134,7 +88,6 @@ Item {
 
     Connections {
         target: Network
-        function onWifiNetworksChanged() { root._syncNetworks() }
         function onWifiErrorChanged() {
             if (Network.wifiError === root._selected) {
                 root._passwordDraft = ""
@@ -164,14 +117,6 @@ Item {
         id: _col
         width: parent.width
 
-        InlineOptionRow {
-            glyph: "󰖟"
-            label: "Advanced network settings"
-            status: Settings.networkSettingsCommand.length > 0 ? "Open editor" : "Needs network editor"
-            interactive: Settings.networkSettingsCommand.length > 0
-            onTriggered: root._openNetworkSettings()
-        }
-
         HintText {
             visible: Network.wifiNeedsRestart && Network.wifiErrorText.length > 0
             text: "An update replaced the running kernel, so Wi-Fi cannot join until you restart. The password is not the problem."
@@ -196,14 +141,14 @@ Item {
             font.pixelSize: Settings.fontLabel
         }
 
-        ShellListView {
+        PickerList {
             id: _list
             width: parent.width
-            height: Math.min(contentHeight, 240)
-            visible: root._networks.length > 0
-            interactive: contentHeight > height
-            reuseItems: true
-            model: root._networks
+            source: Network.wifiNetworks
+            key: "ssid"
+            hovered: _over.hovered
+            // closing releases the scan and Network publishes no networks at once: the rows stay through the fold after it
+            frozen: root._selected !== "" || !root.open
 
             delegate: Column {
                 id: _entry
@@ -251,7 +196,6 @@ Item {
                 InlineOptionRow {
                     id: _row
                     width: parent.width
-                    bottomRadius: _entry.index === _list.count - 1 ? root.lastRowRadius : 0
                     glyph: _entry.modelData.glyph
                     label: _entry.modelData.label
                     status: _entry._forgetArmed ? "Forget?"
@@ -262,7 +206,8 @@ Item {
                         : _entry._sel ? "Password"
                         : _entry.modelData.known ? "Saved"
                         : _entry.modelData.profileOnly ? (root._canSetUp ? "Set up" : "Not supported")
-                        : _entry.modelData.secured ? "Secured"
+                        // a word only where it differs from the usual: most networks ask for a password
+                        : _entry.modelData.secured ? ""
                         : "Open"
                     selected: _entry.modelData.active
                     highlighted: _entry._sel
@@ -430,6 +375,15 @@ Item {
                     }
                 }
             }
+        }
+
+        InlineOptionRow {
+            glyph: "󰖟"
+            label: "Advanced network settings"
+            bottomRadius: root.lastRowRadius
+            status: Settings.networkSettingsCommand.length > 0 ? "Open editor" : "Needs network editor"
+            interactive: Settings.networkSettingsCommand.length > 0
+            onTriggered: root._openNetworkSettings()
         }
     }
 

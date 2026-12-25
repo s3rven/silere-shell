@@ -1888,7 +1888,7 @@ ShellRoot {
             picker._selected = row.ssid
             picker._networks = [row]
             picker._passwordDraft = "draft before scrolling"
-            const list = root._findTrayNode(picker, item => typeof item.forceLayout === "function")
+            const list = root._findTrayNode(picker, item => typeof item.positionViewAtIndex === "function")
             if (list) list.forceLayout()
             let entry = root._findTrayNode(picker, item => item.index === 0 && item._sel === true)
             let input = root._findTrayNode(entry, item => item.echoMode === TextInput.Password)
@@ -1952,6 +1952,7 @@ ShellRoot {
             // a saved network whose key is refused opens its field by itself, unless another one is being typed into
             picker.open = true
             picker._networks = [Object.assign({}, row, { known: true })]
+            rows.forceLayout()
             Network.wifiError = row.ssid
             Network.wifiKeyAsked("somewhere else")
             const ignored = picker._selected === ""
@@ -2156,24 +2157,31 @@ ShellRoot {
         root._check(initial !== null && host.activeFocusItem
                 && host.activeFocusItem.Accessible.name === networks[7].label,
             "a Wi-Fi rescan preserves the focused network when signal ordering changes")
+        list.contentY = 60
+        Network._publishedWifiNetworks = networks.slice(3).concat(networks.slice(0, 3)).map(item => Object.assign({}, item))
+        host.input.wait(30)
+        root._check(list.contentY === 60 && wifi._networks.map(item => item.ssid).join() === networks.map(item => item.ssid).join(),
+            "a rescan leaves the Wi-Fi list scrolled where it was, with no row moving under the keyboard or the pointer")
+        // the list holds its order under the keyboard, so the row below moves up into the gap
+        const nearest = networks[8]
         const remaining = Network._publishedWifiNetworks.filter(item => item.ssid !== networks[7].ssid)
         Network._publishedWifiNetworks = remaining
         host.input.wait(30)
-        root._check(host.activeFocusItem && host.activeFocusItem.Accessible.name === remaining[6].label,
+        root._check(host.activeFocusItem && host.activeFocusItem.Accessible.name === nearest.label,
             "a disappearing Wi-Fi network leaves keyboard focus on the nearest remaining row")
-        const passwordRow = root._findTrayNode(wifi, item => item.Accessible.name === remaining[6].label)
+        const passwordRow = root._findTrayNode(wifi, item => item.Accessible.name === nearest.label)
         if (passwordRow) passwordRow.Accessible.pressAction()
         host.input.wait(20)
         const password = root._findTrayNode(wifi, item => item.Accessible.name === "Wi-Fi password" && item.activeFocus)
         if (password) password.insert(0, "draft password")
-        Network._publishedWifiNetworks = [remaining[6]].concat(remaining.filter(item => item !== remaining[6]))
+        Network._publishedWifiNetworks = [nearest].concat(remaining.filter(item => item.ssid !== nearest.ssid))
         host.input.wait(20)
         root._check(password && password.activeFocus && password.text === "draft password",
             "a Wi-Fi rescan while entering a password preserves the field, draft and focus")
         host.input.keyClick(Qt.Key_Escape)
         host.input.wait(30)
         root._check(password !== null && wifi._selected === "" && wifi._passwordDraft === ""
-                && host.activeFocusItem && host.activeFocusItem.Accessible.name === remaining[6].label,
+                && host.activeFocusItem && host.activeFocusItem.Accessible.name === nearest.label,
             "Escape cancels a Wi-Fi password draft and returns focus to its network")
         root._check(host.escapes === 0, "Wi-Fi password cancellation takes Escape before the panel's application shortcut")
         host.input.keyClick(Qt.Key_Escape)
@@ -2181,7 +2189,7 @@ ShellRoot {
         Network._publishedWifiNetworks = networks.slice().reverse()
         Network._publishedWifiNetworks = networks.slice()
         host.input.wait(30)
-        root._check(host.activeFocusItem && host.activeFocusItem.Accessible.name === remaining[6].label,
+        root._check(host.activeFocusItem && host.activeFocusItem.Accessible.name === nearest.label,
             "back-to-back Wi-Fi scans retain the same pending focus target")
         Network._publishedWifiNetworks = networks.map(item => Object.assign({}, item))
         host.outside.forceActiveFocus(Qt.TabFocusReason)
@@ -5064,35 +5072,37 @@ ShellRoot {
             deviceList.currentItem.forceActiveFocus(Qt.TabFocusReason)
         }
         deviceList.visible = true
-        focusPicker._show([headset, mouse])
+        showDevices([headset, mouse])
         focusOn(1)
         const focusStart = focusedDevice()
-        focusPicker._show([headset, speaker, mouse])
+        showDevices([headset, speaker, mouse])
         const focusFound = focusedDevice()
-        focusPicker._show([mouse, headset, speaker])
+        showDevices([mouse, headset, speaker])
         const focusMoved = focusedDevice()
-        focusPicker._show([headset, mouse])
+        showDevices([headset, mouse])
+        const showDevices = devices => { deviceList.source = devices }
         focusOn(1)
-        focusPicker._show([headset, speaker])
+        showDevices([headset, speaker])
         root._check(focusStart === "mouse" && focusFound === "mouse" && focusMoved === "mouse"
                 && focusedDevice() === "speaker",
             "a Bluetooth row keeps keyboard focus as devices appear or re-sort, and a vanished one hands it to the nearest row ("
                 + [focusStart, focusFound, focusMoved, focusedDevice()].join(", ") + ")")
-        focusPicker._show([headset, mouse])
+        showDevices([headset, mouse])
         focusOn(1)
         const holdsMouse = () => focusedDevice() === "mouse" && deviceList.currentItem.Accessible.focusable
         keyHost.input.keyClick(Qt.Key_Return)
         mouse.state = Bt.BluetoothDeviceState.Connecting
         const connectingHeld = holdsMouse()
-        focusPicker._show([headset, speaker, mouse])
+        showDevices([headset, speaker, mouse])
         keyHost.input.wait(1)
         const rebuiltHeld = holdsMouse()
         mouse.state = -1
         const settledHeld = holdsMouse()
-        keyHost.input.keyClick(Qt.Key_Up)
+        const below = deviceList.rows.map(d => d.address).join()
+        keyHost.input.keyClick(Qt.Key_Down)
         keyHost.input.wait(20)
-        root._check(connectingHeld && rebuiltHeld && settledHeld && focusedDevice() === "speaker",
-            "a device connecting after Enter keeps a working keyboard focus while another device appears and once it connects ("
+        root._check(connectingHeld && rebuiltHeld && settledHeld && below === "headset,mouse,speaker" && focusedDevice() === "speaker",
+            "a device connecting after Enter keeps a working keyboard focus while another device appears below it and once it connects ("
                 + [connectingHeld, rebuiltHeld, settledHeld, focusedDevice()].join(", ") + ")")
         focusPicker.destroy()
         keyHost.destroy()

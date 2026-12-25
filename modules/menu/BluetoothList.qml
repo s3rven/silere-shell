@@ -17,6 +17,7 @@ Item {
 
     width: parent ? parent.width : 0
     implicitHeight: _col.implicitHeight
+    HoverHandler { id: _over }
 
     readonly property ArmConfirm _confirm: ArmConfirm {}
 
@@ -34,30 +35,11 @@ Item {
         if (!Bluetooth.available || !Bluetooth.enabled) root._confirm.clear()
     }
 
-    // a held copy: replacing the model moves keyboard focus to the first row, the connected device a second Enter disconnects
-    property var _shown: []
-    function _show(devices): void {
-        const window = root.Window.window
-        let row = window ? window.activeFocusItem : null
-        while (row && row !== root && !(row.modelData && row.ListView.view === _list)) row = row.parent
-        const address = row && row !== root ? row.modelData.address : ""
-        const index = address.length > 0 ? row.index : -1
-        root._shown = devices
-        if (address.length === 0) return
-        const found = devices.findIndex(d => d && d.address === address)
-        _list.currentIndex = found >= 0 ? found : Math.min(index, devices.length - 1)
-        _list.positionViewAtIndex(_list.currentIndex, ListView.Contain)
-        if (!_list.currentItem) return
-        // a new delegate: without the old one's hold, a row still connecting takes the focus and then ignores every key
-        _list.currentItem._keepFocus = true
-        _list.currentItem.forceActiveFocus(Qt.TabFocusReason)
-    }
-
     onOpenChanged: {
         _syncScanState()
         if (!open) root._confirm.clear()
     }
-    Component.onCompleted: { _syncScanState(); root._show(Bluetooth.devices) }
+    Component.onCompleted: _syncScanState()
     Component.onDestruction: {
         Bluetooth.requestScan(root, false)
     }
@@ -67,7 +49,6 @@ Item {
         function onAvailableChanged() { root._syncScanState() }
         function onEnabledChanged() { root._syncScanState() }
         function onAdapterChanged() { root._confirm.clear() }
-        function onDevicesChanged() { root._show(Bluetooth.devices) }
     }
     Connections {
         target: Idle
@@ -88,17 +69,6 @@ Item {
             onChosen: value => Bluetooth.selectAdapter(String(value))
         }
 
-        InlineOptionRow {
-            glyph: "󰌌"
-            label: "Pair with a passkey"
-            status: Settings.bluetoothSettingsCommand.length > 0 ? "Open manager" : "Needs blueman"
-            interactive: Settings.bluetoothSettingsCommand.length > 0
-            onTriggered: {
-                OverlayCoordinator.closeAll()
-                SystemAlerts.runOrNotify(Settings.bluetoothSettingsCommand, "Bluetooth manager failed")
-            }
-        }
-
         ShellText {
             visible: !Bluetooth.available || !Bluetooth.enabled || Bluetooth.devices.length === 0
             width: parent.width
@@ -117,23 +87,21 @@ Item {
             font.pixelSize: Settings.fontLabel
         }
 
-        ShellListView {
+        PickerList {
             id: _list
             objectName: "bluetooth-devices"
             width: parent.width
-            height: Math.min(contentHeight, 240)
-            visible: Bluetooth.available && Bluetooth.enabled && Bluetooth.devices.length > 0
-            interactive: contentHeight > height
-            // every visible value comes from the device or service; the delegate owns no row state, so off-screen instances are safe to recycle
-            reuseItems: true
-            model: root._shown
+            visible: Bluetooth.available && Bluetooth.enabled && _list.rows.length > 0
+            source: Bluetooth.devices
+            key: "address"
+            hovered: _over.hovered
 
             delegate: InlineOptionRow {
                 id: _row
                 required property var modelData
                 required property int index
                 width: _list.width
-                bottomRadius: _row.index === _list.count - 1 ? root.lastRowRadius : 0
+                function focusRow(): void { _row.forceActiveFocus(Qt.TabFocusReason) }
 
                 readonly property bool   _armed: root._confirm.key === "disconnect:" + modelData.address && modelData.connected
                 readonly property bool   _forgetArmed: root._confirm.key === "forget:" + modelData.address
@@ -148,7 +116,7 @@ Item {
                     : _row._busy ? "Disconnecting…"
                     : modelData.connected ? (_batt >= 0 ? _batt + "%" : "Connected")
                     : _row._failed ? (Bluetooth.errorKind === "pair" ? "Pairing failed" : "Failed")
-                    : modelData.paired    ? "Paired"
+                    : modelData.paired    ? ""
                     : "Pair"
 
                 glyph: Bluetooth.deviceGlyph(modelData.icon)
@@ -203,6 +171,18 @@ Item {
             text: Bluetooth.errorKind === "pair"
                 ? "Needs a passkey? Start a pairing agent such as blueman-applet, then retry."
                 : "Check it is on and nearby, or right-click it or press Delete twice to forget and pair again."
+        }
+
+        InlineOptionRow {
+            glyph: "󰌌"
+            label: "Pair with a passkey"
+            bottomRadius: root.lastRowRadius
+            status: Settings.bluetoothSettingsCommand.length > 0 ? "Open manager" : "Needs blueman"
+            interactive: Settings.bluetoothSettingsCommand.length > 0
+            onTriggered: {
+                OverlayCoordinator.closeAll()
+                SystemAlerts.runOrNotify(Settings.bluetoothSettingsCommand, "Bluetooth manager failed")
+            }
         }
     }
 
