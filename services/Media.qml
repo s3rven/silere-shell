@@ -282,7 +282,15 @@ Singleton {
     readonly property string artist: SafeText.singleLineText(
         player ? player.trackArtist : "", root.maxMetadataChars)
     readonly property string title: SafeText.singleLineText(
-        player ? player.trackTitle : "", root.maxMetadataChars)
+        player ? player.trackTitle || root.fileTitle(root.trackUrl) : "", root.maxMetadataChars)
+    // most video files have no title tag, and VLC then sends none: the file's name says what plays
+    function fileTitle(url: string): string {
+        const file = /^file:\/\/.*\/([^\/]+)$/i.exec(url)
+        if (!file) return ""
+        let name = file[1]
+        try { name = decodeURIComponent(name) } catch (e) {}
+        return name.replace(/\.[a-z0-9]{2,4}$/i, "")
+    }
     readonly property string identity: SafeText.singleLineText(
         player ? player.identity : "", root.maxIdentityChars)
     readonly property string desktopEntry: SafeText.singleLineText(

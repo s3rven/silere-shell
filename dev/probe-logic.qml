@@ -11480,6 +11480,10 @@ ShellRoot {
         root._check(Media.artSource("https://example.invalid/cover.jpg")
                 === "https://example.invalid/cover.jpg",
             "remote artwork is fetched once the setting allows it")
+        root._check(Media.fileTitle("file:///home/probe/A%20Film%20(2019).mkv") === "A Film (2019)"
+                && Media.fileTitle("file:///home/probe/100%.mp4") === "100%"
+                && Media.fileTitle("https://example.invalid/watch") === "" && Media.fileTitle("") === "",
+            "a video file with no title tag goes by its file name, and a web address never does")
         root._check(Media.artSource("http://example.invalid/cover.jpg") === "",
             "plaintext artwork urls are refused at either setting")
         ShellSettings.mediaRemoteArt = remoteArtWas
