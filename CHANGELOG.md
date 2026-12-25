@@ -150,6 +150,7 @@ settings file carries its own `__version` and migrates separately.
   with what is still to come, what is over goes quiet, and a free day shows the next one with an event.
 - Apps listening to the microphone looked switched off in its dropdown.
 - Dividers in the sound and brightness lists, and the battery's chart and figures, line up with the text above them.
+- Without a cover, the media icon in the menu's rail was a grey note in a box, in the accent colour's place too.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

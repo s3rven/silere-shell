@@ -267,7 +267,8 @@ Item {
                 anchors.alignWhenCentered: false
                 width: Metrics.devicePx(22, _dpr); height: width
                 radius: Theme.radiusField
-                color: Theme.menuControl
+                // a frame round a cover; a bare note stands in the rail as the other icons do
+                color: _railArt.visible ? Theme.menuControl : "transparent"
                 opacity: Media.playing ? 1 : 0.55
                 transform: PixelSnap { item: _railCover; dpr: _railCover._dpr }
                 MotionBehavior on opacity { NumberAnimation { duration: Motion.medium } }
@@ -277,7 +278,8 @@ Item {
                     opacity: _railApp.shown ? 0 : 1 - _railArt.opacity
                     visible: opacity > 0.01
                     text: Media.metadataPrivacyProtected ? "󰌾" : "󰝚"
-                    color: Theme.withAlpha(Theme.subtext, 0.70)
+                    color: _railMedia.active ? Theme.accentInk : Theme.withAlpha(Theme.subtext, 0.70)
+                    ColorFade on color {}
                     font.pixelSize: Settings.iconSize
                 }
                 // without a cover, the player's own icon, as on the Now Playing page
@@ -316,6 +318,7 @@ Item {
                 }
                 OutlineBorder {
                     z: 2
+                    visible: _railArt.visible
                     radius: _railCover.radius
                     outlineWidth: 1
                     outlineColor: Theme.menuControlLine
