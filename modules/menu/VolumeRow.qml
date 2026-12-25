@@ -341,6 +341,8 @@ Item {
                         accentColor: Theme.error
                         highlighted: _cap._heard
                         interactive: false
+                        // says who listens, not a choice that is off
+                        opacity: 1.0
                     }
                 }
 
