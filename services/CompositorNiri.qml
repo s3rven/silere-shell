@@ -196,55 +196,29 @@ QtObject {
         return out
     }
 
-    readonly property var workspaceToplevels: {
-        const wins = root._winRaw
-        const ws = root._wsRaw
-        const byId = {}
-        for (let i = 0; i < ws.length; i++) if (ws[i]) byId[ws[i].id] = ws[i]
-        const out = []
-        for (let i = 0; i < wins.length; i++) {
-            const w = wins[i]
-            if (!w) continue
-            const home = byId[w.workspace_id] || null
-            const app = root._identity(w.app_id)
-            // ref: the bar's urgent arrow matches urgentRefs against these
-            out.push({
-                appId: app, cls: app, pid: w.pid ?? -1, wsRef: w.workspace_id,
-                wsId: home ? home.idx : -1,
-                output: home ? (home.output ?? "") : "",
-                ref: w.id
-            })
+    // one row of a window list. The caller adds the title, which changes too often to be read by every list
+    function _row(w, homes): var {
+        const home = homes.find(ws => ws && ws.id === w.workspace_id)
+        const app = root._identity(w.app_id)
+        const at = w.focus_timestamp
+        return {
+            appId: app, cls: app, initialClass: app, pid: w.pid ?? -1, ref: w.id,
+            wsRef: w.workspace_id, wsId: home ? home.idx : -1, output: home?.output ?? "",
+            focused: !!w.is_focused,
+            focusRank: at ? -(Number(at.secs ?? 0) + Number(at.nanos ?? 0) / 1e9) : 9999
         }
-        return out
+    }
+    readonly property var workspaceToplevels: {
+        const homes = root._wsRaw
+        return root._winRaw.filter(w => w).map(w => root._row(w, homes))
     }
 
     readonly property var urgentRefs: root._winRaw.filter(w => w && w.is_urgent).map(w => w.id)
 
     readonly property var toplevels: {
         void root._titleTick
-        const wins = root._winRaw
-        const ws = root._wsRaw
-        const byId = {}
-        for (let i = 0; i < ws.length; i++) if (ws[i]) byId[ws[i].id] = ws[i]
-        const out = []
-        for (let i = 0; i < wins.length; i++) {
-            const w = wins[i]
-            if (!w) continue
-            const home = byId[w.workspace_id] || null
-            const app = root._identity(w.app_id)
-            out.push({
-                appId: app, title: root._title(w.title),
-                cls: app, initialClass: app,
-                pid: w.pid ?? -1, ref: w.id,
-                wsRef: w.workspace_id, wsId: home ? home.idx : -1,
-                output: home ? (home.output ?? "") : "",
-                focused: !!w.is_focused,
-                focusRank: w.focus_timestamp
-                    ? -(Number(w.focus_timestamp.secs ?? 0) + Number(w.focus_timestamp.nanos ?? 0) / 1e9)
-                    : 9999
-            })
-        }
-        return out
+        const homes = root._wsRaw
+        return root._winRaw.filter(w => w).map(w => Object.assign(root._row(w, homes), { title: root._title(w.title) }))
     }
 
     readonly property var activeToplevel: {
@@ -266,22 +240,7 @@ QtObject {
             if (id !== null) focused = wins.find(w => w && w.id === id) || null
         }
         if (!focused) return null
-        let home = null
-        for (let i = 0; i < ws.length; i++)
-            if (ws[i] && ws[i].id === focused.workspace_id) { home = ws[i]; break }
-        const app = root._identity(focused.app_id)
-        return {
-            appId: app, title: root._title(focused.title),
-            cls: app, initialClass: app,
-            pid: focused.pid ?? -1, ref: focused.id,
-            wsRef: focused.workspace_id, wsId: home ? home.idx : -1,
-            output: home ? (home.output ?? "") : "",
-            focused: true,
-            focusRank: focused.focus_timestamp
-                ? -(Number(focused.focus_timestamp.secs ?? 0)
-                    + Number(focused.focus_timestamp.nanos ?? 0) / 1e9)
-                : 9999
-        }
+        return Object.assign(root._row(focused, ws), { title: root._title(focused.title), focused: true })
     }
 
     // foreign-toplevel reports windowed fullscreen too, so check whether its tile covers the logical output

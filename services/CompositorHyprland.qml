@@ -412,7 +412,6 @@ QtObject {
         }
         return out.sort((a, b) => a.layer - b.layer || b.age - a.age)
     }
-    function syncTitles(): void { root._syncLiveTitles() }
 
     function refreshToplevels(): void {
         if (_refreshSettle.running) {
@@ -423,6 +422,7 @@ QtObject {
         _refreshSettle.restart()
     }
 
+    function syncTitles(): void { root._syncLiveTitles() }
     function _syncLiveTitles(): void {
         const tops = root._liveToplevels()
         const next = Object.create(null)
@@ -804,24 +804,9 @@ QtObject {
     }
 
     readonly property var toplevels: {
-        const base = root.workspaceToplevels
-        const out = []
-        for (let i = 0; i < base.length; i++) {
-            const t = base[i]
-            const liveTitle = root._liveTitles[t.ref]
-            out.push({
-                appId: t.appId,
-                // titles are sampled imperatively. Reading the compositor title here would subscribe every consumer to title-only frames
-                title: liveTitle !== undefined ? liveTitle : "",
-                cls: t.cls, initialClass: t.initialClass,
-                pid: t.pid, ref: t.ref,
-                wsRef: t.wsRef, wsId: t.wsId, wsName: t.wsName, output: t.output,
-                focused: t.focused,
-                focusRank: t.focusRank,
-                fullscreen: t.fullscreen
-            })
-        }
-        return out
+        const titles = root._liveTitles
+        // titles are sampled imperatively. Reading the compositor title here would subscribe every consumer to title-only frames
+        return root.workspaceToplevels.map(t => Object.assign({}, t, { title: titles[t.ref] ?? "" }))
     }
 
     Component.onCompleted: {
