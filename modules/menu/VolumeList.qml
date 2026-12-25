@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import "../../config"
 import "../../services"
@@ -13,6 +14,7 @@ Column {
 
     signal monitorRequested()
     property var filesystems: []
+    property bool _read: false
 
     width: parent ? parent.width : 0
 
@@ -23,6 +25,7 @@ Column {
         timeoutMs: 5000
         stdout: StdioCollector { id: _volumeOut }
         onExited: code => {
+            root._read = true
             if (_volumes.completedSuccessfully(code)) root.filesystems = SystemAlerts.dfRows(_volumeOut.text, 1)
         }
     }
@@ -30,6 +33,8 @@ Column {
         target: Eject
         function onEjectingChanged() { if (Eject.ejecting.length === 0) _volumes.running = true }
     }
+    // a stick plugged in while this is open shows up; gone with the fold
+    Timer { interval: 3000; repeat: true; running: !Idle.isIdle; onTriggered: _volumes.running = true }
     Component.onCompleted: {
         Eject.shown = true
         _volumes.running = true
@@ -38,10 +43,10 @@ Column {
 
     HintText {
         visible: root.filesystems.length === 0
-        text: _volumes.running ? "Reading mounted filesystems…" : "Storage details unavailable"
+        text: !root._read ? "Reading mounted filesystems…" : "Storage details unavailable"
     }
     Repeater {
-        model: root.filesystems
+        model: ScriptModel { values: root.filesystems; objectProp: "mount" }
         ControlRow {
             id: _row
             required property var modelData
