@@ -63,14 +63,20 @@ PageShell {
         return _search.dismissInline()
     }
 
+    function typeAhead(text: string): void {
+        if (!_search.expanded) _search.typeAhead(text)
+    }
+
     SettingsSearch {
         id: _search
         readonly property bool pinnedToViewport: true
         width: root.width
+        labelled: !root.compactNavigation
         y: root._pin + (expanded ? 0 : Math.max(0, (_detailHeader._mainH - toggleHeight) / 2))
         // centred on the title, so its outline lands wherever the title's line height puts it
         readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
-        transform: PixelSnap { item: _search; dpr: _search._dpr }
+        // the closed button snaps itself, and a second snap here would move it off again
+        transform: PixelSnap { item: _search.expanded ? _search : null; dpr: _search._dpr }
         z: 10
         shown: root.active && root.enabled && MenuState.settingsActive && !root.powerOpen
         onExpanding: {
@@ -166,7 +172,7 @@ PageShell {
         const keyed = root._revealKeyed
         root._revealKey = ""
         root._revealKeyed = false
-        // an option inside a widget's row in Show & order unfolds that row first
+        // an option inside a widget's row in Widgets unfolds that row first
         if (typeof top.revealOptions === "function") top.revealOptions(key)
         let row = root._keyRow(top, key)
         for (let hops = 0; hops < 3 && (!row || !root._shownWithin(row, top)); hops++) {
@@ -272,10 +278,9 @@ PageShell {
     }
 
     readonly property var _sectionComponents: ({
-        theme: _secTheme, surface: _secSurface,
-        separators: _secSeparators, underline: _secUnderline, clock: _secClock,
+        theme: _secTheme, surface: _secSurface, clock: _secClock,
         workspaces: _secWorkspaces, media: _secMedia, widgets: _secWidgets,
-        popups: _secPopups, history: _secHistory, osd: _secOsd, warnings: _secWarnings,
+        popups: _secPopups, warnings: _secWarnings,
         interface: _secInterface, devices: _secDevices, updates: _secUpdates, keybinds: _secKeybinds
     })
 
@@ -453,7 +458,7 @@ PageShell {
                 anchors.left: root.compactNavigation ? parent.left : _hdrIconSlot.right
                 anchors.leftMargin: root.compactNavigation ? 0 : 10
                 anchors.right: parent.right
-                anchors.rightMargin: _search.toggleHeight + 8
+                anchors.rightMargin: _search.toggleWidth + 8
                     + (_detailHeader._sectionsShown ? _sectionsButton.width + 8 : 0)
                 y: Math.round((_detailHeader._mainH - implicitHeight) / 2)
                 height: implicitHeight
@@ -474,7 +479,7 @@ PageShell {
                 id: _sectionsButton
                 visible: _detailHeader._sectionsShown
                 anchors.right: parent.right
-                anchors.rightMargin: _search.toggleHeight + 8
+                anchors.rightMargin: _search.toggleWidth + 8
                 y: Math.round((_detailHeader._mainH - height) / 2)
                 glyph: "󰍜"
                 label: _detailHeader.width >= 288 ? "Sections" : ""
@@ -574,17 +579,12 @@ PageShell {
 
         Component {
             id: _secSurface
-            SettingsSurfaceSection {}
-        }
-
-        Component {
-            id: _secSeparators
-            SettingsSeparatorsSection {}
-        }
-
-        Component {
-            id: _secUnderline
-            SettingsUnderlineSection {}
+            Column {
+                width: _detailBody.width
+                SettingsSurfaceSection {}
+                SettingsSeparatorsSection { firstSection: false }
+                SettingsUnderlineSection { firstSection: false }
+            }
         }
 
         Component {
@@ -644,22 +644,20 @@ PageShell {
 
         Component {
             id: _secPopups
-            SettingsPopupsSection {}
-        }
-
-        Component {
-            id: _secHistory
-            SettingsHistorySection {}
-        }
-
-        Component {
-            id: _secOsd
-            SettingsOsdSection {}
+            Column {
+                width: _detailBody.width
+                SettingsPopupsSection {}
+                SettingsHistorySection { firstSection: false }
+            }
         }
 
         Component {
             id: _secWarnings
-            SettingsWarningsSection {}
+            Column {
+                width: _detailBody.width
+                SettingsOsdSection {}
+                SettingsWarningsSection { firstSection: false }
+            }
         }
 
         Component {

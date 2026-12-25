@@ -114,20 +114,16 @@ AnchoredPopupState {
 
     readonly property var _settingsSearchAliases: ({
         theme: "looks preset presets saved previous glass docked sharp accent wallpaper palette colors transparency transparent frosted matugen dark light mode black base border outline",
-        interface: "font typeface text size bigger larger smaller zoom icons scale accessibility animations contrast menu groups",
+        interface: "font typeface text size bigger larger smaller zoom icons scale accessibility animations contrast",
         keybinds: "shortcuts hotkeys bindings binds cheatsheet hyprland power menu lock key screenshot recording color picker ocr copy text",
         devices: "display monitor screen multi second external primary brightness ddc ddcutil external backlight dim keyboard light bluetooth controller adapter lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay polkit pkexec password prompt authentication agent default apps applications browser email file manager open with images video music pdf text archives mime",
-        surface: "bar position top bottom size shape corners rounded floating margin tooltip",
-        underline: "underline glow screenshot pulse activity",
-        separators: "spacing gaps padding dividers compact",
+        surface: "position top bottom layout size shape corners rounded floating margin tooltip underline glow screenshot pulse activity spacing gaps padding dividers compact",
         widgets: "widgets show hide arrange reorder move drag add remove position place left center right tray all apps layout caps lock language window title battery wifi wi-fi internet ethernet network vpn bluetooth microphone status ram processes indicators collapse double clicks",
         workspaces: "workspaces desktops markers numbers apps icons",
         clock: "clock time date calendar week sunday monday seconds temperature forecast events khal agenda appointments",
         media: "music now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
-        popups: "notifications popup quiet hours do not disturb dnd critical gaming privacy",
-        history: "notification history retention saved muted mute unmute apps priority allow always breakthrough through clear limit",
-        osd: "on screen display volume sound audio speaker brightness feedback popup integrated floating",
-        warnings: "battery cpu temperature hot overheating critical alerts threshold disk storage space full",
+        popups: "notifications popup quiet hours do not disturb dnd critical gaming privacy notification history retention saved muted mute unmute apps priority allow always breakthrough through clear limit",
+        warnings: "on screen display volume sound audio speaker brightness feedback popup integrated floating battery cpu temperature hot overheating critical alerts threshold disk storage space full",
         updates: "updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems"
     })
 
@@ -211,7 +207,7 @@ AnchoredPopupState {
             for (let i = 0; i < children.length; i++) {
                 const child = children[i]
                 rows.push({ section: child.section, label: child.label,
-                    glyph: child.glyph, group: group.label,
+                    glyph: child.glyph, group: group.label, description: child.description || "",
                     order: rows.length,
                     keys: keyWords[child.section] || [],
                     labelWords: spaced(child.label),

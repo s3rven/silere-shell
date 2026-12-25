@@ -17,7 +17,7 @@ Singleton {
     readonly property bool needed: MenuState.homeActive
         || (MenuState.settingsActive
             && (MenuState.settingsSection === "warnings"
-                || MenuState.settingsSection === "underline"
+                || MenuState.settingsSection === "surface"
                 || MenuState.settingsSection === "widgets"))
     function temperatureDemand(backgroundAlert: bool, underlineAlert: bool,
             overview: bool, surfaceNeed: bool): bool {

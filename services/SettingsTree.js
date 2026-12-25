@@ -1,23 +1,18 @@
 .pragma library
 
-// order by user impact and frequency: global appearance first, daily bar surfaces next, then feedback; operational and recovery tools stay last
+// order by user impact and frequency: global appearance first, the bar next, then feedback; operational and recovery tools stay last.
+// The list shows the pages alone, with a gap between groups; a group's name still answers search and ipc
 var tree = [
-    { glyph: "󰉦", label: "Appearance", children: [
+    { label: "Appearance", children: [
         { glyph: "󰉦", label: "Theme",       section: "theme",
           description: "Looks, colors, opacity, and shadows" },
         { glyph: "󰛖", label: "Interface", section: "interface",
           description: "Text, scale, and accessibility" }
     ]},
-    { glyph: "󰕮", label: "Bar", children: [
-        { glyph: "󰍹", label: "Layout",    section: "surface",
-          description: "Position, size, shape, and hover" },
-        { glyph: "󰍴", label: "Underline", section: "underline",
-          description: "Line and event glow" },
-        { glyph: "󰤼", label: "Spacing",   section: "separators",
-          description: "Gaps and dividers" }
-    ]},
-    { glyph: "󰀻", label: "Widgets", children: [
-        { glyph: "󰀻", label: "Show & order", section: "widgets",
+    { label: "Widgets", children: [
+        { glyph: "󰍹", label: "Bar",       section: "surface",
+          description: "Position, shape, spacing, and line" },
+        { glyph: "󰀻", label: "Widgets", section: "widgets",
           description: "Choose, reorder and set up bar widgets" },
         { glyph: "󰕰", label: "Workspaces", section: "workspaces",
           description: "Markers, labels, and app icons" },
@@ -26,25 +21,29 @@ var tree = [
         { glyph: "󰝚", label: "Media",      section: "media",
           description: "Track details and visualizer" }
     ]},
-    { glyph: "󰂚", label: "Feedback", children: [
+    { label: "Feedback", children: [
         { glyph: "󰂚", label: "Notifications", section: "popups",
-          description: "Popups and quiet hours" },
-        { glyph: "󰋚", label: "History", section: "history",
-          description: "Saved notifications and app rules" },
-        { glyph: "󱀅", label: "OSD",    section: "osd",
-          description: "Volume and brightness feedback" },
-        { glyph: "󰀦", label: "Alerts", section: "warnings",
-          description: "Battery and temperature limits" }
+          description: "Popups, quiet hours, and history" },
+        { glyph: "󱀅", label: "OSD & alerts",    section: "warnings",
+          description: "Volume, brightness, battery, and heat" }
     ]},
-    { glyph: "󰒓", label: "System", children: [
-        { glyph: "󰒓", label: "Overview", section: "updates",
-          description: "Updates, diagnostics, and recovery" },
+    { label: "System", children: [
         { glyph: "󰦉", label: "Devices", section: "devices",
           description: "Displays, lighting, Bluetooth, and programs" },
         { glyph: "󰌌", label: "Keybinds", section: "keybinds",
-          description: "Shortcuts and what each does" }
+          description: "Shortcuts and what each does" },
+        { glyph: "󰒓", label: "Overview", section: "updates",
+          description: "Updates, diagnostics, and recovery" }
     ]}
 ]
+
+// names a page had before it was folded into another, so an older keybind or script still lands on the right one
+var _formerNames = {
+    maintenance: "updates", diagnostics: "updates", system: "updates",
+    indicators: "widgets", showorder: "widgets",
+    layout: "surface", underline: "surface", separators: "surface", spacing: "surface",
+    history: "popups", osd: "warnings", alerts: "warnings"
+}
 
 var flatSections = []
 for (var g = 0; g < tree.length; g++) {
@@ -60,9 +59,7 @@ function foldName(name) {
 function ipcSection(name) {
     var fold = foldName(name)
     if (fold.length === 0) return name
-    if (fold === "maintenance" || fold === "diagnostics" || fold === "system") return "updates"
-    // the window title, status and system monitor options moved into their rows in Show & order
-    if (fold === "indicators") return "widgets"
+    if (_formerNames[fold]) return _formerNames[fold]
     for (var i = 0; i < flatSections.length; i++)
         if (foldName(flatSections[i]) === fold) return flatSections[i]
     for (var g = 0; g < tree.length; g++) {
@@ -70,7 +67,7 @@ function ipcSection(name) {
         for (var c = 0; c < kids.length; c++)
             if (foldName(kids[c].label) === fold) return kids[c].section
     }
-    // a group's name, such as bar, opens its first page
+    // a group's name, such as feedback, opens its first page
     for (var n = 0; n < tree.length; n++)
         if (foldName(tree[n].label) === fold && tree[n].children) return tree[n].children[0].section
     return name

@@ -74,7 +74,7 @@ Singleton {
         root._rescanForNextLock()
         const argv = Settings.lockCommand
         if (argv.length === 0 || !SystemTools.commandAvailable(argv))
-            return "error: no locker; install hyprlock or swaylock, or set a lock command in Settings › System › Devices"
+            return "error: no locker; install hyprlock or swaylock, or set a lock command in Settings › Devices"
         MenuState.close()
         if (argv[0] !== "loginctl" || !root.lockConfirmed()) SystemAlerts.runOrNotify(argv, "Lock failed", false)
         return "ok"
@@ -114,7 +114,7 @@ Singleton {
         root.busy = false
         if (root.next.length === 0) {
             SystemAlerts.send("Screen not locked", "Nothing answered the lock request. Install hyprlock or swaylock, "
-                + "or set a lock command in Settings › System › Devices.", "critical", "dialog-warning")
+                + "or set a lock command in Settings › Devices.", "critical", "dialog-warning")
             root.refresh()
             return
         }

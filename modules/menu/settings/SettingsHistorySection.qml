@@ -4,6 +4,7 @@ import "../controls"
 
 Column {
     id: root
+    property bool firstSection: true
     width: parent ? parent.width : 0
 
     // switching a rule off removes its row, and a list model rebuilds every row: the keys go on from the row now in its place
@@ -12,7 +13,7 @@ Column {
         if (row) row.forceActiveFocus(Qt.TabFocusReason)
     }
 
-    SectionLabel { label: "HISTORY"; first: true }
+    SectionLabel { label: "HISTORY"; first: root.firstSection }
     SettingsCard {
         ToggleRow {
             glyph: "󰋚"; label: "Keep after restart"
@@ -46,7 +47,7 @@ Column {
         }
     }
 
-    SectionLabel { label: "APPS" }
+    SectionLabel { label: "APP RULES" }
     SettingsCard {
         ControlRow {
             visible: _ruleRows.count === 0

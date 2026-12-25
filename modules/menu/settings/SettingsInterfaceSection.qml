@@ -87,12 +87,4 @@ Column {
             key: "reduceMotion"
         }
     }
-
-    SectionLabel { label: "MENU" }
-    SettingsCard {
-        ToggleRow {
-            glyph: "󱂪"; label: "Keep groups open"
-            key: "settingsNavPinned"
-        }
-    }
 }

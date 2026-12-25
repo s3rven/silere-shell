@@ -48,7 +48,7 @@ git clone --depth 1 https://github.com/s3rven/silere-shell
 bash silere-shell/scripts/silere try
 ```
 
-Press **Alt+/** inside the window to open the menu. Try moving the bar under **Settings › Bar › Layout › Position**.
+Press **Alt+/** inside the window to open the menu. Try moving the bar under **Settings › Bar › Position**.
 Close the window to discard the preview settings. **Sound, network, Bluetooth, screen brightness and power mode
 controls affect your real devices.** [More about the preview](docs/install.md#try-it-without-installing)
 
@@ -93,7 +93,7 @@ one and **Escape** steps back, then closes the panel. [All clicks and shortcuts]
 
 ## Features
 
-**The bar.** Place the bar on any edge. Under **Settings › Widgets › Show & order**, choose and arrange
+**The bar.** Place the bar on any edge. Under **Settings › Widgets**, choose and arrange
 workspace icons, the window title, a media visualizer, system readings, the tray, keyboard layout and package
 updates. On Hyprland, hover over another workspace to see its windows.
 
@@ -154,7 +154,7 @@ GNOME and X11 are unsupported.
 
 Silere saves changes in `~/.config/silere-shell/settings.json`. Use [defaults.json](docs/usage.md#settings)
 to set your own defaults, or [export your changes](docs/scripting.md#moving-your-settings) to another machine.
-Choose which monitors show the bar and popups under **Settings › System › Devices**.
+Choose which monitors show the bar and popups under **Settings › Devices**.
 
 ### Can I extend Silere?
 
@@ -174,7 +174,7 @@ If the bar fails to start after an update, run `silere update --rollback` in a t
 Run `silere doctor` and check [troubleshooting](docs/troubleshooting.md). When
 [reporting a bug](https://github.com/s3rven/silere-shell/issues/new?template=bug_report.yml), include the
 steps to reproduce it and a diagnostic report. Get one with `silere doctor --json` or **Copy diagnostic report**
-in Settings › System › Overview.
+in Settings › Overview.
 
 [Ask a question](https://github.com/s3rven/silere-shell/discussions) · [Share your experience](https://github.com/s3rven/silere-shell/discussions/3) · [Changelog](CHANGELOG.md)
 

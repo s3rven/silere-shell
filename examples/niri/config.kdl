@@ -110,7 +110,7 @@ binds {
     Mod+Equal { set-column-width "+10%"; }
     Mod+V { toggle-window-floating; }
 
-    // niri's own screenshot; Silere's bar flashes for it with Settings › Bar › Underline › Screenshots on
+    // niri's own screenshot; Silere's bar flashes for it with Settings › Bar › Screenshots on
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
@@ -120,7 +120,7 @@ binds {
     Mod+Shift+P { power-off-monitors; }
 
     // Silere. niri has no global shortcuts, so each press runs the launcher once. The lock runs the first locker
-    // Silere finds, swaylock first off Hyprland; Settings › System › Devices picks another
+    // Silere finds, swaylock first off Hyprland; Settings › Devices picks another
     Mod+Slash hotkey-overlay-title="Open or close the Silere menu" { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" menu"; }
     Mod+Alt+Slash hotkey-overlay-title="Open the first tray app's menu" { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" tray"; }
     Mod+A hotkey-overlay-title="Open or close quick actions" { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" quick"; }

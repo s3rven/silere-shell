@@ -2025,7 +2025,7 @@ EOF
         || fail "silere update with a release waiting failed: $out"
     [[ "$out" == *"  Added    A new row in Settings"* && "$out" == *"  Fixed    Fix 11"* ]] \
         || fail "silere update did not list the waiting release's notes: $out"
-    [[ "$out" != *"Fix 12"* && "$out" == *"and 2 more in Settings › System › Overview"* ]] \
+    [[ "$out" != *"Fix 12"* && "$out" == *"and 2 more in Settings › Overview"* ]] \
         || fail "silere update listed more than twelve notes, or not how many are left: $out"
     [[ "$out" == *"silere update --apply installs it" ]] || fail "silere update lost its install line: $out"
     out="$(HOME="$home" XDG_CACHE_HOME="$home/cache" SILERE_TEST_NOTES_HEADER="target v1.11.9" \
@@ -3229,7 +3229,7 @@ test_aur_removal_notes() (
         *) fail "the AUR removal notes do not name the service silere service install writes" ;;
     esac
     local page
-    page="$(post_install | sed -n 's/.*Settings > System > \([A-Za-z]*\).*/\1/p')"
+    page="$(post_install | sed -n 's/.*Settings > \([A-Za-z]*\).*/\1/p')"
     grep -qF "label: \"${page:-?}\", section:" "$ROOT/services/SettingsTree.js" \
         || fail "the AUR install notes send people to a Settings page that does not exist: ${page:-none}"
 )

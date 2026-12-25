@@ -8249,26 +8249,18 @@ ShellRoot {
         root._check(settingsNav !== null,
             "the internal settings navigation is available to the behavior probe")
         if (settingsNav !== null) {
-            const navPinnedWas = ShellSettings.settingsNavPinned
-            ShellSettings.settingsNavPinned = false
-            settingsNav._expandedGroup = 0
-            const openHeight = settingsNav.implicitHeight
-            let heightAtSignal = -1
-            settingsNav.groupToggled.connect(() => heightAtSignal = settingsNav.implicitHeight)
-            settingsNav._toggleGroup(0)
-            root._check(heightAtSignal === openHeight
-                    && settingsNav.implicitHeight < openHeight,
-                "settings navigation arms panel motion before collapsing a group")
-            settingsNav._expandedGroup = 0
-            settingsNav._syncExpansionMode(false, "updates")
-            root._check(settingsNav._expandedGroup
-                    === settingsNav._groupIndexForSection("updates"),
-                "leaving multi-group navigation keeps the selected settings group open")
-            settingsNav._queueReveal(3)
-            settingsNav._queueReveal(-1)
-            root._check(settingsNav._pendingRevealGroup === 3,
-                "viewport resize frames preserve an explicit settings group reveal")
-            ShellSettings.settingsNavPinned = navPinnedWas
+            const pages = settingsNav._pages
+            root._check(pages.map(page => page.section).join() === MenuState.flatSections.join(),
+                "the settings list shows every page once, in the tree's order")
+            const gaps = pages.slice(1).map((page, i) => page.y - pages[i].y - settingsNav._rowH)
+            const firsts = MenuState.settingsTree.map(group => group.children[0].section)
+            root._check(gaps.every((gap, i) => gap === (firsts.indexOf(pages[i + 1].section) >= 0
+                    ? settingsNav._groupGap : settingsNav._rowGap)) && settingsNav._groupGap > settingsNav._rowGap,
+                "a wider gap in the settings list marks where a group starts")
+            root._check(settingsNav._slotTop(1) === pages[1].y
+                    && settingsNav._slotTop(0.5) === (pages[0].y + pages[1].y) / 2
+                    && settingsNav._slotTop(-1) === 0 && settingsNav._slotTop(99) === pages[pages.length - 1].y,
+                "the settings list's selection glides between rows and stops at both ends")
             settingsNav.destroy()
         }
         settingsNavComponent.destroy()
@@ -8910,14 +8902,14 @@ ShellRoot {
         const savedBorder = ShellSettings.barBorderVisible
         ShellSettings.underlineGlow = true
         ShellSettings.underlineBattGlow = !savedBattGlow
-        root._check(ShellSettings.modifiedSections.underline === true
+        root._check(ShellSettings.modifiedSections.surface === true
                 && ShellSettings.modifiedSections.warnings === true,
             "a setting owned by two pages marks both")
         // the event rows collapse behind the glow master, and Alerts offers no Glow choice without it,
         // so a changed value behind that gate would dot a page with nothing on it to clear
         ShellSettings.underlineGlow = savedGlow
         root._check(ShellSettings.modifiedSections.warnings === undefined
-                && ShellSettings.modifiedSections.underline === undefined,
+                && ShellSettings.modifiedSections.surface === undefined,
             "a value hidden behind the glow master stops dotting both pages that fold it")
         ShellSettings.underlineGlow = true
         ShellSettings.underlineBattGlow = savedBattGlow
@@ -8930,12 +8922,12 @@ ShellRoot {
         // visible master row is supposed to dot its own page.
         ShellSettings.barBorderVisible = true
         ShellSettings.underlineGlow = false
-        root._check(ShellSettings._dotHidden("underline", "underlineBattGlow") === true,
+        root._check(ShellSettings._dotHidden("surface", "underlineBattGlow") === true,
             "a glow row stays hidden while another master on the page is on")
-        root._check(ShellSettings._dotHidden("underline", "barLineStrength") === false,
+        root._check(ShellSettings._dotHidden("surface", "barLineStrength") === false,
             "the line strength follows the border master, not the glow one")
         ShellSettings.underlineGlow = true
-        root._check(ShellSettings._dotHidden("underline", "underlineBattGlow") === false,
+        root._check(ShellSettings._dotHidden("surface", "underlineBattGlow") === false,
             "its own master brings a glow row back")
         ShellSettings.underlineGlow = savedGlow
         ShellSettings.barBorderVisible = savedBorder
@@ -8943,22 +8935,22 @@ ShellRoot {
         // osd and popups collapse behind their own masters the same way
         const savedOsdEnabled = ShellSettings.osdEnabled
         ShellSettings.osdEnabled = false
-        root._check(ShellSettings._dotHidden("osd", "osdTimeout") === true
-                && ShellSettings._dotHidden("osd", "osdEnabled") === false,
+        root._check(ShellSettings._dotHidden("warnings", "osdTimeout") === true
+                && ShellSettings._dotHidden("warnings", "osdEnabled") === false,
             "the OSD body hides behind its master while the master itself still counts")
         ShellSettings.osdEnabled = savedOsdEnabled
-        root._check(ShellSettings._dotHidden("osd", "osdTimeout") === false,
+        root._check(ShellSettings._dotHidden("warnings", "osdTimeout") === false,
             "the OSD body counts again once it is back on")
 
         // osdMatchBar nests a second gate behind osdBarIntegrated, so it needs a negated
         // rule on top of the section's own osdEnabled one
         const savedBarIntegrated = ShellSettings.osdBarIntegrated
         ShellSettings.osdBarIntegrated = true
-        root._check(ShellSettings._dotHidden("osd", "osdMatchBar") === true
-                && ShellSettings._dotHidden("osd", "osdBarIntegrated") === false,
+        root._check(ShellSettings._dotHidden("warnings", "osdMatchBar") === true
+                && ShellSettings._dotHidden("warnings", "osdBarIntegrated") === false,
             "match-bar hides behind bar-integrated while that toggle itself still counts")
         ShellSettings.osdBarIntegrated = savedBarIntegrated
-        root._check(ShellSettings._dotHidden("osd", "osdMatchBar") === false,
+        root._check(ShellSettings._dotHidden("warnings", "osdMatchBar") === false,
             "match-bar counts again once bar-integrated is back off")
 
         const savedDndGate = ShellSettings.dndSchedule
@@ -8973,8 +8965,8 @@ ShellRoot {
         ShellSettings.barFloating = false
         ShellSettings.dotStyle = "none"
         root._check(ShellSettings._dotHidden("surface", "barWidth") === true
-                && ShellSettings._dotHidden("separators", "barSeparatorMode") === true
-                && ShellSettings._dotHidden("separators", "dotStyle") === false,
+                && ShellSettings._dotHidden("surface", "barSeparatorMode") === true
+                && ShellSettings._dotHidden("surface", "dotStyle") === false,
             "a docked bar hides its width and dots set to none hide their placement")
         const savedRadius = ShellSettings.barRadius
         ShellSettings.barRadius = 0
@@ -10072,7 +10064,7 @@ ShellRoot {
             "searching compact lands on Compact widgets, not the Auto tighten row nested under it")
         root._check(MenuState.searchSettings("move widget").length > 0
                 && MenuState.searchSettings("move widget")[0].section === "widgets"
-                && MenuState.searchSettings("reactive").some(row => row.section === "underline"),
+                && MenuState.searchSettings("reactive").some(row => row.section === "surface"),
             "settings search finds Widgets by the verbs people use to lay out the bar")
         root._check(MenuState.searchSettings("FONT").some(row => row.section === "interface")
                 && MenuState.searchSettings("transparency").some(row => row.section === "theme")
@@ -10087,14 +10079,14 @@ ShellRoot {
         const outlineHit = MenuState.searchSettings("outline")[0] || {}
         root._check(topSection("turn off notifications") === "popups" && topSection("first day of the week") === "clock"
                 && topSection("night mode") === "devices" && topSection("blue light filter") === "devices"
-                && outlineHit.section === "underline" && outlineHit.key === "barBorderVisible"
+                && outlineHit.section === "surface" && outlineHit.key === "barBorderVisible"
                 && MenuState.searchSettings("notification sound").length === 0,
             "settings search drops filler words when nothing matches whole, and finds the floating bar's outline")
-        root._check(MenuState.searchSettings("history retention").some(row => row.section === "history")
+        root._check(MenuState.searchSettings("history retention").some(row => row.section === "popups")
                 && MenuState.searchSettings("brightness display").some(row => row.section === "devices")
                 && MenuState.searchSettings("night-light").some(row => row.section === "devices"),
             "settings search matches all words and normalizes punctuation")
-        root._check(MenuState.searchSettings("notifHistoryDays").some(row => row.section === "history")
+        root._check(MenuState.searchSettings("notifHistoryDays").some(row => row.section === "popups")
                 && MenuState.searchSettings("calendarWeekStart").some(row => row.section === "clock")
                 && MenuState.searchSettings("fontFamily").some(row => row.section === "interface"),
             "settings search accepts exact configuration names as well as plain-language queries")
@@ -10127,14 +10119,13 @@ ShellRoot {
         root._check(MenuState.searchSettings(" ".repeat(256) + "font").length === 0,
             "settings queries have a bounded input budget")
         const barMatches = MenuState.searchSettings("bar")
-        root._check(barMatches.length > 3 && barMatches.slice(0, 3).every(row => row.group === "Bar")
-                && barMatches[0].section === "surface"
+        root._check(barMatches.length > 3 && barMatches[0].section === "surface"
                 && MenuState.searchSettings("media")[0].section === "media",
-            "visible section and group names outrank incidental configuration-key matches")
+            "a page's own name outranks incidental configuration-key matches")
         root._check(MenuState._settingsSearchEntries.map(row => row.section).join(",")
                 === MenuState.flatSections.join(","),
             "ranking search results leaves the cached index in navigation order")
-        const keyedHit = MenuState.searchSettings("notifHistoryDays").find(row => row.section === "history")
+        const keyedHit = MenuState.searchSettings("notifHistoryDays").find(row => row.section === "popups")
         const quietHit = MenuState.searchSettings("dnd from").find(row => row.section === "popups")
         const aliasHit = MenuState.searchSettings("reset settings").find(row => row.section === "updates")
         root._check(keyedHit && keyedHit.key === "notifHistoryDays"
@@ -10153,7 +10144,7 @@ ShellRoot {
                 && labelHit("accent role", "theme")?.key === "matugenAccentRole",
             "neutral accent search finds its swatches and an explicit role search keeps its match")
         ShellSettings.neutralTheme = neutralThemeWas
-        root._check(labelHit("keep after restart", "history")?.key === "notifHistoryPersistent"
+        root._check(labelHit("keep after restart", "popups")?.key === "notifHistoryPersistent"
                 && labelHit("shell shadows", "theme")?.key === "barShadow"
                 && labelHit("network speed", "widgets")?.key === "networkTrafficStats"
                 && labelHit("switch animation", "workspaces")?.key === "workspaceShift",
@@ -10164,7 +10155,7 @@ ShellRoot {
             "a setting shared by two sections is searchable from both")
         const top = query => MenuState.searchSettings(query)[0] ?? {}
         root._check(top("format").section === "clock" && top("format").key === "clock12h"
-                && top("mode").section === "underline"
+                && top("line mode").section === "surface"
                 && top("notification mark").section === "workspaces"
                 && top("app icon").key === "showWindowTitleIcon"
                 && top("low battery warning").key === "osdBatteryWarn"
@@ -10174,7 +10165,7 @@ ShellRoot {
         root._check(top("keyboard layout").section === "widgets" && top("keyboard").key === "barShowKeyboard"
                 && top("update").section === "updates" && top("reset").section === "updates"
                 && top("dark mode").section === "theme" && top("blue light").section === "devices",
-            "settings search answers everyday words and the widget names on Show & order")
+            "settings search answers everyday words and the widget names on Widgets")
         root._check(top("24-hour clock").key === "clock12h" && top("time format").key === "clock12h"
                 && top("quiet hours").key === "dndSchedule" && top("popup timeout").key === "notifDefaultTimeout"
                 && top("disable animations").key === "reduceMotion" && top("turn off blur").key === "surfaceBlur"
@@ -10194,7 +10185,7 @@ ShellRoot {
             ?? (builtSections[sec] = revealPage._sectionComponents[sec].createObject(barFixtureHost, { width: 320 }))
         const rowsFor = (sec, key) => {
             const out = []
-            // as the page does before it looks: an option in Show & order unfolds its widget's row
+            // as the page does before it looks: an option in Widgets unfolds its widget's row
             if (typeof sectionFor(sec).revealOptions === "function") sectionFor(sec).revealOptions(key)
             root._findTrayNode(sectionFor(sec), it => {
                 if ((it.key === key || it.searchKey === key) && it.topRadius !== undefined) out.push(it)
@@ -10227,9 +10218,9 @@ ShellRoot {
             const was = { enabled: ShellSettings.osdEnabled, integrated: ShellSettings.osdBarIntegrated }
             ShellSettings.osdEnabled = true
             ShellSettings.osdBarIntegrated = true
-            const behindBar = revealPage.revealRowFor("osd", "osdMatchBar")
+            const behindBar = revealPage.revealRowFor("warnings", "osdMatchBar")
             ShellSettings.osdEnabled = false
-            const behindOsd = revealPage.revealRowFor("osd", "osdMatchBar")
+            const behindOsd = revealPage.revealRowFor("warnings", "osdMatchBar")
             ShellSettings.osdEnabled = was.enabled
             ShellSettings.osdBarIntegrated = was.integrated
             root._check(behindBar === "osdBarIntegrated" && behindOsd === "osdEnabled",
@@ -10239,17 +10230,18 @@ ShellRoot {
         root._check(Object.keys(ShellSettings.barWidgetMeta).every(id => {
             const setting = ShellSettings.barWidgetMeta[id].setting
             return !setting || revealPage._keyRow(widgets, setting)?.key === id
-        }), "settings search can reveal every widget toggle directly in Show & order")
+        }), "settings search can reveal every widget toggle directly in Widgets")
         const battRows = rowsFor("warnings", "osdBatteryWarn")
-        if (battRows.length === 2) {
+        const lastBatt = battRows[battRows.length - 1]
+        if (battRows.length === 3) {
             battRows[0].parent.parent.visible = false
-            battRows[1].parent.parent.visible = true
+            lastBatt.parent.parent.visible = true
         }
-        root._check(battRows.length === 2 && revealPage._keyRow(sectionFor("warnings"), "osdBatteryWarn") === battRows[1],
+        root._check(battRows.length === 3 && revealPage._keyRow(sectionFor("warnings"), "osdBatteryWarn") === lastBatt,
             "search reveals the shown row when a setting has one per hardware case")
         const savedMuted = ShellSettings.notifMutedApps
         ShellSettings.notifMutedApps = ""
-        const history = sectionFor("history")
+        const history = sectionFor("popups")
         root._check(revealPage._keyRow(history, "notifMutedApps")?.title === "No app rules",
             "search for muted apps reveals the empty state when no apps are muted")
         ShellSettings.setNotifAppRule("Discord", "muted")
@@ -10282,8 +10274,8 @@ ShellRoot {
                 && MenuState.searchSettings("such").length === 0,
             "settings search tolerates a longer prefix with a missing letter and leaves unrelated four-letter terms alone")
         const firstPage = query => (MenuState.searchSettings(query)[0] ?? {}).section
-        const pages = [["looks", "theme"], ["glass", "theme"], ["docked", "theme"], ["priority", "history"],
-            ["always shown", "history"], ["power menu", "keybinds"], ["bypass", "popups"]].filter(q => firstPage(q[0]) !== q[1])
+        const pages = [["looks", "theme"], ["glass", "theme"], ["docked", "theme"], ["priority", "popups"],
+            ["always shown", "popups"], ["power menu", "keybinds"], ["bypass", "popups"]].filter(q => firstPage(q[0]) !== q[1])
         root._check(pages.length === 0, "a look, an app's rule and the power key are found by the words people use: "
             + pages.map(q => q[0] + " finds " + firstPage(q[0])).join())
         const landsOn = (query, key) => (MenuState.searchSettings(query)[0] ?? {}).key === key
@@ -10301,15 +10293,17 @@ ShellRoot {
         root._check(SettingsTree.ipcSection("Surface") === "surface"
                 && SettingsTree.ipcSection("SHOW & ORDER") === "widgets"
                 && SettingsTree.ipcSection("Indicators") === "widgets",
-            "a settings page typed over ipc matches without case, and the old Indicators page opens Show & order")
+            "a settings page typed over ipc matches without case, and the old Indicators page opens Widgets")
         root._check(SettingsTree.ipcSection("Alerts") === "warnings"
                 && SettingsTree.ipcSection("show-order") === "widgets"
                 && SettingsTree.ipcSection("layout") === "surface",
             "ipc accepts the page labels the rail shows")
         root._check(SettingsTree.ipcSection("bar") === "surface"
                 && SettingsTree.ipcSection("Appearance") === "theme"
-                && SettingsTree.ipcSection("feedback") === "popups",
-            "a group's name typed over ipc opens its first page, unless a page has that name")
+                && SettingsTree.ipcSection("feedback") === "popups"
+                && ["Underline", "spacing", "separators"].every(name => SettingsTree.ipcSection(name) === "surface")
+                && SettingsTree.ipcSection("history") === "popups" && SettingsTree.ipcSection("OSD") === "warnings",
+            "a page folded into another still opens by its old name, and a group's name typed over ipc opens its first page, unless a page has that name")
         root._check(SettingsTree.ipcSection("Diagnostics") === "updates"
                 && SettingsTree.ipcSection("maintenance") === "updates"
                 && SettingsTree.ipcSection("Overview") === "updates"
@@ -16807,6 +16801,10 @@ ShellRoot {
                 && ShellSettings._ipcKey(" WindowTitleCenterGap") === "barCenterInGap",
             "settings IPC answers a renamed setting by its old name, as docs/scripting.md promises through 2.x")
         SettingsMigrations.legacy.push({ old: "barCenterInGap", key: "barCentered", v: 99 })
+        const unfolded = SettingsMigrations.migrate({ settingsNavPinned: false, barHeight: 40 }, 9, 10).value
+        root._check(Object.keys(unfolded).sort().join() === "__version,barHeight" && unfolded.barHeight === 40
+                && SettingsMigrations.currentName("settingsNavPinned") === "",
+            "a setting that went with its feature leaves a file without a trace or a new name")
         const renamedTwice = SettingsMigrations.currentName("windowtitlecentergap")
         SettingsMigrations.legacy.pop()
         root._check(renamedTwice === "barCentered" && SettingsMigrations.currentName("barHeight") === "",
@@ -19846,8 +19844,8 @@ ShellRoot {
                 f.input.wait(40)
                 root._check(search.query === "font" && search.results.some(row => row.section === "interface"),
                     "real typing locates Interface through a font query")
-                const result = root._findTrayNode(search, item => item.title === "Interface")
-                root._check(result !== null, "a settings match creates a clickable section result")
+                const result = root._findTrayNode(search, item => item.title === "Font" && item.status === "Interface")
+                root._check(result !== null, "a settings match names the setting first and its page under it")
                 if (result) f.input.mouseClick(result)
                 root._check(MenuState.settingsSection === "interface" && !search.searching
                         && !search.expanded && !input.activeFocus,
@@ -19868,9 +19866,12 @@ ShellRoot {
                 f.input.keyClick(Qt.Key_Escape)
                 root._check(!search.searching && !search.expanded && !search.dismissInline() && toggle.activeFocus,
                     "Escape collapses settings search and restores focus to the search button")
+                search.typeAhead("z")
+                root._check(search.expanded && search.query === "z" && input.activeFocus && input.cursorPosition === 1,
+                    "a letter typed with no field focused opens settings search with that letter in it")
                 search.query = "calendarWeekStart"
                 search.focusSearch()
-                root._check(search.resultSummary === "1 section · Enter to open",
+                root._check(search.resultSummary === "1 page · Enter to open",
                     "a unique settings match advertises its Enter action")
                 f.input.keyClick(Qt.Key_Return)
                 root._check(MenuState.settingsSection === "clock" && !search.expanded && !input.activeFocus,
@@ -19883,19 +19884,19 @@ ShellRoot {
                 }
                 f.input.keyClick(Qt.Key_Down)
                 f.input.wait(40)
-                const downOne = focusedTitle() === search.results[0].label
+                const downOne = focusedTitle() === search.results[0].keyLabel
                 f.input.keyClick(Qt.Key_Down)
                 f.input.wait(40)
-                const downTwo = focusedTitle() === search.results[1].label
+                const downTwo = focusedTitle() === search.results[1].keyLabel
                 f.input.keyClick(Qt.Key_Up)
                 f.input.wait(40)
                 f.input.keyClick(Qt.Key_Up)
                 f.input.wait(40)
-                root._check(search.results.length === 3 && downOne && downTwo && input.activeFocus && search.expanded,
+                root._check(search.results.length === 2 && downOne && downTwo && input.activeFocus && search.expanded,
                     "arrow keys walk from the settings search field through its results and back")
                 search.query = "bar"
-                root._check(search.resultSummary.indexOf("Enter opens Layout") >= 0,
-                    "a broad settings query names the section Enter will open")
+                root._check(search.resultSummary.indexOf("Enter opens Bar") >= 0,
+                    "a broad settings query names the page Enter will open")
                 f.input.keyClick(Qt.Key_Return)
                 root._check(MenuState.settingsSection === "surface" && !search.expanded && !input.activeFocus,
                     "Enter opens the top match of a broad settings query")
@@ -20413,7 +20414,7 @@ ShellRoot {
                 root._check(toggle && !toggle.enabled && ShellSettings.updatesWidget === checked,
                     "a departing settings section rejects changes from its retained controls")
                 MenuState.setSettingsSection("theme")
-                MenuState.setSettingsSection("separators")
+                MenuState.setSettingsSection("media")
                 root._check(exit && exits === 1,
                     "successive settings selections share one exit instead of restarting its fade")
                 // Return to the retained body before continuing the page checks.
@@ -20478,7 +20479,7 @@ ShellRoot {
                 root._check(page.opacity === 0 && !page._awaitingEnter,
                     "a cold page stays hidden when its body finishes after departure")
                 MenuState.setSettingsSection("surface")
-                MenuState.setSettingsSection("separators")
+                MenuState.setSettingsSection("media")
                 MenuState.setSettingsSection("workspaces")
                 interval = Motion.pageOut + Motion.pageIn + 180
                 restart()

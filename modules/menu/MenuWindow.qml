@@ -312,6 +312,14 @@ FittedPopupWindow {
             if (!focused || focused === panel.Window.contentItem) panel.forceActiveFocus()
         }
         Keys.onPressed: (event) => {
+            // a letter nothing else took: a field and an open dropdown's list keep theirs
+            if (panel.activeTab === MenuState.settingsTab && !panel.powerOpen && !panel._navOverlay
+                    && /^[a-z0-9]$/i.test(event.text)
+                    && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+                event.accepted = true
+                settingsLoader.item?.typeAhead(event.text)
+                return
+            }
             if (panel.Window.activeFocusItem !== panel) {
                 panel.stepFocus(event)
                 return
@@ -641,10 +649,10 @@ FittedPopupWindow {
                 color: Theme.menuPane
             }
 
-            // settings stops at the nav's height, as history stops at its viewport: a long page
-            // scrolls inside it instead of stretching the panel to the screen edge
+            // settings stops here, as history stops at its viewport: a long page scrolls inside it instead of
+            // stretching the panel to the screen edge. Tall enough for the widget list
             readonly property int _settingsMaxH: Math.max(panel._settingsNavH + 16,
-                Metrics.rowHeightFor(640))
+                Metrics.rowHeightFor(720))
             readonly property real _fitH: {
                 const contentH = panel.pageTopInset + tabContent.height
                     + panel.pageBottomInset

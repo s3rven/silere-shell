@@ -6,9 +6,11 @@ function _copy(input) {
 
 // every renamed setting, with the schema that moved it. migrate() carries a file's value across at that step, and
 // silere get/set/toggle keep answering the old name through 2.x (docs/scripting.md). A key a release drops sits here
-// too, or ci-lint fails: without a row a settings file loses that value at its next save
+// too, or ci-lint fails: without a row a settings file loses that value at its next save. One that went with its
+// feature has no key: its value is left behind without a warning
 const legacy = [
-    { old: "windowTitleCenterGap", key: "barCenterInGap", v: 1 }
+    { old: "windowTitleCenterGap", key: "barCenterInGap", v: 1 },
+    { old: "settingsNavPinned", key: "", v: 10 }
 ]
 
 // the name a setting goes by now, following renames of renames; "" when it was never renamed. Case-blind, as typed
@@ -27,7 +29,7 @@ function _renamed(input, version) {
     const out = _copy(input)
     for (const row of legacy) {
         if (row.v !== version || out[row.old] === undefined) continue
-        if (out[row.key] === undefined) out[row.key] = out[row.old]
+        if (row.key && out[row.key] === undefined) out[row.key] = out[row.old]
         delete out[row.old]
     }
     return out
@@ -98,6 +100,11 @@ function _v8ToV9(input) {
     return _copy(input)
 }
 
+// 1.14 knew the settings list's folding groups, which went with settingsNavPinned (the legacy table drops its value)
+function _v9ToV10(input) {
+    return _copy(input)
+}
+
 const registry = [
     { from: 0, to: 1, apply: _v0ToV1 },
     { from: 1, to: 2, apply: _v1ToV2 },
@@ -107,7 +114,8 @@ const registry = [
     { from: 5, to: 6, apply: _v5ToV6 },
     { from: 6, to: 7, apply: _v6ToV7 },
     { from: 7, to: 8, apply: _v7ToV8 },
-    { from: 8, to: 9, apply: _v8ToV9 }
+    { from: 8, to: 9, apply: _v8ToV9 },
+    { from: 9, to: 10, apply: _v9ToV10 }
 ]
 
 function migrate(input, fromVersion, targetVersion) {

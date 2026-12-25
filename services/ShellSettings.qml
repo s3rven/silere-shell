@@ -82,7 +82,6 @@ Singleton {
     property bool   osdChargedNotify: false
     property bool   osdBarIntegrated: false
     property bool   osdMatchBar:      true
-    property bool   settingsNavPinned:   true
     property bool   reduceMotion:        false
     property bool   highContrast:        false
     property real   outlineStrength:     1.0
@@ -400,7 +399,7 @@ Singleton {
     readonly property bool firstRun: _firstRun
     readonly property string settingsError: ConfigStore.error.length > 0
         ? ConfigStore.error : _writeError.length > 0 ? _writeError : _readError
-    readonly property int _settingsVersion: 9
+    readonly property int _settingsVersion: 10
     property var _defaults: ({})
     property real _loadedVersion: _settingsVersion
     property var _futureSettings: ({})
@@ -469,14 +468,13 @@ Singleton {
         { k: "barShowMic",          t: "bool", sec: "widgets" },
         { k: "barShowBrightness",   t: "bool", sec: "widgets" },
         { k: "barShowMedia",        t: "bool", sec: "widgets" },
-        { k: "osdEnabled",          t: "bool", sec: "osd", l: "On-screen display" },
-        { k: "osdTimeout",          t: "int",  min: 500,  max: 10000, sec: "osd", l: "Dismiss after" },
+        { k: "osdEnabled",          t: "bool", sec: "warnings", l: "On-screen display" },
+        { k: "osdTimeout",          t: "int",  min: 500,  max: 10000, sec: "warnings", l: "Dismiss after" },
         { k: "osdBatteryWarn",      t: "bool", sec: "warnings", l: "Low battery warning" },
         { k: "osdTempWarn",         t: "bool", sec: "warnings", l: "High temperature warning" },
         { k: "osdChargedNotify",    t: "bool", sec: "warnings", l: "Fully charged alert" },
-        { k: "osdBarIntegrated",    t: "bool", sec: "osd", l: "Show in bar" },
-        { k: "osdMatchBar",         t: "bool", sec: "osd", l: "Match bar shape" },
-        { k: "settingsNavPinned",   t: "bool", sec: "interface", l: "Keep groups open" },
+        { k: "osdBarIntegrated",    t: "bool", sec: "warnings", l: "Show in bar" },
+        { k: "osdMatchBar",         t: "bool", sec: "warnings", l: "Match bar shape" },
         { k: "reduceMotion",        t: "bool", sec: "interface", l: "Reduce motion" },
         { k: "highContrast",        t: "bool", sec: "interface", l: "High contrast" },
         { k: "outlineStrength",     t: "real", min: 0.5, max: 2.4, sec: "theme", l: "Outline strength" },
@@ -486,13 +484,13 @@ Singleton {
         { k: "notifFullscreenSilence", t: "bool", sec: "popups", l: "Hide in fullscreen and calls" },
         { k: "notifScreenShareSilence", t: "bool", sec: "popups", l: "Hide while sharing screen" },
         { k: "notifGroupThreads",   t: "bool", sec: "popups", l: "Group conversations" },
-        { k: "notifMutedApps",      t: "re",   re: /^[A-Za-z0-9%._~!*'()-]*(,[A-Za-z0-9%._~!*'()-]+)*$/, sec: "history", l: "Muted apps" },
-        { k: "notifPriorityApps",   t: "re",   re: /^[A-Za-z0-9%._~!*'()-]*(,[A-Za-z0-9%._~!*'()-]+)*$/, sec: "history", l: "Apps always shown" },
+        { k: "notifMutedApps",      t: "re",   re: /^[A-Za-z0-9%._~!*'()-]*(,[A-Za-z0-9%._~!*'()-]+)*$/, sec: "popups", l: "Muted apps" },
+        { k: "notifPriorityApps",   t: "re",   re: /^[A-Za-z0-9%._~!*'()-]*(,[A-Za-z0-9%._~!*'()-]+)*$/, sec: "popups", l: "Apps always shown" },
         { k: "notifPosition",       t: "enum", vals: ["top-right", "top-left", "top-center"], sec: "popups", l: "Position" },
         { k: "notifMaxVisible",     t: "int",  min: 0, max: 20, sec: "popups", l: "Max shown" },
-        { k: "notifHistoryPersistent", t: "bool", sec: "history", l: "Keep after restart" },
-        { k: "notifHistoryLimit",   t: "int",  min: 5, max: 100, sec: "history", l: "History limit" },
-        { k: "notifHistoryDays",    t: "int",  min: 0, max: 365, sec: "history", l: "Keep history for" },
+        { k: "notifHistoryPersistent", t: "bool", sec: "popups", l: "Keep after restart" },
+        { k: "notifHistoryLimit",   t: "int",  min: 5, max: 100, sec: "popups", l: "History limit" },
+        { k: "notifHistoryDays",    t: "int",  min: 0, max: 365, sec: "popups", l: "Keep history for" },
         { k: "notifCriticalBypass", t: "bool", sec: "popups", l: "Let critical through" },
         { k: "dndSchedule",         t: "bool", sec: "popups", l: "Scheduled Do Not Disturb" },
         { k: "dndFrom",             t: "int",  min: 0, max: 23, sec: "popups", l: "From" },
@@ -501,26 +499,26 @@ Singleton {
         { k: "tempHotThreshold",    t: "int",  min: 50,   max: 105, sec: "warnings", l: "Hot above" },
         { k: "batteryLowThreshold", t: "int",  min: 5,    max: 50, sec: "warnings", l: "Low below" },
         { k: "notifDefaultTimeout", t: "int",  min: 1000, max: 30000, sec: "popups", l: "Dismiss after" },
-        { k: "sysAlertTimeout",     t: "int",  min: 0,    max: 30000, sec: "warnings", l: "Dismiss after" },
+        { k: "sysAlertTimeout",     t: "int",  min: 0,    max: 30000, sec: "warnings", l: "Dismiss alerts after" },
         { k: "clockShowDate",       t: "bool", sec: "clock", l: "Date" },
-        { k: "barBorderVisible",    t: "bool", sec: "underline", l: "Outline" },
-        { k: "barLineStrength",     t: "real", min: 0.5, max: 3.0, sec: "underline" },
-        { k: "underlineGlow",       t: "bool", sec: "underline", l: "Mode" },
+        { k: "barBorderVisible",    t: "bool", sec: "surface", l: "Outline" },
+        { k: "barLineStrength",     t: "real", min: 0.5, max: 3.0, sec: "surface" },
+        { k: "underlineGlow",       t: "bool", sec: "surface", l: "Line mode" },
         { k: "underlineLastStyle",  t: "enum", vals: ["static", "glow"], sec: "-", scope: "state" },
-        { k: "underlineIdleGlow",   t: "bool", sec: "underline", l: "Ambient glow" },
-        { k: "underlineFullWidth",  t: "bool", sec: "underline", l: "Full length" },
-        { k: "underlineNotifGlow",  t: "bool", sec: "underline", l: "Notifications" },
-        { k: "underlineBattGlow",   t: "bool", sec: "underline,warnings", l: "Battery low" },
-        { k: "underlineNetGlow",    t: "bool", sec: "underline", l: "Network disconnect" },
-        { k: "underlineTempGlow",   t: "bool", sec: "underline,warnings", l: "Temperature" },
-        { k: "underlineScreenshotGlow", t: "bool", sec: "underline", l: "Screenshots" },
-        { k: "glowStrength",        t: "real", min: 0.5, max: 1.75, sec: "underline" },
-        { k: "dotStyle",            t: "enum", vals: ["·", "•", "◦", "|", "slash", "line", "none"], sec: "separators", l: "Style" },
-        { k: "barSeparatorMode",    t: "enum", vals: ["groups", "widgets"], sec: "separators", l: "Placement" },
-        { k: "barSpacing",          t: "int",  min: 4, max: 12, step: 4, sec: "separators", l: "Widget gap" },
-        { k: "barCompact",          t: "bool", sec: "separators", l: "Compact widgets" },
-        { k: "barAutoCompact",      t: "bool", sec: "separators", l: "Auto tighten" },
-        { k: "barCenterInGap",      t: "bool", sec: "separators", l: "Center between widgets" },
+        { k: "underlineIdleGlow",   t: "bool", sec: "surface", l: "Ambient glow" },
+        { k: "underlineFullWidth",  t: "bool", sec: "surface", l: "Full length" },
+        { k: "underlineNotifGlow",  t: "bool", sec: "surface", l: "Notifications" },
+        { k: "underlineBattGlow",   t: "bool", sec: "surface,warnings", l: "Battery low" },
+        { k: "underlineNetGlow",    t: "bool", sec: "surface", l: "Network disconnect" },
+        { k: "underlineTempGlow",   t: "bool", sec: "surface,warnings", l: "Temperature" },
+        { k: "underlineScreenshotGlow", t: "bool", sec: "surface", l: "Screenshots" },
+        { k: "glowStrength",        t: "real", min: 0.5, max: 1.75, sec: "surface" },
+        { k: "dotStyle",            t: "enum", vals: ["·", "•", "◦", "|", "slash", "line", "none"], sec: "surface", l: "Dividers" },
+        { k: "barSeparatorMode",    t: "enum", vals: ["groups", "widgets"], sec: "surface", l: "Divider placement" },
+        { k: "barSpacing",          t: "int",  min: 4, max: 12, step: 4, sec: "surface", l: "Widget gap" },
+        { k: "barCompact",          t: "bool", sec: "surface", l: "Compact widgets" },
+        { k: "barAutoCompact",      t: "bool", sec: "surface", l: "Auto tighten" },
+        { k: "barCenterInGap",      t: "bool", sec: "surface", l: "Center between widgets" },
         { k: "barHoverHighlight",   t: "bool", sec: "surface", l: "Hover highlight" },
         // stepped like their controls: the bar edge has to stay on the 4px grid for hairlines to land on whole pixels
         { k: "barHeight",           t: "int",  min: 24,   max: 60, step: 4, sec: "surface", l: "Thickness" },
@@ -827,21 +825,9 @@ Singleton {
     // a rule to fire while its master is ON, for a key nested behind "expanded: !master";
     // `off` names the enum value that collapses the rule, `on` the only one that keeps it open
     readonly property var sectionGates: ({
-        underline: [
-            { master: "underlineGlow", hides: ["underlineIdleGlow", "underlineFullWidth",
-                "underlineNotifGlow", "underlineBattGlow", "underlineNetGlow",
-                "underlineTempGlow", "underlineScreenshotGlow",
-                "glowStrength"] },
-            { master: "barBorderVisible", hides: ["barLineStrength"] }
-        ],
         devices: [
             { master: "ddcBrightnessEnabled", hides: ["ddcDisabledDisplays"] },
             { master: "lockProvider", on: "custom", hides: ["lockCommandCustom"] }
-        ],
-        osd: [
-            { master: "osdEnabled", hides: ["osdTimeout",
-                "osdBarIntegrated", "osdMatchBar"] },
-            { master: "osdBarIntegrated", negate: true, hides: ["osdMatchBar"] }
         ],
         popups: [
             { master: "notifPopupEnabled", hides: ["notifFullscreenSilence", "notifScreenShareSilence", "notifGroupThreads",
@@ -849,18 +835,22 @@ Singleton {
             { master: "dndSchedule", hides: ["dndFrom", "dndTo"] }
         ],
         warnings: [
-            { master: "osdEnabled", hides: ["osdChargedNotify"] },
+            { master: "osdEnabled", hides: ["osdTimeout", "osdBarIntegrated", "osdMatchBar", "osdChargedNotify"] },
+            { master: "osdBarIntegrated", negate: true, hides: ["osdMatchBar"] },
             // without the glow mode the alert chips offer no Glow, so these two choices are not on the page
             { master: "underlineGlow", hides: ["underlineBattGlow", "underlineTempGlow"] },
             { any: [{ master: "osdBatteryWarn" }, { master: "osdTempWarn" }], hides: ["sysAlertTimeout"] }
         ],
         surface: [
             { master: "barFloating", hides: ["barWidth", "barGap"] },
-            { master: "valuesOnHover", hides: ["hoverLevelBar"] }
-        ],
-        separators: [
+            { master: "valuesOnHover", hides: ["hoverLevelBar"] },
             { master: "barCompact", negate: true, hides: ["barAutoCompact"] },
-            { master: "dotStyle", off: "none", hides: ["barSeparatorMode"] }
+            { master: "dotStyle", off: "none", hides: ["barSeparatorMode"] },
+            { master: "underlineGlow", hides: ["underlineIdleGlow", "underlineFullWidth",
+                "underlineNotifGlow", "underlineBattGlow", "underlineNetGlow",
+                "underlineTempGlow", "underlineScreenshotGlow",
+                "glowStrength"] },
+            { master: "barBorderVisible", hides: ["barLineStrength"] }
         ],
         theme: [
             // the Base row edits baseTone under Neutral and matugenDepth under Wallpaper

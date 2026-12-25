@@ -805,7 +805,7 @@ print_update_notes() {
     sed -e '1d' -e 's/\[\([^]]*\)\]([^)]*)/\1/g' -e 's/\*\*//g' -e 's/`//g' "$cache_dir/release-notes" \
         | LC_ALL=C tr -d '\001-\010\013-\037\177' \
         | awk -F '\t' 'NF >= 2 && n < 12 { printf "  %-8s %s\n", $1, $2; n++ } NF >= 2 { total++ }
-            END { if (total > n) printf "  and %d more in Settings › System › Overview\n", total - n }'
+            END { if (total > n) printf "  and %d more in Settings › Overview\n", total - n }'
 }
 
 print_transaction_status() {

@@ -23,7 +23,7 @@ Mod+D { spawn "vicinae" "toggle"; }
 ```
 
 If your launcher has a Matugen template, add it to the Matugen config the installer wrote to, and it follows your
-wallpaper, as Silere does when Settings › Appearance › Theme › Source is Wallpaper.
+wallpaper, as Silere does when Settings › Theme › Source is Wallpaper.
 
 ## Clipboard
 
@@ -51,7 +51,7 @@ sync your calendars to the folders khal reads.
 
 Silere draws no lock screen. Its Lock action, in the menu's power list, runs the first locker it finds:
 hyprlock, swaylock or gtklock (off Hyprland, swaylock first). With none installed it asks `loginctl lock-session`,
-which locks only if an idle daemon answers it. Settings › System › Devices picks a locker or a command of your
+which locks only if an idle daemon answers it. Settings › Devices picks a locker or a command of your
 own. For a keybind, `silere lock` runs the same locker, and `silere lock sleep` is Lock & sleep.
 
 Silere doesn't dim, lock or suspend when you are idle; an idle daemon does, such as hypridle on Hyprland or
@@ -110,7 +110,7 @@ Holding the button still cuts the power.
 Silere doesn't set the wallpaper. Any wallpaper tool works, such as awww, swaybg or hyprpaper, and Silere can
 take its colours from the same picture in two ways:
 
-- With Matugen, choose Wallpaper under Settings › Appearance › Theme and run Matugen whenever the wallpaper
+- With Matugen, choose Wallpaper under Settings › Theme and run Matugen whenever the wallpaper
   changes. The installer adds Silere's template to Matugen's config, so Silere recolours as soon as Matugen
   writes its palette, along with GTK, Qt and anything else you theme through Matugen.
 - Without Matugen, `silere theme <image>` takes the accent from the picture and switches to the neutral theme.
@@ -133,13 +133,13 @@ recolours the whole desktop.
 Apps that need an administrator's password, through `pkexec`, a disk utility or a system setting, ask a polkit
 agent for it. When nothing else answers, Silere does, in its own dialog, so a fresh Hyprland or niri setup needs no
 extra agent. If your session already starts one (hyprpolkitagent, polkit-kde, polkit-gnome), that one keeps the job:
-Silere looks once, ten seconds after it starts, and stays out; Settings › System › Devices names the one that answers.
+Silere looks once, ten seconds after it starts, and stays out; Settings › Devices names the one that answers.
 To hand the prompts to Silere instead, stop starting the other agent and run `silere restart`.
 
 ## Night light
 
 Install hyprsunset (Hyprland only) or wlsunset. Silere starts and stops it from its Night Light switch in Home
-and Quick actions, so it needs no line in your compositor config. Settings › System › Devices picks one when you
+and Quick actions, so it needs no line in your compositor config. Settings › Devices picks one when you
 have both.
 
 ## Screenshots and recording
@@ -166,7 +166,7 @@ Mod+Print { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" 
 
 The full path works where `~/.local/bin` is not on the compositor's `PATH`, as after a display manager login.
 
-To have the bar's line flash when a screenshot is saved, open Settings › Bar › Underline, turn on its first row (Outline
+To have the bar's line flash when a screenshot is saved, open Settings › Bar, turn on its first row (Outline
 on a floating bar, Underline on a docked one), set Mode to Reactive and turn on Screenshots. niri reports its own screenshots; on Hyprland, Silere watches your Pictures
 and Screenshots folders with `inotifywait`. A script can also flash it with `silere ipc screenshot flash`.
 

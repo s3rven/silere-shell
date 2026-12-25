@@ -4,7 +4,7 @@
 
 ## Install a release
 
-Open Settings › System › Overview, check for a Silere release, read its notes, then choose Install and Confirm.
+Open Settings › Overview, check for a Silere release, read its notes, then choose Install and Confirm.
 From a terminal:
 
 ```bash
@@ -18,7 +18,7 @@ reviewed; if a background check finds a newer one before you confirm, review tha
 
 The updater restarts the running shell, so a new release never runs beside the old one; with no shell running, the
 next start uses it. The new release names itself in a notification when it starts; a click on it opens its release
-notes in Settings › System › Overview, where they stay under Release notes. `silere version` shows the installed
+notes in Settings › Overview, where they stay under Release notes. `silere version` shows the installed
 version, and `silere status` which checkout is running and the updater's state. If the release installs but the
 service manager refuses the restart, the updater says so and keeps rollback available: run `silere restart` to
 retry, or roll back.
@@ -46,7 +46,7 @@ self-update stays off there. A package install is updated by its package manager
 
 The installer's optional timer checks for Silere releases once a day and marks one on the bar. It never installs on
 its own. The installer leaves it off unless you say yes; turn it on or off any time with Daily shell update check
-in Settings › System › Overview. If that fails, Settings shows the error and the switch follows the timer's real
+in Settings › Overview. If that fails, Settings shows the error and the switch follows the timer's real
 state.
 
 On a connection NetworkManager marks as metered, Silere skips the automatic package checks and the daily release
@@ -55,7 +55,7 @@ release timer on its next daily run, and Check in Overview checks at once.
 
 The bar's package update count covers your distribution, Flatpak and AUR packages, apart from Silere's own
 releases. Click it for the pending packages, with Check and Update; Update runs your package manager in your
-terminal, and the same card is in Settings › System › Overview.
+terminal, and the same card is in Settings › Overview.
 If the package manager returns an error, the card shows the exit code. The terminal keeps the full output until
 you press Enter.
 The bar pill shows progress for `pacman`, `paru` and `yay`. On Arch with `paru` or `yay` as the only checker,

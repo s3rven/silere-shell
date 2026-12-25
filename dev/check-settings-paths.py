@@ -4,15 +4,8 @@ import glob, os, re, sys
 src = open("services/SettingsTree.js", encoding="utf-8").read()
 start = src.index("var tree = [")
 tree = src[start:src.index("\n]\n", start)]
-groups = {}
-group = None
-for m in re.finditer(r'label: "([^"]+)"(, children)?', tree):
-    if m.group(2):
-        group = m.group(1)
-        groups[group] = []
-    elif group:
-        groups[group].append(m.group(1))
-if not groups:
+pages = re.findall(r'label: "([^"]+)",\s+section:', tree)
+if not pages:
     sys.exit("could not read SettingsTree.tree")
 
 def starts_with_label(text, labels):
@@ -32,15 +25,9 @@ bad = []
 for f in sorted(set(files)):
     for n, line in enumerate(open(f, encoding="utf-8", errors="replace"), 1):
         for m in re.finditer(r"Settings (›|>) ", line):
-            sep = " " + m.group(1) + " "
             rest = line[m.end():]
-            g = starts_with_label(rest, groups)
-            if not g:
-                bad.append(f"{f}:{n}: no Settings group starts '{rest.strip()[:40]}' (groups: {', '.join(groups)})")
-                continue
-            after = rest[len(g):]
-            if after.startswith(sep) and not starts_with_label(after[len(sep):], groups[g]):
-                bad.append(f"{f}:{n}: {g} has no page starting '{after[len(sep):].strip()[:40]}' (pages: {', '.join(groups[g])})")
+            if not starts_with_label(rest, pages):
+                bad.append(f"{f}:{n}: no Settings page starts '{rest.strip()[:40]}' (pages: {', '.join(pages)})")
 if bad:
     print("\n".join(bad))
     sys.exit(1)

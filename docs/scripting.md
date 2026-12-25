@@ -25,7 +25,7 @@ silere set osdTimeout 3000   # change a setting
 | `silere osd <glyph> <text> [0-100]` | shows your own message in the OSD: with a level it draws the bar volume uses, without one it stays up as long as a battery alert. Nothing shows while the OSD is off or the session is idle |
 | `silere indicator set <name> <glyph> [text]` | shows your own mark, one character, in the bar until `silere indicator clear <name>` or a restart; a script pushes it, nothing polls. Up to six, named in lowercase letters, digits and dashes. `--warn` draws the glyph in the warning colour, `--for <seconds>` takes the mark down by itself after that long, and `--progress <0-100>` fills a ring round the glyph. [An example](#a-mark-in-the-bar) |
 | `silere theme <image>` | takes the accent from a picture and switches to the neutral theme, for a desktop without Matugen; a grey picture changes nothing |
-| `silere look [name]` | switches the whole appearance to one of the looks in Settings › Appearance › Theme; alone, it lists them. `silere look save [name]` keeps how Silere looks now, and `silere look remove <name>` drops a saved one. [An example](#a-look-for-the-battery) |
+| `silere look [name]` | switches the whole appearance to one of the looks in Settings › Theme; alone, it lists them. `silere look save [name]` keeps how Silere looks now, and `silere look remove <name>` drops a saved one. [An example](#a-look-for-the-battery) |
 | `silere get <key>`, `silere set <key> <value>` | reads or writes a setting; `on` and `off` work for true/false. A value that cannot be saved yet, or at all, still applies, and the command fails saying why. A quick action's name (`wifi`, `keep-awake`, `power-mode`...) reads or sets that instead |
 | `silere settings [filter]` | lists settings with the values each takes; `--changed` lists only the ones you changed |
 | `silere settings export [file]` | writes the settings you changed, without this computer's displays and devices; see [Moving your settings](#moving-your-settings) |
@@ -50,13 +50,13 @@ hl.bind("SUPER + SHIFT + slash", hl.dsp.global("silere:tray"), { description = "
 ```
 
 In a `.conf` config the first is `bind = SUPER, slash, global, silere:menu`. Hyprland lists a Lua bind without
-its arguments, so the description is how Settings › System › Keybinds tells which shortcut a bind reaches. Only
+its arguments, so the description is how Settings › Keybinds tells which shortcut a bind reaches. Only
 the shell `silere run` starts answers them, so a preview or a test copy never takes them over.
 
 The other binds on this page use the script's full path, because the compositor often starts without `~/.local/bin` on
 its `PATH`; a systemd unit does too.
 
-Settings › System › Keybinds also copies these and a few other commands (`silere quick`, `silere calendar`,
+Settings › Keybinds also copies these and a few other commands (`silere quick`, `silere calendar`,
 `silere toggle dnd`, `silere dismiss`, opening the newest notification, and a screenshot, a recording and the color
 picker once their tools are installed) as a line for your config, Lua or `.conf`, on keys none of your binds hold.
 Paste it and save; once Hyprland reloads, the page shows the keys it is on. On niri the page copies the same commands
@@ -180,7 +180,7 @@ With no popup on screen the first three reply `no notification on screen`. In Hy
 
 ### Brightness
 
-The backlight and each monitor under Settings › System › Devices › External brightness move together, in the bar
+The backlight and each monitor under Settings › Devices › External brightness move together, in the bar
 wheel's 5% steps, and never below 1%. A desktop whose monitors answer over DDC/CI gets brightness keys this way, which
 `brightnessctl` cannot reach.
 
@@ -251,7 +251,7 @@ that puts it back.
 
 ### Looks
 
-`looks` switches the shell's whole appearance, as Current look in Settings › Appearance › Theme does.
+`looks` switches the shell's whole appearance, as Current look in Settings › Theme does.
 
 | call | does |
 |---|---|
@@ -265,22 +265,22 @@ that puts it back.
 For `silere menu <name>`, `silere settings <name>` and their `menu settings` and `settings list` calls, use a
 page's label as Settings shows it, or its id:
 
-`theme`, `interface`, `surface`, `underline`, `separators`, `widgets`, `workspaces`, `clock`, `media`,
-`indicators`, `popups`, `history`, `osd`, `warnings`, `updates`, `devices`, `keybinds`
+`theme`, `interface`, `surface`, `widgets`, `workspaces`, `clock`, `media`, `popups`, `warnings`, `devices`,
+`keybinds`, `updates`
 
-Six ids differ from their labels:
+Four ids differ from their labels:
 
 | label | id |
 |---|---|
-| Layout | `surface` |
-| Spacing | `separators` |
-| Show & order | `widgets` |
+| Bar | `surface` |
 | Notifications | `popups` |
-| Alerts | `warnings` |
+| OSD & alerts | `warnings` |
 | Overview | `updates` |
 
-`maintenance`, `diagnostics` and `system` also open System › Overview. Names match without case, spaces or
-punctuation, so `show-order` works. A group's name, such as `bar`, opens its first page. An unknown one falls back to
+Names from before the pages were merged still work: `layout`, `underline`, `spacing` and `separators` open Bar,
+`history` opens Notifications, `osd` and `alerts` open OSD & alerts, `indicators` and `show-order` open Widgets, and
+`maintenance`, `diagnostics` and `system` open Overview. Names match without case, spaces or
+punctuation, so `osd-alerts` works. An unknown one falls back to
 `theme`, so an out-of-date keybind still opens Settings. `silere menu notifications` opens the menu's Notifications
 tab; the Settings page of that name is `silere menu popups`.
 
@@ -400,7 +400,7 @@ Silere runs a program of your own when something happens. Put an executable file
 The `-changed` hooks run when that state changes, never for the state Silere finds when it starts or rescans.
 `media-changed` runs once for a new track's title and artist together, and `network-changed` also runs on a
 switch from one network to another. `update-available` runs when the count rises, and only while
-Settings › System › Overview tracks package updates. `notification` runs only for notifications that show a
+Settings › Overview tracks package updates. `notification` runs only for notifications that show a
 popup, not for ones held back by Do Not Disturb, a fullscreen window, a call or turned-off popups.
 
 ```bash

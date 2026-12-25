@@ -18,7 +18,7 @@ Singleton {
 
     property bool _agentWanted: false
     property bool looked: false
-    // the program found answering instead, as Settings › System › Devices names it
+    // the program found answering instead, as Settings › Devices names it
     property string otherAgent: ""
     readonly property QtObject agent: _host.item
     readonly property bool registered: root.agent ? root.agent.isRegistered : false

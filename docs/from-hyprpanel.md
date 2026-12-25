@@ -14,13 +14,13 @@ your Hyprland config before you log in again; the installer and `silere doctor` 
 
 ## On the bar
 
-Settings › Widgets › Show & order turns widgets on and off and drags them between Left, Center and Right. Click a
+Settings › Widgets turns widgets on and off and drags them between Left, Center and Right. Click a
 widget's row there for its options.
 
 | HyprPanel module | In Silere |
 |---|---|
 | `dashboard` | The menu. Click the active workspace, or run `silere menu` |
-| `workspaces` | Workspaces. Settings › Widgets › Workspaces has app icons, numbers and how many show |
+| `workspaces` | Workspaces. Settings › Workspaces has app icons, numbers and how many show |
 | `windowtitle` | Window title, off to start. A click floats, moves or closes the window |
 | `media` | Media. Click to play or pause, right-click for Now Playing |
 | `volume`, `microphone` | Volume mutes on a click, and a right-click opens outputs, inputs and each app's volume. The microphone appears while an app listens |
@@ -33,9 +33,9 @@ widget's row there for its options.
 | `cpu`, `ram`, `cputemp`, `storage` | System monitor. Click it for the disk and the busiest processes |
 | `kbinput`, `submap` | Keyboard layout, off to start. A submap's name appears after the workspaces while you are in one |
 | `updates` | Package updates, off to start |
-| `weather` | Settings › Widgets › Clock, off to start. It uses Open-Meteo and needs no key |
+| `weather` | Settings › Clock, off to start. It uses Open-Meteo and needs no key |
 | `hyprsunset`, `hypridle` | Night Light and Keep Awake, in Quick actions (right-click the active workspace) |
-| `cava` | The visualizer under Settings › Widgets › Media, with `cava` installed |
+| `cava` | The visualizer under Settings › Media, with `cava` installed |
 | `power` | The power button at the foot of the menu, or `silere menu power` |
 | `worldclock` | Not there. A script can show another time zone as [its own mark](scripting.md#a-mark-in-the-bar) |
 | Your own, in `modules.json` | Your script calls `silere indicator set` when something changes; [Coming from Waybar](from-waybar.md#your-own-modules) has the pattern |
@@ -68,7 +68,7 @@ widget's row there for its options.
 
 ## Looks and wallpaper
 
-There are no theme files to import, so a Catppuccin or Nord theme doesn't come along. Settings › Appearance › Theme
+There are no theme files to import, so a Catppuccin or Nord theme doesn't come along. Settings › Theme
 takes the colours from your wallpaper through Matugen, or keeps a neutral dark theme with an accent you pick. Silere
 doesn't set the wallpaper; [Companions](companions.md#wallpaper-and-colours) shows how to connect the tool that does.
 

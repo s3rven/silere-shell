@@ -8,6 +8,7 @@ import "../controls"
 Column {
     id: root
 
+    property bool firstSection: true
     width: parent ? parent.width : 0
 
     readonly property bool _enabled: ShellSettings.barBorderVisible || ShellSettings.underlineGlow
@@ -46,7 +47,7 @@ Column {
         })
     }
 
-    SectionLabel { label: "APPEARANCE"; first: true }
+    SectionLabel { label: "LINE"; first: root.firstSection }
 
     SettingsCard {
         ToggleRow {
@@ -60,7 +61,7 @@ Column {
         CollapsibleSection {
             expanded: root._enabled
             ChoiceChipRow {
-                glyph: "󰗈"; label: "Mode"
+                glyph: "󰗈"; label: "Line mode"
                 searchKey: "underlineGlow"
                 currentValue: root._style
                 model: [
@@ -112,7 +113,7 @@ Column {
             sourceComponent: Component {
                 Column {
                     width: parent.width
-                    SectionLabel { label: "EVENTS" }
+                    SectionLabel { label: "LINE LIGHTS UP FOR" }
                     SettingsCard {
                         ToggleRow {
                             glyph: "󰂚"; label: "Notifications"
@@ -141,7 +142,7 @@ Column {
                         }
                         HintText {
                             visible: SystemTools.hasInotifywait && Screenshot.watcherRetired && !Compositor.caps.screenshotEvents
-                            text: "Create ~/Pictures/Screenshots, then press Refresh in Settings › System › Overview."
+                            text: "Create ~/Pictures/Screenshots, then press Refresh in Settings › Overview."
                         }
                         HintText {
                             // the base glow line is drawn either way; what is missing here is anything to react to

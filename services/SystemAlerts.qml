@@ -118,7 +118,7 @@ Singleton {
         onTriggered: {
             if (root._send("Welcome to Silere",
                 "Click the active workspace for the menu, right-click it for quick actions. "
-                    + "Settings › Widgets › Show & order › What clicks do lists every widget's clicks.",
+                    + "Settings › Widgets › What clicks do lists every widget's clicks.",
                 "normal", "dialog-information", "menu")) ShellSettings.markFirstRunSeen()
         }
     }

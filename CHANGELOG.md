@@ -11,6 +11,16 @@ settings file carries its own `__version` and migrates separately.
 
 ## [Unreleased]
 
+### Changed
+
+- Settings is one list of 12 pages instead of 16 in folding groups. Bar holds what Layout, Underline and Spacing did;
+  Notifications includes History; OSD and Alerts are one page. Keybinds and scripts that name an old page still open
+  the right one. Keep groups open is gone with the groups.
+- Settings search is a labelled button, and typing a letter anywhere in Settings starts a search.
+- Low battery and high temperature warnings are plain switches; the choice of Alert, Glow or Both shows only while the
+  bar's line is Reactive.
+- In the widget list an arrow marks a widget whose options are on another page; a chevron opens them in place.
+
 ## Releases
 
 - [1.14.0](docs/releases/1.14.0.md) — 2026-12-25

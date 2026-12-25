@@ -222,7 +222,7 @@ variables, such as `SILERE_MENU_BIND_KEY` for another menu key.
 Silere draws its glyphs from JetBrainsMono Nerd Font. If it is missing, the installer offers to download a
 pinned release, checks it against a known SHA-256 and refuses a mismatch. The font goes to
 `~/.local/share/fonts/JetBrainsMono`. Any other Nerd Font you have shows up in the font picker under
-Settings › Appearance › Interface. `bash scripts/install.sh --font` does that download alone; a package install on a
+Settings › Interface. `bash scripts/install.sh --font` does that download alone; a package install on a
 distribution with no Nerd Font package runs it from `/usr/share/silere-shell`.
 
 ## Optional tools
@@ -238,7 +238,7 @@ marked unavailable. `silere doctor` names missing tools and suggests packages wh
 | NetworkManager | the network widget and Wi-Fi controls; Quickshell reads networks only through it, so iwd or systemd-networkd alone hide them |
 | `nmcli` | the VPN indicator and saved VPN connections |
 | `brightnessctl` | brightness |
-| `ddcutil` | external monitor brightness over DDC/CI; turn on External brightness under Settings › System › Devices |
+| `ddcutil` | external monitor brightness over DDC/CI; turn on External brightness under Settings › Devices |
 | `hyprsunset` or `wlsunset` | Night Light (`hyprsunset` on Hyprland only) |
 | `matugen` | colours from the wallpaper |
 | `cava` | the audio visualizer; Silere writes its own temporary profile and leaves `~/.config/cava` alone |
@@ -274,7 +274,7 @@ stop a recording and which language pack to install for Copy Text.
 
 When Matugen is installed, the installer copies Silere's template into Matugen's templates folder and adds an
 entry to `~/.config/matugen/config.toml` that writes `~/.config/matugen/silere-shell.json`. Silere watches that
-file and recolours as it changes. Choose Wallpaper under Settings › Appearance › Theme, then run Matugen on your
+file and recolours as it changes. Choose Wallpaper under Settings › Theme, then run Matugen on your
 wallpaper as usual. If the file breaks, Silere keeps the last good colours, and Reload palette on the Theme page
 reads it again. A package install prints the one command that sets this up, `install.sh --repair-matugen`.
 

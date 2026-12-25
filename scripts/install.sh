@@ -866,7 +866,7 @@ Usage:
   bash scripts/install.sh --repair-matugen
         Rewire Matugen without reinstalling. Writes only Silere's own template
         and its marked block in config.toml, and refuses an entry it does not
-        own. This is what Settings › System › Overview runs.
+        own. This is what Settings › Overview runs.
 
 Silere sets up its start on Hyprland and niri, and prints the line for any
 other Wayland compositor. The installer asks before it writes anything and
@@ -2237,7 +2237,7 @@ elif _ask_no "Check for new Silere releases once a day (marks one on the bar, ne
         _warn "units installed but enable failed — run: systemctl --user enable --now silere-update.timer"
     fi
 else
-    _skip "skipped — turn it on later with Daily shell update check in Settings › System › Overview, or: $(_silere_pasteable "$ROOT/scripts/update.sh") --timer-enable"
+    _skip "skipped — turn it on later with Daily shell update check in Settings › Overview, or: $(_silere_pasteable "$ROOT/scripts/update.sh") --timer-enable"
 fi
 
 # ── summary ──────────────────────────────────────────────────────────────────────

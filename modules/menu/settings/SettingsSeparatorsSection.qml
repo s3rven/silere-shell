@@ -5,6 +5,8 @@ import "../../common"
 import "../controls"
 
 Column {
+    id: root
+    property bool firstSection: true
     width: parent ? parent.width : 0
 
     Component {
@@ -18,7 +20,7 @@ Column {
         }
     }
 
-    SectionLabel { label: "GAPS"; first: true }
+    SectionLabel { label: "SPACING"; first: root.firstSection }
     SettingsCard {
         // a divider spans twice the gap, so anything past 12 left whole widgets of empty bar
         ChoiceChipRow {
@@ -53,13 +55,9 @@ Column {
             blocked: Metrics.barVertical
             dependsNote: Metrics.barVertical ? "Top or bottom bar" : "Nothing in the center"
         }
-    }
-
-    SectionLabel { label: "DIVIDERS" }
-    SettingsCard {
         SelectRow {
             key: "dotStyle"
-            label: "Style"
+            label: "Dividers"
             optionPreview: _dividerPreview
             model: [
                 { value: "line",  label: "Line"       },
@@ -75,7 +73,7 @@ Column {
             expanded: ShellSettings.dotStyle !== "none"
             ChoiceChipRow {
                 key: "barSeparatorMode"
-                glyph: "󰕯"; label: "Placement"
+                glyph: "󰕯"; label: "Divider placement"
                 model: [
                     { value: "groups",  label: "Groups" },
                     { value: "widgets", label: "Every"  }

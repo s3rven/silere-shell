@@ -6,18 +6,18 @@ import "../controls"
 Column {
     id: root
 
+    property bool firstSection: true
     width: parent ? parent.width : 0
 
     function _alertMode(osdEnabled, glowEnabled): string {
         const o = osdEnabled === true
-        const g = glowEnabled === true && ShellSettings.underlineGlow
+        const g = glowEnabled === true
         return o && g ? "both" : o ? "osd" : g ? "glow" : "off"
     }
-    // with the reactive underline off the chips offer no glow, so its choice from the Underline page is left alone
     function _setAlertMode(v, osdKey, glowKey): void {
         ShellSettings.batch(() => {
             ShellSettings[osdKey] = (v === "osd" || v === "both")
-            if (ShellSettings.underlineGlow) ShellSettings[glowKey] = (v === "glow" || v === "both")
+            ShellSettings[glowKey] = (v === "glow" || v === "both")
         })
     }
 
@@ -37,22 +37,24 @@ Column {
     readonly property bool _hardwareStatusVisible:
         !Battery.available && !root._devicesOnly && CpuTemp.sensorMissing
 
-    readonly property var _alertChipModel: ShellSettings.underlineGlow
-        ? [
-            { value: "off",  label: "Off"  },
-            { value: "osd",  label: "Alert" },
-            { value: "glow", label: "Glow" },
-            { value: "both", label: "Both" }
-        ]
-        : [
-            { value: "off", label: "Off" },
-            { value: "osd", label: "Alert" }
-          ]
+    // a choice only while the bar's line can glow; without it the row is a plain switch
+    readonly property var _alertChipModel: [
+        { value: "off",  label: "Off"  },
+        { value: "osd",  label: "Alert" },
+        { value: "glow", label: "Glow" },
+        { value: "both", label: "Both" }
+    ]
 
-    SectionLabel { label: "BATTERY"; first: true; visible: Battery.available }
+    SectionLabel { label: "BATTERY"; first: root.firstSection; visible: Battery.available }
     SettingsCard {
         visible: Battery.available
+        ToggleRow {
+            visible: !ShellSettings.underlineGlow
+            glyph: "󱃍"; label: "Low battery warning"
+            key: "osdBatteryWarn"
+        }
         ChoiceChipRow {
+            visible: ShellSettings.underlineGlow
             glyph: "󱃍"; label: "Low battery warning"
             searchKey: "osdBatteryWarn"
             currentValue: root._battAlertMode
@@ -76,7 +78,7 @@ Column {
         }
     }
 
-    SectionLabel { label: "BATTERY"; first: true; visible: root._devicesOnly }
+    SectionLabel { label: "BATTERY"; first: root.firstSection; visible: root._devicesOnly }
     SettingsCard {
         visible: root._devicesOnly
         ToggleRow {
@@ -88,12 +90,18 @@ Column {
 
     SectionLabel {
         label: "CPU TEMPERATURE"
-        first: !Battery.available && !root._devicesOnly
+        first: root.firstSection && !Battery.available && !root._devicesOnly
         visible: !CpuTemp.sensorMissing
     }
     SettingsCard {
         visible: !CpuTemp.sensorMissing
+        ToggleRow {
+            visible: !ShellSettings.underlineGlow
+            glyph: "󰔏"; label: "High temperature warning"
+            key: "osdTempWarn"
+        }
         ChoiceChipRow {
+            visible: ShellSettings.underlineGlow
             glyph: "󰔏"; label: "High temperature warning"
             searchKey: "osdTempWarn"
             currentValue: root._tempAlertMode
@@ -111,7 +119,7 @@ Column {
 
     SectionLabel {
         label: "HARDWARE"
-        first: true
+        first: root.firstSection
         visible: root._hardwareStatusVisible
     }
     SettingsCard {
@@ -134,11 +142,11 @@ Column {
             sourceComponent: Component {
                 Column {
                     width: parent.width
-                    SectionLabel { label: "DESKTOP NOTIFICATIONS" }
+                    SectionLabel { label: "ALERT NOTIFICATIONS" }
                     SettingsCard {
                         SelectRow {
                             key: "sysAlertTimeout"
-                            glyph: "󰔛"; label: "Dismiss after"
+                            glyph: "󰔛"; label: "Dismiss alerts after"
                             enabled: SystemAlerts.canAlert
                             fallbackLabel: ShellSettings.sysAlertTimeout === 0
                                 ? "Stay" : (ShellSettings.sysAlertTimeout / 1000) + "s"

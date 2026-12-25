@@ -693,7 +693,8 @@ Item {
 
                 ShellText {
                     anchors.centerIn: parent
-                    text: _row.page.length > 0 ? "󰅂" : "󰅀"
+                    // an arrow leaves for another page, a chevron opens in place
+                    text: _row.page.length > 0 ? "󰁔" : "󰅀"
                     rotation: _chevron.opened ? 180 : 0
                     transformOrigin: Item.Center
                     color: _chevHover.hovered ? Theme.text

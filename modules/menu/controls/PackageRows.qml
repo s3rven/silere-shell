@@ -4,7 +4,7 @@ import QtQuick
 import "../../../config"
 import "../../../services"
 
-// the package manager's state with Check and Update, and the pending packages under a fold: Settings › System ›
+// the package manager's state with Check and Update, and the pending packages under a fold: Settings ›
 // Overview has it, and the bar's update pill drops it down
 CollapsibleSection {
     id: root

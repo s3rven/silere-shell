@@ -63,7 +63,7 @@ Column {
         }
         HintText {
             visible: !ShellSettings.barShowClock
-            text: "Seconds and the date show on the bar clock, which is hidden in Show & order."
+            text: "Seconds and the date show on the bar clock, which is hidden in Widgets."
         }
     }
 
@@ -105,7 +105,7 @@ Column {
                 description: "Beside the clock, refreshed every 30 min"
                 key: "clockShowWeather"
                 available: ShellSettings.barShowClock
-                dependsNote: "Clock hidden in Show & order"
+                dependsNote: "Clock hidden in Widgets"
             }
             ChoiceChipRow {
                 id: _units

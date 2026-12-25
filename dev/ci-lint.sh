@@ -282,7 +282,7 @@ else
 fi
 
 section "bar controls"
-# Settings › Widgets › Show & order lists what each widget's clicks do in the words of the usage guide's table
+# Settings › Widgets lists what each widget's clicks do in the words of the usage guide's table
 doc_controls="$(awk -F'|' '/^\| Widget \| Click \|/{on=1; getline; next} on && !/^\|/{exit} on {
     for (i = 3; i <= 6; i++) { gsub(/^ +| +$/, "", $i) }; print $3 "|" $4 "|" $5 "|" $6 }' docs/usage.md)"
 code_controls="$(sed -n 's/^    \["[A-Za-z]*", "\(.*\)"\],\{0,1\}$/\1/p' services/BarControls.js | sed 's/", "/|/g')"
@@ -512,7 +512,7 @@ else
   lost_keys=""
   for key in $(comm -23 <(grep -oE '\{ k: "[A-Za-z0-9]+"' <<<"$tag_settings" | sort -u) \
       <(grep -oE '\{ k: "[A-Za-z0-9]+"' services/ShellSettings.qml | sort -u) | sed 's/.*"\(.*\)"/\1/'); do
-    grep -qE "\{ old: \"$key\", key: \"[A-Za-z0-9]+\", v: [0-9]+ \}" services/SettingsMigrations.js || lost_keys+="$key "
+    grep -qE "\{ old: \"$key\", key: \"[A-Za-z0-9]*\", v: [0-9]+ \}" services/SettingsMigrations.js || lost_keys+="$key "
   done
   if [ -n "$lost_keys" ]; then
     fail "settings of $last_tag gone without a row in SettingsMigrations.js's legacy table: ${lost_keys% }"
@@ -2056,6 +2056,9 @@ if [ -f "$shell_settings" ] && [ -f "$settings_nav" ]; then
         own_page=${own_page#Settings}
         own_page=${own_page%Section}
         own_page=$(printf '%s' "$own_page" | tr 'A-Z' 'a-z')
+        # a section folded into another page is edited there; SettingsTree's former names say where
+        own_now=$(sed -n '/^var _formerNames = {/,/^}/p' "$settings_nav" | grep -oE "\b$own_page: \"[a-z]+\"" | sed -E 's/.*"([^"]+)"/\1/')
+        own_page=${own_now:-$own_page}
         own_keys=$( { grep -oE 'key: "[a-zA-Z0-9_]+"' "$sec_file" \
                         | sed -E 's/.*"([^"]+)"/\1/'
                       grep -oE 'ShellSettings\.[a-zA-Z0-9_]+[[:space:]]*=[^=]' "$sec_file" \

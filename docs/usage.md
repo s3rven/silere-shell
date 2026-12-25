@@ -38,20 +38,20 @@ other keybind can run `silere menu`.
 | Battery | Charge, power modes, the last day's charge and the battery details | | | | Time left or charging state |
 | Script indicators | Run the script's click action, if set | | | | Shown only while a script has set one with `silere indicator set` |
 | Package updates | The pending packages, with Check and Update | Check again | | | Status, or why the last check failed |
-| Shell update | Settings › System › Overview | | | | |
+| Shell update | Settings › Overview | | | | |
 | Tray | The app's menu or window | Its menu, with Hide from bar | The app's secondary action | Passed to the app | App name, unless widgets are compact |
 
-- Settings › Widgets › Show & order picks the widgets and their order; click a widget's row for its options. What
+- Settings › Widgets picks the widgets and their order; click a widget's row for its options. What
   clicks do, at the foot of that page, has this table's first four columns. The
   window title, Bluetooth, keyboard layout and package update widgets start off. The microphone appears while an app is listening. On a laptop the battery hides while
   plugged in (Hide while plugged in, under its row); on a desktop it shows only while a wireless mouse or keyboard
   runs low, and names it.
 - When only Flatpaks are pending, Update runs Flatpak.
-- A tray app you hide with Hide from bar comes back under Settings › Widgets › Show & order, in the tray's list.
-- With Collapse tray on (the System tray row in Settings › Widgets › Show & order), the tray is an arrow until you rest the pointer on it; its icons
+- A tray app you hide with Hide from bar comes back under Settings › Widgets, in the tray's list.
+- With Collapse tray on (the System tray row in Settings › Widgets), the tray is an arrow until you rest the pointer on it; its icons
   stay out while the pointer is on that part of the bar or one of their menus is open. Pin to bar, in an app's tray
   menu, keeps that app's icon beside the arrow.
-- Hover a widget for the detail in the table's last column. With Reveal values on hover (Settings › Bar › Layout,
+- Hover a widget for the detail in the table's last column. With Reveal values on hover (Settings › Bar,
   on by default), plain readings such as the volume and battery percentages also wait for the pointer; turn it
   off to show them all the time, and the clock's date, the tray's app names and the workspace numbers no longer
   peek out on hover. A battery that runs low, or a Bluetooth device at 20% or less, always shows its number, and a
@@ -61,11 +61,11 @@ other keybind can run `silere menu`.
   workspace (Hyprland), make it fullscreen, copy its app ID for a window rule, or close it. On Sway and other
   compositors besides Hyprland and niri it has fullscreen, the app ID and close, and a workspace's middle-click does
   nothing.
-- A battery on its own power warns when it gets low (Low below, under Settings › Feedback › Alerts), again at half that,
+- A battery on its own power warns when it gets low (Low below, under Settings › OSD & alerts), again at half that,
   and once more at 5%. Each says how long is left, and the one at 5% also says whether the computer is about to turn
   off or go to sleep.
 - Amber or red marks a problem: a system reading that stays high, or a Bluetooth device at 20% or less.
-- Among the workspaces, rings are empty and dots have windows. Settings › Widgets › Workspaces adds app icons
+- Among the workspaces, rings are empty and dots have windows. Settings › Workspaces adds app icons
   and numbers; with icons on, `+N` counts the extra apps and an amber underline marks a window that wants you. An
   arrow points to such a window on another page of workspaces, in the scratchpad, or on a monitor whose bar is
   off. On Hyprland, a submap you enter shows its name after the workspaces; click it to leave. With two screens,
@@ -73,15 +73,15 @@ other keybind can run `silere menu`.
 - A workspace turns the accent colour when a notification comes from a window there, until you go and look or dismiss the
   notification. With app icons on, a dot sits under them instead. Silere marks one only when it knows which window it
   was; of several windows of one app, that is the one whose title the notification repeats. Notification mark, under
-  Settings › Widgets › Workspaces, turns it off.
+  Settings › Workspaces, turns it off.
 - On Hyprland, rest the pointer on another workspace to see its windows beside the bar, and move along the strip to
   look through the rest. It is a still picture, taken as it opens. It stays away while you share your screen or use
   Presentation Mode, and a window with Hyprland's `no_screen_share` rule keeps its content hidden. Where Hyprland's
   `enforce_permissions` is on, it draws each window's outline and app icon instead, so it never brings up a
-  permission prompt. Preview on hover, under Settings › Widgets › Workspaces, turns it off.
+  permission prompt. Preview on hover, under Settings › Workspaces, turns it off.
 - A crowded bar shortens window and media titles first. Compact widgets and Auto tighten under
-  Settings › Bar › Spacing set the density.
-- The bar can also run down the left or right edge (Settings › Bar › Layout › Position). The clock stacks hours over
+  Settings › Bar set the density.
+- The bar can also run down the left or right edge (Settings › Bar › Position). The clock stacks hours over
   minutes, with seconds and AM or PM under them when those are on; middle-click it for seconds. Short readings appear
   under their icons. Hover a widget for the rest, beside the bar: a tray icon's app, a script indicator's text, a
   submap's name, the date and whatever the clock's one mark leaves out. The system monitor's icon takes the colour of
@@ -110,7 +110,7 @@ other keybind can run `silere menu`.
 
 The bar never takes the keyboard, so tray menus open from a keybind: `silere tray` opens the first app's menu.
 Right or Enter opens a submenu, Left or Escape leaves it, and Left and Right on the top level move between apps.
-In Settings › Widgets › Show & order, Tab to a widget's ⋮ grip and press Up or Down to move it.
+In Settings › Widgets, Tab to a widget's ⋮ grip and press Up or Down to move it.
 
 ## Notifications
 
@@ -122,7 +122,7 @@ In Settings › Widgets › Show & order, Tab to a widget's ⋮ grip and press U
 | Hover a card | Show the whole message, and the earlier ones in a group |
 
 Messages from the same app and sender share one card, unless each has buttons of its own; Group conversations, under
-Settings › Feedback › Notifications, turns that off. Where the sender takes replies, Reply
+Settings › Notifications, turns that off. Where the sender takes replies, Reply
 opens a field on the card. A message that carries a login code offers to copy it.
 Hovering or focusing a card pauses its timeout, and every timeout waits while a panel is open. A notification that arrives while you are away from the
 keyboard and pointer waits for you to come back, unless a video or a web browser is playing.
@@ -142,7 +142,7 @@ keyboard and pointer waits for you to come back, unless a video or a web browser
 
 What came while popups were held back or you were away has a dot, and the first heading counts it, until you close the
 menu. Search ignores case and accents (`cafe` finds `Café`), and Search all apps widens a search that found nothing in
-one app. A notification repeated word for word keeps one row. Keep history for, under Settings › Feedback › History,
+one app. A notification repeated word for word keeps one row. Keep history for, under Settings › Notifications,
 drops entries older than a day, a week or a month. When history is full, the app with the most entries loses its
 oldest one first.
 
@@ -150,9 +150,9 @@ oldest one first.
 
 | To | Use |
 |---|---|
-| Hold back one app | Popups › Muted on its history page. Its popups go straight to history. Undo it there or under Apps in Settings › Feedback › History. |
+| Hold back one app | Popups › Muted on its history page. Its popups go straight to history. Undo it there or under Apps in Settings › Notifications. |
 | Let one app through | Popups › Always on its history page. Its popups show through Do Not Disturb, quiet hours, fullscreen windows and calls, but never on a shared screen or in Presentation Mode. |
-| Hold back everything | Do Not Disturb in Home or Quick actions, or `silere toggle dnd`. It can end after an hour or when quiet hours end, and Scheduled Do Not Disturb in Settings › Feedback › Notifications sets quiet hours. Let critical through decides whether critical ones still show. |
+| Hold back everything | Do Not Disturb in Home or Quick actions, or `silere toggle dnd`. It can end after an hour or when quiet hours end, and Scheduled Do Not Disturb in Settings › Notifications sets quiet hours. Let critical through decides whether critical ones still show. |
 | Let popups through during this quiet period | Pause quiet hours, in Quick actions, Do Not Disturb's options in Home, or the band at the top of notification history. The pause ends with the current quiet period; Resume quiet hours ends it early. |
 | Dismiss the popups at once | Dismiss all, shown with two or more popups, or `silere dismiss all`. History keeps them. |
 | Hide content while presenting | Presentation Mode, in Quick actions or Do Not Disturb's options. It hides every notification's content, critical ones included, and keeps the screen awake until you turn it off. |
@@ -194,8 +194,8 @@ that need a PIN, and Controller picks one of several Bluetooth adapters.
 |---|---|
 | Volume | Expand it for Output, Input and per-app volume. With two or more outputs, the arrow beside an app's slider sends that app to another one (needs `pw-metadata`, part of PipeWire). A Bluetooth headset gets Listening and Calls modes (needs `wpctl` and `pw-dump`). |
 | Test microphone | Under Volume › Input, start the level meter and speak into the selected microphone. It stops when you leave Input, mute the microphone, or select a different one. |
-| Brightness | Expand it to pick one of several backlights, or set Brightness display under Settings › System › Devices. |
-| External monitors | Turn on External brightness under Settings › System › Devices; it needs `ddcutil` and DDC/CI switched on in the monitor's menu. The bar's brightness widget then steps every enabled display from its own level, and Home has a slider for each. |
+| Brightness | Expand it to pick one of several backlights, or set Brightness display under Settings › Devices. |
+| External monitors | Turn on External brightness under Settings › Devices; it needs `ddcutil` and DDC/CI switched on in the monitor's menu. The bar's brightness widget then steps every enabled display from its own level, and Home has a slider for each. |
 | Keyboard light | Appears when UPower exposes one. |
 | CPU, memory and disk | The CPU row names the busiest process while the CPU is busy. Click CPU or memory to list what uses the most, refreshed every two seconds, with your system monitor a row below; click disk to list your filesystems. Click a process for End, which asks every process under that name to quit; one still listed after that offers Force quit. The list keeps its order while a row is open. Silere and the compositor have no End. |
 | Battery | Click it for the last 24 hours of charge (plugged-in time shaded, from UPower's history; needs `busctl`), health, stored energy and power draw, per battery or UPS. In the bar's battery dropdown, on battery, Busiest app names what keeps the processor busy; click it for the list, where a click on a program offers End. |
@@ -226,9 +226,9 @@ A track you pause from the bar, Now Playing or `silere media play-pause` stays o
 elsewhere folds away after 15 seconds. When Bluetooth or USB headphones disconnect or run flat, Silere pauses
 the player instead of letting it carry on through the speakers, and that track stays on the bar too; switching
 outputs yourself never pauses. Pause
-when headphones disconnect, under Settings › Widgets › Media, turns that off. The headphone jack isn't covered.
+when headphones disconnect, under Settings › Media, turns that off. The headphone jack isn't covered.
 
-The Audio visualizer under Settings › Widgets › Media needs Cava. On a side bar it runs down the bar's middle, or
+The Audio visualizer under Settings › Media needs Cava. On a side bar it runs down the bar's middle, or
 along its inner edge with Edge under Position.
 If it fails, Media settings says so, and Retry
 visualizer starts it again once Cava and PipeWire are fixed.
@@ -238,7 +238,7 @@ visualizer starts it again once Cava and PipeWire are fixed.
 Scroll, or press Page Up or Page Down, to change the month; Shift with a page key jumps a year. Home or a click
 on the header returns to today, and a date from the next or previous month takes you there. On a short display,
 scrolling moves through the calendar and forecast instead, and the arrow buttons change the month. Week start,
-week numbers and weather are under Settings › Widgets › Clock.
+week numbers and weather are under Settings › Clock.
 
 With khal set up, the calendar marks days with events and lists the events for the day you pick. Until you pick one, it
 shows today, or on a free day the next one with something on it.
@@ -256,7 +256,7 @@ it to retry.
 Most changes apply at once. Only values that differ from the defaults are saved, in
 `~/.config/silere-shell/settings.json`, and a dot beside a page marks one you changed. Edits to the file apply
 when you save it. A value Silere can't use, or a key it doesn't know, stays at its default and is named in
-`silere log`; Silere's next save drops it. A file you write from scratch needs `"__version": 9` in it, or Silere takes it
+`silere log`; Silere's next save drops it. A file you write from scratch needs `"__version": 10` in it, or Silere takes it
 for one from an old release and keeps that release's bar.
 
 To set the defaults themselves, as a configuration manager does, write them to
@@ -264,33 +264,29 @@ To set the defaults themselves, as a configuration manager does, write them to
 at start and never writes it: `settings.json` then keeps only what differs from it, and a reset goes back to it.
 `silere settings export` and `import` [take your settings to another computer](scripting.md#moving-your-settings).
 
-| Group | Page | Covers |
-|---|---|---|
-| Appearance | Theme | Looks, colours, opacity, blur and shadows |
-| | Interface | Text, scale and accessibility |
-| Bar | Layout | Position, size, shape and hover |
-| | Underline | Line and event glow |
-| | Spacing | Gaps and dividers |
-| Widgets | Show & order | Choose and reorder bar widgets, and each one's options |
-| | Workspaces | Markers, labels and app icons |
-| | Clock | Date, time, calendar and weather |
-| | Media | Track details and visualizer |
-| Feedback | Notifications | Popups and quiet hours |
-| | History | Saved notifications and app rules |
-| | OSD | Volume and brightness feedback |
-| | Alerts | Battery and temperature limits |
-| System | Overview | Updates, diagnostics and recovery |
-| | Devices | Displays, lighting, Bluetooth, programs and default apps |
-| | Keybinds | Hyprland's shortcuts and what each does, and lines for Silere's own on Hyprland and niri |
+| Page | Covers |
+|---|---|
+| Theme | Looks, colours, opacity, blur and shadows |
+| Interface | Text, scale and accessibility |
+| Bar | Position, shape, hover, spacing, dividers and the line along its edge |
+| Widgets | Choose and reorder bar widgets, and each one's options |
+| Workspaces | Markers, labels and app icons |
+| Clock | Date, time, calendar and weather |
+| Media | Track details and visualizer |
+| Notifications | Popups, quiet hours, history and app rules |
+| OSD & alerts | Volume and brightness feedback, battery and temperature limits |
+| Devices | Displays, lighting, Bluetooth, programs and default apps |
+| Keybinds | Hyprland's shortcuts and what each does, and lines for Silere's own on Hyprland and niri |
+| Overview | Updates, diagnostics and recovery |
 
-Ctrl+F, or the search icon beside the page title, finds a setting by its name, an everyday word (`zoom`,
+Start typing, press Ctrl+F, or click Search beside the page title. It finds a setting by its name, an everyday word (`zoom`,
 `night light`) or its config key (`notifHistoryDays`), and copes with common typos. Enter opens the top result and puts the keyboard on it.
 On a narrow display, Sections in the header opens the page list.
 
 ### Looks
 
 A look is the bar's shape, its surfaces and the menu's corners in one choice: Current look, at the top of Settings ›
-Appearance › Theme. Silere (the defaults), Docked, Glass and Sharp leave your accent and its source alone, and it reads
+Theme. Silere (the defaults), Docked, Glass and Sharp leave your accent and its source alone, and it reads
 Custom once you have tuned something since. Save this look keeps how Silere looks now, colours included, under a name
 you type; with a saved look in use, the same row removes it. Previous is the last look of your own you had not saved,
 kept when you switch away from it or restore the defaults.
@@ -301,20 +297,20 @@ terminal or a keybind.
 
 ### Colours
 
-Under Settings › Appearance › Theme, the source is Neutral, a dark theme with an accent you pick, or Wallpaper,
+Under Settings › Theme, the source is Neutral, a dark theme with an accent you pick, or Wallpaper,
 the palette Matugen writes from your wallpaper ([setup](install.md#matugen)). Neutral's Auto accent also takes
 the wallpaper's accent. `silere theme <image>` sets the neutral accent from a picture instead.
 
 ### Displays
 
-With more than one screen, Settings › System › Devices chooses which displays have a bar and where popups and
+With more than one screen, Settings › Devices chooses which displays have a bar and where popups and
 the OSD appear. A laptop's own screen is listed as the built-in display, any other by its model and connector,
 as in `<model> · DP-2`. A display Silere can tell apart by model and serial keeps its choices across dock
 changes; otherwise they stay with the connector.
 
 ### Screen lock
 
-Under Settings › System › Devices, pick an installed lock program or Custom command, then press Enter or Save.
+Under Settings › Devices, pick an installed lock program or Custom command, then press Enter or Save.
 A custom command runs without a shell: quote arguments with spaces, use absolute paths instead of `~`, and use a
 script for pipes or variables. An empty command turns the Lock action off. Lock & sleep suspends only after the
 session reports it is locked; for a lid close, set your idle daemon to lock before sleep
@@ -322,7 +318,7 @@ session reports it is locked; for a lid close, set your idle daemon to lock befo
 
 ### Default apps
 
-Under Settings › System › Devices, choose the app that opens web links, email links, folders, images, video, music,
+Under Settings › Devices, choose the app that opens web links, email links, folders, images, video, music,
 PDFs, text files and archives. A row shows once two or more installed apps say they can. A pick covers every file type
 of that kind the app opens, and goes into `~/.config/mimeapps.list`, the file `xdg-open` and most apps read, so it
 holds without Silere and Restore default settings leaves it alone. Needs `xdg-utils`.
@@ -330,7 +326,7 @@ holds without Silere and Restore default settings leaves it alone. Needs `xdg-ut
 ### Resetting
 
 Delete a key from `settings.json` to reset one setting, or use Restore default settings in
-Settings › System › Overview for all of them; Undo restore puts them back. Wallpaper colours, your
+Settings › Overview for all of them; Undo restore puts them back. Wallpaper colours, your
 looks and the newest 20 notifications are kept. When the menu won't open, reset from a terminal:
 
 ```bash
@@ -342,11 +338,11 @@ silere reset --undo             # put back what the last reset replaced
 
 A settings file that won't parse is saved aside, not discarded. A reset leaves hooks, the Matugen palette,
 autostart and the service alone. To reset by hand, stop Silere, back up `settings.json`, replace its contents
-with `{ "__version": 9 }` and start Silere again.
+with `{ "__version": 10 }` and start Silere again.
 
 ## Updates and diagnostics
 
-Settings › System › Overview checks for releases, shows their notes and installs them; from a terminal,
+Settings › Overview checks for releases, shows their notes and installs them; from a terminal,
 `silere update` checks and `silere update --apply` installs ([updates and recovery](updates.md)). Device checks
 in Overview show audio, lighting and radio state with fixes, and Copy diagnostic report collects versions, tools
 and device states without names, addresses or serials. `silere doctor --json` prints the same report in a

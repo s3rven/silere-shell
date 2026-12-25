@@ -17,7 +17,7 @@ var rows = [
     ["battery", "Charge, power modes, the last day's charge and the battery details", "", "", ""],
     ["indicators", "Run the script's click action, if set", "", "", ""],
     ["updates", "The pending packages, with Check and Update", "Check again", "", ""],
-    ["shellUpdate", "Settings › System › Overview", "", "", ""],
+    ["shellUpdate", "Settings › Overview", "", "", ""],
     ["tray", "The app's menu or window", "Its menu, with Hide from bar", "The app's secondary action", "Passed to the app"]
 ]
 var verbs = ["Click", "Right-click", "Middle-click", "Scroll"]

@@ -79,10 +79,8 @@ Item {
         const previousSection = MenuState.settingsSection
         const previousScale = ShellSettings.uiScale
         const previousMotion = ShellSettings.reduceMotion
-        const previousPinned = ShellSettings.settingsNavPinned
         ShellSettings.reduceMotion = true
         ShellSettings.uiScale = ShellSettings.schemaFor("uiScale").max
-        ShellSettings.settingsNavPinned = false
         panel.win = { screen: null, width: 480, height: 640 }
         MenuState.setSettingsSection("theme")
         MenuState.selectTab(MenuState.settingsTab)
@@ -121,11 +119,9 @@ Item {
                 "Escape closes the narrow drawer and keeps Settings open")
 
             sections.Accessible.pressAction()
-            const group = waitForControl("Widgets", Accessible.Button)
-            if (group) group.Accessible.pressAction()
             const clock = waitForControl("Clock", Accessible.PageTab)
             root._check(clock !== null && panel._settingsNavOverlay && MenuState.settingsSection === "theme",
-                "opening a group in the narrow drawer waits for a specific section to be chosen")
+                "the narrow drawer lists every page and waits for one to be chosen")
             if (clock) clock.Accessible.pressAction()
             root._check(MenuState.settingsSection === "clock" && !panel._settingsNavOverlay
                     && panel.pageLayoutW === paneWidth,
@@ -141,7 +137,7 @@ Item {
         {
             // Tab reads the columns left to right: the rail's buttons, then the section list beside them. Qt's Tab chain
             // is the item tree depth first, in declaration order, and the probe's unmapped window has no chain to walk.
-            // Any section stands for the list: only the open group's are built, and the drawer checks above leave Clock open
+            // Any page stands for the list
             const isLeaf = it => it.Accessible.role === Accessible.PageTab && it.objectName === "settings-section"
             for (let i = 0; !root._find(panel, isLeaf) && i < 500; i++) input.wait(10)
             const order = []
@@ -157,7 +153,6 @@ Item {
         MenuState.selectTab(previousTab)
         MenuState.setSettingsSection(previousSection)
         panel.win = savedWin
-        ShellSettings.settingsNavPinned = previousPinned
         ShellSettings.uiScale = previousScale
         ShellSettings.reduceMotion = previousMotion
     }

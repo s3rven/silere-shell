@@ -9,7 +9,7 @@ Column {
 
     readonly property int _chipW: Math.max(_position.naturalChipWidth, _height.naturalChipWidth)
 
-    SectionLabel { label: "BAR"; first: true }
+    SectionLabel { label: "POSITION & SHAPE"; first: true }
     SettingsCard {
         ChoiceChipRow {
             id: _position
@@ -48,10 +48,6 @@ Column {
                     ? Metrics.barHeight / 2 : Metrics.barRowHeight / 2) ? "Round"
                 : ShellSettings.barRadius + "px"
         }
-    }
-
-    SectionLabel { label: "FLOATING" }
-    SettingsCard {
         ToggleRow {
             glyph: "󰖲"; label: "Floating bar"
             key: "barFloating"

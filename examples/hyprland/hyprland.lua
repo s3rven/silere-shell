@@ -87,7 +87,7 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + mouse:272",  hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273",  hl.dsp.window.resize(), { mouse = true })
 
--- Silere. Hyprland lists a Lua bind without its command, so Settings › System › Keybinds knows these by their
+-- Silere. Hyprland lists a Lua bind without its command, so Settings › Keybinds knows these by their
 -- descriptions; keep them as they are. The menu and the tray are global shortcuts: a press starts no process
 local function shell(keys, words, description, opts)
     opts = opts or {}

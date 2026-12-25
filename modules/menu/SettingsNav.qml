@@ -14,7 +14,6 @@ Item {
     readonly property bool compact: width < 132
 
     signal currentPageRetapped()
-    signal groupToggled()
     signal dismissRequested()
     // the left arrow from a docked list goes back to the rail, as the right one came in
     signal railRequested()
@@ -24,245 +23,63 @@ Item {
         return true
     }
 
-    // pinned mode never assigns _expandedGroup, so it stays bound to the selected section's group
-    property int _expandedGroup: _activeGroup
-    readonly property bool allExpanded: ShellSettings.settingsNavPinned
-    property var _collapsed: ({})
-    function _isExpanded(index: int): bool {
-        return root.allExpanded ? root._collapsed[index] !== true
-                                : index === root._expandedGroup
-    }
-    function _setCollapsed(index: int, on: bool): void {
-        const next = {}
-        for (const k in root._collapsed) if (root._collapsed[k]) next[k] = true
-        if (on) next[index] = true
-        else delete next[index]
-        root._collapsed = next
-    }
+    readonly property int _rowH:     Metrics.rowHeightFor(28)
+    readonly property int _rowGap:   2
+    readonly property int _groupGap: 10
+    readonly property int _navBottom: 8
 
-    implicitHeight: _navContentHeight()
-
-    readonly property int _navTop:      _nav.listTop
-    readonly property int _navBottom:    8
-    readonly property int _groupH:      Metrics.rowHeightFor(28)
-    readonly property int _groupGap:     6
-    readonly property int _childrenPad:  2
-    readonly property int _navRowH:     Metrics.rowHeightFor(28)
-    readonly property int _navRowGap:    1
-
-    function _leaves(it): var {
-        return it.children ? it.children : [it]
-    }
-
-    // every section once, with its group and row: the lookups below read this instead of walking the tree
-    readonly property var _flatLeaves: {
+    // every page in the order shown, with the space above it: a group is told by the gap before it
+    readonly property var _pages: {
         const out = []
-        const tree = MenuState.settingsTree
-        for (let g = 0; g < tree.length; g++) {
-            const leaves = root._leaves(tree[g])
-            for (let j = 0; j < leaves.length; j++)
-                out.push({ group: g, row: j, section: leaves[j].section })
+        let y = 0
+        for (const group of MenuState.settingsTree) {
+            const leaves = group.children || [group]
+            for (let i = 0; i < leaves.length; i++) {
+                if (out.length > 0) y += i === 0 ? root._groupGap : root._rowGap
+                out.push({ section: leaves[i].section, label: leaves[i].label, glyph: leaves[i].glyph ?? "", y: y })
+                y += root._rowH
+            }
         }
         return out
     }
-    function _leafOf(section: string): var {
-        return root._flatLeaves.find(leaf => leaf.section === section) ?? null
-    }
-    function _groupIndexForSection(section: string): int {
-        return root._leafOf(section)?.group ?? -1
-    }
-    readonly property int _activeOrdinal: root._flatLeaves.findIndex(
-        leaf => leaf.section === MenuState.settingsSection)
-    readonly property int _activeGroup: root._activeOrdinal >= 0 ? root._flatLeaves[root._activeOrdinal].group : -1
-    readonly property bool _selectionShown: root._activeGroup >= 0 && root._isExpanded(root._activeGroup)
-    property int _groupItemsVersion: 0
+    readonly property int _activeIndex: root._pages.findIndex(page => page.section === MenuState.settingsSection)
 
-    // a row's top inside its open group
-    function _rowOffset(row: int): real {
-        return root._groupH + root._childrenPad + row * (root._navRowH + root._navRowGap)
-    }
-    function _leafTop(ordinal: int): real {
-        // a fresh drawer knows its section before the repeater builds that group, so fall back to computed geometry
-        void root._groupItemsVersion
-        const leaf = root._flatLeaves[ordinal]
-        if (!leaf) return root._navTop
-        const grp = _groupRepeater.itemAt(leaf.group)
-        return (grp ? _groupColumn.y + grp.y : root._groupY(leaf.group)) + root._rowOffset(leaf.row)
-    }
+    implicitHeight: _nav.listTop + (root._pages[root._pages.length - 1]?.y ?? 0) + root._rowH + root._navBottom
+
+    // between two rows while the selection glides from one to the other
     function _slotTop(slot: real): real {
-        const s = Math.max(0, Math.min(root._flatLeaves.length - 1, slot))
-        const lo = Math.floor(s)
-        const a = root._leafTop(lo)
-        return a + (root._leafTop(Math.ceil(s)) - a) * (s - lo)
+        const s = Math.max(0, Math.min(root._pages.length - 1, slot))
+        const a = root._pages[Math.floor(s)].y
+        return a + (root._pages[Math.ceil(s)].y - a) * (s - Math.floor(s))
     }
 
-    function _groupModified(it): bool {
-        const leaves = root._leaves(it)
-        for (let i = 0; i < leaves.length; i++) {
-            if (ShellSettings.modifiedSections[leaves[i].section] === true) return true
-        }
-        return false
+    function _revealSelection(): void {
+        if (!root.active || root._activeIndex < 0) return
+        const y = _nav.listTop + root._pages[root._activeIndex].y
+        _nav.reveal(y, y + root._rowH)
     }
 
-    function _groupFinalHeight(index: int, it): real {
-        if (!root._isExpanded(index)) return root._groupH
-        const leaves = root._leaves(it)
-        return root._groupH + root._childrenPad * 2
-            + leaves.length * root._navRowH
-            + Math.max(0, leaves.length - 1) * root._navRowGap
-    }
-
-    function _groupY(index: int): real {
-        const tree = MenuState.settingsTree
-        let y = root._navTop
-        for (let i = 0; i < index; i++)
-            y += root._groupFinalHeight(i, tree[i]) + root._groupGap
-        return y
-    }
-
-    function _navContentHeight(): real {
-        const groups = MenuState.settingsTree.length
-        return root._groupY(groups) - (groups > 0 ? root._groupGap : 0) + root._navBottom
-    }
-
-    // where a section's row lands once the groups settle: the group's header while it is folded
-    function _sectionRowY(section: string): real {
-        const leaf = root._leafOf(section)
-        if (!leaf) return root._navTop
-        const groupTop = root._groupY(leaf.group)
-        return root._isExpanded(leaf.group) ? groupTop + root._rowOffset(leaf.row) : groupTop
-    }
-
-    function _scrollToSelection(): void {
-        if (!root.active) return
-        const y = root._sectionRowY(MenuState.settingsSection)
-        _nav.reveal(y, y + root._navRowH)
-    }
-
-    function _scrollToGroup(index: int): void {
-        if (!root.active || index < 0) return
-        const tree = MenuState.settingsTree
-        if (index >= tree.length) return
-        const y = root._groupY(index)
-        _nav.reveal(y, y + root._groupFinalHeight(index, tree[index]))
-    }
-
-    function _settleTo(index: int): void {
-        root._settleGroup = index
-        _disclosureSettle.restart()
-    }
-
-    function _syncExpansionMode(keepGroupsOpen: bool, section: string): void {
-        root.groupToggled()
-        if (!keepGroupsOpen)
-            root._expandedGroup = root._groupIndexForSection(section)
-        // the mode changes every group's height at once. Let the panel follow that disclosure and reveal the selected leaf after the rows settle
-        root._settleGroup = -1
-        _disclosureSettle.restart()
-    }
-
-    function _toggleGroup(index: int): void {
-        // arm the outer panel before the final-height binding changes
-        root.groupToggled()
-        if (root.allExpanded) {
-            const collapsing = root._isExpanded(index)
-            root._setCollapsed(index, collapsing)
-            root._settleTo(index)
-            return
-        }
-        const opening = root._expandedGroup !== index
-        root._expandedGroup = opening ? index : -1
-        root._settleTo(opening ? index : -1)
-
-        if (opening && !root.overlay && root._activeGroup !== index) {
-            const leaves = root._leaves(MenuState.settingsTree[index])
-            if (leaves.length > 0) root._activateSection(leaves[0].section)
-        }
-    }
-
-    function _activateSection(section: string): void {
+    function _pick(section: string): void {
         const retapped = MenuState.settingsSection === section
         MenuState.setSettingsSection(section)
         if (retapped) root.currentPageRetapped()
-    }
-
-    function _pickSection(section: string): void {
-        root._activateSection(section)
         if (root.overlay) root.dismissRequested()
     }
 
     function focusCurrentSection(): void {
-        const group = _groupRepeater.itemAt(root._groupIndexForSection(MenuState.settingsSection))
-        if (group) group.focusSection(MenuState.settingsSection)
-        root._scrollToSelection()
+        const row = _rows.itemAt(Math.max(0, root._activeIndex))
+        if (row) row.forceActiveFocus(Qt.TabFocusReason)
+        root._revealSelection()
     }
 
-    property int _settleGroup: -1
-    property int _pendingRevealGroup: -1
-
-    function _queueReveal(index: int): void {
-        // keep an explicit group target once one is queued. Viewport resize
-        // notifications continue throughout the outer panel animation; replacing
-        // it with the selected-row fallback on every frame caused a second scroll
-        if (index >= 0 || !_resizeSettle.running)
-            root._pendingRevealGroup = index
-        _resizeSettle.restart()
-    }
-
+    Component.onCompleted: _settle.restart()
+    onActiveChanged: root.active ? _settle.restart() : _settle.stop()
+    on_ActiveIndexChanged: _settle.restart()
+    // the outer panel resizes over several frames: reveal once it rests
     Timer {
-        id: _disclosureSettle
-        interval: Motion.medium
-        // queue the reveal after the disclosure, then let _resizeSettle debounce any remaining outer-panel height frames
-        onTriggered: root._queueReveal(root._settleGroup)
-    }
-
-    Timer {
-        id: _resizeSettle
+        id: _settle
         interval: ShellSettings.reduceMotion ? 0 : 50
-        onTriggered: {
-            const group = root._pendingRevealGroup
-            root._pendingRevealGroup = -1
-            if (group >= 0) root._scrollToGroup(group)
-            else root._scrollToSelection()
-        }
-    }
-
-    // read at the point of use: from the section's change handler, _activeGroup may not have caught up yet
-    function _selectGroupAndScroll(): void {
-        const selectedGroup = root._groupIndexForSection(MenuState.settingsSection)
-        // a section can be selected from the page side; never leave it hidden in a collapsed group
-        if (selectedGroup < 0 || root._isExpanded(selectedGroup)) {
-            root._queueReveal(-1)
-            return
-        }
-        root.groupToggled()
-        if (root.allExpanded) root._setCollapsed(selectedGroup, false)
-        else root._expandedGroup = selectedGroup
-        root._settleTo(selectedGroup)
-    }
-
-    Component.onCompleted: if (root.active) root._queueReveal(-1)
-    onActiveChanged: {
-        if (!active) {
-            _disclosureSettle.stop()
-            _resizeSettle.stop()
-            return
-        }
-        root._selectGroupAndScroll()
-    }
-
-    Connections {
-        target: MenuState
-        function onSettingsSectionChanged() {
-            if (root.active) root._selectGroupAndScroll()
-        }
-    }
-    Connections {
-        target: ShellSettings
-        function onSettingsNavPinnedChanged() {
-            root._syncExpansionMode(
-                ShellSettings.settingsNavPinned, MenuState.settingsSection)
-        }
+        onTriggered: root._revealSelection()
     }
 
     NavDrawerScroll {
@@ -272,275 +89,103 @@ Item {
         closeLabel: root.overlay ? "Close settings sections" : ""
         onCloseRequested: root.dismissRequested()
         contentHeight: root.implicitHeight
-        onViewportResized: if (root.active) root._queueReveal(-1)
+        onViewportResized: if (root.active) _settle.restart()
 
-        RailSelection {
-            id: _selection
-            x: _groupColumn.x
-            width: _groupColumn.width
-            index: root._activeOrdinal
-            rowHeight: root._navRowH
-            rowTop: root._slotTop(_selection.slot)
-            shown: root.active && root._selectionShown
-        }
-
-        Column {
-            id: _groupColumn
+        Item {
+            id: _list
             x: 6
-            y: root._navTop
+            y: _nav.listTop
             width: parent.width - 12
-            spacing: root._groupGap
+
+            RailSelection {
+                id: _selection
+                width: _list.width
+                index: root._activeIndex
+                rowHeight: root._rowH
+                rowTop: root._slotTop(_selection.slot)
+                shown: root.active
+            }
 
             Repeater {
-                id: _groupRepeater
-                model: MenuState.settingsTree
-                onItemAdded: root._groupItemsVersion++
+                id: _rows
+                model: root._pages
 
-                delegate: Item {
-                    id: _grp
+                delegate: Rectangle {
+                    id: _row
 
-                    required property int index
                     required property var modelData
+                    objectName: "settings-section"
+                    readonly property bool active: MenuState.settingsSection === modelData.section
+                    readonly property bool showDot: ShellSettings.modifiedSections[modelData.section] === true
+                    y: modelData.y
+                    width: _list.width
+                    height: root._rowH
+                    enabled: root.active
+                    radius: Theme.radiusInline
+                    antialiasing: true
+                    // the gliding selection underneath carries the resting fill and outline
+                    color: _row.active
+                        ? Theme.withAlpha(Theme.accent, _tap.pressed ? 0.09 : _hover.hovered ? 0.04 : 0)
+                        : _tap.pressed ? Theme.withAlpha(Theme.accent, 0.12)
+                        : _hover.hovered ? Theme.withAlpha(Theme.text, 0.042) : "transparent"
+                    ColorFade on color {}
 
-                    readonly property var leaves: root._leaves(modelData)
-                    readonly property bool expanded: root._isExpanded(index)
-                    readonly property bool groupActive: root._activeGroup === index
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: _row.modelData.label
+                    Accessible.description: _row.showDot ? "Changed from its defaults" : ""
+                    Accessible.focusable: true
+                    Accessible.selected: _row.active
+                    Accessible.onPressAction: root._pick(_row.modelData.section)
+                    KeyboardFocus { listNavigation: true; onActivated: root._pick(_row.modelData.section) }
+                    Keys.onLeftPressed: event => event.accepted = root.backToRail()
+                    FocusScroll { enabled: root.overlay }
 
-                    function focusSection(section: string): void {
-                        const leaf = _leafRepeater.itemAt(root._leafOf(section)?.row ?? -1)
-                        const target = expanded && leaf ? leaf : _grpHeader
-                        target.forceActiveFocus(Qt.TabFocusReason)
-                    }
+                    HoverHandler { id: _hover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { id: _tap; onTapped: root._pick(_row.modelData.section) }
 
-                    width: _groupColumn.width
-                    height: _grpHeader.height + _leafBox.height
-
-                    Rectangle {
-                        id: _grpHeader
-                        width: parent.width
-                        height: root._groupH
-                        radius: Theme.radiusInline
-                        antialiasing: true
-                        // folded, the header carries the selection's marking, and hover brightens it instead of replacing it
-                        readonly property bool marked: _grp.groupActive && !_grp.expanded
-                        color: _grpHeader.marked
-                            ? Theme.blend(Theme.menuControl, Theme.accent,
-                                ShellSettings.highContrast
-                                    ? (_headerTap.pressed ? 0.30 : _headerHover.hovered ? 0.24 : 0.16)
-                                    : (_headerTap.pressed ? 0.22 : _headerHover.hovered ? 0.17 : 0.10))
-                            : _headerTap.pressed ? Theme.withAlpha(Theme.accent, 0.12)
-                            : _headerHover.hovered ? Theme.withAlpha(Theme.text, 0.035) : "transparent"
-
-                        Accessible.role: Accessible.Button
-                        Accessible.name: _grp.modelData.label
-                        Accessible.description: _grp.expanded ? "Expanded" : "Collapsed"
-                        Accessible.focusable: true
-                        Accessible.selected: _grp.groupActive && !_grp.expanded
-                        Accessible.onPressAction: root._toggleGroup(_grp.index)
-                        KeyboardFocus { listNavigation: true; onActivated: root._toggleGroup(_grp.index) }
-                        Keys.onLeftPressed: event => event.accepted = root.backToRail()
-                        FocusScroll { enabled: root.overlay }
-
-                        HoverHandler {
-                            id: _headerHover
-                            cursorShape: Qt.PointingHandCursor
-                        }
-                        TapHandler {
-                            id: _headerTap
-                            onTapped: root._toggleGroup(_grp.index)
-                        }
-
+                    ShellText {
+                        id: _glyph
+                        visible: !root.compact
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        // the rail cap is fixed while the label grows with uiScale, so the slot beside it has to give the type its width back
+                        width: Metrics.iconCellFor(font.pixelSize)
+                        horizontalAlignment: Text.AlignHCenter
+                        text: _row.modelData.glyph
+                        color: _row.active
+                            ? Theme.mix(Theme.accentInk, Theme.text, 0.10)
+                            : Theme.withAlpha(Theme.subtext, _hover.hovered ? 1.0 : 0.88)
+                        font.pixelSize: Settings.fontSize + 1
                         ColorFade on color {}
-
-                        // group glyphs repeated their first child's; text headers separate the tiers
-                        ShellText {
-                            anchors.left: parent.left
-                            anchors.leftMargin: 10
-                            anchors.right: _groupDot.shown
-                                ? _groupDot.left : _groupChevron.left
-                            anchors.rightMargin: 6
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: _grp.modelData.label
-                            // collapsed, the header is the only marker the selection has
-                            color: _grpHeader.marked
-                                ? Theme.withAlpha(Theme.mix(Theme.text, Theme.accentInk, 0.22), 0.98)
-                                : Theme.withAlpha(Theme.menuTextMuted,
-                                    _headerHover.hovered ? 1.0 : _grp.groupActive ? 0.88 : 0.82)
-                            // with the header's fill beside it, which fades
-                            ColorFade on color {}
-                            font.pixelSize: Settings.fontCaption
-                            font.letterSpacing: 0.65
-                            font.weight: Font.DemiBold
-                            font.capitalization: Font.AllUppercase
-                            elide: Text.ElideRight
-                        }
-
-                        // only while collapsed: an expanded group shows its leaves' own dots
-                        Rectangle {
-                            id: _groupDot
-                            // what neighbours anchor to: visible also drops whenever the page fades away
-                            readonly property bool shown: !_grp.expanded && root._groupModified(_grp.modelData)
-                            visible: shown
-                            anchors.right: _groupChevron.left
-                            anchors.rightMargin: 5
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 4; height: 4; radius: 2
-                            antialiasing: true
-                            color: Theme.withAlpha(Theme.accent, 0.72)
-                        }
-
-                        ShellText {
-                            id: _groupChevron
-                            anchors.right: parent.right
-                            anchors.rightMargin: 8
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "󰅂"
-                            rotation: _grp.expanded ? 90 : 0
-                            transformOrigin: Item.Center
-                            color: _headerHover.hovered ? Theme.subtext : Theme.menuTextDetail
-                            font.pixelSize: Settings.fontCaption
-
-                            Disclosure on rotation {}
-                            ColorFade on color {}
-                        }
                     }
 
-                    Item {
-                        id: _leafBox
-                        anchors.top: _grpHeader.bottom
-                        width: parent.width
-                        height: _grp.expanded
-                            ? _leafColumn.implicitHeight + root._childrenPad * 2
-                            : 0
-                        visible: height > 0
-                        enabled: _grp.expanded && root.active
-                        clip: height < _leafColumn.implicitHeight + root._childrenPad * 2
+                    // 4px on a 7/5 inset: the rail is a fixed 160 and the dot eats the label's budget, which "Notifications" fills
+                    Rectangle {
+                        id: _dot
+                        visible: _row.showDot
+                        anchors.right: parent.right
+                        anchors.rightMargin: 7
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 4; height: 4; radius: 2
+                        antialiasing: true
+                        color: Theme.withAlpha(Theme.accent, _row.active ? 0.92 : 0.66)
+                        ColorFade on color {}
+                    }
 
-                        Disclosure on height {
-                            symmetric: !root.allExpanded
-                            enterCurve: Motion.standard
-                            exitCurve: Motion.standard
-                        }
-
-                        Column {
-                            id: _leafColumn
-                            y: root._childrenPad
-                            width: parent.width
-                            spacing: root._navRowGap
-                            opacity: _grp.expanded ? 1 : 0
-
-                            MotionBehavior on opacity {
-                                id: _leafFade
-                                NumberAnimation {
-                                    duration: Motion.fast
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: _leafFade.targetValue > 0.5
-                                        ? Motion.standardDecel : Motion.standardAccel
-                                }
-                            }
-
-                            Repeater {
-                                id: _leafRepeater
-                                model: _grp.expanded || _leafBox.height > 0.5
-                                    ? _grp.leaves : []
-
-                                delegate: Rectangle {
-                                    id: _leaf
-
-                                    required property var modelData
-                                    objectName: "settings-section"
-                                    readonly property bool active: MenuState.settingsSection === modelData.section
-                                    readonly property string glyph: modelData.glyph ?? ""
-                                    readonly property bool showDot: ShellSettings.modifiedSections[modelData.section] === true
-                                    width: _leafColumn.width
-                                    height: root._navRowH
-                                    radius: Theme.radiusInline
-                                    antialiasing: true
-                                    // the gliding selection underneath carries the resting fill and outline
-                                    color: _leaf.active
-                                        ? Theme.withAlpha(Theme.accent,
-                                            _leafTap.pressed ? 0.09
-                                                : _leafHover.hovered ? 0.04 : 0)
-                                        : _leafTap.pressed
-                                            ? Theme.withAlpha(Theme.accent, 0.12)
-                                        : _leafHover.hovered
-                                            ? Theme.withAlpha(Theme.text, 0.042)
-                                            : "transparent"
-
-                                    Accessible.role: Accessible.PageTab
-                                    Accessible.name: _leaf.modelData.label
-                                    Accessible.description: _leaf.showDot ? "Changed from its defaults" : ""
-                                    Accessible.focusable: true
-                                    Accessible.selected: _leaf.active
-                                    Accessible.onPressAction: root._pickSection(
-                                        _leaf.modelData.section)
-                                    KeyboardFocus { listNavigation: true; onActivated: root._pickSection(_leaf.modelData.section) }
-                                    Keys.onLeftPressed: event => event.accepted = root.backToRail()
-                                    FocusScroll { enabled: root.overlay }
-
-                                    HoverHandler {
-                                        id: _leafHover
-                                        cursorShape: Qt.PointingHandCursor
-                                    }
-                                    TapHandler {
-                                        id: _leafTap
-                                        onTapped: root._pickSection(_leaf.modelData.section)
-                                    }
-
-                                    ColorFade on color {}
-
-                                    ShellText {
-                                        id: _leafGlyph
-                                        visible: !root.compact
-                                        anchors.left: parent.left
-                                        // on the group caption's line: the icon column marks the tier, not an indent
-                                        anchors.leftMargin: 10
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        // the rail cap is fixed while the label grows with uiScale, so the slot beside it has to give the type its width back
-                                        width: Metrics.iconCellFor(font.pixelSize)
-                                        horizontalAlignment: Text.AlignHCenter
-                                        text: _leaf.glyph
-                                        color: _leaf.active
-                                            ? Theme.mix(Theme.accentInk, Theme.text, 0.10)
-                                            : Theme.withAlpha(Theme.subtext,
-                                                _leafHover.hovered ? 1.0 : 0.88)
-                                        font.pixelSize: Settings.fontSize + 1
-                                        ColorFade on color {}
-                                    }
-
-                                    // 4px on a 7/5 inset: the rail is a fixed 160 and the dot eats the label's budget, which "Notifications" fills
-                                    Rectangle {
-                                        id: _leafDot
-                                        visible: _leaf.showDot
-                                        anchors.right: parent.right
-                                        anchors.rightMargin: 7
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: 4; height: 4; radius: 2
-                                        antialiasing: true
-                                        color: Theme.withAlpha(Theme.accent,
-                                            _leaf.active ? 0.92 : 0.66)
-                                        ColorFade on color {}
-                                    }
-
-                                    ShellText {
-                                        anchors.left: !root.compact ? _leafGlyph.right : parent.left
-                                        anchors.leftMargin: !root.compact ? 8 : 18
-                                        anchors.right: _leaf.showDot ? _leafDot.left : parent.right
-                                        anchors.rightMargin: _leaf.showDot ? 5 : 6
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: _leaf.modelData.label
-                                        elide: Text.ElideRight
-                                        color: _leaf.active
-                                            ? Theme.text
-                                            : Theme.withAlpha(Theme.mix(Theme.subtext, Theme.text, 0.12),
-                                                _leafHover.hovered ? 1.0 : 0.90)
-                                        font.pixelSize: Settings.fontLabel
-                                        font.weight: _leaf.active ? Font.DemiBold : Font.Normal
-                                        ColorFade on color {}
-                                    }
-                                }
-                            }
-                        }
+                    ShellText {
+                        anchors.left: !root.compact ? _glyph.right : parent.left
+                        anchors.leftMargin: !root.compact ? 8 : 18
+                        anchors.right: _row.showDot ? _dot.left : parent.right
+                        anchors.rightMargin: _row.showDot ? 5 : 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: _row.modelData.label
+                        elide: Text.ElideRight
+                        color: _row.active ? Theme.text
+                            : Theme.withAlpha(Theme.mix(Theme.subtext, Theme.text, 0.12), _hover.hovered ? 1.0 : 0.90)
+                        font.pixelSize: Settings.fontLabel
+                        font.weight: _row.active ? Font.DemiBold : Font.Normal
+                        ColorFade on color {}
                     }
                 }
             }

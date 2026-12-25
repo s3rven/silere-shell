@@ -21,7 +21,7 @@ Column {
             if (SystemTools.ready && !SystemTools.hasMatugen)
                 return "Install Matugen to generate wallpaper colors. " + root._paletteFallback
             if (MatugenTheme.paletteStale) return "The palette file is missing. " + root._paletteFallback
-            return "Matugen has not written a palette yet. Run it on your wallpaper, or Repair it in System › Overview. "
+            return "Matugen has not written a palette yet. Run it on your wallpaper, or Repair it in Overview. "
                 + root._paletteFallback
         case "ready":
             if (SystemTools.ready && !SystemTools.hasMatugen)

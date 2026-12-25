@@ -262,7 +262,7 @@ for _backlight in /sys/class/backlight/*; do
   [ -d "$_backlight" ] && _backlights+=("${_backlight##*/}")
 done
 if [ "${#_backlights[@]}" -gt 1 ]; then
-  ok "backlights" "${_backlights[*]} (choose the display in Settings > System > Devices)"
+  ok "backlights" "${_backlights[*]} (choose the display in Settings > Devices)"
 elif [ "${#_backlights[@]}" -eq 1 ]; then
   ok "backlight" "${_backlights[0]}"
 elif command -v brightnessctl >/dev/null 2>&1; then

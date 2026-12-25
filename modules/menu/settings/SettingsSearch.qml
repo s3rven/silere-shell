@@ -19,9 +19,12 @@ Column {
         ? MenuState.searchSettings(root.query) : []
     readonly property int fieldHeight: Metrics.rowHeightFor(36)
     readonly property int toggleHeight: Metrics.rowHeightFor(28)
+    // a narrow panel keeps the glyph alone, beside its Sections button
+    property bool labelled: true
+    readonly property int toggleWidth: root.labelled ? _toggle.implicitWidth : root.toggleHeight
     readonly property string resultSummary: root.results.length === 0 ? "No matching settings"
-        : root.results.length === 1 ? "1 section · Enter to open"
-        : root.results.length + " sections · Enter opens " + root.results[0].label
+        : root.results.length === 1 ? "1 page · Enter to open"
+        : root.results.length + " pages · Enter opens " + root.results[0].label
             + (root.results.length > 4 ? " · Scroll for more" : "")
     property bool _hintReady: false
     signal expanding()
@@ -39,6 +42,13 @@ Column {
         root._expand()
         _input.forceActiveFocus()
         _input.selectAll()
+    }
+    // a letter typed with no field focused starts the query
+    function typeAhead(text: string): void {
+        root.focusSearch()
+        if (!_input.activeFocus) return
+        root.query = text
+        _input.cursorPosition = text.length
     }
     function _expand(): void {
         if (root.expanded) return
@@ -92,14 +102,16 @@ Column {
     Item {
         width: root.width
         height: root.expanded ? root.fieldHeight : root.toggleHeight
-        IconButton {
+        ActionButton {
             id: _toggle
             z: 2
             anchors.right: parent.right
             visible: !root.expanded
             enabled: root._canSearch
-            buttonSize: root.toggleHeight
+            width: root.toggleWidth
+            height: root.toggleHeight
             glyph: "󰍉"
+            label: root.labelled ? "Search" : ""
             accessibleName: "Search settings"
             Accessible.description: "Open settings search (Ctrl+F)"
             onTriggered: root.focusSearch()
@@ -163,22 +175,22 @@ Column {
         Item {
             id: _fieldViewport
             anchors.right: parent.right
-            width: root.expanded ? root.width : root.toggleHeight
+            width: root.expanded ? root.width : root.toggleWidth
             height: parent.height
-            visible: root.expanded || width > root.toggleHeight + 0.5
+            visible: root.expanded || width > root.toggleWidth + 0.5
             enabled: root.expanded
             MotionBehavior on width {
                 gate: root.shown && root.visible
                 NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
             }
-            // the field grows out of the round toggle and settles on the corners the cards and controls around it share,
-            // so Roundness reaches it as it does them; a capsule at every setting stood apart from the cards beneath
+            // the field grows out of the button and settles on the corners the cards and controls around it share,
+            // so Roundness reaches it as it does them
             Rectangle {
                 id: _fieldFace
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
                 height: root.expanded ? root.fieldHeight : root.toggleHeight
-                radius: root.expanded ? Math.min(Theme.radiusControl, height / 2) : Theme.capsuleRadius(height)
+                radius: root.expanded ? Math.min(Theme.radiusControl, height / 2) : _toggle.radius
                 antialiasing: true
                 color: Theme.menuControl
                 MotionBehavior on height {
@@ -328,12 +340,12 @@ Column {
                 bottomRadius: Theme.radiusInline
                 cardInset: 0
                 glyph: modelData.glyph
-                title: modelData.label
-                status: modelData.keyLabel.length > 0
-                    ? modelData.group + " · " + modelData.keyLabel : modelData.group
+                // the setting looked for leads, and the page it is on follows
+                title: modelData.keyLabel.length > 0 ? modelData.keyLabel : modelData.label
+                status: modelData.keyLabel.length > 0 ? modelData.label : modelData.description
                 active: modelData.section === MenuState.settingsSection
                 valueText: active ? "Current" : ""
-                Accessible.description: status + (active ? " · Current section" : "")
+                Accessible.description: status + (active ? " · Current page" : "")
                 enabled: root._canSearch
                 onActivated: root.choose(modelData.section, _results.activeFocus)
             }

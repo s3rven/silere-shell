@@ -111,7 +111,7 @@ Before Hyprland 0.57, the same rule in a `.conf` config is `layerrule = no_anim 
 
 ### No blur behind the bar
 
-Blur needs Hyprland 0.56 or niri 26.04 or newer, and a translucent bar: under Settings › Appearance › Theme,
+Blur needs Hyprland 0.56 or niri 26.04 or newer, and a translucent bar: under Settings › Theme,
 set Bar opacity below 100%. Silere tells the compositor where to blur, so no layer rules are needed, but Hyprland's
 `decoration:blur:enabled = false` still turns blur off everywhere, and how soft it looks is Hyprland's `size` and
 `passes` under `decoration:blur`. On Hyprland, a dimmed Background blur row names what is stopping it, as
@@ -158,7 +158,7 @@ again; on 0.57.0, add `hl.config({ quirks = { skip_non_kms_dmabuf_formats = fals
 ### Notifications never appear
 
 Another daemon already owns `org.freedesktop.Notifications`. Silere names it in an alert a few seconds after it
-starts and under Settings › System › Overview, and `silere doctor` reports it too. Stop that daemon and run
+starts and under Settings › Overview, and `silere doctor` reports it too. Stop that daemon and run
 `silere restart`.
 
 If it is back after the next login, D-Bus started it: mako, dunst and swaync start themselves when an app sends a
@@ -172,7 +172,7 @@ Nerd Font), refresh the font cache with `fc-cache -f` and run `silere restart`.
 
 ### Tray icons disappear when shown again
 
-First check Settings › Widgets › Show & order: the tray must be on and the app must say Shown. Show all apps
+First check Settings › Widgets: the tray must be on and the app must say Shown. Show all apps
 brings hidden apps back without resetting the bar layout.
 
 Otherwise an old user service probably sets `QSG_TRANSIENT_IMAGES`, which makes
@@ -200,7 +200,7 @@ a few seconds after Silere, for example with `sh -c 'sleep 3; exec keepassxc'` i
 ### A widget or control is missing
 
 Some widgets start off: the window title, Bluetooth, the keyboard layout and package updates.
-Turn them on under Settings › Widgets › Show & order. Others hide while their service is missing: the network
+Turn them on under Settings › Widgets. Others hide while their service is missing: the network
 widget needs NetworkManager (iwd or systemd-networkd alone are not enough), Bluetooth needs `bluetooth.service`
 running, and battery details need UPower. `silere doctor` names each one that is missing, and
 [optional tools](install.md#optional-tools) lists what turns on what.
@@ -208,12 +208,12 @@ running, and battery details need UPower. `silere doctor` names each one that is
 ### Brightness controls the wrong screen
 
 If your laptop exposes several backlights, pick its panel with Brightness display under
-Settings › System › Devices, or expand Home's brightness slider and choose it there.
+Settings › Devices, or expand Home's brightness slider and choose it there.
 
 ### External monitor brightness is missing or does not respond
 
 1. Turn on DDC/CI in the monitor's own settings menu and install `ddcutil`.
-2. Under Settings › System › Devices, turn on External brightness, and check that Control ‹monitor name› is on for
+2. Under Settings › Devices, turn on External brightness, and check that Control ‹monitor name› is on for
    each monitor you want to adjust.
 3. Scroll the bar's brightness widget to step every enabled display from its own level, or adjust one at a time
    in Home.

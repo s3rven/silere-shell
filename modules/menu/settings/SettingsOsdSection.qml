@@ -6,7 +6,7 @@ import "../controls"
 Column {
     width: parent ? parent.width : 0
 
-    SectionLabel { label: "APPEARANCE"; first: true }
+    SectionLabel { label: "ON-SCREEN DISPLAY"; first: true }
 
     SettingsCard {
         ToggleRow {

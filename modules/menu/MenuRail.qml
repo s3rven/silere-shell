@@ -406,7 +406,6 @@ Item {
                     powerOpen: rail.menu.powerOpen
                     overlay: rail.menu._compactSettingsNav
                     onCurrentPageRetapped: rail.scrollToTopRequested()
-                    onGroupToggled: rail.menu._armOuterHeightMotion()
                     onDismissRequested: rail.menu.dismissNav()
                     onRailRequested: rail.focusActiveTab()
                 }
