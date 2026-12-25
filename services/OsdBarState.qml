@@ -400,7 +400,7 @@ Singleton {
         // the startup read lands before ready flips, so ready alone keeps it quiet
         function onPctChanged() {
             root._movedAway = Idle.away || (root._movedAway && Idle.unattended)
-            if (Brightness.controllable && !root._movedAway)
+            if (Brightness.ready && !Brightness.panelOff && !root._movedAway)
                 root.show("brightness", Brightness.icon, Brightness.pct, Brightness.label, false)
         }
     }
