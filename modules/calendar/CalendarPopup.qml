@@ -720,7 +720,7 @@ FittedPopupWindow {
                 width: parent.width
                 Accessible.role: Accessible.StaticText
                 Accessible.name: !_events.visible ? "" : card._dateLabel(card._pickedDate) + ". "
-                    + _events.entries.map(e => SafeText.singleLineText(e.time + " " + e.title)).join(". ")
+                    + _events.entries.map(e => SafeText.singleLineText(DateTime.retimed(e.time) + " " + e.title)).join(". ")
 
                 ShellText {
                     width: parent.width
@@ -743,7 +743,7 @@ FittedPopupWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.right: parent.right
                             width: Math.min(implicitWidth, parent.width / 2)
-                            text: SafeText.singleLineText(_event.modelData.time)
+                            text: SafeText.singleLineText(DateTime.retimed(_event.modelData.time))
                             textFormat: Text.PlainText
                             color: Theme.menuTextDetail
                             font.pixelSize: Settings.fontCaption

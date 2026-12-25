@@ -4468,6 +4468,14 @@ ShellRoot {
                 && !Khal.datePattern("critical: no config file"),
             "khal needs a numeric long date to read a month")
 
+        const clock12Was = ShellSettings.clock12h
+        ShellSettings.clock12h = true
+        const twelve = [DateTime.retimed("17:00-18:30"), DateTime.retimed("5:00 PM"), DateTime.retimed("All day")].join("|")
+        ShellSettings.clock12h = false
+        const twentyFour = [DateTime.retimed("5:00 PM-6:30 PM"), DateTime.retimed("12:15 AM"), DateTime.retimed("17:00")].join("|")
+        ShellSettings.clock12h = clock12Was
+        root._check(twelve === "5:00 PM-6:30 PM|5:00 PM|All day" && twentyFour === "17:00-18:30|00:15|17:00",
+            "an event's time follows the 12 or 24-hour clock, however khal wrote it: " + twelve + " " + twentyFour)
         const days = Khal.parseList("\x1e14.12.2026\n18:00-19:00\x1fDinner with Sam\x1fFalse\n"
             + "\x1e16.12.2026\n\x1fBirthday of Alex\x1fTrue\n"
             + "\x1e17.12.2026\n07:00-07:45\x1fGym\x1fFalse\n"

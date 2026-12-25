@@ -101,6 +101,14 @@ Singleton {
             + (suffix.length > 0 ? " " + suffix : "")
     }
 
+    // times another program wrote its own way ("17:00-18:30", "5:00 PM"), as the clock shows them
+    function retimed(text: string): string {
+        return text.replace(/\b(\d{1,2}):(\d{2})\b(?:\s?([AP])M\b)?/gi, (all, hour, minute, half) => {
+            const h = half ? hour % 12 + (/p/i.test(half) ? 12 : 0) : Number(hour)
+            return h < 24 && minute < 60 ? root.clockText(new Date(2000, 0, 1, h, minute)) : all
+        })
+    }
+
     function hourText(hours: real): string {
         const mins = Math.round((((hours % 24) + 24) % 24) * 60) % 1440
         return root.clockText(new Date(2000, 0, 1, Math.floor(mins / 60), mins % 60))
