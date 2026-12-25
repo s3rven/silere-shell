@@ -2330,7 +2330,7 @@ test_repair_workflow() (
 
     printf 'customized\n' > "$repo/tracked.qml"
     printf 'new widget\n' > "$repo/custom.qml"
-    printf '{"barHeight":40}\n' > "$repo/settings.json"
+    printf '{"barHeight":40}\n' | tee "$repo/settings.json" "$repo/looks.json" "$repo/defaults.json" >/dev/null
 
     preview="$(cd "$TMP" && bash "$repo/scripts/repair.sh")"
     grep -qF 'Nothing was changed' <<<"$preview" \
@@ -2350,6 +2350,7 @@ test_repair_workflow() (
     assert_eq "shipped" "$(<"$repo/tracked.qml")" "repair apply tracked file"
     [ ! -e "$repo/custom.qml" ] || fail "repair apply left an untracked source file"
     assert_eq '{"barHeight":40}' "$(<"$repo/settings.json")" "repair apply personal settings"
+    [ -e "$repo/looks.json" ] && [ -e "$repo/defaults.json" ] || fail "repair apply took saved looks or declared defaults away"
     [ -z "$(git -C "$repo" status --short --untracked-files=normal)" ] \
         || fail "repair apply did not produce a clean checkout"
     grep -qF 'silere-repair ' <<<"$(git -C "$repo" stash list)" \

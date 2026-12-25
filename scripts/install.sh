@@ -1531,7 +1531,7 @@ elif [ -e "$INSTALL_DIR" ] || [ -L "$INSTALL_DIR" ]; then
         fresh_clone=true
         spin_stop; _ok "cloned to $INSTALL_DIR"
         if [ "$INSTALL_DIR" = "$DEFAULT_DIR" ]; then
-            for _data in settings.json calendar-marks.json notifications.json hooks; do
+            for _data in settings.json looks.json defaults.json calendar-marks.json notifications.json hooks; do
                 [ -e "$install_backup/$_data" ] || continue
                 if cp -a -- "$install_backup/$_data" "$INSTALL_DIR/"; then
                     _ok "kept $_data"

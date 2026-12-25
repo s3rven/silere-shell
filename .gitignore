@@ -1,8 +1,10 @@
 *.qslog
 
-# runtime data (written by ShellSettings, CalendarState, Notifications and Hooks)
+# a person's own files, which an installed checkout keeps in this folder: unlisted, silere repair stashes them away
 settings.json
 settings.*.bak.json
+looks.json
+defaults.json
 calendar-marks.json
 notifications.json
 hooks/

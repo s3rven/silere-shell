@@ -48,6 +48,8 @@ settings file carries its own `__version` and migrates separately.
 - The VPN list no longer offers Disconnect on a tunnel another app runs, such as Tailscale's: NetworkManager forgets
   it once disconnected there, so nothing could connect it again. The bar and Home still show it.
 - `silere try` without a Nerd Font names the command that downloads one.
+- `silere repair` and `silere reset` took a hand-written `defaults.json` away as a stray file; the installer now
+  carries it over too.
 
 ## Releases
 
