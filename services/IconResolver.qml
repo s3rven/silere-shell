@@ -300,6 +300,11 @@ Singleton {
         return game || DesktopEntries.heuristicLookup(identity)
     }
 
+    // a window under Proton or gamescope carries that tool's name; only its title says which game it is
+    function namelessGame(appId: string): bool {
+        return /^(steam_app_\w+|steam_proton|gamescope)$/i.test(appId) && !root.appEntry(appId)
+    }
+
     function appMeta(identity): var {
         const original = SafeText.boundedText(identity, root.maxIdentityChars).trim()
         if (original.length === 0) return null

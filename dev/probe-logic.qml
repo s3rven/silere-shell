@@ -11114,6 +11114,9 @@ ShellRoot {
             titleWidget.openMenu()
             root._check(!ControlPopupState.open && !titleWidget.Accessible.focusable,
                 "a title naming no window opens no window menu")
+            root._check(IconResolver.namelessGame("steam_app_0") && IconResolver.namelessGame("steam_app_default")
+                    && IconResolver.namelessGame("gamescope") && !IconResolver.namelessGame("steam") && !IconResolver.namelessGame(""),
+                "a game under Proton or gamescope goes by its window's title, and Steam itself keeps its name")
             const cardComponent = Qt.createComponent("modules/menu/WindowCard.qml")
             const card = cardComponent.status === Component.Ready ? cardComponent.createObject(root) : null
             const open = [{ wsId: 7, output: "A" }, { wsId: 2, output: "B" }, { wsId: -98, output: "A" }]

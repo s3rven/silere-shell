@@ -163,6 +163,7 @@ Item {
     // the desktop entry names the app: an id's last segment can be a word like "desktop"
     function _appName(app: string): string {
         if (!ShellSettings.showWindowTitleApp || app.length === 0) return root._clean(app)
+        if (IconResolver.namelessGame(app)) return ""
         const entry = IconResolver.appEntry(app)
         // "Spotify (Launcher)": a packaging note, not part of the app's name
         const name = entry ? SafeText.singleLineText(entry.name || "", 64)

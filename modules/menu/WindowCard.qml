@@ -9,6 +9,9 @@ SettingsCard {
 
     readonly property var win: ControlPopupState.window
     readonly property var _app: root.win ? IconResolver.appMeta(root.win.appId) : null
+    // in full where the bar cuts it short, but a page-long one would push the actions down
+    readonly property string _title: SafeText.singleLineText(root.win?.title ?? "", 200)
+    readonly property bool _game: root._title.length > 0 && IconResolver.namelessGame(root._appId)
     readonly property var _state: Compositor.windowState(root.win)
     readonly property string _appId: root.win ? String(root.win.cls || root.win.appId) : ""
     property bool _copied: false
@@ -36,9 +39,8 @@ SettingsCard {
     ControlRow {
         glyph: "󰖯"
         glyphSource: root._app?.icon ?? ""
-        title: root._app?.name || "Window"
-        // in full where the bar cuts it short, but a page-long one would push the actions down
-        status: SafeText.singleLineText(root.win?.title ?? "", 200)
+        title: root._game ? root._title : root._app?.name || "Window"
+        status: root._game ? "" : root._title
         passive: true
     }
     ChoiceChipRow {
