@@ -26,6 +26,7 @@ settings file carries its own `__version` and migrates separately.
   workspace, make it fullscreen, copy its app ID for a window rule, or close it.
 - `silere indicator set ... --progress <0-100>` fills a ring round a script's mark in the bar. The Claude Code and Codex
   usage example draws one.
+- [Coming from HyprPanel](docs/from-hyprpanel.md) says where each HyprPanel module, dashboard part and command went.
 - The Disk list in Home and the system dropdown ejects USB drives and cards: click one, and it says when it can be
   unplugged, or that something still has it open. With the menu closed, a notification says so. Needs `udisksctl`.
 - `silere menu power` opens the menu on its power list with Lock selected, for a key of its own; press it again, or

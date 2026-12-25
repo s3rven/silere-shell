@@ -69,6 +69,7 @@ curl -fsSL https://raw.githubusercontent.com/s3rven/silere-shell/main/scripts/in
 |---|---|
 | A fresh Hyprland or niri setup | [Create a starter config with keybinds](docs/install.md#starting-from-an-empty-config) |
 | Waybar, mako, dunst or swaync | [Find your modules, scripts and notification settings](docs/from-waybar.md) |
+| HyprPanel | [Find your modules, dashboard and commands](docs/from-hyprpanel.md) |
 | NixOS or Home Manager | [Use the flake](docs/install.md#with-nix) |
 | Fedora with dnf | [Build and install the RPM](docs/install.md#as-a-fedora-package) |
 
