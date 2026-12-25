@@ -595,7 +595,7 @@ for adapter in $compositor_adapters; do
 done
 for member in workspaces toplevels workspaceToplevels activeToplevel focusedMonitor \
               focusedWorkspaceRef overviewActive specialOutputs monitorName focusWorkspace \
-              moveActiveToWorkspace hideSpecial focusToplevel refreshToplevels popupGrab \
+              moveActiveToWorkspace hideSpecial focusToplevel refreshToplevels syncTitles popupGrab \
               windowState windowAction \
               launch exitCommand activeFullscreen caps; do
   grep -qE "^[[:space:]]*(readonly[[:space:]]+)?(property[[:space:]]+[A-Za-z<>]+[[:space:]]+|function[[:space:]]+)${member}\b" \

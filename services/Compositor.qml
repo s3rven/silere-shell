@@ -24,15 +24,14 @@ Singleton {
     readonly property var _be: _backend.item
 
     // what a backend offers past the contract, a key it leaves out reading false: hyprTools (hyprsunset's protocol,
-    // hyprlock native), readsBinds (else bindsHint says where), screenshotEvents (it reports its own), lazyTitles
-    // (refreshToplevels flushes held titles), unconfirmedLock (its lockers never tell logind), bindSyntax (the
-    // language Keybinds writes Silere's lines in where it cannot read binds), perWindowKeyboardLayout, windowCapture
+    // hyprlock native), readsBinds (else bindsHint says where), screenshotEvents (it reports its own), unconfirmedLock
+    // (its lockers never tell logind), bindSyntax (the language Keybinds writes Silere's lines in where it cannot read binds), perWindowKeyboardLayout, windowCapture
     // (workspaceWindows and expectCapture: the windows of a hidden workspace can be drawn), and windowMove, windowFloat
     // and windowPin (what windowAction can do past fullscreen and close)
     // every key starts false here, so a raw read is a bool even on a backend (or a probe) that never names it
     readonly property var caps: Object.assign({ hasSpecialWorkspaces: false, perOutputWorkspaceIds: false,
         overviewIsLive: false, hyprTools: false, readsBinds: false, bindsHint: "", screenshotEvents: false,
-        lazyTitles: false, unconfirmedLock: false, bindSyntax: "", perWindowKeyboardLayout: false,
+        unconfirmedLock: false, bindSyntax: "", perWindowKeyboardLayout: false,
         windowCapture: false, windowMove: false, windowFloat: false, windowPin: false }, _be && _be.caps ? _be.caps : {})
     readonly property bool hasSpecialWorkspaces: !!caps.hasSpecialWorkspaces
     readonly property bool perOutputWorkspaceIds: !!caps.perOutputWorkspaceIds
@@ -192,6 +191,10 @@ Singleton {
 
     function refreshToplevels(): void {
         if (root._be) root._be.refreshToplevels()
+    }
+    // the rows' titles are held back while nothing draws them; whoever matches on one takes them current first
+    function syncTitles(): void {
+        if (root._be) root._be.syncTitles()
     }
 
     // apps start in the session, not in this service: a shell restart or crash would close them, the lock screen included

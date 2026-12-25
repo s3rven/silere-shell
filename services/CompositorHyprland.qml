@@ -422,6 +422,7 @@ QtObject {
         }
         return out.sort((a, b) => a.layer - b.layer || b.age - a.age)
     }
+    function syncTitles(): void { root._syncLiveTitles() }
 
     function refreshToplevels(): void {
         if (_refreshSettle.running) {

@@ -13713,7 +13713,7 @@ ShellRoot {
         niri._onLine(JSON.stringify({ WindowOpenedOrChanged: { window: actionTitleEvent } }))
         root._check(niri.toplevels[0].title === titleBeforeAction,
             "a hidden niri title does not rebuild the window list on each event")
-        niri.refreshToplevels()
+        niri.syncTitles()
         root._check(niri.toplevels[0].title === "new media title",
             "a window action refreshes the latest niri title on demand")
         ShellSettings.showWindowTitle = titleSettingWas

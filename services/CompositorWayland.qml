@@ -28,6 +28,7 @@ QtObject {
     function moveActiveToWorkspace(wsId, output): void {}
     function windowState(w): var { return {} }
     function refreshToplevels(): void {}
+    function syncTitles(): void {}
 
     function monitorName(screen): string {
         return screen.name

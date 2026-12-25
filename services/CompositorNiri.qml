@@ -14,7 +14,7 @@ QtObject {
     signal sharingState(bool active)
     signal screenshotTaken(string path)
     readonly property var caps: ({ perOutputWorkspaceIds: true, overviewIsLive: true, screenshotEvents: true,
-        lazyTitles: true, bindsHint: "niri lists its own with Mod + Shift + /.", bindSyntax: "kdl", perWindowKeyboardLayout: true,
+        bindsHint: "niri lists its own with Mod + Shift + /.", bindSyntax: "kdl", perWindowKeyboardLayout: true,
         windowMove: true, windowFloat: true })
     readonly property var exitCommand: ["niri", "msg", "action", "quit", "--skip-confirmation"]
     function launch(argv): void {
@@ -125,8 +125,8 @@ QtObject {
         if (c.ref) root._sendAction({ FocusWindow: { id: c.ref } })
     }
 
-    function refreshToplevels(): void {
-        // window actions match on titles; flush the title events a hidden title widget left coalesced
+    function refreshToplevels(): void { root.syncTitles() }
+    function syncTitles(): void {
         root._titleTick++
         root._activeTitleTick++
     }
@@ -151,10 +151,7 @@ QtObject {
             if (Idle.isIdle) {
                 _titleSync.stop()
                 _backgroundTitleSync.stop()
-            } else {
-                root._titleTick++
-                root._activeTitleTick++
-            }
+            } else root.syncTitles()
         }
     }
 
@@ -163,8 +160,7 @@ QtObject {
         function onShowWindowTitleChanged(): void {
             _titleSync.stop()
             _backgroundTitleSync.stop()
-            root._titleTick++
-            root._activeTitleTick++
+            root.syncTitles()
         }
     }
 
