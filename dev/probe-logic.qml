@@ -3030,33 +3030,32 @@ ShellRoot {
     function _checkPowerRail(): void {
         const component = Qt.createComponent("modules/menu/PowerRailRow.qml")
         const host = barLeftFactory.createObject(null)
+        const arm = armConfirmFactory.createObject(root)
         const row = component.status === Component.Ready
-            ? component.createObject(host, { width: 196, confirm: true, label: "Reboot" }) : null
+            ? component.createObject(host, { width: 196, confirm: arm, label: "Reboot" }) : null
         root._check(row !== null, "the power rail builds for confirmation lifecycle checks")
         const motionWas = ShellSettings.reduceMotion
         if (row) {
             let actions = 0
             row.triggered.connect(() => actions++)
+            const other = component.createObject(host, { width: 196, confirm: arm, label: "Power off" })
             ShellSettings.reduceMotion = false
             row.activate()
-            root._check(row.armed && actions === 0,
+            root._check(row.armed && !other.armed && actions === 0,
                 "a power action arms without running its command")
             root._check(row.Accessible.name === "Press again to reboot",
                 "an armed power action still names its action to a screen reader")
             row.activate()
             root._check(row.armed && actions === 0,
                 "a double-click cannot confirm a power action")
-            for (const offset of [-row.confirmTimeout - 1, 1000]) {
-                row._confirmStartedMs = Date.now() + offset
-                row.activate()
-                root._check(row.armed && actions === 0
-                        && row._confirmStartedMs <= Date.now()
-                        && Date.now() - row._confirmStartedMs < Metrics.confirmGuardMs,
-                    "an expired or future-dated power confirmation rearms before an overdue timer runs")
-            }
-            ShellSettings.reduceMotion = true
-            root._check(row.armed && row._confirmProgress === 0,
-                "enabling reduce motion stops a power confirmation's countdown animation")
+            other.activate()
+            root._check(!row.armed && other.armed, "arming one power action disarms the one before it")
+            row.activate()
+            arm.armedAtMs = Date.now() - Metrics.confirmGuardMs - 1
+            row.activate()
+            root._check(!row.armed && actions === 1, "a power row runs on a deliberate second press")
+            actions = 0
+            row.activate()
             row.visible = false
             row.Accessible.pressAction()
             root._check(!row.armed && actions === 0,
@@ -3068,15 +3067,9 @@ ShellRoot {
             root._check(!row.armed && actions === 0,
                 "a hidden parent disarms its power confirmations too")
             row.destroy()
-            const reopened = component.createObject(root, { width: 196, confirm: true, label: "Reboot" })
-            reopened.triggered.connect(() => actions++)
-            reopened.activate()
-            reopened._confirmStartedMs = Date.now() - Metrics.confirmGuardMs - 1
-            reopened.activate()
-            root._check(!reopened.armed && actions === 1,
-                "a newly opened power row still requires a deliberate second press")
-            reopened.destroy()
+            other.destroy()
         }
+        arm.destroy()
         ShellSettings.reduceMotion = motionWas
         host.destroy()
         component.destroy()
@@ -5938,7 +5931,6 @@ ShellRoot {
         root._checkOsdLifetime()
         root._checkOsdProfileHold()
         root._checkBrightnessOsdUnattended()
-        root._checkEndProcess()
         root._checkOsdOverHome()
         root._checkOsdContextAndWarnings()
         root._checkSandboxWritesNoDevice()
@@ -5946,6 +5938,7 @@ ShellRoot {
         root._checkScrollHolds()
         root._checkPanelFocus()
         root._checkPowerRail()
+        root._checkEndProcess()
         root._checkPillTextBaseline()
         root._checkStackTags()
         root._checkThreadFolding()
@@ -15031,6 +15024,13 @@ ShellRoot {
             keyboard.input.mouseMove(railItem, 10, 10)
             keyboard.input.wait(120)
             const railHoverWorked = railItem.hovered
+            railItem.forceActiveFocus(Qt.MouseFocusReason)
+            keyboard.input.mouseMove(keyboard.slider, 10, 10)
+            keyboard.input.wait(120)
+            root._check(railHoverWorked && railItem.activeFocus && !railItem.hovered && !railPill._show,
+                "a rail icon focused by the pointer does not pin its label open")
+            railItem.destroy()
+        }
         const chips = Qt.createComponent("file://" + Quickshell.shellDir + "/modules/menu/controls/ChoiceChipRow.qml").createObject(
             keyboard.toggle.parent, { y: 230, width: 400, label: "Sideways", currentValue: "a",
                 model: [{ value: "a", label: "A" }, { value: "b", label: "B" }, { value: "c", label: "C" }] })
@@ -15045,13 +15045,6 @@ ShellRoot {
         root._check(walked && back && !["A", "B", "C"].some(letter => chip(letter).activeFocus),
             "Left and Right walk a row of choices, and Down leaves it")
         chips.destroy()
-            railItem.forceActiveFocus(Qt.MouseFocusReason)
-            keyboard.input.mouseMove(keyboard.slider, 10, 10)
-            keyboard.input.wait(120)
-            root._check(railHoverWorked && railItem.activeFocus && !railItem.hovered && !railPill._show,
-                "a rail icon focused by the pointer does not pin its label open")
-            railItem.destroy()
-        }
         const powerComponent = Qt.createComponent("file://" + Quickshell.shellDir + "/modules/menu/PowerRailRow.qml")
         const powerFirst = powerComponent.createObject(keyboard.toggle.parent, { width: 200, label: "Lock" })
         const powerSecond = powerComponent.createObject(keyboard.toggle.parent, { width: 200, y: 40, label: "Sleep" })

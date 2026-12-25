@@ -4,6 +4,7 @@ import QtQuick
 import "../../config"
 import "../../services"
 import "../common"
+import "controls"
 
 Item {
     id: root
@@ -27,11 +28,10 @@ Item {
     // the rail is built on each open with active already set, which runs no change handler
     Component.onCompleted: if (active) root._opened()
     onActiveChanged: {
-        if (active) { root._opened(); return }
-        _powOut.disarm()
-        _powReb.disarm()
-        _powOff.disarm()
+        if (active) root._opened()
+        else _arm.clear()
     }
+    ArmConfirm { id: _arm }
 
     // the Lock row takes its locker from the tool scan: one installed after a "Nothing answered" alert is found on the next open
     function _opened(): void {
@@ -160,39 +160,33 @@ Item {
             }
 
             PowerRailRow {
-                id: _powOut
                 width: parent.width
                 label: "Log out"
                 glyph: "󰍃"
                 enabled: SystemTools.commandAvailable(Settings.logoutCommand)
-                confirm: true
+                confirm: _arm
                 dangerous: true
-                onArmedChanged: if (armed) { _powReb.disarm(); _powOff.disarm() }
                 onTriggered: root._runAction(Settings.logoutCommand, "Log out failed")
             }
 
             PowerRailRow {
-                id: _powReb
                 width: parent.width
                 label: "Reboot"
                 glyph: "󰑐"
                 value: Updates.restartNeeded ? "Needed" : ""
                 enabled: SystemTools.commandAvailable(Settings.rebootCommand)
-                confirm: true
+                confirm: _arm
                 dangerous: true
-                onArmedChanged: if (armed) { _powOut.disarm(); _powOff.disarm() }
                 onTriggered: root._runAction(Settings.rebootCommand, "Reboot failed")
             }
 
             PowerRailRow {
-                id: _powOff
                 width: parent.width
                 label: "Power off"
                 glyph: "󰐥"
                 enabled: SystemTools.commandAvailable(Settings.poweroffCommand)
-                confirm: true
+                confirm: _arm
                 dangerous: true
-                onArmedChanged: if (armed) { _powOut.disarm(); _powReb.disarm() }
                 onTriggered: root._runAction(Settings.poweroffCommand, "Power off failed")
             }
         }

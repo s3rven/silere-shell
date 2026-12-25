@@ -4,6 +4,7 @@ import QtQuick
 import "../../config"
 import "../../services"
 import "../common"
+import "controls"
 
 Rectangle {
     id: root
@@ -13,11 +14,11 @@ Rectangle {
     property string value: ""
     property bool interactive: true
     property bool dangerous: false
-    property bool confirm: false
-    property bool armed: false
+    // the list's one armed action, shared by the rows that ask twice
+    property ArmConfirm confirm: null
+    readonly property bool armed: root.confirm !== null && root.confirm.key === root.label
     property bool tintedGlyph: false
     property string confirmLabel: "Press again"
-    property int confirmTimeout: 3000
     property color accentColor: Theme.accent
     // the tint as a word or a glyph: fills and rings keep accentColor
     readonly property color _ink: Theme.inkFor(root.accentColor)
@@ -73,77 +74,17 @@ Rectangle {
     Accessible.onPressAction: root.activate()
     KeyboardFocus { interactive: root._canActivate; listNavigation: true; onActivated: root.activate() }
 
-    OutlineBorder {
-        radius: root.radius
-        outlineWidth: 2
-        outlineColor: "transparent"
-        ColorFade on outlineColor {}
-    }
-
-    function disarm(): void {
-        root.armed = false
-        _armTimer.stop()
-    }
-
     function activate(): void {
-        if (!root._canActivate) return
-        const age = Date.now() - root._confirmStartedMs
-        // after a stall or resume the click can beat the overdue disarm timer
-        if (root.armed && (age < 0 || age >= root.confirmTimeout)) root.disarm()
-        if (!root.confirm || root.armed) {
-            // TapHandler fires once per tap, so a double-click would arm and confirm in one gesture
-            if (root.armed && age < Metrics.confirmGuardMs) return
-            root.disarm()
-            root.triggered()
-        } else {
-            root.armed = true
-            _armTimer.restart()
-        }
+        if (root._canActivate && (!root.confirm || root.confirm.press(root.label))) root.triggered()
     }
+    on_CanActivateChanged: if (!root._canActivate && root.armed) root.confirm.clear()
 
-    onEnabledChanged: if (!root.enabled) root.disarm()
-    onVisibleChanged: if (!root.visible) root.disarm()
-    onInteractiveChanged: if (!root.interactive) root.disarm()
-    onConfirmChanged: if (!root.confirm) root.disarm()
-
-    onArmedChanged: {
-        _confirmStartedMs = root.armed ? Date.now() : 0
-        _confirmDrain.stop()
-        if (!root.armed) {
-            root._confirmProgress = 0.0
-            return
-        }
-        root._confirmProgress = 1.0
-        if (!ShellSettings.reduceMotion) _confirmDrain.start()
-    }
-
-    Timer {
-        id: _armTimer
-        interval: root.confirmTimeout
-        onTriggered: root.disarm()
-    }
-
-    property real _confirmProgress: 0.0
-    property real _confirmStartedMs: 0
-
-    NumberAnimation {
-        id: _confirmDrain
-        target: root
-        property: "_confirmProgress"
-        from: 1.0
-        to: 0.0
-        duration: Math.max(1, root.confirmTimeout)
-        easing.type: Easing.Linear
-    }
-
-    Connections {
-        target: ShellSettings
-        function onReduceMotionChanged(): void {
-            if (ShellSettings.reduceMotion) {
-                _confirmDrain.stop()
-                root._confirmProgress = 0
-            }
-        }
+    property real _confirmLeft: 0
+    NumberAnimation on _confirmLeft {
+        running: root.armed && !ShellSettings.reduceMotion
+        from: 1
+        to: 0
+        duration: root.confirm ? root.confirm.interval : 1
     }
 
     PerimeterProgress {
@@ -152,7 +93,7 @@ Rectangle {
         visible: root.armed && !ShellSettings.reduceMotion
         inset:        1.0
         cornerRadius: root.radius
-        progress:     root._confirmProgress
+        progress:     root._confirmLeft
         trackColor:   Theme.menuControlLine
         arcColor:     Theme.withAlpha(Theme.error, 0.72)
     }

@@ -204,7 +204,7 @@ Item {
         SystemTools._tools = Object.assign({}, SystemTools._tools, { busctl: true, "@powerprofiles": true })
         Session.canHibernate = true
         const profile = root._find(panel, item => item.label === PowerProfiles.controlLabel && item.confirm !== undefined)
-        const off = root._find(panel, item => item.label === "Power off" && item.confirm === true)
+        const off = root._find(panel, item => item.label === "Power off" && !!item.confirm)
         let viewport = profile?.parent
         while (viewport && viewport.followFocusOnLayout !== true) viewport = viewport.parent
         // a machine without a battery or a power-profile daemon has fewer rows, and the list may then fit: it has to
