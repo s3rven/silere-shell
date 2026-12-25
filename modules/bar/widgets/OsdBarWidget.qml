@@ -119,7 +119,10 @@ Item {
             const n = Scroll.processLevelWheel(event, "osd:" + OsdBarState.kind)
             if (n === 0) return
             if (OsdBarState.kind === "volume") Audio.bumpBy(n * Audio.stepPct)
-            else if (OsdBarState.kind === "microphone") Audio.micBumpBy(n * Audio.stepPct)
+            else if (OsdBarState.kind === "microphone") {
+                Audio.micBumpBy(n * Audio.stepPct)
+                Audio.showMic(Audio.micMuted)
+            }
             else if (OsdBarState.kind === "brightness") Brightness.stepAll(n)
         }
     }

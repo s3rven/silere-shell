@@ -576,6 +576,7 @@ Singleton {
         if (!control.ready) return microphone ? "error: no audio input available" : "error: no audio output available"
         control.setVolume(percent / 100)
         if (microphone) root.showMic(root.micMuted)
+        else OsdBarState.showVolume()
         return Math.round(control.effectiveVolume * 100) + "%"
     }
 
@@ -585,6 +586,7 @@ Singleton {
         if (!control.ready) return microphone ? "error: no audio input available" : "error: no audio output available"
         control.bumpBy(direction * root.stepPct)
         if (microphone) root.showMic(root.micMuted)
+        else OsdBarState.showVolume()
         return Math.round(control.effectiveVolume * 100) + "%"
     }
 

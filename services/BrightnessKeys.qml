@@ -35,15 +35,17 @@ Singleton {
         const asked = DisplayBrightness.requestForKeys()
         if (!root._any) return root._none(asked)
         Brightness.stepAll(notches)
-        root._monitorOsd()
+        root._showLevel()
         return root.level()
     }
-    // the backlight shows its own OSD as it moves; a desktop's monitors, a beat behind, had none, and a key looked
-    // dead until it was pressed again
-    function _monitorOsd(): void {
-        const display = Brightness.controllable ? null : DisplayBrightness.controllableDisplays[0]
-        if (!display) return
-        const v = Math.round(DisplayBrightness.levelFor(display.key))
+    // shown for the key, not for a change: at the end of the range nothing moves, and a desktop's monitors answer a beat
+    // behind, so a key looked dead until it was pressed again
+    function _showLevel(): void {
+        if (Brightness.controllable) {
+            OsdBarState.show("brightness", Brightness.icon, Brightness.pct, Brightness.label, false)
+            return
+        }
+        const v = Math.round(DisplayBrightness.levelFor(DisplayBrightness.controllableDisplays[0].key))
         OsdBarState.show("brightness", Brightness.iconFor(v / 100), v / 100, v + "%", false)
     }
     function setAll(percent: int): string {
@@ -53,7 +55,7 @@ Singleton {
         Brightness.setPercent(percent)
         const backlight = Brightness.controllable ? Brightness.deviceName : ""
         for (const display of DisplayBrightness.besideBacklight(backlight)) DisplayBrightness.setPercent(display.key, percent)
-        root._monitorOsd()
+        root._showLevel()
         return String(percent)
     }
 

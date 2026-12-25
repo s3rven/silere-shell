@@ -340,6 +340,8 @@ Singleton {
         // another kind can be primary when the name expires. Update the volume
         // entry too, so bringing it forward cannot revive an expired device name
         if (!entry.closing)
+    // a key at the end of the range changes nothing, and with no answer it seems dead
+    function showVolume(): void { root._queueVolumeUpdate() }
             root._setEntryProperty("volume", "label", entry.muted ? "Muted" : Audio.label)
     }
 

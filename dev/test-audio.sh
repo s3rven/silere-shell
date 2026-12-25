@@ -277,6 +277,13 @@ expect "that call ends too" 'mic=0$'
 checks=$((checks + 4))
 
 expect "the OSD times out" 'osd=none'
+set_volume lab-a 1.0
+expect "the level goes to full" 'vol=100 muted=0 osd=.*100%'
+expect "the OSD times out at full" 'osd=none'
+said="$(timeout 5 qs ipc -p "$scratch/project/probe-audio.qml" call probe volumeKey 1 2>&1 | tail -n 1)" || true
+[[ "$said" = "100%" ]] || fail "a volume key at full said '$said'"
+expect "a volume key at full still shows the level" 'vol=100 muted=0 osd=.*100%'
+expect "and that times out too" 'osd=none'
 # the spare goes first: losing the default with a spare around is a device change, and rightly named on the OSD
 while read -r gone; do timeout 4 pw-cli destroy "$gone" > /dev/null 2>&1; sleep 0.2; done < <(node_ids lab-b; node_ids lab-a)
 stays "a lost output claims no mute" 'muted=0 osd=none'

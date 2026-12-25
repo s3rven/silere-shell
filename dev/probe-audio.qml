@@ -25,6 +25,8 @@ ShellRoot {
         }
         // the bar's microphone and `silere mic mute`
         function micMute(): string { return Audio._ipcToggleMute(true) }
+        // `silere volume up`
+        function volumeKey(direction: int): string { return Audio._ipcStepVolume(direction, false) }
         // left clicks on the volume pill
         function volumeTaps(count: int): string {
             const pill = Qt.createComponent(Qt.resolvedUrl("modules/bar/widgets/Volume.qml")).createObject(root)
