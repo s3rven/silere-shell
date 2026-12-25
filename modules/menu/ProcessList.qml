@@ -61,9 +61,9 @@ Column {
                 status: !_slot.row ? ""
                     : (root._byMemory ? root.cpuText(_slot.row.cpu) + " CPU" : SysInfo.sizeText(_slot.row.memKb))
                         + (_slot.row.owner.length > 0 ? " · " + _slot.row.owner : "")
-                // padded to one width, so the chevrons beside the figures line up down the list
                 valueText: !_slot.row ? ""
-                    : (root._byMemory ? SysInfo.sizeText(_slot.row.memKb) : root.cpuText(_slot.row.cpu)).padStart(4, " ")
+                    : root._byMemory ? SysInfo.sizeText(_slot.row.memKb) : root.cpuText(_slot.row.cpu)
+                chevronLast: true
                 passive: !_slot.endable
                 expandable: _slot.endable
                 expanded: _slot.open

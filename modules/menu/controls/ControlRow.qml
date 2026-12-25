@@ -22,6 +22,10 @@ MenuRow {
     property bool   showSwitch:   false
     // keeps the switch's width with no switch, so this row's chevron lines up with its neighbours'
     property bool   reserveSwitchSlot: false
+    // the chevron behind the value, its slot kept without one, as on the System card's rows
+    property bool   chevronLast:  false
+    // the value is what the row is for, and reads as loud as its title
+    property bool   valueLeads:   false
     property bool   expandable:   false
     property bool   expanded:     false
     property bool   passive:      false
@@ -231,7 +235,7 @@ MenuRow {
         anchors.rightMargin:    12
         anchors.verticalCenter: parent.verticalCenter
         height: root.height
-        readonly property real _chevronW: _chevron.visible ? _chevron.width + 8 : 0
+        readonly property real _chevronW: root.chevronLast ? 20 : _chevron.visible ? _chevron.width + 8 : 0
         // the label's own layout, not TextMetrics: distance-field text measures wider than hinted metrics
         readonly property real _valNatural: Math.ceil(_valText.implicitWidth)
         // the title names the setting and the value only qualifies it, so a long value
@@ -260,6 +264,7 @@ MenuRow {
             id: _valText
             visible: !root.showSwitch && root.valueText.length > 0
             anchors.right:          parent.right
+            anchors.rightMargin:    root.chevronLast ? 20 : 0
             anchors.verticalCenter: parent.verticalCenter
             width:          _rightSlot._ctrlW
             horizontalAlignment: Text.AlignRight
@@ -267,9 +272,9 @@ MenuRow {
             text:           root.valueText
             color:          (root.active || (root.valueIsAction && root._canTap))
                                 ? Theme.mix(root._ink, Theme.text, 0.18)
-                                : Theme.withAlpha(Theme.text, 0.60)
-            font.pixelSize: Settings.fontLabel
-            font.weight:    Font.Medium
+                                : Theme.withAlpha(Theme.text, root.valueLeads ? 0.92 : 0.60)
+            font.pixelSize: root.valueLeads ? Settings.fontSize : Settings.fontLabel
+            font.weight:    root.valueLeads ? Font.DemiBold : Font.Medium
             ColorFade on color {}
         }
 
@@ -277,9 +282,9 @@ MenuRow {
         Item {
             id: _chevron
             visible: root.expandable
-            width:  root.expandable ? 24 : 0
+            width:  !root.expandable ? 0 : root.chevronLast ? 20 : 24
             height: parent.height
-            readonly property bool _beside: root.showSwitch || root.reserveSwitchSlot || root.valueText.length > 0
+            readonly property bool _beside: !root.chevronLast && (root.showSwitch || root.reserveSwitchSlot || root.valueText.length > 0)
             anchors.right: _beside ? undefined : parent.right
             x: _beside
                 ? parent.width - _rightSlot._ctrlW - 8 - width

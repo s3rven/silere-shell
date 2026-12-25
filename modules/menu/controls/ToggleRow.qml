@@ -90,19 +90,16 @@ MenuRow {
         }
     }
 
-    ShellText {
+    RowGlyph {
         id: _glyph
         anchors.left:           parent.left
         anchors.leftMargin:     14
         anchors.verticalCenter: parent.verticalCenter
-        width: Metrics.glyphSlotWidth
-        horizontalAlignment: Text.AlignHCenter
         text:           root.glyph
         opacity: root._showDependsNote ? root._controlOpacity : 1.0
         color:          root.checked
             ? Theme.withAlpha(Theme.accentInk, 0.9)
             : Theme.withAlpha(Theme.subtext, 0.85)
-        font.pixelSize: Settings.iconSize + 2
         ColorFade on color {}
     }
 

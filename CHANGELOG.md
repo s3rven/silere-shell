@@ -48,6 +48,7 @@ settings file carries its own `__version` and migrates separately.
   replaces Notification pulse, which played for a second and was off to start. Notification mark, under Settings ›
   Widgets › Workspaces, turns it off.
 - A battery running low, or a Bluetooth device at 20% or less, shows its number in the bar without a hover.
+- Log out, Reboot and Power off keep their red icons, but their names are no brighter than Lock until you point at them.
 - Hibernate in the power list locks the screen first, where Silere can confirm the lock.
 - The microphone in the bar takes the volume widget's clicks: a right-click opens the inputs, their level and the apps
   listening, and a middle click opens the sound app.
@@ -99,6 +100,10 @@ settings file carries its own `__version` and migrates separately.
 - With WirePlumber 0.5.18 or newer, an Intel laptop's HDMI outputs were listed by the sound chip's name again, cut before
   the part that tells them apart. A monitor's or TV's output now goes by its own name, such as `DELL U2723QE`.
 - A monitor whose brightness control you switched off had it on again once a dock brought it back on another connector.
+- At a UI scale of 125% and some others, Quick Actions cut "Off" to "O…".
+- Notification cards had a blurred top and bottom line on a screen at 125%.
+- Icons stood a little to the right of the row above in the dropdowns, and the processes under CPU and Memory had their
+  figures and arrows in other columns than the rows around them.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

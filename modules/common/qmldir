@@ -4,6 +4,7 @@ BarDivider 1.0 BarDivider.qml
 Hairline 1.0 Hairline.qml
 CollapsingText 1.0 CollapsingText.qml
 RollingText 1.0 RollingText.qml
+RowGlyph 1.0 RowGlyph.qml
 ListEdgeLines 1.0 ListEdgeLines.qml
 ScrollSettle 1.0 ScrollSettle.qml
 OutsideTapGuard 1.0 OutsideTapGuard.qml

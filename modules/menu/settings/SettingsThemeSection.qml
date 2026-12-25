@@ -185,15 +185,11 @@ Column {
                     ? _swColors[_swatchRow.hoveredIndex] : _curColor
 
                 // glyph cell and margins mirror SwatchPickerRow's header, or this stacked block sits 26px off the label column every neighbouring row shares
-                ShellText {
+                RowGlyph {
                     id: _accentGlyph
                     anchors.left:   parent.left; anchors.leftMargin: 14
                     y: Math.round((_accentPicker._titleH - height) / 2)
-                    width: Metrics.glyphSlotWidth
-                    horizontalAlignment: Text.AlignHCenter
                     text:           "󰔎"
-                    color:          Theme.withAlpha(Theme.subtext, 0.85)
-                    font.pixelSize: Settings.iconSize + 2
                 }
                 ShellText {
                     id: _accentTitle

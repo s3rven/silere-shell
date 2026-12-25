@@ -127,14 +127,12 @@ Item {
         ColorFade on color { gate: root.motionReady }
     }
 
-    ShellText {
+    RowGlyph {
         id: _glyph
         anchors.left: parent.left
         anchors.leftMargin: 14
         anchors.verticalCenter: parent.verticalCenter
-        width: Metrics.glyphSlotWidth
         visible: root.preview === null
-        horizontalAlignment: Text.AlignHCenter
         text: root.glyph
         color: root._attentive ? root._attention
             : root.selected || root.highlighted ? root._ink

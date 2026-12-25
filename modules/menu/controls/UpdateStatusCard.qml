@@ -57,13 +57,11 @@ Rectangle {
             width: parent.width
             height: summaryHeight + (root._stackActions ? _actions.height + 8 : 0)
 
-            ShellText {
+            RowGlyph {
                 id: _g
                 anchors.left: parent.left
                 anchors.leftMargin: 14
                 anchors.verticalCenter: _txt.verticalCenter
-                width: Metrics.glyphSlotWidth
-                horizontalAlignment: Text.AlignHCenter
                 text: root.glyph
                 color: root._statusInk
                 font.pixelSize: Settings.fontSize + 4

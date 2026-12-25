@@ -268,16 +268,13 @@ Item {
         pressed:      _headerTap.pressed && root.enabled
     }
 
-    ShellText {
+    RowGlyph {
         id: _glyph
         anchors.left:           parent.left; anchors.leftMargin: 14
         anchors.verticalCenter: _header.verticalCenter
         width: root._hasLead ? Metrics.glyphSlotWidth : 0
         visible: root.optionPreview === null
-        horizontalAlignment: Text.AlignHCenter
         text:           root.glyph
-        color:          Theme.withAlpha(Theme.subtext, 0.85)
-        font.pixelSize: Settings.iconSize + 2
     }
 
     Loader {

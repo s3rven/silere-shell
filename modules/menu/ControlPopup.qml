@@ -256,6 +256,7 @@ FittedPopupWindow {
                     title: "Battery"
                     status: Battery.estimateLabel || Battery.statusLabel.charAt(0).toUpperCase() + Battery.statusLabel.slice(1)
                     valueText: Battery.label
+                    valueLeads: true
                     passive: true
                 }
                 BatteryHistory { nativePath: String(Battery.detailDevices[0]?.nativePath || "") }
@@ -288,6 +289,7 @@ FittedPopupWindow {
                     title: "Busiest app"
                     status: _top && _top.cpu >= 0 ? _top.name : "Reading processes…"
                     valueText: _top && _top.cpu >= 0 ? _processes.cpuText(_top.cpu) + " CPU" : ""
+                    chevronLast: true
                     expandable: true
                     onActivated: expanded = !expanded
                     onExpandToggled: expanded = !expanded
