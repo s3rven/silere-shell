@@ -234,7 +234,19 @@ FittedPopupWindow {
         Component {
             id: _battery
             SettingsCard {
+                id: _batteryCard
                 dividerIndent: win._rowTextX
+                // on battery, what keeps the processor busy; read only while this is open
+                readonly property bool _watching: ControlPopupState.open && Battery.available && Battery.onBattery
+                on_WatchingChanged: SysInfo.requestProcesses(_batteryCard, _watching)
+                Component.onCompleted: SysInfo.requestProcesses(_batteryCard, _watching)
+                Component.onDestruction: SysInfo.requestProcesses(_batteryCard, false)
+                function dismissInline(): bool {
+                    if (!_busiest.expanded) return false
+                    _busiest.expanded = false
+                    _busiest.restorePickerFocus(_busiestFold)
+                    return true
+                }
                 ControlRow {
                     visible: Battery.available
                     glyph: Battery.icon
@@ -263,6 +275,24 @@ FittedPopupWindow {
                     visible: PowerProfiles.lastError.length > 0
                     text: PowerProfiles.lastError
                     textColor: Theme.menuTextWarning
+                }
+                ControlRow {
+                    id: _busiest
+                    readonly property var _top: SysInfo.processesByCpu[0] ?? null
+                    visible: Battery.available && Battery.onBattery
+                    onVisibleChanged: if (!visible) expanded = false
+                    glyph: "󰍛"
+                    title: "Busiest app"
+                    status: _top && _top.cpu >= 0 ? _top.name : "Reading processes…"
+                    valueText: _top && _top.cpu >= 0 ? _processes.cpuText(_top.cpu) + " CPU" : ""
+                    expandable: true
+                    onActivated: expanded = !expanded
+                    onExpandToggled: expanded = !expanded
+                }
+                CollapsibleSection {
+                    id: _busiestFold
+                    expanded: _busiest.expanded
+                    ProcessList { id: _processes; active: _batteryCard._watching && _busiest.expanded }
                 }
                 BatteryDetails { history: false }
             }

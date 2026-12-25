@@ -29,6 +29,8 @@ settings file carries its own `__version` and migrates separately.
 - [Coming from HyprPanel](docs/from-hyprpanel.md) says where each HyprPanel module, dashboard part and command went.
 - The Disk list in Home and the system dropdown ejects USB drives and cards: click one, and it says when it can be
   unplugged, or that something still has it open. With the menu closed, a notification says so. Needs `udisksctl`.
+- The battery dropdown names the busiest app while you run on battery. Click it for the list, and a program there to end
+  it.
 - `silere menu power` opens the menu on its power list with Lock selected, for a key of its own; press it again, or
   Escape, to close. Settings › System › Keybinds offers it as a line to copy.
 - Do Not Disturb, Night Light, Keep Awake, Presentation Mode, Airplane Mode, Wi-Fi and Bluetooth say what they did in
