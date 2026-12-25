@@ -12414,6 +12414,7 @@ ShellRoot {
             pause: () => pauses.push(name) })
         const lostPlayers = [fakePlayer("org.mpris.MediaPlayer2.spotify", true, true),
             fakePlayer("org.mpris.MediaPlayer2.playerctld", true, true),
+            fakePlayer("org.mpris.MediaPlayer2.kdeconnect.mpris_000001", true, true),
             fakePlayer("org.mpris.MediaPlayer2.firefox", false, true),
             fakePlayer("org.mpris.MediaPlayer2.stream", true, false)]
         ShellSettings.mediaPauseOnDisconnect = true
@@ -12424,7 +12425,7 @@ ShellRoot {
         ShellSettings.mediaPauseOnDisconnect = pauseWas
         root._check(pausedOn === 1 && pausedNames === "org.mpris.MediaPlayer2.spotify" && pausedOff === 0 && pauses.length === 1
                 && ShellSettings._defaults.mediaPauseOnDisconnect === true,
-            "headphone loss pauses each playing player that can pause, not playerctld's mirror, and nothing once switched off")
+            "headphone loss pauses each playing player that can pause, not playerctld's mirror or a phone's player, and nothing once switched off")
         Audio.beginProfileSwitch()
         root._check(Audio.profileSwitching && !Audio._out.enabled && !Audio._in.enabled
                 && Audio.ready === audioStatus.output.ready && Audio.sinkName === audioStatus.output.name,

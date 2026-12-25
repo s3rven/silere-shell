@@ -93,7 +93,7 @@ complete -c silere -n "not __fish_seen_subcommand_from $commands" -a dismiss -d 
 complete -c silere -n "not __fish_seen_subcommand_from $commands" -a lock -d 'Lock as the power list does'
 complete -c silere -n '__silere_verb_at lock 0' -a sleep -d 'Suspend once the lock is confirmed'
 complete -c silere -n "not __fish_seen_subcommand_from $commands" -a media -d 'The player the bar shows'
-complete -c silere -n '__silere_verb_at media 0' -a 'play-pause next previous'
+complete -c silere -n '__silere_verb_at media 0' -a 'play-pause pause next previous'
 complete -c silere -n "not __fish_seen_subcommand_from $commands" -a brightness -d 'Every display together'
 complete -c silere -n '__silere_verb_at brightness 0' -a 'up down'
 complete -c silere -n "not __fish_seen_subcommand_from $commands" -a osd -d "Show a script's message in the OSD"

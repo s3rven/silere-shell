@@ -201,20 +201,27 @@ Singleton {
         onTriggered: root._lostAddress = ""
     }
     signal pausedForSpeakers(int count)
+    signal pausedForSleep()
     function pauseForSpeakers(list): int {
         if (!ShellSettings.mediaPauseOnDisconnect) return 0
+        const count = root.pausePlayers(list)
+        if (count > 0) root.pausedForSpeakers(count)
+        return count
+    }
+    // what plays goes on after the wake, out loud and wherever that is
+    function pauseForSleep(): void { if (root.pausePlayers() > 0) root.pausedForSleep() }
+    function pausePlayers(list): int {
         const players = list ?? (Mpris.players.values || [])
         let count = 0
         for (let i = 0; i < players.length; i++) {
             const p = players[i]
-            // playerctld only mirrors a real player, which pauses itself
-            if (!p || String(p.dbusName || "").indexOf("playerctld") >= 0) continue
+            // playerctld only mirrors a real player, which pauses itself, and KDE Connect's plays on the phone
+            if (!p || /playerctld|kdeconnect\.mpris/.test(p.dbusName || "")) continue
             if (p.isPlaying && p.canPause) {
                 p.pause()
                 count++
             }
         }
-        if (count > 0) root.pausedForSpeakers(count)
         return count
     }
 

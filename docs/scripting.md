@@ -21,7 +21,7 @@ silere set osdTimeout 3000   # change a setting
 | `silere brightness [up\|down\|1-100]` | moves the backlight and every monitor External brightness reaches together, as the bar's wheel does; alone, it prints the level |
 | `silere dismiss [all]` | dismisses the newest notification popup, or every one |
 | `silere lock [sleep]` | locks with the locker the menu's power list uses, for a keybind; `sleep` suspends only once the session confirms the lock, as Lock & sleep does |
-| `silere media <play-pause\|next\|previous>` | plays, pauses or skips on the player the bar and Now Playing show, which a `playerctl` bind may not pick; a pause from here keeps the track on the bar, as its own button does |
+| `silere media <play-pause\|pause\|next\|previous>` | plays, pauses or skips on the player the bar and Now Playing show, which a `playerctl` bind may not pick; a pause from here keeps the track on the bar, as its own button does |
 | `silere osd <glyph> <text> [0-100]` | shows your own message in the OSD: with a level it draws the bar volume uses, without one it stays up as long as a battery alert. Nothing shows while the OSD is off or the session is idle |
 | `silere indicator set <name> <glyph> [text]` | shows your own mark, one character, in the bar until `silere indicator clear <name>` or a restart; a script pushes it, nothing polls. Up to six, named in lowercase letters, digits and dashes. `--warn` draws the glyph in the warning colour, `--for <seconds>` takes the mark down by itself after that long, and `--progress <0-100>` fills a ring round the glyph. [An example](#a-mark-in-the-bar) |
 | `silere theme <image>` | takes the accent from a picture and switches to the neutral theme, for a desktop without Matugen; a grey picture changes nothing |
@@ -200,6 +200,7 @@ These act on the player the bar shows: the one picked under Now Playing › Play
 | call | does | short form |
 |---|---|---|
 | `media playPause` | plays or pauses | `silere media play-pause` |
+| `media pause` | pauses every player that plays, as Silere's own Sleep does | `silere media pause` |
 | `media next` | skips to the next track | `silere media next` |
 | `media previous` | goes back a track | `silere media previous` |
 

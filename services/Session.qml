@@ -172,6 +172,7 @@ Singleton {
                 return
             }
             root.busy = false
+            if (root.next.length > 0) Audio.pauseForSleep()
             if (root.next === "sleep") SystemAlerts.runOrNotify(Settings.suspendCommand, "Sleep failed", true)
             else if (root.next === "hibernate") SystemAlerts.runOrNotify(Settings.hibernateCommand, "Hibernate failed", true)
             root.refresh()

@@ -75,6 +75,7 @@ Singleton {
     property int restored: 0
     function beginProfileSwitch() { profileSwitching = true; switches++ }
     function endProfileSwitch() { profileSwitching = false; restored++ }
+    function pauseForSleep() {}
     function bluetoothAddress(node) {
         if (!node) return ""
         const address = String((node.properties || {})["api.bluez5.address"] || "")

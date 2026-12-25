@@ -31,7 +31,7 @@ _silere() {
             volume|mic) [ "$COMP_CWORD" -eq 2 ] && words=(up down mute next) ;;
             dismiss) [ "$COMP_CWORD" -eq 2 ] && words=(all) ;;
             lock) [ "$COMP_CWORD" -eq 2 ] && words=(sleep) ;;
-            media) [ "$COMP_CWORD" -eq 2 ] && words=(play-pause next previous) ;;
+            media) [ "$COMP_CWORD" -eq 2 ] && words=(play-pause pause next previous) ;;
             brightness) [ "$COMP_CWORD" -eq 2 ] && words=(up down) ;;
             settings) [ "$COMP_CWORD" -eq 2 ] && words=(--changed export import "${_silere_pages[@]}")
                 case "$COMP_CWORD:${COMP_WORDS[2]}" in

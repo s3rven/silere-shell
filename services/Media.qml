@@ -169,6 +169,7 @@ Singleton {
     Connections {
         target: Audio
         function onPausedForSpeakers() { if (root.shown) root._holdPause() }
+        function onPausedForSleep() { if (root.shown) root._holdPause() }
     }
     Connections {
         target: Idle

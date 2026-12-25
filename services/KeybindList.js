@@ -76,6 +76,7 @@ var silereCalls = {
     "session lock": "Lock the screen",
     "session lockAndSleep": "Lock, then sleep",
     "media playPause": "Play or pause",
+    "media pause": "Pause every player",
     "brightness up": "Brightness up, every display",
     "brightness down": "Brightness down, every display",
     "media next": "Next track",
@@ -107,6 +108,7 @@ var shortForms = {
     "session lock": "lock",
     "session lockAndSleep": "lock sleep",
     "media playPause": "media play-pause",
+    "media pause": "media pause",
     "brightness up": "brightness up",
     "brightness down": "brightness down",
     "media next": "media next",
@@ -161,7 +163,7 @@ function shortCall(verb, word, extra) {
     case "brightness":
         return w === "up" || w === "down" ? "brightness " + w : ""
     case "media":
-        return w === "playpause" || w === "toggle" ? "media playPause" : w === "next" ? "media next"
+        return w === "playpause" || w === "toggle" ? "media playPause" : w === "pause" || w === "next" ? "media " + w
             : w === "previous" || w === "prev" ? "media previous" : ""
     }
     return ""

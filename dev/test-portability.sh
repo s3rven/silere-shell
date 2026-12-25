@@ -4337,6 +4337,7 @@ STUB
     verb "media playPause" media play-pause
     verb "media playPause" media Play_Pause
     verb "media next" media Next
+    verb "media pause" media pause
     verb "media previous" media prev
     verb "brightness up" brightness UP
     verb "brightness set 40" brightness 40%

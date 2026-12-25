@@ -140,7 +140,7 @@ Item {
                 label: "Sleep"
                 glyph: "󰒲"
                 enabled: SystemTools.commandAvailable(Settings.suspendCommand)
-                onTriggered: root._runAction(Settings.suspendCommand, "Sleep failed")
+                onTriggered: { Audio.pauseForSleep(); root._runAction(Settings.suspendCommand, "Sleep failed") }
             }
 
             PowerRailRow {
@@ -152,8 +152,10 @@ Item {
                 value: Session.sleepPending && Session.next === "hibernate" ? "Locking…" : ""
                 enabled: !Session.busy && SystemTools.commandAvailable(Settings.hibernateCommand)
                 onTriggered: {
-                    if (!Session.canLockSleep) root._runAction(Settings.hibernateCommand, "Hibernate failed")
-                    else if (Session.lockAndHibernate()) MenuState.close()
+                    if (!Session.canLockSleep) {
+                        Audio.pauseForSleep()
+                        root._runAction(Settings.hibernateCommand, "Hibernate failed")
+                    } else if (Session.lockAndHibernate()) MenuState.close()
                 }
             }
 

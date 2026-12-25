@@ -56,13 +56,14 @@ own. For a keybind, `silere lock` runs the same locker, and `silere lock sleep` 
 
 Silere doesn't dim, lock or suspend when you are idle; an idle daemon does, such as hypridle on Hyprland or
 swayidle elsewhere. Keep Awake and Presentation Mode hold the compositor's idle inhibitor while they are on, so
-the idle daemon waits. A hypridle setup that locks after ten minutes and before every sleep:
+the idle daemon waits. A hypridle setup that locks after ten minutes, and before every sleep pauses
+the music and locks:
 
 ```ini
 # ~/.config/hypr/hypridle.conf
 general {
     lock_cmd = pidof hyprlock || hyprlock
-    before_sleep_cmd = loginctl lock-session
+    before_sleep_cmd = $HOME/.config/silere-shell/scripts/silere media pause; loginctl lock-session
 }
 
 listener {

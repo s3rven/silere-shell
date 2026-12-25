@@ -32,6 +32,8 @@ Singleton {
         target: "media"
 
         function playPause(): string { return root.run("playPause") }
+        // every player, before a sleep the idle daemon starts
+        function pause(): string { Audio.pauseForSleep(); return "ok" }
         function next(): string { return root.run("next") }
         function previous(): string { return root.run("previous") }
     }

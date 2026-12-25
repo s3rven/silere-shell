@@ -55,7 +55,7 @@ Control the running shell
   mic [...]              The microphone, with the same words as volume
   dismiss [all]          Dismiss the newest notification popup, or all of them
   lock [sleep]           Lock as the menu's power list does; sleep suspends once the lock is confirmed
-  media <play-pause|next|previous>
+  media <play-pause|pause|next|previous>
                          Play, pause or skip on the player the bar shows
   brightness [up|down|1-100]
                          Every display together, as the bar's wheel; alone, print it
@@ -1039,9 +1039,10 @@ case "$command_name" in
         word="${1:-}"; word="${word,,}"
         case "$#:${word//[^a-z0-9]/}" in
             1:playpause|1:toggle) ipc_call media playPause ;;
+            1:pause) ipc_call media pause ;;
             1:next) ipc_call media next ;;
             1:previous|1:prev) ipc_call media previous ;;
-            *) bad_usage "media <play-pause|next|previous>" ;;
+            *) bad_usage "media <play-pause|pause|next|previous>" ;;
         esac
         ;;
     osd)
