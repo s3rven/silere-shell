@@ -3,7 +3,8 @@ import Quickshell
 import "../../common"
 
 // the networks or devices a scan finds. A refresh changes rows in place, so the list keeps its scroll, and while the
-// pointer or the keyboard is on it nothing moves: rows stay where they are and new ones go below. They sort again after
+// pointer or the keyboard is on it nothing moves: rows stay where they are and new ones go below. They sort
+// again once it leaves
 ShellListView {
     id: root
 
