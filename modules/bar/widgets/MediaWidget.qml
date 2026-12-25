@@ -120,9 +120,9 @@ Item {
         placement: "media"
         requested: root.visible && root.barActive && root.show
         lowPower: root.compact
-        // the title's band, so the wave goes quiet where it passes behind the letters
-        textTop: _content.y + textClip.y
-        textBottom: _content.y + textClip.y + textClip.height
+        // the title's band as the canvas sees it, a gap lower than the widget, so the wave goes quiet behind the letters
+        textTop: _content.y + textClip.y - Metrics.barWidgetReach
+        textBottom: textTop + textClip.height
         anchors.top: parent.top
         anchors.topMargin: Metrics.barWidgetReach
         anchors.bottom: parent.bottom
