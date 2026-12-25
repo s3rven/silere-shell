@@ -174,7 +174,7 @@ Item {
                     Accessible.role: Accessible.PageTab
                     Accessible.name: _row.label + ", " + _row.count
                         + (_row.count === 1 ? " notification" : " notifications")
-                        + (_rowRule.visible ? ", muted" : "")
+                        + (!_rowRule.visible ? "" : _rowRule._rule === "always" ? ", always shown" : ", muted")
                     Accessible.focusable: root._acceptsInput
                     Accessible.selected: _row.active
                     Accessible.onPressAction: root._activate(_row.modelData)
