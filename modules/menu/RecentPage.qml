@@ -851,10 +851,12 @@ PageShell {
 
                     function jumpToSource(): void {
                         if (!_entry._canInteract) return
-                        const source = { appName: modelData.appName, desktopEntry: modelData.desktopEntry }
-                        if (WindowActions.notificationSourceWorkspace(source) === -1) return
+                        const c = (modelData.sessionCurrent ? NotificationSources.windowOf(modelData.id) : null)
+                            ?? WindowActions.likelySource({ appName: modelData.appName, desktopEntry: modelData.desktopEntry,
+                                summary: modelData.summary })
+                        if (!c) return
                         MenuState.close()
-                        WindowActions.focusNotificationSource(source)
+                        Compositor.focusToplevel(c)
                     }
 
                     function removeSelf(): void {

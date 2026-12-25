@@ -128,7 +128,7 @@ keyboard and pointer waits for you to come back, unless a video or a web browser
 | Click an app in the sidebar | Show only that app, until the menu closes |
 | Click an entry | Read it in full |
 | Right-click an entry, or press Delete | Remove it |
-| Middle-click an entry | Jump to the sending app |
+| Middle-click an entry | Jump to the window that sent it, or the sending app's |
 | Ctrl+C on a focused entry | Copy its title and text |
 | Click Clear twice | Remove the entries shown |
 | Popups, on an app's page | Normal, Always (through Do Not Disturb) or Muted |

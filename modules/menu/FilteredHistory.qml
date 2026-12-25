@@ -43,13 +43,15 @@ Item {
         // stored rows are replaced, never edited in place, so their key stays valid
         if (e && typeof e.contentKey === "string") return e.contentKey
         return e ? [e.id, e.time, e.urgency, e.appName, e.appIcon,
-                    e.desktopEntry, e.webOrigin, e.summary, e.body].join("\u0001") : ""
+                    e.desktopEntry, e.webOrigin, e.summary, e.body, e.sessionCurrent === true].join("\u0001") : ""
     }
 
     function _copy(e): var {
         return { id: e.id, appName: e.appName, appIcon: e.appIcon,
                  desktopEntry: e.desktopEntry, webOrigin: e.webOrigin ?? "", summary: e.summary,
-                 body: e.body, urgency: e.urgency, time: e.time }
+                 body: e.body, urgency: e.urgency, time: e.time,
+                 // whether the id names anything: its window, and whether it was missed
+                 sessionCurrent: e.sessionCurrent === true }
     }
 
     // on the row, not the delegate: a neighbour read through get() never reports its changes

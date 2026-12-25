@@ -22,6 +22,7 @@ CompositorWayland       1.0 CompositorWayland.qml
 CompositorHyprlandGrab  1.0 CompositorHyprlandGrab.qml
 CompositorHyprlandShortcuts 1.0 CompositorHyprlandShortcuts.qml
 singleton WindowActions 1.0 WindowActions.qml
+singleton NotificationSources 1.0 NotificationSources.qml
 singleton HyprDispatch  1.0 HyprDispatch.qml
 singleton IconResolver  1.0 IconResolver.qml
 singleton SafeText      1.0 SafeText.qml

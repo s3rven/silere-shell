@@ -6666,6 +6666,29 @@ ShellRoot {
         root._check(WindowActions._matchNotificationClient({ appName: "Firefox" }, false, browserWindows)?.ref === "exact",
             "an exact notification app match outranks a class that merely ends with the same name")
 
+        const terminals = [
+            { ref: "a", wsId: 2, wsRef: 2, pid: 11, cls: "kitty", title: "* fix the login page", focusRank: 1 },
+            { ref: "b", wsId: 3, wsRef: 3, pid: 12, cls: "kitty", title: "* write the release notes", focusRank: 2 },
+            { ref: "c", wsId: 3, wsRef: 3, pid: 13, cls: "firefox", title: "Inbox", focusRank: 3 }
+        ]
+        const sureSource = (n, windows) => WindowActions._matchNotificationClient(n, false, windows ?? terminals, () => null, true)?.ref
+        root._check(sureSource({ appName: "kitty", summary: "Write the release notes" }) === "b"
+                && sureSource({ appName: "Some Agent", summary: "fix the login page" }) === "a"
+                && sureSource({ appName: "Some Agent", summary: "Inbox" }) === undefined
+                && sureSource({ appName: "Some Agent", summary: "* f" }) === undefined
+                && WindowActions._matchNotificationClient({ appName: "kitty", summary: "done" }, false, terminals, () => null) !== null
+                && sureSource({ appName: "kitty", summary: "done" }) === undefined
+                && sureSource({ appName: "kitty", summary: "done" }, terminals.map(w => Object.assign({}, w, { wsRef: 3 }))) === "a"
+                && sureSource({ appName: "firefox", summary: "done" }) === "c",
+            "a window's title tells apart the windows of one app, and with nothing to tell them apart no workspace is named")
+        const sourcesWas = NotificationSources._sources
+        NotificationSources._sources = [{ id: 7, ref: "a", pid: 11, cls: "kitty" }, { id: 8, ref: "b", pid: 12, cls: "kitty" }]
+        const reused = terminals.map(w => Object.assign({}, w, { pid: w.pid + 100 }))
+        root._check(NotificationSources._windowOf(8, terminals)?.ref === "b"
+                && NotificationSources._windowOf(8, reused) === null,
+            "history goes back to the window that sent a notification, never to another that took over its reference")
+        NotificationSources._sources = sourcesWas
+
         root._check(Motion.allowsMotion(false, false)
                 && !Motion.allowsMotion(true, false)
                 && !Motion.allowsMotion(false, true),

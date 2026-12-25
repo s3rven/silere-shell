@@ -47,6 +47,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
+  picked any window of an app with several. It now goes to the window that sent the notification.
 - A second script mark set in the bar, or one cleared, pushed the widgets beside it across in one jump. Each mark now
   folds in and out as other widgets do.
 - After a kernel update and before the restart, Arch has no module left to encrypt Wi-Fi with, and every join failed as

@@ -140,7 +140,7 @@ Singleton {
         return -1
     }
 
-    function _clientFromPidChain(clients, pid, followParents: bool): var {
+    function _pidPool(clients, pid, followParents: bool): var {
         let p = root._toPid(pid)
         const seen = ({})
 
@@ -148,15 +148,14 @@ Singleton {
             seen[p] = true
 
             const pool = root._pidMatches(clients, p)
-            if (pool.length > 0)
-                return root._chooseSource(pool)
+            if (pool.length > 0) return pool
 
             // arrival-time effects must not wait on /proc; name matching still applies
             if (!followParents) break
             p = root._parentPid(p)
         }
 
-        return null
+        return []
     }
 
     function _classMatches(c, hint): bool {
@@ -198,51 +197,70 @@ Singleton {
         const identity = root._norm(name)
         if (identity.length === 0) return null
         // the optional lookup keeps this matching layer probeable without loading a desktop database; production callers continue to use the shared resolver
-        return root._windowForDesktopEntry(clients,
-            lookup ? lookup(identity) : DesktopEntries.heuristicLookup(identity))
+        return root._chooseSource(root._entryPool(clients,
+            lookup ? lookup(identity) : DesktopEntries.heuristicLookup(identity)))
     }
 
-    function _windowForDesktopEntry(clients, de): var {
-        const startupClass = de?.startupClass ? String(de.startupClass) : ""
-        const desktopId    = de?.id ? String(de.id) : ""
-        let best = null
-        if (startupClass.length > 0)
-            best = root._chooseMatchingSource(clients, c => root._classMatches(c, startupClass))
-        if (!best && desktopId.length > 0)
-            best = root._chooseMatchingSource(clients, c => root._classMatches(c, desktopId))
-        return best
+    function _entryPool(clients, de): var {
+        for (const hint of [de?.startupClass, de?.id]) {
+            const pool = hint ? clients.filter(c => root._classMatches(c, String(hint))) : []
+            if (pool.length > 0) return pool
+        }
+        return []
     }
 
-    function _matchNotificationClient(notification, followPidParents: bool, clients, lookup): var {
-        if (!notification) return null
-        clients = clients ?? root._clients()
-        if (clients.length === 0) return null
+    // every window a notification can have come from, by the first rule that names one
+    function _sourcePool(notification, followPidParents: bool, clients, lookup): var {
+        const pid = root._pidPool(clients, root._senderPid(notification), followPidParents)
+        if (pid.length > 0) return pid
 
-        const pidHint = root._senderPid(notification)
         const desktopId = String(notification.desktopEntry || notification.hints?.["desktop-entry"] || "")
             .slice(0, 512).trim().replace(/\.desktop$/i, "")
-
-        const pidMatch = root._clientFromPidChain(clients, pidHint, followPidParents)
-        if (pidMatch && pidMatch.wsId !== -1) return pidMatch
-
         if (desktopId.length > 0) {
-            const direct = root._chooseMatchingSource(clients, c => root._classMatches(c, desktopId))
-            if (direct) return direct
-            const entry = lookup ? lookup(desktopId) : DesktopEntries.byId(desktopId)
-            const byLauncher = root._windowForDesktopEntry(clients, entry)
-            if (byLauncher) return byLauncher
+            const direct = clients.filter(c => root._classMatches(c, desktopId))
+            if (direct.length > 0) return direct
+            const byLauncher = root._entryPool(clients, lookup ? lookup(desktopId) : DesktopEntries.byId(desktopId))
+            if (byLauncher.length > 0) return byLauncher
         }
 
         const appName = root._norm(notification.appName)
-        if (appName.length === 0) return null
+        if (appName.length === 0) return []
+        for (const matches of [c => root._classMatches(c, appName), c => root._appMatches(c, appName)]) {
+            const pool = clients.filter(matches)
+            if (pool.length > 0) return pool
+        }
+        return root._entryPool(clients, DesktopEntries.heuristicLookup(appName))
+    }
 
-        return root._chooseMatchingSource(clients, c => root._classMatches(c, appName))
-            || root._chooseMatchingSource(clients, c => root._appMatches(c, appName))
-            || root._resolveByDesktopEntry(clients, appName)
+    // a chat, a terminal session or a tab names its notification as its window is titled, which tells apart the windows of
+    // one app and finds the terminal of a program that sends under its own name. Only when a single title carries it
+    function _titledSource(pool, clients, summary): var {
+        const name = SafeText.singleLineText(String(summary ?? ""), 200).toLowerCase()
+        if (name.length < (pool.length > 0 ? 3 : 8)) return null
+        const named = (pool.length > 0 ? pool : clients).filter(c => String(c.title ?? "").toLowerCase().includes(name))
+        return named.length === 1 ? named[0] : null
+    }
+
+    // sure: the one window it can be, or one of several that share a workspace; null when it could be any of them
+    function _matchNotificationClient(notification, followPidParents: bool, clients, lookup, sure = false): var {
+        if (!notification) return null
+        const usable = (clients ?? root._clients()).filter(c => c && c.ref && c.wsId !== -1)
+        if (usable.length === 0) return null
+        const pool = root._sourcePool(notification, followPidParents, usable, lookup)
+        const titled = pool.length === 1 ? pool[0] : root._titledSource(pool, usable, notification.summary)
+        if (titled) return titled
+        if (sure && pool.some(c => c.wsRef !== pool[0].wsRef || (c.wsName ?? "") !== (pool[0].wsName ?? ""))) return null
+        return root._chooseSource(pool)
+    }
+
+    // the window found on arrival, else the likeliest one now
+    function _sourceNow(notification): var {
+        return (notification ? NotificationSources.windowOf(notification.id ?? -1) : null)
+            ?? root._matchNotificationClient(notification, true)
     }
 
     function focusNotificationSource(notification): void {
-        const c = root._matchNotificationClient(notification, true)
+        const c = root._sourceNow(notification)
         if (c) Compositor.focusToplevel(c)
     }
 
@@ -333,15 +351,16 @@ Singleton {
 
     // a button's click too: with the sender known, another app's window turning urgent in the same quarter second took the focus
     function followRaise(notification): void {
-        root._watchRaise(root._matchNotificationClient(notification, true), false)
+        root._watchRaise(root._sourceNow(notification), false)
     }
 
     function focusNotificationSourceAfterAction(notification): void {
-        root._watchRaise(root._matchNotificationClient(notification, true), true)
+        root._watchRaise(root._sourceNow(notification), true)
     }
 
-    function notificationSourceWorkspace(notification): int {
-        return root.notificationSource(notification)?.wsId ?? -1
+    // the window a notification came from, when nothing about it is a guess
+    function certainSource(notification): var {
+        return root._matchNotificationClient(notification, true, undefined, undefined, true)
     }
 
     // niri numbers workspaces per output, so a workspace id alone names one on every monitor
@@ -349,6 +368,8 @@ Singleton {
         const c = root._matchNotificationClient(notification, false)
         return c ? { wsId: c.wsId ?? -1, output: String(c.output ?? "") } : null
     }
+
+    function likelySource(notification): var { return root._matchNotificationClient(notification, false) }
 
     // a class names the player's own window and a title only mentions it: a browser tab titled "Spotify", used
     // more recently, took the media card's click from the Spotify app. A player that can raise itself skips titles

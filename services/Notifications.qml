@@ -1339,6 +1339,7 @@ Singleton {
             // one reaching this server proves Silere owns the name: a daemon shown as blocking it has gone
             if (NotifWatch.conflict.length > 0) NotifWatch.owned()
             root._ensurePersistentState()
+            NotificationSources.remember(n)
             // a muted app goes to history without counting as missed
             if (root.mutesPopup(n)) {
                 root._archiveNotification(n, n.id, Date.now())
