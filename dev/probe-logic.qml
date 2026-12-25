@@ -129,6 +129,12 @@ ShellRoot {
     }
     Component { id: sliderTrackFactory; SliderTrack {} }
     Component { id: requestSetFactory; RequestSet {} }
+    Component { id: armConfirmFactory; ArmConfirm {} }
+    // a program that will not close when asked to, under a name nothing else runs by
+    Process {
+        id: stubborn
+        command: ["sh", "-c", "echo silere-stubborn > /proc/self/comm; trap '' TERM; while sleep 0.1; do :; done"]
+    }
     TestCase { id: discoveryClock; when: false }
     Component {
         id: keyboardFixtureFactory
@@ -3003,6 +3009,22 @@ ShellRoot {
         ShellSettings.baseTone = saved[2]
         ShellSettings.matugenDepth = saved[3]
         ShellSettings.reduceMotion = saved[4]
+    }
+
+    function _checkEndProcess(): void {
+        const settled = test => { for (let i = 0; i < 80 && !test(); i++) discoveryClock.wait(50); return test() }
+        SysInfo.requestProcesses(root, true)
+        stubborn.running = true
+        discoveryClock.wait(200)
+        const row = { key: "silere-stubborn", endable: true, pids: [stubborn.processId] }
+        SysInfo.endProcesses(row, false)
+        const told = settled(() => SysInfo.ending === row.key) && SysInfo.endAsked === ""
+        root._check(told && settled(() => SysInfo.endAsked === row.key) && SysInfo.ending === "",
+            "a program asked to close is offered the forced stop only once it is still running a moment later")
+        SysInfo.endProcesses(row, true)
+        root._check(settled(() => !stubborn.running && SysInfo.endAsked === ""),
+            "the forced stop ends it, and the next program of that name starts with a plain End")
+        SysInfo.requestProcesses(root, false)
     }
 
     function _checkPowerRail(): void {
@@ -5916,6 +5938,7 @@ ShellRoot {
         root._checkOsdLifetime()
         root._checkOsdProfileHold()
         root._checkBrightnessOsdUnattended()
+        root._checkEndProcess()
         root._checkOsdOverHome()
         root._checkOsdContextAndWarnings()
         root._checkSandboxWritesNoDevice()

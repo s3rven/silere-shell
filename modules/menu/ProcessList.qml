@@ -80,6 +80,7 @@ Column {
                     // asked once, a process still listed gets the stop it cannot refuse
                     label: _slot.asked ? "Force quit" : "End " + (_slot.row?.name ?? "")
                     status: _slot.refused ? "It belongs to another user" : _slot.asked ? "Still running"
+                        : SysInfo.ending === _slot.row?.key ? "Closing…"
                         : (_slot.row?.count ?? 0) > 1 ? _slot.row.count + " processes" : ""
                     warning: _slot.asked
                     failed: _slot.refused

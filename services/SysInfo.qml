@@ -81,6 +81,7 @@ Singleton {
             root._listLast = null
             root.processesByCpu = []
             root.processesByMemory = []
+            root.ending = ""
             root.endAsked = ""
             root.endRefused = ""
             return
@@ -109,6 +110,12 @@ Singleton {
             const sample = root.processSample(text.slice(cut + 1))
             const groups = root.processGroups(root._listLast, sample, root._pageKb)
             root._listLast = sample
+            const listed = key => groups.some(group => group.key === key)
+            if (root.ending.length > 0 && Date.now() - root._endSentMs >= Metrics.confirmGuardMs) {
+                root.endAsked = root.ending
+                root.ending = ""
+            }
+            if (!listed(root.endAsked)) root.endAsked = ""
             const held = root._holdRequests.active
             root.processesByCpu = root.topGroups(groups, "cpu", 5, sample,
                 held ? root.processesByCpu.map(row => row.key) : null)
@@ -118,8 +125,10 @@ Singleton {
         Component.onDestruction: running = false
     }
 
-    // the row asked to quit, which offers a forced stop while it is still listed, and the one a signal could not
-    // reach: another user's
+    // the row asked to quit; the one still listed a moment later, which offers a forced stop: at once, a double-click
+    // killed a program that was closing; and the one a signal could not reach, another user's
+    property string ending: ""
+    property real _endSentMs: 0
     property string endAsked: ""
     property string endRefused: ""
     property string _endKey: ""
@@ -142,8 +151,10 @@ Singleton {
         id: _endProc
         timeoutMs: 3000
         onExited: code => {
-            if (_endProc.completedSuccessfully(code)) root.endAsked = root._endKey
-            else root.endRefused = root._endKey
+            if (_endProc.completedSuccessfully(code)) {
+                root.ending = root._endKey
+                root._endSentMs = Date.now()
+            } else root.endRefused = root._endKey
             // the next read shows it gone well inside the two-second beat
             if (root._listWanted) root._listPrime.restart()
         }
