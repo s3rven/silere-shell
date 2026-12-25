@@ -46,7 +46,7 @@ Pill {
         // the reading first, as the laptop's own is: a long device name is cut, not the percent
         if (_device) return expanded ? _device.pct + "% · " + _device.name : _device.pct + "%"
         if (!expanded)
-            return valueShown() ? Battery.label : ""
+            return valueShown() || Battery.low || Battery.critical ? Battery.label : ""
 
         const detail = Battery.estimateLabel
             || Battery.statusLabel.charAt(0).toUpperCase() + Battery.statusLabel.slice(1)

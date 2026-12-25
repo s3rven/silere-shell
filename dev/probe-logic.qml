@@ -2843,8 +2843,9 @@ ShellRoot {
         const btComponent = Qt.createComponent("modules/bar/widgets/BluetoothWidget.qml")
         const bt = btComponent.status === Component.Ready ? btComponent.createObject(barFixtureHost, { screen: screen }) : null
         root._check(bt !== null && bt.restText(false, 64) === "64%" && bt.restText(false, 0) === "0%"
-                && bt.restText(true, 64) === "" && bt.restText(false, -1) === "",
-            "with values shown at rest, Bluetooth reads one device's charge beside its glyph, and nothing on a hover-only bar or without a reading")
+                && bt.restText(true, 64) === "" && bt.restText(false, -1) === ""
+                && bt.restText(true, SystemAlerts.btLowPct) === SystemAlerts.btLowPct + "%" && bt.restText(true, -1) === "",
+            "with values shown at rest, Bluetooth reads one device's charge beside its glyph; a hover-only bar shows only a low one")
         root._check(bt !== null && bt.lowCharge(SystemAlerts.btLowPct) && !bt.lowCharge(SystemAlerts.btLowPct + 1)
                 && !bt.lowCharge(-1),
             "a Bluetooth device's glyph warns from the charge its low-battery alert fires at")

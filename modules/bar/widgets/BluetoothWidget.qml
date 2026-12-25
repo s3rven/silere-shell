@@ -39,9 +39,9 @@ Pill {
     animateText: false
     maxTextWidth: Math.round((compact ? 130 : 220) * Metrics.typeGain)
 
-    // with values shown at rest, the charge reads beside the glyph as the volume's level does
+    // with values shown at rest, the charge reads beside the glyph as the volume's level does; a low one always does
     function restText(valuesOnHover: bool, battery: int): string {
-        return !valuesOnHover && battery >= 0 ? battery + "%" : ""
+        return battery >= 0 && (!valuesOnHover || root.lowCharge(battery)) ? battery + "%" : ""
     }
     readonly property string _restText: root.restText(ShellSettings.valuesOnHover, root._battery)
     reserveText: root._restText.length > 0 ? "00%" : ""
