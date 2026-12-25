@@ -641,6 +641,7 @@ PageShell {
             width: parent.width - 8
             height: 28
             function _set(v: real): void {
+                if (_volCtl.muted && v > 0) _volume._toggleMute()
                 _volCtl.setVolume(v)
                 for (const n of _volume._streams.slice(1)) if (n.audio) n.audio.volume = v
             }
