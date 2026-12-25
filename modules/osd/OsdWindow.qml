@@ -91,11 +91,7 @@ PanelWindow {
 
                 readonly property int glyphW: Math.max(20, Metrics.iconCellFor(Settings.fontSize + 4))
                 readonly property int _preferredTrackW: Metrics.snap4(136 * Metrics.typeGain)
-                // the wider readout in both states: a slot that followed mute recentred the glyph and track on every press
-                readonly property real _levelW: Math.max(_valueMetrics.advanceWidth, _mutedMetrics.advanceWidth)
-                readonly property int _minimumLabelW: Math.ceil(_levelW) + 2
-                readonly property int _labelW: Metrics.snap4Up(Math.max(_minimumLabelW, _levelPrefix.length > 0
-                    ? Math.ceil(_prefixMetrics.advanceWidth + _levelW) + 2 : Math.ceil(_labelMetrics.advanceWidth) + 2))
+                readonly property int _labelW: Metrics.snap4Up(_readout.wanted)
                 readonly property int pillH: ShellSettings.osdMatchBar ? Math.max(28, Metrics.barHeight) : Metrics.rowHeightFor(36)
                 readonly property int _preferredChromeW: glyphW + (hasBar ? _preferredTrackW + 20 : 10) + 40
                 readonly property int pillW: Math.min(osd._pillLimit, 2 * Metrics.snap4(
@@ -103,19 +99,11 @@ PanelWindow {
                 readonly property int _sideSpace: Math.min(40, Math.floor(pillW / 5))
                 readonly property int _levelRoom: Math.max(0, pillW - _sideSpace - glyphW - 20)
                 // give the readout most of the remaining room when its full device label cannot fit
-                readonly property int _labelShare: Math.max(_minimumLabelW, Math.floor(_levelRoom * 0.6))
+                readonly property int _labelShare: Math.max(Math.ceil(_readout.levelWidth) + 2, Math.floor(_levelRoom * 0.6))
                 readonly property int trackW: hasBar ? Math.min(_preferredTrackW,
                     Math.max(0, Metrics.snap4Down(_levelRoom - Math.min(_labelW, _labelShare)))) : 0
                 readonly property int chromeW: glyphW + (trackW > 0 ? trackW + 20 : 10) + _sideSpace
                 readonly property int _labelFit: Math.min(_labelW, Math.max(0, pillW - chromeW))
-                readonly property string _levelPrefix: hasBar ? OsdBarState.levelPrefix(label) : ""
-                readonly property string _levelSuffix: _levelPrefix.length > 0 ? label.slice(_levelPrefix.length) : ""
-                // shorten the device name while retaining the whole level or mute state
-                readonly property string _displayLabel: {
-                    if (_levelSuffix.length === 0 || _labelFit >= _labelMetrics.advanceWidth + 2) return label
-                    const prefix = _contextMetrics.elidedText
-                    return prefix.length > 0 && prefix !== "…" ? prefix + _suffixMetrics.text : _levelSuffix
-                }
                 readonly property real pillRadius: ShellSettings.osdMatchBar
                     ? Math.min(ShellSettings.barRadius, pillH / 2)
                     : Math.min(Theme.surfaceRadius, pillH / 2)
@@ -158,38 +146,13 @@ PanelWindow {
 
                 Component.onCompleted: _built = true
 
-                TextMetrics {
-                    id: _labelMetrics
+                OsdReadout {
+                    id: _readout
+                    label: card.label
+                    level: card.hasBar
                     font.family:    Settings.font
                     font.pixelSize: Settings.fontSize
-                    text: card.label
-                }
-                TextMetrics {
-                    id: _valueMetrics
-                    font: _labelMetrics.font
-                    text: "100%"
-                }
-                TextMetrics {
-                    id: _mutedMetrics
-                    font: _labelMetrics.font
-                    text: "Muted"
-                }
-                TextMetrics {
-                    id: _suffixMetrics
-                    font: _labelMetrics.font
-                    text: card._levelSuffix.length > 0 ? " · " + card._levelSuffix : ""
-                }
-                TextMetrics {
-                    id: _prefixMetrics
-                    font: _labelMetrics.font
-                    text: card._levelPrefix
-                }
-                TextMetrics {
-                    id: _contextMetrics
-                    font: _labelMetrics.font
-                    text: card._levelPrefix.slice(0, -3)
-                    elide: Text.ElideRight
-                    elideWidth: Math.max(0, card._labelFit - _suffixMetrics.advanceWidth - 2)
+                    room: card._labelFit
                 }
 
                 Connections {
@@ -348,7 +311,7 @@ PanelWindow {
                                 horizontalAlignment: Text.AlignRight
                                 // an output switch reads "name · 45%": a long device name cut the level off its end
                                 elide:          Text.ElideMiddle
-                                text:           card._displayLabel
+                                text:           _readout.fitted
                                 // the glyph and rim carry the alert; a coloured readout only costs contrast
                                 color:          card.muted
                                     ? Theme.withAlpha(Theme.subtext, 0.82)

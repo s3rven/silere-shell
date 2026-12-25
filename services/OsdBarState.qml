@@ -55,10 +55,10 @@ Singleton {
     ListModel { id: _entries }
 
     property int _serial: 0
+    // when an entry's time is up: open it closes, closing it goes
     property var _expiresAt: ({})
-    property var _removeAt: ({})
-    property var _closingSig: ({})
-    property var _commitClose: ({})
+    // what a closing entry last said, { sig, until }: a late echo of it must not open it again, the entry gone or not
+    property var _echo: ({})
     readonly property int _removeDelay: Motion.ms(170) + 70
     readonly property int _commitCloseWindow: Motion.ms(220) + 80
     // a deadline further out than any span set here means the wall clock stepped back
@@ -107,9 +107,7 @@ Singleton {
         _deviceNameTimer.stop()
         _entries.clear()
         root._expiresAt = ({})
-        root._removeAt = ({})
-        root._closingSig = ({})
-        root._commitClose = ({})
+        root._echo = ({})
         root.rapid = false
         root._showDeviceName = false
         root._pausedNote = false
@@ -147,10 +145,7 @@ Singleton {
 
     function _setExpiry(kind: string): void {
         _expiresAt[kind] = Date.now() + root.holdFor(kind, ShellSettings.osdTimeout)
-        _expiresAt = _expiresAt
-        delete _removeAt[kind];     _removeAt = _removeAt
-        delete _closingSig[kind];   _closingSig = _closingSig
-        delete _commitClose[kind]
+        delete _echo[kind]
         _scheduleSweep()
     }
 
@@ -178,8 +173,7 @@ Singleton {
         showing = true
     }
 
-    function _upsertEntry(kind: string, icon: string, value: real, label: string, muted: bool, fillColor: color): bool {
-        const sig = _sig(kind, value, muted, label)
+    function _upsertEntry(kind: string, icon: string, value: real, label: string, muted: bool, fillColor: color): void {
         const idx = _entryIndex(kind)
         const serial = ++_serial
         const data = {
@@ -195,18 +189,12 @@ Singleton {
             serial: serial
         }
 
-        if (idx >= 0) {
-            const old = _entries.get(idx)
-            if (old.closing && _closingSig[kind] === sig) return false
-            _entries.set(idx, data)
-        } else {
-            _entries.append(data)
-        }
+        if (idx >= 0) _entries.set(idx, data)
+        else _entries.append(data)
 
         _markUpdate()
         _setExpiry(kind)
         _syncPrimary()
-        return true
     }
 
     function _closeEntry(index: int): void {
@@ -215,11 +203,8 @@ Singleton {
 
         _entries.setProperty(index, "closing", true)
 
-        _removeAt[e.kind] = Date.now() + _removeDelay
-        _removeAt = _removeAt
-        _closingSig[e.kind] = _sig(e.kind, e.value, e.muted, e.label)
-        _closingSig = _closingSig
-        _commitClose[e.kind] = Date.now() + _commitCloseWindow
+        _expiresAt[e.kind] = Date.now() + _removeDelay
+        _echo[e.kind] = { sig: _sig(e.kind, e.value, e.muted, e.label), until: Date.now() + _commitCloseWindow }
 
         _syncPrimary()
         _scheduleSweep()
@@ -235,9 +220,9 @@ Singleton {
     function _applyValues(kind: string, icon: string, value: real, label: string, muted: bool, color: color): bool {
         const idx = _entryIndex(kind)
         const live = idx >= 0 && !_entries.get(idx).closing
-        if (!live && _closingSig[kind] === _sig(kind, value, muted, label)
-            && !_due(_commitClose[kind] || 0, Date.now())) return false
-        if (!_upsertEntry(kind, icon, value, label, muted, color)) return false
+        const echo = live ? null : _echo[kind]
+        if (echo && echo.sig === _sig(kind, value, muted, label) && !_due(echo.until, Date.now())) return false
+        _upsertEntry(kind, icon, value, label, muted, color)
         if (live && !root.rapid && !ShellSettings.reduceMotion && !Idle.isIdle) {
             root.bumped()
             root.entryBumped(kind)
@@ -267,7 +252,7 @@ Singleton {
         let next = 0
         for (let i = 0; i < _entries.count; i++) {
             const e = _entries.get(i)
-            const t = e.closing ? (_removeAt[e.kind] || 0) : (_expiresAt[e.kind] || 0)
+            const t = _expiresAt[e.kind] || 0
             if (t > 0 && (next === 0 || t < next)) next = t
         }
         return next
@@ -288,16 +273,11 @@ Singleton {
         const now = Date.now()
         for (let i = _entries.count - 1; i >= 0; i--) {
             const e = _entries.get(i)
+            if (!_due(_expiresAt[e.kind] || 0, now)) continue
             if (e.closing) {
-                if (_due(_removeAt[e.kind] || 0, now)) {
-                    delete _expiresAt[e.kind];  _expiresAt = _expiresAt
-                    delete _removeAt[e.kind];   _removeAt = _removeAt
-                    _entries.remove(i)
-                }
-                // _commitClose and _closingSig outlive removal — the echo can land after the entry's gone, so the guard must persist
-            } else if (_due(_expiresAt[e.kind] || 0, now)) {
-                _closeEntry(i)
-            }
+                delete _expiresAt[e.kind]
+                _entries.remove(i)
+            } else _closeEntry(i)
         }
         _syncPrimary()
         _scheduleSweep()
@@ -340,8 +320,6 @@ Singleton {
         // another kind can be primary when the name expires. Update the volume
         // entry too, so bringing it forward cannot revive an expired device name
         if (!entry.closing)
-    // a key at the end of the range changes nothing, and with no answer it seems dead
-    function showVolume(): void { root._queueVolumeUpdate() }
             root._setEntryProperty("volume", "label", entry.muted ? "Muted" : Audio.label)
     }
 
@@ -362,6 +340,8 @@ Singleton {
     Timer { id: _micMoved; interval: 500; onTriggered: root._showMicMute() }
     // with nothing recording the bar shows no microphone, so a mute key had no visible answer
     function _showMicMute(): void { if (Audio.micReady) Audio.showMic(Audio.micSilent) }
+    // a key at the end of the range changes nothing, and with no answer it seems dead
+    function showVolume(): void { root._queueVolumeUpdate() }
     function _queueVolumeUpdate(): void {
         if (_volumeUpdateQueued) return
         _volumeUpdateQueued = true
