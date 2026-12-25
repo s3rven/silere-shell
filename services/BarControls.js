@@ -5,7 +5,7 @@
 var rows = [
     ["workspaces", "Switch; on the active one, open the menu", "Quick actions, on the marked workspace", "Send the focused window there", "Switch, once Scroll to switch is on"],
     ["clock", "Calendar", "Notification history", "Add seconds, the date, or both", ""],
-    ["windowTitle", "", "", "", ""],
+    ["windowTitle", "Float, fullscreen, move or close the window", "The same menu", "", ""],
     ["system", "CPU, memory and disk, with the busiest processes", "Your system monitor app", "", ""],
     ["media", "Play or pause", "Now Playing", "Jump to the player", "Change track"],
     ["network", "Wi-Fi, Ethernet and VPN", "nm-connection-editor, or nmtui", "", ""],

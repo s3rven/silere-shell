@@ -35,5 +35,6 @@ internal VolumeList VolumeList.qml
 internal VolumeRow VolumeRow.qml
 internal WifiList WifiList.qml
 internal WifiRow WifiRow.qml
+internal WindowCard WindowCard.qml
 internal VpnList VpnList.qml
 internal VpnRow VpnRow.qml

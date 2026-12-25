@@ -596,6 +596,7 @@ done
 for member in workspaces toplevels workspaceToplevels activeToplevel focusedMonitor \
               focusedWorkspaceRef overviewActive specialOutputs monitorName focusWorkspace \
               moveActiveToWorkspace hideSpecial focusToplevel refreshToplevels popupGrab \
+              windowState windowAction \
               launch exitCommand activeFullscreen caps; do
   grep -qE "^[[:space:]]*(readonly[[:space:]]+)?(property[[:space:]]+[A-Za-z<>]+[[:space:]]+|function[[:space:]]+)${member}\b" \
     services/Compositor.qml || { compositor_contract_missing="$compositor_contract_missing services/Compositor.qml:$member"; continue; }

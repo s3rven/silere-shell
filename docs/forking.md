@@ -127,6 +127,7 @@ change, never changed in place:
 | `popupGrab` | a `Component` that grabs focus for a popup, or `null` |
 | `monitorName(screen)` | the compositor's name for a Quickshell screen |
 | `focusWorkspace(wsId, output)`, `moveActiveToWorkspace(wsId, output)`, `focusToplevel(entry)`, `refreshToplevels()` | the actions the bar and menu take |
+| `windowState(entry)`, `windowAction(entry, action, wsId)` | `{ floating, pinned }`, and what the window title's menu does: `fullscreen` and `close`, with `move`, `float` and `pin` where `caps` has `windowMove`, `windowFloat` and `windowPin` |
 | `activeFullscreen` | whether the focused window covers its output |
 | `launch(argv)`, `exitCommand` | start an app in the session rather than under the shell; the command that ends the session, `[]` to leave it to loginctl |
 | `caps` | what it offers past this table, as a plain object; a key it leaves out reads false. The keys are listed above `caps` in `services/Compositor.qml`, and ci-lint fails a read of one no backend declares |

@@ -14,7 +14,8 @@ QtObject {
     signal sharingState(bool active)
     signal screenshotTaken(string path)
     readonly property var caps: ({ perOutputWorkspaceIds: true, overviewIsLive: true, screenshotEvents: true,
-        lazyTitles: true, bindsHint: "niri lists its own with Mod + Shift + /.", bindSyntax: "kdl", perWindowKeyboardLayout: true })
+        lazyTitles: true, bindsHint: "niri lists its own with Mod + Shift + /.", bindSyntax: "kdl", perWindowKeyboardLayout: true,
+        windowMove: true, windowFloat: true })
     readonly property var exitCommand: ["niri", "msg", "action", "quit", "--skip-confirmation"]
     function launch(argv): void {
         Quickshell.execDetached(["sh", "-c", "niri msg action spawn -- \"$@\" >/dev/null 2>&1 || exec \"$@\"", "sh"].concat(argv))
@@ -69,13 +70,24 @@ QtObject {
         if (reference) root._sendAction({ FocusWorkspace: { reference } })
     }
 
+    function _moveWindow(w, wsId, output): void {
+        const reference = root._workspaceRef(wsId, output)
+        if (reference) root._sendAction({ MoveWindowToWorkspace: { window_id: w.ref, reference, focus: false } })
+    }
     function moveActiveToWorkspace(wsId, output): void {
         const active = root.activeToplevel
         if (!active || active.ref === undefined || active.ref === null) return
-        const reference = root._workspaceRef(wsId, output)
-        if (reference) root._sendAction({ MoveWindowToWorkspace: {
-            window_id: active.ref, reference, focus: false
-        } })
+        root._moveWindow(active, wsId, output)
+    }
+
+    function windowState(w): var {
+        return { floating: !!root._winRaw.find(win => win && win.id === w.ref)?.is_floating }
+    }
+    function windowAction(w, action: string, wsId: int): void {
+        if (action === "move") root._moveWindow(w, wsId, w.output)
+        else if (action === "float") root._sendAction({ ToggleWindowFloating: { id: w.ref } })
+        else if (action === "fullscreen") root._sendAction({ FullscreenWindow: { id: w.ref } })
+        else if (action === "close") root._sendAction({ CloseWindow: { id: w.ref } })
     }
 
     function _sendAction(action): void {
@@ -308,6 +320,7 @@ QtObject {
             || previous.workspace_id !== next.workspace_id
             || previous.is_focused !== next.is_focused
             || previous.is_urgent !== next.is_urgent
+            || previous.is_floating !== next.is_floating
             || oldStamp.secs !== newStamp.secs
             || oldStamp.nanos !== newStamp.nanos
     }
@@ -323,6 +336,7 @@ QtObject {
             workspace_id: raw.workspace_id,
             is_focused: !!raw.is_focused,
             is_urgent: !!raw.is_urgent,
+            is_floating: !!raw.is_floating,
             focus_timestamp: raw.focus_timestamp ? {
                 secs: Number(stamp.secs ?? 0),
                 nanos: Number(stamp.nanos ?? 0)

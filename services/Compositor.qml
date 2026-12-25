@@ -26,13 +26,14 @@ Singleton {
     // what a backend offers past the contract, a key it leaves out reading false: hyprTools (hyprsunset's protocol,
     // hyprlock native), readsBinds (else bindsHint says where), screenshotEvents (it reports its own), lazyTitles
     // (refreshToplevels flushes held titles), unconfirmedLock (its lockers never tell logind), bindSyntax (the
-    // language Keybinds writes Silere's lines in where it cannot read binds), perWindowKeyboardLayout, and windowCapture
-    // (workspaceWindows and expectCapture: the windows of a hidden workspace can be drawn)
+    // language Keybinds writes Silere's lines in where it cannot read binds), perWindowKeyboardLayout, windowCapture
+    // (workspaceWindows and expectCapture: the windows of a hidden workspace can be drawn), and windowMove, windowFloat
+    // and windowPin (what windowAction can do past fullscreen and close)
     // every key starts false here, so a raw read is a bool even on a backend (or a probe) that never names it
     readonly property var caps: Object.assign({ hasSpecialWorkspaces: false, perOutputWorkspaceIds: false,
         overviewIsLive: false, hyprTools: false, readsBinds: false, bindsHint: "", screenshotEvents: false,
         lazyTitles: false, unconfirmedLock: false, bindSyntax: "", perWindowKeyboardLayout: false,
-        windowCapture: false }, _be && _be.caps ? _be.caps : {})
+        windowCapture: false, windowMove: false, windowFloat: false, windowPin: false }, _be && _be.caps ? _be.caps : {})
     readonly property bool hasSpecialWorkspaces: !!caps.hasSpecialWorkspaces
     readonly property bool perOutputWorkspaceIds: !!caps.perOutputWorkspaceIds
     readonly property bool overviewIsLive: !!caps.overviewIsLive
@@ -170,6 +171,13 @@ Singleton {
     function focusToplevel(c): void {
         if (!c || !root._be) return
         root._be.focusToplevel(c)
+    }
+
+    // { floating, pinned } as last read; refreshToplevels reads them again
+    function windowState(w): var { return w && root._be ? root._be.windowState(w) : {} }
+    // move (to wsId), float, pin, fullscreen or close, on that window even once another has the focus
+    function windowAction(w, action: string, wsId = 0): void {
+        if (w && root._be) root._be.windowAction(w, action, wsId)
     }
 
     // the compositor stops a capture to ask first (Hyprland's enforce_permissions), so nothing captures on a hover

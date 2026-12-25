@@ -23,8 +23,14 @@ Singleton {
             return "hl.dsp.focus({ monitor = " + root._quote(args) + " })"
         if (dispatcher === "workspace")
             return "hl.dsp.focus({ workspace = " + root._value(args) + " })"
-        if (dispatcher === "movetoworkspacesilent")
-            return "hl.dsp.window.move({ workspace = " + root._value(args) + ", follow = false })"
+        if (dispatcher === "movetoworkspacesilent") {
+            // "3,address:0x..." moves that window, a bare workspace the focused one
+            const [target, window] = String(args).split(",")
+            return "hl.dsp.window.move({ workspace = " + root._value(target) + ", follow = false"
+                + (window ? ", window = " + root._quote(window) : "") + " })"
+        }
+        const verb = ({ togglefloating: "float", pin: "pin", fullscreen: "fullscreen", closewindow: "close" })[dispatcher]
+        if (verb && args) return "hl.dsp.window." + verb + "({ window = " + root._quote(args) + " })"
         if (dispatcher === "moveworkspacetomonitor")
             return "hl.dsp.workspace.move({ workspace = " + root._value(args[0]) + ", monitor = " + root._quote(args[1]) + " })"
         if (dispatcher === "focuswindow")

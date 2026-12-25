@@ -12,6 +12,8 @@ AnchoredPopupState {
     controlSurface: true
     // kept after a close so the card keeps its rows while it fades
     property string kind: ""
+    // the window the title's menu was opened for: focus can move on while it is up
+    property var window: null
 
     function toggleAt(which: string, source, screen): void {
         if (root.open && root.kind === which) {

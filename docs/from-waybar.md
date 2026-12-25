@@ -18,7 +18,7 @@ is what `modules-left`, `modules-center` and `modules-right` did. Click a widget
 | Waybar module | In Silere |
 |---|---|
 | `hyprland/workspaces`, `niri/workspaces` | Workspaces. Five show to start, as `persistent-workspaces` would; Settings › Widgets › Workspaces has app icons, numbers and how many show |
-| `hyprland/window`, `niri/window` | Window title, off to start |
+| `hyprland/window`, `niri/window` | Window title, off to start. A click floats, moves or closes the window |
 | `hyprland/submap` | The submap's name appears after the workspaces while you are in one; click it to leave |
 | `hyprland/language`, `niri/language` | Keyboard layout, off to start; a click switches between two layouts, or lists three or more |
 | `clock` | Clock. Click it for the calendar, right-click for notification history; the date, seconds and 12-hour time are under Settings › Widgets › Clock |

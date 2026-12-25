@@ -26,7 +26,7 @@ other keybind can run `silere menu`.
 |---|---|---|---|---|---|
 | Workspaces | Switch; on the active one, open the menu | Quick actions, on the marked workspace | Send the focused window there | Switch, once Scroll to switch is on | Its number, while numbers are off, and on Hyprland its windows |
 | Clock | Calendar | Notification history | Add seconds, the date, or both | | The date, while it is off |
-| Window title | | | | | Scroll a title that is cut short |
+| Window title | Float, fullscreen, move or close the window | The same menu | | | Scroll a title that is cut short |
 | System monitor | CPU, memory and disk, with the busiest processes | Your system monitor app | | | Busiest process, while the CPU is busy |
 | Media | Play or pause | Now Playing | Jump to the player | Change track | The end of a cut title, or the title beside a side bar |
 | Network | Wi-Fi, Ethernet and VPN | nm-connection-editor, or nmtui | | | Network, signal, VPN, problems, traffic |
@@ -56,6 +56,9 @@ other keybind can run `silere menu`.
   off to show them all the time, and the clock's date, the tray's app names and the workspace numbers no longer
   peek out on hover. A detail stays open while the pointer moves along the same part of the bar, so
   the widgets beside it don't shift.
+- The window title's menu acts on the window it names: send it to a workspace, float it, show a floating one on every
+  workspace (Hyprland), make it fullscreen, copy its app ID for a window rule, or close it. On Sway and other
+  compositors besides Hyprland and niri it has fullscreen, the app ID and close.
 - Amber or red marks a problem: a system reading that stays high, or a Bluetooth device at 20% or less.
 - Among the workspaces, rings are empty and dots have windows. Settings › Widgets › Workspaces adds app icons
   and numbers; with icons on, `+N` counts the extra apps and an amber underline marks a window that wants you. An

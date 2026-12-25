@@ -6,8 +6,8 @@ import "../../services"
 import "../common"
 import "controls"
 
-// a bar pill's own dropdown: the network, Bluetooth, sound, the display's light, the battery or the system monitor, built
-// from Home's rows, without the menu
+// a bar widget's own dropdown: the network, Bluetooth, sound, the display's light, the battery or the system monitor,
+// built from Home's rows, without the menu, and the window title's menu
 FittedPopupWindow {
     id: win
 
@@ -121,7 +121,8 @@ FittedPopupWindow {
             sourceComponent: win._kind === "network" ? _network : win._kind === "bt" ? _bt
                 : win._kind === "volume" ? _volume : win._kind === "brightness" ? _brightness
                 : win._kind === "battery" ? _battery : win._kind === "system" ? _system
-                : win._kind === "updates" ? _updates : win._kind === "keyboard" ? _keyboard : null
+                : win._kind === "updates" ? _updates : win._kind === "keyboard" ? _keyboard
+                : win._kind === "window" ? _window : null
         }
 
         // as Home's Connectivity card, without Bluetooth; the Wi-Fi list is always out here, so its row is only the switch
@@ -188,6 +189,8 @@ FittedPopupWindow {
                 }
             }
         }
+
+        Component { id: _window; WindowCard { dividerIndent: win._rowTextX } }
 
         Component {
             id: _keyboard

@@ -28,9 +28,36 @@ Item {
     readonly property bool contentVisible: root._displayText.length > 0
         && (root._op > 0.001 || (_seq.running && root._pendVisible))
 
-    Accessible.role: Accessible.StaticText
+    readonly property bool _canInteract: root.enabled && root.visible && root.barActive && !Idle.isIdle
+        && root._titleVisible && root.contentVisible
+    readonly property bool _menuOpen: ControlPopupState.open && ControlPopupState.anchorSource === root
+
+    Accessible.role: Accessible.Button
     Accessible.name: root._spokenText.length > 0
         ? "Active window, " + root._spokenText : ""
+    Accessible.focusable: root._canInteract
+    Accessible.onPressAction: root.openMenu()
+    KeyboardFocus { ringY: Metrics.barWidgetReach; ringHeight: height - 2 * Metrics.barWidgetReach; interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
+
+    function openMenu(): void {
+        if (!root._canInteract) return
+        if (!root._menuOpen) ControlPopupState.window = Compositor.activeToplevel
+        ControlPopupState.toggleAt("window", root, root.screen)
+    }
+    HoverHandler { id: _hover; enabled: root._canInteract; cursorShape: Qt.PointingHandCursor }
+    TapHandler {
+        id: _tap
+        enabled: root._canInteract
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        gesturePolicy: TapHandler.ReleaseWithinBounds
+        onTapped: root.openMenu()
+    }
+    HoverCap {
+        hot: root._canInteract && _hover.hovered && ShellSettings.barHoverHighlight
+        pressed: root._canInteract && _tap.pressed
+        selected: root._menuOpen
+        gate: root.barActive && !Idle.isIdle
+    }
 
     // a zone widget displaces its neighbours, so the cap tightens with the rest of the bar
     property real widthBudget: -1
@@ -55,7 +82,8 @@ Item {
         }
     }
 
-    readonly property var    toplevel:     Compositor.activeToplevel
+    // its menu can take the focus off the window it is for, and Sway then names none
+    readonly property var    toplevel:     root._menuOpen ? ControlPopupState.window : Compositor.activeToplevel
     readonly property string clientOutput: toplevel ? String(toplevel.output || "") : ""
     readonly property bool   hasClient:    toplevel !== null && toplevel !== undefined
                                            && (clientOutput === monitorName

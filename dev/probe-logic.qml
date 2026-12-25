@@ -11073,6 +11073,17 @@ ShellRoot {
                     && titleWidget._withoutAppSuffix(
                     "Firefox tips | Blog", "Firefox") === "Firefox tips | Blog",
                 "a title led by the app's own name drops it, one merely starting with it does not")
+            titleWidget.openMenu()
+            root._check(!ControlPopupState.open && !titleWidget.Accessible.focusable,
+                "a title naming no window opens no window menu")
+            const cardComponent = Qt.createComponent("modules/menu/WindowCard.qml")
+            const card = cardComponent.status === Component.Ready ? cardComponent.createObject(root) : null
+            const open = [{ wsId: 7, output: "A" }, { wsId: 2, output: "B" }, { wsId: -98, output: "A" }]
+            root._check(card !== null && card.targets(open, false, "A", 3).join() === "1,2,3,7"
+                    && card.targets(open, true, "A", 3).join() === "7",
+                "the window menu offers the strip's workspaces and any past them, or its own output's where each counts its own")
+            if (card) card.destroy()
+            cardComponent.destroy()
             titleWidget._shownVisible = true
             titleWidget._shownShowApp = true
             titleWidget._shownApp = "Firefox"
@@ -16317,6 +16328,13 @@ ShellRoot {
             "dispatch quotes a monitor name in the lua form")
         root._check(HyprDispatch._text("togglefloating", "") === "togglefloating",
             "dispatch passes an unmapped dispatcher through untouched")
+        const target = "address:0x5a"
+        root._check(["togglefloating", "pin", "fullscreen", "closewindow"].map(d => HyprDispatch._text(d, target)).join("|")
+                === ["float", "pin", "fullscreen", "close"].map(v => "hl.dsp.window." + v + "({ window = \"address:0x5a\" })").join("|")
+                && HyprDispatch._text("movetoworkspacesilent", "3," + target)
+                    === "hl.dsp.window.move({ workspace = 3, follow = false, window = \"address:0x5a\" })"
+                && HyprDispatch._text("movetoworkspacesilent", 3) === "hl.dsp.window.move({ workspace = 3, follow = false })",
+            "the window menu's actions name their window in the lua form, and a workspace alone still moves the focused one")
         root._check(HyprDispatch.exitCommand()[4] === "hl.dsp.exit()",
             "a Lua config logs out with the Lua exit dispatcher")
         HyprDispatch.useLua = false

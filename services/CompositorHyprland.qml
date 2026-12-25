@@ -9,7 +9,8 @@ import "../config"
 
 QtObject {
     id: root
-    readonly property var caps: ({ hasSpecialWorkspaces: true, hyprTools: true, readsBinds: true, windowCapture: true })
+    readonly property var caps: ({ hasSpecialWorkspaces: true, hyprTools: true, readsBinds: true, windowCapture: true,
+        windowMove: true, windowFloat: true, windowPin: true })
     readonly property bool sharingSupported: true
     readonly property bool activeFullscreen: !!(root.activeToplevel && root.activeToplevel.fullscreen)
     readonly property var exitCommand: SystemTools.hasHyprctl ? HyprDispatch.exitCommand() : []
@@ -365,6 +366,19 @@ QtObject {
         if (hasWs && !here && addr.length > 0) HyprDispatch.dispatchPair("workspace", target, "focuswindow", addr)
         else if (addr.length > 0) HyprDispatch.dispatch("focuswindow", addr)
         else if (hasWs && !here) HyprDispatch.dispatch("workspace", target)
+    }
+
+    // read off the copies refreshToplevels asks for: hyprland's own events for these are too many to follow
+    function windowState(w): var {
+        const c = root._ipcCopies[String(w.ref).replace(/^0x/, "")]
+        return { floating: !!c?.floating, pinned: !!c?.pinned }
+    }
+    function windowAction(w, action: string, wsId: int): void {
+        const window = "address:" + w.ref
+        if (action === "move") HyprDispatch.dispatch("movetoworkspacesilent", wsId + "," + window)
+        // before the lua config, fullscreen took a mode and always meant the focused window
+        else if (action === "fullscreen") HyprDispatch.dispatch("fullscreen", HyprDispatch.useLua ? window : "0")
+        else HyprDispatch.dispatch(({ float: "togglefloating", pin: "pin", close: "closewindow" })[action], window)
     }
 
     // hyprland announces the shell's own window captures like anyone's share, and a few in a row read as one: each start

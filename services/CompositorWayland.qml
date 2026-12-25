@@ -26,6 +26,7 @@ QtObject {
     readonly property var workspaceToplevels: []
     function hideSpecial(output): void {}
     function moveActiveToWorkspace(wsId, output): void {}
+    function windowState(w): var { return {} }
     function refreshToplevels(): void {}
 
     function monitorName(screen): string {
@@ -86,10 +87,16 @@ QtObject {
         if (set && set.canActivate) set.activate()
     }
 
-    function focusToplevel(c): void {
+    function _handle(c): var {
         const t = ToplevelManager.toplevels.values[c.ref - 1]
         // the list may have changed since the entry was read
-        if (t && SafeText.singleLineText(t.appId, Compositor.maxWindowIdentityChars) === c.appId) t.activate()
+        return t && SafeText.singleLineText(t.appId, Compositor.maxWindowIdentityChars) === c.appId ? t : null
+    }
+    function focusToplevel(c): void { root._handle(c)?.activate() }
+    function windowAction(w, action: string, wsId: int): void {
+        const t = root._handle(w)
+        if (t && action === "fullscreen") t.fullscreen = !t.fullscreen
+        else if (t && action === "close") t.close()
     }
 
     // popups close when their output turns to another workspace, as on Hyprland and niri
