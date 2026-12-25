@@ -163,6 +163,7 @@ settings file carries its own `__version` and migrates separately.
 - The first Wi-Fi list after a login or a change of network said "Searching for networks…" for half a second while
   connected.
 - The title of notification history sat a few pixels to the left of the titles on Home and Now Playing.
+- Dismissing a single notification from a keybind made Dismiss all appear above it and pushed it down on its way out.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

@@ -533,7 +533,9 @@ PanelWindow {
         Item {
             id: _clearChip
             y: outerCol._topOf(_clearChip)
-            readonly property bool shown: Notifications.activeCount > 1 || win._dismissing
+            // held while a stack leaves; a lone card dismissed from a key never had it, and it pushed that card down
+            readonly property bool shown: Notifications.activeCount > 1
+                || (win._dismissing && win._pendingDismissItems.length > 1)
 
             width:   parent.width
             height:  shown ? Metrics.rowHeightFor(30) : 0
