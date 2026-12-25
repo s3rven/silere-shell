@@ -109,6 +109,7 @@ settings file carries its own `__version` and migrates separately.
   the right one, every time. Silere asks for it once and saves it with the network.
 - An enterprise network whose password was refused only tried the same one again; a click now opens the network editor.
 - The first press of a brightness key after half a minute of reading or watching showed no OSD.
+- The warning at 5% battery was lost when the reading had ticked up a point after the critical one.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

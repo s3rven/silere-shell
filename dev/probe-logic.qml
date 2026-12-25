@@ -16173,6 +16173,9 @@ ShellRoot {
                 && Battery.notificationStateFor(null, true, 4, true, false, false, 20, 10).lastSeen
                 && !Battery.notificationStateFor(null, true, 5, true, false, false, 8, 5).lastSeen,
             "a critical battery warns once more at 5%, holds that through a wobble and rearms when plugged in")
+        const ticked = [9, 10, 7, 5].reduce((state, pct) => Battery.notificationStateFor(state, true, pct, true, false, false, 20, 10), null)
+        root._check(ticked.lastSeen && ticked.warning === "critical",
+            "a battery whose reading rose a point after the critical warning still gives the last one")
         root._check(SystemAlerts.batteryAlertText(9.4, "8m left", false, "PowerOff") === "9% · 8m left. Plug in now."
                 && SystemAlerts.batteryAlertText(9, "", false, "") === "9%. Plug in now."
                 && SystemAlerts.batteryAlertText(5, "4m left", true, "PowerOff")

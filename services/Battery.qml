@@ -330,6 +330,8 @@ Singleton {
         lowSeen = lowSeen || low
         criticalSeen = criticalSeen || critical
         const lastSeen = criticalSeen && (previous.lastSeen || critical && pct <= root.lastPct)
+        // a reading that ticked back up over the critical mark took its warning along, and the last one with it
+        if (lastSeen && !previous.lastSeen) warning = "critical"
 
         let fullSeen = previous.fullSeen && !onBattery && pct >= 97
         let chargeObserved = previous.chargeObserved && !onBattery
