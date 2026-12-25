@@ -48,9 +48,8 @@ Item {
         readonly property real _tempGlow: (_tempGlowEnabled && CpuTemp.critical && _tempSteady)
             ? 0.5
             : _tempGlowBase + _tempPulseGlow
-        readonly property int  _screenshotDuration: 650
         readonly property real _screenshotEventGlow: ShellSettings.underlineScreenshotGlow
-            ? _screenshotGlow * 0.62 : 0
+            ? _shotFlash.glow * 0.62 : 0
         readonly property real _primaryGlow: Math.max(_notifGlow, _batteryGlow, _networkGlowEnabled ? _networkGlow : 0, _tempGlow, _screenshotEventGlow)
         readonly property real _stackedGlow: _notifGlow + _batteryGlow + (_networkGlowEnabled ? _networkGlow : 0) + _tempGlow + _screenshotEventGlow
         readonly property real _stackBonus:  Math.min(0.12, Math.max(0, _stackedGlow - _primaryGlow) * 0.18)
@@ -95,13 +94,10 @@ Item {
         readonly property color _stopColor: Theme.withAlpha(_effectColor, 0.9)
         readonly property color _stopColorMid: Theme.withAlpha(_effectColor, 0.45)
         readonly property real _sweepSpread: _notifFlash.running ? _notifFlash.spread
-            : _shotActive ? _screenshotSpread : _netLossFlash.spread
-        property real _screenshotSpread: 0.28
+            : _shotActive ? _shotFlash.spread : _netLossFlash.spread
         // a flash gathers its band to a point before bursting; with the idle floor lit that snap is a visible collapse, so it eases instead
         function _gatherDuration(): int { return _lineEffect._combined > 0.02 ? Motion.ms(70) : 0 }
-        property int _screenshotGatherMs: 0
-        readonly property real _bloomBoost: Math.max(_notifFlash.bloom, _screenshotBloom, _netLossFlash.bloom)
-        property real _screenshotBloom: 0
+        readonly property real _bloomBoost: Math.max(_notifFlash.bloom, _shotFlash.bloom, _netLossFlash.bloom)
         function _widgetSweep(key: string): real {
             const zone = ShellSettings.barWidgetLocate(key).zone
             return zone === "left" ? 0.32 : zone === "center" ? 0.50 : 0.68
@@ -132,8 +128,7 @@ Item {
             NumberAnimation { duration: Motion.ms(400); easing.type: Easing.OutCubic }
         }
 
-        property real _screenshotGlow: 0.0
-        readonly property bool _shotActive: _screenshotGlow > 0.001
+        readonly property bool _shotActive: _shotFlash.glow > 0.001
 
         function _canRunEventMotion(): bool {
             return Motion.allowsMotion(_ul.quiet, ShellSettings.reduceMotion)
@@ -141,17 +136,12 @@ Item {
 
         function _stopScreenshot(): void {
             _screenshotPreviewTimer.stop()
-            _screenshotPulse.stop()
-            _screenshotGlow = 0
-            _screenshotBloom = 0
-            _screenshotSpread = 0.28
+            _shotFlash.reset()
         }
 
         function _playScreenshot(): void {
             _lineEffect._stopScreenshot()
-            if (!_lineEffect._canRunEventMotion()) return
-            _screenshotGatherMs = _lineEffect._gatherDuration()
-            _screenshotPulse.restart()
+            if (_lineEffect._canRunEventMotion()) _shotFlash.play(_lineEffect._gatherDuration())
         }
 
         Connections {
@@ -171,36 +161,17 @@ Item {
             onTriggered: _lineEffect._skipNextNotif = false
         }
 
-        SequentialAnimation {
-            id: _screenshotPulse
-            ScriptAction { script: _lineEffect._screenshotBloom = 0 }
-            NumberAnimation { target: _lineEffect; property: "_screenshotSpread"; to: 0.16; duration: _lineEffect._screenshotGatherMs; easing.type: Easing.InOutQuad }
-            ParallelAnimation {
-                NumberAnimation { target: _lineEffect; property: "_screenshotGlow"; to: 1.0; duration: Motion.ms(100); easing.type: Easing.OutCubic }
-                NumberAnimation { target: _lineEffect; property: "_screenshotSpread"; to: 0.38; duration: Motion.ms(260); easing.type: Easing.OutCubic }
-                NumberAnimation { target: _lineEffect; property: "_screenshotBloom"; to: 0.30; duration: Motion.ms(120); easing.type: Easing.OutCubic }
-            }
-            PauseAnimation { duration: Math.max(50, _lineEffect._screenshotDuration * 0.10) }
-            ParallelAnimation {
-                NumberAnimation {
-                    target: _lineEffect; property: "_screenshotGlow"
-                    to: 0.0
-                    duration: _lineEffect._screenshotDuration
-                    easing.type: Easing.OutCubic
-                }
-                NumberAnimation {
-                    target: _lineEffect; property: "_screenshotSpread"
-                    to: 0.28
-                    duration: Math.max(220, _lineEffect._screenshotDuration * 0.65)
-                    easing.type: Easing.OutCubic
-                }
-                NumberAnimation {
-                    target: _lineEffect; property: "_screenshotBloom"
-                    to: 0.0
-                    duration: Math.max(260, _lineEffect._screenshotDuration * 0.70)
-                    easing.type: Easing.OutCubic
-                }
-            }
+        EventGlow {
+            id: _shotFlash
+            peak: 1
+            gatherSpread: 0.16
+            spreadPeak: 0.38
+            riseMs: 100
+            expandMs: 260
+            holdMs: 65
+            fadeMs: 650
+            spreadFallMs: 423
+            bloomFallMs: 455
         }
 
         property bool _skipNextNotif: false

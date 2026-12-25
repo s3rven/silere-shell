@@ -14,6 +14,7 @@ SequentialAnimation {
     property real peak: 0.40
     property real gatherSpread: 0.02
     property real bloomPeak: 0.30
+    property real spreadPeak: 0.34
     property int riseMs: 120
     property int expandMs: 380
     property int holdMs: 220
@@ -44,7 +45,7 @@ SequentialAnimation {
     }
     ParallelAnimation {
         NumberAnimation { target: root; property: "glow"; to: root.peak; duration: Motion.ms(root.riseMs); easing.type: Easing.OutCubic }
-        NumberAnimation { target: root; property: "spread"; to: 0.34; duration: Motion.ms(root.expandMs); easing.type: Easing.OutCubic }
+        NumberAnimation { target: root; property: "spread"; to: root.spreadPeak; duration: Motion.ms(root.expandMs); easing.type: Easing.OutCubic }
         NumberAnimation { target: root; property: "bloom"; to: root.bloomPeak; duration: Motion.ms(root.riseMs); easing.type: Easing.OutCubic }
     }
     PauseAnimation { duration: Motion.ms(root.holdMs) }
