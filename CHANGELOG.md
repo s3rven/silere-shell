@@ -160,6 +160,8 @@ settings file carries its own `__version` and migrates separately.
 - Dismiss all and Show more, above and below a stack of notifications, are the same size.
 - Reply had a row of its own under a notification's other buttons, and opening it slid one of those under the pointer,
   where a double click pressed it. It shares their row, and the reply field takes their place.
+- The first Wi-Fi list after a login or a change of network said "Searching for networks…" for half a second while
+  connected.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

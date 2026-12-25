@@ -324,8 +324,7 @@ Singleton {
         return !network.known || network.connected || network.stateChanging || Number(network.signalStrength || 0) > 0
     }
 
-    function _wifiList(): var {
-        if (!_scannerWanted) return []
+    function _wifiList(linkedOnly: bool): var {
         // SSIDs are external strings: a normal object loses names such as "constructor" and lets "__proto__" alter the lookup prototype
         const bySsid = Object.create(null)
         const order = []
@@ -338,7 +337,7 @@ Singleton {
             for (let j = 0; j < networks.length; j++) {
                 const network = networks[j]
                 const ssid = network ? String(network.name || "") : ""
-                if (!network || ssid.length === 0 || !root._wifiInRange(network)) continue
+                if (!network || ssid.length === 0 || !root._wifiInRange(network) || (linkedOnly && !network.connected)) continue
                 const signal = Math.round(Math.max(0, Math.min(1, network.signalStrength || 0)) * 100)
                 const existing = bySsid[ssid]
                 if (existing && !root._preferWifiNetwork(network, existing.network)) continue
@@ -387,7 +386,7 @@ Singleton {
     // holding the array stops ListView rebuilding every row for an invisible change
     property var _publishedWifiNetworks: []
     readonly property var wifiNetworks: _publishedWifiNetworks
-    readonly property var _wifiCandidate: _wifiList()
+    readonly property var _wifiCandidate: _scannerWanted ? _wifiList(false) : []
 
     // held by the logic probe while its fixture list stands: the machine's own access points re-publish on any signal
     // change, and one landing mid-check replaced the fixture (Wi-Fi focus checks failed in cold runs of a fresh tree)
@@ -399,6 +398,11 @@ Singleton {
         if (JSON.stringify(root._publishedWifiNetworks) === JSON.stringify(next)) return false
         root._publishedWifiNetworks = next
         return true
+    }
+
+    // the scan starts just after a list opens: the network in use shows meanwhile, not "Searching"
+    function showLinkedWifi(): void {
+        if (root._publishedWifiNetworks.length === 0) root._publishWifiNetworks(root._wifiList(true))
     }
 
     // a closed list keeps its rows for the next open, until the link changes

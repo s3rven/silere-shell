@@ -58,7 +58,9 @@ Item {
     }
     onOpenChanged: {
         root._scanStart.restart()
-        if (!root.open) {
+        if (root.open) {
+            Network.showLinkedWifi()
+        } else {
             _selected = ""
             root._confirm.clear()
         }
@@ -68,7 +70,9 @@ Item {
     // releases it as late, since that empties the networks and the rows are still folding away
     readonly property Timer _scanStart: Timer { interval: 200; onTriggered: root._syncScanState() }
     Component.onCompleted: {
-        if (root.open) root._scanStart.start()
+        if (!root.open) return
+        Network.showLinkedWifi()
+        root._scanStart.start()
     }
     Component.onDestruction: {
         Network.requestWifiScan(root, false)
