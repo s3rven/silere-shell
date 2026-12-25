@@ -621,8 +621,6 @@ FittedPopupWindow {
 
                             readonly property bool cur:   index >= card._lead && index < card._lead + card._daysThis
                             readonly property bool today: index === card._todayCell
-                            readonly property int weekday: CalendarState.weekdayAt(index % 7)
-                            readonly property bool weekend: CalendarState.isWeekend(weekday)
                             readonly property var date: card._dateForCell(index)
                             readonly property int dayNum: date.getDate()
                             readonly property bool marked: card._hasEvents && CalendarEvents.eventsOn(date).length > 0
@@ -667,7 +665,7 @@ FittedPopupWindow {
                                     anchors.centerIn: parent
                                     text: _dayCell.dayNum
                                     color: _dayCell.today ? Theme.background
-                                         : _dayCell.cur   ? (_dayCell.weekend ? Theme.menuTextDetail : Theme.withAlpha(Theme.text, 0.9))
+                                         : _dayCell.cur   ? Theme.withAlpha(Theme.text, 0.9)
                                          :                  Theme.menuTextQuiet
                                     font.pixelSize: Settings.fontSize
                                     font.weight: _dayCell.today ? Font.DemiBold : Font.Normal

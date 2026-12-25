@@ -53,6 +53,7 @@ settings file carries its own `__version` and migrates separately.
 - The Wi-Fi and Bluetooth dropdowns name what is connected once, on its own row, and their setup rows sit at the foot
   of the list.
 - Rows in the dropdown lists show more clearly which one you point at, and which one you press.
+- Weekends in the calendar are as bright as weekdays; they looked like days of the next month.
 - Hibernate in the power list locks the screen first, where Silere can confirm the lock.
 - The microphone in the bar takes the volume widget's clicks: a right-click opens the inputs, their level and the apps
   listening, and a middle click opens the sound app.
