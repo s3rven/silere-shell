@@ -51,7 +51,9 @@ Singleton {
         for (const line of raw.split(/\r?\n/)) {
             const fields = Network.splitNmcliLine(line)
             if (fields.length !== 4 || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(fields[0])) continue
-            if (["vpn", "wireguard", "tun"].indexOf(fields[1]) < 0) continue
+            // a "tun" is a tunnel its own app runs, as Tailscale's is: NetworkManager forgets it once taken down here, so
+            // Disconnect would break it with no Connect to undo that
+            if (["vpn", "wireguard"].indexOf(fields[1]) < 0) continue
             rows.push({ uuid: fields[0], type: fields[1], name: SafeText.singleLineText(fields[2], 128), active: fields[3] === "yes" })
         }
         return rows.sort((a, b) => a.active !== b.active ? (a.active ? -1 : 1) : a.name.localeCompare(b.name))

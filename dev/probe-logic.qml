@@ -15105,10 +15105,11 @@ ShellRoot {
         const vpnProfiles = Vpn.parseProfiles("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa:vpn:Work\\:one:no\n"
             + "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb:wireguard:Work:yes\n"
             + "cccccccc-cccc-cccc-cccc-cccccccccccc:ethernet:Ethernet:yes\n"
+            + "dddddddd-dddd-dddd-dddd-dddddddddddd:tun:tailscale0:yes\n"
             + "invalid:vpn:Invalid:yes")
         root._check(vpnProfiles.length === 2 && vpnProfiles[0].active
                 && vpnProfiles[1].name === "Work:one" && vpnProfiles[0].uuid !== vpnProfiles[1].uuid,
-            "saved VPN parsing preserves escaped names and identifies multiple profiles by UUID")
+            "saved VPN parsing preserves escaped names, identifies profiles by UUID and leaves out a tunnel its own app runs")
         const vpnWas = Vpn.profiles
         const vpnAnswer = () => Vpn.parseProfiles("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa:vpn:Work:no\n")
         Vpn._publishProfiles(vpnAnswer())
