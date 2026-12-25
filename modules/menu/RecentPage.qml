@@ -323,10 +323,11 @@ PageShell {
 
             ShellText {
                 id: _headerTitle
-                anchors.left: parent.left
+                // where Home and Now Playing start theirs, and the day names under it
+                x: 4
                 y: (_header.lineHeight - height) / 2
                 width: Math.max(1, Math.min(implicitWidth,
-                    (_clearButton.revealed ? _clearButton.x - 10 : _header.width)
+                    (_clearButton.revealed ? _clearButton.x - 10 : _header.width) - x
                     - (root.rowCount > 0 ? _countChip.width + 9 : 0)))
                 text: root._ruleApp.length > 0 ? Notifications.appLabel(root._ruleApp) : "Notifications"
                 color: Theme.text

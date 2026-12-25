@@ -162,6 +162,7 @@ settings file carries its own `__version` and migrates separately.
   where a double click pressed it. It shares their row, and the reply field takes their place.
 - The first Wi-Fi list after a login or a change of network said "Searching for networks…" for half a second while
   connected.
+- The title of notification history sat a few pixels to the left of the titles on Home and Now Playing.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.
