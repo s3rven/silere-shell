@@ -12372,6 +12372,10 @@ ShellRoot {
                 && Audio.sinkLabel(sofHdmi, [sofSpeaker, sofHdmi]) === "HDMI / DisplayPort 3 Output · " + sofCard
                 && Audio.sinkLabel(sofSpeaker, [sofSpeaker]) === sofCard,
             "two outputs of one card lead with what sets them apart, so a cut row still tells them apart")
+        const sofNew = more => alsa(sofCard + " HDMI / DisplayPort 3 Output" + more, "HDMI / DisplayPort 3 Output")
+        root._check(Audio.sinkLabel(sofNew(" (Stereo)"), [sofSpeaker, sofNew(" (Stereo)")]) === "HDMI / DisplayPort 3 Output · " + sofCard
+                && Audio.sinkLabel(sofNew(" [Some Monitor 27] (5.1 Surround)"), []) === "Some Monitor 27",
+            "what newer WirePlumber writes behind the profile does not put the card first again, and a monitor goes by its name")
 
         const audioStatus = JSON.parse(Audio._ipc.status())
         root._check(audioStatus.output.ready === Audio.ready
@@ -15330,12 +15334,16 @@ ShellRoot {
         const card = (id, slot, name) => ({ name: name, isSink: true, properties: { "device.id": id, "card.profile.device": slot } })
         const laptop = [card(46, 3, "speaker"), card(46, 4, "hdmi1"), card(46, 5, "hdmi2"), card(47, 0, "usb"), { name: "virtual", isSink: true, properties: {} }]
         const ports = [{ id: 46, info: { params: {
-            Route: [{ device: 5, available: "yes" }],
+            Route: [{ device: 5, available: "yes", info: [4, "port.type", "hdmi", "device.product.name", "Some Monitor 27"] }],
             EnumRoute: [{ devices: [3], available: "unknown" }, { devices: [3], available: "no" }, { devices: [4, 5], available: "no" }] } } }]
+        const portsRead = AudioPorts.read(ports, laptop)
         root._check(AudioPorts.cardsOf(laptop).join() === "46"
-                && Object.keys(AudioPorts.deadAmong(ports, laptop)).join() === "hdmi1"
-                && Object.keys(AudioPorts.deadAmong([], laptop)).length === 0,
+                && AudioPorts.cardsOf([card(50, 0, "alsa_output.pci-1.hdmi-stereo"), card(51, 0, "speaker")]).join() === "50"
+                && Object.keys(portsRead.dead).join() === "hdmi1"
+                && Object.keys(AudioPorts.read([], laptop).dead).length === 0,
             "an output whose every port is empty is left out, the one in use, a card with no answer and a virtual one stay")
+        root._check(JSON.stringify(portsRead.monitors) === '{"hdmi2":"Some Monitor 27"}',
+            "an output knows the monitor on its port: " + JSON.stringify(portsRead.monitors))
         const capStream = { isStream: true }, mutedMic = { isStream: false, type: Pw.PwNodeType.AudioSource, audio: { muted: true } }
         const liveMic = { isStream: false, type: Pw.PwNodeType.AudioSource, audio: { muted: false } }
         const effects = { isStream: false, type: Pw.PwNodeType.Untracked, audio: null }, monitor = { isStream: false, type: Pw.PwNodeType.AudioSink, audio: { muted: false } }

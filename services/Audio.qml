@@ -505,8 +505,12 @@ Singleton {
     function _cardLabel(node, peers): string {
         const desc = String(node.description || "")
         const profile = String((node.properties || {})["device.profile.description"] || "")
-        if (profile.length === 0 || desc.length <= profile.length + 1 || !desc.endsWith(" " + profile)) return desc
-        const card = desc.slice(0, desc.length - profile.length - 1)
+        // from 0.5.18 WirePlumber writes more behind the profile: "… HDMI / DisplayPort 3 Output [DELL U2723QE] (Stereo)"
+        const at = profile.length > 0 ? desc.lastIndexOf(" " + profile) : -1
+        const monitor = AudioPorts.monitors[node.name] || (at > 0 ? /^ \[(.+)\]/.exec(desc.slice(at + 1 + profile.length))?.[1] : "")
+        if (monitor) return monitor
+        if (at <= 0) return desc
+        const card = desc.slice(0, at)
         for (const p of peers || [])
             if (p && p !== node && String(p.description || "").startsWith(card)) return profile + " · " + card
         return card
