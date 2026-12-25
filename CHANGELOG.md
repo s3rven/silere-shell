@@ -111,6 +111,9 @@ settings file carries its own `__version` and migrates separately.
 - The first press of a brightness key after half a minute of reading or watching showed no OSD.
 - The warning at 5% battery was lost when the reading had ticked up a point after the critical one.
 - A running virtual machine was shown as a VPN.
+- A mistyped password on a new Wi-Fi network left the network saved with it, so the next click joined with the wrong
+  password again. The Wi-Fi list also keeps its networks for the next time you open it, and looks for ten seconds
+  before it says there are none.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

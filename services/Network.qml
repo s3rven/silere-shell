@@ -234,7 +234,7 @@ Singleton {
         if (!owner) return
         const wasActive = root._scanRequests.active
         root._scanRequests.set(owner, wanted)
-        if (wanted && (!wasActive || !root._scannerWanted)) root.scanWifi(true)
+        if (wanted && (!wasActive || !root._scannerWanted)) root.scanWifi()
         else if (wasActive && !root._scanRequests.active) root.clearWifiScan()
     }
 
@@ -256,7 +256,7 @@ Singleton {
         : _wifiKeyRefused ? "Restart first"
         : wifiErrorReason === ConnectionFailReason.WifiNetworkLost ? "Out of range" : "Failed"
     property var _pendingNetwork: null
-    readonly property bool wifiScanning: _scanWarmup.running
+    property string _firstJoin: ""
 
     function _applyScannerState(devices, enabled: bool): void {
         for (let i = 0; i < devices.length; i++) {
@@ -266,12 +266,8 @@ Singleton {
         }
     }
 
-    function _setScannerEnabled(enabled: bool): void {
-        root._applyScannerState(root._devices, enabled)
-    }
-
     function _syncScanner(): void {
-        root._setScannerEnabled(root._scannerWanted && root.toolAvailable && root.wifiEnabled)
+        root._applyScannerState(root._devices, root._scannerWanted && root.toolAvailable && root.wifiEnabled)
     }
 
     // adding or replacing an adapter does not necessarily change hasWifiDevice.
@@ -279,28 +275,24 @@ Singleton {
     // before this callback runs cannot restart discovery
     on_DevicesChanged: if (root._scannerWanted) Qt.callLater(root._syncScanner)
 
-    function scanWifi(forceRescan: bool): void {
+    // Quickshell asks for a fresh scan every 10 s while a scanner is on
+    function scanWifi(): void {
         if (!toolAvailable || !wifiEnabled || !hasWifiDevice) {
             clearWifiScan()
             return
         }
-
         _scannerWanted = true
-        if (forceRescan) {
-            _setScannerEnabled(false)
-            Qt.callLater(() => {
-                root._syncScanner()
-            })
-        } else {
-            _setScannerEnabled(true)
-        }
-        _scanWarmup.restart()
+        root._syncScanner()
     }
 
     function clearWifiScan(): void {
         _scannerWanted = false
-        _scanWarmup.stop()
-        _setScannerEnabled(false)
+        root._syncScanner()
+        // NetworkManager keeps the profile a first join made, though its password was refused: left there, the list offered
+        // it as saved and joined with the wrong key
+        if (wifiError.length > 0 && wifiError === _firstJoin && wifiErrorReason === ConnectionFailReason.NoSecrets && !wifiNeedsRestart)
+            root.forgetWifi(wifiError)
+        if (wifiConnecting !== _firstJoin) _firstJoin = ""
         wifiError = ""
         wifiErrorReason = ConnectionFailReason.Unknown
     }
@@ -397,27 +389,6 @@ Singleton {
     readonly property var wifiNetworks: _publishedWifiNetworks
     readonly property var _wifiCandidate: _wifiList()
 
-    function _sameWifiNetworks(a, b): bool {
-        if (a === b) return true
-        if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length)
-            return false
-        for (let i = 0; i < a.length; i++) {
-            const A = a[i]
-            const B = b[i]
-            if (!A || !B
-                    || A.ssid !== B.ssid
-                    || A.label !== B.label
-                    || A.glyph !== B.glyph
-                    || A.secured !== B.secured
-                    || A.psk !== B.psk
-                    || A.passwordless !== B.passwordless
-                    || A.profileOnly !== B.profileOnly
-                    || A.active !== B.active
-                    || A.known !== B.known) return false
-        }
-        return true
-    }
-
     // held by the logic probe while its fixture list stands: the machine's own access points re-publish on any signal
     // change, and one landing mid-check replaced the fixture (Wi-Fi focus checks failed in cold runs of a fresh tree)
     property bool _wifiFixture: false
@@ -425,12 +396,13 @@ Singleton {
     function _publishWifiNetworks(candidate): bool {
         if (root._wifiFixture) return false
         const next = Array.isArray(candidate) ? candidate : []
-        if (root._sameWifiNetworks(root._publishedWifiNetworks, next)) return false
+        if (JSON.stringify(root._publishedWifiNetworks) === JSON.stringify(next)) return false
         root._publishedWifiNetworks = next
         return true
     }
 
-    on_WifiCandidateChanged: root._publishWifiNetworks(root._wifiCandidate)
+    // a closed list keeps its rows for the next open, until the link changes
+    on_WifiCandidateChanged: if (root._scannerWanted) root._publishWifiNetworks(root._wifiCandidate)
     function _findWifiNetwork(ssid: string): var {
         const devices = root._devices
         let best = null
@@ -464,7 +436,10 @@ Singleton {
 
     function _finishWifi(success: bool, reason: int): void {
         _connectTimeout.stop()
-        if (success) wifiNeedsRestart = false
+        if (success) {
+            wifiNeedsRestart = false
+            _firstJoin = ""
+        }
         if (!success && wifiConnecting.length > 0) {
             wifiError = wifiConnecting
             wifiErrorReason = reason
@@ -519,6 +494,7 @@ Singleton {
 
         wifiError = ""
         wifiErrorReason = ConnectionFailReason.Unknown
+        if (!network.known) _firstJoin = ssid
         wifiConnecting = ssid
         _wifiNameWasLinked = network.connected
         _pendingNetwork = network
@@ -599,17 +575,13 @@ Singleton {
             if (!Networking.wifiEnabled) {
                 root.clearWifiScan()
                 root._cancelWifiConnect()
+                root._publishWifiNetworks([])
             }
         }
     }
 
     onHasWifiDeviceChanged: {
         if (!root.hasWifiDevice) root._cancelWifiConnect()
-    }
-
-    Timer {
-        id: _scanWarmup
-        interval: 900
     }
 
     // 802.1X, a slow SAE handshake or DHCP can pass 20 s: while NetworkManager is still working on it, one more wait,
@@ -631,16 +603,6 @@ Singleton {
 
     function splitNmcliLine(line: string): var {
         const fields = []
-    // the first tunnel among nmcli's active connections. A virtual machine's network card is a tun as well, but a port of a bridge
-    function vpnFrom(raw: string): var {
-        for (const line of raw.split("\n")) {
-            const [type, port, uuid, ...name] = root.splitNmcliLine(line)
-            if (type === "vpn" || type === "wireguard" || (type === "tun" && !port))
-                return { active: true, name: SafeText.singleLineText(name.join(":"), 128), uuid: uuid ?? "" }
-        }
-        return { active: false, name: "", uuid: "" }
-    }
-
         let cur = ""
         let escaped = false
         for (let i = 0; i < line.length; i++) {
@@ -667,6 +629,16 @@ Singleton {
     function _clearVpnState(): void {
         if (root.hasVpn || root.vpnName.length > 0)
             root._vpnState = ({ active: false, name: "", uuid: "" })
+    }
+
+    // the first tunnel among nmcli's active connections. A virtual machine's network card is a tun as well, but a port of a bridge
+    function vpnFrom(raw: string): var {
+        for (const line of raw.split("\n")) {
+            const [type, port, uuid, ...name] = root.splitNmcliLine(line)
+            if (type === "vpn" || type === "wireguard" || (type === "tun" && !port))
+                return { active: true, name: SafeText.singleLineText(name.join(":"), 128), uuid: uuid ?? "" }
+        }
+        return { active: false, name: "", uuid: "" }
     }
 
     function vpnAddressFrom(raw: string): string {
@@ -707,6 +679,7 @@ Singleton {
     on_LinkSignatureChanged: {
         root.queueVpnRefresh()
         Qt.callLater(root._settleWifiLink)
+        if (!root._scannerWanted) root._publishWifiNetworks([])
         if (root.wifiError.length === 0) return
         const network = root._findWifiNetwork(root.wifiError)
         if (root.wifiErrorOutlived(!!(network && network.connected), root.wifiConnected, root._scanRequests.active))

@@ -1975,7 +1975,7 @@ ShellRoot {
             picker.destroy()
         }
         component.destroy()
-        if (scannerWas) Network.scanWifi(false)
+        if (scannerWas) Network.scanWifi()
         Network.wifiError = errorWas
         Network.wifiErrorReason = reasonWas
         Network.wifiConnecting = connectingWas

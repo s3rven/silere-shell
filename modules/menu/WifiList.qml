@@ -102,7 +102,6 @@ Item {
     }
     onOpenChanged: {
         if (root.open) {
-            root._searched = false
             root._scanStart.restart()
             _syncNetworks()
         } else {
@@ -125,13 +124,12 @@ Item {
         Network.requestWifiScan(root, false)
     }
 
-    // only the first scan searches: each 8 s rescan otherwise flipped an empty list back to Searching
-    property bool _searched: false
+    property bool _searchLapsed: false
     Timer {
-        interval: 8000
-        repeat: true
-        running: root._canScan() && root._selected === "" && !Idle.isIdle
-        onTriggered: Network.scanWifi(false)
+        interval: 10000
+        running: root._canScan() && Network.wifiNetworks.length === 0
+        onRunningChanged: if (running) root._searchLapsed = false
+        onTriggered: root._searchLapsed = true
     }
 
     Connections {
@@ -152,9 +150,8 @@ Item {
             root._askedFor = ssid
             root._selected = ssid
         }
-        function onWifiEnabledChanged() { root._searched = false; root._syncScanState() }
+        function onWifiEnabledChanged() { root._syncScanState() }
         function onToolAvailableChanged() { root._syncScanState() }
-        function onWifiScanningChanged() { if (!Network.wifiScanning) root._searched = true }
         // a rescan that lands while the device is re-enumerating disarms the scanner for good
         function onHasWifiDeviceChanged() { root._syncScanState() }
     }
@@ -193,8 +190,8 @@ Item {
             text: !Network.toolAvailable ? "Wi-Fi unavailable"
                 : Network.wifiHardBlocked ? "Blocked by the hardware switch"
                 : !Network.wifiEnabled   ? "Wi-Fi is off"
-                : (Network.wifiScanning || root._scanStart.running) && !root._searched ? "Searching for networks…"
-                :                          "No networks found"
+                : root._searchLapsed     ? "No networks found"
+                :                          "Searching for networks…"
             color: Theme.menuTextDetail
             font.pixelSize: Settings.fontLabel
         }
