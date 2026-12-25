@@ -56,6 +56,8 @@ settings file carries its own `__version` and migrates separately.
   there and plays.
 - Closing the menu while a Bluetooth device was pairing left it paired but not connected. It connects now, and a
   pairing, a connection or a VPN that fails with the menu closed says so in a notification.
+- On Hyprland, connecting headphones no longer sets the Keyboard widget to the first layout: their buttons count as a
+  keyboard there.
 
 ## Releases
 

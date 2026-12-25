@@ -10689,6 +10689,8 @@ ShellRoot {
                 "malformed keyboard events and snapshots preserve the last known layout")
             hypr._eventConn.onRawEvent({ name: "activelayout", data: "hl-virtual-keyboard-wtype,error" })
             hypr._eventConn.onRawEvent({ name: "activelayout", data: "hl-virtual-keyboard,English (US)" })
+            hypr._eventConn.onRawEvent({ name: "activelayout", data: "some-headphones-(avrcp),English (US)" })
+            hypr._eventConn.onRawEvent({ name: "activelayout", data: "usb-receiver-consumer-control,English (US)" })
             hypr._acceptKeyboardSnapshot(JSON.stringify({ keyboards: [
                 { name: "hl-virtual-keyboard-wtype", main: true, active_keymap: "error" },
                 { name: "at-translated-set-2-keyboard", main: false, active_keymap: "French" }] }),

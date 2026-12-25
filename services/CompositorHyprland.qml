@@ -86,8 +86,10 @@ QtObject {
     }
     // wtype, emoji pickers and remote input upload their own keymap, often nameless ("error"), and become main while typing;
     // Hyprland names most "hl-virtual-keyboard*", but a client may name its own ("launcher-snippet-virtual-keyboard")
+    // Headphones' buttons and a keyboard's media keys are keyboards of their own to Hyprland, on the first layout: each
+    // reported it when it connected, over the layout being typed in
     function _isVirtualKeyboard(name): bool {
-        return String(name ?? "").includes("virtual-keyboard")
+        return /virtual-keyboard|\(avrcp\)|-(consumer|system)-control/.test(String(name ?? ""))
     }
     function _updateKeyboardLayout(data): void {
         const value = String(data ?? "")
