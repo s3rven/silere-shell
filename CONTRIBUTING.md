@@ -25,14 +25,14 @@ most useful help comes from whatever you run that I don't:
   acts wrong, with the output of `silere doctor`.
 - A keyboard backlight, a desktop with no battery, or a Bluetooth or audio device that behaves oddly. Those paths
   have no hardware here.
-- A package for your distribution. `packaging/aur/PKGBUILD` is a starting point for Arch-based ones; a Nix flake,
-  a Fedora COPR or anything else would be new.
+- A package for your distribution. The Nix flake and the Fedora RPM work today, but nobody publishes the RPM: a COPR
+  built from `.copr/Makefile` would let people install Silere with `dnf`. `packaging/aur/PKGBUILD` is a starting point
+  for Arch-based distributions, and anything else would be new.
 - A note in [`docs/troubleshooting.md`](docs/troubleshooting.md) for a problem you solved on your own setup, so
   the next person finds it.
 
-Issues marked [help wanted](https://github.com/s3rven/silere-shell/labels/help%20wanted) or
-[good first issue](https://github.com/s3rven/silere-shell/labels/good%20first%20issue) are open for anyone to
-pick up. Say so in the issue and it's yours.
+Not sure where to start? Ask in [Discussions](https://github.com/s3rven/silere-shell/discussions) and tell me what you
+run. If an [open issue](https://github.com/s3rven/silere-shell/issues) interests you, say so there and it's yours.
 
 ## Before you open it
 
