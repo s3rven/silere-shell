@@ -112,9 +112,19 @@ function timesMapFrom(map) {
     return out
 }
 
-// rowsJson is already compact JSON of the rows; splicing it in skips a parse and a re-stringify
-function storeText(rowsJson) {
-    return '{"__version":' + storeVersion + ',"history":' + (rowsJson || "[]") + '}'
+// what is saved of a row: the rest only means something to the session that made it
+function savedRow(h) {
+    return { id: h.id, appName: h.appName, appIcon: h.appIcon, desktopEntry: h.desktopEntry,
+        webOrigin: h.webOrigin || undefined, summary: h.summary, body: h.body, urgency: h.urgency, time: h.time }
+}
+
+// rowsJson is already compact JSON of the rows; splicing it in skips a parse and a re-stringify, but for the few cards
+// still up, whose rows go in by time
+function storeText(rowsJson, waiting) {
+    let rows = rowsJson || "[]"
+    if (waiting && waiting.length > 0)
+        rows = JSON.stringify(waiting.concat(JSON.parse(rows)).sort((a, b) => b.time - a.time))
+    return '{"__version":' + storeVersion + ',"history":' + rows + '}'
 }
 
 // the rows a saved file holds, and whether a later release wrote it: its entries may carry fields this format would

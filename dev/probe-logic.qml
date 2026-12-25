@@ -17845,6 +17845,28 @@ ShellRoot {
             "history expiry leaves an active popup with the same id alone")
         root._check(JSON.parse(Notifications._serializeDisk()).history.length === 3,
             "expired notification text is removed from the persisted history payload")
+        {
+            const upWas = Notifications.list
+            const card = (id, timeout) => ({ id: id, time: now + id, notification: { id: id, transient: false, urgency: 1,
+                expireTimeout: timeout, appName: "Reminder", summary: "Card " + id, body: "", appIcon: "", image: "", desktopEntry: "" } })
+            Notifications.list = [card(6301, 0), card(6302, 5000), card(6303, 0)]
+            const saved = JSON.parse(Notifications._serializeDisk()).history
+            root._check(saved.map(row => row.id).join() === "6205,6303,6301,6203,6204" && saved[1].sessionCurrent === undefined && Notifications.historyCount === 3,
+                "a reminder still up is saved with the history, so a restart does not lose it: "
+                    + [saved.map(row => row.summary + ":" + row.sessionCurrent).join(), Notifications.historyCount].join(" "))
+            const times = Notifications._times
+            Notifications._times = { "6301": saved[2].time }
+            const text = JSON.stringify({ __version: 1, history: saved.slice(1, 3) })
+            Notifications._restoreFromDisk(text)
+            const summaries = []
+            for (let i = 0; i < Notifications.historyCount; i++) summaries.push(Notifications.historyModel.get(i).summary)
+            root._check(summaries.indexOf("Card 6303") >= 0 && summaries.indexOf("Card 6301") < 0,
+                "after a reload a reminder handed back stays a card and gets no second row: " + summaries.join())
+            for (let i = Notifications.historyCount - 1; i >= 0; i--)
+                if (Notifications.historyModel.get(i).summary === "Card 6303") Notifications.removeFromHistory(i)
+            Notifications._times = times
+            Notifications.list = upWas
+        }
         root._check(Notifications._historyExpiryTimer.running
                 && Notifications._historyExpiryDelay(now) === 5000,
             "retention waits once for the earliest expiry instead of polling in the background")

@@ -356,13 +356,7 @@ Singleton {
             return
         }
         const out = []
-        for (let i = 0; i < _history.count; i++) {
-            const h = _history.get(i)
-            out.push({
-                id: h.id, appName: h.appName, appIcon: h.appIcon, desktopEntry: h.desktopEntry,
-                webOrigin: h.webOrigin || undefined, summary: h.summary, body: h.body, urgency: h.urgency, time: h.time
-            })
-        }
+        for (let i = 0; i < _history.count; i++) out.push(NotificationHistory.savedRow(_history.get(i)))
         _persist.historyJson = JSON.stringify(out)
         root._serializedHistoryRevision = root.historyRevision
         root._queueDiskSave()
@@ -649,10 +643,15 @@ Singleton {
     readonly property string unreadableHistory: "Unreadable, so history is not saved; move the file aside to start anew"
 
     // seen and times describe notifications the server still owns, and no server outlives a
-    // restart; persisting them only lets a reissued id inherit a dead session's flags
+    // restart; persisting them only lets a reissued id inherit a dead session's flags. A card that waits to be closed
+    // has no row yet, and a restart or a shutdown would take it without a trace, so it is saved as one
     function _serializeDisk(): string {
-        return NotificationHistory.storeText(_persist.historyJson)
+        const waiting = ShellSettings.notifHistoryPersistent ? root.list.filter(e => root._staysUp(e.notification)) : []
+        return NotificationHistory.storeText(_persist.historyJson,
+            waiting.map(e => root._normalizeEntry(root._historyEntry(e))).filter(row => row)
+                .map(NotificationHistory.savedRow))
     }
+    function _staysUp(n): bool { return !!n && (n.expireTimeout === 0 || root.urgencyOf(n) === NotificationUrgency.Critical) }
 
     function _restoreFromDisk(raw: string): void {
         const trimmed = String(raw || "").trim()
@@ -671,6 +670,8 @@ Singleton {
                 const h = _history.get(i)
                 present[String(h.id) + "\u0001" + String(h.time)] = true
             }
+            // and a card the server hands back is saved as a row too
+            for (const id in root._times) present[id + "\u0001" + String(root._times[id])] = true
             if (ShellSettings.notifHistoryPersistent) {
                 // merge at most another history's worth before balancing the combined rows
                 const limit = _history.count + root._historyCapacity
@@ -1040,7 +1041,7 @@ Singleton {
     onEffectiveDndChanged: if (root.effectiveDnd) root._retireActive(e => root._keptThroughDnd(e), e => !root.isSeen(e.id))
     function _keptThroughDnd(e): bool {
         const n = e ? e.notification : null
-        return !n || root.urgencyOf(n) === NotificationUrgency.Critical || n.expireTimeout === 0 || e.id === root.replyingId
+        return !n || root._staysUp(n) || e.id === root.replyingId
             || root.alwaysShows(n)
     }
 
@@ -1322,6 +1323,7 @@ Singleton {
             // quickshell rewrites one updated by its id in place and hands only a new one here
             root._watchNotification(n)
             n.tracked = true
+            if (root._staysUp(n)) root._queueDiskSave()
             if (restacked) root.contentUpdated(n.id)
             else root.notificationShown(root.senderName(n), String(n.summary || ""), critical)
             root._retireOverflow()
