@@ -1749,6 +1749,11 @@ ShellRoot {
         root._check(echoDropped && OsdBarState.label === "Speakers · 45%"
                 && !OsdBarState.entries.get(OsdBarState._entryIndex("volume")).closing,
             "an output switch at the level just shown still announces its name, while the level's echo stays dropped")
+        OsdBarState._closeEntry(OsdBarState._entryIndex("volume"))
+        OsdBarState.forgetEcho("volume")
+        OsdBarState.show("volume", "", 0.45, "Speakers · 45%", false)
+        root._check(!OsdBarState.entries.get(OsdBarState._entryIndex("volume")).closing,
+            "a key pressed as the level fades out brings it back, though it reads the same")
         OsdBarState._clearEntries()
         OsdBarState._armed = repeatWas.armed
         ShellSettings.reduceMotion = repeatWas.motion

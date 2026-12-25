@@ -341,7 +341,9 @@ Singleton {
     // with nothing recording the bar shows no microphone, so a mute key had no visible answer
     function _showMicMute(): void { if (Audio.micReady) Audio.showMic(Audio.micSilent) }
     // a key at the end of the range changes nothing, and with no answer it seems dead
-    function showVolume(): void { root._queueVolumeUpdate() }
+    function showVolume(): void { root.forgetEcho("volume"); root._queueVolumeUpdate() }
+    // nor is a press just as the level fades out a late echo of it
+    function forgetEcho(kind: string): void { delete root._echo[kind] }
     function _queueVolumeUpdate(): void {
         if (_volumeUpdateQueued) return
         _volumeUpdateQueued = true

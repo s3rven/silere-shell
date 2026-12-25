@@ -41,6 +41,7 @@ Singleton {
     // shown for the key, not for a change: at the end of the range nothing moves, and a desktop's monitors answer a beat
     // behind, so a key looked dead until it was pressed again
     function _showLevel(): void {
+        OsdBarState.forgetEcho("brightness")
         if (Brightness.controllable) {
             OsdBarState.show("brightness", Brightness.icon, Brightness.pct, Brightness.label, false)
             return
