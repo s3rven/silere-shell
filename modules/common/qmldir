@@ -22,6 +22,7 @@ ActionButton 1.0 ActionButton.qml
 ConfirmButton 1.0 ConfirmButton.qml
 ShellText 1.0 ShellText.qml
 ShellTextInput 1.0 ShellTextInput.qml
+SenderIcon 1.0 SenderIcon.qml
 ShellIcon 1.0 ShellIcon.qml
 ShellFlickable 1.0 ShellFlickable.qml
 ShellListView 1.0 ShellListView.qml

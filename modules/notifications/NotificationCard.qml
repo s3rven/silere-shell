@@ -766,45 +766,24 @@ Item {
         ColorFade on color {}
 
         ClippingRectangle {
-            id: _headerTile
             visible: card.showIconSlot
             width: card._iconSide; height: card._iconSide
             radius: Theme.radiusField
-            // not while loading: a first decode takes a frame or two, and the initial flashed in before the icon
-            readonly property bool _initialShown: _headerIcon.status === Image.Null || _headerIcon.status === Image.Error
-            // the initial gets a tile of its own; bare, a lone dim letter reads as a missing glyph
-            color: _initialShown ? Theme.withAlpha(Theme.subtext, 0.12) : "transparent"
+            color: "transparent"
             anchors.top:        parent.top
             anchors.left:       parent.left
             anchors.topMargin:  13
             anchors.leftMargin: 14
 
-            ShellText {
-                anchors.centerIn: parent
-                anchors.alignWhenCentered: false
-                objectName: "notification-initial"
-                visible: _headerTile._initialShown
-                text: card.fallbackInitial
-                color: Theme.menuTextDetail
-                font.pixelSize: Settings.fontCaption
-                font.weight: Font.DemiBold
-            }
-
-            ShellIcon {
-                id: _headerIcon
-                anchors.fill: parent
+            SenderIcon {
                 side: card._iconSide
-                // a deleted temp icon is still a valid path, so only the load failing reveals it
-                property bool _fellBack: false
-                readonly property string _primary: card.hasNotificationImage
-                    && !card.showContentImage && _previewImg.status === Image.Ready
+                // the clip rounds it
+                radius: 0
+                primary: card.hasNotificationImage && !card.showContentImage && _previewImg.status === Image.Ready
                     ? card.notificationImageSource : card.appIconSource
-                on_PrimaryChanged: _fellBack = false
-                asyncSource: _fellBack ? card.entryIconSource : _primary
-                onStatusChanged: if (status === Image.Error
-                        && card.entryIconSource.length > 0
-                        && card.entryIconSource !== _primary)
-                    _fellBack = true
+                fallback: card.entryIconSource
+                initial: card.fallbackInitial
+                initialSize: Settings.fontCaption
             }
         }
 

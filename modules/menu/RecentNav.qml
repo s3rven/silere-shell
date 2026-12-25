@@ -202,57 +202,36 @@ Item {
                         width: Metrics.iconCellFor(Settings.fontLabel)
                         height: width
 
-                        // the popup card's initial tile, at the icon's 16 px: a bare dim letter reads as a missing glyph.
-                        // Not while loading, or the initial flashes in before the icon's first decode
-                        Rectangle {
-                            anchors.centerIn: parent
-                            anchors.alignWhenCentered: false
-                            width: 16; height: 16
-                            visible: !_row.isAll && (_rowIcon.status === Image.Null || _rowIcon.status === Image.Error)
-                            radius: Math.round(Theme.radiusField * 2 / 3)
-                            color: Theme.withAlpha(Theme.subtext, 0.12)
-                        }
+                        readonly property color _ink: _row.active ? Theme.mix(Theme.accentInk, Theme.text, 0.10)
+                            : _rowHover.hovered ? Theme.subtext : Theme.menuTextDetail
 
                         ShellText {
                             anchors.centerIn: parent
                             anchors.alignWhenCentered: false
-                            visible: _row.isAll || _rowIcon.status === Image.Null || _rowIcon.status === Image.Error
-                            text: _row.isAll ? "󰂚"
-                                : SafeText.initial(_row.label, "N")
-                            color: _row.active
-                                ? Theme.mix(Theme.accentInk, Theme.text, 0.10)
-                                : _rowHover.hovered ? Theme.subtext : Theme.menuTextDetail
-                            // the initial is held at its 100% size: its tile stays 16 px, as the icon does
-                            font.pixelSize: _row.isAll
-                                ? Settings.fontLabel : Math.min(Settings.fontMicro, Settings.fontSizeBase - 3)
-                            font.weight: _row.isAll ? Font.Normal : Font.DemiBold
+                            visible: _row.isAll
+                            text: "󰂚"
+                            color: _iconSlot._ink
+                            font.pixelSize: Settings.fontLabel
                             ColorFade on color {}
                         }
 
-                        ShellIcon {
-                            id: _rowIcon
+                        SenderIcon {
                             anchors.centerIn: parent
                             anchors.alignWhenCentered: false
-                            side: 16
-                            visible: !_row.isAll && status === Image.Ready
-                            asynchronous: true
-                            property bool _fellBack: false
-                            readonly property string _primary: {
+                            visible: !_row.isAll
+                            primary: {
                                 void Notifications.entriesTick
                                 return _row.isAll ? "" : Notifications.appIconSource(
                                     _row.appIcon, _row.desktopEntry, _row.modelData)
                             }
-                            readonly property string _fallback: {
+                            fallback: {
                                 void Notifications.entriesTick
                                 return _row.isAll ? "" : Notifications.entryIconSource(
                                     _row.desktopEntry, _row.modelData)
                             }
-                            on_PrimaryChanged: _fellBack = false
-                            source: _fellBack ? _fallback : _primary
-                            onStatusChanged: if (status === Image.Error
-                                    && _rowIcon._fallback.length > 0
-                                    && _rowIcon._fallback !== _rowIcon._primary)
-                                _fellBack = true
+                            initial: SafeText.initial(_row.label, "N")
+                            ink: _iconSlot._ink
+                            ColorFade on ink {}
                         }
                     }
 

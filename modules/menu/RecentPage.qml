@@ -1036,51 +1036,13 @@ PageShell {
                                 visible: _entry._showHeader
                                 spacing: 7
 
-                                Item {
+                                SenderIcon {
                                     id: _appIconSlot
                                     anchors.verticalCenter: parent.verticalCenter
-                                    width: 16
-                                    height: 16
-
-                                    readonly property string _fallbackSource: String(
-                                        _entry.modelData.appName || _entry.modelData.summary || "N").trim()
-
-                                    // the popup card's initial tile, its radius kept in proportion: a bare dim letter reads as a missing glyph.
-                                    // Not while loading, or the initial flashes in before the icon's first decode
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        visible: _recentAppIcon.status === Image.Null || _recentAppIcon.status === Image.Error
-                                        radius: Math.round(Theme.radiusField * 2 / 3)
-                                        color: Theme.withAlpha(Theme.subtext, 0.12)
-                                    }
-
-                                    ShellText {
-                                        anchors.centerIn: parent
-                                        anchors.alignWhenCentered: false
-                                        visible: _recentAppIcon.status === Image.Null || _recentAppIcon.status === Image.Error
-                                        text: SafeText.initial(_appIconSlot._fallbackSource, "N")
-                                        color: Theme.menuTextDetail
-                                        // held at its 100% size: the tile stays 16 px, as the icon does
-                                        font.pixelSize: Math.min(Settings.fontMicro, Settings.fontSizeBase - 3)
-                                        font.weight: Font.DemiBold
-                                    }
-
-                                    ShellIcon {
-                                        id: _recentAppIcon
-                                        anchors.fill: parent
-                                        visible: status === Image.Ready
-                                        side: 16
-                                        // a deleted temp icon is still a valid path, so only the load failing reveals it
-                                        property bool _fellBack: false
-                                        readonly property string _primary: _entry._appIconSource
-                                        on_PrimaryChanged: _fellBack = false
-                                        source: _fellBack ? _entry._appIconFallback : _primary
-                                        onStatusChanged: if (status === Image.Error
-                                                && _entry._appIconFallback.length > 0
-                                                && _entry._appIconFallback !== _primary)
-                                            _fellBack = true
-                                        asynchronous: true
-                                    }
+                                    primary: _entry._appIconSource
+                                    fallback: _entry._appIconFallback
+                                    initial: SafeText.initial(String(
+                                        _entry.modelData.appName || _entry.modelData.summary || "N").trim(), "N")
                                 }
 
                                 ShellText {
