@@ -53,7 +53,7 @@ silere indicator clear vpn              # take it down
 
 | In Waybar | With Silere |
 |---|---|
-| `"exec"` with `"interval"` | Run the script from a systemd user timer, or from whatever changes the state, and have it call `silere indicator set` |
+| `"exec"` with `"interval"` | Run the script from a systemd user timer, or from whatever changes the state, and have it call `silere indicator set`, by its full path in a unit: `~/.config/silere-shell/scripts/silere` |
 | `"exec"` that keeps printing lines | Pipe each line into `silere indicator set` in a `while read` loop |
 | `"signal"` and `pkill -RTMIN+8 waybar` | Call `silere indicator set` at that point; there is nothing to signal |
 | `"return-type": "json"` with a `class` | `--warn` draws the glyph in the warning colour; there are no other classes |

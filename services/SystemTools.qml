@@ -193,10 +193,12 @@ Singleton {
             "for b in /sys/class/backlight/*; do [ -e \"$b\" ] && echo @backlight; break; done; " +
             "for t in brightnessctl inotifywait nmcli cava matugen hyprsunset wlsunset hyprlock swaylock gtklock systemctl loginctl hyprctl pgrep notify-send " +
             "busctl checkupdates paru yay timeout apt dnf zypper xbps-install powerprofilesctl fc-list pwvucontrol pavucontrol wpctl pw-dump pw-metadata tesseract curl khal xdg-open " +
-            "blueman-manager nm-connection-editor nmtui xdg-terminal-exec ddcutil silere grim slurp wf-recorder hyprpicker satty wl-copy udisksctl " +
+            "blueman-manager nm-connection-editor nmtui xdg-terminal-exec ddcutil grim slurp wf-recorder hyprpicker satty wl-copy udisksctl " +
             "missioncenter resources gnome-system-monitor plasma-systemmonitor btop htop " +
             "kitty foot alacritty wezterm ghostty konsole; do " +
             "  command -v \"$t\" >/dev/null 2>&1 && echo \"$t\"; " +
+            // under the home folder it is on a terminal's PATH and often not on the compositor's, which runs the binds
+            "case \"$(command -v silere)\" in ''|\"$HOME\"/*) ;; *) echo silere;; esac; " +
             // the last lookup is optional; do not inherit its `command -v` status and discard every tool found before it
             "done; exit 0"])
     }

@@ -76,6 +76,8 @@ settings file carries its own `__version` and migrates separately.
 - UPower 1.91.4 and later made a laptop's one keyboard light show as two in Settings › System › Devices.
 - `silere doctor` and the installer give the command to type when nothing starts Silere, another program holds the
   notifications, or `silere` is not on your PATH. `silere help` names the screenshot commands.
+- Lines copied from Settings › System › Keybinds could do nothing when pressed, as the compositor often starts without
+  `~/.local/bin` on its PATH. They name the script in full now, as the binds in the scripting guide do.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification.
 - A second script mark set in the bar, or one cleared, pushed the widgets beside it across in one jump. Each mark now

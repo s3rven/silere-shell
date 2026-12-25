@@ -53,6 +53,9 @@ In a `.conf` config the first is `bind = SUPER, slash, global, silere:menu`. Hyp
 its arguments, so the description is how Settings › System › Keybinds tells which shortcut a bind reaches. Only
 the shell `silere run` starts answers them, so a preview or a test copy never takes them over.
 
+The other binds on this page use the script's full path, because the compositor often starts without `~/.local/bin` on
+its `PATH`; a systemd unit does too.
+
 Settings › System › Keybinds also copies these and a few other commands (`silere quick`, `silere calendar`,
 `silere toggle dnd`, `silere dismiss`, opening the newest notification, and a screenshot, a recording and the color
 picker once their tools are installed) as a line for your config, Lua or `.conf`, on keys none of your binds hold.
@@ -173,7 +176,7 @@ click would make it leave, and counts as dismissed by you.
 | `notifications status` | prints JSON with `shown`, `missed`, `dnd`, `silenced` and `newest`, the id of the card `dismiss` and `invoke` act on (0 with none up) | |
 
 With no popup on screen the first three reply `no notification on screen`. In Hyprland:
-`hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("silere dismiss"))`.
+`hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("$HOME/.config/silere-shell/scripts/silere dismiss"))`.
 
 ### Brightness
 
@@ -188,7 +191,7 @@ wheel's 5% steps, and never below 1%. A desktop whose monitors answer over DDC/C
 | `brightness status` | prints the backlight's level, or the first monitor's on a desktop | `silere brightness` |
 
 With nothing to control they reply `error:` and say why. In Hyprland:
-`hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("silere brightness up"))`.
+`hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("$HOME/.config/silere-shell/scripts/silere brightness up"))`.
 
 ### Media
 
@@ -201,7 +204,7 @@ These act on the player the bar shows: the one picked under Now Playing › Play
 | `media previous` | goes back a track | `silere media previous` |
 
 They reply `ok`, `no player`, or why the player refused (`no next track`). For the media keys in Hyprland:
-`hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("silere media play-pause"))`, in place of a `playerctl` bind.
+`hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("$HOME/.config/silere-shell/scripts/silere media play-pause"))`, in place of a `playerctl` bind.
 
 ### Settings
 
