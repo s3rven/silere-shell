@@ -308,10 +308,13 @@ Singleton {
             out.push({ address: String(d.address), name: Bluetooth.deviceLabel(d),
                 pct: Bluetooth.batteryPercent(d) })
         }
-        const wired = Battery.peripherals
-        for (let i = 0; i < wired.length; i++)
-            out.push({ address: wired[i].id, name: wired[i].name, pct: wired[i].pct })
-        return out
+        return root.withWired(out, Battery.peripherals)
+    }
+    // by name: the kernel numbers a Logitech mouse's battery anew each time it reconnects, and over Bluetooth the same
+    // mouse can be in both lists
+    function withWired(bluetooth, wired): var {
+        return bluetooth.concat(wired.filter(w => !bluetooth.some(b => b.name === w.name && b.pct >= 0))
+            .map(w => ({ address: w.name, name: w.name, pct: w.pct })))
     }
     on_DeviceReadingsChanged: Qt.callLater(root._checkBtBatteries)
     function _checkBtBatteries(): void {
