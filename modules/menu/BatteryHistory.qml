@@ -20,7 +20,7 @@ Item {
     readonly property bool _wanted: MenuState.open || ControlPopupState.open
 
     readonly property int _graphH: 44
-    readonly property real _x0: 14
+    readonly property real _x0: 14 + Metrics.glyphSlotWidth + 10
     readonly property real _x1: Math.max(_x0 + 1, width - 12)
     readonly property real _top: 10
     readonly property real _bottom: _top + _graphH

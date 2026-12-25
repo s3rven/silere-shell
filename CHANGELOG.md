@@ -149,6 +149,7 @@ settings file carries its own `__version` and migrates separately.
 - Stepping to another month took today's events off the calendar and resized it under the arrow. A long day now leads
   with what is still to come, what is over goes quiet, and a free day shows the next one with an event.
 - Apps listening to the microphone looked switched off in its dropdown.
+- Dividers in the sound and brightness lists, and the battery's chart and figures, line up with the text above them.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

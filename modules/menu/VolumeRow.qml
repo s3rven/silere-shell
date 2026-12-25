@@ -195,8 +195,8 @@ Item {
 
             Hairline {
                 visible: !root._optionsAbove
-                x: 14
-                width: parent.width - 28
+                x: 14 + Metrics.glyphSlotWidth + 10
+                width: parent.width - x - 14
                 color: Theme.menuDivider
             }
             Item { visible: !root._optionsAbove; width: parent.width; height: 1 }
@@ -441,8 +441,8 @@ Item {
             Item { visible: root._optionsAbove; width: parent.width; height: 1 }
             Hairline {
                 visible: root._optionsAbove
-                x: 14
-                width: parent.width - 28
+                x: 14 + Metrics.glyphSlotWidth + 10
+                width: parent.width - x - 14
                 color: Theme.menuDivider
             }
         }

@@ -51,8 +51,8 @@ Column {
             Flow {
                 visible: device.reading.health.length > 0 || device.reading.energy.length > 0
                     || device.reading.power.length > 0
-                x: 14
-                width: Math.max(0, device.width - 26)
+                x: 14 + Metrics.glyphSlotWidth + 10
+                width: Math.max(0, device.width - x - 12)
                 topPadding: 4
                 bottomPadding: 10
                 spacing: 22
