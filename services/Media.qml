@@ -144,13 +144,13 @@ Singleton {
         || (root.available && (MenuState.mediaActive || root.preferredPlayer.length > 0))
 
     function _syncShown(): void {
-        if (!available)  { _pauseTimer.stop(); _hideTimer.stop(); if (shown) shown = false; return }
+        if (!available)  { _hideTimer.stop(); if (shown) shown = false; return }
         // a chosen player that is paused stays up while another one plays: the way back to that one is through here
         if (playing || root._playingNames.length > 0) {
-            _pauseTimer.stop(); _hideTimer.stop(); if (!shown) shown = true
+            _hideTimer.stop(); if (!shown) shown = true
             return
         }
-        if (shown && !_pauseHeld && !_pauseTimer.running && !_hideTimer.running) _pauseTimer.start()
+        if (shown && !_pauseHeld && !_hideTimer.running) _hideTimer.start()
     }
 
     // a pause Silere made (the bar, Now Playing, headphones leaving) keeps the track up, and with
@@ -158,7 +158,6 @@ Singleton {
     property bool _pauseHeld: false
     function _holdPause(): void {
         root._pauseHeld = true
-        _pauseTimer.stop()
         _hideTimer.stop()
     }
     function _releasePause(): void {
@@ -189,8 +188,7 @@ Singleton {
     // players already playing at start raise no change, so a later start would outrank them as new
     Component.onCompleted: { _trackActivity(); _syncShown(); _reanchor(); if (artUrl.length > 0) stableArtUrl = artUrl }
 
-    Timer { id: _pauseTimer; interval: 5000;  onTriggered: _hideTimer.start() }
-    Timer { id: _hideTimer;  interval: 10000; onTriggered: root.shown = false  }
+    Timer { id: _hideTimer; interval: 15000; onTriggered: root.shown = false }
 
     // MPRIS reports 2^63-1 microseconds for anything with no end, which every live
     // stream is; a real track is never a day long, so past the cap it means unknown
