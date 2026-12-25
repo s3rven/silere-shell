@@ -183,6 +183,20 @@ Singleton {
             _battLastSent = last
         }
     }
+    // once at the low mark and once at the critical one, until it is unplugged or charges past the low mark. A load that
+    // comes and goes flips a weak charger between charging and draining, hence the wait
+    property int _weakSent: 0
+    readonly property int _weakTier: !Battery.weakCharger ? 0 : Battery.pct < Battery.criticalPct ? 2 : 1
+    Timer {
+        interval: 60000
+        running: root._weakTier > root._weakSent && ShellSettings.osdBatteryWarn
+        onTriggered: {
+            const tier = root._weakTier
+            if (root._send(tier > 1 ? "Battery critical, though plugged in" : "Battery low, though plugged in",
+                    Math.round(Battery.pct) + "% and falling. The charger gives less power than the computer uses.",
+                    tier > 1 ? "critical" : "normal", "battery-caution", "", "silere-battery")) root._weakSent = tier
+        }
+    }
     // the OSD carries the low tier; with the OSD off it comes here, or a low battery said nothing at all
     function _checkBattLow(): void {
         if (Battery.available && Battery.low && Battery.alertWarning === "low" && ShellSettings.osdBatteryWarn
@@ -237,9 +251,10 @@ Singleton {
         function onNearlyEmptyChanged(): void { Qt.callLater(root._checkBattCrit) }
 
         function onPctChanged(): void {
+            if (Battery.pct >= ShellSettings.batteryLowThreshold + 2) root._weakSent = 0
             Qt.callLater(root._rearmBattery)
         }
-        function onOnBatteryChanged(): void { Qt.callLater(root._rearmBattery) }
+        function onOnBatteryChanged(): void { root._weakSent = 0; Qt.callLater(root._rearmBattery) }
     }
 
     // a reading that wobbles across the threshold must not send the warning again

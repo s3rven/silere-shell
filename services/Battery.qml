@@ -30,6 +30,10 @@ Singleton {
     // pct > 0 again here: a gate on a sibling binding can run a step behind pct and pass the placeholder
     readonly property bool low: available && pct > 0 && pct < ShellSettings.batteryLowThreshold && onBattery
     readonly property bool critical: available && pct > 0 && pct < criticalPct && onBattery
+    // plugged in and draining all the same: the charger gives less than the computer uses, and UPower says on AC all the way
+    // down, so none of the warnings on battery come
+    readonly property bool weakCharger: available && !onBattery && state === UPowerDeviceState.Discharging
+        && pct > 0 && pct < ShellSettings.batteryLowThreshold
     readonly property int state: upowerReady ? UPower.displayDevice.state : UPowerDeviceState.Unknown
     readonly property bool onAc: available && !onBattery
     readonly property bool charging: available && state === UPowerDeviceState.Charging

@@ -30,6 +30,8 @@ settings file carries its own `__version` and migrates separately.
   unplugged, or that something still has it open. With the menu closed, a notification says so. Needs `udisksctl`.
 - The battery dropdown names the busiest app while you run on battery. Click it for the list, and a program there to end
   it.
+- A laptop that drains while plugged in, on a charger too weak for it, warns at the low and critical marks, and shows the
+  battery in the bar. Nothing said so before the computer turned off.
 - A Wi-Fi network that wants a sign-in says so in a notification. Click it to open the network's page.
 - Do Not Disturb in Quick Actions has the timer Home has: for an hour, or until quiet hours end.
 - `silere menu power` opens the menu on its power list with Lock selected, for a key of its own; press it again, or

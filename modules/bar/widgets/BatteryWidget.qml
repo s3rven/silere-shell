@@ -8,7 +8,7 @@ Pill {
 
     property var screen: null
 
-    readonly property bool autoHidden: ShellSettings.batteryAutoHide && !Battery.onBattery
+    readonly property bool autoHidden: ShellSettings.batteryAutoHide && !Battery.onBattery && !Battery.weakCharger
     readonly property var _device: Battery.lowPeripheral
     show: ShellSettings.barShowBattery && (Battery.available ? !autoHidden : _device !== null)
 
