@@ -78,19 +78,27 @@ Singleton {
     property real _pageKb: 4
     on_ListWantedChanged: {
         if (!root._listWanted) {
+            root._listRelease.restart()
+            return
+        }
+        root._listRelease.stop()
+        root._sampleList()
+        root._listPrime.restart()
+    }
+    // kept past the closing panel's fade: emptied at once, the list collapsed to a line in front of you
+    property Timer _listRelease: Timer {
+        interval: 400
+        onTriggered: {
             root._listLast = null
             root.processesByCpu = []
             root.processesByMemory = []
             root.ending = ""
             root.endAsked = ""
             root.endRefused = ""
-            return
         }
-        root._sampleList()
-        root._listPrime.restart()
     }
     // a second read soon after the first, so the CPU column fills before the steady two-second beat
-    property Timer _listPrime: Timer { interval: 700; onTriggered: root._sampleList() }
+    property Timer _listPrime: Timer { interval: 300; onTriggered: root._sampleList() }
     property Timer _listPoll: Timer { interval: 2000; repeat: true; running: root._listWanted; onTriggered: root._sampleList() }
     function _sampleList(): void {
         if (_listProc.running || !root._listWanted) return
@@ -207,7 +215,7 @@ Singleton {
     }
     // the first few by one measure, named as their launcher names them where they own a window; one started under a
     // window's process (a browser's tabs behind its fork server, a build in a terminal) keeps its own name and says whose
-    // `held` names the rows to keep, in their order, in place of the busiest
+    // `held` names the rows to keep, in their order, ahead of the busiest
     function topGroups(groups, by: string, count: int, sample, held = null): var {
         const processes = sample ? sample.processes : null
         const nameOf = appId => {
@@ -228,9 +236,10 @@ Singleton {
             }
             return ""
         }
-        const picked = held ? held.map(key => groups.find(g => g.key === key)).filter(g => g)
-            : groups.filter(g => g[by] > 0).sort((a, b) => b[by] - a[by]).slice(0, count)
-        return picked.map(g => {
+        // always `count` rows, or the panel changes height under the pointer: with no CPU figures yet the largest lead
+        const kept = (held ?? []).map(key => groups.find(g => g.key === key)).filter(g => g)
+        const rest = groups.filter(g => kept.indexOf(g) < 0).sort((a, b) => b[by] - a[by] || b.memKb - a.memKb)
+        return kept.concat(rest).slice(0, count).map(g => {
             const appId = g.self ? "" : root.windowApp(processes, g.pid, "", Compositor.toplevels)
             const app = nameOf(appId)
             ownerId = ""

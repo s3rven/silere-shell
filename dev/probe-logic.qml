@@ -15977,8 +15977,9 @@ ShellRoot {
             const webRow = byMemory.find(g => g.name === "web")
             root._check(webRow.pids.join() === "10,11" && webRow.endable && !byMemory.find(g => g.name === "Silere").endable
                     && !session[0].endable && SysInfo.keepsSession("systemd") && !SysInfo.keepsSession("systemd-journal")
-                    && SysInfo.topGroups(groups, "memKb", 5, null, ["late", "gone", "web"]).map(g => g.key).join() === "late,web",
-                "a process row can end every process under its name, the shell and the session's own aside; an unfolded row holds the list's order, less what has gone")
+                    && SysInfo.topGroups(groups, "memKb", 5, null, ["late", "gone", "web"]).map(g => g.key).join() === "late,web,\u0000self"
+                    && SysInfo.topGroups(SysInfo.processGroups(null, next, 4), "cpu", 2, null).map(g => g.key).join() === "web,late",
+                "a process row can end every process under its name, the shell and the session's own aside; a held list keeps its order and its length, and one with no CPU figures yet is as long")
             const endTerm = SysInfo.endCommand([10, 11], false)
             root._check(endTerm[0] === "sh" && endTerm.slice(3).join(" ") === "sh TERM 10 11"
                     && SysInfo.endCommand([7], true).slice(4).join(" ") === "KILL 7",

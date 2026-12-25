@@ -28,7 +28,10 @@ Column {
         SysInfo.requestProcesses(root, false)
         SysInfo.holdProcessOrder(root, false)
     }
-    on_OpenKeyChanged: SysInfo.holdProcessOrder(root, root._openKey.length > 0)
+    // not before the first CPU figures: until then the order is by memory
+    readonly property bool _hold: root._openKey.length > 0 || (_over.hovered && (root._rows[0]?.cpu ?? -1) >= 0)
+    on_HoldChanged: SysInfo.holdProcessOrder(root, root._hold)
+    HoverHandler { id: _over }
     // an ended process leaves the list, and its fold with it
     on_RowsChanged: if (root._openKey.length > 0 && !root._rows.some(row => row.key === root._openKey)) root._openKey = ""
 
@@ -102,7 +105,6 @@ Column {
         visible: Settings.systemMonitorCommand.length > 0
         glyph: "󰄪"
         title: "Open system monitor"
-        status: "Every process, with its own controls"
         onActivated: {
             SystemAlerts.runOrNotify(Settings.systemMonitorCommand, "System monitor failed to start")
             MenuState.close()
