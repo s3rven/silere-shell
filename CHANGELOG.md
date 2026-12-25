@@ -126,6 +126,7 @@ settings file carries its own `__version` and migrates separately.
   saved.
 - The arrow keys stopped at most rows of the menu and did nothing in a calendar just opened. Up and Down now go
   through every row, and Left and Right adjust a slider or move along a row of buttons.
+- On Home, Escape or the mouse's back button closed the whole Wi-Fi list instead of the password row.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

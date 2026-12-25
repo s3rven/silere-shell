@@ -47,6 +47,7 @@ PageShell {
     readonly property bool _signInShown: _signInRow.wanted
     readonly property bool _brightnessAvailable: Brightness.controllable
     readonly property bool _wifiPickerOpen: _picker === "wifi"
+    property WifiList _wifiList: null
     readonly property bool _btPickerOpen: _picker === "bt"
 
     // switching lists, the old one folds on the new one's curve and only once the new one is laid out: a faster fold, or
@@ -123,6 +124,7 @@ PageShell {
 
     // one level at a time, as on Settings: an open dropdown (Bluetooth's Controller) folds before its list
     function dismissInline(): bool {
+        if (root._wifiPickerOpen && root._wifiList && root._wifiList.cancelPassword()) return true
         if (MenuState.settingsSelectOpen) {
             MenuState.closeSettingsSelect()
             return true
@@ -297,6 +299,7 @@ PageShell {
                     symmetric: root._swapFold
                     content: Component {
                         WifiList {
+                            Component.onCompleted: root._wifiList = this
                             width: parent.width
                             open: root._wifiPickerOpen
                             // the card's last thing when no row follows Wi-Fi (no Bluetooth, no VPN, no sign-in)
