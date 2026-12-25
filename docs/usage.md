@@ -119,7 +119,7 @@ In Settings › Widgets › Show & order, Tab to a widget's ⋮ grip and press U
 | Middle-click | Jump to the sending app |
 | Hover a card | Show the whole message, and the earlier ones in a group |
 
-Messages from the same app and sender share one card; Group conversations, under
+Messages from the same app and sender share one card, unless each has buttons of its own; Group conversations, under
 Settings › Feedback › Notifications, turns that off. A reply field appears when the sender supports replies.
 Hovering or focusing a card pauses its timeout, and every timeout waits while a panel is open. A notification that arrives while you are away from the
 keyboard and pointer waits for you to come back, unless a video or a web browser is playing.

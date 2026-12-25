@@ -3169,6 +3169,13 @@ ShellRoot {
                 && Notifications.threadKeyOf(null) === "",
             "a thread is one app and sender, never a critical, stack-tagged, progress or unnamed card")
 
+        const letter = make(9110, "Post", "2 new messages", "a"), chat = make(9111, "Chat", "Alex", "a")
+        letter.actions = [{ identifier: "default" }, { identifier: "delete" }]
+        chat.actions = [{ identifier: "default" }, { identifier: "mark-read" }]
+        chat.hasInlineReply = true
+        root._check(Notifications.threadKeyOf(letter) === "" && Notifications.threadKeyOf(chat) === Notifications.threadKeyOf(a1),
+            "a mail with its own Delete keeps its own card, a chat with a reply still shares one")
+
         Notifications.list = [a1, mail, a2].map((n, i) => ({ notification: n, id: n.id, time: 1000 + i }))
         let foldedIn = []
         const watch = ids => { foldedIn = ids }

@@ -911,13 +911,18 @@ Singleton {
 
     // a stack tag already replaces by design, a progress sender's earlier lines are stale
     // percentages, and a critical card is never hidden inside another one
+    // Delete on a mail or Browse on a mounted disk acts on the one it came with, and in a shared card only the newest
+    // one's worked. A reply goes to the chat whichever message it is under
+    function _ownButtons(n): bool {
+        return !n.hasInlineReply && Array.from(n.actions || []).some(a => a && a.identifier !== "default" && !root.isWebSettingsAction(n, a))
+    }
     function threadKeyOf(notification): string {
         if (!notification || root.urgencyOf(notification) === NotificationUrgency.Critical) return ""
         if (root.stackTagOf(notification).length > 0) return ""
         const progress = notification.hints?.["value"]
         if (progress !== undefined && progress !== null) return ""
         const summary = root.plainText(notification.summary, 256)
-        if (summary.length === 0) return ""
+        if (summary.length === 0 || root._ownButtons(notification)) return ""
         return root.senderName(notification) + "\n" + root.webOrigin(notification) + "\n" + summary
     }
 
