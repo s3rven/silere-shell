@@ -330,6 +330,7 @@ Item {
                 MenuState.setSettingsSection("updates")
                 MenuState.showTabUnanchored(MenuState.settingsTab)
             }
+            else if (click === "signin") Network.openSignIn()
             else MenuState.showTabUnanchored(MenuState.homeTab)
             return
         }

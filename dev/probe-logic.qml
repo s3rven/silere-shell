@@ -10484,6 +10484,7 @@ ShellRoot {
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "reload" } }) === "reload"
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "menu" } }) === "menu"
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "updates" } }) === "updates"
+                && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "signin" } }) === "signin"
                 && SystemAlerts.clickOf({ appName: "Other", hints: { "x-silere-click": "reload" } }) === ""
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "run" } }) === ""
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: {} }) === ""

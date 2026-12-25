@@ -58,11 +58,11 @@ Singleton {
     }
 
     // a hint, not an action: an action keeps notify-send waiting as long as a critical alert stays up. A closed set, so a
-    // faked one can only reload the shell or open the menu or its update page
+    // faked one can only reload the shell, open the menu or its update page, or a network's sign-in page
     function clickOf(notification): string {
         const click = !!notification && notification.appName === "Silere Shell"
             ? String(notification.hints?.["x-silere-click"] ?? "") : ""
-        return click === "reload" || click === "menu" || click === "updates" ? click : ""
+        return ["reload", "menu", "updates", "signin"].indexOf(click) >= 0 ? click : ""
     }
 
     function _send(summary: string, body: string, urgency: string, icon: string, click = "", tag = ""): bool {
@@ -120,6 +120,21 @@ Singleton {
                 "Click the active workspace for the menu, right-click it for quick actions. "
                     + "Settings › Widgets › Show & order › What clicks do lists every widget's clicks.",
                 "normal", "dialog-information", "menu")) ShellSettings.markFirstRunSeen()
+        }
+    }
+
+    // a network known already joins by itself, and pages then failed with only a small change in the bar to say why. Once
+    // per connection: the check can call one network portal, limited and portal again
+    property bool _signInSaid: false
+    Connections {
+        target: Network
+        function onConnectedChanged() { if (!Network.connected) root._signInSaid = false }
+        function onConnectionNameChanged() { root._signInSaid = false }
+        function onSignInNeededChanged() {
+            if (!Network.signInNeeded || !Network.canOpenSignIn || root._signInSaid
+                    || ControlSurfaces.showsLevel("network")) return
+            root._signInSaid = root._send("Sign in to " + (Network.connectionName || "this network"),
+                "It gives no internet until you do. Click to open its page.", "normal", "network-wireless", "signin", "sign-in")
         }
     }
 

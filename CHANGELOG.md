@@ -30,6 +30,7 @@ settings file carries its own `__version` and migrates separately.
   unplugged, or that something still has it open. With the menu closed, a notification says so. Needs `udisksctl`.
 - The battery dropdown names the busiest app while you run on battery. Click it for the list, and a program there to end
   it.
+- A Wi-Fi network that wants a sign-in says so in a notification. Click it to open the network's page.
 - `silere menu power` opens the menu on its power list with Lock selected, for a key of its own; press it again, or
   Escape, to close. Settings › System › Keybinds offers it as a line to copy.
 - Do Not Disturb, Night Light, Keep Awake, Presentation Mode, Airplane Mode, Wi-Fi and Bluetooth say what they did in
