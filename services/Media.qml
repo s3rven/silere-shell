@@ -86,7 +86,7 @@ Singleton {
     property var _wasPlaying: ({})
     property int _activeSeq: 0
     readonly property var _playingNames: root.playerList.filter(p => p && p.isPlaying).map(p => p.dbusName)
-    on_PlayingNamesChanged: root._trackActivity()
+    on_PlayingNamesChanged: { root._trackActivity(); root._syncShown() }
     function _trackActivity(): void {
         const now = {}
         for (const name of root._playingNames) now[name] = true
@@ -145,7 +145,11 @@ Singleton {
 
     function _syncShown(): void {
         if (!available)  { _pauseTimer.stop(); _hideTimer.stop(); if (shown) shown = false; return }
-        if (playing)     { _pauseTimer.stop(); _hideTimer.stop(); if (!shown) shown = true; return }
+        // a chosen player that is paused stays up while another one plays: the way back to that one is through here
+        if (playing || root._playingNames.length > 0) {
+            _pauseTimer.stop(); _hideTimer.stop(); if (!shown) shown = true
+            return
+        }
         if (shown && !_pauseHeld && !_pauseTimer.running && !_hideTimer.running) _pauseTimer.start()
     }
 
