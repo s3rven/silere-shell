@@ -1175,6 +1175,15 @@ Scope {
         root.check(Compositor.commands.length === 1 && Compositor.commands[0][0] === "fixture-lock",
             "lock and sleep always requests its configured locker")
 
+        Compositor.commands = []
+        const beforeHibernate = SystemTools.commands.length
+        root.check(Session.lockAndHibernate() && Session.next === "hibernate", "a ready session locks before it hibernates")
+        root.waitFor(() => !Session.busy && SystemTools.commands.length === beforeHibernate + 1, "a confirmed lock goes on to one action")
+        root.check(String(SystemTools.commands[beforeHibernate]) === "fixture-hibernate"
+                && Compositor.commands.length === 1,
+            "and that action is hibernate, not sleep: " + JSON.stringify(SystemTools.commands[beforeHibernate]))
+        SystemTools.commands = SystemTools.commands.slice(0, beforeHibernate)
+
         // a plain Lock through loginctl waits on the same confirmation, with no sleep after it
         Compositor.commands = []
         const suspends = SystemTools.commands.length

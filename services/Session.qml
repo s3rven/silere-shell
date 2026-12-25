@@ -88,16 +88,18 @@ Singleton {
         function lock(): string { return root.ipcLock() }
         function lockAndSleep(): string { return root.ipcLockAndSleep() }
     }
-    function lockAndSleep(): bool { return root._lockThen(true) }
+    function lockAndSleep(): bool { return root._lockThen("sleep") }
+    function lockAndHibernate(): bool { return root._lockThen("hibernate") }
     // plain Lock through loginctl, which exits 0 whether or not a locker answers: confirmed the same way, no sleep after
-    function lockConfirmed(): bool { return root._lockThen(false) }
-    property bool _sleepAfterLock: true
+    function lockConfirmed(): bool { return root._lockThen("") }
+    // what follows a confirmed lock: "sleep", "hibernate" or nothing
+    property string next: "sleep"
     // a plain Lock waits on the same confirmation, but no sleep follows it
-    readonly property bool sleepPending: busy && _sleepAfterLock
-    function _lockThen(sleep: bool): bool {
+    readonly property bool sleepPending: busy && next.length > 0
+    function _lockThen(next: string): bool {
         if (!root.canLockSleep || root.busy) return false
         if (Quickshell.env("SILERE_SANDBOX") === "1") return false
-        root._sleepAfterLock = sleep
+        root.next = next
         root.busy = true
         root.lastError = ""
         root._waitGeneration = root._generation
@@ -106,7 +108,7 @@ Singleton {
     }
     function _cancelSleep(message: string): void {
         root.busy = false
-        if (!root._sleepAfterLock) {
+        if (root.next.length === 0) {
             SystemAlerts.send("Screen not locked", "Nothing answered the lock request. Install hyprlock or swaylock, "
                 + "or set a lock command in Settings › System › Devices.", "critical", "dialog-warning")
             root.refresh()
@@ -136,7 +138,7 @@ Singleton {
             const session = /(?:^|\n)session=([a-zA-Z0-9_.-]+)(?:\n|$)/.exec(status)?.[1]
             if (state === "no" && session)
                 _wait.exec(["bash", Quickshell.shellDir + "/scripts/session.sh", "wait-locked", session])
-            else if (state === "yes" && !root._sleepAfterLock) { root.busy = false; root.refresh() }
+            else if (state === "yes" && root.next.length === 0) { root.busy = false; root.refresh() }
             else root._cancelSleep(state === "yes" ? "The session was already marked locked, so the new lock could not be confirmed. Sleep was cancelled."
                 : "Could not confirm screen lock. Sleep was cancelled.")
         }
@@ -170,7 +172,8 @@ Singleton {
                 return
             }
             root.busy = false
-            if (root._sleepAfterLock) SystemAlerts.runOrNotify(Settings.suspendCommand, "Sleep failed", true)
+            if (root.next === "sleep") SystemAlerts.runOrNotify(Settings.suspendCommand, "Sleep failed", true)
+            else if (root.next === "hibernate") SystemAlerts.runOrNotify(Settings.hibernateCommand, "Hibernate failed", true)
             root.refresh()
         }
     }

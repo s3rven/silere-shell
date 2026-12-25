@@ -153,6 +153,7 @@ import Quickshell
 Singleton {
     property var lockCommand: ["fixture-lock"]
     property var suspendCommand: ["fixture-suspend"]
+    property var hibernateCommand: ["fixture-hibernate"]
 }
 EOF
 cat > "$scratch/services/Network.qml" <<'EOF'

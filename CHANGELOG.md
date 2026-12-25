@@ -43,6 +43,7 @@ settings file carries its own `__version` and migrates separately.
   replaces Notification pulse, which played for a second and was off to start. Notification mark, under Settings ›
   Widgets › Workspaces, turns it off.
 - A battery running low, or a Bluetooth device at 20% or less, shows its number in the bar without a hover.
+- Hibernate in the power list locks the screen first, where Silere can confirm the lock.
 - The microphone in the bar takes the volume widget's clicks: a right-click opens the inputs, their level and the apps
   listening, and a middle click opens the sound app.
 - With under an hour of battery left, the bar shows the time beside the charge without a hover, such as `58% · 31m`.

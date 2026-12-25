@@ -130,7 +130,7 @@ Item {
                 visible: !Compositor.caps.unconfirmedLock
                 label: "Lock & sleep"
                 glyph: "󰌾"
-                value: Session.sleepPending ? "Locking…" : ""
+                value: Session.sleepPending && Session.next === "sleep" ? "Locking…" : ""
                 enabled: Session.canLockSleep && !Session.busy
                 onTriggered: { if (Session.lockAndSleep()) MenuState.close() }
             }
@@ -148,8 +148,13 @@ Item {
                 visible: Session.canHibernate
                 label: "Hibernate"
                 glyph: "󰜗"
-                enabled: SystemTools.commandAvailable(Settings.hibernateCommand)
-                onTriggered: root._runAction(Settings.hibernateCommand, "Hibernate failed")
+                // locks first where that can be confirmed. One row, not a pair as for sleep: the longer name did not fit the rail
+                value: Session.sleepPending && Session.next === "hibernate" ? "Locking…" : ""
+                enabled: !Session.busy && SystemTools.commandAvailable(Settings.hibernateCommand)
+                onTriggered: {
+                    if (!Session.canLockSleep) root._runAction(Settings.hibernateCommand, "Hibernate failed")
+                    else if (Session.lockAndHibernate()) MenuState.close()
+                }
             }
 
             PowerRailRow {
