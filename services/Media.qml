@@ -181,10 +181,9 @@ Singleton {
         if (playing) _pauseHeld = false
         _syncShown()
         _reanchor()
-        if (playing) {
-            _cavaPlaying = true
-            _cavaPauseHold.stop()
-        } else if (_cavaProc.running) _cavaPauseHold.restart()
+        // the pause's hold runs on: the visualizers come back a moment after this, and cava stopped in between
+        if (playing) _cavaPlaying = true
+        else if (_cavaProc.running) _cavaPauseHold.restart()
         else _cavaPlaying = false
     }
     // players already playing at start raise no change, so a later start would outrank them as new

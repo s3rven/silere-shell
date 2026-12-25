@@ -115,6 +115,7 @@ settings file carries its own `__version` and migrates separately.
   password again. The Wi-Fi list also keeps its networks for the next time you open it, and looks for ten seconds
   before it says there are none.
 - A volume or brightness key pressed at 100%, or at the bottom, showed no OSD and seemed dead.
+- The visualizer went away for a few seconds after a short pause, or between two tracks.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.
