@@ -42,7 +42,8 @@ Rectangle {
     property real _shift: root._hot || root.armed ? 0.5 : 0.0
     readonly property color _fg: root.armed
         ? Theme.text
-        : root.dangerous
+        // a power action asks twice and has its red icon: at rest its word is no louder than Lock
+        : root.dangerous && (root._hot || !root.confirm)
             ? Theme.mix(Theme.text, Theme.error, root._hot ? 0.18 : 0.08)
             : Theme.withAlpha(Theme.mix(Theme.subtext, Theme.text, 0.18), root._hot ? 0.94 : 0.78)
     readonly property color _glyphFg: root.armed
