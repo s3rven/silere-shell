@@ -899,6 +899,8 @@ Singleton {
         for (let i = 0; i < stale.length; i++) {
             root._markClosing(stale[i].id, stale[i].notification)
             stale[i].notification.expire()
+            // the newer one marks its workspace itself
+            NotificationSources.unmark(stale[i].id)
         }
         root._forgetTrimmed(ids)
         return true
@@ -990,6 +992,7 @@ Singleton {
             const entry = root._historyEntry(folded[i])
             root._markClosing(folded[i].id, folded[i].notification)
             folded[i].notification.expire()
+            NotificationSources.unmark(folded[i].id)
             if (entry) { root._prependHistory(entry); archived = true }
         }
         root._dropFromList(ids)
