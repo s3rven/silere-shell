@@ -176,9 +176,11 @@ Singleton {
         return entry ? root.identityText(entry.name) : id
     }
     // Chromium and the browsers built on it write the site into the body, then a blank line, unless the server takes
-    // it as this hint; the card shows it after the app's name
+    // it as this hint; the card shows it after the app's name. KDE Connect gives the phone here, and once the server takes
+    // the other hint too, the phone's app there and the chat as the title: without it every chat was titled WhatsApp
     function webOrigin(notification): string {
-        return root.identityText(notification?.hints?.["x-kde-origin-name"] ?? "")
+        return ["x-kde-display-appname", "x-kde-origin-name"].map(hint =>
+            root.identityText(root.plainText(notification?.hints?.[hint] ?? "", 256))).filter(part => part.length > 0).join(" · ")
     }
     function urgencyOf(notification): int {
         const urgency = notification?.urgency ?? NotificationUrgency.Normal
@@ -1338,7 +1340,7 @@ Singleton {
         imageSupported:       true
         inlineReplySupported: true
         persistenceSupported: true
-        extraHints:           ["x-kde-origin-name"]
+        extraHints:           ["x-kde-origin-name", "x-kde-display-appname"]
 
         onTrackedNotificationsChanged: Qt.callLater(root._settleServer)
 

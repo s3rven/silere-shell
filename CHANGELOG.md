@@ -70,6 +70,8 @@ settings file carries its own `__version` and migrates separately.
 - Event times in the calendar follow the 12 or 24-hour clock setting, whatever khal's own format is.
 - Two mails in Thunderbird, or two disks in udiskie, shared one card whose buttons only worked for the newest. Each has
   its own card now.
+- KDE Connect put every chat of a phone app in one card titled with the app, and Reply reached only the last one. Each
+  chat has its own card with its name now.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification.
 - A second script mark set in the bar, or one cleared, pushed the widgets beside it across in one jump. Each mark now

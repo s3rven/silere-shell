@@ -3169,6 +3169,14 @@ ShellRoot {
                 && Notifications.threadKeyOf(null) === "",
             "a thread is one app and sender, never a critical, stack-tagged, progress or unnamed card")
 
+        const phone = (id, who) => {
+            const n = make(id, "KDE Connect", who, "hi")
+            n.hints = { "x-kde-origin-name": "Phone", "x-kde-display-appname": "Chat &amp; Co" }
+            return n
+        }
+        root._check(Notifications.webOrigin(phone(9112, "Bob")) === "Chat & Co · Phone"
+                && Notifications.threadKeyOf(phone(9112, "Bob")) !== Notifications.threadKeyOf(phone(9113, "Ann")),
+            "a phone's chats keep their own cards, captioned with the phone's app")
         const letter = make(9110, "Post", "2 new messages", "a"), chat = make(9111, "Chat", "Alex", "a")
         letter.actions = [{ identifier: "default" }, { identifier: "delete" }]
         chat.actions = [{ identifier: "default" }, { identifier: "mark-read" }]
