@@ -124,7 +124,7 @@ Item {
                     : _tap.pressed ? Theme.withAlpha(Theme.text, 0.10)
                         : _hover.hovered ? Theme.withAlpha(Theme.text, 0.055)
                             : "transparent"
-        ColorFade on color { gate: root.motionReady; duration: _tap.pressed ? Motion.press : Motion.color }
+        ColorFade on color { gate: root.motionReady }
     }
 
     RowGlyph {
