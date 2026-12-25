@@ -52,6 +52,8 @@ settings file carries its own `__version` and migrates separately.
   carries it over too.
 - Keep history for says that a shorter time deletes older notifications before you pick one, and Restore default
   settings that it keeps the newest 20.
+- Restarting or updating Silere while recording the screen could leave a video no player opens. The recording now ends
+  there and plays.
 
 ## Releases
 

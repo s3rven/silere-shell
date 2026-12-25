@@ -131,8 +131,9 @@ Singleton {
     property bool _sound: false
     function _record(sound: bool): string {
         if (root.recording) {
-            // wf-recorder finishes the file on an interrupt
-            _recorder.signal(2)
+            // wf-recorder finishes the file on it. Not an interrupt: sh cannot catch one it was started ignoring, as
+            // anything run in the background is
+            _recorder.signal(15)
             return "stopped"
         }
         if (_recorder.running) return "error: still choosing a region"
@@ -151,14 +152,15 @@ Singleton {
 
     Process {
         id: _recorder
-        // the region is picked first, so the bar turns red only once frames are being written; on a shell crash the
-        // recorder gets the interrupt that finishes its file
+        // the region is picked first, so the bar turns red only once frames are being written. Without the interrupt a
+        // recording has no index and no player opens it, and a restart or a crash kills this process outright: sh takes
+        // the kill, and its death interrupts the recorder
         command: ["sh", "-c", root._dirScript("VIDEOS", "$d/Screencasts")
             + root._region + "mkdir -p \"$dir\" || exit 1; "
             + "f=\"$dir/Recording_$(date +%Y-%m-%d_%H-%M-%S).mp4\"; printf 'REC %s\\n' \"$f\"; "
-            + "setpriv --pdeathsig INT true >/dev/null 2>&1 && set -- setpriv --pdeathsig INT || set --; "
-            + "exec \"$@\" wf-recorder -y" + (root._sound ? " --audio=@DEFAULT_MONITOR@" : "")
-            + " -g \"$g\" -f \"$f\" >/dev/null 2>&1"]
+            + "set -- wf-recorder -y" + (root._sound ? " --audio=@DEFAULT_MONITOR@" : "") + " -g \"$g\" -f \"$f\"; "
+            + "setpriv --pdeathsig INT true >/dev/null 2>&1 || exec \"$@\" >/dev/null 2>&1; "
+            + "trap 'kill -INT $!' TERM; setpriv --pdeathsig INT \"$@\" >/dev/null 2>&1 & wait $!; wait $! 2>/dev/null"]
         stdout: SplitParser {
             onRead: line => {
                 if (!line.startsWith("REC ")) return
