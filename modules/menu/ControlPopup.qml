@@ -119,7 +119,7 @@ FittedPopupWindow {
             parent: _viewport.contentItem
             width: _viewport.width
             sourceComponent: win._kind === "network" ? _network : win._kind === "bt" ? _bt
-                : win._kind === "volume" ? _volume : win._kind === "brightness" ? _brightness
+                : win._kind === "volume" || win._kind === "mic" ? _volume : win._kind === "brightness" ? _brightness
                 : win._kind === "battery" ? _battery : win._kind === "system" ? _system
                 : win._kind === "updates" ? _updates : win._kind === "keyboard" ? _keyboard
                 : win._kind === "window" ? _window : null
@@ -226,6 +226,9 @@ FittedPopupWindow {
                     // with no choice to make and no mixer to open, the slider alone, without an empty fold under it
                     open: _volumeRow.expandable || Audio.hasSoundSettings
                     foldable: false
+                    readonly property bool _forMic: win._kind === "mic"
+                    on_ForMicChanged: tab = _forMic ? "input" : "output"
+                    Component.onCompleted: if (_forMic) tab = "input"
                 }
             }
         }

@@ -6,10 +6,10 @@ import "../../common"
 Pill {
     id: root
 
+    property var screen: null
     show: ShellSettings.barShowMic && Audio.micActive
     readonly property bool _heardMuted: Audio.micSilent
     readonly property bool _live: Audio.micActive && Audio.micHeard
-    readonly property bool _canSwitch: Audio.sourceCount > 1
 
 
 
@@ -59,6 +59,9 @@ Pill {
         }
     }
 
+    // the volume pill's clicks: its dropdown, open on the inputs
+    hasSecondary: true
+    onSecondaryActivated: ControlPopupState.toggleAt("mic", root, root.screen)
     pressed: _tap.pressed && Audio.micReady
     onActivated: if (root.canActivate) Audio.toggleRecordedMics()
 
@@ -70,12 +73,9 @@ Pill {
     }
 
     TapHandler {
-        enabled: root.canActivate && (Audio.hasSoundSettings || root._canSwitch)
-        acceptedButtons: (Audio.hasSoundSettings ? Qt.RightButton : Qt.NoButton)
-            | (root._canSwitch ? Qt.MiddleButton : Qt.NoButton)
+        enabled: root.canActivate && Audio.hasSoundSettings
+        acceptedButtons: Qt.MiddleButton
         gesturePolicy: TapHandler.ReleaseWithinBounds
-        // every middle click steps once, a quick second one included; a double right click opens one window
-        onTapped: (point, button) => { if (root.canActivate && button === Qt.MiddleButton) Audio.cycleSource() }
-        onSingleTapped: (point, button) => { if (root.canActivate && button === Qt.RightButton) Audio.openSoundSettings() }
+        onSingleTapped: Audio.openSoundSettings()
     }
 }

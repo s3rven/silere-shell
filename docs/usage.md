@@ -33,7 +33,7 @@ other keybind can run `silere menu`.
 | Bluetooth | The Bluetooth list | blueman-manager | | | Connected devices and their battery |
 | Keyboard layout | Switch between two layouts, or pick from the list with three or more | Next layout when three or more are set | | | Full layout name |
 | Volume | Mute | Volume, outputs, input and app volumes | pwvucontrol or pavucontrol | Volume | Level, and a low Bluetooth battery |
-| Microphone | Mute | pwvucontrol or pavucontrol | Next input | Input level | Level, and the apps listening |
+| Microphone | Mute | Inputs, their level and the apps listening | pwvucontrol or pavucontrol | Input level | Level, and the apps listening |
 | Brightness | Brightness sliders, the keyboard light, Night Light | | | Every controllable display | |
 | Battery | Charge, power modes, the last day's charge and the battery details | | | | Time left or charging state |
 | Script indicators | Run the script's click action, if set | | | | Shown only while a script has set one with `silere indicator set` |

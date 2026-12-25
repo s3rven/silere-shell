@@ -12,7 +12,7 @@ var rows = [
     ["bluetooth", "The Bluetooth list", "blueman-manager", "", ""],
     ["keyboard", "Switch between two layouts, or pick from the list with three or more", "Next layout when three or more are set", "", ""],
     ["volume", "Mute", "Volume, outputs, input and app volumes", "pwvucontrol or pavucontrol", "Volume"],
-    ["microphone", "Mute", "pwvucontrol or pavucontrol", "Next input", "Input level"],
+    ["microphone", "Mute", "Inputs, their level and the apps listening", "pwvucontrol or pavucontrol", "Input level"],
     ["brightness", "Brightness sliders, the keyboard light, Night Light", "", "", "Every controllable display"],
     ["battery", "Charge, power modes, the last day's charge and the battery details", "", "", ""],
     ["indicators", "Run the script's click action, if set", "", "", ""],
