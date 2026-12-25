@@ -152,7 +152,8 @@ settings file carries its own `__version` and migrates separately.
   with what is still to come, what is over goes quiet, and a free day shows the next one with an event.
 - Apps listening to the microphone looked switched off in its dropdown.
 - Dividers in the sound and brightness lists, and the battery's chart and figures, line up with the text above them.
-- Without a cover, the media icon in the menu's rail was a grey note in a box, in the accent colour's place too.
+- Without a cover, the media icon in the menu's rail was a grey note in a box, even on its own page. It stands and
+  lights up like the other icons there now.
 - The Disk list missed a USB drive plugged in while it was open.
 - "Do Not Disturb" broke onto two lines in Quick Actions while a screen was shared.
 - Dismiss all and Show more, above and below a stack of notifications, are the same size.
