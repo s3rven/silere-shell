@@ -488,6 +488,7 @@ Singleton {
         return out
     }
     on_RemoteArtWantedChanged: root._fetchNextArt()
+    readonly property bool artPending: root._remoteArtWanted.indexOf(root._artFetching) >= 0
 
     function nextArtFetch(wanted, files, misses): string {
         for (let i = 0; i < wanted.length; i++) {

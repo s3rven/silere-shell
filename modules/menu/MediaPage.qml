@@ -194,8 +194,9 @@ PageShell {
             readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
             readonly property int _decode: Math.ceil(width * _dpr)
             readonly property real _shown: Math.max(_artA.opacity, _artB.opacity)
-            // with no picture to show, a low tile: the app's mark in a full square was the emptiest thing in the menu
-            readonly property bool _bare: Media.stableArtUrl.length === 0 && _cover._shown < 0.01
+            // with no picture to show, a low tile: the app's mark in a full square was the emptiest thing in the menu. One on
+            // its way from the web keeps the square, or its arrival pushed the buttons below down
+            readonly property bool _bare: Media.stableArtUrl.length === 0 && !Media.artPending && _cover._shown < 0.01
             x: Math.round((parent.width - width) / 2)
             width: _bare ? parent.width : root._coverSide
             height: _bare ? Math.min(root._coverSide, Metrics.snap4(parent.width * 0.42)) : width
