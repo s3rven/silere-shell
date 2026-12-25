@@ -51,7 +51,7 @@ Column {
         SelectRow {
             glyph: "󰸌"; label: "Current look"
             model: Looks.shipped.concat(Looks.saved)
-                .concat(Looks.previous && !Looks.holds(root._look, Looks.previous) ? [{ name: "Previous", note: "Before the last switch" }] : [])
+                .concat(Looks.previous && !Looks.holds(root._look, Looks.previous) ? [{ name: "Previous", note: "Your last unsaved look" }] : [])
                 .map(l => ({ value: l.name, label: l.name, note: l.note ?? "Yours" }))
             currentValue: root._savedLook.length > 0 ? root._savedLook
                 : Looks.shipped.find(l => Looks.holds(root._look, l.values))?.name ?? ""

@@ -525,11 +525,12 @@ playerctl -a pause || true   # nothing playing is not a failure
 
 ### A look for the battery
 
-A solid bar costs the compositor less than a blurred one. As the `power-source-changed` hook:
+A solid bar costs the compositor less than a blurred one. Save the look you use on mains first, with
+`silere look save mains`. Then, as the `power-source-changed` hook:
 
 ```sh
 #!/bin/sh
-if [ "$1" = battery ]; then silere look docked; else silere look previous; fi
+if [ "$1" = battery ]; then silere look docked; else silere look mains; fi
 ```
 
 ### A sound for notifications

@@ -282,8 +282,8 @@ On a narrow display, Sections in the header opens the page list.
 A look is the bar's shape, its surfaces and the menu's corners in one choice: Current look, at the top of Settings ›
 Appearance › Theme. Silere (the defaults), Docked, Glass and Sharp leave your accent and its source alone, and it reads
 Custom once you have tuned something since. Save this look keeps how Silere looks now, colours included, under a name
-you type; with a saved look in use, the same row removes it. Previous is what you had before the last switch or before
-restoring the defaults, so changing back is one choice too.
+you type; with a saved look in use, the same row removes it. Previous is the last look of your own you had not saved,
+kept when you switch away from it or restore the defaults.
 
 No look changes the bar's edge, its widgets or the text size. Saved looks live in `looks.json` beside
 `settings.json`, up to seven, and restoring the defaults leaves them there. `silere look glass` switches from a

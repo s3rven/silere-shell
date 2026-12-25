@@ -15,8 +15,7 @@ settings file carries its own `__version` and migrates separately.
 
 - Looks: Current look, at the top of Settings › Appearance › Theme, changes the bar's shape and surfaces in one choice:
   Silere, Docked, Glass or Sharp. Save this look keeps your own under a name you type, colours included, and Previous
-  is what you had before the last switch, or before restoring the defaults. `silere look <name>` switches from a
-  terminal or a keybind.
+  brings back the last one you had not saved. `silere look <name>` switches from a terminal or a keybind.
 - Popups on an app's page in notification history now has three choices: Normal, Muted, and Always, which shows that
   app through Do Not Disturb, quiet hours, fullscreen windows and calls. A shared screen still hides it.
 - Default apps, on Settings › System › Devices: which app opens links, email, folders, images, video, music, PDFs, text

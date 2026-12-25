@@ -1113,10 +1113,10 @@ case "$command_name" in
     look)
         case "${1:-}:$#" in
             :0|list:1) ipc_call looks list ;;
-            save:1|save:2) ipc_call looks save "${2:-}" ;;
-            remove:2) ipc_call looks remove "$2" ;;
-            save:*|remove:*|:*|*:[2-9]*) bad_usage "look [name] | save [name] | remove <name>" ;;
-            *) ipc_call looks apply "$1" ;;
+            :*|remove:1) bad_usage "look [name] | save [name] | remove <name>" ;;
+            # a name can be several words, as "Mine 2", the one Silere gives a second look, is
+            save:*|remove:*) verb="$1"; shift; ipc_call looks "$verb" "$*" ;;
+            *) ipc_call looks apply "$*" ;;
         esac
         ;;
     # the quick actions by the names toggle takes, read or set without flipping; dnd stays the setting of that name
