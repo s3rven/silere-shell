@@ -1655,7 +1655,7 @@ fi
 cli_on_path=false
 case ":$PATH:" in *":$CLI_DIR:"*) cli_on_path=true ;; esac
 if { $did_cli || $had_cli || $cli_planned; } && ! $cli_on_path; then
-    _warn "$CLI_DIR is not on your PATH, so silere only runs by its full path; add it in your shell config"
+    _warn "$CLI_DIR is not on your PATH, so silere only runs by its full path; $(_silere_path_advice "$CLI_DIR")"
 fi
 
 # ── matugen template ─────────────────────────────────────────────────────────────

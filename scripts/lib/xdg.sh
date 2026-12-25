@@ -1,6 +1,15 @@
 # shellcheck shell=bash
 # Shared by install.sh, uninstall.sh, update.sh, and check.sh: one XDG path rule
 
+# how to put a folder on PATH, in the login shell's own words
+_silere_path_advice() {
+    case "${SHELL##*/}" in
+        fish) printf 'run this, then open a new terminal: fish_add_path %s' "$1" ;;
+        bash|zsh) printf "run this, then open a new terminal: echo 'export PATH=\"%s:\$PATH\"' >> ~/.%src" "$1" "${SHELL##*/}" ;;
+        *) printf 'add it in your shell config' ;;
+    esac
+}
+
 # a path for a hint to paste: single quotes read the same in bash, zsh and fish, where printf %q under the scripts'
 # C locale writes a non-ASCII name as $'\303\251', which fish cannot read
 _silere_pasteable() {

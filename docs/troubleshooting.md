@@ -31,8 +31,12 @@ warnings Quickshell logs when a media player or tray app fails to answer a prope
 ### The silere command is not found
 
 Run `~/.config/silere-shell/scripts/silere doctor`, with your checkout's path if you installed elsewhere. To
-create the command, run the same script with `link` instead of `doctor`, and make sure `~/.local/bin` is on your
-`PATH`.
+create the command, run the same script with `link` instead of `doctor`. If `~/.local/bin` is not on your `PATH`, run
+the line for your shell and open a new terminal:
+
+- fish: `fish_add_path ~/.local/bin`
+- bash: `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc`
+- zsh: `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`
 
 ### It installed but nothing appears
 

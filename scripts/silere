@@ -72,6 +72,7 @@ Control the running shell
   settings export [file] Write your preferences, without this computer's displays and devices
   settings import <file> Show what a file would change; --apply makes the change
   ipc <target> <fn> ...  Any call the shell answers; alone, it lists them
+  ipc capture screenshot Also record, recordsound, pick (a color) and text (read off the screen)
 
 Run and maintain
   try                    Preview in a window with separate settings. Alt+/ opens
@@ -1239,7 +1240,7 @@ case "$command_name" in
         link_completions
         case ":$PATH:" in
             *":$link_dir:"*) ;;
-            *) printf '%snote:%s %s is not on your PATH; add it in your shell config\n' "$YELLOW" "$R" "$link_dir" ;;
+            *) printf '%snote:%s %s is not on your PATH; %s\n' "$YELLOW" "$R" "$link_dir" "$(_silere_path_advice "$link_dir")" ;;
         esac
         ;;
     uninstall)

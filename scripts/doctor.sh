@@ -245,7 +245,7 @@ if [ "$qs_usable" -eq 1 ]; then
         fi
     elif [ -n "$other_silere" ]; then
         info "shell IPC" "Silere is running from $other_silere, not this copy"
-    else warn "shell IPC" "Silere from $ROOT is not running or does not answer"
+    else warn "shell IPC" "Silere from $ROOT is not running or does not answer; start it with: silere restart"
     fi
 fi
 
@@ -261,7 +261,12 @@ if command -v busctl >/dev/null 2>&1; then
     elif [ "$notif_comm" = qs ]; then
         warn "notifications" "owned by another Quickshell config; stop it to use Silere's notifications"
     else
-        warn "notifications" "owned by ${notif_comm:-another process}; stop it to use Silere's notifications"
+        # only a program that does nothing else: a bar in python or gjs answers to its interpreter's name
+        case "$notif_comm" in
+            mako|dunst|swaync|fnott) notif_stop=": pkill -x $notif_comm, then silere restart" ;;
+            *) notif_stop="" ;;
+        esac
+        warn "notifications" "owned by ${notif_comm:-another process}; stop it to use Silere's notifications$notif_stop"
     fi
 fi
 # stopped for this session, such a daemon still comes back at a later login, before Silere has the name
@@ -464,7 +469,7 @@ fi
 autostart="$(_silere_autostart_entry "$ROOT" "$config_home")"
 if [ "$autostart" = service ]; then ok "autostart" "silere-shell.service enabled"
 elif [ -n "$autostart" ]; then ok "autostart" "$autostart"
-else warn "autostart" "no compositor entry or enabled user service found"
+else warn "autostart" "no compositor entry or enabled user service found; have your compositor start: $(_silere_pasteable "$ROOT/scripts/silere") run --startup"
 fi
 
 # a bind that runs qs ipc starts a process on every press; named only once the running shell holds silere:menu
