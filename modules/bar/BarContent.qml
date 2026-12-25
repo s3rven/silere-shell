@@ -241,6 +241,13 @@ Item {
         media: _cMedia, indicators: _cIndicators, clock: _cClock
     })
 
+    EmptyBarTap {
+        anchors.fill: parent
+        z: -2
+        zones: [leftZone, centerZone, rightZone]
+        screen: root.screen
+    }
+
     BarZone {
         id: leftZone
         anchors.left:           parent.left

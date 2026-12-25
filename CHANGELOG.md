@@ -19,6 +19,7 @@ settings file carries its own `__version` and migrates separately.
   terminal or a keybind.
 - Popups on an app's page in notification history now has three choices: Normal, Muted, and Always, which shows that
   app through Do Not Disturb, quiet hours, fullscreen windows and calls. A shared screen still hides it.
+- A right-click on an empty part of the bar opens its settings there.
 - The Disk list in Home and the system dropdown ejects USB drives and cards: click one, and it says when it can be
   unplugged, or that something still has it open. Needs `udisksctl`.
 - `silere menu power` opens the menu on its power list with Lock selected, for a key of its own; press it again, or

@@ -10,6 +10,7 @@
 | Quick actions | Right-click the active workspace |
 | Lock, sleep and power off | The power button in the menu, or `silere menu power` on a key |
 | Settings | Open the menu and choose Settings |
+| The bar's own settings | Right-click an empty part of the bar |
 | Notification history | Right-click the clock, or open the menu and choose Notifications |
 | Calendar | Click the clock |
 | Now Playing | Right-click the media widget |

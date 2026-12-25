@@ -1122,6 +1122,24 @@ Item {
         OverlayCoordinator.closeAll()
         click()
         root._check(!OverlayCoordinator.anyOpen, "a bar click with nothing open opens nothing")
+        // the probe's own bar is never mapped, so its zones have no width: one zone of a known size stands in
+        const tap = Qt.createComponent("../modules/bar/EmptyBarTap.qml").createObject(menu.contentItem,
+            { width: 400, height: 30, screen: root.targetScreen, zones: [] })
+        const zone = Qt.createQmlObject("import QtQuick; Item { x: 20; width: 100; height: 30 }", tap)
+        tap.zones = [zone]
+        tap.openAt(Qt.point(60, 15))
+        const onWidget = MenuState.open
+        const gap = Qt.point(300, 15)
+        tap.openAt(gap)
+        root._check(!onWidget && MenuState.open && MenuState.activeTab === MenuState.settingsTab
+                && MenuState.settingsSection === "surface",
+            "a right-click beside the bar's widgets opens the bar's settings, one on a widget does not")
+        MenuState.close()
+        CalendarState.open = true
+        tap.openAt(gap)
+        root._check(!MenuState.open, "with a popup open that right-click only closes it")
+        OverlayCoordinator.closeAll()
+        tap.destroy()
     }
 
     Component {

@@ -183,6 +183,11 @@ PanelWindow {
             readonly property int pad: Math.max(6, Settings.hPad - Metrics.pillPadFor(ShellSettings.barCompact) - 4)
             readonly property real minimumLength: _top.height + _middle.height + _end.height + 4 * pad
 
+            EmptyBarTap {
+                anchors.fill: parent
+                zones: [_top, _middle, _end]
+                screen: bar.targetScreen
+            }
             SideZone {
                 id: _top
                 width: parent.width
