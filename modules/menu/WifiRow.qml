@@ -17,7 +17,8 @@ ControlRow {
           : Network.wifiConnecting.length > 0 ? "Connecting to " + SafeText.singleLineText(Network.wifiConnecting, 128)
           : Network.wifiError.length > 0 ? "Could not connect to " + SafeText.singleLineText(Network.wifiError, 128)
           : Network.wifiEnabled && Network.wifiConnected
-              ? [Network.wifiConnectionName || "Connected", _issue].filter(s => s.length > 0).join(" · ")
+              // the list right below names it already
+              ? [expandable ? Network.wifiConnectionName || "Connected" : "", _issue].filter(s => s.length > 0).join(" · ")
           : Network.wifiEnabled ? "Not connected"
           : ""
     statusColor: Network.wifiHardBlocked ? Theme.warning

@@ -162,7 +162,7 @@ Singleton {
         if (root._pendingDevice) return (root._pendingKind === "pair" ? "Pairing " : "Connecting to ") + root.deviceLabel(root._pendingDevice)
         const failed = root.connectedCount === 0 ? root._deviceAt(root.errorAddr) : null
         if (failed) return (root.errorKind === "pair" ? "Could not pair " : "Could not connect to ") + root.deviceLabel(failed)
-        return root.connectedText(root.allDevices)
+        return root.connectedText(root.devices)
     }
     function connectedText(devices): string {
         const on = devices.filter(d => d && d.connected)

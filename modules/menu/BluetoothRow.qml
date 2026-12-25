@@ -14,7 +14,8 @@ ControlRow {
     title: "Bluetooth"
     status: serviceOff ? "Bluetooth service off"
         : Bluetooth.hardBlocked ? "Blocked by the hardware switch"
-        : Bluetooth.enabled ? Bluetooth.statusText : ""
+        // the list right below names them already
+        : Bluetooth.enabled && (expandable || Bluetooth.connectedCount === 0) ? Bluetooth.statusText : ""
     statusColor: Bluetooth.hardBlocked || serviceOff ? Theme.warning
         : Bluetooth.enabled && Bluetooth.connectedCount === 0 ? Theme.menuTextDetail
         : Bluetooth.enabled && Bluetooth.lowestBattery >= 0

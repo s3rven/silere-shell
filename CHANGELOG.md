@@ -50,6 +50,8 @@ settings file carries its own `__version` and migrates separately.
 - A battery running low, or a Bluetooth device at 20% or less, shows its number in the bar without a hover.
 - Log out, Reboot and Power off keep their red icons, but their names are no brighter than Lock until you point at them.
 - Sleep hibernates later where closing the lid is set to (`HandleLidSwitch=suspend-then-hibernate`).
+- The Wi-Fi and Bluetooth dropdowns name what is connected once, on its own row, and their setup rows sit at the foot
+  of the list.
 - Hibernate in the power list locks the screen first, where Silere can confirm the lock.
 - The microphone in the bar takes the volume widget's clicks: a right-click opens the inputs, their level and the apps
   listening, and a middle click opens the sound app.
