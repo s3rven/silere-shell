@@ -68,6 +68,7 @@ Pill {
     TapHandler {
         id: _tap
         enabled: root.canActivate
+        gesturePolicy: TapHandler.ReleaseWithinBounds
         acceptedButtons: Qt.LeftButton
         onTapped: root.activated()
     }

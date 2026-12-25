@@ -790,6 +790,6 @@ Item {
         interactive: show
         onActivated: if (modeChip.canActivate) Compositor.leaveSubmap()
         pressed: _modeTap.pressed
-        TapHandler { id: _modeTap; enabled: modeChip.canActivate; onTapped: modeChip.activated() }
+        TapHandler { id: _modeTap; enabled: modeChip.canActivate; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: modeChip.activated() }
     }
 }

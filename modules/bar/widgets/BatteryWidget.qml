@@ -38,6 +38,7 @@ Pill {
     TapHandler {
         id: _tap
         enabled: batteryPill.canActivate
+        gesturePolicy: TapHandler.ReleaseWithinBounds
         onTapped: batteryPill.activated()
     }
 

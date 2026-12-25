@@ -71,6 +71,7 @@ Pill {
     TapHandler {
         id: _tap
         enabled: root.canActivate
+        gesturePolicy: TapHandler.ReleaseWithinBounds
         onTapped: root.activated()
     }
     maxTextWidth:   Math.round((compact ? 150 : 260) * Metrics.typeGain)

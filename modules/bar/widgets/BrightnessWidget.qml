@@ -34,6 +34,7 @@ Pill {
     TapHandler {
         id: _tap
         enabled: root.canActivate
+        gesturePolicy: TapHandler.ReleaseWithinBounds
         onTapped: root.activated()
     }
     levelValue: Brightness.controllable ? Brightness.pct : (canControl ? root._percent / 100 : -1)

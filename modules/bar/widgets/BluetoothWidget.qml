@@ -57,6 +57,7 @@ Pill {
     TapHandler {
         id: _tap
         enabled: root.canActivate
+        gesturePolicy: TapHandler.ReleaseWithinBounds
         onTapped: root.activated()
     }
 }

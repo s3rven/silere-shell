@@ -229,7 +229,7 @@ Item {
             ColorFade on color {}
         }
         HoverHandler { id: _arrowHover; enabled: _arrow._canActivate; cursorShape: Qt.PointingHandCursor }
-        TapHandler { id: _arrowTap; enabled: _arrow._canActivate; onTapped: _arrow.Accessible.pressAction() }
+        TapHandler { id: _arrowTap; enabled: _arrow._canActivate; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: _arrow.Accessible.pressAction() }
     }
 
     Row {

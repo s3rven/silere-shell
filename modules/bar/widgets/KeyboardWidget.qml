@@ -39,5 +39,5 @@ Pill {
     hasSecondary: root.offersLayoutChoice
     onSecondaryActivated: if (root.canActivate && root.hasSecondary) Compositor.cycleKeyboardLayout()
     pressed: _tap.pressed
-    TapHandler { id: _tap; enabled: root.canActivate; onTapped: root.activated() }
+    TapHandler { id: _tap; enabled: root.canActivate; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.activated() }
 }

@@ -30,6 +30,7 @@ Pill {
     TapHandler {
         id: _tap
         enabled: root.canActivate
+        gesturePolicy: TapHandler.ReleaseWithinBounds
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         onTapped: (eventPoint, button) => {
             if (!root.canActivate) return
