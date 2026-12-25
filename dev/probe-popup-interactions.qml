@@ -831,8 +831,8 @@ Item {
         Idle.setKeepAwake(false, 0)
         QuickActionsState.open = true
         timer.Accessible.pressAction()
-        const oneHour = root._find(column, item => item.label === "For 1 hour")
-        const twoHours = root._find(column, item => item.label === "For 2 hours")
+        const oneHour = root._find(column, item => item.Accessible.name === "Keep awake for 1 hour")
+        const twoHours = root._find(column, item => item.Accessible.name === "Keep awake for 2 hours")
         root._check(oneHour?.Accessible.focusable && twoHours?.Accessible.focusable && !Idle.keepAwake,
             "opening the duration choices leaves the hold off")
         if (oneHour) oneHour.Accessible.pressAction()
@@ -848,6 +848,19 @@ Item {
             "Escape closes just the duration choices and keeps the hold")
         awake.Accessible.pressAction()
         root._check(!Idle.keepAwake && Idle.keepAwakeUntil === 0, "the main row ends a timed hold")
+
+        const dndWas = Notifications.dnd, dndUntilWas = Notifications.dndUntil
+        const dndTimer = root._find(column, item => item.accessibleName === "Do Not Disturb duration")
+        timer.Accessible.pressAction()
+        if (dndTimer) dndTimer.Accessible.pressAction()
+        const dndHour = root._find(column, item => item.Accessible.name === "Do Not Disturb: For 1 hour")
+            ?? root._find(column, item => item.label === "For 1 hour" && item.accessiblePrefix === "Do Not Disturb")
+        root._check(dndHour?.Accessible.focusable && !oneHour?.Accessible.focusable && !Notifications.dnd,
+            "Do Not Disturb unfolds its own durations and folds Keep Awake's")
+        if (dndHour) dndHour.Accessible.pressAction()
+        root._check(Notifications.dnd && Notifications.dndUntil >= Date.now() + 3590000 && !dndHour?.Accessible.focusable,
+            "an hour of Do Not Disturb starts from quick actions and closes the choices")
+        Notifications.setDnd(dndWas, dndUntilWas)
         QuickActionsState.open = false
         Idle.setKeepAwake(awakeWas, untilWas)
     }

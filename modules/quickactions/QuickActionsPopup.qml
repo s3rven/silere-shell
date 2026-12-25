@@ -16,9 +16,9 @@ FittedPopupWindow {
     popupCard: card
     onDismissed: QuickActionsState.close()
     onEscapePressed: {
-        if (card.awakeOptionsOpen) {
-            _awakeTimer.forceActiveFocus(Qt.BacktabFocusReason)
-            card.awakeOptionsOpen = false
+        if (card.timerOpen.length > 0) {
+            (card.timerOpen === "dnd" ? _dndTimer : _awakeTimer).forceActiveFocus(Qt.BacktabFocusReason)
+            card.timerOpen = ""
         } else QuickActionsState.close()
     }
 
@@ -26,7 +26,7 @@ FittedPopupWindow {
         target: QuickActionsState
         function onOpenChanged() {
             if (QuickActionsState.open) card.takeFocus()
-            else card.awakeOptionsOpen = false
+            else card.timerOpen = ""
         }
     }
 
@@ -274,7 +274,8 @@ FittedPopupWindow {
         open: QuickActionsState.open
         anchorX: QuickActionsState.effectiveAnchorX
         anchorWidth: QuickActionsState.effectiveAnchorWidth
-        property bool awakeOptionsOpen: false
+        // the row whose durations are unfolded: "dnd", "awake" or none
+        property string timerOpen: ""
 
         readonly property int pad: 6
         // label and state pill both grow with the font, so a fixed width elides three of the
@@ -358,7 +359,40 @@ FittedPopupWindow {
                     : Notifications.screenShareSilenced ? "Sharing screen" : "Off"
                 detailText: Notifications.effectiveDnd && !Notifications.dnd
                     ? "Until " + DateTime.hourText(ShellSettings.dndTo) : ""
+                trailingWidth: _dndTimer.width + 10
                 onTriggered: Notifications.toggleDnd()
+
+                IconButton {
+                    id: _dndTimer
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    glyph: "󰔛"
+                    accessibleName: "Do Not Disturb duration"
+                    Accessible.description: card.timerOpen === "dnd" ? "Hide duration choices" : "Show duration choices"
+                    enabled: card.open
+                    listNavigation: true
+                    onTriggered: card.timerOpen = card.timerOpen === "dnd" ? "" : "dnd"
+                }
+            }
+            CollapsibleSection {
+                expanded: card.open && card.timerOpen === "dnd"
+                Repeater {
+                    model: [{ glyph: "󰔛", label: "For 1 hour", hour: false },
+                        { glyph: "󰖔", label: "Until " + DateTime.hourText(ShellSettings.dndTo), hour: true }]
+                    InlineOptionRow {
+                        required property var modelData
+                        glyph: modelData.glyph
+                        label: modelData.label
+                        accessiblePrefix: "Do Not Disturb"
+                        onTriggered: {
+                            Notifications.setDnd(true, modelData.hour ? Notifications.dndEndAtHour(Date.now(), ShellSettings.dndTo)
+                                : Notifications.dndEndFor(Date.now(), 60))
+                            if (activeFocus) _dndTimer.forceActiveFocus(Qt.BacktabFocusReason)
+                            card.timerOpen = ""
+                        }
+                    }
+                }
             }
             QuickActionRow {
                 visible: Notifications.inQuietHours && !Notifications.dnd
@@ -393,14 +427,14 @@ FittedPopupWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     glyph: "󰔛"
                     accessibleName: "Keep Awake duration"
-                    Accessible.description: card.awakeOptionsOpen ? "Hide duration choices" : "Show duration choices"
+                    Accessible.description: card.timerOpen === "awake" ? "Hide duration choices" : "Show duration choices"
                     enabled: card.open
                     listNavigation: true
-                    onTriggered: card.awakeOptionsOpen = !card.awakeOptionsOpen
+                    onTriggered: card.timerOpen = card.timerOpen === "awake" ? "" : "awake"
                 }
             }
             CollapsibleSection {
-                expanded: card.open && card.awakeOptionsOpen
+                expanded: card.open && card.timerOpen === "awake"
                 Repeater {
                     model: [1, 2]
                     InlineOptionRow {
@@ -411,7 +445,7 @@ FittedPopupWindow {
                         onTriggered: {
                             Idle.keepAwakeFor(Date.now(), modelData * 60)
                             if (activeFocus) _awakeTimer.forceActiveFocus(Qt.BacktabFocusReason)
-                            card.awakeOptionsOpen = false
+                            card.timerOpen = ""
                         }
                     }
                 }
