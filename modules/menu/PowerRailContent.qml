@@ -16,6 +16,8 @@ Item {
     enabled: active
     focus: active
 
+    // packages being replaced: said, not refused
+    readonly property string _upgrading: Updates.upgrading ? "Updating…" : ""
     readonly property bool _statusVisible: PowerProfiles.available || Battery.available
     readonly property string _batterySource: !Battery.available ? ""
         : Battery.critical ? "Critical"
@@ -163,6 +165,7 @@ Item {
                 width: parent.width
                 label: "Log out"
                 glyph: "󰍃"
+                value: root._upgrading
                 enabled: SystemTools.commandAvailable(Settings.logoutCommand)
                 confirm: _arm
                 dangerous: true
@@ -173,7 +176,7 @@ Item {
                 width: parent.width
                 label: "Reboot"
                 glyph: "󰑐"
-                value: Updates.restartNeeded ? "Needed" : ""
+                value: root._upgrading || (Updates.restartNeeded ? "Needed" : "")
                 enabled: SystemTools.commandAvailable(Settings.rebootCommand)
                 confirm: _arm
                 dangerous: true
@@ -184,6 +187,7 @@ Item {
                 width: parent.width
                 label: "Power off"
                 glyph: "󰐥"
+                value: root._upgrading
                 enabled: SystemTools.commandAvailable(Settings.poweroffCommand)
                 confirm: _arm
                 dangerous: true
