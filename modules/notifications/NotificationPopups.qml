@@ -488,8 +488,9 @@ PanelWindow {
             bottom: win._barBottom ? parent.bottom : undefined
             right:  parent.right
             left:   parent.left
-            topMargin:    win._barBottom ? 0 : 6
-            bottomMargin: win._barBottom ? 6 : 0
+            // a multiple of 4, as StackLayout's gap: at 6 every card's top and bottom line blurred at 1.25
+            topMargin:    win._barBottom ? 0 : 8
+            bottomMargin: win._barBottom ? 8 : 0
             rightMargin: (win._left || win._center) ? 0 : win._shadowPad
             leftMargin:  win._left ? win._shadowPad : 0
         }
