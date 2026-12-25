@@ -15254,6 +15254,14 @@ ShellRoot {
         Indicators.set("vpn", "󰦝", "")
         root._check(calm && warned && Qt.colorEqual(pills()[0].glyphColor, Theme.barSubtext),
             "an indicator set as a warning draws its glyph in the warning colour until it is set plainly again")
+        Indicators.set("vpn", "󰦝", "", false, 0, [], 40)
+        const ringed = pills()[0].glyphRing === 0.4 && pills()[0].accessibleName === "vpn, 40%"
+        Indicators.setClickable("vpn", "󰦝", "", true, 0, '{"argv":["true"]}', 140)
+        const full = pills()[0].glyphRing === 1 && pills()[0].interactive
+            && Qt.colorEqual(pills()[0].glyphRingColor, Theme.barWarning)
+        Indicators.set("vpn", "󰦝", "")
+        root._check(ringed && full && pills()[0].glyphRing < 0,
+            "an indicator with progress fills a ring round its glyph, never past full, until it is set without one")
         const plainPill = pills()[0]
         const command = ["/tmp/tool with space", "--name", "office\nVPN", ""]
         const clicked = Indicators.setClickable("vpn", "󰦝", "", true, 0, JSON.stringify({ argv: command })) === "ok"

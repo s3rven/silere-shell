@@ -57,6 +57,7 @@ silere indicator clear vpn              # take it down
 | `"exec"` that keeps printing lines | Pipe each line into `silere indicator set` in a `while read` loop |
 | `"signal"` and `pkill -RTMIN+8 waybar` | Call `silere indicator set` at that point; there is nothing to signal |
 | `"return-type": "json"` with a `class` | `--warn` draws the glyph in the warning colour; there are no other classes |
+| `"return-type": "json"` with a `percentage` | `--progress <0-100>` fills a ring round the glyph |
 | `"on-click"` | End `silere indicator set` with `--click <program> [args...]` |
 | `"exec-if"`, `"hide-empty-text"` | `silere indicator clear` when there is nothing to show |
 

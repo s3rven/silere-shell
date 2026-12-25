@@ -24,6 +24,8 @@ settings file carries its own `__version` and migrates separately.
 - A right-click on an empty part of the bar opens its settings there.
 - Click the window title in the bar for that window's menu: send it to a workspace, float it, show it on every
   workspace, make it fullscreen, copy its app ID for a window rule, or close it.
+- `silere indicator set ... --progress <0-100>` fills a ring round a script's mark in the bar. The Claude Code and Codex
+  usage example draws one.
 - The Disk list in Home and the system dropdown ejects USB drives and cards: click one, and it says when it can be
   unplugged, or that something still has it open. With the menu closed, a notification says so. Needs `udisksctl`.
 - `silere menu power` opens the menu on its power list with Lock selected, for a key of its own; press it again, or

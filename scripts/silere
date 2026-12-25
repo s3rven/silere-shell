@@ -64,7 +64,7 @@ Control the running shell
   theme <image>          Take the accent from a picture, on the neutral theme
   look [name]            Switch the whole appearance; alone, list the looks
   look save [name]       Keep how Silere looks now; look remove <name> drops one
-  indicator set <name> <glyph> [text] [--warn] [--for <seconds>] [--click <program> [args...]]
+  indicator set <name> <glyph> [text] [--warn] [--for <seconds>] [--progress <0-100>] [--click <program> [args...]]
                          Show a script's own mark in the bar; indicator clear <name> removes it
   get <setting>          Print a setting, or a quick action's state (get wifi)
   set <setting> <value>  Change a setting, or set a quick action (set keep-awake 30m)
@@ -1052,15 +1052,20 @@ case "$command_name" in
         esac
         ;;
     indicator)
-        indicator_usage='indicator set <name> <glyph> [text] [--warn] [--for <seconds>] [--click <program> [args...]]'
+        indicator_usage='indicator set <name> <glyph> [text] [--warn] [--for <seconds>] [--progress <0-100>] [--click <program> [args...]]'
         case "${1:-}:$#" in
             set:*)
                 shift
-                mark=() click=() warn=false seconds=0
+                mark=() click=() warn=false seconds=0 progress='' click_json=''
                 while [ "$#" -gt 0 ]; do
                     case "$1" in
                         --warn) warn=true ;;
                         --for) seconds="${2:-}"; [ "$#" -lt 2 ] || shift ;;
+                        --progress)
+                            progress="${2:-}"; progress="${progress%\%}"
+                            [[ "$progress" =~ ^[0-9]{1,3}$ ]] && [ "$((10#$progress))" -le 100 ] || bad_usage "$indicator_usage"
+                            shift
+                            ;;
                         --click)
                             [[ -n "${2:-}" && "$2" != --* ]] || bad_usage "$indicator_usage"
                             click=("${@:2}")
@@ -1085,6 +1090,10 @@ case "$command_name" in
                         done
                         printf ']}'
                     )"
+                fi
+                if [ -n "$progress" ]; then
+                    ipc_call indicators showProgress "${mark[0]}" "${mark[1]}" "${mark[2]:-}" "$warn" "$seconds" "$((10#$progress))" "$click_json"
+                elif [ -n "$click_json" ]; then
                     ipc_call indicators showClickable "${mark[0]}" "${mark[1]}" "${mark[2]:-}" "$warn" "$seconds" "$click_json"
                 elif [ "$warn" = false ] && [ "$seconds" -eq 0 ]; then ipc_call indicators set "${mark[0]}" "${mark[1]}" "${mark[2]:-}"
                 else ipc_call indicators show "${mark[0]}" "${mark[1]}" "${mark[2]:-}" "$warn" "$seconds"

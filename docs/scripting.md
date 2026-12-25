@@ -23,7 +23,7 @@ silere set osdTimeout 3000   # change a setting
 | `silere lock [sleep]` | locks with the locker the menu's power list uses, for a keybind; `sleep` suspends only once the session confirms the lock, as Lock & sleep does |
 | `silere media <play-pause\|next\|previous>` | plays, pauses or skips on the player the bar and Now Playing show, which a `playerctl` bind may not pick; a pause from here keeps the track on the bar, as its own button does |
 | `silere osd <glyph> <text> [0-100]` | shows your own message in the OSD: with a level it draws the bar volume uses, without one it stays up as long as a battery alert. Nothing shows while the OSD is off or the session is idle |
-| `silere indicator set <name> <glyph> [text]` | shows your own mark, one character, in the bar until `silere indicator clear <name>` or a restart; a script pushes it, nothing polls. Up to six, named in lowercase letters, digits and dashes. `--warn` draws the glyph in the warning colour, and `--for <seconds>` takes the mark down by itself after that long. [An example](#a-mark-in-the-bar) |
+| `silere indicator set <name> <glyph> [text]` | shows your own mark, one character, in the bar until `silere indicator clear <name>` or a restart; a script pushes it, nothing polls. Up to six, named in lowercase letters, digits and dashes. `--warn` draws the glyph in the warning colour, `--for <seconds>` takes the mark down by itself after that long, and `--progress <0-100>` fills a ring round the glyph. [An example](#a-mark-in-the-bar) |
 | `silere theme <image>` | takes the accent from a picture and switches to the neutral theme, for a desktop without Matugen; a grey picture changes nothing |
 | `silere look [name]` | switches the whole appearance to one of the looks in Settings › Appearance › Theme; alone, it lists them. `silere look save [name]` keeps how Silere looks now, and `silere look remove <name>` drops a saved one. [An example](#a-look-for-the-battery) |
 | `silere get <key>`, `silere set <key> <value>` | reads or writes a setting; `on` and `off` work for true/false. A value that cannot be saved yet, or at all, still applies, and the command fails saying why. A quick action's name (`wifi`, `keep-awake`, `power-mode`...) reads or sets that instead |
@@ -319,9 +319,16 @@ End the command with `--click <program> [args...]` to give the mark an action. P
 silere indicator set build 󰔟 "Build running" --for 600 --click notify-send "Build is still running"
 ```
 
+Add `--progress <0-100>` when you know how far along it is, and a ring fills round the glyph, as the system
+monitor's rings do. Set the mark again to move it:
+
+```sh
+silere indicator set build 󰔟 "Build" --progress 40
+```
+
 As an example, Claude Code and Codex both stop for hours once a usage window is spent. These scripts put a mark in
 the bar once the five-hour window is half used or the week's is at 80%, saying how much is gone and when it starts
-over, turn it to the warning colour near the end, and let it leave when the window resets. They need `jq`.
+over, with a ring that fills to match, turn it to the warning colour near the end, and let it leave when the window resets. They need `jq`.
 
 One script draws the mark for both tools. Save it as `limit-mark` somewhere on your `PATH` and make it executable:
 
@@ -333,7 +340,7 @@ seen="${XDG_RUNTIME_DIR:-/tmp}/limit-mark-$name"
 [ "$(cat "$seen" 2>/dev/null)" = "$*" ] && exit 0
 echo "$*" > "$seen"
 show() {  # <text> <seconds left> <used %> <warn from %>
-    silere indicator set "$name" 󰚩 "$1" --for "$2" $([ "$3" -lt "$4" ] || echo --warn)
+    silere indicator set "$name" 󰚩 "$1" --for "$2" --progress "$3" $([ "$3" -lt "$4" ] || echo --warn)
 }
 if [ "${4%.*}" -ge 80 ]; then show "$1 week ${4%.*}%" "$(($5 - now))" "${4%.*}" 95
 elif [ "${2%.*}" -ge 50 ]; then show "$1 ${2%.*}% until $(date -d "@$3" +%H:%M)" "$(($3 - now))" "${2%.*}" 90
@@ -363,8 +370,7 @@ limit-mark Codex $(grep '"rate_limits"' "$last" | tail -n 1 | jq -r '.payload.ra
     \(.primary.resets_at // 0) \(.secondary.used_percent // 0) \(.secondary.resets_at // 0)"')
 ```
 
-Both run only while you use the tool, so nothing polls, and the mark follows each turn. With Reveal values on
-hover, the bar's default, the glyph shows and the text opens under the pointer. A restart of Silere drops its
+Both run only while you use the tool, so nothing polls, and the mark follows each turn. A restart of Silere drops its
 marks, and `limit-mark` skips a reading it has already shown; a [`started` hook](#hooks) that runs
 `rm -f "$XDG_RUNTIME_DIR"/limit-mark-*` has the next reading draw them again.
 

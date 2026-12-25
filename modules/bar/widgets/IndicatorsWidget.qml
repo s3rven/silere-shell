@@ -41,7 +41,11 @@ Grid {
             maxTextWidth: Math.round(264 * Metrics.typeGain)
             glyphColor: mark.warn ? Theme.barWarning : Theme.barSubtext
             textColor: Theme.barSubtext
-            accessibleName: mark.label.length > 0 ? modelData + ": " + mark.label : modelData
+            readonly property int progress: mark.progress ?? -1
+            glyphRing: progress >= 0 ? progress / 100 : -1
+            glyphRingColor: mark.warn ? Theme.barWarning : Theme.barAccentMark
+            accessibleName: modelData + (mark.label.length > 0 ? ": " + mark.label : "")
+                + (progress >= 0 ? ", " + progress + "%" : "")
             interactive: (mark.click?.length ?? 0) > 0
             pressed: _click.pressed
             onActivated: if (pill.canActivate) Indicators.activate(pill.modelData)

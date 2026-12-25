@@ -4292,6 +4292,7 @@ if [ "$1 $2" = "settings list" ] && [ "$#" -eq 3 ] && [ -z "$3" ]; then echo 'se
 case "$1 $2 ${3-}" in
     "settings set lockCommandCustom") [ "$#" -eq 4 ] || exit 2; printf '<%s>\n' "$4" ;;
     "indicators showClickable audit") [ "$#" -eq 8 ] || exit 2; printf '%s\n' "$*" ;;
+    "indicators showProgress audit") [ "$#" -eq 9 ] || exit 2; printf '%s\n' "$*" ;;
     "audio status "*) printf '%s\n' '{"output":{"ready":true,"name":"Desk \"volume\":99,\"muted\":true","volume":40,"muted":false},"input":{"ready":false,"name":"","volume":0,"muted":true}}' ;;
     "settings toggle frob") printf '%s\n' "error: unknown setting 'frob'; try \`list\`" ;;
     "settings get frob") printf '%s\n' "error: unknown setting 'frob'; try \`list\`" ;;
@@ -4350,6 +4351,8 @@ STUB
     verb "indicators set audit x Plain" indicator set audit x Plain
     verb 'indicators showClickable audit x Click true 60 {"argv":["/tmp/tool with space","--verbose","a\"b\\c","","one\u000atwo"]}' \
         indicator set audit x Click --warn --for 60 --click '/tmp/tool with space' --verbose 'a"b\c' '' $'one\ntwo'
+    verb "indicators showProgress audit x Half false 0 50 " indicator set audit x Half --progress 50%
+    verb 'indicators showProgress audit x  true 9 8 {"argv":["true"]}' indicator set audit x --progress 08 --warn --for 9 --click true
     verb "settings get osdTimeout" get osdTimeout
     verb "settings set osdTimeout 3000" set osdTimeout 3000
     verb "<--help>" set lockCommandCustom --help
@@ -4388,7 +4391,7 @@ STUB
             "settings --x" "settings import" "settings import a --yes" "settings export a b" "toggle a b" "osd x" "osd x y 101" "osd x y loud" "osd x y 5 6" \
             "stop x" "restart x" "status x" "link x" "uninstall x" "log x" "use --x" "version x" "help x" \
             "update --check" "media" "media loud" "brightness loud" "brightness 1000" "brightness up down" \
-            "indicator set audit x --click"; do
+            "indicator set audit x --click" "indicator set audit x --progress" "indicator set audit x --progress 101"; do
         # shellcheck disable=SC2086 # each case is its own word list
         out="$(cli $bad 2>&1)" && fail "silere $bad succeeded"
         case "$out" in *"usage: silere ${bad%% *}"*) ;; *) fail "silere $bad did not name its usage: $out" ;; esac
