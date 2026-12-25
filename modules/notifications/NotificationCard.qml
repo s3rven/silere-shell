@@ -68,6 +68,9 @@ Item {
         return out
     }
 
+    // the buttons a card draws: its own first, then the sender's
+    readonly property var _buttons: (card.hasInlineReply ? [{ text: "Reply", run: () => card.beginReply() }] : []).concat(card.actionList)
+
     readonly property string appIconSource: {
         void Notifications.entriesTick
         return Notifications.appIconSource(
@@ -928,7 +931,8 @@ Item {
 
             Flow {
                 id: _actionsFlow
-                visible: card.actionList.length > 0
+                // the reply field takes their place: another button moving under the pointer took a double click on Reply
+                visible: card._buttons.length > 0 && !card._replyOpen
                 width: parent.width
                 topPadding: 4
                 bottomPadding: 2
@@ -941,10 +945,10 @@ Item {
                     return widest
                 }
                 readonly property int columns: card.actionColumns(
-                    width, _preferredButtonWidth, card.actionList.length)
+                    width, _preferredButtonWidth, card._buttons.length)
 
                 Repeater {
-                    model: card.actionList
+                    model: card._buttons
                     delegate: Rectangle {
                         id: _actBtn
                         required property var modelData
@@ -952,7 +956,7 @@ Item {
                         readonly property color _tint: card.isCritical ? Theme.error : Theme.accent
                         readonly property real preferredWidth: Math.ceil(_actionMetrics.advanceWidth) + 24
                         readonly property int _inRow: card.actionsInRow(
-                            index, card.actionList.length, _actionsFlow.columns)
+                            index, card._buttons.length, _actionsFlow.columns)
 
                         // whole device pixels, rounded down so a row never outgrows the flow and wraps
                         readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
@@ -996,29 +1000,25 @@ Item {
                         }
 
                         Accessible.role: Accessible.Button
+                        function _press(): void {
+                            if (!card._canInteract) return
+                            if (_actBtn.modelData.run) _actBtn.modelData.run()
+                            else card.invokeAction(_actBtn.modelData)
+                        }
                         Accessible.name: card._actionText(_actBtn.modelData)
                         Accessible.focusable: true
-                        Accessible.onPressAction: card.invokeAction(_actBtn.modelData)
-                        KeyboardFocus { onActivated: card.invokeAction(_actBtn.modelData) }
+                        Accessible.onPressAction: _actBtn._press()
+                        KeyboardFocus { onActivated: _actBtn._press() }
 
                         MouseArea {
                             id: _actMa
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: card.invokeAction(_actBtn.modelData)
+                            onClicked: _actBtn._press()
                         }
                     }
                 }
-            }
-
-            ActionButton {
-                visible: card.hasInlineReply && !card._replyOpen
-                width: parent.width
-                label: "Reply"
-                accessibleName: "Reply to " + (card.appNameText || "notification")
-                accentColor: card.isCritical ? Theme.error : Theme.accent
-                onTriggered: card.beginReply()
             }
 
             Rectangle {

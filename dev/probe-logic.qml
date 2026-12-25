@@ -7916,6 +7916,9 @@ ShellRoot {
         root._check(!notificationCard._sendInlineReply("   ")
                 && root._sentInlineReply.length === 0,
             "an empty inline notification reply is not sent")
+        const named = notificationCard._buttons.map(button => notificationCard._actionText(button))
+        root._check(named[0] === "Reply" && named.length === notificationCard.actionList.length + 1,
+            "Reply is the first of a card's buttons, in one row with the sender's own")
         const plainReply = notificationCard.notification
         const ownPlaceholder = notificationCard.replyPlaceholder
         notificationCard.notification = Object.assign({}, plainReply,
