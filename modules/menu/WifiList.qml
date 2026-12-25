@@ -57,19 +57,15 @@ Item {
         root._passwordVisible = false
     }
     onOpenChanged: {
-        if (root.open) {
-            root._scanStart.restart()
-        } else {
-            root._scanStart.stop()
-            // once the rows are held: letting go of the scan empties the networks at once
-            Qt.callLater(root._syncScanState)
+        root._scanStart.restart()
+        if (!root.open) {
             _selected = ""
             root._confirm.clear()
         }
     }
     // asked for as the list opens, the scan held its window's first frame back 30-50 ms (the network dropdown,
-    // measured): the rows the last scan left show at once and the scan follows once they are on screen; a close
-    // releases it at once
+    // measured): the rows the last scan left show at once and the scan follows once they are on screen. A close
+    // releases it as late, since that empties the networks and the rows are still folding away
     readonly property Timer _scanStart: Timer { interval: 200; onTriggered: root._syncScanState() }
     Component.onCompleted: {
         if (root.open) root._scanStart.start()
