@@ -7931,7 +7931,8 @@ ShellRoot {
             "Reply is the first of a card's buttons, in one row with the sender's own")
         const codes = ["Your verification code is 482913", "482 913 is your Example code", "Example\nG-482913 is your code",
             "Your PIN is 4821", "Your code 482913 expires in 5 minutes", "Sinu kood on 4829", "Ваш код: 482913"]
-        const noCodes = ["Exit code: 1234", "Order 482913 shipped", "PR #48213: fix code path", "Your year in code 2026",
+        const noCodes = ["Fix the code in PR 48213", "Tests pass, code owners asked on 48213",
+            "Exit code: 1234", "Order 482913 shipped", "PR #48213: fix code path", "Your year in code 2026",
             "Code: 12345 tokens used", "Use promo code 482913", "Call 555-123-4567 for your code", "Barcode 482913"]
         root._check(codes.map(text => Notifications.loginCode(text)).join() === "482913,482913,482913,4821,482913,4829,482913"
                 && noCodes.every(text => Notifications.loginCode(text) === ""),

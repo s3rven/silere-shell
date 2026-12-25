@@ -84,14 +84,16 @@ function plainText(source) {
 
 const codeWord = "(?:passcode|code|otp|pin|kood|koodi|kod|kode|código|codigo|codice|код)(?![a-z\\u00c0-\\u04ff])"
 const codeDigits = "(\\d{3}[ -]\\d{3}|\\d{4,8})"
-const codeAfter = new RegExp("(^|[^a-z\\u00c0-\\u04ff])" + codeWord + "([^0-9]{0,40}(?:[\\s:=\"'(]|\\b[a-z]{1,3}-))" + codeDigits
+// named right before the number: "code: 1234", "code is 1234", "code 1234", or a title with the number under it
+const codeLink = "((?:[^0-9\\n]{0,40}(?:[:=\\n]|\\s(?:is|ist|es|est|er|är)[\\s:])\\s*|\\s+(?:on\\s+)?)[\"'(]?(?:[a-z]{1,3}-)?)"
+const codeAfter = new RegExp("(^|[^a-z\\u00c0-\\u04ff])" + codeWord + codeLink + codeDigits
     // part of a longer number, or counting something: "12345 tokens"
     + "(?![\\w%]|[.,:/-]\\d|[ \\t]+(?!(?:is|as|to|for|and|or|on|expires|valid)\\b)\\w)", "i")
 const codeBefore = new RegExp("(?:^|[\\s\"'(]|\\b[a-z]{1,3}-)" + codeDigits
     + " (?:is|as|on|ist|als|es|est|är|er) (?:your|the|sinu|teie|dein|ihr|din|su|tu|votre|ton)\\b[^0-9\\n]{0,40}[^a-z\\u00c0-\\u04ff]" + codeWord, "i")
 
 // the login code a message carries, digits only, or "". It has to be called one: an error code, an order number or a
-// year is not, and neither is a number that merely stands near the word
+// year is not, and neither is a number further on in the sentence
 function loginCode(text) {
     const source = String(text ?? "")
     const after = codeAfter.exec(source)
