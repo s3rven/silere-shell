@@ -666,6 +666,12 @@ Scope {
         KeyboardBrightness.currentLevelChanged.disconnect(noteLevel)
         root.check(levelsSeen.every(level => level === 0) && KeyboardBrightness.currentLevel === 0,
             "a keyboard read begun before a write lands cannot flash the old level back: " + levelsSeen.join(","))
+        KeyboardBrightness._applyFile("1\n")
+        const fromFile = KeyboardBrightness.currentLevel
+        KeyboardBrightness._applyFile("9\n")
+        KeyboardBrightness._applyFile("")
+        root.check(fromFile === 1 && KeyboardBrightness.currentLevel === 1,
+            "a key on the keyboard moves the slider, and a reading out of range does not")
         KeyboardBrightness.setLevel(2)
         root.waitFor(() => KeyboardBrightness._confirmedLevel === 2, "the keyboard fixture returns to its earlier level")
         input.wait(400)

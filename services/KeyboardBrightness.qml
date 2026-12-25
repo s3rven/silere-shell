@@ -136,7 +136,26 @@ Singleton {
         running: root._wanted && (MenuState.homeActive || (MenuState.settingsActive && MenuState.settingsSection === "devices"))
             && (root.ready || root._readError.length > 0)
         repeat: true
-        onTriggered: root.rescan()
+        onTriggered: if (root._file.length > 0 && root._readError.length === 0) _level.reload(); else root.rescan()
+    }
+    // the light's own file: the full read is a dozen busctl calls, too much for a look every three seconds
+    function levelFile(identity: string): string {
+        const m = /^s "(\/sys\/[^"]*\/leds\/[^"\/]+)"$/.exec(identity)
+        return m ? m[1] + "/brightness" : ""
+    }
+    readonly property string _file: root.selected ? root.levelFile(root.selected.identity) : ""
+    function _applyFile(raw: string): void {
+        const level = /^[0-9]+$/.test(raw.trim()) ? Number(raw) : -1
+        if (level < 0 || level > root.maximum || root._queued || _set.running || _list.running) return
+        root.currentLevel = level
+        root._confirmedLevel = level
+    }
+    FileView {
+        id: _level
+        path: _pollTimer.running ? root._file : ""
+        printErrors: false
+        onLoaded: root._applyFile(_level.text())
+        onLoadFailed: if (root._wanted) root.rescan()
     }
     BoundedProcess {
         id: _list

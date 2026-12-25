@@ -12466,6 +12466,9 @@ ShellRoot {
             + "/org/freedesktop/UPower/KbdBacklight/led3\t1\t2147483648\tfixture\n")
         root._check(keyboardRows.length === 1 && keyboardRows[0].level === 0 && keyboardRows[0].maximum === 2,
             "keyboard lighting accepts off and hides invalid or unsupported hardware levels")
+        root._check(KeyboardBrightness.levelFile('s "/sys/devices/platform/x/leds/asus::kbd_backlight"') === "/sys/devices/platform/x/leds/asus::kbd_backlight/brightness"
+                && ['s ""', "unknown", 's "/dev/leds/x"', 's "asus::kbd_backlight"'].every(id => KeyboardBrightness.levelFile(id) === ""),
+            "a keyboard light's level is read from its own file, and through UPower where it names none")
         root._check(KeyboardBrightness.lightName('s "/sys/devices/platform/asus-nb-wmi/leds/asus::kbd_backlight"') === "asus"
                 && KeyboardBrightness.lightName('s "tpacpi::kbd_backlight"') === "tpacpi"
                 && KeyboardBrightness.lightName('s ":rgb:kbd_backlight"') === "rgb"
