@@ -13369,19 +13369,35 @@ ShellRoot {
                 && SysInfo.diskTotalKb === 5000000000 && SysInfo.diskUsedKb === 3000000000
                 && SysInfo.diskAvailKb === 1900000000,
             "disk readings accept large filesystems and device names with spaces")
+        root._check(Eject.removable("/run/media/me/STICK") && Eject.removable("/media/me/My Card")
+                && !Eject.removable("/") && !Eject.removable("/boot") && !Eject.removable("/run/media/")
+                && !Eject.removable("/home/me/media/x")
+                && Eject.nameOf("/run/media/me/My Card") === "My Card" && Eject.nameOf("/boot") === "/boot",
+            "only a drive mounted for the session can be ejected, and it goes by its own name")
+        Eject.start({ mount: "/run/media/me/STICK", device: "/dev/null" })
+        root._check(Eject.ejecting === ""
+                && Eject.failureText("Error unmounting /dev/sdb1: target is busy").startsWith("In use")
+                && Eject.failureText("not authorized") === "Could not be ejected",
+            "a test shell ejects nothing, and a drive in use says so")
+        Eject.shown = true
+        const ejected = code => {
+            Eject.ejecting = "/run/media/me/STICK"
+            Eject._finish(code, "")
+            return Eject.notice
+        }
+        root._check(ejected(0) === "STICK can be unplugged." && Eject.ejecting === ""
+                && !/can be unplugged/.test(ejected(3)) && ejected(3).length > 0 && ejected(1) === ""
+                && Eject.failed === "/run/media/me/STICK",
+            "a drive with another part still mounted is not called safe to unplug, and a failure stays on its row")
+        Eject.shown = false
         const volumeFactory = Qt.createComponent("modules/menu/VolumeList.qml")
         const volumes = volumeFactory.status === Component.Ready ? volumeFactory.createObject(barFixtureHost) : null
-        root._check(volumes !== null && volumes.removable("/run/media/me/STICK") && volumes.removable("/media/me/My Card")
-                && !volumes.removable("/") && !volumes.removable("/boot") && !volumes.removable("/run/media/")
-                && !volumes.removable("/home/me/media/x")
-                && volumes.nameOf("/run/media/me/My Card") === "My Card" && volumes.nameOf("/boot") === "/boot",
-            "only a drive mounted for the session can be ejected, and it goes by its own name")
-        if (volumes) volumes.eject({ mount: "/run/media/me/STICK", device: "/dev/null" })
-        root._check(volumes !== null && volumes._ejecting === ""
-                && volumes.failureText("Error unmounting /dev/sdb1: target is busy").startsWith("In use")
-                && volumes.failureText("not authorized") === "Could not be ejected",
-            "a test shell ejects nothing, and a drive in use says so")
+        root._check(volumes !== null && Eject.shown && Eject.failed === "", "the Disk list opens clear of the last eject")
+        Eject.ejecting = "/run/media/me/STICK"
         volumes?.destroy()
+        discoveryClock.wait(20)
+        root._check(!Eject.shown && Eject.ejecting === "/run/media/me/STICK", "closing the Disk list leaves an eject running")
+        Eject.ejecting = ""
         const diskReadAt = SysInfo._lastDiskReadMs
         root._check(!SysInfo._applyDiskStat("/dev/root 10000000 broken 750 22% /\n")
                 && !SysInfo._applyDiskStat("/dev/root 10000000 200 750 /\n")

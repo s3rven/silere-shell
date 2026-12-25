@@ -23,7 +23,7 @@ settings file carries its own `__version` and migrates separately.
   and archives. A row shows once two or more installed apps can do it. Needs `xdg-utils`.
 - A right-click on an empty part of the bar opens its settings there.
 - The Disk list in Home and the system dropdown ejects USB drives and cards: click one, and it says when it can be
-  unplugged, or that something still has it open. Needs `udisksctl`.
+  unplugged, or that something still has it open. With the menu closed, a notification says so. Needs `udisksctl`.
 - `silere menu power` opens the menu on its power list with Lock selected, for a key of its own; press it again, or
   Escape, to close. Settings › System › Keybinds offers it as a line to copy.
 - Do Not Disturb, Night Light, Keep Awake, Presentation Mode, Airplane Mode, Wi-Fi and Bluetooth say what they did in

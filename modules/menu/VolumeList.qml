@@ -13,31 +13,8 @@ Column {
 
     signal monitorRequested()
     property var filesystems: []
-    property string _ejecting: ""
-    property string _failed: ""
-    property string _failure: ""
-    property string _gone: ""
 
     width: parent ? parent.width : 0
-
-    // where udisks mounts what the person at the desk plugged in, and nothing else does
-    function removable(mount: string): bool { return /^(\/run)?\/media\/./.test(mount) }
-    function nameOf(mount: string): string {
-        return SafeText.singleLineText(root.removable(mount) ? mount.slice(mount.lastIndexOf("/") + 1) : mount, 160)
-    }
-    function failureText(detail: string): string {
-        return /busy|in use/i.test(detail) ? "In use: close what has it open" : "Could not be ejected"
-    }
-
-    function eject(volume): void {
-        if (root._ejecting.length > 0 || !SystemTools.writesDevices) return
-        root._failed = ""
-        root._gone = ""
-        root._ejecting = volume.mount
-        // unmounting is what writes the last data out; the power goes too, unless another part of the drive is still in use
-        _eject.exec(["sh", "-c", "udisksctl unmount --no-user-interaction -b \"$1\" >/dev/null || exit 1; "
-            + "udisksctl power-off --no-user-interaction -b \"$1\" >/dev/null 2>&1 || true", "sh", volume.device])
-    }
 
     BoundedProcess {
         id: _volumes
@@ -49,53 +26,45 @@ Column {
             if (_volumes.completedSuccessfully(code)) root.filesystems = SystemAlerts.dfRows(_volumeOut.text, 1)
         }
     }
-    BoundedProcess {
-        id: _eject
-        environment: ({ "LC_ALL": "C" })
-        // a slow stick can hold minutes of unwritten data
-        timeoutMs: 300000
-        stderr: StdioCollector { id: _ejectError }
-        onExited: code => {
-            const mount = root._ejecting
-            root._ejecting = ""
-            if (_eject.completedSuccessfully(code)) root._gone = root.nameOf(mount)
-            else {
-                root._failed = mount
-                root._failure = root.failureText(_ejectError.text)
-            }
-            _volumes.running = true
-        }
+    Connections {
+        target: Eject
+        function onEjectingChanged() { if (Eject.ejecting.length === 0) _volumes.running = true }
     }
-    Component.onCompleted: _volumes.running = true
+    Component.onCompleted: {
+        Eject.shown = true
+        _volumes.running = true
+    }
+    Component.onDestruction: Eject.shown = false
 
     HintText {
         visible: root.filesystems.length === 0
         text: _volumes.running ? "Reading mounted filesystems…" : "Storage details unavailable"
-    }
-    HintText {
-        visible: root._gone.length > 0
-        text: root._gone + " can be unplugged."
     }
     Repeater {
         model: root.filesystems
         ControlRow {
             id: _row
             required property var modelData
-            readonly property bool _ejectable: root.removable(modelData.mount) && SystemTools.has("udisksctl")
+            readonly property bool _ejectable: Eject.removable(modelData.mount) && SystemTools.has("udisksctl")
             readonly property string _used: Math.round(100 * modelData.used / Math.max(1, modelData.used + modelData.avail)) + "%"
-            readonly property bool _broken: root._failed === modelData.mount
+            readonly property bool _broken: Eject.failed === modelData.mount
             glyph: _ejectable ? "󰕓" : "󰋊"
-            title: root.nameOf(modelData.mount)
-            status: _broken ? root._failure
+            title: Eject.nameOf(modelData.mount)
+            status: _broken ? Eject.failure
                 : modelData.avail > 0 ? SysInfo.sizeText(modelData.avail) + " free of " + SysInfo.sizeText(modelData.total)
                 : "Full · " + SysInfo.sizeText(modelData.total) + " total"
             statusColor: _broken ? Theme.warning : "transparent"
-            valueText: !_ejectable ? _used : root._ejecting === modelData.mount ? "Ejecting…" : "Eject"
+            valueText: !_ejectable ? _used : Eject.ejecting === modelData.mount ? "Ejecting…" : "Eject"
             valueIsAction: _ejectable
-            available: root._ejecting.length === 0
+            available: Eject.ejecting.length === 0
             passive: !_ejectable
-            onActivated: root.eject(modelData)
+            onActivated: Eject.start(modelData)
         }
+    }
+    // below the rows, so the one just clicked stays under the pointer
+    HintText {
+        visible: Eject.notice.length > 0
+        text: Eject.notice
     }
     ControlRow {
         visible: Settings.systemMonitorCommand.length > 0
