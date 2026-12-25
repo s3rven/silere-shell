@@ -59,7 +59,8 @@ other keybind can run `silere menu`.
   detail stays open while the pointer moves along the same part of the bar, so the widgets beside it don't shift.
 - The window title's menu acts on the window it names: send it to a workspace, float it, show a floating one on every
   workspace (Hyprland), make it fullscreen, copy its app ID for a window rule, or close it. On Sway and other
-  compositors besides Hyprland and niri it has fullscreen, the app ID and close.
+  compositors besides Hyprland and niri it has fullscreen, the app ID and close, and a workspace's middle-click does
+  nothing.
 - A battery on its own power warns when it gets low (Low below, under Settings › Feedback › Alerts), again at half that,
   and once more at 5%. Each says how long is left, and the one at 5% also says whether the computer is about to turn
   off or go to sleep.

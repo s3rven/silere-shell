@@ -181,7 +181,7 @@ Item {
             onTapped: (eventPoint, button) => {
                 if (!root.canActivate) return
                 if (button === Qt.MiddleButton) {
-                    if (!Compositor.activeToplevel) return
+                    if (!Compositor.caps.windowMove || !Compositor.activeToplevel) return
                     root.moveWindowRequested()
                     if (root._motionAllowed() && !_dropPulse.running) _dropPulse.start()
                     return
