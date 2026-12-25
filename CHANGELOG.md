@@ -54,6 +54,8 @@ settings file carries its own `__version` and migrates separately.
   settings that it keeps the newest 20.
 - Restarting or updating Silere while recording the screen could leave a video no player opens. The recording now ends
   there and plays.
+- Closing the menu while a Bluetooth device was pairing left it paired but not connected. It connects now, and a
+  pairing, a connection or a VPN that fails with the menu closed says so in a notification.
 
 ## Releases
 

@@ -1557,6 +1557,18 @@ ShellRoot {
             component.destroy()
         }
         Network._scannerWanted = scannerWas
+        const attempt = () => { Bluetooth._pendingAddr = "__attempt__"; Bluetooth._pendingKind = "pair" }
+        Bluetooth._scanRequests.set(root, true)
+        attempt()
+        Bluetooth._failAttempt()
+        const markedOpen = Bluetooth.errorAddr === "__attempt__" && Bluetooth._pendingAddr === ""
+        attempt()
+        Bluetooth.requestScan(root, false)
+        root._check(markedOpen && Bluetooth._pendingAddr === "__attempt__" && Bluetooth.errorAddr === "",
+            "closing the Bluetooth list leaves a pairing running, so it can still connect, and clears the old mark")
+        Bluetooth._failAttempt()
+        root._check(Bluetooth._pendingAddr === "" && Bluetooth.errorAddr === "",
+            "one that fails with no list open leaves no mark for the next open")
         Bluetooth._scanRequested = bluetoothScanWas
         Bluetooth.errorAddr = bluetoothErrorWas
         Bluetooth.errorKind = bluetoothKindWas

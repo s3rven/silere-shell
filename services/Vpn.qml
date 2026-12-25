@@ -166,6 +166,12 @@ Singleton {
             root._actionError = _action.timedOut ? "VPN request timed out."
                 : code !== 0 ? "VPN request failed. Open network settings to check credentials or the connection." : ""
             root._failedRequest = root._actionError.length > 0 ? { uuid: _action.uuid, active: _action.wantActive } : null
+            // nmcli takes up to a minute, so the list is often closed by then
+            if (root._failedRequest && !root.requested) {
+                const name = root.profiles.find(p => p.uuid === _action.uuid)?.name ?? "VPN"
+                SystemAlerts.send(name + (_action.wantActive ? " did not connect" : " did not disconnect"),
+                    root._actionError, "normal", "network-vpn")
+            }
             Network.queueVpnRefresh()
             root.refresh()
         }

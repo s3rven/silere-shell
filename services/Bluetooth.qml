@@ -308,7 +308,8 @@ Singleton {
         root._scanRequests.set(owner, wanted)
         if (wasActive === root._scanRequests.active) return
         root.setScan(root._scanRequests.active)
-        if (!root._scanRequests.active) root.abandonAttempt()
+        // an attempt outlives its list: a pairing still has to connect, and _failAttempt answers one that fails
+        if (!root._scanRequests.active) root.clearError()
     }
 
     function setScan(on: bool): void {
@@ -460,10 +461,22 @@ Singleton {
         if (root._errorResolved) root.clearError()
     }
 
-    // nothing watches an attempt once its list is gone, and the guard would still fire minutes later and paint a stale failure on the next open
     function abandonAttempt(): void {
         root._endAttempt()
         root.clearError()
+    }
+
+    // on the row while a list is open; with none, in a notification, not as a stale mark on the next open
+    function _failAttempt(): void {
+        if (root._scanRequests.active) {
+            root.errorAddr = root._pendingAddr
+            root.errorKind = root._pendingKind
+        } else {
+            const name = SafeText.singleLineText(root._pendingDevice?.name || "the device", 128)
+            SystemAlerts.send((root._pendingKind === "pair" ? "Could not pair " : "Could not connect to ") + name,
+                "Check that it is on and in range, then try again.", "normal", "bluetooth")
+        }
+        root._endAttempt()
     }
 
     function _beginAttempt(address: string, kind: string): void {
@@ -512,11 +525,8 @@ Singleton {
         const outcome = root._attemptOutcome(root._pendingKind, root._pendingStarted,
             root._pendingConnected, root._pendingPaired, root._pendingPairing, root._pendingState)
         if (outcome === "") return
-        if (outcome === "failed") {
-            root.errorAddr = root._pendingAddr
-            root.errorKind = root._pendingKind
-        }
-        const device = outcome === "ok" ? root._pendingDevice : null
+        if (outcome === "failed") { root._failAttempt(); return }
+        const device = root._pendingDevice
         const paired = root._pendingKind === "pair"
         root._endAttempt()
         root._trustDevice(device, paired)
@@ -570,9 +580,7 @@ Singleton {
                 restart()
                 return
             }
-            root.errorAddr = root._pendingAddr
-            root.errorKind = root._pendingKind
-            root._endAttempt()
+            root._failAttempt()
         }
     }
 
