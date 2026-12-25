@@ -50,6 +50,8 @@ settings file carries its own `__version` and migrates separately.
 - `silere try` without a Nerd Font names the command that downloads one.
 - `silere repair` and `silere reset` took a hand-written `defaults.json` away as a stray file; the installer now
   carries it over too.
+- Keep history for says that a shorter time deletes older notifications before you pick one, and Restore default
+  settings that it keeps the newest 20.
 
 ## Releases
 

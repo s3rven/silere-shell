@@ -212,7 +212,7 @@ _preview() {
         printf 'Kept: hooks, the Matugen palette, autostart and the service.\n'
         printf 'Settings and edited files come back with silere reset --undo.\n\n'
     else
-        printf '\nKept: notification history (--history clears it), hooks, the Matugen palette, autostart and the service.\n'
+        printf '\nKept: the newest 20 notifications (--history clears them), hooks, the Matugen palette, autostart and the service.\n'
         printf 'Everything but caches comes back with silere reset --undo.\n\n'
     fi
     printf 'Nothing was changed. silere reset --apply does it.\n'

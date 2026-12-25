@@ -309,8 +309,8 @@ holds without Silere and Restore default settings leaves it alone. Needs `xdg-ut
 ### Resetting
 
 Delete a key from `settings.json` to reset one setting, or use Restore default settings in
-Settings › System › Overview for all of them; Undo restore puts them back. Notification history and wallpaper
-colours are kept. When the menu won't open, reset from a terminal:
+Settings › System › Overview for all of them; Undo restore puts them back. Wallpaper colours, your
+looks and the newest 20 notifications are kept. When the menu won't open, reset from a terminal:
 
 ```bash
 silere reset                    # show what would change, change nothing

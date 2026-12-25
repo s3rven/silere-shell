@@ -329,7 +329,7 @@ Column {
             }
         }
         HintText {
-            text: "Wallpaper colors, notification history and your looks are kept, this one as Previous. In a terminal, silere reset also repairs edited files and clears caches."
+            text: "Wallpaper colors, the newest 20 notifications and your looks are kept, this one as Previous. In a terminal, silere reset also repairs edited files and clears caches."
         }
     }
     SectionLabel {

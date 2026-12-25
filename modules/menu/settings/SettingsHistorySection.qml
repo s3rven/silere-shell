@@ -42,8 +42,7 @@ Column {
             ]
         }
         HintText {
-            visible: ShellSettings.notifHistoryDays > 0
-            text: "Shortening this deletes older history now."
+            text: "A shorter time deletes older history now."
         }
     }
 
