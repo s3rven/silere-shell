@@ -14615,6 +14615,10 @@ ShellRoot {
             { ref: 4, name: "any", order: 3, active: false, urgent: false, outputs: [] }
         ], ["DP-1", "HDMI-A-1"])
         root._check(waylandWs.map(w => w.output + ":" + w.wsId + ":" + w.name).join(" ")
+        const focusMoved = NiriEvents.workspacesWithActivated(wsRows, 3, true)
+        root._check(wsActivated.shown && !focusMoved.shown && focusMoved.workspaces[2].is_focused
+                && NiriEvents.focusedWorkspaceChangeOutput(wsRows, focusMoved.workspaces) === null,
+            "focus reaching another monitor is no workspace switch there, so a popup open on it stays")
                 === "DP-1:1:code HDMI-A-1:1:chat DP-1:2:web DP-1:3:any HDMI-A-1:2:any"
                 && waylandWs.every(w => !w.occupied && w.label === "") && waylandWs[2].urgent && waylandWs[2].ref === 1,
             "the wayland backend numbers each output's workspaces in order and shows an unclaimed one on every output")

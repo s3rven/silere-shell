@@ -3,14 +3,11 @@
 // changed rows get a new object and list so bindings see them. Unchanged events keep
 // the original list, avoiding a rebuild of every workspace and window consumer
 
+// null when the focused workspace was on show already: focus coming back to a monitor switches nothing there
 function focusedWorkspaceChangeOutput(previous, next) {
-    let oldId = null
-    for (let i = 0; i < previous.length; i++)
-        if (previous[i] && previous[i].is_focused) { oldId = previous[i].id; break }
-    for (let i = 0; i < next.length; i++)
-        if (next[i] && next[i].is_focused)
-            return next[i].id === oldId ? null : (next[i].output ?? "")
-    return null
+    const now = next.find(w => w && w.is_focused)
+    if (!now || previous.some(w => w && w.id === now.id && (w.is_focused || w.is_active))) return null
+    return now.output ?? ""
 }
 
 function workspacesWithActivated(src, id, focused) {
@@ -18,7 +15,7 @@ function workspacesWithActivated(src, id, focused) {
     for (let i = 0; i < src.length; i++)
         if (src[i] && src[i].id === id) { target = src[i]; break }
     // a late activation can name a workspace removed by the preceding snapshot
-    if (!target) return { workspaces: src, output: "" }
+    if (!target) return { workspaces: src, output: "", shown: false }
     const output = target.output ?? ""
     let ws = src
     for (let i = 0; i < src.length; i++) {
@@ -33,7 +30,7 @@ function workspacesWithActivated(src, id, focused) {
         if (focusChanged) next.is_focused = w.id === id
         ws[i] = next
     }
-    return { workspaces: ws, output: output }
+    return { workspaces: ws, output: output, shown: !target.is_active }
 }
 
 // a workspace's active window, which it keeps while a layer surface holds the keyboard and no window is focused

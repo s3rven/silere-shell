@@ -417,7 +417,7 @@ QtObject {
             const next = NiriEvents.workspacesWithActivated(root._wsRaw,
                 ev.WorkspaceActivated.id, !!ev.WorkspaceActivated.focused)
             root._wsRaw = next.workspaces
-            root.workspaceActivated(next.output)
+            if (next.shown) root.workspaceActivated(next.output)
             return
         }
         if (ev.WorkspaceActiveWindowChanged) {
