@@ -352,20 +352,10 @@ QtObject {
         if (name.length > 0) HyprDispatch.dispatchPair("focusmonitor", output, "togglespecialworkspace", name)
     }
 
+    // hyprland goes to the window's own workspace, special ones too. Naming it first made binds:workspace_back_and_forth
+    // go back from the one already shown
     function focusToplevel(c): void {
-        // a special workspace has a negative id and is reachable only by its name
-        const special = String(c.wsName ?? "").startsWith("special:")
-        const target = special ? c.wsName : c.wsRef
-        const hasWs = special
-            || (c.wsRef !== undefined && c.wsRef !== null && c.wsRef >= 0)
-        const addr = c.ref
-            ? (String(c.ref).startsWith("address:") ? String(c.ref) : "address:" + c.ref) : ""
-        // the workspace already shown: binds:workspace_back_and_forth takes a switch to it as "go back", and
-        // focuswindow then came straight back, two switches for none
-        const here = !special && c.wsRef === root.focusedWorkspaceRef
-        if (hasWs && !here && addr.length > 0) HyprDispatch.dispatchPair("workspace", target, "focuswindow", addr)
-        else if (addr.length > 0) HyprDispatch.dispatch("focuswindow", addr)
-        else if (hasWs && !here) HyprDispatch.dispatch("workspace", target)
+        if (c.ref) HyprDispatch.dispatch("focuswindow", "address:" + c.ref)
     }
 
     // read off the copies refreshToplevels asks for: hyprland's own events for these are too many to follow
