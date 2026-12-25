@@ -113,18 +113,18 @@ Item {
 
         color: root._attentive
             ? Theme.withAlpha(root._attention,
-                root._hot ? 0.10 : root.selected ? 0.085 : 0.055)
+                _tap.pressed ? 0.15 : root._hot ? 0.10 : root.selected ? 0.085 : 0.055)
             : root.selected
                 ? Theme.withAlpha(root.accentColor,
-                    ShellSettings.highContrast ? 0.14
-                        : root._hot ? 0.105
+                    _tap.pressed ? 0.16 : ShellSettings.highContrast ? 0.14
+                        : root._hot ? 0.115
                         : ShellSettings.neutralTheme ? 0.065 : 0.085)
                 : root.highlighted
-                    ? Theme.withAlpha(root.accentColor, root._hot ? 0.075 : 0.050)
-                    : _tap.pressed ? Theme.withAlpha(Theme.text, 0.055)
-                        : _hover.hovered ? Theme.withAlpha(Theme.text, 0.030)
+                    ? Theme.withAlpha(root.accentColor, _tap.pressed ? 0.12 : root._hot ? 0.085 : 0.050)
+                    : _tap.pressed ? Theme.withAlpha(Theme.text, 0.10)
+                        : _hover.hovered ? Theme.withAlpha(Theme.text, 0.055)
                             : "transparent"
-        ColorFade on color { gate: root.motionReady }
+        ColorFade on color { gate: root.motionReady; duration: _tap.pressed ? Motion.press : Motion.color }
     }
 
     RowGlyph {
