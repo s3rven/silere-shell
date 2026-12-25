@@ -330,8 +330,12 @@ Singleton {
     property Timer _topPrime: Timer { interval: 1000; onTriggered: if (root._topWanted) root._sampleTop() }
     Timer { id: _uptimePoll; onTriggered: if (root._active && root._homeWanted) _uptimeFile.reload() }
 
+    // on battery the resting rings redraw the bar for every point they move, about half of what the shell costs then:
+    // a slower look while nothing but the bar reads them
+    readonly property int fastMs: Battery.onBattery && !root._homeWanted && !root._topRequests.active ? 5000 : 2000
+    onFastMsChanged: if (root.fastMs === 2000) root._refreshFast()
     Timer {
-        interval: 2000
+        interval: root.fastMs
         repeat: true
         running: root._active
         onTriggered: root._refreshFast()

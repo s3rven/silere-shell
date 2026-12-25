@@ -11,6 +11,8 @@ Item {
     property bool barActive: true
     readonly property bool _canInteract: root.enabled && root.visible && root.show && root.barActive && !Idle.isIdle
     readonly property bool _animatable: root.visible && root.barActive && !Idle.isIdle
+    // the minute's roll is the bar's longest burst of frames at rest, and plays for nobody once the hands are off
+    readonly property bool _digitsRoll: root._animatable && !Idle.unattended
     property real menuAnchorX: 0
     readonly property real menuAnchorWidth: Metrics.barSpanOf(root)
     readonly property int _horizontalPadding: Metrics.pillPadFor(compact)
@@ -169,7 +171,7 @@ Item {
             tabularDigits: true
             text: DateTime.cachedHour
             color: root._cText
-            animate: root._animatable
+            animate: root._digitsRoll
         }
         RollingText {
             anchors.verticalCenter: undefined
@@ -177,7 +179,7 @@ Item {
             tabularDigits: true
             text: DateTime.cachedMinute
             color: root._cText
-            animate: root._animatable
+            animate: root._digitsRoll
         }
         RollingText {
             anchors.verticalCenter: undefined
@@ -282,7 +284,7 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 text:    DateTime.cachedHour
                 color:   root._cText
-                animate: root._animatable
+                animate: root._digitsRoll
             }
             // figures, so it takes their "case" colon: the font's own sits on the x-height, a pixel under the digits' middle
             RollingText { text: ":"; tabularDigits: true; color: root._cText; animate: root._animatable }
@@ -292,7 +294,7 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 text:    DateTime.cachedMinute
                 color:   root._cText
-                animate: root._animatable
+                animate: root._digitsRoll
             }
             CollapsingText {
                 text:     DateTime.cachedSeconds

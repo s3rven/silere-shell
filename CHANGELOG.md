@@ -90,6 +90,8 @@ settings file carries its own `__version` and migrates separately.
   playing through KDE Connect.
 - The output list and `silere volume next` offered HDMI outputs with no monitor on them, as most Intel laptops list, and
   the key got stuck there. Outputs and microphones with nothing plugged in are left out.
+- On battery the bar redraws about half as often at rest: the system monitor looks every five seconds until you hover it
+  or open Home, and the clock's digits change without their roll while nobody is at the computer.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.
