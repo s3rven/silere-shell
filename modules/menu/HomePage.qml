@@ -464,8 +464,8 @@ PageShell {
                     active: Idle.keepAwake
                     glyph: Idle.keepAwake || Notifications.presentationMode ? "󰅶" : "󰛊"
                     title: "Keep Awake"
-                    status: Idle.keepAwake || !Notifications.presentationMode ? Idle.keepAwakeUntilText
-                        : "Presentation Mode"
+                    status: Idle.keepAwake ? Idle.keepAwakeUntilText
+                        : Notifications.presentationMode ? "Presentation Mode" : AwakeApps.text
                     showSwitch: true
                     expandable: true
                     expanded: root._picker === "awake"

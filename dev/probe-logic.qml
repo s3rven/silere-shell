@@ -4604,6 +4604,15 @@ ShellRoot {
             "empty and failed khal ranges mark no days")
     }
 
+    function _checkAwakeApps(): void {
+        const held = AwakeApps.names([{ class: "Player", inhibitingIdle: true }, { class: "Editor", inhibitingIdle: false },
+                { class: "steam_app_1", title: "Some Game", inhibitingIdle: true }, { class: "Player", inhibitingIdle: true }],
+            [["sleep", "Radio", "turn off the radio", "delay", 0, 1], ["idle:sleep", "Movie Box", "playing", "block", 1000, 2],
+                ["shutdown", "Installer", "writing", "block", 0, 3], ["handle-lid-switch", "Dock", "docked", "block", 0, 4]])
+        root._check(held.join() === "Player,Some Game,Movie Box" && AwakeApps.names(null, undefined).length === 0,
+            "Keep Awake names each program that holds the screen or sleep once, not one that only delays it: " + held.join())
+    }
+
     function _checkDefaultApps(): void {
         const read = Mime.parse("[MIME Cache]\nimage/png=viewer.desktop;browser.desktop;\nimage/avif=viewer.desktop;\n"
             + "image/x-xcf=editor.desktop;\ntext/plain=edit.desktop;\ntext/html=browser.desktop;edit.desktop;\n"
@@ -6000,6 +6009,7 @@ ShellRoot {
         root._checkClockSettings()
         root._checkCalendarEvents()
         root._checkDefaultApps()
+        root._checkAwakeApps()
         root._checkWeather()
         root._checkInputRecovery()
         root._checkBarSizing()

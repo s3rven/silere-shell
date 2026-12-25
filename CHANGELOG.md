@@ -36,6 +36,8 @@ settings file carries its own `__version` and migrates separately.
 - A click on the cover in Now Playing opens the player.
 - Log out, Reboot and Power off say when an update is still being installed.
 - A notification with a login code in it has a Copy button for the code.
+- Keep Awake in Home names an app that holds the computer awake by itself, such as a video player, when the screen
+  will not turn off.
 - What you missed: rest on the clock's bell to see which apps wrote while popups were held back or you were away, such as
   `Mail 3 · Chat 1`. History marks each of those with a dot and counts them until you close the menu.
 - A Wi-Fi network that wants a sign-in says so in a notification. Click it to open the network's page.
