@@ -244,8 +244,9 @@ Column {
         }
     }
     HintText {
-        visible: Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
-        text: "Paste a copied line into " + (root.lua ? "hyprland.lua" : "hyprland.conf")
-            + " and save: Hyprland applies it at once."
+        visible: root.kdl || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
+        text: root.kdl ? "Paste a copied line inside the binds block of config.kdl. niri refuses a key bound twice, so check it is free first."
+            : "Paste a copied line into " + (root.lua ? "hyprland.lua" : "hyprland.conf")
+                + " and save: Hyprland applies it at once."
     }
 }

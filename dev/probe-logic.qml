@@ -15447,6 +15447,8 @@ ShellRoot {
         root._check(kdlLines[0]?.line === 'Mod+Slash hotkey-overlay-title="Open or close the Silere menu" { spawn "sh" "-c" "exec silere menu"; }'
                 && kdlLines.every(o => o.free && o.bound === "" && /^[A-Z][A-Za-z+]* hotkey-overlay-title="[^"]+" \{ spawn "sh" "-c" "exec silere [^"]+"; \}$/.test(o.line)),
             "on niri the Keybinds page offers Silere's lines as niri binds, each through sh as the starter writes them")
+        root._check(kdlLines.every(o => !/^(Mod\+Escape|Mod\+Shift\+Slash|Print) /.test(o.line)),
+            "none of them on a key niri's default config binds, since niri refuses a config that binds one twice")
         const shots = can => KeybindList.suggest(KeybindList.parse(JSON.stringify([conf(0, "Print", "exec", "grimblast copy area"),
             conf(64, "Print", "exec", "silere ipc capture record")]), 500), false, false, "silere", can)
         const withTools = shots({ screenshot: true, record: true, pick: false })

@@ -260,7 +260,7 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 | | Alerts | Battery and temperature limits |
 | System | Overview | Updates, diagnostics and recovery |
 | | Devices | Displays, lighting, Bluetooth, programs and default apps |
-| | Keybinds | Hyprland's shortcuts and what each does |
+| | Keybinds | Hyprland's shortcuts and what each does, and lines for Silere's own on Hyprland and niri |
 
 Ctrl+F, or the search icon beside the page title, finds a setting by its name, an everyday word (`zoom`,
 `night light`) or its config key (`notifHistoryDays`), and copes with common typos. Enter opens the top result and puts the keyboard on it.

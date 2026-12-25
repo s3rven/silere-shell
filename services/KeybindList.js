@@ -468,7 +468,8 @@ function bindLine(lua, mask, key, label, call, globalName, launcher) {
 // each suggestion against the binds there are: bound (and where), or the free keys to offer and the line to paste;
 // `can` names the capture tools installed, and without it every suggestion is listed
 function suggest(rows, lua, globals, launcher, can) {
-    var taken = {}
+    // niri's binds cannot be read, and it refuses a config that binds a key twice: skip the ones its default config holds
+    var taken = lua === "kdl" ? { "64 escape": true, "65 slash": true, "0 print": true } : {}
     var bound = {}
     var list = rows || []
     for (var i = 0; i < list.length; i++) {

@@ -45,6 +45,8 @@ settings file carries its own `__version` and migrates separately.
   "Isolated Web Co", which hid what the browser holds, and End on it crashed every tab.
 - The VPN list no longer offers Disconnect on a tunnel another app runs, such as Tailscale's: NetworkManager forgets
   it once disconnected there, so nothing could connect it again. The bar and Home still show it.
+- On niri, Settings › System › Keybinds offered three lines on keys niri's own config already holds, and niri refuses
+  a config that binds a key twice. It offers free ones, and says where to paste the line.
 
 ## Releases
 
