@@ -15329,12 +15329,14 @@ ShellRoot {
         }
         const app = (binary, name) => ({ "application.process.binary": binary, "application.name": name })
         const playing = [app("firefox-bin", "Firefox"), app("spotify", "spotify"), app("vlc", "VLC media player (LibVLC 3.0.21)"),
-            app("Discord", "WEBRTC VoiceEngine"), app("", "Chromium"), {}].map(p => ({ properties: p }))
-        const heardAs = (bus, entry) => Audio.playerStreams({ dbusName: "org.mpris.MediaPlayer2." + bus, desktopEntry: entry }, playing)
+            app("Discord", "WEBRTC VoiceEngine"), app("", "Chromium"), app("chrome", "Google Chrome"), {}].map(p => ({ properties: p }))
+        const heardAs = (bus, entry, name) => Audio.playerStreams(
+                { dbusName: "org.mpris.MediaPlayer2." + bus, desktopEntry: entry, identity: name ?? "" }, playing)
             .map(n => playing.indexOf(n)).join()
         root._check(heardAs("firefox.instance_1_42", "firefox") === "0" && heardAs("spotify", "") === "1"
                 && heardAs("vlc", "org.videolan.VLC") === "2" && heardAs("chromium.instance77", "") === "4"
                 && heardAs("plasma-browser-integration", "org.mozilla.firefox.desktop") === "0"
+                && heardAs("chromium.instance78", "google-chrome", "Google Chrome") === "4,5"
                 && heardAs("kdeconnect.mpris_000001", "") === "" && Audio.playerStreams(null, playing).length === 0,
             "a player finds its own app's sound, and a player on a phone finds none: " + [heardAs("firefox.instance_1_42", "firefox"),
                 heardAs("spotify", ""), heardAs("vlc", "org.videolan.VLC"), heardAs("chromium.instance77", ""),

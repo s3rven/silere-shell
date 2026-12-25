@@ -533,7 +533,7 @@ Singleton {
     }
     // every stream of the player's app, a browser's other tabs with it: nothing says which one a tab's player is
     function playerStreams(player, streams): var {
-        const names = player ? root.plainNames([player.dbusName, player.desktopEntry]) : []
+        const names = player ? root.plainNames([player.dbusName, player.desktopEntry, player.identity]) : []
         return names.length === 0 ? [] : streams.filter(n => {
             const p = n && n.properties || {}
             return root.plainNames([p["application.process.binary"], p["application.name"], p["application.id"],
