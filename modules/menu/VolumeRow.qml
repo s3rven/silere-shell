@@ -125,32 +125,17 @@ Item {
         return true
     }
 
-    // PipeWire enumerates through states holding one sink and no source, so an open
-    // section is only folded once emptiness outlives that; the counts are read live
-    // because the derived binding still holds its old value inside the signal
-    function _hasChoices(): bool {
-        return Audio.liveSinks.length > 1 || AudioMode.available || AudioMode.switching || AudioMode.lastError.length > 0
-            || Audio.micReady || Audio.sourceCount > 0
-            || Audio.playbackCount > 0
-    }
-
+    // PipeWire enumerates through states holding one sink and no source, so an open section folds only once emptiness outlives them
+    on_CanExpandChanged: if (!root._canExpand && root.open) _emptySettle.restart()
     Timer {
         id: _emptySettle
         interval: 400
-        onTriggered: if (!root._hasChoices()) root.closeInline()
-    }
-
-    function _closeWhenEmpty(): void {
-        if (!root.open || root._hasChoices()) return
-        _emptySettle.restart()
+        onTriggered: if (!root._canExpand) root.closeInline()
     }
 
     Connections {
         target: Audio
-        function onSinkCountChanged()     { root._closeWhenEmpty() }
-        function onSourceCountChanged()   { root._closeWhenEmpty() }
-        function onPlaybackCountChanged() { root._closeWhenEmpty() }
-        function onSourceChanged()        { root._testingMic = false }
+        function onSourceChanged() { root._testingMic = false }
     }
 
     QuickSlider {

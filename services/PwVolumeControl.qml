@@ -30,7 +30,6 @@ QtObject {
     readonly property real effectiveVolume: ctl._clampVolume(
         pendingApply ? targetVolume : (ready && audio ? audio.volume : 0))
     property bool _pendingMuted: false
-    property bool _desiredMuted: false
     property bool _muteWritePending: false
     readonly property int _maxConfirmRetries: 6
     readonly property real _volumeEpsilon: 0.005
@@ -65,7 +64,6 @@ QtObject {
         const a = ready ? audio : null
         targetVolume = a ? _clampVolume(a.volume) : 0
         _pendingMuted = a ? a.muted : false
-        _desiredMuted = _pendingMuted
         _muteWritePending = false
         _volRetries = 0
         _muteRetries = 0
@@ -96,17 +94,13 @@ QtObject {
             const a = ctl.audio
             if (!a) return
             if (ctl._muteWritePending) {
-                if (a.muted === ctl._desiredMuted) {
-                    ctl._pendingMuted = a.muted
-                    ctl._muteWritePending = false
-                    ctl._muteSafety.stop()
-                }
-                return
+                if (a.muted !== ctl._pendingMuted) return
+                ctl._muteWritePending = false
+                ctl._muteSafety.stop()
+            } else if (a.muted !== ctl._pendingMuted) {
+                ctl._pendingMuted = a.muted
+                ctl.mutedExternally()
             }
-            const changed = ctl._pendingMuted !== a.muted
-            ctl._pendingMuted = a.muted
-            ctl._desiredMuted = a.muted
-            if (changed) ctl.mutedExternally()
         }
     }
 
@@ -125,18 +119,15 @@ QtObject {
         onTriggered: {
             const a = ctl.audio
             if (!a || !ctl.pendingApply) return
-            const actual = ctl._clampVolume(a.volume)
-            if (!isFinite(a.volume) || Math.abs(a.volume - ctl.targetVolume) > ctl._confirmTolerance) {
-                if (ctl._volRetries >= ctl._maxConfirmRetries) {
-                    ctl._acceptVolume(actual)
-                    return
-                }
-                ctl._volRetries++
-                ctl._apply(ctl.targetVolume)
-                ctl._pendingSafety.restart()
-            } else {
-                ctl._acceptVolume(actual)
+            // written so that a level that is not a number retries
+            const landed = Math.abs(a.volume - ctl.targetVolume) <= ctl._confirmTolerance
+            if (landed || ctl._volRetries >= ctl._maxConfirmRetries) {
+                ctl._acceptVolume(a.volume)
+                return
             }
+            ctl._volRetries++
+            ctl._apply(ctl.targetVolume)
+            ctl._pendingSafety.restart()
         }
     }
 
@@ -145,17 +136,14 @@ QtObject {
         onTriggered: {
             const a = ctl.audio
             if (!a || !ctl._muteWritePending) return
-            if (a.muted === ctl._desiredMuted) {
+            if (a.muted === ctl._pendingMuted || ctl._muteRetries >= ctl._maxConfirmRetries) {
                 ctl._pendingMuted = a.muted
                 ctl._muteWritePending = false
-            } else if (ctl._muteRetries >= ctl._maxConfirmRetries) {
-                ctl._pendingMuted = a.muted
-                ctl._muteWritePending = false
-            } else {
-                ctl._muteRetries++
-                a.muted = ctl._desiredMuted
-                ctl._muteSafety.restart()
+                return
             }
+            ctl._muteRetries++
+            a.muted = ctl._pendingMuted
+            ctl._muteSafety.restart()
         }
     }
 
@@ -226,7 +214,6 @@ QtObject {
     function _setMuted(shouldMute: bool): void {
         const a = ready ? audio : null
         if (!a) return
-        _desiredMuted = shouldMute
         _pendingMuted = shouldMute
         _muteWritePending = true
         _muteRetries = 0
