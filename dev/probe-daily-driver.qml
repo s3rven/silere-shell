@@ -1113,11 +1113,17 @@ Scope {
             "the queued alert names the device and its actual reading")
         Bluetooth.allDevices = [headset(18)]
         input.wait(30)
+        Bluetooth.allDevices = [headset(18), keyboard]
+        input.wait(60)
+        root.check(root.alertCalls().length === 3 && SystemAlerts._btWarned.AA === true,
+            "a low device that dropped its link and came back does not warn again")
+        Bluetooth.allDevices = [headset(18), Object.assign({}, keyboard, { percent: SystemAlerts.btRearmPct })]
+        input.wait(30)
         root.check(SystemAlerts._btWarned.BB !== true && SystemAlerts._btWarned.AA === true,
-            "disconnecting one Bluetooth device rearms only its own warning")
+            "a charged device rearms only its own warning")
         Bluetooth.allDevices = [headset(18), keyboard]
         root.waitFor(() => root.alertCalls().length === 4,
-            "reconnecting a still-low device warns once for the new connection")
+            "a device that was charged warns once more when it runs low")
         Bluetooth.allDevices = [{ address: "CC", name: "-x pad", connected: true, percent: 5 }]
         root.waitFor(() => root.alertCalls().length === 5,
             "a device whose name starts with a dash is warned")
@@ -1125,8 +1131,8 @@ Scope {
             "a dash-led device name reaches notify-send after the end of its options")
         Bluetooth.allDevices = []
         input.wait(30)
-        root.check(Object.keys(SystemAlerts._btWarned).length === 0,
-            "disconnecting all Bluetooth devices releases their warning state")
+        root.check(["AA", "BB", "CC"].every(id => SystemAlerts._btWarned[id] === true),
+            "devices that went away keep their warned state")
     }
 
     function sessionChecks(): void {

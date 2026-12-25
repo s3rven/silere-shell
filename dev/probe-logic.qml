@@ -15422,9 +15422,9 @@ ShellRoot {
         const btRearmed = SystemAlerts.btAlertStep(
             SystemAlerts.btAlertStep(btStep.warned, bt(30), 20, 25).warned, bt(18), 20, 25).alerts.length === 1
         const btReconnect = SystemAlerts.btAlertStep(
-            SystemAlerts.btAlertStep(btStep.warned, [], 20, 25).warned, bt(18), 20, 25).alerts.length === 1
+            SystemAlerts.btAlertStep(btStep.warned, [], 20, 25).warned, bt(18), 20, 25).alerts.length === 0
         root._check(btFirst && btOnce && btHeld && btRearmed && btReconnect,
-            "a bluetooth device warns once when low, and again only after charging or reconnecting")
+            "a bluetooth device warns once when low, however often it reconnects, and again only after charging")
         // a headset reporting in 10% steps: 30, 20, then back to 30 and 20 as the reading flips near the mark
         const coarseStep = (warned, pct) => SystemAlerts.btAlertStep(warned, bt(pct), SystemAlerts.btLowPct, SystemAlerts.btRearmPct)
         let coarse = coarseStep(coarseStep({}, 30).warned, 20)

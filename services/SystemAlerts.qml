@@ -283,17 +283,14 @@ Singleton {
     // over one 10% step above the mark, so a reading that flips between 20 and 30 as it drains warns once
     readonly property int btRearmPct: 35
     function btAlertStep(warned, readings, low: int, rearm: int): var {
-        const next = {}
+        // kept while a device is away: a mouse drops its link whenever it rests, and each return warned again
+        const next = Object.assign({}, warned)
         const alerts = []
         for (let i = 0; i < readings.length; i++) {
             const r = readings[i]
-            if (typeof r.pct !== "number" || !isFinite(r.pct) || r.pct < 0 || r.pct > 100) {
-                if (warned[r.address] === true) next[r.address] = true
-                continue
-            }
-            if (r.pct >= rearm) continue
-            if (warned[r.address] === true) next[r.address] = true
-            else if (r.pct <= low) {
+            if (typeof r.pct !== "number" || !isFinite(r.pct) || r.pct < 0 || r.pct > 100) continue
+            if (r.pct >= rearm) delete next[r.address]
+            else if (r.pct <= low && next[r.address] !== true) {
                 next[r.address] = true
                 alerts.push(r)
             }
