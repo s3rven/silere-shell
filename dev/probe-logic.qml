@@ -13258,8 +13258,10 @@ ShellRoot {
         SysInfo._cpuBusySamples = cpuBusyWas
         SysInfo._active = cpuActiveWas
 
-        const memTotalWas = SysInfo.memTotalKb, memAvailWas = SysInfo.memAvailKb
+        const memTotalWas = SysInfo.memTotalKb, memAvailWas = SysInfo.memAvailKb, vmstatWas = SysInfo._vmstat
         SysInfo._active = true
+        // this machine's own reclaimable GPU memory would be added to the made-up readings
+        SysInfo._vmstat = ""
         SysInfo._applyMeminfo("MemTotal: 100 kB\nMemAvailable: 150 kB\n")
         root._check(SysInfo.memPct === 0 && SysInfo.memAvailKb === 100,
             "inconsistent memory samples cannot produce a negative percentage")
@@ -13308,6 +13310,7 @@ ShellRoot {
         SysInfo._memStalled = swapWas[3]
         SysInfo.memTotalKb = memTotalWas
         SysInfo.memAvailKb = memAvailWas
+        SysInfo._vmstat = vmstatWas
         SysInfo._active = cpuActiveWas
 
         const diskWas = [SysInfo.diskTotalKb, SysInfo.diskUsedKb, SysInfo.diskAvailKb,
