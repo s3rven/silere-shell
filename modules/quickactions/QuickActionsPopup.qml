@@ -277,11 +277,11 @@ FittedPopupWindow {
 
         readonly property int pad: 6
         // label and state pill both grow with the font, so a fixed width elides three of the
-        // four rows at raised uiScale. never below 260: the pill's padding and floor do not
-        // shrink with the font, so scaling down costs the label more than it saves. 260 seats
-        // Do Not Disturb beside its longest states, Sharing screen and a 12-hour Until time
-        readonly property int contentW: Math.max(260,
-            Metrics.snap4(260 * Settings.fontSize / 12))
+        // four rows at raised uiScale. never below 300: the pill's padding and floor do not
+        // shrink with the font, so scaling down costs the label more than it saves. 300 seats
+        // Do Not Disturb and its timer beside its longest states, Sharing screen and a 12-hour Until time
+        readonly property int contentW: Math.max(300,
+            Metrics.snap4(300 * Settings.fontSize / 12))
         width: Math.max(1, Math.min(contentW + pad * 2, Metrics.snap4Down(winW - 2 * _minX)))
         naturalHeight: Metrics.snap4Up(_rows.implicitHeight + card.pad * 2)
 
