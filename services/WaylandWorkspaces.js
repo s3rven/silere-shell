@@ -1,6 +1,6 @@
 .pragma library
 
-// Sway gives no coordinates and lists workspaces as they were made; it shows them by leading number, then the rest
+// sway gives no coordinates and lists workspaces as they were made; it shows them by leading number, then the rest
 function place(name, index) {
     const number = parseInt(name, 10)
     return /^[0-9]/.test(name) ? number : 1e9 + index
