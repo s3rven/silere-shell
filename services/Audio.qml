@@ -430,9 +430,13 @@ Singleton {
         if (node && !root.profileSwitching) Pipewire.preferredDefaultAudioSource = node
     }
 
+    // what a list offers and the keys step through: not a port with nothing in it, unless it is the one in use
+    readonly property var liveSinks: root.sinks.filter(n => n === root.sink || !AudioPorts.dead[n.name])
+    readonly property var liveSources: root.sources.filter(n => n === root.source || !AudioPorts.dead[n.name])
+
     function cycleSink(): string {
         if (root.profileSwitching) return ""
-        const list = root.sinks
+        const list = root.liveSinks
         if (list.length < 2) return ""
         const i = list.indexOf(root.sink)
         const next = list[(i + 1) % list.length]
@@ -442,7 +446,7 @@ Singleton {
 
     function cycleSource(): string {
         if (root.profileSwitching) return ""
-        const list = root.sources
+        const list = root.liveSources
         if (list.length < 2) return ""
         const i = list.indexOf(root.source)
         const next = list[(i + 1) % list.length]
@@ -459,7 +463,7 @@ Singleton {
         }
         return root.sink
     }
-    readonly property bool canRoute: root.sinkCount > 1 && SystemTools.has("pw-metadata")
+    readonly property bool canRoute: root.liveSinks.length > 1 && SystemTools.has("pw-metadata")
     // wireplumber moves the stream and remembers the output for that app, by the sink's serial (a name moves it once);
     // the default output clears the choice, so the app follows the default again
     function routeCommand(streamId: int, sink, defaultSink): var {
@@ -574,7 +578,7 @@ Singleton {
 
     function _ipcCycleDevice(microphone: bool): string {
         if (root.profileSwitching) return "error: audio device is changing"
-        const devices = microphone ? root.sources : root.sinks
+        const devices = microphone ? root.liveSources : root.liveSinks
         if (devices.length === 0) return microphone ? "error: no audio input available" : "error: no audio output available"
         if (devices.length < 2) return microphone ? "error: only one audio input available" : "error: only one audio output available"
         // defaults change asynchronously; return the device requested by this call

@@ -15295,6 +15295,15 @@ ShellRoot {
                 && Audio.captureSummaryOf([stream("firefox", "Firefox"), stream("obs", "OBS")]) === "2 apps listening"
                 && Audio.captureSummaryOf([]) === "",
             "the microphone names one app recording twice (two browser tabs) as that app, not as two apps")
+        const card = (id, slot, name) => ({ name: name, isSink: true, properties: { "device.id": id, "card.profile.device": slot } })
+        const laptop = [card(46, 3, "speaker"), card(46, 4, "hdmi1"), card(46, 5, "hdmi2"), card(47, 0, "usb"), { name: "virtual", isSink: true, properties: {} }]
+        const ports = [{ id: 46, info: { params: {
+            Route: [{ device: 5, available: "yes" }],
+            EnumRoute: [{ devices: [3], available: "unknown" }, { devices: [3], available: "no" }, { devices: [4, 5], available: "no" }] } } }]
+        root._check(AudioPorts.cardsOf(laptop).join() === "46"
+                && Object.keys(AudioPorts.deadAmong(ports, laptop)).join() === "hdmi1"
+                && Object.keys(AudioPorts.deadAmong([], laptop)).length === 0,
+            "an output whose every port is empty is left out, the one in use, a card with no answer and a virtual one stay")
         const capStream = { isStream: true }, mutedMic = { isStream: false, audio: { muted: true } }
         const liveMic = { isStream: false, audio: { muted: false } }
         const micLinks = [{ source: liveMic, target: capStream }, { source: mutedMic, target: { isStream: true } }, { source: liveMic, target: capStream }, null]

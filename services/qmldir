@@ -1,6 +1,7 @@
 # hardware
 singleton Audio         1.0 Audio.qml
 singleton AudioMode     1.0 AudioMode.qml
+singleton AudioPorts    1.0 AudioPorts.qml
 PwVolumeControl         1.0 PwVolumeControl.qml
 ClockDemand             1.0 ClockDemand.qml
 singleton Battery       1.0 Battery.qml

@@ -88,6 +88,8 @@ settings file carries its own `__version` and migrates separately.
 - Music that played when the computer went to sleep from Silere's menu played on, out loud, at the next wake. It is
   paused first. `silere media pause` does the same for an idle daemon. Unplugging headphones no longer pauses a phone
   playing through KDE Connect.
+- The output list and `silere volume next` offered HDMI outputs with no monitor on them, as most Intel laptops list, and
+  the key got stuck there. Outputs and microphones with nothing plugged in are left out.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

@@ -41,7 +41,7 @@ Item {
     }
 
     // the dropdown names the current output even when there is only one
-    readonly property bool _hasOutputs: Audio.sinkCount > (root.foldable ? 1 : 0)
+    readonly property bool _hasOutputs: Audio.liveSinks.length > (root.foldable ? 1 : 0)
         || AudioMode.available || AudioMode.switching || AudioMode.lastError.length > 0
     readonly property bool _hasInput:   Audio.micReady || Audio.sourceCount > 0
     readonly property bool _hasApps:    Audio.playbackCount > 0
@@ -129,7 +129,7 @@ Item {
     // section is only folded once emptiness outlives that; the counts are read live
     // because the derived binding still holds its old value inside the signal
     function _hasChoices(): bool {
-        return Audio.sinkCount > 1 || AudioMode.available || AudioMode.switching || AudioMode.lastError.length > 0
+        return Audio.liveSinks.length > 1 || AudioMode.available || AudioMode.switching || AudioMode.lastError.length > 0
             || Audio.micReady || Audio.sourceCount > 0
             || Audio.playbackCount > 0
     }
@@ -251,7 +251,7 @@ Item {
                 // diffed by node, so a device or app coming or going leaves the other rows (and a drag) where they are
                 Repeater {
                     model: ScriptModel {
-                        values: root._optionsShown && root._shownTab === "output" && !Audio.profileSwitching ? Audio.sinks : []
+                        values: root._optionsShown && root._shownTab === "output" && !Audio.profileSwitching ? Audio.liveSinks : []
                     }
                     delegate: InlineOptionRow {
                         id: _out
@@ -327,7 +327,7 @@ Item {
 
                 Repeater {
                     model: ScriptModel {
-                        values: root._optionsShown && root._shownTab === "input" && !Audio.profileSwitching ? Audio.sources : []
+                        values: root._optionsShown && root._shownTab === "input" && !Audio.profileSwitching ? Audio.liveSources : []
                     }
                     delegate: InlineOptionRow {
                         id: _src
@@ -417,7 +417,7 @@ Item {
                             Column {
                                 width: _app.width
                                 Repeater {
-                                    model: ScriptModel { values: _app.routing || _outs.layoutPresent ? Audio.sinks : [] }
+                                    model: ScriptModel { values: _app.routing || _outs.layoutPresent ? Audio.liveSinks : [] }
                                     delegate: InlineOptionRow {
                                         id: _to
                                         required property var modelData
