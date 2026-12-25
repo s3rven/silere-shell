@@ -1213,8 +1213,9 @@ Item {
             Accessible.onPressAction: card.dismiss()
             KeyboardFocus { onActivated: card.dismiss() }
 
-            HoverHandler { id: _closeHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler   { id: _closeTap; onTapped: card.dismiss() }
+            // wider than the disc: the card opens the app all round it, so a near miss did the opposite
+            HoverHandler { id: _closeHover; margin: 8; cursorShape: Qt.PointingHandCursor }
+            TapHandler   { id: _closeTap; margin: 8; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: card.dismiss() }
             ShellText {
                 anchors.centerIn: parent
                 text:  "󰅖"

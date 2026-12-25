@@ -1150,9 +1150,11 @@ PageShell {
                                 Accessible.onPressAction: if (_removeButton.Accessible.focusable) _entry.removeSelf()
                                 KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
 
-                                HoverHandler { id: _removeHover; cursorShape: Qt.PointingHandCursor }
+                                HoverHandler { id: _removeHover; margin: 5; cursorShape: Qt.PointingHandCursor }
                                 TapHandler {
                                     id: _removeTap
+                                    margin: 5
+                                    gesturePolicy: TapHandler.ReleaseWithinBounds
                                     enabled: _entry._canInteract && (_entryHover.hovered
                                         || _card.activeFocus || _removeButton.activeFocus)
                                     onTapped: _entry.removeSelf()

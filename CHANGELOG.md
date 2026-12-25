@@ -142,6 +142,7 @@ settings file carries its own `__version` and migrates separately.
 - The process list opened as one line and grew to full height a second later, and shrank back as it closed. It opens
   full, and its order holds while you point at it.
 - A click on a bar icon did nothing when the pointer moved a few pixels before the button came up.
+- A click just beside a notification's X opened the app. It closes the notification now, in history too.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.
