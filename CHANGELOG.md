@@ -37,6 +37,8 @@ settings file carries its own `__version` and migrates separately.
 ### Changed
 
 - A battery running low, or a Bluetooth device at 20% or less, shows its number in the bar without a hover.
+- The critical battery alert says how long is left, and a last one at 5% says what the computer does when the battery
+  runs out: turn off, hibernate or go to sleep.
 - Now Playing shows a low tile with the app's icon while a track has no cover, in place of a full empty square.
 - With the power list open, the page behind it dims as one piece; only some of its rows did.
 - Quick actions put the capture tools on one row (Shot, Record, + Sound, Color and Text) in place of five, so the

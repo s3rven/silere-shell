@@ -59,6 +59,9 @@ other keybind can run `silere menu`.
 - The window title's menu acts on the window it names: send it to a workspace, float it, show a floating one on every
   workspace (Hyprland), make it fullscreen, copy its app ID for a window rule, or close it. On Sway and other
   compositors besides Hyprland and niri it has fullscreen, the app ID and close.
+- A battery on its own power warns when it gets low (Low below, under Settings › Feedback › Alerts), again at half that,
+  and once more at 5%. Each says how long is left, and the one at 5% also says whether the computer is about to turn
+  off or go to sleep.
 - Amber or red marks a problem: a system reading that stays high, or a Bluetooth device at 20% or less.
 - Among the workspaces, rings are empty and dots have windows. Settings › Widgets › Workspaces adds app icons
   and numbers; with icons on, `+N` counts the extra apps and an amber underline marks a window that wants you. An

@@ -14,6 +14,7 @@ Singleton {
     readonly property bool canAlert: SystemTools.hasNotifySend || SystemTools.hasBusctl
 
     property bool _battCritSent: false
+    property bool _battLastSent: false
     property bool _battLowSent: false
 
     // one channel per alert: the OSD carries the low tiers, and a critical one comes here because it stays on screen and
@@ -28,29 +29,32 @@ Singleton {
     property bool _cpuCritSent:  false
     property bool _cpuHotSent:   false
 
-    function alertCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = ""): var {
+    // a tag makes a later alert take the place of the earlier one with the same tag
+    function alertCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = "", tag = ""): var {
         const argv = ["notify-send", "--urgency=" + urgency, "--expire-time=" + timeout, "--app-name=Silere Shell",
             "--icon=" + (icon || "dialog-information")]
         if (click.length > 0) argv.push("--hint=string:x-silere-click:" + click)
+        if (tag.length > 0) argv.push("--hint=string:x-canonical-private-synchronous:" + tag)
         // a bluetooth device can be named "-x": without the end of options, notify-send refuses the alert
         return argv.concat(["--", summary, body])
     }
 
     // the same alert as notify-send sends it: Notify(app, replaces, icon, summary, body, actions, hints, timeout), with
     // urgency as a byte and the click as a string hint. Options end before the arguments, as a summary can begin with -
-    function busAlertCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = ""): var {
+    function busAlertCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = "", tag = ""): var {
         const level = urgency === "critical" ? "2" : urgency === "low" ? "0" : "1"
         const hints = ["urgency", "y", level]
         if (click.length > 0) hints.push("x-silere-click", "s", click)
+        if (tag.length > 0) hints.push("x-canonical-private-synchronous", "s", tag)
         return ["busctl", "--user", "--timeout=5", "call", "--", "org.freedesktop.Notifications",
             "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i",
             "Silere Shell", "0", icon || "dialog-information", summary, body, "0", String(hints.length / 3)]
             .concat(hints, [String(timeout)])
     }
 
-    function notificationCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = ""): var {
-        return SystemTools.hasNotifySend ? root.alertCommand(summary, body, urgency, icon, timeout, click)
-            : root.busAlertCommand(summary, body, urgency, icon, timeout, click)
+    function notificationCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = "", tag = ""): var {
+        return SystemTools.hasNotifySend ? root.alertCommand(summary, body, urgency, icon, timeout, click, tag)
+            : root.busAlertCommand(summary, body, urgency, icon, timeout, click, tag)
     }
 
     // a hint, not an action: an action keeps notify-send waiting as long as a critical alert stays up. A closed set, so a
@@ -61,9 +65,9 @@ Singleton {
         return click === "reload" || click === "menu" || click === "updates" ? click : ""
     }
 
-    function _send(summary: string, body: string, urgency: string, icon: string, click = ""): bool {
+    function _send(summary: string, body: string, urgency: string, icon: string, click = "", tag = ""): bool {
         if (!SystemTools.ready || !root.canAlert || Quickshell.env("SILERE_SANDBOX") === "1") return false
-        Quickshell.execDetached(root.notificationCommand(summary, body, urgency, icon, ShellSettings.sysAlertTimeout, click))
+        Quickshell.execDetached(root.notificationCommand(summary, body, urgency, icon, ShellSettings.sysAlertTimeout, click, tag))
         return true
     }
 
@@ -129,12 +133,39 @@ Singleton {
         }
     }
 
+    // what UPower does by itself once the battery runs out, in its own words: PowerOff, Hibernate, HybridSleep, Suspend or
+    // Ignore. null until asked. The level it acts at is only in its config file, so the text names none
+    property var _emptyAction: null
+    BoundedProcess {
+        id: _askEmptyAction
+        timeoutMs: 3000
+        command: ["busctl", "--system", "--timeout=2", "call", "org.freedesktop.UPower", "/org/freedesktop/UPower",
+            "org.freedesktop.UPower", "GetCriticalAction"]
+        stdout: StdioCollector { id: _emptyActionOut }
+        onExited: code => {
+            root._emptyAction = _askEmptyAction.completedSuccessfully(code) ? _emptyActionOut.text.replace(/^s\s+|["\s]/g, "") : ""
+            root._checkBattCrit()
+        }
+    }
+    function batteryAlertText(pct: real, estimate: string, last: bool, action: string): string {
+        const does = !last ? "" : action === "PowerOff" ? "turns off" : action === "Hibernate" ? "hibernates"
+            : action === "HybridSleep" || action === "Suspend" ? "goes to sleep" : ""
+        return Math.round(pct) + "%" + (estimate.length > 0 ? " · " + estimate : "")
+            + (does.length > 0 ? ". The computer " + does + " soon unless you plug it in." : ". Plug in now.")
+    }
     function _checkBattCrit(): void {
-        if (Battery.available && Battery.critical && Battery.alertWarning === "critical"
-                && ShellSettings.osdBatteryWarn && !_battCritSent) {
-            if (_send("Battery critical",
-                Math.round(Battery.pct) + "% — plug in now",
-                "critical", "battery-caution")) _battCritSent = true
+        if (!Battery.available || !Battery.critical || Battery.alertWarning !== "critical" || !ShellSettings.osdBatteryWarn) return
+        const last = Battery.nearlyEmpty
+        if (last ? _battLastSent : _battCritSent) return
+        if (last && _emptyAction === null && SystemTools.hasBusctl) {
+            _askEmptyAction.running = true
+            return
+        }
+        if (_send(last ? "Battery almost empty" : "Battery critical",
+                root.batteryAlertText(Battery.pct, Battery.estimateLabel, last, _emptyAction ?? ""),
+                "critical", "battery-caution", "", "silere-battery")) {
+            _battCritSent = true
+            _battLastSent = last
         }
     }
     // the OSD carries the low tier; with the OSD off it comes here, or a low battery said nothing at all
@@ -161,7 +192,8 @@ Singleton {
     }
 
     function _checkCurrentWarnings(): void {
-        if (Battery.alertWarning === "critical") _checkBattCrit()
+        // later: on a login already under 5%, the last tier can settle a step after the critical one
+        if (Battery.alertWarning === "critical") Qt.callLater(root._checkBattCrit)
         else if (Battery.alertWarning === "low") _checkBattLow()
         _checkCpuHot()
         _checkCpuCrit()
@@ -187,6 +219,7 @@ Singleton {
             root._rearmBattery()
             root._checkCurrentWarnings()
         }
+        function onNearlyEmptyChanged(): void { Qt.callLater(root._checkBattCrit) }
 
         function onPctChanged(): void {
             Qt.callLater(root._rearmBattery)
@@ -211,6 +244,7 @@ Singleton {
             root._battLowSent, root._battCritSent)
         root._battLowSent = state.low
         root._battCritSent = state.critical
+        if (!state.critical) root._battLastSent = false
     }
 
     // a headset that reports in 10% steps can read 20 for a charge under it, so the mark itself counts as low: below it,

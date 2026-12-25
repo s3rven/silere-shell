@@ -288,6 +288,9 @@ Singleton {
     // one settled reading shared by desktop notifications and the OSD; the first valid one is the baseline
     property var _notificationState: null
     readonly property string alertWarning: _notificationState ? _notificationState.warning : ""
+    // the last warning before the machine turns itself off, once a critical one is already out
+    readonly property int lastPct: 5
+    readonly property bool nearlyEmpty: _notificationState ? _notificationState.lastSeen : false
     readonly property int chargeRevision: _notificationState ? _notificationState.chargeRevision : 0
     readonly property bool chargeComplete: _notificationState ? _notificationState.chargeComplete : false
 
@@ -299,7 +302,8 @@ Singleton {
         const critical = onBattery && pct < criticalThreshold
         // a login below the low threshold stays quiet, but critical still needs plugging in now
         if (!previous) {
-            return { lowSeen: low, criticalSeen: critical, warning: critical ? "critical" : "",
+            return { lowSeen: low, criticalSeen: critical, lastSeen: critical && pct <= root.lastPct,
+                warning: critical ? "critical" : "",
                 chargeObserved: charging && !full && !onBattery,
                 fullSeen: full, chargeRevision: 0, chargeComplete: false }
         }
@@ -312,6 +316,7 @@ Singleton {
         // a jump directly into critical counts as both crossings
         lowSeen = lowSeen || low
         criticalSeen = criticalSeen || critical
+        const lastSeen = criticalSeen && (previous.lastSeen || critical && pct <= root.lastPct)
 
         let fullSeen = previous.fullSeen && !onBattery && pct >= 97
         let chargeObserved = previous.chargeObserved && !onBattery
@@ -326,7 +331,7 @@ Singleton {
             fullSeen = true
             chargeObserved = false
         }
-        return { lowSeen: lowSeen, criticalSeen: criticalSeen, warning: warning,
+        return { lowSeen: lowSeen, criticalSeen: criticalSeen, lastSeen: lastSeen, warning: warning,
             chargeObserved: chargeObserved, fullSeen: fullSeen,
             chargeRevision: chargeRevision, chargeComplete: chargeComplete }
     }

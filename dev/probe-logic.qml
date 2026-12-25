@@ -10471,7 +10471,11 @@ ShellRoot {
                 && busAlert.slice(10, 15).join("|") === "Silere Shell|0|dialog-information|-x battery low|10%"
                 && busAlert.slice(15).join(" ") === "0 2 urgency y 2 x-silere-click s reload 10000"
                 && busPlain.slice(12).join(" ") === "battery-caution a b 0 1 urgency y 0 0"
-                && SystemAlerts.busAlertCommand("a", "b", "normal", "", 5000).slice(-5).join(" ") === "1 urgency y 1 5000",
+                && SystemAlerts.busAlertCommand("a", "b", "normal", "", 5000).slice(-5).join(" ") === "1 urgency y 1 5000"
+                && SystemAlerts.busAlertCommand("a", "b", "critical", "", 0, "", "t").slice(15).join(" ")
+                    === "0 2 urgency y 2 x-canonical-private-synchronous s t 0"
+                && SystemAlerts.alertCommand("a", "b", "critical", "", 0, "", "t")
+                    .indexOf("--hint=string:x-canonical-private-synchronous:t") > 0,
             "without notify-send, an alert goes to the notification server over busctl with its urgency, click and timeout")
         root._check(IconResolver.senderImageSource("image://icon//usr/share/pixmaps/app.png")
                     === "file:///usr/share/pixmaps/app.png"
@@ -15995,6 +15999,20 @@ ShellRoot {
             true, false, false, 20, 10)
         root._check(batteryNotice.warning === "critical",
             "an existing low warning can still escalate to critical")
+        const nearlyEmpty = Battery.notificationStateFor(batteryNotice, true, 5, true, false, false, 20, 10)
+        const lastWobble = Battery.notificationStateFor(nearlyEmpty, true, 6, true, false, false, 20, 10)
+        root._check(!batteryNotice.lastSeen && nearlyEmpty.lastSeen && lastWobble.lastSeen
+                && !Battery.notificationStateFor(nearlyEmpty, true, 5, false, true, false, 20, 10).lastSeen
+                && Battery.notificationStateFor(null, true, 4, true, false, false, 20, 10).lastSeen
+                && !Battery.notificationStateFor(null, true, 5, true, false, false, 8, 5).lastSeen,
+            "a critical battery warns once more at 5%, holds that through a wobble and rearms when plugged in")
+        root._check(SystemAlerts.batteryAlertText(9.4, "8m left", false, "PowerOff") === "9% · 8m left. Plug in now."
+                && SystemAlerts.batteryAlertText(9, "", false, "") === "9%. Plug in now."
+                && SystemAlerts.batteryAlertText(5, "4m left", true, "PowerOff")
+                    === "5% · 4m left. The computer turns off soon unless you plug it in."
+                && SystemAlerts.batteryAlertText(5, "", true, "HybridSleep").indexOf("goes to sleep soon") > 0
+                && SystemAlerts.batteryAlertText(5, "", true, "Ignore") === "5%. Plug in now.",
+            "a critical battery's alert says how long is left, and the last one what the computer does then")
         const batteryNoticeBeforeDropout = batteryNotice
         batteryNotice = Battery.notificationStateFor(batteryNotice, false, 0,
             false, false, false, 20, 10)
