@@ -507,6 +507,12 @@ Scope {
         ShellSettings.ddcBrightnessEnabled = false
 
         const disabledKey = "card1-DP-3:" + root.identity
+        const alone = [{ identity: root.identity }]
+        root.check(DisplayBrightness.sameDisplay("card1-DP-7:" + root.identity, disabledKey, alone)
+                && !DisplayBrightness.sameDisplay("card1-DP-7:" + root.identity, disabledKey, alone.concat(alone))
+                && DisplayBrightness.sameDisplay(disabledKey, disabledKey, alone.concat(alone))
+                && !DisplayBrightness.sameDisplay("card1-DP-3:0", disabledKey, alone),
+            "a switched-off display is known by its monitor, and by its connector where two are the same")
         root.write("ddc-fail", "")
         root.write("ddc-displays", root.display(98)
             + "card1-DP-2\t8\t" + root.identity + "\t34\t100\n"

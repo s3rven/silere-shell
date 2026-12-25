@@ -98,6 +98,7 @@ settings file carries its own `__version` and migrates separately.
 - With Home open on a laptop with a keyboard light, a dozen short processes ran every three seconds to follow it.
 - With WirePlumber 0.5.18 or newer, an Intel laptop's HDMI outputs were listed by the sound chip's name again, cut before
   the part that tells them apart. A monitor's or TV's output now goes by its own name, such as `DELL U2723QE`.
+- A monitor whose brightness control you switched off had it on again once a dock brought it back on another connector.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

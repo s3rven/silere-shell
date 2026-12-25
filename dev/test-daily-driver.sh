@@ -124,6 +124,12 @@ silent_fp="$(sha256sum "$scratch/drm/card1-DP-2/edid" | cut -d' ' -f1)"
 check test "$short" = "$(printf '%s\ncard1-DP-2\t9\t%s\t-2\t100' "$listed" "$silent_fp")"
 off="$(bash "$ROOT/scripts/display-brightness.sh" list "card1-DP-2:$silent_fp")"
 check test "$off" = "$(printf '%s\ncard1-DP-2\t9\t%s\t-1\t100' "$listed" "$silent_fp")"
+# a dock's new connector is the same monitor, unless two are connected that nothing tells apart
+off="$(bash "$ROOT/scripts/display-brightness.sh" list "card1-DP-7:$silent_fp")"
+check test "$off" = "$(printf '%s\ncard1-DP-2\t9\t%s\t-1\t100' "$listed" "$silent_fp")"
+cp "$scratch/drm/card1-DP-1/edid" "$scratch/drm/card1-DP-2/edid"
+twins="$(bash "$ROOT/scripts/display-brightness.sh" list "card1-DP-2:$fingerprint")"
+check test "$twins" = "$(printf '%s\ncard1-DP-2\t9\t%s\t-1\t100' "$listed" "$fingerprint")"
 rm -rf -- "$scratch/drm/card1-DP-2"
 rm -f -- "$SILERE_TEST_LOG.reads"
 check bash "$ROOT/scripts/display-brightness.sh" write card1-DP-1 7 "$fingerprint" 75 80

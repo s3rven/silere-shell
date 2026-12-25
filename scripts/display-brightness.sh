@@ -57,7 +57,11 @@ case "${1:-}" in
         disabled=",${2:-},"
         failed=0
         detected=0
-        declare -A detected_for=()
+        declare -A detected_for=() sharing=()
+        for connector in "$drm_root"/card*-*; do
+            [ -r "$connector/status" ] && [ "$(cat "$connector/status")" = connected ] && [ -r "$connector/edid" ] || continue
+            fingerprint="$(identity "$connector")" && sharing[$fingerprint]=$((${sharing[$fingerprint]:-0} + 1))
+        done
         for connector in "$drm_root"/card*-*; do
             [ -r "$connector/status" ] && [ "$(cat "$connector/status")" = connected ] || continue
             name="${connector##*/}"
@@ -80,14 +84,17 @@ case "${1:-}" in
                 bus="${detected_for[$name]-}"
                 [ -z "$bus" ] || buses=("$bus")
             fi
+            # by EDID, as a dock brings a monitor back on another connector; two that share one stay apart by connector
+            off=0
+            case "$disabled" in
+                *",$name:$fingerprint,"*) off=1 ;;
+                *":$fingerprint,"*) [ "${sharing[$fingerprint]}" -gt 1 ] || off=1 ;;
+            esac
             asked=""; answered=0
             for bus in "${buses[@]}"; do
                 [ -n "$asked" ] || asked="$bus"
                 current=-1; maximum=100
-                case "$disabled" in
-                    *",$name:$fingerprint,"*) ;;
-                    *) read -r current maximum < <(levels "$bus") || continue ;;
-                esac
+                [ "$off" -eq 1 ] || read -r current maximum < <(levels "$bus") || continue
                 printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$bus" "$fingerprint" "$current" "$maximum"
                 answered=1
                 break

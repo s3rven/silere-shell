@@ -54,11 +54,17 @@ Singleton {
         }
         return result
     }
+    // a dock can bring a monitor back under another connector: it is known by its EDID, the part behind the colon, and
+    // the connector only tells apart two that share one
+    function sameDisplay(saved: string, key: string, displays): bool {
+        const edid = key.slice(key.indexOf(":") + 1)
+        return saved === key || (saved.endsWith(":" + edid) && displays.filter(d => d.identity === edid).length < 2)
+    }
     function disabled(key: string): bool {
-        return ("," + ShellSettings.ddcDisabledDisplays + ",").indexOf("," + key + ",") >= 0
+        return ShellSettings.ddcDisabledDisplays.split(",").some(saved => root.sameDisplay(saved, key, root.displays))
     }
     function setEnabled(key: string, on: bool): void {
-        const keys = ShellSettings.ddcDisabledDisplays.split(",").filter(k => k.length > 0 && k !== key)
+        const keys = ShellSettings.ddcDisabledDisplays.split(",").filter(k => k.length > 0 && !root.sameDisplay(k, key, root.displays))
         if (!on) keys.push(key)
         ShellSettings.ddcDisabledDisplays = keys.join(",")
         root._rescan()
