@@ -94,14 +94,11 @@ FittedPopupWindow {
             pressed: _row._pressed
         }
 
-        ShellText {
+        RowGlyph {
             id: _glyph
             anchors.left: parent.left
             anchors.leftMargin: 10
             y: Math.round((_row._mainHeight - height) / 2)
-            // the glyph grows with the type, so a fixed 18 px slot let it run into the label above 115%
-            width: Metrics.glyphSlotWidth
-            horizontalAlignment: Text.AlignHCenter
             text: _row.glyph
             color: _row.error || _row.warning || _row.highlighted
                 ? Theme.withAlpha(_row._statusInk, 0.95) : Theme.withAlpha(Theme.subtext, 0.85)
@@ -129,7 +126,8 @@ FittedPopupWindow {
             anchors.verticalCenter: _glyph.verticalCenter
             // rows step 41px, so without the snap every other pill's outline straddles two device pixels at 1.25
             readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
-            width: Metrics.devicePx(Math.min(_row.width * 0.48, Math.max(30, _stateLabel.implicitWidth + 12)), _dpr)
+            // up, not to the nearest: a fraction less than the word needs cut "Off" to "O…" at 125%
+            width: Math.ceil(Math.min(_row.width * 0.48, Math.max(30, _stateLabel.implicitWidth + 12)) * _dpr) / _dpr
             height: Metrics.devicePx(Math.max(20, _stateLabel.implicitHeight + 4), _dpr)
             transform: PixelSnap { item: _state; dpr: _state._dpr }
             // the settings choice chips' corner, so Roundness reaches this chip too
