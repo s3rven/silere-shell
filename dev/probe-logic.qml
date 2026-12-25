@@ -6595,24 +6595,9 @@ ShellRoot {
                 && WindowActions._toPid("not-a-pid") === -1,
             "window matching accepts only positive numeric process ids")
 
-        const parentCacheWas = WindowActions._parentPidCache
-        const parentNow = Date.now()
-        WindowActions._parentPidCache = {
-            future: { value: 7, time: parentNow + 60000 },
-            expired: { value: 8, time: parentNow - WindowActions._parentPidCacheTtlMs - 1 },
-            invalid: { value: 9, time: "not-a-time" },
-            recent: { value: 10, time: parentNow }
-        }
-        WindowActions._pruneParentPidCache(parentNow)
-        root._check(Object.keys(WindowActions._parentPidCache).join(",") === "recent",
-            "parent PID cache pruning drops expired, invalid and future timestamps")
-        // no linux pid reaches this value, so a fresh /proc lookup must miss
-        WindowActions._parentPidCache = {
-            "2147483647": { value: 77, time: parentNow + 60000 }
-        }
-        root._check(WindowActions._parentPid(2147483647) === -1,
-            "a backwards clock change cannot reuse a stale notification process parent")
-        WindowActions._parentPidCache = parentCacheWas
+        root._check(WindowActions._parentPid(2147483647) === -1 && WindowActions._parentPid(1) === -1
+                && WindowActions._parentPid(Quickshell.processId) > 0,
+            "a notification's process leads to its parent, and one that is gone to none")
 
         const hereRef = WindowActions._hereWorkspace().ref
         const elsewhereRef = hereRef === 2147483647 ? hereRef - 1 : hereRef + 1
@@ -14610,10 +14595,6 @@ ShellRoot {
             { ref: 4, name: "any", order: 3, active: false, urgent: false, outputs: [] }
         ], ["DP-1", "HDMI-A-1"])
         root._check(waylandWs.map(w => w.output + ":" + w.wsId + ":" + w.name).join(" ")
-        const focusMoved = NiriEvents.workspacesWithActivated(wsRows, 3, true)
-        root._check(wsActivated.shown && !focusMoved.shown && focusMoved.workspaces[2].is_focused
-                && NiriEvents.focusedWorkspaceChangeOutput(wsRows, focusMoved.workspaces) === null,
-            "focus reaching another monitor is no workspace switch there, so a popup open on it stays")
                 === "DP-1:1:code HDMI-A-1:1:chat DP-1:2:web DP-1:3:any HDMI-A-1:2:any"
                 && waylandWs.every(w => !w.occupied && w.label === "") && waylandWs[2].urgent && waylandWs[2].ref === 1,
             "the wayland backend numbers each output's workspaces in order and shows an unclaimed one on every output")
@@ -14634,6 +14615,10 @@ ShellRoot {
             { id: 3, output: "HDMI-A-1", is_active: true, is_focused: false }
         ]
         const wsActivated = NiriEvents.workspacesWithActivated(wsRows, 2, true)
+        const focusMoved = NiriEvents.workspacesWithActivated(wsRows, 3, true)
+        root._check(wsActivated.shown && !focusMoved.shown && focusMoved.workspaces[2].is_focused
+                && NiriEvents.focusedWorkspaceChangeOutput(wsRows, focusMoved.workspaces) === null,
+            "focus reaching another monitor is no workspace switch there, so a popup open on it stays")
         const wsChurn = wsRows.map(w => Object.assign({}, w, { name: "renamed" }))
         root._check(NiriEvents.focusedWorkspaceChangeOutput(wsRows, wsChurn) === null
                 && NiriEvents.focusedWorkspaceChangeOutput(wsRows,

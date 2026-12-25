@@ -14,10 +14,6 @@ Singleton {
         printErrors: false
     }
 
-    property var _parentPidCache: ({})
-    readonly property int _parentPidCacheTtlMs: 1500
-    readonly property int _parentPidCacheLimit: 128
-
     function _clients(): var {
         Compositor.syncTitles()
         return Compositor.toplevels || []
@@ -91,44 +87,10 @@ Singleton {
         }
     }
 
-    function _pruneParentPidCache(now): void {
-        const cache = root._parentPidCache
-        const keys = Object.keys(cache)
-        for (let i = 0; i < keys.length; i++) {
-            const item = cache[keys[i]]
-            const age = item ? now - Number(item.time || 0) : -1
-            if (!isFinite(age) || age < 0 || age > root._parentPidCacheTtlMs)
-                delete cache[keys[i]]
-        }
-
-        const kept = Object.keys(cache)
-        if (kept.length > root._parentPidCacheLimit)
-            root._parentPidCache = ({})
-    }
-
     function _parentPid(pid): int {
-        const p = root._toPid(pid)
-        if (p <= 1) return -1
-
-        const now = Date.now()
-        const key = String(p)
-        const cached = root._parentPidCache[key]
-        const age = cached ? now - Number(cached.time || 0) : -1
-        if (cached && age >= 0 && age <= root._parentPidCacheTtlMs)
-            return root._toPid(cached.value)
-
-        const stat = root._readProcStat(p)
+        const stat = root._readProcStat(root._toPid(pid))
         const end = stat.lastIndexOf(")")
-        let parent = -1
-        if (end >= 0) {
-            const parts = stat.slice(end + 1).trim().split(/\s+/)
-            parent = parts.length >= 2 ? root._toPid(parts[1]) : -1
-        }
-
-        root._parentPidCache[key] = { value: parent, time: now }
-        if (Object.keys(root._parentPidCache).length > root._parentPidCacheLimit)
-            root._pruneParentPidCache(now)
-        return parent
+        return end < 0 ? -1 : root._toPid(stat.slice(end + 1).trim().split(/\s+/)[1])
     }
 
     function _senderPid(notification): int {
