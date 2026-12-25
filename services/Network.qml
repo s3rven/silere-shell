@@ -255,7 +255,7 @@ Singleton {
     readonly property bool wifiErrorNeedsSecret: _wifiKeyRefused && !wifiNeedsRestart
     // NetworkManager reports a mistyped key as NoSecrets, so that reads as a wrong password too
     readonly property string wifiErrorText: wifiError.length === 0 ? ""
-        : wifiErrorNeedsSecret ? "Wrong password"
+        : wifiErrorNeedsSecret ? (root.keyKeptElsewhere(root._findWifiNetwork(root.wifiError)) ? "Password needed" : "Wrong password")
         : _wifiKeyRefused ? "Restart first"
         : wifiErrorReason === ConnectionFailReason.WifiNetworkLost ? "Out of range" : "Failed"
     property var _pendingNetwork: null
@@ -503,6 +503,7 @@ Singleton {
         wifiConnecting = ""
         wifiErrorReason = ConnectionFailReason.Unknown
         _pendingNetwork = null
+        _rekeyed = null
     }
 
     function connectWifi(ssid: string, password: string): void {
@@ -524,10 +525,30 @@ Singleton {
         wifiConnecting = ssid
         _wifiNameWasLinked = network.connected
         _pendingNetwork = network
+        _rekeyed = null
         _connectTimeout.extended = false
         _connectTimeout.restart()
-        if (password && password.length > 0 && psk) network.connectWithPsk(password)
+        const profile = password && psk ? root.keyKeptElsewhere(network) : null
+        if (profile) {
+            root._rekeyed = profile
+            profile.write({ "802-11-wireless-security": { "psk": password, "psk-flags": null } })
+        } else if (password && psk) network.connectWithPsk(password)
         else network.connect()
+    }
+
+    // a profile can leave its key to the user's wallet (Plasma's "for this user only") or to a prompt at each join. With
+    // no agent running to ask, NetworkManager turned even the right key down, for good: one typed here goes into the profile
+    function keyKeptElsewhere(network): var {
+        return (network?.nmSettings ?? []).find(s => (Number(s?.read()["802-11-wireless-security"]?.["psk-flags"]) & 3) > 0) ?? null
+    }
+    property var _rekeyed: null
+    Connections {
+        target: root._rekeyed
+        function onSettingsChanged() {
+            const profile = root._rekeyed
+            root._rekeyed = null
+            if (root._pendingNetwork) root._pendingNetwork.connectWithSettings(profile)
+        }
     }
 
     // WPA keys are 8-63 bytes or 64 hex digits; only what is surely outside that (a non-ASCII key's bytes are left to NetworkManager)

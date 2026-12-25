@@ -250,6 +250,9 @@ the link can no longer load, and every network fails as if its password were wro
 says "Restart first" when that is the cause; your saved passwords stay as they are. The `kernel-modules-hook` package
 keeps the old modules until the next start.
 
+A network saved in another desktop can keep its password in that desktop's wallet. The Wi-Fi list then says "Password
+needed": type it once, and it is saved with the network.
+
 ### Bluetooth pairing fails for a passkey device
 
 Pairing with a PIN or a confirmation needs a separate Bluetooth agent. Start `blueman-applet` or `bt-agent` in

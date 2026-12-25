@@ -140,7 +140,7 @@ Item {
                 label: "Sleep"
                 glyph: "󰒲"
                 enabled: SystemTools.commandAvailable(Settings.suspendCommand)
-                onTriggered: { Audio.pauseForSleep(); root._runAction(Settings.suspendCommand, "Sleep failed") }
+                onTriggered: { Audio.pauseForSleep(); root._runAction(Session.sleepCommand, "Sleep failed") }
             }
 
             PowerRailRow {

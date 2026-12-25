@@ -13996,6 +13996,11 @@ ShellRoot {
         Network.wifiErrorReason = Net.ConnectionFailReason.NoSecrets
         root._check(Network.wifiErrorText === "Wrong password" && Network.wifiErrorNeedsSecret,
             "a refused key reads as a wrong password, the way NetworkManager reports a mistyped one")
+        const saved = flags => ({ nmSettings: [{ read: () => ({ "802-11-wireless-security": flags === null ? {} : { "psk-flags": flags } }) }] })
+        root._check([1, 2, 3].every(flags => Network.keyKeptElsewhere(saved(flags)) !== null)
+                && [null, 0, 4].every(flags => Network.keyKeptElsewhere(saved(flags)) === null)
+                && Network.keyKeptElsewhere({ nmSettings: [{ read: () => ({}) }] }) === null && Network.keyKeptElsewhere(null) === null,
+            "a saved network whose key stays with the user's wallet, or is asked for each time, is known as such")
         Network.wifiNeedsRestart = true
         root._check(Network.wifiErrorText === "Restart first" && !Network.wifiErrorNeedsSecret,
             "with the kernel's Wi-Fi cipher gone, a refused key asks for a restart, not for another password")

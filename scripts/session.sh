@@ -57,16 +57,25 @@ hyprland_locked() {
 }
 
 # logind's own answer, so a swap too small or no resume device leaves Hibernate out instead of failing when pressed
-can_hibernate() {
+logind_can() { # $1 = CanHibernate, CanSuspendThenHibernate
     local reply=""
     if command -v busctl >/dev/null 2>&1; then
         reply="$(timeout 2 busctl --system --no-pager call org.freedesktop.login1 /org/freedesktop/login1 \
-            org.freedesktop.login1.Manager CanHibernate 2>/dev/null)" || return 1
+            org.freedesktop.login1.Manager "$1" 2>/dev/null)" || return 1
     elif command -v dbus-send >/dev/null 2>&1; then
         reply="$(timeout 2 dbus-send --system --print-reply=literal --dest=org.freedesktop.login1 /org/freedesktop/login1 \
-            org.freedesktop.login1.Manager.CanHibernate 2>/dev/null)" || return 1
+            "org.freedesktop.login1.Manager.$1" 2>/dev/null)" || return 1
     fi
     [[ "$reply" =~ (^|[[:space:]\"])yes(\"|[[:space:]]|$) ]]
+}
+
+# a laptop whose lid sleeps first and hibernates later wants the same of the menu's Sleep
+lid_hibernates_later() {
+    local reply
+    command -v busctl >/dev/null 2>&1 || return 1
+    reply="$(timeout 2 busctl --system --no-pager get-property org.freedesktop.login1 /org/freedesktop/login1 \
+        org.freedesktop.login1.Manager HandleLidSwitch 2>/dev/null)" || return 1
+    [ "$reply" = 's "suspend-then-hibernate"' ] && logind_can CanSuspendThenHibernate
 }
 
 case "${1:-status}" in
@@ -74,8 +83,10 @@ case "${1:-status}" in
         locked="$(locked_state)" || exit 1
         case "$locked" in yes|no) ;; *) exit 1 ;; esac
         hibernate=no
-        ! can_hibernate || hibernate=yes
-        printf 'session=%s\nlocked=%s\nhibernate=%s\n' "$session_id" "$locked" "$hibernate"
+        ! logind_can CanHibernate || hibernate=yes
+        sleep=suspend
+        ! lid_hibernates_later || sleep=suspend-then-hibernate
+        printf 'session=%s\nlocked=%s\nhibernate=%s\nsleep=%s\n' "$session_id" "$locked" "$hibernate" "$sleep"
         ;;
     wait-locked)
         for ((attempt=0; attempt<100; attempt++)); do

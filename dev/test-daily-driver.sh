@@ -46,7 +46,12 @@ esac
 EOF
 cat > "$scratch/bin/busctl" <<'EOF'
 #!/usr/bin/env bash
-case "$*" in *' CanHibernate'*) printf 's "%s"\n' "${SILERE_TEST_HIBERNATE:-na}" ;; *) exit 1 ;; esac
+case "$*" in
+    *' CanHibernate'*) printf 's "%s"\n' "${SILERE_TEST_HIBERNATE:-na}" ;;
+    *' CanSuspendThenHibernate'*) printf 's "%s"\n' "${SILERE_TEST_THEN_HIBERNATE:-yes}" ;;
+    *' HandleLidSwitch'*) printf 's "%s"\n' "${SILERE_TEST_LID:-suspend}" ;;
+    *) exit 1 ;;
+esac
 EOF
 cat > "$scratch/bin/sleep" <<'EOF'
 #!/usr/bin/env bash
@@ -66,6 +71,9 @@ check bash "$ROOT/scripts/session.sh" status
 check grep -qx 'hibernate=no' <(bash "$ROOT/scripts/session.sh" status)
 check grep -qx 'hibernate=yes' <(SILERE_TEST_HIBERNATE=yes bash "$ROOT/scripts/session.sh" status)
 check grep -qx 'hibernate=no' <(SILERE_TEST_HIBERNATE=challenge bash "$ROOT/scripts/session.sh" status)
+check grep -qx 'sleep=suspend' <(bash "$ROOT/scripts/session.sh" status)
+check grep -qx 'sleep=suspend-then-hibernate' <(SILERE_TEST_LID=suspend-then-hibernate bash "$ROOT/scripts/session.sh" status)
+check grep -qx 'sleep=suspend' <(SILERE_TEST_LID=suspend-then-hibernate SILERE_TEST_THEN_HIBERNATE=na bash "$ROOT/scripts/session.sh" status)
 SILERE_TEST_LOCK_MODE=delayed bash "$ROOT/scripts/session.sh" wait-locked
 check test "$(cat "$SILERE_TEST_COUNT")" -ge 3
 if SILERE_TEST_LOCK_MODE=no bash "$ROOT/scripts/session.sh" wait-locked 2>/dev/null; then exit 1; fi

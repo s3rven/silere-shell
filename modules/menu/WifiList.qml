@@ -286,7 +286,9 @@ Item {
                         }
                         // an enterprise or WEP network can only join from a stored profile
                         if (_entry.modelData.profileOnly) {
-                            if (_entry.modelData.known) Network.connectWifi(_entry.modelData.ssid, "")
+                            // a refused password only comes right in the editor
+                            if (_entry.modelData.known && !(_entry._failed && Network.wifiErrorNeedsSecret))
+                                Network.connectWifi(_entry.modelData.ssid, "")
                             else root._openNetworkSettings()
                             return
                         }

@@ -11,6 +11,10 @@ Singleton {
     property bool lockStateKnown: false
     property bool locked: false
     property bool canHibernate: false
+    property bool _hibernatesLater: false
+    // what the lid does, where logind sleeps first and hibernates later
+    readonly property var sleepCommand: root._hibernatesLater && Settings.suspendCommand[0] === "systemctl"
+        ? ["systemctl", "suspend-then-hibernate"] : Settings.suspendCommand
     property bool busy: false
     property string lastError: ""
     readonly property bool _probeAvailable: SystemTools.ready && SystemTools.hasLoginctl && SystemTools.hasTimeout
@@ -155,6 +159,7 @@ Singleton {
                     && /(^|\n)locked=(yes|no)(\n|$)/.test(_statusOut.text)
                 root.locked = root.lockStateKnown && /(^|\n)locked=yes(\n|$)/.test(_statusOut.text)
                 root.canHibernate = root.lockStateKnown && /(^|\n)hibernate=yes(\n|$)/.test(_statusOut.text)
+                root._hibernatesLater = root.lockStateKnown && /(^|\n)sleep=suspend-then-hibernate(\n|$)/.test(_statusOut.text)
             }
             const refreshAgain = root._refreshPending || !current
             root._refreshPending = false
@@ -173,7 +178,7 @@ Singleton {
             }
             root.busy = false
             if (root.next.length > 0) Audio.pauseForSleep()
-            if (root.next === "sleep") SystemAlerts.runOrNotify(Settings.suspendCommand, "Sleep failed", true)
+            if (root.next === "sleep") SystemAlerts.runOrNotify(root.sleepCommand, "Sleep failed", true)
             else if (root.next === "hibernate") SystemAlerts.runOrNotify(Settings.hibernateCommand, "Hibernate failed", true)
             root.refresh()
         }
