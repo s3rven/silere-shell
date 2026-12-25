@@ -81,6 +81,7 @@ settings file carries its own `__version` and migrates separately.
   `~/.local/bin` on its PATH. They name the script in full now, as the binds in the scripting guide do.
 - An app that sends its id for its name, such as io.github.someone.Mail, goes by its launcher's name on cards and in
   history.
+- Choosing another account in the password dialog said "That password didn't work" before one was typed.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.

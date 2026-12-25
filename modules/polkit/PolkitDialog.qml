@@ -43,6 +43,8 @@ PanelWindow {
         win._actionId = String(win.flow.actionId || "")
         win._identities = win.flow.identities ?? []
         win._waiting = false
+        win._tried = false
+        win._refused = false
         win._revealed = false
         _pw.text = ""
         _pw.forceActiveFocus()
@@ -52,6 +54,9 @@ PanelWindow {
     onOpenChanged: if (!win.open) _pw.text = ""
     Component.onCompleted: win._take()
 
+    // a password was sent for the account shown, and it was refused
+    property bool _tried: false
+    property bool _refused: false
     readonly property var _identity: win.flow ? win.flow.selectedIdentity : null
     function identityName(identity): string {
         if (!identity) return ""
@@ -60,6 +65,9 @@ PanelWindow {
     function _nextIdentity(): void {
         if (!win.flow || win._identities.length < 2) return
         const at = win._identities.indexOf(win._identity)
+        // Quickshell ends the first account's session here and reports that as a refused password
+        win._tried = false
+        win._refused = false
         win.flow.selectedIdentity = win._identities[(at + 1) % win._identities.length]
         win._waiting = false
         _pw.text = ""
@@ -70,7 +78,10 @@ PanelWindow {
     function _submit(): void {
         if (!win._canType || _pw.text.length === 0) return
         win._waiting = true
-        win.flow.submit(_pw.text)
+        win._tried = true
+        win._refused = false
+        // pasted with its line break, a right password would be refused
+        win.flow.submit(_pw.text.replace(/[\r\n]+/g, ""))
         _pw.text = ""
     }
     function cancel(): void {
@@ -81,7 +92,8 @@ PanelWindow {
         target: win.flow
         function onAuthenticationFailed() {
             win._waiting = false
-            if (!ShellSettings.reduceMotion) _shake.restart()
+            win._refused = win._tried
+            if (win._refused && !ShellSettings.reduceMotion) _shake.restart()
             _pw.forceActiveFocus()
         }
         function onIsResponseRequiredChanged() {
@@ -102,10 +114,10 @@ PanelWindow {
         const extra = String(win.flow.supplementaryMessage || "").trim()
         if (extra.length > 0) return extra
         if (win._waiting) return "Checking…"
-        return win.flow.failed ? "That password didn't work. Try again." : ""
+        return win._refused ? "That password didn't work. Try again." : ""
     }
     readonly property bool _noteIsError: !!win.flow && !win._waiting
-        && (win.flow.supplementaryIsError || (win.flow.failed && String(win.flow.supplementaryMessage || "").length === 0))
+        && (win.flow.supplementaryIsError || (win._refused && String(win.flow.supplementaryMessage || "").length === 0))
 
     Rectangle {
         anchors.fill: parent
