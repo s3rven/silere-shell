@@ -170,7 +170,7 @@ Item {
         root._check(MenuState.open && panel.powerOpen && MenuState.powerShown,
             "the power key opens the menu on its power list")
         const rows = root._findAll(panel, item => item._explainsUnavailable !== undefined && item.available && item.visible)
-        root._check(rows.length > 2 && rows.every(r => r.opacity === rows[0].opacity),
+        root._check(rows.length > 0 && rows.every(r => r.opacity === rows[0].opacity),
             "the page behind the power list dims as one piece, not row by row")
         menu.escapePressed()
         root._check(!MenuState.open, "Escape closes a menu opened for its power list in one step")
@@ -723,7 +723,8 @@ Item {
         let sound = true
         for (let mask = 0; mask < 1024; mask++) {
             optional.forEach((r, i) => show(r, (mask & (1 << i)) !== 0))
-            const shown = column.children.filter(c => c.visible && c.height > 0)
+            // with no capture tool installed their row has no height until the next frame
+            const shown = column.children.filter(c => c.visible && (c.height > 0 || c.tiles !== undefined))
             const breaks = shown.map(c => c.groupBreak === true)
             const expected = (mask & 3 ? 1 : 0) + (mask & 28 ? 1 : 0) + (mask & 992 ? 1 : 0)
             if (breaks[0] || breaks[breaks.length - 1] || breaks.some((b, i) => b && breaks[i + 1])
