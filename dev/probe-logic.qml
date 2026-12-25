@@ -3253,6 +3253,7 @@ ShellRoot {
             "an alert repeated word for word shows once on its card, with how many times it came")
         const echo = [9114, 9115, 9116].map((id, i) => make(id, "Chat", "Sam", ["ok", "sure", "ok"][i]))
         const missedWas = { count: Notifications.missedCount, rows: Notifications.missedRows }
+        for (const n of echo) n.transient = false
         Notifications.list = echo.slice(0, 2).map((n, i) => ({ notification: n, id: n.id, time: i === 0 ? 1007 : Date.now() }))
         root._check(Notifications._foldThread(echo[2]) && Notifications.threadFor(9116).lines.join("|") === "ok|sure",
             "a conversation keeps an earlier line that a later one only happens to repeat")
@@ -3262,6 +3263,32 @@ ShellRoot {
         root._check(Notifications.missedCount === 2 && Notifications.missedRows.join() === "9115,9116"
                 && Notifications.forgetMissed(9115) && !Notifications.forgetMissed(9115) && Notifications.missedCount === 1,
             "a conversation's card missed while away counts each message that came then: " + Notifications.missedRows.join())
+        {
+            // an agent that says the same thing three times has one row in History, so it is one missed message
+            const same = [9121, 9122, 9123].map(id => make(id, "Agent", "Repeat", "Waiting for you"))
+            for (const n of same) n.transient = false
+            Notifications.missedCount = 0
+            Notifications.missedRows = []
+            for (const n of same) if (Notifications._archiveNotification(n, n.id, Date.now())) Notifications._noteMissed(n.id)
+            const silenced = [Notifications.missedCount, Notifications.missedRows.join()].join(":")
+            Notifications.missedCount = 0
+            Notifications.missedRows = []
+            Notifications.list = [{ notification: same[0], id: 9121, time: Date.now() }]
+            Notifications._foldThread(same[1])
+            Notifications._foldThread(same[2])
+            Notifications._noteMissedCard(9123)
+            Notifications.dismissObject(9123, same[2], true)
+            root._check(silenced === "1:9123" && Notifications.missedCount === 1 && Notifications.missedRows.join() === "9123",
+                "a message repeated word for word is missed once, as History shows it: " + [silenced, Notifications.missedCount].join(" "))
+            const track = make(9124, "Player", "Next song", "")
+            Notifications.missedCount = 0
+            Notifications.list = [{ notification: track, id: 9124, time: Date.now(), track: true }]
+            Notifications.noteMissedAway(9124)
+            Notifications._retireActive(null, () => true)
+            root._check(Notifications.missedCount === 0, "a track that played while you were away is nothing you missed")
+            for (let i = Notifications.historyCount - 1; i >= 0; i--)
+                if (["Sam", "Repeat"].indexOf(Notifications.historyModel.get(i).summary) >= 0) Notifications.removeFromHistory(i)
+        }
         Notifications.missedCount = missedWas.count
         Notifications.missedRows = missedWas.rows
         Notifications._dropState(["9113", "9116"])

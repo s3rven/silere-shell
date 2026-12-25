@@ -154,14 +154,16 @@ Singleton {
         return order
     }
 
-    // a card that came while you were away and was filed at idle, unread
+    // a card that came while you were away and was filed at idle, unread. A player's next track waits for nobody
     function noteMissedAway(id: int): void {
-        if (!MenuState.recentActive) root._noteMissedCard(id)
+        if (!MenuState.recentActive && !root.list.some(e => e.id === id && e.track)) root._noteMissedCard(id)
     }
     // a conversation's card stands for each message folded into it since the last input
     function _noteMissedCard(id: int): void {
         const left = Date.now() - (Idle.isIdle ? Idle.idleSeconds : Idle.quietSeconds) * 1000
-        for (const row of root.threadFor(id)?.rows ?? []) if (row.time > left) root._noteMissed(row.id)
+        // one repeated word for word has a single row, the latest
+        const kept = (root.threadFor(id)?.rows ?? []).filter(row => row.time > left && root._sessionRow(row.id))
+        for (const row of kept) root._noteMissed(row.id)
         root._noteMissed(id)
     }
 
@@ -194,6 +196,11 @@ Singleton {
         const apps = names.filter((name, i) => name.length > 0 && names.indexOf(name) === i)
         const parts = apps.slice(0, 2).map(app => SafeText.singleLineText(root.appLabel(app), 24) + " " + names.filter(n => n === app).length)
         return parts.concat(apps.length > 2 ? ["+" + (apps.length - 2)] : []).join(" · ")
+    }
+
+    function _sessionRow(id: int): bool {
+        for (let i = 0; i < _history.count; i++) if (_history.get(i).id === id && _history.get(i).sessionCurrent) return true
+        return false
     }
 
     // a silenced notification is missed unless its row lands on the History page in front of you;
@@ -330,6 +337,8 @@ Singleton {
             && r.webOrigin === e.webOrigin && r.urgency === e.urgency && r.summary === e.summary && r.body === e.body
         if (at > 0 && same(_history.get(at - 1))) return
         if (at < _history.count && same(_history.get(at))) {
+            // the count follows the row: one repeated three times is one new row in History
+            if (_history.get(at).sessionCurrent) root.forgetMissed(_history.get(at).id)
             _history.remove(at)
         }
         _history.insert(at, e)
@@ -721,7 +730,7 @@ Singleton {
     function togglePresentation(): void { root.presentationMode = !root.presentationMode }
     onScreenShareSilencedChanged: {
         // retire existing cards as well as incoming ones, including persistent cards and replies
-        if (root.screenShareSilenced) root._retireActiveNotifications()
+        if (root.screenShareSilenced) root._retireActive(null, e => !root.isSeen(e.id))
     }
     function allowsPopup(critical: bool, quiet: bool, fullscreen: bool,
                          privateScreen: bool, criticalBypass: bool): bool {
@@ -896,7 +905,7 @@ Singleton {
     // _onClosed archives nothing. Expired, not dismissed: a superseded message was not necessarily read
     function _replaceCards(olds, notification): void {
         root.list = root.list.filter(e => olds.indexOf(e) < 0).concat([{ notification: notification, id: notification.id,
-            time: root.timeFor(notification.id) }])
+            time: root.timeFor(notification.id), track: root._namesTrack(notification) }])
         for (const e of olds) {
             e.notification.expire()
             // the newer one marks its workspace itself
@@ -1063,7 +1072,7 @@ Singleton {
             if (e.notification) {
                 const archived = root._archiveNotification(e.notification, e.id,
                     root._times[e.id] ?? e.time ?? Date.now(), false)
-                if (missed && missed(e)
+                if (missed && !e.track && missed(e)
                         && root.missedOnArrival(archived, e.notification.transient, root.senderName(e.notification)))
                     root._noteMissedCard(e.id)
                 // untracking closes as dismissed by the user, which an app can take as read
@@ -1302,16 +1311,13 @@ Singleton {
             const critical = root.urgencyOf(n) === NotificationUrgency.Critical
             const always = root.alwaysShows(n)
             // expired, not dismissed: a sender may read a dismissal as the user having seen it
-            if (!root.allowsPopup(critical || always,
+            if (!ShellSettings.notifPopupEnabled || !root.allowsPopup(critical || always,
                     root.effectiveDnd, root.fullscreenSilenced || root.callSilenced,
                     root.screenShareSilenced, ShellSettings.notifCriticalBypass || always)) {
-                if (root.missedOnArrival(root._archiveNotification(n, n.id, Date.now()), n.transient, root.senderName(n))
+                // with popups off for good, a passing note was never going to be seen
+                if (root.missedOnArrival(root._archiveNotification(n, n.id, Date.now()),
+                            n.transient && ShellSettings.notifPopupEnabled, root.senderName(n))
                         && !root._namesTrack(n)) root._noteMissed(n.id)
-                n.expire()
-                return
-            }
-            if (!ShellSettings.notifPopupEnabled) {
-                root._archiveNotification(n, n.id, Date.now())
                 n.expire()
                 return
             }
