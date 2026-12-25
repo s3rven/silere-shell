@@ -710,7 +710,11 @@ FittedPopupWindow {
             Column {
                 id: _events
                 readonly property var entries: card._hasEvents ? CalendarEvents.eventsOn(card._pickedDate) : []
-                readonly property int countShown: entries.length > 4 ? 3 : entries.length
+                property bool all: false
+                readonly property int countShown: entries.length > 4 && !all ? 3 : entries.length
+                readonly property real _day: card._pickedDate.getTime()
+                on_DayChanged: all = false
+                Connections { target: CalendarState; function onOpenChanged() { _events.all = false } }
                 readonly property int lineH: Metrics.rowHeightFor(24)
                 visible: entries.length > 0
                 width: parent.width
@@ -757,13 +761,24 @@ FittedPopupWindow {
                         }
                     }
                 }
-                ShellText {
+                Item {
                     visible: _events.entries.length > _events.countShown
+                    width: parent.width
                     height: _events.lineH
-                    verticalAlignment: Text.AlignVCenter
-                    text: "and " + (_events.entries.length - _events.countShown) + " more"
-                    color: Theme.menuTextQuiet
-                    font.pixelSize: Settings.fontCaption
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Show all " + _events.entries.length + " events"
+                    Accessible.focusable: visible && CalendarState.open
+                    Accessible.onPressAction: _events.all = true
+                    KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
+                    HoverHandler { id: _moreH; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: _events.all = true }
+                    ShellText {
+                        height: parent.height
+                        verticalAlignment: Text.AlignVCenter
+                        text: "and " + (_events.entries.length - _events.countShown) + " more"
+                        color: _moreH.hovered ? Theme.text : Theme.menuTextDetail
+                        font.pixelSize: Settings.fontCaption
+                    }
                 }
             }
 

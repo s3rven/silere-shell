@@ -66,6 +66,7 @@ settings file carries its own `__version` and migrates separately.
   bar's microphone and `silere mic mute` now act on the one being recorded.
 - Bluetooth's line read "Not connected" while a device was connecting or after it failed, and "2 connected" with two.
   It names them now, with their charge.
+- A day with five events or more showed its three earliest in the calendar and no way to the rest. Click "and 3 more".
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification.
 - A second script mark set in the bar, or one cleared, pushed the widgets beside it across in one jump. Each mark now
