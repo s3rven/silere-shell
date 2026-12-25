@@ -33,7 +33,7 @@ Pill {
     function lowCharge(battery: int): bool {
         return battery >= 0 && battery <= SystemAlerts.btLowPct
     }
-    readonly property bool _batteryLow: root.lowCharge(root._battery)
+    readonly property bool _batteryLow: root._linked && root.lowCharge(Bluetooth.lowestBattery)
     glyphColor: root._batteryLow ? Theme.barWarning : root._linked ? Theme.barText : Theme.barSubtext
     textColor:  Theme.barSubtext
     animateText: false

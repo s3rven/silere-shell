@@ -181,11 +181,21 @@ Singleton {
     readonly property string statusText: {
         if (root.hardBlocked) return "Blocked"
         if (!root.enabled) return "Off"
-        if (root.connectedCount === 0) return "Not connected"
-        if (root.connectedCount > 1) return root.connectedCount + " connected"
-        return root.connectedBattery >= 0
-            ? root.connectedName + " · " + root.connectedBattery + "%"
-            : root.connectedName
+        if (root._pendingDevice) return (root._pendingKind === "pair" ? "Pairing " : "Connecting to ") + root.deviceLabel(root._pendingDevice)
+        const failed = root.connectedCount === 0 ? root.allDevices.find(d => d && d.address === root.errorAddr) : null
+        if (failed) return (root.errorKind === "pair" ? "Could not pair " : "Could not connect to ") + root.deviceLabel(failed)
+        return root.connectedText(root.allDevices)
+    }
+    function connectedText(devices): string {
+        const on = devices.filter(d => d && d.connected)
+        const gap = on.length > 1 ? " " : " · "
+        return on.length === 0 ? "Not connected"
+            : on.map(d => root.deviceLabel(d) + (root.batteryPercent(d) >= 0 ? gap + root.batteryPercent(d) + "%" : "")).join(", ")
+    }
+    // the emptiest connected device's charge, -1 when none reports one
+    readonly property int lowestBattery: {
+        const levels = root.allDevices.filter(d => d && d.connected).map(d => root.batteryPercent(d)).filter(level => level >= 0)
+        return levels.length > 0 ? Math.min(...levels) : -1
     }
 
     // PipeWire names a bluez node after the device address, with either separator and no

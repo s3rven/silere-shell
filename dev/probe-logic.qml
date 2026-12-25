@@ -3369,6 +3369,12 @@ ShellRoot {
             "a timed-out Bluetooth attempt releases its row even if the device still says connecting")
         root._check(!Bluetooth.deviceBusy(connecting, true, false),
             "a pairing row stays usable so it can be cancelled")
+        const charged = (name, battery, connected) => ({ name: name, connected: connected, batteryAvailable: battery >= 0, battery: battery / 100 })
+        root._check(Bluetooth.connectedText([charged("Headphones", 64, true), charged("Mouse", -1, true), charged("Speaker", 90, false)])
+                    === "Headphones 64%, Mouse"
+                && Bluetooth.connectedText([charged("Headphones", 64, true)]) === "Headphones · 64%"
+                && Bluetooth.connectedText([charged("Speaker", 90, false)]) === "Not connected",
+            "Bluetooth's line names every connected device with its charge")
         const dev = (name, paired, connected, pairing) => ({ address: "4E:5B:85:24:93:E7",
             deviceName: name, paired: paired, connected: connected, pairing: pairing })
         root._check(!Bluetooth.listed(dev("", false, false, false))
