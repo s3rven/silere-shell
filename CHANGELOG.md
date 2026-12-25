@@ -57,6 +57,8 @@ settings file carries its own `__version` and migrates separately.
 - One failed request took the weather off the bar for half an hour. It is asked for again after five minutes.
 - App name in the window title, and the title's menu, called a game run through Proton or gamescope "steam_app_0" or
   "gamescope". They go by the window's title now.
+- On a docked laptop with the lid closed, brightness read and moved the panel nobody could see. It is the monitor's now,
+  with External brightness on.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification.
 - A second script mark set in the bar, or one cleared, pushed the widgets beside it across in one jump. Each mark now

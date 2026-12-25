@@ -3349,6 +3349,12 @@ ShellRoot {
                 && names("amdgpu_bl2\traw\t65535\t1\nnvidia_0\traw\t100\t1\n") === "amdgpu_bl2|nvidia_0"
                 && names("acpi_video0\tfirmware\t15\nbad name\traw\t9\t0\nzero\traw\t0\t0\n") === "acpi_video0",
             "a backlight whose panel is disconnected is not offered unless every backlight is")
+        root._check(Brightness.parseDevices("amdgpu_bl1\traw\t255\t0\t1\n")[0].panel
+                && !Brightness.parseDevices("ddcci5\traw\t100\t0\t0\n")[0].panel
+                && Brightness.panelOffFor(true, ["DP-1"]) && !Brightness.panelOffFor(true, ["DP-1", "eDP-1"])
+                && !Brightness.panelOffFor(false, ["DP-1"]) && !Brightness.panelOffFor(true, [])
+                && !Brightness.panelOffFor(true, ["WAYLAND-1"]),
+            "with the lid closed on a docked laptop, brightness is the monitor's, never the hidden panel's")
     }
 
     function _checkBluetoothRowRelease(): void {

@@ -15,7 +15,14 @@ Singleton {
     property bool ready:            false
     readonly property bool toolAvailable:  SystemTools.hasBrightnessctl
     readonly property bool controllable: toolAvailable && ready
-        && maxBrightness > 0 && _device.length > 0
+        && maxBrightness > 0 && _device.length > 0 && !root.panelOff
+    // docked with the lid closed the backlight still answers, and every reading and key went to a panel nobody can see
+    readonly property bool panelOff: root.panelOffFor(root.devices.find(d => d.name === root._device)?.panel ?? false,
+        Quickshell.screens.map(s => s.name))
+    function panelOffFor(panel: bool, screens): bool {
+        return panel && !screens.some(name => Monitors.builtIn(name))
+            && screens.some(name => /^(DP|HDMI|DVI|VGA)-/i.test(name))
+    }
     // brightnessctl needs its udev rule or video-group membership to write sysfs; without
     // it the write fails, refresh() snaps the value back, and nothing else says why
     property string lastError: ""
@@ -246,7 +253,7 @@ Singleton {
             const p = line.split("\t")
             const max = p.length >= 3 ? Number(p[2]) : 0
             if (p.length >= 3 && /^[A-Za-z0-9_.:+@-]+$/.test(p[0]) && isFinite(max) && max > 0)
-                all.push({ name: p[0], type: p[1], max: max, dark: p[3] === "1" })
+                all.push({ name: p[0], type: p[1], max: max, dark: p[3] === "1", panel: p[4] === "1" })
         }
         const lit = all.filter(d => !d.dark)
         return lit.length > 0 ? lit : all
@@ -258,21 +265,22 @@ Singleton {
         command: ["bash", "-c",
             "for d in /sys/class/backlight/*; do " +
             "  [ -d \"$d\" ] || continue; " +
-            "  n=${d##*/}; t=; m=; dark=0; " +
+            "  n=${d##*/}; t=; m=; dark=0; panel=0; " +
             "  IFS= read -r t < \"$d/type\" 2>/dev/null || t=; " +
             "  IFS= read -r m < \"$d/max_brightness\" 2>/dev/null || m=; " +
             "  case $m in ''|*[!0-9]*) continue;; esac; " +
             "  [ \"$m\" -gt 0 ] || continue; " +
             "  p=$(readlink -f \"$d/device\" 2>/dev/null); " +
             "  case ${p##*/} in " +
-            "    card*-*) s=; IFS= read -r s < \"$p/status\" 2>/dev/null; [ \"$s\" = disconnected ] && dark=1;; " +
+            "    card*-*) s=; IFS= read -r s < \"$p/status\" 2>/dev/null; [ \"$s\" = disconnected ] && dark=1; " +
+            "      case ${p##*/} in *-eDP-*|*-LVDS-*|*-DSI-*) panel=1;; esac;; " +
             "    *) seen=0; on=0; " +
             "      for s in \"$p\"/drm/card*/card*-eDP-*/status \"$p\"/drm/card*/card*-LVDS-*/status \"$p\"/drm/card*/card*-DSI-*/status; do " +
             "        [ -r \"$s\" ] || continue; seen=1; v=; IFS= read -r v < \"$s\"; [ \"$v\" = disconnected ] || on=1; " +
             "      done; " +
-            "      [ $seen = 1 ] && [ $on = 0 ] && dark=1;; " +
+            "      panel=$on; [ $seen = 1 ] && [ $on = 0 ] && dark=1;; " +
             "  esac; " +
-            "  printf '%s\\t%s\\t%s\\t%s\\n' \"$n\" \"$t\" \"$m\" \"$dark\"; " +
+            "  printf '%s\\t%s\\t%s\\t%s\\t%s\\n' \"$n\" \"$t\" \"$m\" \"$dark\" \"$panel\"; " +
             "done"]
         stdout: StdioCollector { id: _listOut }
         onExited: (code) => {

@@ -15,6 +15,8 @@ Singleton {
     function _none(asked: bool): string {
         if (DisplayBrightness.available && (asked || DisplayBrightness.scanning))
             return "error: still looking for monitors over DDC/CI; try again in a moment"
+        if (!ShellSettings.ddcBrightnessEnabled && Brightness.panelOff)
+            return "error: the built-in display is off, and External brightness is too: Settings › System › Devices turns it on"
         if (!ShellSettings.ddcBrightnessEnabled)
             return "error: no brightness control: no backlight, and External brightness is off"
         return DisplayBrightness.supported
