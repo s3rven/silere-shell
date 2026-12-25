@@ -124,7 +124,7 @@ _inner() {
     child_pid=$!
     local _
     for _ in $(seq 1 200); do
-        socket="$(find "$XDG_RUNTIME_DIR" -maxdepth 1 -type s -name 'wayland-*' -print -quit)"
+        socket="$(find "$XDG_RUNTIME_DIR" -maxdepth 1 -type s -name 'wayland-*' ! -name '*-restricted' -print -quit)"
         [ -z "$socket" ] || break
         kill -0 "$child_pid" 2>/dev/null || break
         sleep 0.1

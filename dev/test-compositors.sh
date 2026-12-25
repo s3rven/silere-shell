@@ -63,7 +63,7 @@ EOF
     if [ -n "$child_pid" ]; then
         child_socket=""
         for _ in $(seq 1 200); do
-            child_socket="$(find "$XDG_RUNTIME_DIR" -maxdepth 1 -type s -name 'wayland-*' -print -quit)"
+            child_socket="$(find "$XDG_RUNTIME_DIR" -maxdepth 1 -type s -name 'wayland-*' ! -name '*-restricted' -print -quit)"
             [ -z "$child_socket" ] || break
             kill -0 "$child_pid" 2>/dev/null || break
             sleep 0.1
