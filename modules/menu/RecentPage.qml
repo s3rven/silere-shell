@@ -854,9 +854,12 @@ PageShell {
                         const c = (modelData.sessionCurrent ? NotificationSources.windowOf(modelData.id) : null)
                             ?? WindowActions.likelySource({ appName: modelData.appName, desktopEntry: modelData.desktopEntry,
                                 summary: modelData.summary })
-                        if (!c) return
+                        // closed to the tray: a second start is how such an app is asked for its window
+                        const entry = c ? null : DesktopEntries.byId(String(modelData.desktopEntry || "").replace(/\.desktop$/i, ""))
+                        if (!c && (!entry || entry.runInTerminal || entry.command.length === 0)) return
                         MenuState.close()
-                        Compositor.focusToplevel(c)
+                        if (c) Compositor.focusToplevel(c)
+                        else Compositor.launch(entry.command)
                     }
 
                     function removeSelf(): void {
