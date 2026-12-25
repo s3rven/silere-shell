@@ -387,10 +387,11 @@ Singleton {
     }
 
     // the pointer on the stack: a new card waits for it to leave, two seconds at most (a pointer parked in the corner),
-    // rather than pushing the card about to be clicked out from under it. A critical one never waits
+    // rather than pushing the card about to be clicked out from under it. A critical one never waits, nor one that takes
+    // another's place (seen on arrival), as each press of a volume key does
     function heldPopups(live, shown): var {
         return Array.from(live || []).filter(n => (shown || []).indexOf(n) >= 0
-            || root.urgencyOf(n) === NotificationUrgency.Critical)
+            || root.urgencyOf(n) === NotificationUrgency.Critical || root.isSeen(n.id))
     }
     readonly property Timer _arrivalHoldTimer: Timer {
         id: _arrivalHold

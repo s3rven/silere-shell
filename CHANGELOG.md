@@ -131,6 +131,8 @@ settings file carries its own `__version` and migrates separately.
   another panel was open.
 - A reminder or critical alert still on screen when Silere restarted or the computer shut down was lost. It is now in
   History.
+- With the pointer resting on the notifications, a volume or brightness script's card disappeared for two seconds at
+  each press.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.
