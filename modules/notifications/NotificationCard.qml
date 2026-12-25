@@ -68,8 +68,16 @@ Item {
         return out
     }
 
+    // unless the sender brings a button for it, as a phone does through KDE Connect
+    readonly property string loginCode: {
+        const code = Notifications.loginCode(card.titleText + "\n" + card.bodyText)
+        return card.actionList.some(a => card._actionText(a).replace(/\D/g, "") === code) ? "" : code
+    }
     // the buttons a card draws: its own first, then the sender's
-    readonly property var _buttons: (card.hasInlineReply ? [{ text: "Reply", run: () => card.beginReply() }] : []).concat(card.actionList)
+    readonly property var _buttons: (card.loginCode.length > 0 ? [{ text: "Copy " + card.loginCode, run: () => {
+        Quickshell.clipboardText = card.loginCode
+        card.dismiss()
+    } }] : []).concat(card.hasInlineReply ? [{ text: "Reply", run: () => card.beginReply() }] : [], card.actionList)
 
     readonly property string appIconSource: {
         void Notifications.entriesTick

@@ -81,3 +81,22 @@ function plainText(source) {
     out.push(inlineText(pending.join("")))
     return out.join("")
 }
+
+const codeWord = "(?:passcode|code|otp|pin|kood|koodi|kod|kode|código|codigo|codice|код)(?![a-z\\u00c0-\\u04ff])"
+const codeDigits = "(\\d{3}[ -]\\d{3}|\\d{4,8})"
+const codeAfter = new RegExp("(^|[^a-z\\u00c0-\\u04ff])" + codeWord + "([^0-9]{0,40}(?:[\\s:=\"'(]|\\b[a-z]{1,3}-))" + codeDigits
+    // part of a longer number, or counting something: "12345 tokens"
+    + "(?![\\w%]|[.,:/-]\\d|[ \\t]+(?!(?:is|as|to|for|and|or|on|expires|valid)\\b)\\w)", "i")
+const codeBefore = new RegExp("(?:^|[\\s\"'(]|\\b[a-z]{1,3}-)" + codeDigits
+    + " (?:is|as|on|ist|als|es|est|är|er) (?:your|the|sinu|teie|dein|ihr|din|su|tu|votre|ton)\\b[^0-9\\n]{0,40}[^a-z\\u00c0-\\u04ff]" + codeWord, "i")
+
+// the login code a message carries, digits only, or "". It has to be called one: an error code, an order number or a
+// year is not, and neither is a number that merely stands near the word
+function loginCode(text) {
+    const source = String(text ?? "")
+    const after = codeAfter.exec(source)
+    const named = after && !/(?:error|exit|status|promo|discount|coupon|zip|postal|area|country|qr)\W*$/i.test(
+        source.slice(0, after.index + after[1].length))
+    const code = named ? after[3] : (codeBefore.exec(source) ?? [])[1] ?? ""
+    return /^(?:19|20)\d\d$/.test(code) ? "" : code.replace(/\D/g, "")
+}

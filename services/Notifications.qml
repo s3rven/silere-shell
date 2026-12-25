@@ -1119,6 +1119,8 @@ Singleton {
         return root._boundedPlainText(plain, limit)
     }
 
+    function loginCode(text: string): string { return NotificationText.loginCode(text) }
+
     // any other file a sender names, a browser's site icon in its temp folder or a screenshot tool's shot, shows as
     // Silere's own copy, as a player's local cover does. One copy per notification: a tool may write each new image
     // over the last
