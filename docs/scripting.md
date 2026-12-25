@@ -274,9 +274,9 @@ Six ids differ from their labels:
 | Overview | `updates` |
 
 `maintenance`, `diagnostics` and `system` also open System › Overview. Names match without case, spaces or
-punctuation, so `show-order` works. An unknown one falls back to `theme`, so an out-of-date keybind still opens
-Settings. `silere menu notifications` opens the menu's Notifications tab; the Settings page of that name is
-`silere menu popups`.
+punctuation, so `show-order` works. A group's name, such as `bar`, opens its first page. An unknown one falls back to
+`theme`, so an out-of-date keybind still opens Settings. `silere menu notifications` opens the menu's Notifications
+tab; the Settings page of that name is `silere menu popups`.
 
 ### Diagnostics
 

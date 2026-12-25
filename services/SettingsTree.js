@@ -70,5 +70,8 @@ function ipcSection(name) {
         for (var c = 0; c < kids.length; c++)
             if (foldName(kids[c].label) === fold) return kids[c].section
     }
+    // a group's name, such as bar, opens its first page
+    for (var n = 0; n < tree.length; n++)
+        if (foldName(tree[n].label) === fold && tree[n].children) return tree[n].children[0].section
     return name
 }

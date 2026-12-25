@@ -10076,6 +10076,10 @@ ShellRoot {
                 && SettingsTree.ipcSection("show-order") === "widgets"
                 && SettingsTree.ipcSection("layout") === "surface",
             "ipc accepts the page labels the rail shows")
+        root._check(SettingsTree.ipcSection("bar") === "surface"
+                && SettingsTree.ipcSection("Appearance") === "theme"
+                && SettingsTree.ipcSection("feedback") === "popups",
+            "a group's name typed over ipc opens its first page, unless a page has that name")
         root._check(SettingsTree.ipcSection("Diagnostics") === "updates"
                 && SettingsTree.ipcSection("maintenance") === "updates"
                 && SettingsTree.ipcSection("Overview") === "updates"
