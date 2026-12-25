@@ -15240,7 +15240,8 @@ ShellRoot {
             "script indicators keep their place when updated, refuse bad names, empty glyphs and words, and stop at six")
         Indicators.items = []
         const strip = indicatorsWidgetFactory.createObject(barFixtureHost)
-        const pills = () => strip.children.filter(c => c.modelData !== undefined)
+        // a cleared mark's pill stays, not shown, until it has folded
+        const pills = () => strip.children.filter(c => c.modelData !== undefined && c.show)
         Indicators.set("timer", "󰔟", "24:59")
         const timerPill = pills()[0]
         Indicators.set("timer", "󰔟", "24:58")
@@ -15249,6 +15250,15 @@ ShellRoot {
         Indicators.clear("timer")
         root._check(kept && pills().length === 1 && pills()[0].modelData === "vpn" && pills()[0].glyph === "󰦝",
             "an indicator's new text keeps its pill, which a script updating every second rebuilt each time")
+        const vpnPill = pills()[0]
+        Indicators.set("late", "󰔟", "Late")
+        const beside = pills().length === 2 && pills()[0] === vpnPill
+        const latePill = pills()[1]
+        Indicators.clear("late")
+        const folding = pills().length === 1 && latePill.text === "Late" && latePill.collapsed
+        for (let i = 0; i < 40 && strip.children.indexOf(latePill) >= 0; i++) discoveryClock.wait(50)
+        root._check(beside && folding && strip.children.indexOf(latePill) < 0 && pills()[0] === vpnPill,
+            "a mark coming or going leaves the others' pills alone, and a cleared one folds as it last stood, then goes")
         const calm = Qt.colorEqual(pills()[0].glyphColor, Theme.barSubtext)
         Indicators.set("vpn", "󰦝", "", true)
         const warned = pills().length === 1 && Qt.colorEqual(pills()[0].glyphColor, Theme.barWarning)

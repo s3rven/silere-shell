@@ -43,6 +43,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- A second script mark set in the bar, or one cleared, pushed the widgets beside it across in one jump. Each mark now
+  folds in and out as other widgets do.
 - After a kernel update and before the restart, Arch has no module left to encrypt Wi-Fi with, and every join failed as
   "Wrong password"; retyping it replaced the right one. The list now says "Restart first" and leaves the password alone.
 - A saved Wi-Fi network whose password was refused opens its password field at once; it took another click.
