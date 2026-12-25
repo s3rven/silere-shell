@@ -31,7 +31,8 @@ Singleton {
     }
 
     // a backlight that moves with nobody at the keyboard, or as they come back, is an idle daemon's dim or restore
-    readonly property bool unattended: _unattended.isIdle || root._returned.running
+    readonly property bool away: _unattended.isIdle
+    readonly property bool unattended: root.away || root._returned.running
     IdleMonitor {
         id: _unattended
         timeout: 30

@@ -1630,10 +1630,12 @@ ShellRoot {
         Idle._returned.stop()
         const attended = shown(60)
         Idle._returned.restart()
-        const returning = shown(30)
+        const firstKey = shown(65)
+        OsdBarState._movedAway = true
+        const restored = shown(30)
         Idle._returned.stop()
-        root._check(attended && !returning && shown(40),
-            "a backlight restored as the user comes back shows no OSD, one changed while they are here does")
+        root._check(attended && firstKey && !restored && shown(40),
+            "a backlight restored as the user comes back shows no OSD, the first brightness key after a pause does")
         OsdBarState._clearEntries()
         Brightness._device = was.device
         Brightness.maxBrightness = was.max

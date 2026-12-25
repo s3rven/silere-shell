@@ -409,11 +409,14 @@ Singleton {
         }
     }
 
+    // a level that moved with nobody there is the idle daemon's dim, and its next change the restore
+    property bool _movedAway: false
     Connections {
         target: Brightness
         // the startup read lands before ready flips, so ready alone keeps it quiet
         function onPctChanged() {
-            if (Brightness.controllable && !Idle.unattended)
+            root._movedAway = Idle.away || (root._movedAway && Idle.unattended)
+            if (Brightness.controllable && !root._movedAway)
                 root.show("brightness", Brightness.icon, Brightness.pct, Brightness.label, false)
         }
     }
