@@ -349,13 +349,15 @@ Singleton {
     readonly property int playbackCount: playbackStreams.length
     readonly property int captureCount: captureStreams.length
     readonly property bool micActive: captureCount > 0
+    // not an output's monitor, nor an effects program's own node, which has no mute and is fed by the default
+    function isMicrophone(node): bool { return !!node && !node.isStream && root._isType(node, PwNodeType.AudioSource) }
     // an app pinned to another microphone is heard through that one, whatever the default's mute says; before its link
     // shows, the default decides
     function streamHeard(stream, links, defaultMuted: bool): bool {
         let linked = false
         for (let i = 0; i < links.length; i++) {
             const l = links[i]
-            if (!l || l.target !== stream || !l.source || l.source.isStream) continue
+            if (!l || l.target !== stream || !root.isMicrophone(l.source)) continue
             linked = true
             if (!(l.source.audio && l.source.audio.muted)) return true
         }
@@ -367,7 +369,7 @@ Singleton {
     function recordedMics(streams, links): var {
         const out = []
         for (const l of links)
-            if (l && l.source && !l.source.isStream && streams.indexOf(l.target) >= 0 && out.indexOf(l.source) < 0) out.push(l.source)
+            if (l && root.isMicrophone(l.source) && streams.indexOf(l.target) >= 0 && out.indexOf(l.source) < 0) out.push(l.source)
         return out
     }
     readonly property bool micSilent: root.micActive ? !root.micHeard : root.micMuted

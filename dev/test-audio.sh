@@ -262,7 +262,19 @@ expect "the default's own mute names the microphone the call goes on hearing" 'o
 timeout 4 wpctl set-mute "$id" 0
 _probe_stop "$call_pid"
 expect "the call ends" 'mic=0$'
-checks=$((checks + 2))
+# EasyEffects hands an app its own node, which has no mute Silere can reach; the microphone behind it does
+add_node lab-effects Audio/Source/Virtual
+wait_node lab-effects
+pw-record --target lab-effects -P '{ node.name = lab-call }' "$scratch/call.wav" > /dev/null 2>&1 &
+call_pid=$!
+expect "a call through an effects program is an app listening" 'mic=1$'
+said="$(mic_mute)"
+[[ "$said" = muted ]] && muted_in lab-mic || fail "muting a call behind an effects program said '$said': default $(level_of lab-mic)"
+said="$(mic_mute)"
+[[ "$said" = unmuted ]] && ! muted_in lab-mic || fail "unmuting it said '$said': default $(level_of lab-mic)"
+_probe_stop "$call_pid"
+expect "that call ends too" 'mic=0$'
+checks=$((checks + 4))
 
 expect "the OSD times out" 'osd=none'
 # the spare goes first: losing the default with a spare around is a device change, and rightly named on the OSD

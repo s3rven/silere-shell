@@ -7,6 +7,7 @@ import Quickshell.Io
 import Quickshell.Bluetooth as Bt
 import Quickshell.Networking as Net
 import Quickshell.Services.Mpris as Mp
+import Quickshell.Services.Pipewire as Pw
 import Quickshell.Services.Notifications
 import Quickshell.Services.SystemTray as St
 import Quickshell.Services.UPower as Up
@@ -3188,7 +3189,11 @@ ShellRoot {
         let foldedIn = []
         const watch = ids => { foldedIn = ids }
         Notifications.threadFoldedInPlace.connect(watch)
+        const waitingWas = NotificationSources._waiting
+        NotificationSources._waiting = [9101, 9102]
         const folded = Notifications._foldThread(a3)
+        root._check(NotificationSources._waiting.join() === "9102", "a message folded into a newer one's card leaves the mark to that one")
+        NotificationSources._waiting = waitingWas
         const thread = Notifications.threadFor(a3.id)
         root._check(folded && Notifications.list.length === 1 && Notifications.list[0].id === 9102
                 && !a1.tracked && !a2.tracked && mail.tracked
@@ -4487,9 +4492,9 @@ ShellRoot {
         ShellSettings.clock12h = true
         const twelve = [DateTime.retimed("17:00-18:30"), DateTime.retimed("5:00 PM"), DateTime.retimed("All day")].join("|")
         ShellSettings.clock12h = false
-        const twentyFour = [DateTime.retimed("5:00 PM-6:30 PM"), DateTime.retimed("12:15 AM"), DateTime.retimed("17:00")].join("|")
+        const twentyFour = [DateTime.retimed("5:00 PM-6:30 PM"), DateTime.retimed("12:15 AM"), DateTime.retimed("17:00"), DateTime.retimed("05:00PM")].join("|")
         ShellSettings.clock12h = clock12Was
-        root._check(twelve === "5:00 PM-6:30 PM|5:00 PM|All day" && twentyFour === "17:00-18:30|00:15|17:00",
+        root._check(twelve === "5:00 PM-6:30 PM|5:00 PM|All day" && twentyFour === "17:00-18:30|00:15|17:00|17:00",
             "an event's time follows the 12 or 24-hour clock, however khal wrote it: " + twelve + " " + twentyFour)
         const days = Khal.parseList("\x1e14.12.2026\n18:00-19:00\x1fDinner with Sam\x1fFalse\n"
             + "\x1e16.12.2026\n\x1fBirthday of Alex\x1fTrue\n"
@@ -15304,12 +15309,15 @@ ShellRoot {
                 && Object.keys(AudioPorts.deadAmong(ports, laptop)).join() === "hdmi1"
                 && Object.keys(AudioPorts.deadAmong([], laptop)).length === 0,
             "an output whose every port is empty is left out, the one in use, a card with no answer and a virtual one stay")
-        const capStream = { isStream: true }, mutedMic = { isStream: false, audio: { muted: true } }
-        const liveMic = { isStream: false, audio: { muted: false } }
+        const capStream = { isStream: true }, mutedMic = { isStream: false, type: Pw.PwNodeType.AudioSource, audio: { muted: true } }
+        const liveMic = { isStream: false, type: Pw.PwNodeType.AudioSource, audio: { muted: false } }
+        const effects = { isStream: false, type: Pw.PwNodeType.Untracked, audio: null }, monitor = { isStream: false, type: Pw.PwNodeType.AudioSink, audio: { muted: false } }
         const micLinks = [{ source: liveMic, target: capStream }, { source: mutedMic, target: { isStream: true } }, { source: liveMic, target: capStream }, null]
         root._check(Audio.recordedMics([capStream], micLinks).length === 1 && Audio.recordedMics([capStream], micLinks)[0] === liveMic
-                && Audio.recordedMics([], micLinks).length === 0,
-            "the mute key acts on the microphones being recorded, each once, and leaves the others alone")
+                && Audio.recordedMics([], micLinks).length === 0
+                && Audio.recordedMics([capStream], [{ source: effects, target: capStream }, { source: monitor, target: capStream }]).length === 0
+                && !Audio.streamHeard(capStream, [{ source: effects, target: capStream }], true),
+            "the mute key acts on the microphones being recorded, each once, never on an output or an effects program's node")
         root._check(Audio.streamHeard(capStream, [{ source: liveMic, target: capStream }], true)
                 && !Audio.streamHeard(capStream, [{ source: mutedMic, target: capStream }], false)
                 && Audio.streamHeard(capStream, [], false) && !Audio.streamHeard(capStream, [], true),
