@@ -201,6 +201,9 @@ Item {
             else root._queueAutoCompact()
         }
         function onShowWindowTitleChanged() { root._queueAutoCompact() }
+        // these take more off the loose bar than off the tight one that is being measured
+        function onBarSpacingChanged() { root._orderChanged() }
+        function onWsShowAppIconsChanged() { root._orderChanged() }
     }
 
     // widgets bind height to root.height, not a forced-height Loader - Loader resize-to-fit mis-centres the diamond

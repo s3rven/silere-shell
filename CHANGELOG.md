@@ -121,6 +121,7 @@ settings file carries its own `__version` and migrates separately.
 - On Hyprland, opening a notification or the playing track could raise another window of the same app: titles were
   matched as they were when the window opened.
 - On niri with two monitors, an open menu closed when the focus came back to its monitor.
+- A bar that had tightened itself stayed tight after its widget gap was made smaller.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification, and starts an app that
   is closed to the tray.
