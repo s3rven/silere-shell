@@ -4721,9 +4721,10 @@ ShellRoot {
             Weather._triedAt = Date.now() - 60000
             Weather._barTick()
             const barWaits = !Weather.loading && !lookup.running
-            Weather.request(false)
-            root._check(barWaits && Date.now() - Weather._triedAt < 5000,
-                "the bar waits out a failed weather lookup, and every attempt is timed for that wait")
+            Weather._place = { lat: 0, lon: 0, name: "Probe", zone: "Etc/UTC", offset: new Date().getTimezoneOffset() }
+            Weather._barTick()
+            root._check(barWaits && Weather.loading && Date.now() - Weather._triedAt < 5000,
+                "the bar waits out a time zone with no city, and asks again at the next tick after a network failure")
             root._check(Weather.loading && lookup.running,
                 "reopening after a failed refresh retries even when its previous reading is inside the cache lifetime")
             ShellSettings.weatherEnabled = false

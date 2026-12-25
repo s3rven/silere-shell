@@ -317,10 +317,11 @@ Singleton {
         triggeredOnStart: true
         onTriggered: root._barTick()
     }
-    // a failure waits as long as an answer would: a time zone with no city fails the same way every time
+    // a time zone with no city fails the same way every time, so that failure waits as long as an answer would; a
+    // network that stalled is worth the next tick
     function _barTick(): void {
         const age = Date.now() - root._triedAt
-        if (!root.failed || age < 0 || age >= root.maxAgeMs) root.request(false)
+        if (!root.failed || root._place || age < 0 || age >= root.maxAgeMs) root.request(false)
     }
     // offline is the common failure, and it ends with the connection or a sign-in page clearing, not on the next tick.
     // A wake from suspend reconnects too, holding a reading from before the sleep that the bar's monotonic timer would

@@ -54,6 +54,7 @@ settings file carries its own `__version` and migrates separately.
 
 - The media widget left the bar while music played, once a player chosen under Now Playing › Players was paused.
 - A video file with no title tag showed as "VLC media player". It goes by its file name now.
+- One failed request took the weather off the bar for half an hour. It is asked for again after five minutes.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification.
 - A second script mark set in the bar, or one cleared, pushed the widgets beside it across in one jump. Each mark now
