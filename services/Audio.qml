@@ -521,6 +521,22 @@ Singleton {
             app || node.description || node.nickname || node.name || "App", 256)
     }
 
+    // the names a player and its sound can share: spotify, vlc, firefox. Browsers and packages dress them up
+    // (org.mpris.MediaPlayer2.firefox.instance_1_42, firefox-bin, org.videolan.VLC, .spotify-wrapped)
+    function plainNames(values): var {
+        return values.map(v => String(v ?? "").toLowerCase().replace(/^org\.mpris\.mediaplayer2\.([^.]+).*$/, "$1")
+            .replace(/\.desktop$/, "").replace(/^.*[./](?=[^./]{3,}$)/, "").replace(/^\.|-(bin|wrapped|stable)$/g, "")).filter(v => v.length > 1)
+    }
+    // every stream of the player's app, a browser's other tabs with it: nothing says which one a tab's player is
+    function playerStreams(player, streams): var {
+        const names = player ? root.plainNames([player.dbusName, player.desktopEntry]) : []
+        return names.length === 0 ? [] : streams.filter(n => {
+            const p = n && n.properties || {}
+            return root.plainNames([p["application.process.binary"], p["application.name"], p["application.id"],
+                p["pipewire.access.portal.app_id"]]).some(name => names.indexOf(name) >= 0)
+        })
+    }
+
     // DesktopEntries answers null until its first scan lands; reading this reruns a lookup then
     property int _entriesRevision: 0
     Connections {

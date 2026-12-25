@@ -216,6 +216,9 @@ and Page Down for 50 seconds, and Home or End for the start or end. Click the tr
 left instead. With several players open, choose one under Players to keep it for the session, or Automatic to
 follow playback.
 
+The slider under the controls is the playing app's own volume; the computer's stays as it is. It is missing for a player
+whose sound Silere cannot find, such as one on your phone.
+
 A track you pause from the bar, Now Playing or `silere media play-pause` stays on the bar until you play again or step away; one paused
 elsewhere folds away after 15 seconds. When Bluetooth or USB headphones disconnect or run flat, Silere pauses
 the player instead of letting it carry on through the speakers, and that track stays on the bar too; switching

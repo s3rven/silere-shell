@@ -9,6 +9,7 @@ Item {
     property string accessibleName: ""
     property bool   available: false
     property bool   lit: false
+    property int    glyphSize: Settings.fontSize + 9
     readonly property bool interactive: root.enabled && root.visible && root.available
 
     signal triggered()
@@ -48,7 +49,7 @@ Item {
         text: root.glyph
         color: root.lit ? (_hover.hovered || _tap.pressed ? Theme.mix(Theme.accentInk, Theme.text, 0.35) : Theme.accentInk)
             : _hover.hovered || _tap.pressed ? Theme.withAlpha(Theme.text, 0.92) : Theme.withAlpha(Theme.text, 0.55)
-        font.pixelSize: Settings.fontSize + 9
+        font.pixelSize: root.glyphSize
         ColorFade on color {}
     }
 }

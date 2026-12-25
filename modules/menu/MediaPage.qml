@@ -122,6 +122,7 @@ PageShell {
     property int viewportHeight: root._pageLoader?.viewportHeight ?? 0
     readonly property real _coverSide: {
         const above = _header.height + 12 + 14 + _titleCol.implicitHeight + 15 + (_seek.visible ? 28 : 0) + 52
+            + (_volume.visible ? _volume.height + 8 : 0)
         return root.viewportHeight <= 0 ? _col.width
             : Math.min(_col.width, Math.max(96, Metrics.snap4Down(root.viewportHeight - above)))
     }
@@ -622,6 +623,75 @@ PageShell {
                 }
             }
         }
+
+        // the playing app's own level, not the computer's: Home has that one
+        Item {
+            id: _volume
+            readonly property var _streams: root.active && MenuState.mediaActive ? Audio.playerStreams(Media.player, Audio.playbackStreams) : []
+            readonly property string _app: Media.player ? Media.player.dbusName : ""
+            // an app can drop its stream on a pause: the row stays, dimmed, so the cover above does not jump
+            property string _seenFor: ""
+            property real _held: 0
+            readonly property bool _live: _volCtl.ready
+            on_LiveChanged: if (_volume._live) _volume._seenFor = _volume._app
+            visible: _volume._live || (_volume._seenFor.length > 0 && _volume._seenFor === _volume._app)
+            enabled: _volume._live
+            x: 4
+            width: parent.width - 8
+            height: 28
+            function _set(v: real): void {
+                _volCtl.setVolume(v)
+                for (const n of _volume._streams.slice(1)) if (n.audio) n.audio.volume = v
+            }
+            function _toggleMute(): void {
+                const muted = !_volCtl.muted
+                _volCtl.toggleMute()
+                for (const n of _volume._streams.slice(1)) if (n.audio) n.audio.muted = muted
+            }
+            PwVolumeControl {
+                id: _volCtl
+                node: _volume._streams[0] ?? null
+                onUiVolumeChanged: if (_volCtl.ready) _volume._held = _volCtl.uiVolume
+            }
+
+            MediaButton {
+                width: _seek._timeW
+                height: 28
+                available: true
+                glyphSize: Settings.iconSize + 2
+                glyph: _volCtl.muted ? "󰝟" : "󰕾"
+                accessibleName: (_volCtl.muted ? "Unmute " : "Mute ") + (Media.sourceLabel || "the player")
+                onTriggered: _volume._toggleMute()
+            }
+            SliderTrack {
+                anchors {
+                    left: parent.left; leftMargin: _seek._timeW + 10
+                    right: parent.right; rightMargin: _seek._timeW + 10
+                    verticalCenter: parent.verticalCenter
+                }
+                min: 0; max: 1; step: 0
+                nudgeStep: _volCtl.stepPct
+                value: _volume._held
+                railHeight: 4
+                thumbWidth: 12; thumbHeight: 12
+                hitPad: 8
+                opacity: _volume._live ? 1 : Theme.disabledOpacity
+                wheelKey: "playervolume"
+                interactionKey: _volume._app
+                accessibleName: (Media.sourceLabel || "Player") + " volume"
+                accessibleValueText: _volText.text
+                onChanged: v => _volume._set(v)
+            }
+            ShellText {
+                id: _volText
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                text: Math.round(_volume._held * 100) + "%"
+                opacity: _volume._live ? 1 : Theme.disabledOpacity
+                color: Theme.menuTextDetail
+                font.pixelSize: Settings.fontMicro
+            }
+        }
+        Item { width: 1; height: 8; visible: _volume.visible }
 
         Column {
             width: parent.width

@@ -32,6 +32,7 @@ settings file carries its own `__version` and migrates separately.
   it.
 - A laptop that drains while plugged in, on a charger too weak for it, warns at the low and critical marks, and shows the
   battery in the bar. Nothing said so before the computer turned off.
+- Now Playing has the volume of the app that plays, apart from the computer's. Its speaker mutes only that app.
 - What you missed: rest on the clock's bell to see which apps wrote while popups were held back or you were away, such as
   `Mail 3 · Chat 1`. History marks each of those with a dot and counts them until you close the menu.
 - A Wi-Fi network that wants a sign-in says so in a notification. Click it to open the network's page.

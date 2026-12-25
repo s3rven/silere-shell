@@ -15303,6 +15303,17 @@ ShellRoot {
                 "a picture the quantizer cannot read leaves the accent alone and clears, so the same path can be tried again")
         }
         const app = (binary, name) => ({ "application.process.binary": binary, "application.name": name })
+        const playing = [app("firefox-bin", "Firefox"), app("spotify", "spotify"), app("vlc", "VLC media player (LibVLC 3.0.21)"),
+            app("Discord", "WEBRTC VoiceEngine"), app("", "Chromium"), {}].map(p => ({ properties: p }))
+        const heardAs = (bus, entry) => Audio.playerStreams({ dbusName: "org.mpris.MediaPlayer2." + bus, desktopEntry: entry }, playing)
+            .map(n => playing.indexOf(n)).join()
+        root._check(heardAs("firefox.instance_1_42", "firefox") === "0" && heardAs("spotify", "") === "1"
+                && heardAs("vlc", "org.videolan.VLC") === "2" && heardAs("chromium.instance77", "") === "4"
+                && heardAs("plasma-browser-integration", "org.mozilla.firefox.desktop") === "0"
+                && heardAs("kdeconnect.mpris_000001", "") === "" && Audio.playerStreams(null, playing).length === 0,
+            "a player finds its own app's sound, and a player on a phone finds none: " + [heardAs("firefox.instance_1_42", "firefox"),
+                heardAs("spotify", ""), heardAs("vlc", "org.videolan.VLC"), heardAs("chromium.instance77", ""),
+                heardAs("plasma-browser-integration", "org.mozilla.firefox.desktop")].join("|"))
         root._check(Audio.twoWay([app("firefox", "Firefox")], [app("firefox", "Firefox")])
                 && Audio.twoWay([app("", "Discord")], [app("", "discord")])
                 && !Audio.twoWay([app("gnome-sound-recorder", "Recorder")], [app("firefox", "Firefox")])
