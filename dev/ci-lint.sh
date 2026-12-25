@@ -2936,14 +2936,15 @@ else
   fail "scripts/try.sh must start its shell with SILERE_PREVIEW=1 beside SILERE_SANDBOX=1, or its headset and VPN controls do nothing"
 fi
 # probes share the real system bus and backlight: a writer that skips the guard lets a test toggle the desk's Wi-Fi.
-# A test cannot prove the guard by tripping it, since tripping it is the harm, so each writer is read for it instead
+# A test cannot prove the guard by tripping it, since tripping it is the harm, so each writer is read for it instead.
+# Bluetooth's device writers all go through _act, which is read itself
 unguarded=""
 for pair in services/Network.qml:toggleWifi services/Network.qml:connectWifi services/Network.qml:forgetWifi \
     services/Network.qml:disconnectWifi services/Bluetooth.qml:toggle services/Bluetooth.qml:connectDevice \
     services/Bluetooth.qml:disconnectDevice services/Bluetooth.qml:pairDevice services/Bluetooth.qml:cancelPair \
-    services/Bluetooth.qml:forgetDevice services/PowerProfiles.qml:_apply; do
+    services/Bluetooth.qml:forgetDevice services/Bluetooth.qml:_act services/PowerProfiles.qml:_apply; do
   file="${pair%%:*}"; fn="${pair#*:}"
-  awk -v fn="$fn" '$0 ~ "^    function " fn "\\(" { found = 1; n = 0; next }
+  awk -v fn="$fn" '$0 ~ "^    function " fn "\\(" { found = 1; n = 0; if (/\{ root\._act\(/) ok = 1; next }
     found && ++n <= 2 && /SystemTools\.writesDevices/ { ok = 1 }
     END { exit !(found && ok) }' "$file" || unguarded="$unguarded $file:$fn"
 done

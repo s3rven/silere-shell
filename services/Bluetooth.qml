@@ -103,20 +103,9 @@ Singleton {
     readonly property var allDevices: (adapter && adapter.devices)
         ? (adapter.devices.values || []) : []
 
-    readonly property int connectedCount: {
-        let n = 0
-        for (let i = 0; i < allDevices.length; i++)
-            if (allDevices[i] && allDevices[i].connected) n++
-        return n
-    }
-
-    readonly property string connectedName: {
-        for (let i = 0; i < allDevices.length; i++) {
-            const d = allDevices[i]
-            if (d && d.connected) return root.deviceLabel(d)
-        }
-        return ""
-    }
+    readonly property var _connected: root.allDevices.filter(d => d && d.connected)
+    readonly property int connectedCount: root._connected.length
+    readonly property string connectedName: root.connectedCount > 0 ? root.deviceLabel(root._connected[0]) : ""
 
     function deviceLabel(device): string {
         if (!device) return "Unknown"
@@ -138,25 +127,14 @@ Singleton {
         const wanted = String(address || "").toLowerCase()
         const list = devices ?? root.allDevices
         if (wanted.length === 0) return null
-        for (let i = 0; i < list.length; i++) {
-            const d = list[i]
-            if (d && d.connected && String(d.address || "").toLowerCase() === wanted) return d
-        }
-        return null
+        return list.find(d => d && d.connected && String(d.address || "").toLowerCase() === wanted) ?? null
     }
 
     function batteryForAddress(address: string, devices): int {
-        const device = root.connectedDevice(address, devices)
-        return device ? root.batteryPercent(device) : -1
+        return root.batteryPercent(root.connectedDevice(address, devices))
     }
 
-    readonly property int connectedBattery: {
-        for (let i = 0; i < allDevices.length; i++) {
-            const d = allDevices[i]
-            if (d && d.connected) return root.batteryPercent(d)
-        }
-        return -1
-    }
+    readonly property int connectedBattery: root.batteryPercent(root._connected[0])
 
     // BlueZ reports a speaker as audio-card, so the generic audio branch has to come last
     function deviceGlyph(icon): string {
@@ -182,7 +160,7 @@ Singleton {
         if (root.hardBlocked) return "Blocked"
         if (!root.enabled) return "Off"
         if (root._pendingDevice) return (root._pendingKind === "pair" ? "Pairing " : "Connecting to ") + root.deviceLabel(root._pendingDevice)
-        const failed = root.connectedCount === 0 ? root.allDevices.find(d => d && d.address === root.errorAddr) : null
+        const failed = root.connectedCount === 0 ? root._deviceAt(root.errorAddr) : null
         if (failed) return (root.errorKind === "pair" ? "Could not pair " : "Could not connect to ") + root.deviceLabel(failed)
         return root.connectedText(root.allDevices)
     }
@@ -194,7 +172,7 @@ Singleton {
     }
     // the emptiest connected device's charge, -1 when none reports one
     readonly property int lowestBattery: {
-        const levels = root.allDevices.filter(d => d && d.connected).map(d => root.batteryPercent(d)).filter(level => level >= 0)
+        const levels = root._connected.map(d => root.batteryPercent(d)).filter(level => level >= 0)
         return levels.length > 0 ? Math.min(...levels) : -1
     }
 
@@ -212,13 +190,7 @@ Singleton {
         return ""
     }
 
-    readonly property string connectedGlyph: {
-        for (let i = 0; i < allDevices.length; i++) {
-            const d = allDevices[i]
-            if (d && d.connected) return root.deviceGlyph(d.icon)
-        }
-        return ""
-    }
+    readonly property string connectedGlyph: root.connectedCount > 0 ? root.deviceGlyph(root._connected[0].icon) : ""
 
     // a device BlueZ knows only by address can't be told apart from the other beacons nearby
     // (randomised phone addresses, tags), so the picker lists it once it is paired or connected
@@ -407,14 +379,10 @@ Singleton {
     readonly property int _pairableTimeoutSec:
         Math.ceil(root._attemptGuardMs * (root._maxPairGuardExtensions + 2) / 1000)
 
-    readonly property var _pendingDevice: {
-        if (root._pendingAddr === "") return null
-        for (let i = 0; i < root.allDevices.length; i++) {
-            const d = root.allDevices[i]
-            if (d && d.address === root._pendingAddr) return d
-        }
-        return null
+    function _deviceAt(address: string): var {
+        return address === "" ? null : root.allDevices.find(d => d && d.address === address) ?? null
     }
+    readonly property var _pendingDevice: root._deviceAt(root._pendingAddr)
     readonly property int  _pendingState:     root._pendingDevice ? root._pendingDevice.state : -1
     readonly property bool _pendingConnected: root._pendingDevice ? !!root._pendingDevice.connected : false
     readonly property bool _pendingPaired:    root._pendingDevice ? !!root._pendingDevice.paired : false
@@ -594,14 +562,17 @@ Singleton {
         }
     }
 
-    // dispatch by address through the raw allDevices array to reach the live C++ object, not a sorted JS copy
-    function connectDevice(address: string): void {
-        if (!SystemTools.writesDevices) return
-        for (let i = 0; i < allDevices.length; i++) {
-            const d = allDevices[i]
-            if (d && d.address === address) { root._beginAttempt(address, "connect"); d.connect(); return }
-        }
+    // by address through the raw allDevices array, to reach the live C++ object, not a sorted JS copy
+    function _act(address: string, action): void {
+        const device = SystemTools.writesDevices ? root._deviceAt(address) : null
+        if (device) action(device)
     }
+    function connectDevice(address: string): void { root._act(address, d => { root._beginAttempt(address, "connect"); d.connect() }) }
+    function pairDevice(address: string): void { root._act(address, d => { root._beginAttempt(address, "pair"); d.pair() }) }
+    function disconnectDevice(address: string): void { root._act(address, d => { root._clearDeviceAttempt(address); d.disconnect() }) }
+    function cancelPair(address: string): void { root._act(address, d => { root._clearDeviceAttempt(address); d.cancelPair() }) }
+    function forgetDevice(address: string): void { root._act(address, d => { root._clearDeviceAttempt(address); d.forget() }) }
+
     // a timed-out attempt is over even if bluez still reports the device as connecting, so
     // the row has to offer another try instead of holding its in-progress label
     function deviceBusy(state, pairing: bool, failed: bool): bool {
@@ -613,38 +584,5 @@ Singleton {
     function _clearDeviceAttempt(address: string): void {
         if (root._pendingAddr === address) root._endAttempt()
         if (root.errorAddr === address) root.clearError()
-    }
-
-    function disconnectDevice(address: string): void {
-        if (!SystemTools.writesDevices) return
-        for (let i = 0; i < allDevices.length; i++) {
-            const d = allDevices[i]
-            if (d && d.address === address) { root._clearDeviceAttempt(address); d.disconnect(); return }
-        }
-    }
-    function pairDevice(address: string): void {
-        if (!SystemTools.writesDevices) return
-        for (let i = 0; i < allDevices.length; i++) {
-            const d = allDevices[i]
-            if (d && d.address === address) { root._beginAttempt(address, "pair"); d.pair(); return }
-        }
-    }
-    function cancelPair(address: string): void {
-        if (!SystemTools.writesDevices) return
-        for (let i = 0; i < allDevices.length; i++) {
-            const d = allDevices[i]
-            if (d && d.address === address) { root._clearDeviceAttempt(address); d.cancelPair(); return }
-        }
-    }
-    function forgetDevice(address: string): void {
-        if (!SystemTools.writesDevices) return
-        for (let i = 0; i < allDevices.length; i++) {
-            const d = allDevices[i]
-            if (d && d.address === address) {
-                root._clearDeviceAttempt(address)
-                d.forget()
-                return
-            }
-        }
     }
 }
