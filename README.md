@@ -95,19 +95,22 @@ one and **Escape** steps back, then closes the panel. [All clicks and shortcuts]
 workspace icons, the window title, a media visualizer, system readings, the tray, keyboard layout and package
 updates. On Hyprland, hover over another workspace to see its windows.
 
-**Colours.** Pick an accent for the neutral theme or use [Matugen](docs/companions.md#wallpaper-and-colours)
-to colour the shell and your apps from the same wallpaper.
+**Looks and colours.** Switch the bar and menus to Docked, Glass or Sharp in one choice, or
+[save your own look](docs/usage.md#looks). Pick an accent for the neutral theme or use
+[Matugen](docs/companions.md#wallpaper-and-colours) to colour the shell and your apps from the same wallpaper.
 
 <p align="center">
   <img src="assets/shot-themes.webp" alt="One desktop on four wallpapers: the neutral theme with each wallpaper's accent, and the whole theme taken from the wallpaper" width="100%"/>
 </p>
 
 **Quick settings.** Switch Wi-Fi networks, connect a VPN, pair Bluetooth devices and adjust brightness,
-Night Light and power mode. From 1.13 onwards, click volume to mute or right-click for outputs, inputs and
-per-app levels. On 1.12, click to open the controls and double-click to mute.
+Night Light and power mode. Eject a USB drive from the Disk list, and choose your
+[default apps](docs/usage.md#default-apps) in Settings. From 1.13 onwards, click volume to mute or
+right-click for outputs, inputs and per-app levels. On 1.12, click to open the controls and double-click to mute.
 [Optional tools](docs/install.md#optional-tools) enable features such as external monitor brightness.
 
-**Notifications.** Reply inline, search conversations or schedule Do Not Disturb. During calls and fullscreen
+**Notifications.** Reply inline, search conversations or schedule Do Not Disturb, and let the apps you choose
+[through it](docs/usage.md#quieting-notifications). During calls and fullscreen
 games, [popups wait in history](docs/usage.md#quieting-notifications). The bell by the clock changes colour
 when you miss one.
 
