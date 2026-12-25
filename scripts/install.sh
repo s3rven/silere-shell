@@ -1328,7 +1328,7 @@ _optdep_any "sound settings" "per-app routing hand-off" pwvucontrol pavucontrol
 _optdep wpctl         "headset modes"
 _optdep pw-dump       "headset modes"
 _optdep curl          "web cover art + installer downloads"
-_optdep xdg-open      "network sign-in page"
+_optdep xdg-open      "network sign-in page, default apps"
 _optdep_any "power actions" "suspend / reboot / shutdown" systemctl loginctl
 _optdep notify-send   "update alerts (the shell's own alerts also go through busctl)"
 _optdep timeout       "bounded update checks"

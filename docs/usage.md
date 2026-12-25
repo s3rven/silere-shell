@@ -258,7 +258,7 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 | | OSD | Volume and brightness feedback |
 | | Alerts | Battery and temperature limits |
 | System | Overview | Updates, diagnostics and recovery |
-| | Devices | Displays, lighting, Bluetooth and programs |
+| | Devices | Displays, lighting, Bluetooth, programs and default apps |
 | | Keybinds | Hyprland's shortcuts and what each does |
 
 Ctrl+F, or the search icon beside the page title, finds a setting by its name, an everyday word (`zoom`,
@@ -297,6 +297,13 @@ A custom command runs without a shell: quote arguments with spaces, use absolute
 script for pipes or variables. An empty command turns the Lock action off. Lock & sleep suspends only after the
 session reports it is locked; for a lid close, set your idle daemon to lock before sleep
 ([Companions](companions.md#lock-screen-and-idle)).
+
+### Default apps
+
+Under Settings › System › Devices, choose the app that opens web links, email links, folders, images, video, music,
+PDFs, text files and archives. A row shows once two or more installed apps say they can. A pick covers every file type
+of that kind the app opens, and goes into `~/.config/mimeapps.list`, the file `xdg-open` and most apps read, so it
+holds without Silere and Restore default settings leaves it alone. Needs `xdg-utils`.
 
 ### Resetting
 

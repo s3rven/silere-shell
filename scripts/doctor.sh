@@ -342,7 +342,7 @@ optional_any "sound settings" "per-app routing UI" pwvucontrol pavucontrol
 optional_tool wpctl "headset modes"
 optional_tool pw-dump "headset modes"
 optional_tool curl "cover art from the web + installer downloads"
-optional_tool xdg-open "network sign-in page"
+optional_tool xdg-open "network sign-in page, default apps"
 optional_tool cava "audio visualizer"
 optional_tool notify-send "capture notifications and update alerts"
 optional_tool fc-list "font verification"

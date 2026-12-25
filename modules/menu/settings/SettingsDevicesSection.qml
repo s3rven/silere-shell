@@ -56,6 +56,7 @@ Column {
     Component.onCompleted: {
         if (ShellSettings.ddcBrightnessEnabled) DisplayBrightness.refresh(false)
         Session.refresh()
+        DefaultApps.refresh()
     }
 
     SectionLabel { label: "DISPLAYS"; first: true }
@@ -213,6 +214,32 @@ Column {
                 : PolkitPrompt.registered ? "Its own dialog, as no other agent runs"
                 : PolkitPrompt.unavailable ? "This Quickshell was built without polkit"
                 : "Another agent took them first"
+        }
+    }
+
+    CollapsibleSection {
+        expanded: _defaults.shown.length > 0
+        SectionLabel { label: "DEFAULT APPS" }
+        SettingsCard {
+            id: _defaults
+            // a kind only one app opens leaves nothing to choose
+            readonly property var shown: DefaultApps.kinds.filter(kind => DefaultApps.choicesFor(kind).length > 1).map(kind => kind.id)
+            Repeater {
+                model: DefaultApps.kinds
+                SelectRow {
+                    required property var modelData
+                    visible: _defaults.shown.indexOf(modelData.id) >= 0
+                    glyph: modelData.glyph; label: modelData.label
+                    model: DefaultApps.choicesFor(modelData)
+                    currentValue: DefaultApps.currentOf(modelData)
+                    fallbackLabel: "Not set"
+                    onChosen: value => DefaultApps.choose(modelData, String(value))
+                }
+            }
+            HintText {
+                visible: DefaultApps.failedKind.length > 0
+                text: "That choice did not stick. Check that ~/.config/mimeapps.list can be written."
+            }
         }
     }
 }

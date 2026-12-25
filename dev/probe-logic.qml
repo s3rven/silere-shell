@@ -13,6 +13,7 @@ import Quickshell.Services.UPower as Up
 import "config"
 import "config/PixelGeometry.js" as PixelGeometry
 import "services/CalendarEvents.js" as Khal
+import "services/DefaultApps.js" as Mime
 import "services/TimeZonePlace.js" as TimeZonePlace
 import "services/KeybindList.js" as KeybindList
 import "services/SettingsTree.js" as SettingsTree
@@ -4473,6 +4474,28 @@ ShellRoot {
             "empty and failed khal ranges mark no days")
     }
 
+    function _checkDefaultApps(): void {
+        const read = Mime.parse("[MIME Cache]\nimage/png=viewer.desktop;browser.desktop;\nimage/avif=viewer.desktop;\n"
+            + "image/x-xcf=editor.desktop;\ntext/plain=edit.desktop;\ntext/html=browser.desktop;edit.desktop;\n"
+            + "text/x-python=edit.desktop;\napplication/zip=ark.desktop;\napplication/x-xz-compressed-tar=ark.desktop;\n"
+            + "application/x-yaml=ark.desktop;\nimage/png=browser.desktop;-x.desktop;../a/b.desktop;other;\n"
+            + "@image/png viewer.desktop\n@inode/directory \n")
+        const types = (id, app) => Mime.typesFor(Mime.kind(id), app, read.apps).sort().join(" ")
+        root._check(read.apps["image/png"].join(" ") === "viewer.desktop browser.desktop",
+            "apps claiming a type merge across folders, each once, and nothing that could pass for an option or a path")
+        root._check(read.current["image/png"] === "viewer.desktop" && read.current["inode/directory"] === "",
+            "what opens a type now reads back, or as empty where nothing does")
+        root._check(types("images", "viewer.desktop") === "image/avif image/png"
+                && types("images", "browser.desktop") === "image/png",
+            "a pick covers every type of its kind the app says it opens, and none it does not")
+        root._check(types("text", "edit.desktop") === "text/plain text/x-python"
+                && types("browser", "browser.desktop") === "text/html"
+                && types("archives", "ark.desktop") === "application/x-xz-compressed-tar application/zip",
+            "a text editor does not take web pages, and archives take only archive types")
+        root._check(Mime.kinds.every(kind => kind.covers.test(kind.probe)),
+            "every kind covers the type that stands for it")
+    }
+
     function _checkWeather(): void {
         const codes = [0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67,
             71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 97, 99]
@@ -5842,6 +5865,7 @@ ShellRoot {
         root._checkThreadFolding()
         root._checkClockSettings()
         root._checkCalendarEvents()
+        root._checkDefaultApps()
         root._checkWeather()
         root._checkInputRecovery()
         root._checkBarSizing()
