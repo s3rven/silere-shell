@@ -36,6 +36,10 @@ PageShell {
     readonly property string _ruleApp: filter.length > 0 ? filter
         : Notifications.historyApps.length === 1 ? Notifications.historyApps[0].appName : ""
     readonly property int rowCount: _filtered.count
+    readonly property int newCount: {
+        void _filtered.count
+        return Notifications.newRows.length > 0 ? _filtered.snapshot().filter(e => Notifications.isNew(e)).length : 0
+    }
     readonly property bool hasHistory: Notifications.historyCount > 0
     property alias searchText: _searchInput.text
     readonly property bool searching: searchText.trim().length > 0
@@ -890,7 +894,8 @@ PageShell {
                             anchors.left:           parent.left
                             anchors.leftMargin:     4
                             anchors.verticalCenter: parent.verticalCenter
-                            text: { void root._timeTick; return root.sectionLabel(_entry.modelData.time) }
+                            text: { void root._timeTick; return root.sectionLabel(_entry.modelData.time)
+                                + (_entry.index === 0 && root.newCount > 0 ? " · " + root.newCount + " new" : "") }
                             color: Theme.withAlpha(Theme.mix(Theme.subtext, Theme.accentInk, 0.22), 0.88)
                             font.pixelSize: Settings.fontMicro
                             font.weight: Font.DemiBold
@@ -954,8 +959,20 @@ PageShell {
 
                         ColorFade on color { gate: _entry._heightReady }
 
+                        // came while popups were held back or you were away
+                        Rectangle {
+                            objectName: "recent-new-dot"
+                            visible: Notifications.isNew(_entry.modelData)
+                            width: 5
+                            height: 5
+                            radius: 2.5
+                            x: Math.round((_entry._sidePad - width) / 2)
+                            y: _entryContent.y + _summary.y + Math.round((_summary.font.pixelSize * 1.35 - height) / 2)
+                            color: Theme.accent
+                        }
+
                         Accessible.role: Accessible.Notification
-                        Accessible.name: [_entry.modelData.appName, _entry.modelData.webOrigin, _summary.text]
+                        Accessible.name: [Notifications.isNew(_entry.modelData) ? "New" : "", _entry.modelData.appName, _entry.modelData.webOrigin, _summary.text]
                             .filter(part => part).join(": ")
                         Accessible.description: _body.text
                         Accessible.focusable: _entry._canInteract

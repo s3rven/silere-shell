@@ -25,7 +25,7 @@ other keybind can run `silere menu`.
 | Widget | Click | Right-click | Middle-click | Scroll | Hover |
 |---|---|---|---|---|---|
 | Workspaces | Switch; on the active one, open the menu | Quick actions, on the marked workspace | Send the focused window there | Switch, once Scroll to switch is on | Its number, while numbers are off, and on Hyprland its windows |
-| Clock | Calendar | Notification history | Add seconds, the date, or both | | The date, while it is off |
+| Clock | Calendar | Notification history | Add seconds, the date, or both | | The date, while it is off, and who you missed |
 | Window title | Float, fullscreen, move or close the window | The same menu | | | Scroll a title that is cut short |
 | System monitor | CPU, memory and disk, with the busiest processes | Your system monitor app | | | Busiest process, while the CPU is busy |
 | Media | Play or pause | Now Playing | Jump to the player | Change track | The end of a cut title, or the title beside a side bar |
@@ -137,7 +137,8 @@ keyboard and pointer waits for you to come back, unless a video or a web browser
 | Click Clear twice | Remove the entries shown |
 | Popups, on an app's page | Normal, Always (through Do Not Disturb) or Muted |
 
-Search ignores case and accents (`cafe` finds `Café`), and Search all apps widens a search that found nothing in
+What came while popups were held back or you were away has a dot, and the first heading counts it, until you close the
+menu. Search ignores case and accents (`cafe` finds `Café`), and Search all apps widens a search that found nothing in
 one app. A notification repeated word for word keeps one row. Keep history for, under Settings › Feedback › History,
 drops entries older than a day, a week or a month. When history is full, the app with the most entries loses its
 oldest one first.

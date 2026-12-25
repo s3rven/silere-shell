@@ -107,9 +107,14 @@ Singleton {
             if (!MenuState.recentActive) return
             root._syncHistoryRetention()
             root.missedCount = 0
+            root.newRows = root.newRows.concat(root.missedRows)
+            root.missedRows = []
         }
         // the expiry timer runs no time in suspend: after a weekend asleep the rail's count held expired rows
-        function onOpenChanged() { if (MenuState.open) root._syncHistoryRetention() }
+        function onOpenChanged() {
+            if (MenuState.open) root._syncHistoryRetention()
+            else if (root.newRows.length > 0) root.newRows = []
+        }
     }
     Connections {
         target: Idle
@@ -154,8 +159,33 @@ Singleton {
     // a silenced notification is missed unless its row lands on the History page in front of you;
     // one history does not keep is missed only when it is transient and leaves no trace at all
     // a card that came while you were away and was filed at idle, unread
-    function noteMissedAway(): void {
-        if (!MenuState.recentActive) root.missedCount++
+    function noteMissedAway(id: int): void {
+        if (!MenuState.recentActive) root._noteMissed(id)
+    }
+
+    // which ones were missed, by id: only this session's rows have one of their own. Opening History makes them the new
+    // ones, which keep their dot until the menu closes
+    property var missedRows: []
+    property var newRows: []
+    function isNew(entry): bool { return entry.sessionCurrent === true && root.newRows.indexOf(entry.id) >= 0 }
+    function _noteMissed(id: int): void {
+        root.missedCount++
+        root.missedRows = root.missedRows.filter(row => row !== id).concat([id]).slice(-200)
+    }
+    // "Mail 3 · Chat 1", the app that spoke last first
+    readonly property string missedApps: {
+        void root.historyRevision
+        const names = []
+        for (let i = 0; i < _history.count && root.missedRows.length > 0; i++) {
+            const e = _history.get(i)
+            if (e.sessionCurrent && root.missedRows.indexOf(e.id) >= 0) names.push(root.appKey(e.appName))
+        }
+        return root.countedApps(names)
+    }
+    function countedApps(names): string {
+        const apps = names.filter((name, i) => name.length > 0 && names.indexOf(name) === i)
+        const parts = apps.slice(0, 2).map(app => SafeText.singleLineText(root.appLabel(app), 24) + " " + names.filter(n => n === app).length)
+        return parts.concat(apps.length > 2 ? ["+" + (apps.length - 2)] : []).join(" · ")
     }
 
     function missedOnArrival(archived: bool, isTransient: bool, appName): bool {
@@ -1068,7 +1098,7 @@ Singleton {
                     root._times[e.id] ?? e.time ?? Date.now(), false)
                 if (missed && missed(e)
                         && root.missedOnArrival(archived, e.notification.transient, root.senderName(e.notification)))
-                    root.missedCount++
+                    root._noteMissed(e.id)
                 // untracking closes as dismissed by the user, which an app can take as read
                 e.notification.expire()
             }
@@ -1375,7 +1405,7 @@ Singleton {
                     root.effectiveDnd, root.fullscreenSilenced || root.callSilenced,
                     root.screenShareSilenced, ShellSettings.notifCriticalBypass || always)) {
                 if (root.missedOnArrival(root._archiveNotification(n, n.id, Date.now()), n.transient, root.senderName(n)))
-                    root.missedCount++
+                    root._noteMissed(n.id)
                 n.expire()
                 return
             }

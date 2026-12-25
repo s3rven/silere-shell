@@ -9469,6 +9469,11 @@ ShellRoot {
             Notifications._prependHistory({ id: 302, appName: "Beta",  summary: "b1", time: 11 })
             filtered.revision = Notifications.historyRevision
             root._check(filtered.count === 2, "an empty filter mirrors the whole history")
+            const ownRow = { id: 7, appName: "A", summary: "s", body: "", time: 1, sessionCurrent: true }
+            root._check(filtered._copy(ownRow).sessionCurrent === true
+                    && filtered._copy({ id: 7, time: 1 }).sessionCurrent === false
+                    && filtered._key(ownRow) !== filtered._key(Object.assign({}, ownRow, { sessionCurrent: false })),
+                "a mirrored row says whether its id is this session's, which its window and its new dot go by")
 
             filtered.filter = "Alpha"
             root._check(filtered.count === 1
@@ -9912,9 +9917,16 @@ ShellRoot {
         const missedWas = { count: Notifications.missedCount, dnd: ShellSettings.dnd }
         ShellSettings.dnd = true
         MenuState.selectTab(MenuState.homeTab)
-        Notifications.missedCount = 3
+        Notifications.missedCount = 1
+        Notifications.missedRows = []
+        Notifications._noteMissed(9101)
+        Notifications._noteMissed(9102)
         const missedKeptOnHome = Notifications.missedCount === 3
         MenuState.selectTab(MenuState.recentTab)
+        root._check(Notifications.isNew({ id: 9102, sessionCurrent: true }) && !Notifications.isNew({ id: 9102, sessionCurrent: false })
+                && !Notifications.isNew({ id: 9103, sessionCurrent: true }) && Notifications.missedRows.length === 0
+                && Notifications.countedApps(["Mail", "Chat", "Mail", "Post", "Call"]) === "Mail 2 · Chat 1 · +2",
+            "opening History marks the rows that were missed, and the clock counts them by app")
         root._check(missedKeptOnHome && Notifications.missedCount === 0 && Notifications.silencingActive,
             "opening History ends the missed count while Do Not Disturb stays on, so its badge never opens a page already read")
         const missedInFront = Notifications.missedOnArrival(true, false, "Chat")
@@ -9928,6 +9940,7 @@ ShellRoot {
                 && Notifications.missedOnArrival(false, true, "Chat") && !Notifications.missedOnArrival(false, false, "Chat"),
             "a silenced notification whose row lands on the History page in front of you is not missed; behind another app's filter it is")
         ShellSettings.dnd = missedWas.dnd
+        Notifications.newRows = []
         Notifications.missedCount = missedWas.count
         MenuState.setRecentFilter("")
         MenuState.selectTab(filterWas.tab)

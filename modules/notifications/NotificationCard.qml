@@ -578,7 +578,7 @@ Item {
         // past the quiet stage only a playing browser keeps this running (it may be music with nobody there): what
         // runs out then was not read either, and the bell says so
         onTriggered: {
-            if (Idle.isQuiet) Notifications.noteMissedAway()
+            if (Idle.isQuiet) Notifications.noteMissedAway(card.notification.id)
             card.dismiss(true)
         }
     }
@@ -676,7 +676,7 @@ Item {
         if (idle) {
             card.cancelReply()
             if (_autoClose.shouldRun && card.unseenAtIdle(card._arrivedAway, card._handsOff, card._shownMs()))
-                Notifications.noteMissedAway()
+                Notifications.noteMissedAway(card.notification.id)
             // this can remove the delegate synchronously: keep it last
             if (_autoClose.shouldRun) card.dismiss(true)
             return

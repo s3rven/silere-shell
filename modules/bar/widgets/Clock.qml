@@ -94,6 +94,8 @@ Item {
     readonly property bool _missed: Notifications.missedShown > 0
     readonly property string _missedText: Notifications.missedShown === 1 ? "1 missed notification"
         : Notifications.missedShown + " missed notifications"
+    // who it was, not on a shared screen
+    readonly property string _missedApps: root._missed && !Compositor.screenSharing ? Notifications.missedApps : ""
     readonly property bool _hov: root.barActive && root.show
         && _hover.hovered && ShellSettings.barHoverHighlight
     readonly property color _cSub:   _hov ? Theme.mix(Theme.barSubtext, Theme.barAccent, 0.30) : Theme.barSubtext
@@ -121,8 +123,8 @@ Item {
     property bool holdOpen: false
     onHoldOpenChanged: if (!holdOpen && !_hover.hovered) root._datePeek = false
     property bool _datePeek: false
-    readonly property bool _dateRevealed: root._datePeek && (_hover.hovered || root.holdOpen)
-        && ShellSettings.valuesOnHover && root._canInteract
+    readonly property bool _peeking: root._datePeek && (_hover.hovered || root.holdOpen) && root._canInteract
+    readonly property bool _dateRevealed: root._peeking && ShellSettings.valuesOnHover
 
     on_CanInteractChanged: if (!root._canInteract) {
         _datePeekDelay.stop()
@@ -277,6 +279,12 @@ Item {
                 animate:  root._animatable
                 expanded: Notifications.effectiveDnd || root._missed
             }
+            CollapsingText {
+                text:     root._missedApps + "  "
+                color:    root._cSub
+                animate:  root._animatable
+                expanded: root._peeking && root._missedApps.length > 0
+            }
             RollingText {
                 tabularDigits: true
                 // the 12-hour clock writes 1-9 unpadded; a two-digit reserve left a blank digit before them
@@ -321,7 +329,8 @@ Item {
         if (Notifications.presentationMode && _stack._mark !== "󰐨") parts.push("Presentation Mode")
         if (Idle.keepAwake && _stack._mark !== "󰅶") parts.push("Keep Awake")
         if (Notifications.effectiveDnd && _stack._mark !== "󰂛") parts.push("Do Not Disturb")
-        if (root._missed && _stack._mark !== "󱅫") parts.push(root._missedText)
+        if (root._missedApps.length > 0) parts.push("Missed " + root._missedApps)
+        else if (root._missed && _stack._mark !== "󱅫") parts.push(root._missedText)
         if (!Capture.recording && root._weather.length > 0) parts.push(root._weather)
         return parts.join(" · ")
     }
@@ -335,7 +344,7 @@ Item {
         + (Idle.keepAwake ? ", Keep Awake" : "")
         + (Notifications.effectiveDnd ? ", Do Not Disturb" : "")
         + (Notifications.dndUntil > 0 ? " until " + DateTime.clockText(new Date(Notifications.dndUntil)) : "")
-        + (root._missed ? ", " + root._missedText : "")
+        + (root._missed ? ", " + root._missedText : "") + (root._missedApps.length > 0 ? ": " + root._missedApps : "")
     Accessible.role: Accessible.Button
     Accessible.name: root.accessibleName
     Accessible.focusable: root._canInteract

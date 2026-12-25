@@ -32,6 +32,8 @@ settings file carries its own `__version` and migrates separately.
   it.
 - A laptop that drains while plugged in, on a charger too weak for it, warns at the low and critical marks, and shows the
   battery in the bar. Nothing said so before the computer turned off.
+- What you missed: rest on the clock's bell to see which apps wrote while popups were held back or you were away, such as
+  `Mail 3 · Chat 1`. History marks each of those with a dot and counts them until you close the menu.
 - A Wi-Fi network that wants a sign-in says so in a notification. Click it to open the network's page.
 - Do Not Disturb in Quick Actions has the timer Home has: for an hour, or until quiet hours end.
 - `silere menu power` opens the menu on its power list with Lock selected, for a key of its own; press it again, or
