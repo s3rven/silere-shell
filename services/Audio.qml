@@ -324,7 +324,7 @@ Singleton {
         return out
     }
     // a call is two-way: one app recording the microphone and playing at once. A voice note or a screen recorder
-    // only records, and an effects processor records all day, so neither holds notifications back
+    // only records, an effects processor records all day, and OBS plays what it monitors, so none holds notifications back
     function appKey(props): string {
         const p = props || ({})
         return String(p["application.process.binary"] || p["application.name"] || "").toLowerCase()
@@ -334,7 +334,7 @@ Singleton {
         for (let i = 0; i < playbackProps.length; i++) playing[root.appKey(playbackProps[i])] = true
         return captureProps.some(p => {
             const key = root.appKey(p)
-            return key.length > 0 && playing[key] === true && !/^(easyeffects|pulseeffects|noisetorch|pw-loopback|carla)$/.test(key)
+            return key.length > 0 && playing[key] === true && !/^(easyeffects|pulseeffects|noisetorch|pw-loopback|carla|\.?obs(-wrapped)?)$/.test(key)
         })
     }
     readonly property bool callActive: root.captureStreams.length > 0 && root.twoWay(

@@ -72,6 +72,7 @@ settings file carries its own `__version` and migrates separately.
   its own card now.
 - KDE Connect put every chat of a phone app in one card titled with the app, and Reply reached only the last one. Each
   chat has its own card with its name now.
+- OBS with audio monitoring on counted as a call, and held notifications back for as long as it was open.
 - A middle-click in notification history found nothing for a program that sends under its own name from a terminal, and
   picked any window of an app with several. It now goes to the window that sent the notification.
 - A second script mark set in the bar, or one cleared, pushed the widgets beside it across in one jump. Each mark now

@@ -15283,6 +15283,7 @@ ShellRoot {
                 && Audio.twoWay([app("", "Discord")], [app("", "discord")])
                 && !Audio.twoWay([app("gnome-sound-recorder", "Recorder")], [app("firefox", "Firefox")])
                 && !Audio.twoWay([app("easyeffects", "EasyEffects")], [app("easyeffects", "EasyEffects")])
+                && !Audio.twoWay([app("obs", "OBS")], [app("obs", "OBS")])
                 && !Audio.twoWay([app("pw-loopback", "pw-loopback")], [app("pw-loopback", "pw-loopback")])
                 && !Audio.twoWay([{}], [{}]) && !Audio.twoWay([], [app("firefox", "Firefox")]),
             "a call is one app recording and playing at once; a recorder alone, an effects processor or a loopback is not")
