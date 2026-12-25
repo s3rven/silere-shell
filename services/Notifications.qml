@@ -699,7 +699,6 @@ Singleton {
         }
     }
 
-    signal sourcePulse(int wsId, string output, bool critical)
     signal contentUpdated(int notifId)
     signal notificationShown(string appName, string summary, bool critical)
     // emitted before the folded cards close, while the stack can still tell them apart
@@ -807,6 +806,9 @@ Singleton {
             entry.desktopEntry, entry.webOrigin ?? "", entry.summary, entry.body, entry.urgency])
     }
 
+    // an earlier session's ids are given out again, so only this one's rows can hold a mark
+    function _unmarkRow(entry): void { if (entry.sessionCurrent) NotificationSources.unmark(entry.id) }
+
     function clearHistoryEntries(entries): void {
         if (!Array.isArray(entries) || entries.length === 0) return
         root._ensurePersistentState()
@@ -818,6 +820,7 @@ Singleton {
             const entry = _history.get(i)
             if (!selected[root._historySnapshotKey(entry)]) continue
             ids.push(String(entry.id))
+            root._unmarkRow(entry)
             _history.remove(i)
         }
         if (ids.length === 0) return
@@ -833,6 +836,7 @@ Singleton {
         for (let i = 0; i < _history.count; i++) {
             const id = _history.get(i).id
             if (id !== undefined) ids.push(String(id))
+            root._unmarkRow(_history.get(i))
         }
         _history.clear()
         root.historyRevision++
@@ -1168,6 +1172,7 @@ Singleton {
         }
         if (idx < 0 || idx >= _history.count) return
         const id = _history.get(idx).id
+        root._unmarkRow(_history.get(idx))
         _history.remove(idx)
         root.historyRevision++
         root._saveHistory()
@@ -1295,7 +1300,11 @@ Singleton {
 
     // quickshell rewrites a replaced notification in place and never re-emits it
     function _watchNotification(n): void {
-        n.closed.connect(reason => root._onClosed(n.id, n, reason))
+        n.closed.connect(reason => {
+            // dismissed by hand, or withdrawn by an app that was read elsewhere: nobody has to go and look
+            if (reason !== NotificationCloseReason.Expired) NotificationSources.unmark(n.id)
+            root._onClosed(n.id, n, reason)
+        })
         const touched = () => {
             if (!n.tracked) return
             root._recordUpdateTime(n.id, Date.now())
@@ -1376,10 +1385,10 @@ Singleton {
             else root.notificationShown(root.senderName(n), String(n.summary || ""), critical)
             root._retireOverflow()
 
-            if (ShellSettings.wsNotifPulse) {
-                const src = WindowActions.notificationSource(n)
-                if (src && src.wsId > 0) root.sourcePulse(src.wsId, src.output, critical)
-            }
+            // a passing note, or a player naming its next track, is not waiting for anyone
+            if (ShellSettings.wsNotifPulse && !n.transient && root.urgencyOf(n) !== NotificationUrgency.Low
+                    && !Media.playerList.some(p => p && p.trackTitle && p.trackTitle === n.summary))
+                NotificationSources.mark(n.id)
         }
     }
 }

@@ -385,7 +385,7 @@ Singleton {
     property bool   wsScrollSwitch:      false
     property bool   wsShowAppIcons:      false
     property bool   wsPreview:           true
-    property bool   wsNotifPulse:        false
+    property bool   wsNotifPulse:        true
     property bool   wsUrgentPulse:       true
     property string wsActiveMarker:      "dot"
 
@@ -557,7 +557,7 @@ Singleton {
         { k: "wsScrollSwitch",      t: "bool", sec: "workspaces", l: "Scroll to switch" },
         { k: "wsShowAppIcons",      t: "bool", sec: "workspaces", l: "Show app icons" },
         { k: "wsPreview",           t: "bool", sec: "workspaces", l: "Preview on hover" },
-        { k: "wsNotifPulse",        t: "bool", sec: "workspaces", l: "Notification pulse" },
+        { k: "wsNotifPulse",        t: "bool", sec: "workspaces", l: "Notification mark" },
         { k: "wsUrgentPulse",       t: "bool", sec: "workspaces", l: "Urgent window pulse" },
         { k: "wsActiveMarker",      t: "enum", vals: ["gem", "dot", "bar"], sec: "workspaces", l: "Active marker" }
     ]

@@ -363,12 +363,6 @@ Singleton {
         return root._matchNotificationClient(notification, true, undefined, undefined, true)
     }
 
-    // niri numbers workspaces per output, so a workspace id alone names one on every monitor
-    function notificationSource(notification): var {
-        const c = root._matchNotificationClient(notification, false)
-        return c ? { wsId: c.wsId ?? -1, output: String(c.output ?? "") } : null
-    }
-
     function likelySource(notification): var { return root._matchNotificationClient(notification, false) }
 
     // a class names the player's own window and a title only mentions it: a browser tab titled "Spotify", used

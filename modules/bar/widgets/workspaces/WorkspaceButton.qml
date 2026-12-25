@@ -22,6 +22,9 @@ Item {
     required property bool barActive
     required property bool paging
     required property bool markerCovers
+    // a notification came from here; it waits, calmer than urgent, until the workspace is visited
+    property bool noticed: false
+    readonly property bool _noticed: root.noticed && !root.active && !root.urgent
     property bool markerHere: root.active
     property int hiddenAppCount: 0
     property string workspaceName: ""
@@ -140,6 +143,7 @@ Item {
     Accessible.description: {
         const parts = [root.occupied ? "Occupied" : "Empty"]
         if (root.urgent) parts.push("Needs attention")
+        else if (root._noticed) parts.push("Sent a notification")
         const shownApps = root.compact ? root.apps.slice(0, 1) : root.apps
         if (shownApps.length > 0) parts.push(shownApps.map(app => app.name).join(", "))
         if (root.hiddenAppCount > 0) parts.push(root.hiddenAppCount + (root.hiddenAppCount === 1 ? " more application" : " more applications"))
@@ -217,8 +221,6 @@ Item {
     property real _markerPassCover: 0.0
     property int _markerPassDelayMs: 0
     readonly property bool markerPassActive: _markerPassAnim.running
-    property bool _notifPulseLoaded: false
-    property bool _notifPulseCritical: false
 
     function playMarkerPass(delayMs: int): void {
         if (!root._motionAllowed() || root.markerHere || root.paging || !root.markerCovers
@@ -236,39 +238,12 @@ Item {
         root._markerPassCover = 0
     }
 
-    function playNotificationPulse(critical: bool): void {
-        if (!root._motionAllowed() || !ShellSettings.wsNotifPulse) return
-        _pulseUnload.stop()
-        root._notifPulseCritical = critical
-        if (_notifPulse.item) _notifPulse.item.play(critical)
-        else root._notifPulseLoaded = true
-    }
-
-    Timer {
-        id: _pulseUnload
-        interval: 0
-        onTriggered: root._notifPulseLoaded = false
-    }
     readonly property bool _hoverReveal: ShellSettings.valuesOnHover && hovered
         && !_blanked && !ShellSettings.wsShowNumbers
     property real _revealAmt: _hoverReveal ? 1 : 0
     MotionBehavior on _revealAmt {NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
-    property real _dotAlpha: urgent || active ? 1.0 : occupied ? 0.9 : 0.55
+    property real _dotAlpha: urgent || active || _noticed ? 1.0 : occupied ? 0.9 : 0.55
     MotionBehavior on _dotAlpha {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
-
-    Loader {
-        id: _notifPulse
-        anchors.fill: parent
-        z: -1
-        active: root._notifPulseLoaded
-        onLoaded: if (item) item.play(root._notifPulseCritical)
-        sourceComponent: Component {
-            WorkspaceNotifPulse {
-                barActive: root.visible && root.barActive
-                onFinished: _pulseUnload.restart()
-            }
-        }
-    }
 
     NumberAnimation {
         id: _dotFadeOut
@@ -322,7 +297,7 @@ Item {
             scale:   root._blanked ? 0.6 : _tap.pressed ? 0.9 : (root._hoverFx ? 1.12 : 1)
             color:   root.urgent
                 ? Theme.barInk(Theme.barWarning, true)
-                : root.active
+                : root.active || root._noticed
                 ? Theme.barAccent
                 : (root.occupied
                     ? (root._hoverFx ? Theme.barAccent : Theme.barText)
@@ -351,7 +326,7 @@ Item {
                     : root._dotAlpha)
                 * root._pulseOpacity
             color: root.urgent ? Theme.barWarning
-                 : root.active ? Theme.barAccentMark
+                 : root.active || root._noticed ? Theme.barAccentMark
                  : root.occupied ? Theme.barSubtext : "transparent"
             scale: _tap.pressed ? 0.9 : (root._hoverFx ? 1.2 : 1.0)
             OutlineBorder {
@@ -382,6 +357,20 @@ Item {
                     pulseOpacity: root._pulseOpacity
                 }
             }
+        }
+
+        // a dot, not a line: the Line marker already draws an accent line under the active workspace
+        Rectangle {
+            id: _noticedMark
+            objectName: "workspace-noticed-mark"
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: root.rowHeight - height
+            width: Metrics.devicePx(4, root._dpr)
+            height: width
+            radius: width / 2
+            color: Theme.barAccentMark
+            visible: root._noticed && root._iconCell
+            transform: PixelSnap { item: _noticedMark; dpr: root._dpr }
         }
 
         Rectangle {

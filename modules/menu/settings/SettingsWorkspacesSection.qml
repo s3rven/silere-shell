@@ -59,10 +59,11 @@ Column {
             dependsNote: "Off with Reduce motion"
         }
         ToggleRow {
-            glyph: "󰂟"; label: "Notification pulse"
+            glyph: "󰂟"; label: "Notification mark"
             key: "wsNotifPulse"
-            available: !ShellSettings.reduceMotion
-            dependsNote: "Off with Reduce motion"
+            description: "On a workspace until you visit it"
+            available: Compositor.caps.windowMove
+            dependsNote: "Hyprland and niri only"
         }
         ToggleRow {
             glyph: "󰕦"; label: "Urgent window pulse"

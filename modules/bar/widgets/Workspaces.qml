@@ -175,10 +175,6 @@ Item {
         return slotModel.knownOnOtherMonitor(id)
     }
     function _visibleIndex(wsId: int): int { return slotModel.visibleIndex(wsId) }
-    // with ids per output, another monitor's workspace 2 is not this bar's 2
-    function _pulseIndex(wsId: int, output: string, perOutput: bool): int {
-        return perOutput && output.length > 0 && output !== root.monitorName ? -1 : root._visibleIndex(wsId)
-    }
 
     function wsObjFor(id: int): var { return root._wsMap[id] ?? null }
     function appsFor(id: int): var { return appModel.appsFor(id) }
@@ -192,6 +188,12 @@ Item {
     function urgent(id: int): bool {
         const ws = root.wsObjFor(id)
         return ws !== null && ws.urgent
+    }
+
+    // a notification came from here and nobody has been back since
+    function noticed(id: int): bool {
+        return NotificationSources.workspaceRefs.length > 0 && ShellSettings.wsNotifPulse
+            && NotificationSources.workspaceRefs.indexOf(root.wsObjFor(id)?.ref) >= 0
     }
 
     property int urgentOffPage: 0
@@ -650,19 +652,6 @@ Item {
     }
     on_HoveredWsIdChanged: root._syncPreview()
 
-    // one listener routes pulses to the matching button. Previously every visible workspace kept its own listener and renderer alive while idle
-    Connections {
-        target: Notifications
-        enabled: root.barActive && ShellSettings.wsNotifPulse
-            && !root._paging && !ShellSettings.reduceMotion && !Idle.isIdle
-        function onSourcePulse(wsId, output, critical) {
-            const index = root._pulseIndex(wsId, output, Compositor.perOutputWorkspaceIds)
-            if (index < 0) return
-            const button = _wsRepeater.itemAt(index)
-            if (button) button.playNotificationPulse(critical)
-        }
-    }
-
     Item {
         objectName: "workspace-strip"
         y: root._rowY
@@ -713,6 +702,7 @@ Item {
                 markerHere:   root._markerShown && root._markedId === wsId
                 occupied:     root.occupied(wsId)
                 urgent:       root.urgent(wsId)
+                noticed:      root.noticed(wsId)
                 apps:         root.appsFor(wsId)
                 hiddenAppCount: root.hiddenAppsFor(wsId)
                 workspaceName: SafeText.singleLineText(root.wsObjFor(wsId)?.name ?? "", 128)

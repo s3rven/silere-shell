@@ -210,9 +210,10 @@ QtObject {
             const w = wins[i]
             if (!w) continue
             const home = byId[w.workspace_id] || null
+            const app = root._identity(w.app_id)
             // ref: the bar's urgent arrow matches urgentRefs against these
             out.push({
-                appId: root._identity(w.app_id),
+                appId: app, cls: app, pid: w.pid ?? -1, wsRef: w.workspace_id,
                 wsId: home ? home.idx : -1,
                 output: home ? (home.output ?? "") : "",
                 ref: w.id

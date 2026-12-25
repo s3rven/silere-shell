@@ -1420,11 +1420,10 @@ ShellRoot {
         workspace.playMarkerPass(0)
         root._check(!workspace.markerPassActive,
             "a hidden workspace cannot start a new marker hand-off")
-        workspace.playNotificationPulse(true)
         workspace.urgent = true
         const urgentFx = root._findTrayNode(workspace, item => item.motionActive !== undefined)
-        root._check(!workspace._notifPulseLoaded && urgentFx && !urgentFx.motionActive,
-            "a hidden workspace runs neither notification nor urgency pulses")
+        root._check(urgentFx && !urgentFx.motionActive,
+            "a hidden workspace runs no urgency pulse")
         if (urgentFx) urgentFx.settled = true
         workspace.wsId = 3
         root._check(urgentFx && !urgentFx.settled,
@@ -6300,12 +6299,6 @@ ShellRoot {
                 && workspaceStrip._visibleIndex(workspaceStrip.visibleIds[0]) === 0
                 && workspaceStrip._visibleIndex(999999) === -1,
             "workspace page IDs resolve through the shared index")
-        const pulseId = workspaceStrip.visibleIds[0]
-        root._check(workspaceStrip._pulseIndex(pulseId, "OTHER-1", true) === -1
-                && workspaceStrip._pulseIndex(pulseId, workspaceStrip.monitorName, true) === 0
-                && workspaceStrip._pulseIndex(pulseId, "", true) === 0
-                && workspaceStrip._pulseIndex(pulseId, "OTHER-1", false) === 0,
-            "with workspace ids per output, a notification pulses only the bar of the sender's monitor")
         const slots = workspaceSlotModelFactory.createObject(root)
         let pageCasesMatch = true
         for (let scenario = 0; scenario < 120; scenario++) {
@@ -6681,13 +6674,25 @@ ShellRoot {
                 && sureSource({ appName: "kitty", summary: "done" }, terminals.map(w => Object.assign({}, w, { wsRef: 3 }))) === "a"
                 && sureSource({ appName: "firefox", summary: "done" }) === "c",
             "a window's title tells apart the windows of one app, and with nothing to tell them apart no workspace is named")
-        const sourcesWas = NotificationSources._sources
+        const sourcesWas = [NotificationSources._sources, NotificationSources._waiting]
         NotificationSources._sources = [{ id: 7, ref: "a", pid: 11, cls: "kitty" }, { id: 8, ref: "b", pid: 12, cls: "kitty" }]
         const reused = terminals.map(w => Object.assign({}, w, { pid: w.pid + 100 }))
-        root._check(NotificationSources._windowOf(8, terminals)?.ref === "b"
+        root._check(NotificationSources.marked([7, 8], terminals, [1]).join() === "2,3"
+                && NotificationSources.marked([7, 8], terminals, [3]).join() === "2"
+                && NotificationSources.marked([7, 9], terminals, [2]).length === 0
+                && NotificationSources._windowOf(8, terminals)?.ref === "b"
                 && NotificationSources._windowOf(8, reused) === null,
-            "history goes back to the window that sent a notification, never to another that took over its reference")
-        NotificationSources._sources = sourcesWas
+            "a notification marks its window's workspace until that is on screen or the window is gone, and history goes back to that window")
+        NotificationSources._waiting = [7, 8]
+        NotificationSources.unmark(7)
+        root._check(NotificationSources._waiting.join() === "8", "dismissing a notification by hand takes its own mark away")
+        NotificationSources._waiting = [7, 8]
+        Notifications._unmarkRow({ id: 7, sessionCurrent: false })
+        Notifications._unmarkRow({ id: 8, sessionCurrent: true })
+        root._check(NotificationSources._waiting.join() === "7",
+            "removing this session's row from history takes its mark away, an older row with the same id does not")
+        NotificationSources._sources = sourcesWas[0]
+        NotificationSources._waiting = sourcesWas[1]
 
         root._check(Motion.allowsMotion(false, false)
                 && !Motion.allowsMotion(true, false)
@@ -9999,7 +10004,7 @@ ShellRoot {
         const top = query => MenuState.searchSettings(query)[0] ?? {}
         root._check(top("format").section === "clock" && top("format").key === "clock12h"
                 && top("mode").section === "underline"
-                && top("notification pulse").section === "workspaces"
+                && top("notification mark").section === "workspaces"
                 && top("app icon").key === "showWindowTitleIcon"
                 && top("low battery warning").key === "osdBatteryWarn"
                 && top("pause when headphones disconnect").key === "mediaPauseOnDisconnect"
@@ -13585,6 +13590,11 @@ ShellRoot {
             "a niri workspace holding an unfocused window reads as occupied")
         root._check(niriById[1] !== undefined && niriById[1].occupied === false,
             "a niri workspace holding no window reads as empty")
+        const niriSourcesWas = NotificationSources._sources
+        NotificationSources._sources = niri.toplevels.map(w => ({ id: 7, ref: w.ref, pid: w.pid, cls: w.cls }))
+        root._check(NotificationSources.marked([7], niri.workspaceToplevels, [11]).join() === "22",
+            "a notification marks its window's workspace from the list niri gives the bar")
+        NotificationSources._sources = niriSourcesWas
         const titleSettingWas = ShellSettings.showWindowTitle
         ShellSettings.showWindowTitle = true
         niri._titleSyncTimer.stop()

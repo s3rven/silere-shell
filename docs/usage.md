@@ -69,6 +69,10 @@ other keybind can run `silere menu`.
   arrow points to such a window on another page of workspaces, in the scratchpad, or on a monitor whose bar is
   off. On Hyprland, a submap you enter shows its name after the workspaces; click it to leave. With two screens,
   each bar shows the workspaces your Hyprland rules give its screen (`workspace = 6, monitor:DP-2`), opened or not.
+- A workspace turns the accent colour when a notification comes from a window there, until you go and look or dismiss the
+  notification. With app icons on, a dot sits under them instead. Silere marks one only when it knows which window it
+  was; of several windows of one app, that is the one whose title the notification repeats. Notification mark, under
+  Settings › Widgets › Workspaces, turns it off.
 - On Hyprland, rest the pointer on another workspace to see its windows beside the bar, and move along the strip to
   look through the rest. It is a still picture, taken as it opens. It stays away while you share your screen or use
   Presentation Mode, and a window with Hyprland's `no_screen_share` rule keeps its content hidden. Where Hyprland's

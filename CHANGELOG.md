@@ -36,6 +36,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- A workspace a notification came from takes the accent colour until you go there or dismiss the notification. It
+  replaces Notification pulse, which played for a second and was off to start. Notification mark, under Settings ›
+  Widgets › Workspaces, turns it off.
 - A battery running low, or a Bluetooth device at 20% or less, shows its number in the bar without a hover.
 - With under an hour of battery left, the bar shows the time beside the charge without a hover, such as `58% · 31m`.
 - The critical battery alert says how long is left, and a last one at 5% says what the computer does when the battery
