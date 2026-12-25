@@ -153,8 +153,8 @@ Singleton {
         if (shown && !_pauseHeld && !_pauseTimer.running && !_hideTimer.running) _pauseTimer.start()
     }
 
-    // a pause Silere made (the bar, Now Playing, headphones leaving) keeps the track up: Silere has no play key of its
-    // own, so once it folded nothing here could resume it. Playing again, another track or player, or idle lets it go
+    // a pause Silere made (the bar, Now Playing, headphones leaving) keeps the track up, and with
+    // it the button that resumes it. Playing again, another track or player, or idle lets it go
     property bool _pauseHeld: false
     function _holdPause(): void {
         root._pauseHeld = true
@@ -638,7 +638,7 @@ Singleton {
         : _cavaProc.gaveUp ? "Cava failed. Check PipeWire."
         : ""
     property int _visualizerClients: 0
-    // a visualizer only registers while it paints, and only on the active bar
+    // a visualizer only registers while it paints
     readonly property bool visualizerDrawn: _visualizerClients > 0 && cavaHasFrame
     property int _visualizerDemand: 0
     readonly property bool _visualizerLowPowerOnly: _visualizerClients > 0 && _visualizerDemand <= _visualizerClients
