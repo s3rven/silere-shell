@@ -14038,16 +14038,16 @@ ShellRoot {
 
         const vpnStateWas = Network._vpnState
         Network._vpnState = ({ active: true, name: "stale probe VPN" })
-        Network._vpnCandidateActive = true
-        Network._vpnCandidateName = "stale probe VPN"
         const vpnAddressForWas = Network._vpnAddressFor
         Network._vpnAddressFor = "probe-uuid"
         Network.vpnAddress = "10.10.14.2"
         Network._clearVpnState()
-        root._check(!Network.hasVpn && Network.vpnName.length === 0
-                && !Network._vpnCandidateActive
-                && Network._vpnCandidateName.length === 0,
-            "losing VPN detection clears both published and in-flight state")
+        root._check(!Network.hasVpn && Network.vpnName.length === 0, "losing VPN detection clears the tunnel's state")
+        const tunnel = Network.vpnFrom("802-11-wireless::u1:Home\ntun:bridge:u2:vnet0\nvpn::u3:Work\\:Lab\nwireguard::u4:wg0\n")
+        root._check(tunnel.active && tunnel.name === "Work:Lab" && tunnel.uuid === "u3"
+                && !Network.vpnFrom("tun:bridge:u2:vnet0\nloopback::u0:lo\n").active
+                && Network.vpnFrom("tun::u5:tailscale0").name === "tailscale0" && !Network.vpnFrom("").active,
+            "a tunnel is a VPN, a virtual machine's port on a bridge is not")
         root._check(Network.vpnAddress.length === 0 && Network._vpnAddressFor.length === 0,
             "a VPN going away takes its address off the Connectivity card")
         Network._vpnAddressFor = ""

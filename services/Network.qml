@@ -115,9 +115,6 @@ Singleton {
     property var _vpnState: ({ active: false, name: "", uuid: "" })
     readonly property bool hasVpn: _vpnState.active === true
     readonly property string vpnName: _vpnState.name || ""
-    property bool _vpnCandidateActive: false
-    property string _vpnCandidateName: ""
-    property string _vpnCandidateUuid: ""
     property string vpnAddress: ""
     property string _vpnAddressFor: ""
     property bool _vpnRefreshPending: false
@@ -634,6 +631,16 @@ Singleton {
 
     function splitNmcliLine(line: string): var {
         const fields = []
+    // the first tunnel among nmcli's active connections. A virtual machine's network card is a tun as well, but a port of a bridge
+    function vpnFrom(raw: string): var {
+        for (const line of raw.split("\n")) {
+            const [type, port, uuid, ...name] = root.splitNmcliLine(line)
+            if (type === "vpn" || type === "wireguard" || (type === "tun" && !port))
+                return { active: true, name: SafeText.singleLineText(name.join(":"), 128), uuid: uuid ?? "" }
+        }
+        return { active: false, name: "", uuid: "" }
+    }
+
         let cur = ""
         let escaped = false
         for (let i = 0; i < line.length; i++) {
@@ -658,9 +665,6 @@ Singleton {
     }
 
     function _clearVpnState(): void {
-        root._vpnCandidateActive = false
-        root._vpnCandidateName = ""
-        root._vpnCandidateUuid = ""
         if (root.hasVpn || root.vpnName.length > 0)
             root._vpnState = ({ active: false, name: "", uuid: "" })
     }
@@ -743,35 +747,13 @@ Singleton {
         id: _vpnProc
         timeoutMs: 15000
         environment: ({ "LC_ALL": "C" })
-        command: ["nmcli", "-t", "-f", "TYPE,UUID,NAME", "connection", "show", "--active"]
-        onRunningChanged: if (running) {
-            root._vpnCandidateActive = false
-            root._vpnCandidateName = ""
-            root._vpnCandidateUuid = ""
-        }
-        stdout: SplitParser {
-            onRead: line => {
-                if (root._vpnCandidateActive) return
-                const fields = root.splitNmcliLine(line)
-                if (fields.length >= 3
-                        && (fields[0] === "vpn" || fields[0] === "wireguard" || fields[0] === "tun")) {
-                    root._vpnCandidateActive = true
-                    root._vpnCandidateUuid = fields[1]
-                    root._vpnCandidateName = SafeText.singleLineText(
-                        fields.slice(2).join(":"), 128)
-                }
-            }
-        }
+        command: ["nmcli", "-t", "-f", "TYPE,SLAVE,UUID,NAME", "connection", "show", "--active"]
+        stdout: StdioCollector { id: _vpnOut }
         onExited: (code) => {
             // hold the last known state through transient nmcli failures and publish one coherent update
-            if (_vpnProc.completedSuccessfully(code) && (root.hasVpn !== root._vpnCandidateActive
-                    || root.vpnName !== root._vpnCandidateName
-                    || root._vpnState.uuid !== root._vpnCandidateUuid)) {
-                root._vpnState = {
-                    active: root._vpnCandidateActive,
-                    name: root._vpnCandidateName,
-                    uuid: root._vpnCandidateUuid
-                }
+            const next = root.vpnFrom(_vpnOut.text)
+            if (_vpnProc.completedSuccessfully(code) && JSON.stringify(next) !== JSON.stringify(root._vpnState)) {
+                root._vpnState = next
             } else if (root.hasVpn && root.vpnAddress.length === 0) {
                 // a tunnel listed while still activating has no address yet, and finishing changes nothing above
                 root.refreshVpnAddress()
