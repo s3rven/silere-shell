@@ -54,7 +54,7 @@ Singleton {
     function _expireHistory(now: real): int {
         const days = ShellSettings.notifHistoryDays
         if (!ShellSettings.ready || days <= 0 || !isFinite(now)) return 0
-        const dropped = []
+        const before = _history.count
         // a normally ordered history expires in one trailing run. Handle unsorted
         // restored rows too, keeping retained delegates and active popups intact
         let end = _history.count - 1
@@ -65,16 +65,14 @@ Singleton {
             }
             let start = end
             while (start > 0 && NotificationHistory.expiredAt(_history.get(start - 1).time, days, now, true)) start--
-            for (let i = start; i <= end; i++) dropped.push(String(_history.get(i).id))
             _history.remove(start, end - start + 1)
             end = start - 1
         }
-        if (dropped.length > 0) {
+        if (_history.count < before) {
             root.historyRevision++
-            root._forgetTrimmed(dropped)
             root._saveHistory()
         }
-        return dropped.length
+        return before - _history.count
     }
 
     function _historyExpiryDelay(now: real): int {
@@ -156,8 +154,6 @@ Singleton {
         return order
     }
 
-    // a silenced notification is missed unless its row lands on the History page in front of you;
-    // one history does not keep is missed only when it is transient and leaves no trace at all
     // a card that came while you were away and was filed at idle, unread
     function noteMissedAway(id: int): void {
         if (!MenuState.recentActive) root._noteMissedCard(id)
@@ -200,6 +196,8 @@ Singleton {
         return parts.concat(apps.length > 2 ? ["+" + (apps.length - 2)] : []).join(" · ")
     }
 
+    // a silenced notification is missed unless its row lands on the History page in front of you;
+    // one history does not keep is missed only when it is transient and leaves no trace at all
     function missedOnArrival(archived: bool, isTransient: bool, appName): bool {
         if (!archived) return isTransient
         if (!MenuState.recentActive) return true
@@ -295,11 +293,6 @@ Singleton {
         const apps = []
         for (let i = 0; i < _history.count; i++) apps.push(_history.get(i).appName)
         const drop = NotificationHistory.evictions(apps, root._historyCapacity)
-        const dropped = []
-        for (const i of drop) {
-            const id = _history.get(i).id
-            if (id !== undefined) dropped.push(String(id))
-        }
         // neighbouring rows go in one edit, so a lowered limit on one app's rows is still one pass for the views
         for (let k = 0; k < drop.length;) {
             let start = drop[k]
@@ -309,32 +302,10 @@ Singleton {
             k += n
         }
         root.historyRevision++
-        root._forgetTrimmed(dropped)
     }
 
-    // clearing or restoring history leaves these maps whole; drop entries that belong to neither history nor a notification still owned by the server
-    function _pruneOrphanState(): void {
-        // a hot reload hands kept notifications back only once the server is live
-        if (!root._serverSettled) return
-        const keep = Object.create(null)
-        for (let i = 0; i < _history.count; i++) keep[String(_history.get(i).id)] = true
-        const stale = Object.create(null)
-        const maps = [root._seen, root._times, root._updateTimes]
-        for (let m = 0; m < maps.length; m++)
-            for (const key in maps[m]) if (keep[key] !== true) stale[key] = true
-        root._forgetTrimmed(Object.keys(stale))
-    }
-
-    // history is capped but these maps were not: an id that rolled off kept its seen
-    // flag and timestamps for the life of the process, and every arrival re-serialized them
-    function _forgetTrimmed(keys): void {
-        if (keys.length === 0) return
-        const live = Object.create(null)
-        for (let i = 0; i < root.list.length; i++) live[String(root.list[i].id)] = true
-        root._dropState(keys.filter(key => live[key] !== true))
-    }
-
-    // each per-id map is replaced, never mutated, and only when it held one of the keys
+    // the maps hold live cards only, so every path that lets a card go calls this. Each map is replaced, never mutated, and
+    // only when it held one of the keys
     function _dropState(keys): void {
         const seen = NotificationHistory.withoutKeys(root._seen, keys)
         if (seen) root._seen = seen
@@ -359,9 +330,7 @@ Singleton {
             && r.webOrigin === e.webOrigin && r.urgency === e.urgency && r.summary === e.summary && r.body === e.body
         if (at > 0 && same(_history.get(at - 1))) return
         if (at < _history.count && same(_history.get(at))) {
-            const repeated = String(_history.get(at).id)
             _history.remove(at)
-            if (repeated !== String(e.id)) root._forgetTrimmed([repeated])
         }
         _history.insert(at, e)
         // a full history trims in the same turn, and that trim is the insert's one revision: two walked every view twice
@@ -586,10 +555,7 @@ Singleton {
                     _history.remove(i)
                     changed = true
                 }
-                if (changed) {
-                    root.historyRevision++
-                    root._pruneOrphanState()
-                }
+                if (changed) root.historyRevision++
             }
             root._saveHistory()
         }
@@ -634,8 +600,6 @@ Singleton {
         return Date.now()
     }
 
-    // track object not just id — replaces_id reuses ids while old closed signal is pending
-    property var _closing: ({})
     property bool lastCritical: false
 
     PersistentProperties {
@@ -650,13 +614,7 @@ Singleton {
         onLoaded: root._restorePersistentState()
     }
 
-    property bool _serverSettled: false
     property var _pendingDiskText: null
-    function _settleServer(): void {
-        root._serverSettled = true
-        root._pruneOrphanState()
-    }
-
     // PersistentProperties survives a config reload but not a restart, so the history "Keep after restart" promises has to reach disk on its own
     // read only once the store has run: that run moves an older history out of the config folder, and a read before it would start empty and save over it
     property bool _storeOpened: false
@@ -735,7 +693,6 @@ Singleton {
             if (!fromFuture) {
                 root.storeError = ""
                 _diskStore.writeAllowed = true
-                root._pruneOrphanState()
                 root._saveHistory()
             }
         } catch (e) {
@@ -862,33 +819,24 @@ Singleton {
         const selected = Object.create(null)
         for (let i = 0; i < entries.length; i++)
             selected[root._historySnapshotKey(entries[i])] = true
-        const ids = []
+        const before = _history.count
         for (let i = _history.count - 1; i >= 0; i--) {
             const entry = _history.get(i)
             if (!selected[root._historySnapshotKey(entry)]) continue
-            ids.push(String(entry.id))
             root._unmarkRow(entry)
             _history.remove(i)
         }
-        if (ids.length === 0) return
+        if (_history.count === before) return
         root.historyRevision++
-        root._forgetTrimmed(ids)
         root._saveHistory()
     }
 
     function clearHistory(): void {
         root._ensurePersistentState()
         if (_history.count === 0) return
-        const ids = []
-        for (let i = 0; i < _history.count; i++) {
-            const id = _history.get(i).id
-            if (id !== undefined) ids.push(String(id))
-            root._unmarkRow(_history.get(i))
-        }
+        for (let i = 0; i < _history.count; i++) root._unmarkRow(_history.get(i))
         _history.clear()
         root.historyRevision++
-        // one map copy per state kind, not one set of copies per history row
-        root._forgetTrimmed(ids)
         root._saveHistory()
     }
 
@@ -937,15 +885,22 @@ Singleton {
         // replacing the newest card, it turns into the new one in place as a thread does: no gap held under it
         const newest = root.list[root.list.length - 1]
         if (newest && ids.indexOf(String(newest.id)) >= 0) root.threadFoldedInPlace(ids)
-        root._dropFromList(ids)
-        for (let i = 0; i < stale.length; i++) {
-            root._markClosing(stale[i].id, stale[i].notification)
-            stale[i].notification.expire()
-            // the newer one marks its workspace itself
-            NotificationSources.unmark(stale[i].id)
-        }
-        root._forgetTrimmed(ids)
+        root._replaceCards(stale, notification)
         return true
+    }
+
+    // a new card, in the place of the ones it replaces. One change of the list: emptied in between, it read as the last
+    // card leaving, and a critical one waited behind the open panel. The old ones are out before they close, so
+    // _onClosed archives nothing. Expired, not dismissed: a superseded message was not necessarily read
+    function _replaceCards(olds, notification): void {
+        root.list = root.list.filter(e => olds.indexOf(e) < 0).concat([{ notification: notification, id: notification.id,
+            time: root.timeFor(notification.id) }])
+        for (const e of olds) {
+            e.notification.expire()
+            // the newer one marks its workspace itself
+            NotificationSources.unmark(e.id)
+        }
+        root._dropState(olds.map(e => String(e.id)))
     }
 
     // a conversation takes one card: the same app and sender fold into the newest message,
@@ -1017,7 +972,6 @@ Singleton {
         while (lines.length > 0 && lines[lines.length - 1] === latest) lines.pop()
         const ids = folded.map(e => String(e.id))
         const threads = NotificationHistory.cloneMap(root._threads)
-        for (let i = 0; i < ids.length; i++) delete threads[ids[i]]
         threads[String(notification.id)] = { count: count, lines: lines.slice(-root._threadLineMax), rows: rows.slice(-50) }
         root._threads = threads
 
@@ -1030,20 +984,11 @@ Singleton {
             root.threadFoldedInPlace(leaving ? ids.concat(String(closed.id)) : ids)
             if (leaving) root._finishWithdrawal(leaving)
         }
-        if (folded.length === 0) return true
 
-        // expired, not dismissed: a superseded message was not necessarily read
-        let archived = false
-        for (let i = 0; i < folded.length; i++) {
-            const entry = root._historyEntry(folded[i])
-            root._markClosing(folded[i].id, folded[i].notification)
-            folded[i].notification.expire()
-            NotificationSources.unmark(folded[i].id)
-            if (entry) { root._prependHistory(entry); archived = true }
-        }
-        root._dropFromList(ids)
-        root._forgetTrimmed(ids)
-        if (archived) root._saveHistory()
+        const entries = folded.map(e => root._historyEntry(e)).filter(entry => entry)
+        root._replaceCards(folded, notification)
+        for (const entry of entries) root._prependHistory(entry)
+        if (entries.length > 0) root._saveHistory()
         return true
     }
 
@@ -1124,29 +1069,9 @@ Singleton {
             }
             retiredIds.push(String(e.id))
         }
-        root._forgetTrimmed(retiredIds)
+        root._dropState(retiredIds)
         // _archiveNotification normally persists immediately; this synchronous batch reaches the same final history with one serialization
         root._saveHistory()
-    }
-
-    function _markClosing(id: int, notification): void {
-        if (!notification) return
-        const key = String(id)
-        const list = root._closing[key] ? [...root._closing[key]] : []
-        if (list.indexOf(notification) < 0) list.push(notification)
-        root._closing[key] = list
-    }
-
-    function _consumeClosing(id: int, notification): bool {
-        const key = String(id)
-        const list = root._closing[key]
-        if (!list) return false
-        const idx = list.indexOf(notification)
-        if (idx < 0) return false
-        list.splice(idx, 1)
-        if (list.length === 0) delete root._closing[key]
-        else root._closing[key] = list
-        return true
     }
 
     function _forget(id: int): void {
@@ -1234,39 +1159,14 @@ Singleton {
             }
         }
         if (idx < 0 || idx >= _history.count) return
-        const id = _history.get(idx).id
         root._unmarkRow(_history.get(idx))
         _history.remove(idx)
         root.historyRevision++
         root._saveHistory()
-        // a reused id must not let an old row erase a live card's read/time state
-        if (id !== undefined) root._forgetTrimmed([String(id)])
-    }
-
-    // _onClosed bails on a notification already marked closing, so the retirement below
-    // is the only one that runs and a batch can safely defer it to one pass
-    function _dismissObject(notifId: int, notification, expired,
-            immediate): bool {
-        // a card that finishes its exit inside closed would otherwise close the object a second time
-        if (root.releaseWithdrawn(notification)) return false
-        const n = list.find(e => e.id === notifId && e.notification === notification)
-        if (!n) return false
-        const entry = root._historyEntry(n)
-        root._markClosing(notifId, n.notification)
-        // expire = timed out, dismiss = user closed
-        if (expired === true) n.notification.expire()
-        else                  n.notification.dismiss()
-        if (entry && String(entry.stackTag ?? "").length > 0) root._replaceSessionRow(entry)
-        if (entry) root._prependHistory(entry)
-        if (immediate !== false) {
-            if (entry) root._saveHistory()
-            root._forget(notifId)
-        }
-        return true
     }
 
     function dismissObject(notifId: int, notification, expired): void {
-        root._dismissObject(notifId, notification, expired, true)
+        root.dismissObjects([{ id: notifId, notification: notification }], expired)
     }
 
     // a card closes its notification as its exit starts, unmarked, so _onClosed archives it and holds the card as a
@@ -1281,18 +1181,25 @@ Singleton {
     }
 
     function dismissObjects(items, expired): void {
-        const pending = Array.isArray(items) ? items : []
-        const retired = []
-        for (let i = 0; i < pending.length; i++) {
-            const item = pending[i]
-            if (item && root._dismissObject(
-                    item.id, item.notification, expired, false))
-                retired.push(String(item.id))
+        const gone = []
+        for (const item of items) {
+            // a card that finishes its exit inside closed would otherwise close the object a second time
+            if (!item || root.releaseWithdrawn(item.notification)) continue
+            const e = root.list.find(e => e.id === item.id && e.notification === item.notification)
+            if (e) gone.push(e)
         }
-        if (retired.length === 0) return
-        // drop first: _forgetTrimmed keeps the state of anything still listed
-        root._dropFromList(retired)
-        root._forgetTrimmed(retired)
+        if (gone.length === 0) return
+        // off the list first, so _onClosed leaves the archiving to this one pass
+        root._dropFromList(gone.map(e => e.id))
+        for (const e of gone) {
+            const entry = root._historyEntry(e)
+            // expire = timed out, dismiss = user closed
+            if (expired === true) e.notification.expire()
+            else                  e.notification.dismiss()
+            if (entry && String(entry.stackTag ?? "").length > 0) root._replaceSessionRow(entry)
+            if (entry) root._prependHistory(entry)
+        }
+        root._dropState(gone.map(e => String(e.id)))
         root._saveHistory()
     }
 
@@ -1301,9 +1208,8 @@ Singleton {
     // Without archiving here the entry is dropped, so acting on a notification
     // loses it from history while dismissing one keeps it
     function _onClosed(id: int, notification, reason): void {
-        if (root._consumeClosing(id, notification)) return
         const n = root.list.find(e => e.id === id && e.notification === notification)
-        // a late or repeated close belongs to that object, not a newer one that reused its id
+        // one this shell let go, already off the list and archived
         if (!n) return
         const entry = root._historyEntry(n)
         // withdrawal cancels an open reply, so check before it starts
@@ -1318,32 +1224,6 @@ Singleton {
         root._forget(id)
     }
 
-    // quickshell mutates a tracked notification in place, so only a replaces_id object needs a new list entry
-    function _upsertActiveNotification(notification, arrivalTime: real): bool {
-        const existing = root.list.findIndex(e => e.id === notification.id)
-        if (existing < 0) {
-            root.list = [...root.list, {
-                notification: notification, id: notification.id, time: arrivalTime
-            }]
-            return true
-        }
-
-        const old = root.list[existing].notification
-        if (old === notification) return false
-        if (old) {
-            root._markClosing(notification.id, old)
-            old.tracked = false
-        }
-        const next = [...root.list]
-        next[existing] = {
-            notification: notification,
-            id: notification.id,
-            time: root.list[existing].time
-        }
-        root.list = next
-        return true
-    }
-
     Component.onCompleted: {
         root._syncPopups()
         if (ConfigStore.ready) root._storeOpened = true
@@ -1354,10 +1234,10 @@ Singleton {
     // arrived once, so it keeps its age and read state and replays none of the arrival side effects
     function _adoptKept(n): void {
         root._ensurePersistentState()
-        const arrivalTime = root._ensureTime(n.id)
+        root._ensureTime(n.id)
         root._recordUpdateTime(n.id, Date.now())
-        if (root._upsertActiveNotification(n, arrivalTime))
-            root._watchNotification(n)
+        root._replaceCards([], n)
+        root._watchNotification(n)
         n.tracked = true
     }
 
@@ -1398,12 +1278,11 @@ Singleton {
         persistenceSupported: true
         extraHints:           ["x-kde-origin-name", "x-kde-display-appname"]
 
-        onTrackedNotificationsChanged: Qt.callLater(root._settleServer)
-
         onNotification: (n) => {
             if (n.lastGeneration) {
                 if (root.screenShareSilenced) {
                     root._archiveNotification(n, n.id, Date.now())
+                    root._dropState([String(n.id)])
                     n.expire()
                 } else root._adoptKept(n)
                 return
@@ -1434,17 +1313,16 @@ Singleton {
                 n.expire()
                 return
             }
-            const arrivalTime = root._ensureTime(n.id)
+            root._ensureTime(n.id)
             root.lastCritical = critical
             root._recordUpdateTime(n.id, Date.now())
             // an update like replaces_id: no hook run or arrival glow per keypress of a volume script
             const restacked = root._retireStacked(n)
-            if (!restacked) root._foldThread(n)
-            const isNewObject = root._upsertActiveNotification(n, arrivalTime)
-            // connect once per object — stacked handlers fire _onClosed twice
-            if (isNewObject) root._watchNotification(n)
+            if (!restacked && !root._foldThread(n)) root._replaceCards([], n)
+            // quickshell rewrites one updated by its id in place and hands only a new one here
+            root._watchNotification(n)
             n.tracked = true
-            if (!isNewObject || restacked) root.contentUpdated(n.id)
+            if (restacked) root.contentUpdated(n.id)
             else root.notificationShown(root.senderName(n), String(n.summary || ""), critical)
             root._retireOverflow()
 

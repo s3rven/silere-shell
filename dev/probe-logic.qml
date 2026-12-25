@@ -3102,11 +3102,10 @@ ShellRoot {
         Notifications.list = [same, plain, other].map(n => ({ notification: n, id: n.id, time: 1000 }))
         const replaced = Notifications._retireStacked(next)
         const kept = Notifications.list.map(e => e.id)
-        root._check(replaced && kept.length === 2 && kept[0] === 9002 && kept[1] === 9003 && !same.tracked && plain.tracked && other.tracked,
+        root._check(replaced && kept.join() === "9002,9003,9004" && !same.tracked && plain.tracked && other.tracked,
             "a tagged notification replaces the same app's card with that tag and leaves every other card alone")
         root._check(same.reason === "expired",
             "a card its own stack tag replaced closes as expired, not as dismissed by the user")
-        Notifications._consumeClosing(9001, same)
         {
             // the newest card replaced by its tag turns into the new one in place; an older one leaves its gap
             const top = make(9005, "volscript", ""), after = make(9006, "volscript", "")
@@ -3120,7 +3119,6 @@ ShellRoot {
             Notifications.threadFoldedInPlace.disconnect(watchInPlace)
             root._check(inPlace.length === 1 && inPlace[0] === "9005",
                 "a stack tag replacing the newest card swaps it in place, so the cards below keep their place")
-            Notifications._consumeClosing(9005, top)
             top.destroy()
             after.destroy()
         }
@@ -3140,8 +3138,7 @@ ShellRoot {
             const bursts = [burst(99501, "Volume 40%"), burst(99502, "Volume 45%")]
             for (let i = 0; i < bursts.length; i++) {
                 Notifications.list = [{ notification: bursts[i], id: bursts[i].id, time: Date.now() - 2000 + i * 1000 }]
-                Notifications._dismissObject(bursts[i].id, bursts[i], true, true)
-                Notifications._consumeClosing(bursts[i].id, bursts[i])
+                Notifications.dismissObject(bursts[i].id, bursts[i], true)
             }
             const kept = []
             for (let i = 0; i < rows.count; i++) if (rows.get(i).appName === "volscript") kept.push(rows.get(i).summary)
@@ -3212,7 +3209,7 @@ ShellRoot {
         root._check(NotificationSources._waiting.join() === "9102", "a message folded into a newer one's card leaves the mark to that one")
         NotificationSources._waiting = waitingWas
         const thread = Notifications.threadFor(a3.id)
-        root._check(folded && Notifications.list.length === 1 && Notifications.list[0].id === 9102
+        root._check(folded && Notifications.list.map(e => e.id).join() === "9102,9104"
                 && !a1.tracked && !a2.tracked && mail.tracked
                 && thread && thread.count === 3 && thread.lines.length === 2
                 && thread.lines[0] === "one" && thread.lines[1] === "two lines",
@@ -3372,8 +3369,7 @@ ShellRoot {
         ShellSettings.notifMutedApps = mutedWas
 
         Notifications.threadFoldedInPlace.disconnect(watch)
-        for (const n of [a1, a2, a3]) Notifications._consumeClosing(n.id, n)
-        Notifications._forgetTrimmed(["9101", "9103", "9104", "9109", "9110"])
+        Notifications._dropState(["9101", "9103", "9104", "9109", "9110"])
         Notifications.list = listWas
         Notifications.replyingId = replyingWas
         ShellSettings.notifGroupThreads = groupWas
@@ -8094,6 +8090,11 @@ ShellRoot {
         const releasedOnClose = !OverlayCoordinator.notificationsHeld
         OverlayCoordinator._openCount = 1
         const showingStays = !OverlayCoordinator.notificationsHeld
+        const alarm = n => ({ id: n, urgency: 2, tracked: true, hints: { "x-dunst-stack-tag": "alarm" }, appName: "Probe",
+            summary: "Alarm", expire() { this.tracked = false } })
+        Notifications.list = [{ notification: alarm(91), id: 91, time: 1000 }]
+        const replacementShows = Notifications._retireStacked(alarm(92)) && Notifications.activeCount === 1
+            && !OverlayCoordinator.notificationsHeld
         Notifications.list = []
         const heldAfterLast = OverlayCoordinator.notificationsHeld
         Notifications.lastCritical = true
@@ -8104,6 +8105,7 @@ ShellRoot {
         root._check(heldWhileEmpty && heldOnArrival && releasedOnClose && showingStays
                 && heldAfterLast && criticalReleases,
             "a new notification waits for an open popup unless cards are already showing or it is critical")
+        root._check(replacementShows, "a card that replaces the only one keeps its place over an open popup")
         const traySourceA = Qt.createQmlObject("import QtQuick; QtObject {}", root)
         const traySourceB = Qt.createQmlObject("import QtQuick; QtObject {}", root)
         OverlayCoordinator._openCount = 0
@@ -17076,35 +17078,12 @@ ShellRoot {
     function _checksNotificationStatePruning(): void {
         Notifications._seen  = { "41": true, "42": true }
         Notifications._times = { "41": 1000, "42": 2000 }
-        Notifications._forgetTrimmed(["41"])
+        Notifications._dropState(["41"])
         root._check(Notifications._seen["41"] === undefined
                 && Notifications._times["41"] === undefined
                 && Notifications._seen["42"] === true
                 && Notifications._times["42"] === 2000,
-            "a notification trimmed out of history drops its seen and time entries")
-
-        Notifications._seen  = { "51": true, "52": true }
-        Notifications._times = { "51": 1000, "52": 2000 }
-        Notifications._updateTimes = { "51": 1100, "52": 2100 }
-        const listBeforePrune = Notifications.list
-        Notifications.list = [{ notification: { id: 51 }, id: 51, time: 1000 }]
-        const serverWasSettled = Notifications._serverSettled
-        Notifications._serverSettled = false
-        Notifications._pruneOrphanState()
-        root._check(Notifications._seen["52"] === true && Notifications._times["52"] === 2000,
-            "pruning waits until a reload has handed the kept notifications back")
-        Notifications._serverSettled = true
-        Notifications._pruneOrphanState()
-        Notifications._serverSettled = serverWasSettled
-        Notifications.list = listBeforePrune
-        root._check(Notifications._seen["51"] === true
-                && Notifications._times["51"] === 1000
-                && Notifications._updateTimes["51"] === 1100,
-            "reload pruning preserves state for a notification the server still tracks")
-        root._check(Notifications._seen["52"] === undefined
-                && Notifications._times["52"] === undefined
-                && Notifications._updateTimes["52"] === undefined,
-            "state for ids neither history nor the server holds is pruned")
+            "a card that is gone drops its seen and time entries")
 
         const kept = keptNotificationFactory.createObject(root, { id: 61 })
         Notifications._times = { "61": 4200 }
@@ -17132,25 +17111,14 @@ ShellRoot {
         const liveList = Notifications.list
         const updateTimes = Notifications._updateTimes
         Notifications._recordUpdateTime(53, 2400)
-        const sameObjectIsNew = Notifications._upsertActiveNotification(
-            liveNotification, 2400)
-        root._check(!sameObjectIsNew && Notifications.list === liveList,
-            "an in-place notification update keeps the active list stable")
-        root._check(Notifications._updateTimes === updateTimes
+        root._check(Notifications.list === liveList && Notifications._updateTimes === updateTimes
                 && Notifications.updateTimeFor(53) === 2400,
             "a notification update records its card timestamp without cloning the map")
 
         const replacementNotification = { id: 53, tracked: true, transient: false,
             appName: "Probe", summary: "Replacement", body: "", urgency: 1,
             appIcon: "", desktopEntry: "" }
-        const replacementIsNew = Notifications._upsertActiveNotification(
-            replacementNotification, 2500)
-        root._check(replacementIsNew
-                && Notifications.list !== liveList
-                && Notifications.list[0].notification === replacementNotification
-                && Notifications.list[0].time === 2300
-                && !liveNotification.tracked,
-            "a replacement notification still retires the old object and keeps its age")
+        Notifications.list = [{ notification: replacementNotification, id: 53, time: 2300 }]
         Notifications.clearHistory()
         Notifications._seen = { "53": true }
         Notifications._times = { "53": 2300 }
@@ -17873,10 +17841,8 @@ ShellRoot {
             "loaded retention removes expired rows from an unsorted history in one revision")
         root._check(Notifications.list.length === 1 && Notifications.list[0].notification.tracked
                 && Notifications._seen["6201"] && Notifications._times["6201"] !== undefined
-                && Notifications._updateTimes["6201"] !== undefined
-                && Notifications._seen["6202"] === undefined && Notifications._times["6202"] === undefined
-                && Notifications._updateTimes["6202"] === undefined,
-            "history expiry prunes orphan state while preserving an active popup with the same id")
+                && Notifications._updateTimes["6201"] !== undefined,
+            "history expiry leaves an active popup with the same id alone")
         root._check(JSON.parse(Notifications._serializeDisk()).history.length === 3,
             "expired notification text is removed from the persisted history payload")
         root._check(Notifications._historyExpiryTimer.running
