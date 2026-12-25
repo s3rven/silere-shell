@@ -103,7 +103,6 @@ Item {
                     width: _optionColumn.width
                     glyph: modelData.value === "" ? "󰘸" : "󰃟"
                     label: modelData.label
-                    status: active ? "Current" : ""
                     selected: active
                     accessiblePrefix: "Brightness display"
 

@@ -244,8 +244,7 @@ Item {
                         width: _optCol.width
                         glyph: Audio.deviceClass(modelData) === "headset" ? "󰋋" : "󰓃"
                         label: Audio.sinkLabel(modelData)
-                        status: Audio.feedsNothing(modelData) ? "No device"
-                            : active ? "Current" : ""
+                        status: Audio.feedsNothing(modelData) ? "No device" : ""
                         selected: active
                         accessiblePrefix: "Output"
 
@@ -320,7 +319,6 @@ Item {
                         width: _optCol.width
                         glyph: Audio.deviceClass(modelData) === "headset" ? "󰋎" : "󰍬"
                         label: Audio.sinkLabel(modelData)
-                        status: active ? "Current" : ""
                         selected: active
                         accessiblePrefix: "Input"
 
@@ -409,7 +407,6 @@ Item {
                                         width: _app.width
                                         glyph: Audio.deviceClass(modelData) === "headset" ? "󰋋" : "󰓃"
                                         label: Audio.sinkLabel(modelData)
-                                        status: active ? "Playing here" : ""
                                         selected: active
                                         accessiblePrefix: _app.label + " output"
 
