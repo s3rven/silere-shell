@@ -15031,6 +15031,20 @@ ShellRoot {
             keyboard.input.mouseMove(railItem, 10, 10)
             keyboard.input.wait(120)
             const railHoverWorked = railItem.hovered
+        const chips = Qt.createComponent("file://" + Quickshell.shellDir + "/modules/menu/controls/ChoiceChipRow.qml").createObject(
+            keyboard.toggle.parent, { y: 230, width: 400, label: "Sideways", currentValue: "a",
+                model: [{ value: "a", label: "A" }, { value: "b", label: "B" }, { value: "c", label: "C" }] })
+        keyboard.input.wait(1)
+        const chip = letter => root._findTrayNode(chips, item => item.optionLabel === letter)
+        chip("A").forceActiveFocus(Qt.TabFocusReason)
+        keyboard.input.keyClick(Qt.Key_Right)
+        const walked = chip("B").activeFocus
+        keyboard.input.keyClick(Qt.Key_Left)
+        const back = chip("A").activeFocus
+        keyboard.input.keyClick(Qt.Key_Down)
+        root._check(walked && back && !["A", "B", "C"].some(letter => chip(letter).activeFocus),
+            "Left and Right walk a row of choices, and Down leaves it")
+        chips.destroy()
             railItem.forceActiveFocus(Qt.MouseFocusReason)
             keyboard.input.mouseMove(keyboard.slider, 10, 10)
             keyboard.input.wait(120)

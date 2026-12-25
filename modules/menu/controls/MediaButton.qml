@@ -33,7 +33,7 @@ Item {
     Accessible.name: root.accessibleName
     Accessible.focusable: root.interactive
     Accessible.onPressAction: root.activate()
-    KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
+    KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; sideways: true; onActivated: { if (control) control.Accessible.pressAction() } }
 
     HoverHandler { id: _hover; enabled: root.interactive; cursorShape: Qt.PointingHandCursor }
     TapHandler {

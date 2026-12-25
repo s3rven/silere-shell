@@ -10,6 +10,8 @@ Item {
     property bool adjustable: false
     property bool listNavigation: false
     property bool customNavigation: false
+    // a row of controls: Left and Right walk it, Up and Down leave it
+    property bool sideways: false
     // while a list is taking typed text, Space is part of it rather than a press
     property bool spaceIsText: false
     property bool ringShown: true
@@ -83,6 +85,11 @@ Item {
         } else if (root.listNavigation && (key === Qt.Key_Down || key === Qt.Key_Up)) {
             event.accepted = true
             if (root.customNavigation) root.navigated(key === Qt.Key_Down ? 1 : -1)
+        } else if (root.sideways && (key === Qt.Key_Right || key === Qt.Key_Left)) {
+            const next = root.control.nextItemInFocusChain(key === Qt.Key_Right)
+            if (!next || next.parent !== root.control.parent) return
+            event.accepted = true
+            next.forceActiveFocus(Qt.TabFocusReason)
             else root.moveFocus(key === Qt.Key_Down ? 1 : -1)
         }
     }
@@ -129,7 +136,9 @@ Item {
             visit(start + direction)
             return
         }
-        const next = root.control.nextItemInFocusChain(direction > 0)
+        let next = root.control.nextItemInFocusChain(direction > 0)
+        while (root.sideways && next && next !== root.control && next.parent === root.control.parent)
+            next = next.nextItemInFocusChain(direction > 0)
         if (next) next.forceActiveFocus(Qt.TabFocusReason)
     }
 

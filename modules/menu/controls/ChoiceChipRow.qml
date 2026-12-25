@@ -208,7 +208,7 @@ MenuRow {
                     Accessible.checkable: true
                     Accessible.checked: _option.active
                     Accessible.onPressAction: _option._choose()
-                    KeyboardFocus { interactive: _option._canChoose; listNavigation: true; onActivated: _option._choose() }
+                    KeyboardFocus { interactive: _option._canChoose; listNavigation: true; sideways: true; onActivated: _option._choose() }
                     Accessible.onToggleAction: if (!_option.active) _option._choose()
 
                     HoverHandler {

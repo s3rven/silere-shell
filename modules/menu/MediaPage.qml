@@ -570,7 +570,7 @@ PageShell {
                     Accessible.name: Media.playing ? "Pause" : "Play"
                     Accessible.focusable: _playBtn._on
                     Accessible.onPressAction: if (_playBtn._on) Media.togglePlay()
-                    KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
+                    KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; sideways: true; onActivated: { if (control) control.Accessible.pressAction() } }
                     MotionBehavior on opacity {
                         NumberAnimation { duration: Motion.fast }
                     }
