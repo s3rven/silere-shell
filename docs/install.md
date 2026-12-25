@@ -326,5 +326,5 @@ if one fails. Your compositor's start line keeps its own path, so update it as t
 
 Run `silere uninstall`, or `bash scripts/uninstall.sh` from the checkout. It asks before removing each thing
 the installer added: the blocks in your compositor config, the Matugen wiring, the update timer and the
-`silere` command. Your checkout, settings, notification history and the font stay. A package install has no
-uninstaller: remove the package, and it prints what is left in your home folder to delete by hand.
+`silere` command. Your checkout, settings, notification history, cover cache and the font stay. A package
+install has no uninstaller: remove the package, and it prints what is left in your home folder to delete by hand.

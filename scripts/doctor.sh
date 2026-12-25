@@ -279,7 +279,7 @@ if [ -n "$doctor_config_home" ]; then
     while IFS=$'\t' read -r started where; do
         [ -n "$started" ] || continue
         warn "at login" "$started starts from ${where/#"$HOME"/\~}, beside Silere; remove that line"
-    done < <(_silere_config_autostarts "$doctor_config_home/hypr" "$doctor_config_home/niri")
+    done < <(_silere_config_autostarts "$doctor_config_home/hypr" "$doctor_config_home/niri" "$doctor_config_home/sway")
 fi
 while IFS= read -r started; do
     [ -n "$started" ] && warn "at login" "$started starts beside Silere; systemctl --user disable --now $started"
@@ -326,9 +326,10 @@ else
     optional_tool powerprofilesctl "power profiles"
 fi
 # hyprsunset needs a hyprland-only protocol
-if [ "$compositor" = niri ]; then optional_any "night light" "warm display" wlsunset
-else optional_any "night light" "warm display" hyprsunset wlsunset
-fi
+case "$compositor" in
+    niri|wayland) optional_any "night light" "warm display" wlsunset ;;
+    *) optional_any "night light" "warm display" hyprsunset wlsunset ;;
+esac
 # loginctl lock-session locks nothing itself: only an idle daemon such as hypridle can answer it with a locker
 if command -v loginctl >/dev/null 2>&1 && ! command -v hyprlock >/dev/null 2>&1 \
         && ! command -v swaylock >/dev/null 2>&1 && ! command -v gtklock >/dev/null 2>&1; then

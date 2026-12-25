@@ -121,7 +121,7 @@ fi
 case "${1:-}" in
     "") ;;
     -h|--help)
-        printf 'Usage: bash scripts/uninstall.sh\n  Asks before removing each integration the installer added: autostart, the menu keybind,\n  the layer rule, theme and update-timer wiring and the silere command. The checkout, settings,\n  notification history and font stay. SILERE_ASSUME_YES=1 answers yes to every question.\n'
+        printf 'Usage: bash scripts/uninstall.sh\n  Asks before removing each integration the installer added: autostart, the menu keybind,\n  the layer rule, theme and update-timer wiring and the silere command. The checkout, settings,\n  notification history, cache and font stay. SILERE_ASSUME_YES=1 answers yes to every question.\n'
         exit 0 ;;
     *) printf 'silere-uninstall: unknown option %s; it takes none (--help explains)\n' "$1" >&2; exit 2 ;;
 esac
@@ -400,7 +400,12 @@ for f in "${AUTOSTART_FILES[@]}"; do
     fi
 done
 
-$found_any || _skip "no autostart entries found"
+# a start line the person wrote themselves, as Sway and labwc need, is theirs to remove
+own_start="$(_silere_autostart_entry "$SCRIPT_DIR/.." "$CONFIG_HOME")"
+case "$own_start" in
+    ""|service) $found_any || _skip "no autostart entries found" ;;
+    *) _warn "$own_start still starts Silere at login: remove that line" ;;
+esac
 
 # ── update-check timer ─────────────────────────────────────────────────────────────
 _section "update-check timer"
@@ -459,11 +464,12 @@ fi
 # ── done ─────────────────────────────────────────────────────────────────────────
 CHECKOUT="$(cd "$SCRIPT_DIR/.." && pwd)"
 printf "\n${BOLD}==> done${R}\n"
-_info "kept the checkout, settings, notification history and font, in case you come back"
+_info "kept the checkout, settings, notification history, cache and font, in case you come back"
 printf "    checkout  ${DIM}%s${R}\n" "$CHECKOUT"
 [ "$CONFIG_HOME/silere-shell" = "$CHECKOUT" ] \
     || printf "    settings  ${DIM}%s${R}\n" "$CONFIG_HOME/silere-shell"
 printf "    history   ${DIM}%s${R}\n" "$STATE_HOME/silere-shell"
+printf "    cache     ${DIM}%s${R}\n" "$(_silere_xdg_home "${XDG_CACHE_HOME:-}" .cache)/silere-shell"
 # masked as Silere's setup advised: left so, the daemon going back to work gets no notifications
 while IFS=$'\t' read -r notif_daemon notif_unit; do
     [ -n "$notif_unit" ] && printf "  %s stays masked; to use it again: ${DIM}systemctl --user unmask %s${R}\n" \

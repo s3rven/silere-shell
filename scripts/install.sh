@@ -1318,9 +1318,11 @@ _optdep_any "updates" "update count" checkupdates apt dnf zypper xbps-install
 [ "$(_silere_package_family)" != pacman ] || _optdep_any "AUR helper" "AUR update count" paru yay
 _optdep busctl        "notification daemon check"
 _optdep upower        "battery percentage + warnings"
-# hyprsunset needs a Hyprland-only protocol, so niri is offered wlsunset alone, as the doctor does
-[ "$(_silere_compositor)" = niri ] || _optdep_any "night light" "night light toggle" hyprsunset wlsunset
-[ "$(_silere_compositor)" != niri ] || _optdep_any "night light" "night light toggle" wlsunset
+# hyprsunset needs a Hyprland-only protocol, so any other session is offered wlsunset alone, as the doctor does
+_night_session="$(_silere_compositor)"
+[ "$_night_session" != wayland ] || _night_session=niri
+[ "$_night_session" = niri ] || _optdep_any "night light" "night light toggle" hyprsunset wlsunset
+[ "$_night_session" != niri ] || _optdep_any "night light" "night light toggle" wlsunset
 _optdep pgrep         "optional night light external state check and stop"
 _optdep powerprofilesctl "power profile selector"
 _optdep_any "lock screen" "lock action" hyprlock swaylock gtklock
@@ -1364,6 +1366,8 @@ _supported_compositor() { # prints what it found
     esac
     if _find_compositor_pid Hyprland >/dev/null 2>&1; then echo "Hyprland is running"
     elif _find_compositor_pid niri >/dev/null 2>&1; then echo "niri is running"
+    # inside Sway or labwc, a config left from trying Hyprland or niri once is not the session to start in
+    elif [ "$(_silere_compositor)" = wayland ] && [ -z "${SILERE_HYPR_CONFIG:-}${SILERE_NIRI_CONFIG:-}" ]; then return 1
     elif [ -n "$(_hypr_config_path)" ]; then echo "Hyprland config found"
     elif [ -f "$(_niri_config_path)" ]; then echo "niri config found"
     else return 1
@@ -1399,7 +1403,9 @@ elif compositor_found="$(_supported_compositor)"; then
     _ok "$compositor_found"
 elif [ -n "${WAYLAND_DISPLAY:-}" ]; then
     # Sway, labwc, Mango and the rest: what the standard protocols give, and a start line the user places
-    _other_session="${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-this compositor}}"
+    # Sway started from a TTY names itself only through its socket
+    _other_session="${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-${SWAYSOCK:+sway}}}"
+    _other_session="${_other_session:-this compositor}"
     _warn "$_other_session is not Hyprland or niri, so Silere runs here with less: workspaces only if it"
     _warn "supports the ext-workspace protocol, no app icons on them, and you add its start line yourself"
     if ! _ask "Install for $_other_session?"; then
@@ -1724,7 +1730,8 @@ HYPR_LUA="$CONFIG_HOME/hypr/hyprland.lua"
 # that choice through XDG_CONFIG_HOME. Prefer an explicit installer override,
 # then inspect the current same-user Hyprland session, and only then use the
 # standard roots. Relative process arguments are resolved via /proc/PID/cwd.
-HYPR_CONFIG="$(_hypr_config_path)"
+HYPR_CONFIG=""
+[ -n "$_other_session" ] || HYPR_CONFIG="$(_hypr_config_path)"
 if [ -n "$HYPR_CONFIG" ]; then
     _reject_unsafe_path "$HYPR_CONFIG"
     # warn rather than die, the way the niri branch already does: the clone, font and
@@ -1765,7 +1772,7 @@ _tilde() {
 # niri documents NIRI_CONFIG as its own config override; SILERE_NIRI_CONFIG wins over it
 # niri's own NIRI_CONFIG only counts outside a live Hyprland session; one exported globally sent autostart to niri
 NIRI_CONFIG_OVERRIDE="${SILERE_NIRI_CONFIG:-}"
-[ -n "$NIRI_CONFIG_OVERRIDE" ] || [ "$(_silere_compositor)" = hyprland ] || NIRI_CONFIG_OVERRIDE="${NIRI_CONFIG:-}"
+[ -n "$NIRI_CONFIG_OVERRIDE$_other_session" ] || [ "$(_silere_compositor)" = hyprland ] || NIRI_CONFIG_OVERRIDE="${NIRI_CONFIG:-}"
 NIRI_CONFIG="$(_niri_config_path)"
 _autostart_done=false
 
@@ -1804,7 +1811,7 @@ fi
 # niri session wins; fall back to a niri config only when no Hyprland session is live
 if ! $_autostart_done && { [ "$(_silere_compositor)" = niri ] || [ "${XDG_CURRENT_DESKTOP:-}" = "niri" ] \
     || [ -n "$NIRI_CONFIG_OVERRIDE" ] \
-    || { [ -z "$HYPR_CONFIG" ] && [ -f "$NIRI_CONFIG" ]; }; }; then
+    || { [ -z "$HYPR_CONFIG$_other_session" ] && [ -f "$NIRI_CONFIG" ]; }; }; then
     NIRI_SPAWN="spawn-at-startup \"sh\" \"-c\" $(_lua_string "$LAUNCH_CMD")"
     receipt_compositor=niri
     receipt_autostart="$NIRI_CONFIG"
@@ -1977,7 +1984,7 @@ while IFS=$'\t' read -r other_start other_where; do
     [ -n "$other_start" ] || continue
     _warn "$(_tilde "$other_where") still starts $other_start at login, beside Silere: remove that line"
 done < <(_silere_config_autostarts \
-    "$CONFIG_HOME/hypr" "$CONFIG_HOME/niri" ${HYPR_CONFIG:+"$(dirname -- "$HYPR_CONFIG")"} \
+    "$CONFIG_HOME/hypr" "$CONFIG_HOME/niri" "$CONFIG_HOME/sway" ${HYPR_CONFIG:+"$(dirname -- "$HYPR_CONFIG")"} \
     ${NIRI_CONFIG:+"$(dirname -- "$NIRI_CONFIG")"} | sort -u)
 while IFS= read -r other_unit; do
     [ -n "$other_unit" ] && _warn "$other_unit starts it at login, beside Silere: systemctl --user disable --now $other_unit"

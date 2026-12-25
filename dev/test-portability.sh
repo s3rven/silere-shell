@@ -3839,6 +3839,12 @@ test_config_autostarts_are_named() (
     out="$(_silere_config_autostarts "$cfg/hypr" "$cfg/niri" | sort)"
     assert_eq $'dunst\t'"$cfg/hypr/hyprland.conf:3"$'\nironbar\t'"$cfg/niri/config.kdl:1"$'\nmako\t'"$cfg/hypr/conf/execs.lua:1"$'\nwaybar\t'"$cfg/hypr/hyprland.conf:1" \
         "$out" "a bar or notification daemon a compositor config starts is named with its line; comments, binds and helpers are not"
+    mkdir -p "$cfg/sway"
+    printf '%s\n' 'exec mako' 'bindsym $mod+n exec makoctl dismiss' '# exec waybar' 'bar {' '    swaybar_command waybar' '}' \
+        'exec_always --no-startup-id dunst' > "$cfg/sway/config"
+    out="$(_silere_config_autostarts "$cfg/sway" | sort)"
+    assert_eq $'dunst\t'"$cfg/sway/config:7"$'\nmako\t'"$cfg/sway/config:1"$'\nwaybar\t'"$cfg/sway/config:5" \
+        "$out" "Sway's exec, exec_always and swaybar_command lines are named; its binds and comments are not"
     out="$(_silere_config_autostarts "$TMP/starts-none")"
     assert_eq "" "$out" "no config folder, nothing to say"
 )

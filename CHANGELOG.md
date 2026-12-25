@@ -48,16 +48,20 @@ settings file carries its own `__version` and migrates separately.
 - The VPN list no longer offers Disconnect on a tunnel another app runs, such as Tailscale's: NetworkManager forgets
   it once disconnected there, so nothing could connect it again. The bar and Home still show it.
 - `silere try` without a Nerd Font names the command that downloads one.
-- `silere repair` and `silere reset` took a hand-written `defaults.json` away as a stray file; the installer now
-  carries it over too.
-- Keep history for says that a shorter time deletes older notifications before you pick one, and Restore default
-  settings that it keeps the newest 20.
 - Restarting or updating Silere while recording the screen could leave a video no player opens. The recording now ends
   there and plays.
 - Closing the menu while a Bluetooth device was pairing left it paired but not connected. It connects now, and a
   pairing, a connection or a VPN that fails with the menu closed says so in a notification.
 - On Hyprland, connecting headphones no longer sets the Keyboard widget to the first layout: their buttons count as a
   keyboard there.
+- `silere repair` and `silere reset` took a hand-written `defaults.json` away as a stray file; the installer now
+  carries it over too.
+- Keep history for says that a shorter time deletes older notifications before you pick one, and Restore default
+  settings that it keeps the newest 20.
+- On Sway, workspaces show in number order; they followed the order they were opened in. The installer ignores a
+  Hyprland or niri config left on disk and gives Sway's start line after a TTY login too, `silere doctor` names a
+  mako or Waybar line in the Sway config, and `silere uninstall` names your own start line. Sway and labwc are no
+  longer offered hyprsunset, which cannot run there.
 
 ## Releases
 
