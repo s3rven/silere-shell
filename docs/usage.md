@@ -216,7 +216,8 @@ says which tools to install, where the files go and how to bind keys.
 
 Drag the slider to seek, or scroll on it or use the left and right arrow keys for 5 seconds, Shift with an arrow or Page Up
 and Page Down for 50 seconds, and Home or End for the start or end. Click the track length to show the time
-left instead. With several players open, choose one under Players to keep it for the session, or Automatic to
+left instead. A video or podcast with no shuffle or repeat, as in a browser, gets buttons that skip 10 seconds back and
+forward in their place. With several players open, choose one under Players to keep it for the session, or Automatic to
 follow playback.
 
 The slider under the controls is the playing app's own volume; the computer's stays as it is. It is missing for a player

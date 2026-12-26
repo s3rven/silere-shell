@@ -542,11 +542,20 @@ PageShell {
             Row {
                 id: _transport
                 readonly property bool modeButtons: Media.canShuffle || Media.canLoop
-                readonly property real buttonWidth: _previousBtn.width + _playBtn.width + _nextBtn.width
-                    + (_transport.modeButtons ? _shuffleBtn.width + _repeatBtn.width : 0)
+                // a browser's video or podcast has neither: the outer places skip ten seconds instead
+                readonly property bool skipButtons: !_transport.modeButtons && Media.canSeek && Media.lengthKnown
+                readonly property bool _five: _transport.modeButtons || _transport.skipButtons
+                readonly property real buttonWidth: _playBtn.width + _previousBtn.width * (_transport._five ? 4 : 2)
                 anchors.centerIn: parent
-                spacing: Math.max(0, Math.min(18,
-                    (parent.width - _transport.buttonWidth) / (_transport.modeButtons ? 4 : 2)))
+                spacing: Math.max(0, Math.min(18, (parent.width - _transport.buttonWidth) / (_transport._five ? 4 : 2)))
+
+                MediaButton {
+                    visible: _transport.skipButtons
+                    glyph: "󰴪"
+                    accessibleName: "Back 10 seconds"
+                    available: true
+                    onTriggered: Media.seekToPosition(Media.positionNow - 10)
+                }
 
                 MediaButton {
                     id: _shuffleBtn
@@ -627,6 +636,14 @@ PageShell {
                         : Media.loopState === MprisLoopState.Playlist ? "Repeat all" : "Repeat off"
                     available: Media.canLoop
                     onTriggered: Media.cycleLoop()
+                }
+
+                MediaButton {
+                    visible: _transport.skipButtons
+                    glyph: "󰵱"
+                    accessibleName: "Forward 10 seconds"
+                    available: true
+                    onTriggered: Media.seekToPosition(Media.positionNow + 10)
                 }
             }
         }

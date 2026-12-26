@@ -16,6 +16,8 @@ settings file carries its own `__version` and migrates separately.
 - A Bluetooth device that forgot this computer, as headphones do after pairing with another system on it, says "Pair
   again" instead of "Failed". Put it in pairing mode and click it: Silere drops the old key, finds it and pairs. Needs
   `busctl`.
+- Now Playing has buttons that skip 10 seconds back and forward for a video or podcast with no shuffle or repeat, as in a
+  browser.
 
 ### Changed
 
