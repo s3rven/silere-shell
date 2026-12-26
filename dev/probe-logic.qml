@@ -12560,12 +12560,12 @@ ShellRoot {
             "temperature polling sleeps for a hidden underline without silencing alerts")
         root._check(Audio.sinkLabel({ description: "s".repeat(300) }).length === 256,
             "audio service bounds PipeWire sink labels")
-        const btSink = profile => ({ description: "Q45", isSink: true,
+        const btSink = profile => ({ description: "Headset", isSink: true,
             properties: { "api.bluez5.profile": profile } })
-        root._check(Audio.sinkLabel(btSink("headset-head-unit")) === "Q45 · Call mode"
-                && Audio.sinkLabel(btSink("a2dp-sink")) === "Q45"
-                && Audio.sinkLabel({ description: "Q45", isSink: false,
-                    properties: { "api.bluez5.profile": "headset-head-unit" } }) === "Q45"
+        root._check(Audio.sinkLabel(btSink("headset-head-unit")) === "Headset · Call mode"
+                && Audio.sinkLabel(btSink("a2dp-sink")) === "Headset"
+                && Audio.sinkLabel({ description: "Headset", isSink: false,
+                    properties: { "api.bluez5.profile": "headset-head-unit" } }) === "Headset"
                 && Audio.sinkLabel({ description: "Speakers" }) === "Speakers",
             "a bluetooth output on its hands-free profile is named as call mode, a microphone never is")
         const alsa = (desc, profile) => ({ description: desc, isSink: true,
@@ -17848,7 +17848,7 @@ ShellRoot {
             "an audio sink is classed on what it states about itself")
         root._check(Audio.deviceClass(node("bluez_output.AA_BB.1", "Anything", "speaker", "")) === "speaker",
             "a bluetooth sink that states a form factor is believed over its bluez name")
-        root._check(Audio.deviceClass(node("bluez_output.AA_BB.1", "Q45", "", "")) === "headset",
+        root._check(Audio.deviceClass(node("bluez_output.AA_BB.1", "Headset", "", "")) === "headset",
             "a bluetooth sink BlueZ cannot place still reads as a headset")
         const comboSink = { name: "combined", description: "Combined Headphones",
             properties: { "node.virtual": true, "node.group": "combine-1" } }
