@@ -40,6 +40,8 @@ Singleton {
     readonly property string condition: root.conditionFor(root.code)
 
     property real _fetchedAt: 0
+    // how old the reading is, for one that could not be refreshed
+    function ageText(nowMs: real): string { return DateTime.agoText(root._fetchedAt, nowMs) }
     property real _triedAt: 0
     property string _fetchedFor: ""
     property bool _readingFahrenheit: false

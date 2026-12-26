@@ -867,7 +867,7 @@ FittedPopupWindow {
                             // the place only whole: "Partly cloudy · Los Ange…" spent the room on half a city, and
                             // Settings and the spoken name still say it
                             text: Weather.loading && Weather.failed ? "Updating…"
-                                : Weather.hasData && Weather.failed ? "Update failed · Retry"
+                                : Weather.hasData && Weather.failed ? Weather.ageText(DateTime.minuteSample.getTime()) + " · Retry"
                                 : Weather.hasData
                                 ? (Weather.place.length > 0 && _withPlace.advanceWidth <= _weatherText.width
                                     ? _withPlace.text : Weather.condition)

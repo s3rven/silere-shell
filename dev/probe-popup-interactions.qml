@@ -544,7 +544,7 @@ Item {
         Weather.loading = true
         ShellSettings.weatherEnabled = true
         CalendarState.open = true
-        Weather._fetchedAt = Date.now()
+        Weather._fetchedAt = DateTime.minuteSample.getTime() - 3 * 3600000
         Weather.place = "Athens"
         Weather.temperature = 8
         Weather.high = 11
@@ -559,9 +559,9 @@ Item {
                 && weather.Accessible.name.indexOf("Previous reading") >= 0
                 && weather.Accessible.name.indexOf("Retry") >= 0,
             "a failed refresh labels the retained forecast as old and offers keyboard retry")
-        const retryText = weather ? root._find(weather, item => item.text === "Update failed · Retry") : null
+        const retryText = weather ? root._find(weather, item => item.text === "3 h ago · Retry") : null
         root._check(retryText !== null,
-            "a failed weather refresh has a visible retry label alongside the previous temperatures")
+            "a failed weather refresh says how old its reading is and offers a retry")
         Weather.loading = true
         root._check(weather !== null && !weather.retry && !weather.Accessible.focusable
                 && weather.Accessible.name.indexOf("Updating") >= 0

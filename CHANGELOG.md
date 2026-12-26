@@ -44,6 +44,7 @@ settings file carries its own `__version` and migrates separately.
   draws. It could run on through the night, or stop hours short after a start.
 - Now Playing stays in the menu while a paused player is open. A track paused in its own app left after 15 seconds, with
   nothing to resume it.
+- A weather reading that could not be refreshed says how old it is instead of "Update failed".
 
 ## Releases
 
