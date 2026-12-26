@@ -530,6 +530,9 @@ Singleton {
     // leaves another, and NixOS keeps the system it booted beside the one it switched to
     property string restartReason: ""
     readonly property bool restartNeeded: root.restartReason.length > 0
+    // while the shell runs: one already waiting at its start was there before anyone could be told
+    signal kernelReplaced()
+    property bool _restartAsked: false
     readonly property string _restartScript: 'r=$(cat /proc/sys/kernel/osrelease) || exit 0\n'
         + 'if [ -e "$2" ]; then if grep -qs "^linux-image" "$2.pkgs"; then echo kernel; else echo update; fi\n'
         + 'elif [ -e "$3" ]; then echo update\n'
@@ -546,7 +549,11 @@ Singleton {
             "/run/reboot-needed", "/run"]
         stdout: StdioCollector { id: _restartOut }
         onExited: code => {
-            if (_restartCheck.completedSuccessfully(code)) root.restartReason = root.restartReasonFrom(_restartOut.text)
+            if (!_restartCheck.completedSuccessfully(code)) return
+            const was = root._restartAsked ? root.restartReason : "kernel"
+            root._restartAsked = true
+            root.restartReason = root.restartReasonFrom(_restartOut.text)
+            if (root.restartReason === "kernel" && was !== "kernel") root.kernelReplaced()
         }
     }
     function checkRestart(): void {

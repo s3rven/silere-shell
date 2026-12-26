@@ -145,6 +145,15 @@ Singleton {
         }
     }
 
+    // the pill leaves the bar with the last update, and a USB stick that did not mount was then the first sign
+    Connections {
+        target: Updates
+        function onKernelReplaced() {
+            root._send("Restart to finish the update", "The running kernel was replaced. Until you restart, a USB stick or a VPN may not work.",
+                "normal", "system-reboot", "updates")
+        }
+    }
+
     // Quickshell never reconnects Hyprland's event socket, and a reload keeps the dead one: only a restart recovers
     Connections {
         target: Compositor

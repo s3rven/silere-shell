@@ -164,6 +164,8 @@ Singleton {
         onExited: code => {
             root.pendingUuid = ""
             root._actionError = _action.timedOut ? "VPN request timed out."
+                : code !== 0 && Updates.restartReason === "kernel"
+                    ? "VPN request failed. The running kernel was replaced, so it may need a restart first."
                 : code !== 0 ? "VPN request failed. Open network settings to check credentials or the connection." : ""
             root._failedRequest = root._actionError.length > 0 ? { uuid: _action.uuid, active: _action.wantActive } : null
             // nmcli takes up to a minute, so the list is often closed by then

@@ -32,6 +32,7 @@ grep -qF 'property var _defaultAdapter: null' "$scratch/services/BluetoothProbe.
 sed '/^pragma Singleton$/d' "$ROOT/services/AudioMode.qml" > "$scratch/services/AudioModeProbe.qml"
 cat > "$scratch/services/qmldir" <<'EOF'
 singleton Vpn 1.0 Vpn.qml
+singleton Updates 1.0 Updates.qml
 singleton DisplayBrightness 1.0 DisplayBrightness.qml
 singleton SystemTools 1.0 SystemTools.qml
 singleton Network 1.0 Network.qml
