@@ -20,6 +20,8 @@ settings file carries its own `__version` and migrates separately.
   browser.
 - When Bluetooth headphones connect, the OSD names their charge beside the volume: "Space Q45 · battery 80% · 45%".
 - A letter jumps to its row in Quick Actions and the power list, and again to the next one. Only Enter sets it off.
+- Quick Actions names the Wi-Fi network and the Bluetooth device you are on, and the arrow beside each opens its list in
+  place.
 
 ### Changed
 

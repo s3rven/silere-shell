@@ -179,6 +179,7 @@ with several volumes open needs each one ejected.
 | Saved Wi-Fi | Right-click, middle-click or press Delete twice to forget |
 | Bluetooth device | Click to pair or connect; click a connected one twice to disconnect |
 | Paired Bluetooth device | Right-click, middle-click or press Delete twice to forget |
+| Wi-Fi or Bluetooth in Quick actions | Click the arrow for the same list in place, the row for the switch |
 | Active VPN | Click its address to copy it |
 | IP address, in the network widget's dropdown | This computer's address on the network in use, with the interface's name; click to copy it |
 

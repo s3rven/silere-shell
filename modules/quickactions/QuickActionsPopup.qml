@@ -16,9 +16,10 @@ FittedPopupWindow {
     popupCard: card
     onDismissed: QuickActionsState.close()
     onEscapePressed: {
-        if (card.timerOpen.length > 0) {
-            (card.timerOpen === "dnd" ? _dndTimer : _awakeTimer).forceActiveFocus(Qt.BacktabFocusReason)
-            card.timerOpen = ""
+        if (card.unfolded === "wifi" && _wifiFold.list?.cancelPassword()) return
+        if (card.unfolded.length > 0) {
+            ({ dnd: _dndTimer, awake: _awakeTimer, wifi: _wifiArrow, bt: _btArrow })[card.unfolded].forceActiveFocus(Qt.BacktabFocusReason)
+            card.unfolded = ""
         } else QuickActionsState.close()
     }
 
@@ -26,7 +27,7 @@ FittedPopupWindow {
         target: QuickActionsState
         function onOpenChanged() {
             if (QuickActionsState.open) card.takeFocus()
-            else card.timerOpen = ""
+            else card.unfolded = ""
         }
     }
 
@@ -43,6 +44,8 @@ FittedPopupWindow {
         property bool   warning: false
         property bool   checkable: true
         property int    trailingWidth: 0
+        // the state is a name of any length: it gives way before the label wraps
+        property bool   named: false
         readonly property bool _canActivate: card.open && _row.visible && _row.enabled
         readonly property bool _pressed: _rowTap.pressed
         readonly property int _mainHeight: Math.max(Metrics.rowHeightFor(38),
@@ -127,7 +130,9 @@ FittedPopupWindow {
             // rows step 41px, so without the snap every other pill's outline straddles two device pixels at 1.25
             readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
             // up, not to the nearest: a fraction less than the word needs cut "Off" to "O…" at 125%
-            width: Math.ceil(Math.min(_row.width * 0.48, Math.max(30, _stateLabel.implicitWidth + 12)) * _dpr) / _dpr
+            readonly property real _room: !_row.named ? Infinity : _row.width - _row.trailingWidth - 18
+                - (_glyph.x + _glyph.width + 8) - Math.ceil(_label.implicitWidth)
+            width: Math.ceil(Math.min(_row.width * 0.48, Math.max(48, _state._room), Math.max(30, _stateLabel.implicitWidth + 12)) * _dpr) / _dpr
             height: Metrics.devicePx(Math.max(20, _stateLabel.implicitHeight + 4), _dpr)
             transform: PixelSnap { item: _state; dpr: _state._dpr }
             // the settings choice chips' corner, so Roundness reaches this chip too
@@ -249,6 +254,23 @@ FittedPopupWindow {
         }
     }
 
+    // a radio's list, in place of a trip to the menu. It scans only while it is open
+    component FoldArrow: IconButton {
+        id: _arrow
+        property string fold: ""
+        readonly property bool _open: card.unfolded === _arrow.fold
+        anchors.right: parent ? parent.right : undefined
+        anchors.rightMargin: 10
+        y: Math.round((parent._mainHeight - height) / 2)
+        glyph: "󰅀"
+        rotation: _arrow._open ? 180 : 0
+        MotionBehavior on rotation { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+        Accessible.description: _arrow._open ? "Hide the list" : "Show the list"
+        enabled: card.open
+        listNavigation: true
+        onTriggered: card.unfolded = _arrow._open ? "" : _arrow.fold
+    }
+
     // between the groups: what holds notifications back, what the machine is doing, the radios
     component GroupBreak: Item {
         readonly property bool groupBreak: true
@@ -272,8 +294,8 @@ FittedPopupWindow {
         open: QuickActionsState.open
         anchorX: QuickActionsState.effectiveAnchorX
         anchorWidth: QuickActionsState.effectiveAnchorWidth
-        // the row whose durations are unfolded: "dnd", "awake" or none
-        property string timerOpen: ""
+        // the row unfolded below itself: "dnd" and "awake" for their durations, "wifi" and "bt" for their lists, or none
+        property string unfolded: ""
 
         readonly property int pad: 6
         // label and state pill both grow with the font, so a fixed width elides three of the
@@ -362,14 +384,14 @@ FittedPopupWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     glyph: "󰔛"
                     accessibleName: "Do Not Disturb duration"
-                    Accessible.description: card.timerOpen === "dnd" ? "Hide duration choices" : "Show duration choices"
+                    Accessible.description: card.unfolded === "dnd" ? "Hide duration choices" : "Show duration choices"
                     enabled: card.open
                     listNavigation: true
-                    onTriggered: card.timerOpen = card.timerOpen === "dnd" ? "" : "dnd"
+                    onTriggered: card.unfolded = card.unfolded === "dnd" ? "" : "dnd"
                 }
             }
             CollapsibleSection {
-                expanded: card.open && card.timerOpen === "dnd"
+                expanded: card.open && card.unfolded === "dnd"
                 Repeater {
                     model: [{ glyph: "󰔛", label: "For 1 hour", hour: false },
                         { glyph: "󰖔", label: "Until " + DateTime.hourText(ShellSettings.dndTo), hour: true }]
@@ -382,7 +404,7 @@ FittedPopupWindow {
                             Notifications.setDnd(true, modelData.hour ? Notifications.dndEndAtHour(Date.now(), ShellSettings.dndTo)
                                 : Notifications.dndEndFor(Date.now(), 60))
                             if (activeFocus) _dndTimer.forceActiveFocus(Qt.BacktabFocusReason)
-                            card.timerOpen = ""
+                            card.unfolded = ""
                         }
                     }
                 }
@@ -420,14 +442,14 @@ FittedPopupWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     glyph: "󰔛"
                     accessibleName: "Keep Awake duration"
-                    Accessible.description: card.timerOpen === "awake" ? "Hide duration choices" : "Show duration choices"
+                    Accessible.description: card.unfolded === "awake" ? "Hide duration choices" : "Show duration choices"
                     enabled: card.open
                     listNavigation: true
-                    onTriggered: card.timerOpen = card.timerOpen === "awake" ? "" : "awake"
+                    onTriggered: card.unfolded = card.unfolded === "awake" ? "" : "awake"
                 }
             }
             CollapsibleSection {
-                expanded: card.open && card.timerOpen === "awake"
+                expanded: card.open && card.unfolded === "awake"
                 Repeater {
                     model: [1, 2]
                     InlineOptionRow {
@@ -438,7 +460,7 @@ FittedPopupWindow {
                         onTriggered: {
                             Idle.keepAwakeFor(Date.now(), modelData * 60)
                             if (activeFocus) _awakeTimer.forceActiveFocus(Qt.BacktabFocusReason)
-                            card.timerOpen = ""
+                            card.unfolded = ""
                         }
                     }
                 }
@@ -481,9 +503,22 @@ FittedPopupWindow {
                 label: "Wi-Fi"
                 active: Network.wifiEnabled
                 warning: Network.wifiHardBlocked
-                stateText: Network.wifiHardBlocked ? "Blocked" : Network.wifiEnabled ? "On" : "Off"
+                named: true
+                stateText: Network.wifiHardBlocked ? "Blocked" : !Network.wifiEnabled ? "Off"
+                    : Network.wifiConnecting.length > 0 ? "Connecting…"
+                    : Network.wifiConnected && Network.wifiConnectionName.length > 0 ? Network.wifiConnectionName : "On"
                 detailText: Network.wifiHardBlocked ? "Blocked by the hardware switch" : ""
+                trailingWidth: Network.wifiEnabled ? _wifiArrow.width + 10 : 0
                 onTriggered: Network.toggleWifi()
+                FoldArrow { id: _wifiArrow; fold: "wifi"; accessibleName: "Wi-Fi networks"; visible: Network.wifiEnabled }
+            }
+            InlinePicker {
+                id: _wifiFold
+                property var list: null
+                open: card.open && card.unfolded === "wifi" && Network.wifiEnabled
+                content: Component {
+                    WifiList { open: _wifiFold.open; Component.onCompleted: _wifiFold.list = this }
+                }
             }
             QuickActionRow {
                 id: _btRow
@@ -493,9 +528,19 @@ FittedPopupWindow {
                 label: "Bluetooth"
                 active: Bluetooth.enabled
                 warning: Bluetooth.hardBlocked
-                stateText: Bluetooth.hardBlocked ? "Blocked" : Bluetooth.enabled ? "On" : "Off"
+                named: true
+                stateText: Bluetooth.hardBlocked ? "Blocked" : !Bluetooth.enabled ? "Off"
+                    : Bluetooth.connectedCount > 1 ? Bluetooth.connectedCount + " connected"
+                    : Bluetooth.connectedName || "On"
                 detailText: Bluetooth.hardBlocked ? "Blocked by the hardware switch" : ""
+                trailingWidth: Bluetooth.enabled ? _btArrow.width + 10 : 0
                 onTriggered: Bluetooth.toggle()
+                FoldArrow { id: _btArrow; fold: "bt"; accessibleName: "Bluetooth devices"; visible: Bluetooth.enabled }
+            }
+            InlinePicker {
+                id: _btFold
+                open: card.open && card.unfolded === "bt" && Bluetooth.enabled
+                content: Component { BluetoothList { open: _btFold.open } }
             }
             QuickActionRow {
                 id: _airRow
