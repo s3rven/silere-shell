@@ -25,6 +25,8 @@ settings file carries its own `__version` and migrates separately.
 - The calendar says when rain, snow or a storm starts or stops within twelve hours, such as "Rain from 15:00".
 - Weather can follow a city you pick, under Settings › Clock, instead of your time zone's main one. Automatic Night Light
   and Home's sunrise and sunset follow it too.
+- Wi-Fi works with iwd alone. The network widget, its list, Home and Quick Actions join, leave and forget networks and
+  switch the radio without NetworkManager, which they needed before. VPNs and the sign-in notice still need it.
 
 ### Changed
 

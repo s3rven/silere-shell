@@ -134,7 +134,7 @@ Item {
         case "bluetooth":
             return Bluetooth.available ? "" : Bluetooth.serviceOff ? "Bluetooth service off" : "No adapter"
         case "network":
-            return Network.toolAvailable ? "" : "Needs NetworkManager"
+            return Network.toolAvailable ? "" : "Needs NetworkManager or iwd"
         case "brightness":
             if (!SystemTools.ready || Brightness.controllable || DisplayBrightness.hasControl) return ""
             if (Brightness.toolAvailable || !SystemTools.hasBacklight)
@@ -1122,7 +1122,7 @@ Item {
                 key: "networkTrafficStats"
                 glyph: "󰓅"; label: "Network speed"
                 available: Network.toolAvailable
-                dependsNote: "No NetworkManager"
+                dependsNote: "No network service"
             }
             CollapsibleSection {
                 expanded: ShellSettings.networkTrafficStats && Network.toolAvailable
@@ -1137,7 +1137,7 @@ Item {
                 key: "netVpnShowLink"
                 glyph: "󰦝"; label: "Connection beside VPN"
                 available: Network.toolAvailable
-                dependsNote: "No NetworkManager"
+                dependsNote: "No network service"
             }
         }
     }

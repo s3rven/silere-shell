@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property bool available: SystemTools.hasNmcli && Network.toolAvailable
+    readonly property bool available: SystemTools.hasNmcli && Network.toolAvailable && !Iwd.running
     readonly property RequestSet _requests: RequestSet {}
     readonly property bool requested: root._requests.active
     function requestList(owner, wanted: bool): void {

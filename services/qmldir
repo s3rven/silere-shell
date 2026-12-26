@@ -11,6 +11,7 @@ singleton Brightness    1.0 Brightness.qml
 singleton KeyboardBrightness 1.0 KeyboardBrightness.qml
 singleton DisplayBrightness 1.0 DisplayBrightness.qml
 singleton CpuTemp       1.0 CpuTemp.qml
+singleton Iwd           1.0 Iwd.qml
 singleton Network       1.0 Network.qml
 singleton Vpn           1.0 Vpn.qml
 singleton SysInfo       1.0 SysInfo.qml

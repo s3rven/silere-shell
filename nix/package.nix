@@ -50,7 +50,7 @@ stdenvNoCC.mkDerivation {
     printf '%s\n' "$version" > "$dest/package-version"
     cp -r \
       scripts/install.sh scripts/update.sh scripts/repair.sh scripts/reset.sh scripts/try.sh scripts/doctor.sh scripts/doctor-json.sh \
-      scripts/session.sh scripts/display-brightness.sh scripts/keyboard-brightness.sh scripts/battery-limit.sh scripts/service.sh \
+      scripts/session.sh scripts/display-brightness.sh scripts/keyboard-brightness.sh scripts/battery-limit.sh scripts/iwd.sh scripts/service.sh \
       scripts/silere scripts/bluetooth-unblock.sh \
       scripts/silere-update.service scripts/silere-update.timer scripts/silere-shell.service \
       scripts/lib "$dest/scripts/"

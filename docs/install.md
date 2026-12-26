@@ -234,7 +234,7 @@ marked unavailable. `silere doctor` names missing tools and suggests packages wh
 |---|---|
 | `pipewire` + `wireplumber` | volume, outputs and inputs, per-app volume |
 | `upower` | battery details, the charge limit and keyboard lighting where supported; the last two also use `busctl` |
-| NetworkManager | the network widget and Wi-Fi controls; Quickshell reads networks only through it, so iwd or systemd-networkd alone hide them |
+| NetworkManager, or `iwd` with `iwctl` | the network widget and Wi-Fi controls. With iwd alone there is no VPN list and no "Sign in needed", and your user has to be in the `network` or `wheel` group |
 | `nmcli` | the VPN indicator and saved VPN connections |
 | `brightnessctl` | brightness |
 | `ddcutil` | external monitor brightness over DDC/CI; turn on External brightness under Settings › Devices |

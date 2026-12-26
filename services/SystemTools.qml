@@ -65,6 +65,7 @@ Singleton {
     readonly property bool hasBluemanManager: _tools["blueman-manager"] ?? false
     readonly property bool hasNmConnectionEditor: _tools["nm-connection-editor"] ?? false
     readonly property bool hasNmtui: _tools.nmtui ?? false
+    readonly property bool hasIwctl: _tools.iwctl ?? false
     readonly property bool hasXdgTerminalExec: _tools["xdg-terminal-exec"] ?? false
     readonly property bool hasDdcutil: _tools.ddcutil ?? false
     // the rest of the scan, for the app handoffs that pick from several candidates
@@ -193,7 +194,7 @@ Singleton {
             "for b in /sys/class/backlight/*; do [ -e \"$b\" ] && echo @backlight; break; done; " +
             "for t in brightnessctl inotifywait nmcli cava matugen hyprsunset wlsunset hyprlock swaylock gtklock systemctl loginctl hyprctl pgrep notify-send " +
             "busctl checkupdates paru yay timeout apt dnf zypper xbps-install powerprofilesctl fc-list pwvucontrol pavucontrol wpctl pw-dump pw-metadata tesseract curl khal xdg-open " +
-            "blueman-manager nm-connection-editor nmtui xdg-terminal-exec ddcutil grim slurp wf-recorder hyprpicker satty wl-copy udisksctl " +
+            "blueman-manager nm-connection-editor nmtui iwctl impala xdg-terminal-exec ddcutil grim slurp wf-recorder hyprpicker satty wl-copy udisksctl " +
             "missioncenter resources gnome-system-monitor plasma-systemmonitor btop htop " +
             "kitty foot alacritty wezterm ghostty konsole; do " +
             "  command -v \"$t\" >/dev/null 2>&1 && echo \"$t\"; " +

@@ -17,7 +17,7 @@ ControlRow {
     status: copied ? "Address copied" : Network.vpnName
     valueText: Network.vpnAddress
     passive: !expandable && Network.vpnAddress.length === 0
-    expandable: SystemTools.hasNmcli && Network.toolAvailable
+    expandable: Vpn.available
     onActivated: {
         if (Network.vpnAddress.length === 0) {
             root.expandToggled()

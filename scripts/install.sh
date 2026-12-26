@@ -1308,6 +1308,7 @@ _optdep tesseract     "Copy Text in Quick actions (also needs a language pack)"
 _optdep wl-copy       "copy screenshots, colors and text to the clipboard"
 _optdep khal          "your events in the clock's calendar"
 _optdep nmcli         "VPN indicator + saved VPN controls"
+[ ! -d /var/lib/iwd ] || _optdep iwctl "Wi-Fi controls where iwd runs without NetworkManager"
 [ -z "$(compgen -G '/sys/class/bluetooth/hci*')" ] || _optdep blueman-manager "PIN and passkey pairing"
 # the shell takes either, nmtui in a terminal
 _optdep_any "network settings" "advanced Wi-Fi + VPN settings" nm-connection-editor nmtui

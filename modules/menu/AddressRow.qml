@@ -9,7 +9,7 @@ ControlRow {
 
     // true while the dropdown is open: the address is read then, not kept current behind a closed one
     property bool live: false
-    readonly property bool wanted: Network.connected && SystemTools.hasNmcli && !Network.localAddressMissing
+    readonly property bool wanted: Network.connected && (Iwd.running || SystemTools.hasNmcli) && !Network.localAddressMissing
     property bool copied: false
     visible: wanted
     glyph: "󰩠"

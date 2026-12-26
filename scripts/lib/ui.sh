@@ -132,6 +132,7 @@ _silere_package_for() { # $1 = package family, $2 = command
         apt:ssh-keygen)     printf 'openssh-client' ;;
         dnf:ssh-keygen)     printf 'openssh-clients' ;;
         pacman:nmcli|pacman:nmtui) printf 'networkmanager' ;;
+        *:iwctl) printf 'iwd' ;;
         apt:nmcli)          printf 'network-manager' ;;
         dnf:nmcli|zypper:nmcli|xbps:nmcli) printf 'NetworkManager' ;;
         *:pwvucontrol) printf 'pavucontrol' ;;

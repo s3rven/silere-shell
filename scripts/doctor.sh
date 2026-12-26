@@ -307,13 +307,25 @@ fi
 
 section "Optional features"
 optional_tool upower "battery"
-# Quickshell reads networks through NetworkManager only: iwd or systemd-networkd alone leave the widget hidden
+# NetworkManager, or iwd by itself: systemd-networkd or wpa_supplicant alone leave the widget hidden
 if command -v busctl >/dev/null 2>&1; then
     if busctl --system --no-pager --timeout=2 get-property org.freedesktop.NetworkManager \
             /org/freedesktop/NetworkManager org.freedesktop.NetworkManager Version >/dev/null 2>&1; then
         ok "NetworkManager" "network widget + Wi-Fi controls"
+    elif busctl --system --no-pager --timeout=2 status net.connman.iwd >/dev/null 2>&1; then
+        # iwd answers root and two groups only; without one the widget stays hidden and nothing says why
+        if ! command -v iwctl >/dev/null 2>&1; then
+            warn "iwd" "running, but iwctl is missing: network widget + Wi-Fi controls hidden (optional)"
+            optional_missing=$((optional_missing + 1))
+        elif busctl --system --no-pager --auto-start=no --timeout=2 call net.connman.iwd / \
+                org.freedesktop.DBus.ObjectManager GetManagedObjects >/dev/null 2>&1; then
+            ok "iwd" "network widget + Wi-Fi controls; no VPN or sign-in check without NetworkManager"
+        else
+            warn "iwd" "does not answer this user: sudo usermod -aG network \$USER, then log in again (optional)"
+            optional_missing=$((optional_missing + 1))
+        fi
     else
-        warn "NetworkManager" "not running: network widget + Wi-Fi controls hidden (optional)"
+        warn "NetworkManager" "not running, nor iwd: network widget + Wi-Fi controls hidden (optional)"
         optional_missing=$((optional_missing + 1))
     fi
     # an adapter without bluetoothd (Arch ships bluetooth.service disabled): Home says so, and here is the fix

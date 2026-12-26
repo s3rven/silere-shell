@@ -14131,6 +14131,42 @@ ShellRoot {
         root._check(docked.best.device === ethernet && docked.wifiLink.network === wifiAp && docked.hasWifi
                 && unplugged.best.device === wifiLink && Network.linkStateFor([ethernet]).wifiLink === null,
             "the wired route and connected Wi-Fi retain independent status on a docked machine")
+        // iwd in place of NetworkManager: the same shape, from its own bus service
+        const iwdFace = props => {
+            const face = {}
+            for (const name in props) face[name] = { type: "s", data: props[name] }
+            return face
+        }
+        const iwdRead = (state, dbm) => "objects\t" + JSON.stringify({ type: "a{oa{sa{sv}}}", data: [{
+            "/net/connman/iwd/0": { "net.connman.iwd.Adapter": iwdFace({ Powered: true }) },
+            "/net/connman/iwd/0/3": { "net.connman.iwd.Device": iwdFace({ Name: "wlan9", Powered: true, Adapter: "/net/connman/iwd/0", Mode: "station" }),
+                "net.connman.iwd.Station": iwdFace({ State: state }) },
+            "/net/connman/iwd/0/3/a_psk": { "net.connman.iwd.Network": iwdFace({ Name: "Tab\there", Type: "psk", Device: "/net/connman/iwd/0/3",
+                Connected: state === "connected", KnownNetwork: "/net/connman/iwd/a_psk" }) },
+            "/net/connman/iwd/0/3/b_8021x": { "net.connman.iwd.Network": iwdFace({ Name: "Office", Type: "8021x", Device: "/net/connman/iwd/0/3", Connected: false }) }
+        }] }) + "\nrange\t" + JSON.stringify({ data: [[["/net/connman/iwd/0/3/a_psk", dbm * 100], ["/net/connman/iwd/0/3/b_8021x", -9500]]] })
+            + "\nwired\teth9\tdown\n"
+        const iwdWas = { running: Iwd.running, powered: Iwd.powered }
+        Iwd.adopt(Iwd.parse(iwdRead("disconnected", -70)))
+        const iwdCard = Iwd.devices.find(d => d.type === Net.DeviceType.Wifi)
+        const iwdNet = iwdCard?.networks.values.find(n => n.name === "Tab\there")
+        const iwdIdle = Network.linkStateFor(Iwd.devices).best === null && Network.linkStateFor(Iwd.devices).hasWifi && Iwd.powered
+            && iwdNet?.known === true && iwdNet.signalStrength === 0.5
+            && iwdCard.networks.values.find(n => n.name === "Office").security === Net.WifiSecurityType.Wpa2Eap
+        Iwd.adopt(Iwd.parse(iwdRead("connected", -40)))
+        const iwdLink = Network.linkStateFor(Iwd.devices).best
+        root._check(iwdIdle && iwdLink?.network === iwdNet && iwdLink.device === iwdCard && iwdNet.signalStrength === 1
+                && Iwd.parse("").cards.length === 0,
+            "iwd's cards and networks read as NetworkManager's do, and stay the same objects from one read to the next")
+        Iwd.adopt(Iwd.parse(""))
+        root._check(Iwd.devices.length === 0 && !Iwd.powered, "a card that leaves takes its networks with it")
+        Iwd.running = iwdWas.running
+        Iwd.powered = iwdWas.powered
+        const iwdHeard = n => "Passphrase: " + "x\b*".repeat(n)
+        root._check(Iwd.nextKey("Type the network", "a*c", 0) === "" && Iwd.nextKey(iwdHeard(0), "a*c", 0) === "a"
+                && Iwd.nextKey(iwdHeard(1) + "*", "a*c", 1) === "*" && Iwd.nextKey(iwdHeard(1), "a*c", 2) === ""
+                && Iwd.nextKey(iwdHeard(3), "a*c", 3) === "\n" && Iwd.nextKey(iwdHeard(3), "a*c", 4) === "",
+            "a Wi-Fi key is typed into iwctl one character at a time, each after its star")
 
         const netDev = "Inter-|   Receive |  Transmit\n face |bytes    packets\n"
             + "  wlo1: 1 2 3\n    lo: 4 5 6\n  tun0: 7 8 9\n"

@@ -132,9 +132,9 @@ Column {
             tool("󰕾", "Sound settings", "pwvucontrol")
         if (!SystemTools.hasCava)              tool("󰝚", "Audio visualizer", "cava")
         if (!PowerProfiles.available)          tool("󰾅", "Power profiles", "power-profiles-daemon")
-        // Quickshell reads networks through NetworkManager alone: under iwd or systemd-networkd the widget and Wi-Fi vanish
+        // under systemd-networkd or wpa_supplicant alone the widget and Wi-Fi vanish
         if (!Network.toolAvailable)
-            add(optional, "󰤭", "Network controls", "Not running; the network widget and Wi-Fi are hidden", "NetworkManager", true)
+            add(optional, "󰤭", "Network controls", "Without it or iwd, the network widget is hidden", "NetworkManager", true)
         if (Bluetooth.serviceOff)
             add(optional, "󰂲", "Bluetooth", "Off: sudo systemctl enable --now bluetooth", "BlueZ", true)
         // loginctl lock-session locks nothing itself: only an idle daemon can answer it with a locker

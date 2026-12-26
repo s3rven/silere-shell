@@ -201,7 +201,7 @@ a few seconds after Silere, for example with `sh -c 'sleep 3; exec keepassxc'` i
 
 Some widgets start off: the window title, Bluetooth, the keyboard layout and package updates.
 Turn them on under Settings › Widgets. Others hide while their service is missing: the network
-widget needs NetworkManager (iwd or systemd-networkd alone are not enough), Bluetooth needs `bluetooth.service`
+widget needs NetworkManager, or iwd and a user in the `network` or `wheel` group, Bluetooth needs `bluetooth.service`
 running, and battery details need UPower. `silere doctor` names each one that is missing, and
 [optional tools](install.md#optional-tools) lists what turns on what.
 

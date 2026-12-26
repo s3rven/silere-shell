@@ -9,7 +9,7 @@ Pill {
     property var screen: null
 
     readonly property bool canRead: Network.toolAvailable
-    // Quickshell reads networks through NetworkManager only: under iwd or systemd-networkd a dimmed glyph read as offline
+    // without NetworkManager or iwd there is nothing to read: a dimmed glyph read as offline
     show: ShellSettings.barShowNetwork && canRead && Network.available
     property real _pulseOpacity: 1.0
 

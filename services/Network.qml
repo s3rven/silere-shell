@@ -10,8 +10,8 @@ import "../config"
 Singleton {
     id: root
 
-    readonly property bool toolAvailable: Networking.backend !== NetworkBackendType.None
-    readonly property var _devices: Networking.devices.values || []
+    readonly property bool toolAvailable: Iwd.running || Networking.backend !== NetworkBackendType.None
+    readonly property var _devices: Iwd.running ? Iwd.devices : Networking.devices.values || []
 
     // NetworkManager routes over a live wired link before Wi-Fi, so ranking Wi-Fi first named
     // the idle interface on a docked laptop and sampled it for the traffic readout.
@@ -102,10 +102,10 @@ Singleton {
         return best && best.device ? (best.device.name || "") : ""
     }
     readonly property string deviceType: connected ? (isWifi ? "wifi" : "ethernet") : ""
-    readonly property bool wifiEnabled: Networking.wifiEnabled
+    readonly property bool wifiEnabled: Iwd.running ? Iwd.powered : Networking.wifiEnabled
     // rfkill's hard block: the radio cannot come back until the hardware switch does,
     // so writing wifiEnabled is refused and every retry looks like nothing happening
-    readonly property bool wifiHardBlocked: toolAvailable && hasWifiDevice
+    readonly property bool wifiHardBlocked: toolAvailable && !Iwd.running && hasWifiDevice
         && !Networking.wifiHardwareEnabled
     function _signalPercent(network): int {
         return network ? Math.round(Math.max(0, Math.min(1, network.signalStrength || 0)) * 100) : 0
@@ -119,7 +119,7 @@ Singleton {
     property string _vpnAddressFor: ""
     property bool _vpnRefreshPending: false
     // the Home page lists the VPN too, so a hidden network pill must not hide the tunnel there
-    readonly property bool _vpnWanted: !Idle.isIdle && available
+    readonly property bool _vpnWanted: !Idle.isIdle && available && !Iwd.running
         && ((ShellSettings.barShowNetwork && !Motion.barCovered) || MenuState.homeActive) && SystemTools.hasNmcli
 
     function signalTier(s: int): int {
@@ -224,7 +224,8 @@ Singleton {
 
     function toggleWifi(): void {
         if (!toolAvailable || !hasWifiDevice || wifiHardBlocked || !SystemTools.writesDevices) return
-        Networking.wifiEnabled = !Networking.wifiEnabled
+        if (Iwd.running) Iwd.setPowered(!root.wifiEnabled)
+        else Networking.wifiEnabled = !Networking.wifiEnabled
     }
 
     property bool _scannerWanted: false
@@ -573,15 +574,11 @@ Singleton {
         }
     }
 
-    Connections {
-        target: Networking
-        function onWifiEnabledChanged() {
-            if (!Networking.wifiEnabled) {
-                root.clearWifiScan()
-                root._cancelWifiConnect()
-                root._publishWifiNetworks([])
-            }
-        }
+    onWifiEnabledChanged: {
+        if (root.wifiEnabled) return
+        root.clearWifiScan()
+        root._cancelWifiConnect()
+        root._publishWifiNetworks([])
     }
 
     onHasWifiDeviceChanged: {
@@ -664,7 +661,7 @@ Singleton {
 
     readonly property string _linkSignature: {
         const devices = root._devices
-        const parts = [String(Networking.wifiEnabled)]
+        const parts = [String(root.wifiEnabled)]
         for (let i = 0; i < devices.length; i++) {
             const device = devices[i]
             if (!device) continue
@@ -777,10 +774,11 @@ Singleton {
             root.localAddress = ""
             root.localAddressMissing = false
         }
-        if (key.length === 0 || !root._localAddressRequests.active || !SystemTools.hasNmcli || _localAddressProc.running) return
+        if (key.length === 0 || !root._localAddressRequests.active || !(Iwd.running || SystemTools.hasNmcli)
+                || _localAddressProc.running) return
         _localAddressProc.reading = key
-        _localAddressProc.exec(["nmcli", "-t", "--escape", "no", "-g", "IP4.ADDRESS,IP6.ADDRESS", "device", "show",
-            root.deviceName])
+        _localAddressProc.exec(Iwd.running ? ["sh", "-c", 'ip -o addr show dev "$1" scope global | awk \'{ print $4 }\'', "silere-address",
+            root.deviceName] : ["nmcli", "-t", "--escape", "no", "-g", "IP4.ADDRESS,IP6.ADDRESS", "device", "show", root.deviceName])
     }
     on_LocalAddressKeyChanged: root.refreshLocalAddress()
     BoundedProcess {

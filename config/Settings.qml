@@ -142,7 +142,8 @@ Singleton {
         return root.terminalPrefix.length > 0 ? root.terminalPrefix.concat(argv) : []
     }
 
-    readonly property list<string> networkSettingsCommand: SystemTools.hasNmConnectionEditor
+    readonly property list<string> networkSettingsCommand: Iwd.running ? root.inTerminal([SystemTools.has("impala") ? "impala" : "iwctl"])
+        : SystemTools.hasNmConnectionEditor
         ? ["nm-connection-editor"] : SystemTools.hasNmtui ? root.inTerminal(["nmtui"]) : []
 
     // a desktop monitor first; a terminal one only where a terminal can host it

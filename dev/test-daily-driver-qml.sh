@@ -33,6 +33,7 @@ sed '/^pragma Singleton$/d' "$ROOT/services/AudioMode.qml" > "$scratch/services/
 cat > "$scratch/services/qmldir" <<'EOF'
 singleton Vpn 1.0 Vpn.qml
 singleton Updates 1.0 Updates.qml
+singleton Iwd 1.0 Iwd.qml
 singleton DisplayBrightness 1.0 DisplayBrightness.qml
 singleton SystemTools 1.0 SystemTools.qml
 singleton Network 1.0 Network.qml
@@ -112,6 +113,7 @@ Singleton {
     function closeOwn(tag) {}
 }
 EOF
+printf 'pragma Singleton\nimport Quickshell\nSingleton { property bool running: false }\n' > "$scratch/services/Iwd.qml"
 cat > "$scratch/services/Updates.qml" <<'EOF'
 pragma Singleton
 import Quickshell
