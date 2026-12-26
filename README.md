@@ -48,7 +48,7 @@ git clone --depth 1 https://github.com/s3rven/silere-shell
 bash silere-shell/scripts/silere try
 ```
 
-Press **Alt+/** inside the window to open the menu. Try moving the bar under **Settings › Bar › Position**.
+Press **Alt+M** inside the window to open the menu. Try moving the bar under **Settings › Bar › Position**.
 Close the window to discard the preview settings. **Sound, network, Bluetooth, screen brightness and power mode
 controls affect your real devices.** [More about the preview](docs/install.md#try-it-without-installing)
 

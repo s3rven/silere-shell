@@ -60,7 +60,7 @@ _write_hyprland_config() { # $1 = scratch, $2 = terminal; prints the path
             done
             printf 'hl.bind("ALT + Return", hl.dsp.exec_cmd(%s))\n' "$(_quoted_text "$terminal_cmd")"
             printf 'hl.bind("ALT + Q", hl.dsp.window.close())\n'
-            printf 'hl.bind("ALT + slash", hl.dsp.exec_cmd(%s))\n' "$(_quoted_text "$toggle")"
+            printf 'hl.bind("ALT + M", hl.dsp.exec_cmd(%s))\n' "$(_quoted_text "$toggle")"
         } > "$1/hyprland.lua"
         printf '%s/hyprland.lua\n' "$1"
     else
@@ -73,7 +73,7 @@ _write_hyprland_config() { # $1 = scratch, $2 = terminal; prints the path
             done
             printf 'bind = ALT, Return, exec, %s\n' "$terminal_cmd"
             printf 'bind = ALT, Q, killactive\n'
-            printf 'bind = ALT, slash, exec, %s\n' "$toggle"
+            printf 'bind = ALT, M, exec, %s\n' "$toggle"
         } > "$1/hyprland.conf"
         printf '%s/hyprland.conf\n' "$1"
     fi
@@ -90,7 +90,7 @@ _write_niri_config() { # $1 = scratch, $2 = terminal; prints the path
         done
         printf '    Alt+Return { spawn %s; }\n' "$(_quoted_text "$2")"
         printf '    Alt+Q { close-window; }\n'
-        printf '    Alt+Slash { spawn "qs" "ipc" "-p" %s "call" "menu" "toggle"; }\n' "$(_quoted_text "$ROOT/shell.qml")"
+        printf '    Alt+M { spawn "qs" "ipc" "-p" %s "call" "menu" "toggle"; }\n' "$(_quoted_text "$ROOT/shell.qml")"
         printf '}\n'
     } > "$1/niri.kdl"
     printf '%s/niri.kdl\n' "$1"
@@ -172,7 +172,7 @@ _inner() {
             "Your own bar, notifications and settings are not touched. Close this window to end it." || true
     fi
     printf 'Silere is running in a window. Close it, or press Ctrl+C here, to end the preview.\n'
-    printf 'Inside it: Alt+1 to Alt+5 change workspace, Alt+Return opens a terminal, Alt+/ opens the menu.\n'
+    printf 'Inside it: Alt+1 to Alt+5 change workspace, Alt+Return opens a terminal, Alt+M opens the menu.\n'
 
     local shell_exited=0
     while kill -0 "$child_pid" 2>/dev/null; do

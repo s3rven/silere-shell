@@ -3559,7 +3559,7 @@ test_try_config_quotes_paths() (
         '  dsp = { focus = function() return "" end, exec_cmd = function(c) return c end,' \
         '    window = { close = function() return "" end } } }' \
         'dofile(arg[1])' 'io.write(cmds[arg[2]])' > "$out/hl.lua"
-    cmd="$(lua "$out/hl.lua" "$out/hyprland.lua" "ALT + slash")" \
+    cmd="$(lua "$out/hl.lua" "$out/hyprland.lua" "ALT + M")" \
         || fail "the preview's Lua config does not load for a path with quotes"
     assert_eq "$fixture/shell.qml" "$(sh -c "$cmd")" "the preview's menu shortcut names a checkout path with quotes"
     cmd="$(lua "$out/hl.lua" "$out/hyprland.lua" "ALT + Return")"

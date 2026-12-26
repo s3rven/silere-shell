@@ -47,6 +47,7 @@ settings file carries its own `__version` and migrates separately.
   Silere. It only warned about them, then started beside them.
 - `silere wifi`, `silere mute`, `silere screenshot` and other first guesses name the command that does it, and `silere help
   volume` prints that command's lines.
+- Alt+M opens the menu in `silere try`. Alt+/ did nothing on keyboards where / needs Shift, such as German and French.
 
 ### Fixed
 

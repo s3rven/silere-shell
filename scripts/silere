@@ -75,7 +75,7 @@ Control the running shell
   ipc capture screenshot Also record, recordsound, pick (a color) and text (read off the screen)
 
 Run and maintain
-  try                    Preview in a window with separate settings. Alt+/ opens
+  try                    Preview in a window with separate settings. Alt+M opens
                          the menu. Device controls still affect this computer.
   run [--startup]        Start Silere in this terminal; --startup waits for the compositor
   run --supervised       Start through the optional user service
