@@ -292,14 +292,23 @@ FittedPopupWindow {
         }
 
         // the card holds the focus as it opens, so the arrows have to reach the rows from here or they do nothing until Tab
+        function usableRows(): var {
+            return [].concat(..._rows.children.map(r => r === _capture ? _capture.tiles : r)).filter(r => r._canActivate === true)
+        }
         function focusRow(last: bool): void {
             if (!QuickActionsState.open) return
-            const rows = [].concat(..._rows.children.map(r => r === _capture ? _capture.tiles : r)).filter(r => r._canActivate === true)
+            const rows = card.usableRows()
             const row = last ? rows[rows.length - 1] : rows[0]
             if (row) row.forceActiveFocus(Qt.TabFocusReason)
         }
         Keys.onPressed: (e) => {
             if (e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
+            const row = card.open ? InputState.rowForLetter(card.usableRows(), e) : null
+            if (row) {
+                e.accepted = true
+                row.forceActiveFocus(Qt.TabFocusReason)
+                return
+            }
             if (e.key !== Qt.Key_Down && e.key !== Qt.Key_Up) return
             e.accepted = true
             card.focusRow(e.key === Qt.Key_Up)

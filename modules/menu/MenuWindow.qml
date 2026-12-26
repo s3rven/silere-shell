@@ -320,6 +320,8 @@ FittedPopupWindow {
                 settingsLoader.item?.typeAhead(event.text)
                 return
             }
+            if (panel.powerOpen) rail.powerLetter(event)
+            if (event.accepted) return
             if (panel.Window.activeFocusItem !== panel) {
                 panel.stepFocus(event)
                 return

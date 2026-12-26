@@ -106,7 +106,7 @@ other keybind can run `silere menu`.
 | Ctrl+F | Search notification history or Settings |
 | Escape, or the mouse back button | Step back out of a picker or search, then close |
 | Delete | Dismiss the focused notification |
-| Letters in an open choice list | Jump to a matching row; repeat the letter to cycle |
+| Letters in an open choice list, Quick actions or the power list | Jump to a matching row; repeat the letter to cycle |
 
 The bar never takes the keyboard, so tray menus open from a keybind: `silere tray` opens the first app's menu.
 Right or Enter opens a submenu, Left or Escape leaves it, and Left and Right on the top level move between apps.

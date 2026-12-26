@@ -42,6 +42,14 @@ Item {
         if (rail.menu.powerOpen && row) row.forceActiveFocus(Qt.TabFocusReason)
     }
 
+    // it only goes there: a letter meant for a window that lost the keys must never end the session
+    function powerLetter(event): void {
+        const row = InputState.rowForLetter(_powerRailLoader.item?.usableRows() ?? [], event)
+        if (!row) return
+        event.accepted = true
+        row.forceActiveFocus(Qt.TabFocusReason)
+    }
+
     // the right arrow on a tab: its docked section or app list first, else the page's first control. A tab just
     // switched to loads and fades its page in first, and the tab chain skips a page not yet shown (wrapping to Home), so
     // this tries again on a short beat while the keys are still on the rail

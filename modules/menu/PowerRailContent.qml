@@ -11,6 +11,7 @@ Item {
 
     required property bool active
     property alias lockRow: _powLock
+    function usableRows(): var { return _actions.children.filter(row => row._canActivate === true) }
 
     implicitHeight: _body.implicitHeight
     enabled: active
@@ -82,6 +83,7 @@ Item {
         }
 
         Column {
+            id: _actions
             width: parent.width
             spacing: 2
 

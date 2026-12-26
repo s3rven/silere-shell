@@ -7,6 +7,22 @@ import "../config"
 
 Singleton {
     id: root
+
+    // the next row whose label starts with a letter typed on a list, around the end; the same letter again goes on. null
+    // for a shortcut, for anything but one letter, and for a letter no row has
+    function rowForLetter(rows, event): var {
+        if ((event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) || !/^[a-z]$/i.test(event.text)) return null
+        const at = rows.findIndex(row => {
+            for (let it = row.Window.activeFocusItem; it; it = it.parent) if (it === row) return true
+            return false
+        })
+        const hits = i => String(rows[i].label ?? "").toLowerCase().startsWith(event.text.toLowerCase())
+        for (let step = 1; step <= rows.length; step++) {
+            const i = (at + step) % rows.length
+            if (hits(i)) return rows[i]
+        }
+        return null
+    }
     readonly property string layout: Compositor.keyboardLayout
     readonly property bool available: root.layout.length > 0 || root._capsPath.length > 0
     property bool capsLock: false

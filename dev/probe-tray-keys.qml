@@ -8,6 +8,7 @@ import "config"
 import "services"
 import "modules/bar"
 import "modules/menu"
+import "modules/quickactions"
 import "modules/traymenu"
 
 // run through test-tray-keys.sh: a virtual KWin, a private bus and dev/fake-tray-menu.py's two apps.
@@ -23,6 +24,7 @@ ShellRoot {
     Bar { id: bar; targetScreen: root.screen0 }
     TrayMenuPopup { id: tray; targetScreen: root.screen0 }
     MenuWindow { id: menu; targetScreen: root.screen0 }
+    QuickActionsPopup { id: quick; targetScreen: root.screen0 }
     // internal to the menu module, so built from its file as the shell's loader does
     readonly property var control: Qt.createComponent("modules/menu/ControlPopup.qml").createObject(root)
 
@@ -332,6 +334,35 @@ ShellRoot {
         }
         root.check(parked && railFocus() === "Home", "the first arrow in a menu the pointer opened reaches its tab ("
             + (railFocus() || String(menu.popupCard.Window.activeFocusItem)) + ")")
+        MenuState.close()
+        root.wait(300)
+
+        // a letter goes to the next row that starts with it, around the end, and never sets one off
+        const typed = (card, letters) => {
+            const sender = Qt.createQmlObject('import QtTest; TestCase { when: false }', card)
+            return letters.map(k => {
+                sender.keyClick(k)
+                root.wait(80)
+                return String(card.Window.activeFocusItem?.label ?? "none")
+            }).join(" > ")
+        }
+        QuickActionsState.openUnanchored()
+        for (let i = 0; i < 60 && quick.popupCard.Window.activeFocusItem !== quick.popupCard; i++) root.wait(50)
+        const dndWas = ShellSettings.dnd
+        const quickWalk = typed(quick.popupCard, [Qt.Key_K, Qt.Key_D, Qt.Key_P, Qt.Key_X, Qt.Key_K])
+        root.check(quickWalk === "Keep Awake > Do Not Disturb > Presentation Mode > Presentation Mode > Keep Awake"
+                && ShellSettings.dnd === dndWas && !Notifications.presentationMode,
+            "letters walk Quick Actions and switch nothing (" + quickWalk + ")")
+        QuickActionsState.close()
+        root.wait(300)
+        MenuState.togglePower()
+        for (let i = 0; i < 60 && !(menu.popupCard.Window.activeFocusItem?.label); i++) root.wait(50)
+        const powerRow = String(menu.popupCard.Window.activeFocusItem?.label ?? "")
+        if (["Lock", "Sleep", "Reboot", "Power off"].indexOf(powerRow) >= 0 && SystemTools.commandAvailable(Settings.poweroffCommand)) {
+            const powerWalk = typed(menu.popupCard, [Qt.Key_P, Qt.Key_R, Qt.Key_P])
+            root.check(powerWalk === "Power off > Reboot > Power off" && MenuState.open,
+                "letters walk the power list and end nothing (" + powerWalk + ")")
+        } else console.warn("PROBE-NOTE tray keys :: not checked: the power list's letters, with no power commands here (" + powerRow + ")")
         MenuState.close()
         root.wait(300)
     }
