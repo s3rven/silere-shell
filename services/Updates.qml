@@ -647,7 +647,7 @@ Singleton {
         })[root.manager]
         if (!command || !root._upgradeStatusPath) return []
         const updates = []
-        if (root.repoCount + root.aurCount > 0 || root.flatpakCount === 0) updates.push(command)
+        if (root.repoCount + root.aurCount > 0 || root.flatpakCount === 0 || root.listsStale) updates.push(command)
         if (root.flatpakCount > 0) updates.push("flatpak update")
         return ["sh", "-c", 'printf running > "$1" || exit; '
             + 'trap \'printf %s "$?" > "$1"\' EXIT; trap "exit 129" HUP; trap "exit 130" INT; trap "exit 143" TERM; '
@@ -709,9 +709,10 @@ Singleton {
     }
 
     function _finishUpgrade(code: int): void {
-        // only pacman's log tells whether anything was installed; the others are looked at again after any run
+        // only pacman's log tells whether anything was installed; the others are looked at again after any run, and
+        // Flatpak's count is already dropped when it wrote something
         const outcome = root.upgradeOutcome(code, root._upgrade.transaction)
-        const recount = outcome.refresh || (code > 0 && root._localLog !== root._pacmanLog)
+        const recount = outcome.refresh || root._flatpakCheckedMs === 0 || (code > 0 && root._localLog !== root._pacmanLog)
         _upgradeQuiet.stop()
         root._upgradeSince = Math.ceil(Date.now() / 1000) * 1000
         root._upgrade = root._emptyUpgrade
