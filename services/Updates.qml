@@ -65,6 +65,8 @@ Singleton {
     }
     readonly property bool   supported:  manager.length > 0
     readonly property bool   available:  enabled && supported && count > 0
+    // an update to run: packages wait, or the lists that would name them are too old to say
+    readonly property bool   canUpgrade: available || (enabled && supported && listsStale)
     readonly property bool   checkBroken: enabled && supported && lastFailed && _failStreak >= 2
     readonly property bool   isChecking: _proc.running
     // a check someone asked for; the startup and hourly ones run unseen until they find something
@@ -93,7 +95,7 @@ Singleton {
         : !enabled ? "Disabled"
         : !SystemTools.ready ? "Detecting"
         : !supported ? "Unsupported"
-        : ready ? (count > 0 ? label : "Up to date")
+        : ready ? (count > 0 ? label : root.listsStale ? "Package lists are old" : "Up to date")
         : root.backgroundDeferred ? "Paused on metered connection" : "Waiting"
     readonly property string lastCheckedText: DateTime.agoText(lastCheckMs, _nowMs)
     readonly property string lastCheckLabel: lastCheckedText.length > 0
@@ -206,7 +208,8 @@ Singleton {
         case "apt":    return "out=$(LC_ALL=C " + root._limit(120, "apt-get -s -q upgrade --with-new-pkgs") + " 2>/dev/null); rc=$?; " +
                               "if [ \"$rc\" -ne 0 ]; then echo \"ERR apt check failed (exit $rc)\"; exit 0; fi; " +
                               "printf '%s\\n' \"$out\" | awk '/^Inst / { rows[++n] = $0 } " +
-                              "END { print n + 0; for (i = 1; i <= n; i++) print rows[i] }' | " + root._head(root._maxDetail + 1)
+                              "END { print n + 0; for (i = 1; i <= n; i++) print rows[i] }' | " + root._head(root._maxDetail + 1) + "; " +
+                              "echo \"LISTS $(stat -c %Y /var/lib/apt/lists 2>/dev/null)\""
         case "dnf":    return "out=$(" + root._limit(120, "dnf -q check-update") + " 2>/dev/null); rc=$?; " +
                               "if [ \"$rc\" -ne 0 ] && [ \"$rc\" -ne 100 ]; then echo \"ERR dnf check failed (exit $rc)\"; exit 0; fi; " +
                               "printf '%s\\n' \"$out\" | awk '/^Obsoleting/ { exit } NF == 3 && $1 ~ /\\./ && $3 !~ /^@/ { n++ } END { print n + 0 }'; " +
@@ -230,6 +233,15 @@ Singleton {
         const safeTo = SafeText.singleLineText(to, 128)
         if (safeName.length === 0 || safeTo.length === 0) return
         out.push({ name: safeName, from: safeFrom, to: safeTo, aur: aur === true })
+    }
+
+    // apt compares with package lists that only `apt update` fetches, and without unattended-upgrades nothing runs it:
+    // "Up to date" came from lists weeks old. The day they were fetched, 0 for a manager that fetches its own
+    property real listsFetchedMs: 0
+    readonly property bool listsStale: root.listsFetchedMs > 0 && root._nowMs - root.listsFetchedMs >= 7 * 86400000
+    function listsFetched(text: string): real {
+        const m = /^LISTS ([0-9]{9,11})$/m.exec(text)
+        return m ? Number(m[1]) * 1000 : 0
     }
 
     function _parseDetail(text: string): void {
@@ -383,6 +395,7 @@ Singleton {
         root.repoCount = 0
         root.aurCount = 0
         root.packages = []
+        root.listsFetchedMs = 0
         root.ready = false
         root.lastCheckMs = 0
         root.lastFailed = false
@@ -468,6 +481,7 @@ Singleton {
             if (cut >= 0) root._acceptFlatpak(t.substring(cut + 1))
             // one assignment: a dip to the repository count and back read as a rise to the update hook
             root._parseDetail(main)
+            root.listsFetchedMs = root.listsFetched(main)
             root.count = n + root.flatpakCount
             root.packages = root.packages.concat(root._flatpakRows).slice(0, root._maxDetail)
             root.lastFailed = false
@@ -679,7 +693,7 @@ Singleton {
     }
 
     function startUpgrade(argv): void {
-        if (!root.available || root.upgrading || root.isChecking || argv.length === 0) return
+        if (!root.canUpgrade || root.upgrading || root.isChecking || argv.length === 0) return
         root.upgradeError = ""
         root._terminalArgv = argv
         _upgradeQuiet.restart()

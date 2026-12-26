@@ -13165,6 +13165,25 @@ ShellRoot {
         root._check(!Updates.backgroundDeferred && Updates.count === 3,
             "a completed automatic check clears the metered pause")
         Updates._automaticCheck = wasAutomatic
+        const day = 86400000
+        const fetched = days => "0\nLISTS " + Math.floor((Date.now() - days * day) / 1000) + "\n"
+        const listsWas = [Updates.count, Updates.packages, Updates.listsFetchedMs]
+        const listsTools = [SystemTools.ready, SystemTools.packageFamily, SystemTools._tools]
+        SystemTools.ready = true
+        SystemTools.packageFamily = "apt"
+        SystemTools._tools = { apt: true }
+        Updates._acceptCheckResult(0, fetched(12))
+        const staleSection = sectionType.createObject(barFixtureHost, { width: 420 })
+        const staleCard = root._findTrayNode(staleSection, item => item.title === "Packages")
+        const stale = [Updates.statusText, Updates.canUpgrade, Updates.available, staleCard?.detail.startsWith("Fetched 12 days ago")].join()
+        if (staleSection) staleSection.destroy()
+        Updates._acceptCheckResult(0, fetched(2))
+        const fresh = [Updates.statusText, Updates.canUpgrade].join()
+        root._check(stale === "Package lists are old,true,false,true" && fresh === "Up to date,false"
+                && Updates.listsFetched("0\nLISTS \n") === 0 && Updates.listsFetched("0\n") === 0,
+            "package lists nobody has fetched for a week are not called up to date, and Update can fetch them: " + stale + " / " + fresh)
+        SystemTools._tools = listsTools[2]; SystemTools.packageFamily = listsTools[1]; SystemTools.ready = listsTools[0]
+        Updates.count = listsWas[0]; Updates.packages = listsWas[1]; Updates.listsFetchedMs = listsWas[2]
         const resumedPackages = Updates.packages
         const successfulCheckAt = Date.now() - 60000
         Updates.lastCheckMs = successfulCheckAt
@@ -13434,7 +13453,7 @@ ShellRoot {
         const aptExpected = "4\n" + aptRows
         const aptRun = processFactory.createObject(root, { command: ["sh", "-c",
             "sample=$1; apt_get() { printf '%s\\n' \"$sample\"; }; out=$(" + stubApt(Updates._cmd())
-            + "); [ \"$out\" = \"$2\" ]", "apt-check", aptSample, aptExpected] })
+            + "); [ \"${out%?LISTS *}\" = \"$2\" ]", "apt-check", aptSample, aptExpected] })
         aptRun.exited.connect(function(code) {
             root._check(code === 0, "apt counts only planned installs and skips deferred and kept-back packages")
             root._aptUpdatesDone = true

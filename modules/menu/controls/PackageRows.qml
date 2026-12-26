@@ -26,13 +26,14 @@ CollapsibleSection {
         meta: Updates.managerLabel
         detail: Updates.lastFailed ? Updates.lastError
             + (Updates.lastCheckedText.length > 0 ? " · Last successful check " + Updates.lastCheckedText : "")
+            : Updates.listsStale ? "Fetched " + DateTime.agoText(Updates.listsFetchedMs, Date.now()) + ". Update fetches them again"
             : Updates.sourcesText.length > 0
                 ? Updates.sourcesText + (Updates.lastCheckLabel.length > 0 ? " · " + Updates.lastCheckLabel : "")
                 : Updates.lastCheckLabel
         detailError: Updates.lastFailed
         statusColor: Updates.lastFailed || Updates.upgradeError.length > 0 ? Theme.warning
             : Updates.isChecking || Updates.upgrading ? Theme.accent
-            : Updates.enabled && Updates.ready && Updates.count === 0 ? Theme.success
+            : Updates.enabled && Updates.ready && Updates.count === 0 && !Updates.listsStale ? Theme.success
             : Updates.count > 0 ? Theme.accent : Theme.subtext
         busy: Updates.isChecking
 
@@ -47,7 +48,7 @@ CollapsibleSection {
 
         secondaryText: "Update"
         secondaryGlyph: "󰅢"
-        secondaryShown: Updates.count > 0 && Settings.terminalPrefix.length > 0 && Updates.upgradeArgv.length > 0
+        secondaryShown: Updates.canUpgrade && Settings.terminalPrefix.length > 0 && Updates.upgradeArgv.length > 0
         secondaryEnabled: !Updates.upgrading && !Updates.isChecking
         onSecondaryTriggered: {
             Updates.startUpgrade(Settings.inTerminal(Updates.upgradeArgv))

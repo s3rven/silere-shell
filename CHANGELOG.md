@@ -55,6 +55,8 @@ settings file carries its own `__version` and migrates separately.
 - The keyboard goes on from the page a settings search opened, and from a look just named.
 - Thickness shows the bar's size under the Docked and Glass looks, where no choice was lit.
 - An update that failed partway counts again at once and says when a restart is due. The old count stayed for up to an hour.
+- On Debian and Ubuntu, package lists nobody has fetched for a week are called old, with Update beside them, instead of
+  "Up to date".
 
 ## Releases
 
