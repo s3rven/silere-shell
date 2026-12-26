@@ -67,7 +67,7 @@ other keybind can run `silere menu`.
 - Amber or red marks a problem: a system reading that stays high, or a Bluetooth device at 20% or less.
 - Among the workspaces, rings are empty and dots have windows. Settings › Workspaces adds app icons
   and numbers; with icons on, `+N` counts the extra apps and an amber underline marks a window that wants you. An
-  arrow points to such a window on another page of workspaces, in the scratchpad, or on a monitor whose bar is
+  arrow points to such a window on another page of workspaces, in the scratchpad, on a named workspace, or on a monitor whose bar is
   off. On Hyprland, a submap you enter shows its name after the workspaces; click it to leave. With two screens,
   each bar shows the workspaces your Hyprland rules give its screen (`workspace = 6, monitor:DP-2`), opened or not.
 - A workspace turns the accent colour when a notification comes from a window there, until you go and look or dismiss the

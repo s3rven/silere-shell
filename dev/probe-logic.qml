@@ -3688,12 +3688,14 @@ ShellRoot {
         const urgentTops = [
             { ref: "0xa", wsId: 3, wsName: "3", output: "eDP-1" },
             { ref: "0xb", wsId: -1338, wsName: "special:scratch", output: "eDP-1" },
-            { ref: "0xc", wsId: 13, wsName: "13", output: "DP-1" }]
+            { ref: "0xc", wsId: 13, wsName: "13", output: "DP-1" },
+            { ref: "0xd", wsId: -1338, wsName: "chat", output: "eDP-1" }]
         root._check(strip.urgentWindowAmong(["0xa"], urgentTops, ["DP-1"]) === null
                 && strip.urgentWindowAmong(["0xa", "0xb"], urgentTops, ["DP-1"]) === urgentTops[1]
                 && strip.urgentWindowAmong(["0xc"], urgentTops, ["DP-1"]) === urgentTops[2]
+                && strip.urgentWindowAmong(["0xd"], urgentTops, []) === urgentTops[3]
                 && strip.urgentWindowAmong(["0xc"], urgentTops, []) === null,
-            "the urgent tick looks past the strip only to a scratchpad or a monitor with no bar")
+            "the urgent tick looks past the strip only to a scratchpad, a named workspace or a monitor with no bar")
         strip._pendingId = 0
         strip.destroy()
         const tick = workspaceUrgentTickFactory.createObject(barFixtureHost, {

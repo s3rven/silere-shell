@@ -202,8 +202,9 @@ Item {
     }
 
     property int urgentOffPage: 0
-    // a window needing attention where no strip shows it, on the bar the overlays follow: in a scratchpad, or on a
-    // monitor whose bar is off. A window rather than a workspace, since a scratchpad has no number to go to
+    // a window needing attention where no strip shows it, on the bar the overlays follow: in a scratchpad, on a
+    // workspace with a name for a number, or on a monitor whose bar is off. A window rather than a workspace, since the
+    // first two have no number to go to
     property var urgentElsewhere: null
     readonly property string _urgentElsewhereLabel: !root.urgentElsewhere ? ""
         : root.urgentElsewhere.wsId > 0 ? String(root.urgentElsewhere.wsId)
@@ -236,7 +237,7 @@ Item {
         for (let i = 0; i < tops.length; i++) {
             const t = tops[i]
             if (!t || refs.indexOf(t.ref) < 0) continue
-            if (String(t.wsName ?? "").startsWith("special:") || barless.indexOf(t.output) >= 0) return t
+            if (t.wsId < -1 || barless.indexOf(t.output) >= 0) return t
         }
         return null
     }
