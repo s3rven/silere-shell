@@ -12,6 +12,28 @@ PROBE="dev/probe-panels.qml"
 
 _probe_require_qs
 
+# told by its runtime folder: a shell under a user unit has no XDG_SESSION_ID, and there the popups opened on the
+# desktop in use, took its keyboard and lost Hyprland's grab to whoever was working on it. So it runs again in a virtual
+# KWin of its own. test-compositors.sh brings a session, and a folder, of its own
+live=0
+case "${XDG_RUNTIME_DIR:-}" in /run/user/*) live=1 ;; esac
+if [ "$live" = 1 ] && command -v kwin_wayland >/dev/null 2>&1; then
+    own="$(mktemp -d /tmp/sp.XXXXXX)"
+    kwin_pid=""
+    trap '_probe_stop "$kwin_pid"; rm -rf -- "$own"' EXIT
+    unset XDG_SESSION_ID HYPRLAND_INSTANCE_SIGNATURE NIRI_SOCKET DISPLAY WAYLAND_DISPLAY
+    mkdir -p "$own/run" && chmod 0700 "$own/run"
+    export XDG_RUNTIME_DIR="$own/run" XDG_CONFIG_HOME="$own/config" XDG_STATE_HOME="$own/state" XDG_CACHE_HOME="$own/cache" \
+        LIBGL_ALWAYS_SOFTWARE=1
+    kwin_wayland --virtual --no-lockscreen --no-global-shortcuts --width 1280 --height 900 --socket silere-panels > "$own/kwin.log" 2>&1 &
+    kwin_pid=$!
+    for _ in $(seq 1 150); do [ -S "$XDG_RUNTIME_DIR/silere-panels" ] && break; sleep 0.1; done
+    [ -S "$XDG_RUNTIME_DIR/silere-panels" ] || { cat "$own/kwin.log" >&2; exit 1; }
+    status=0
+    WAYLAND_DISPLAY=silere-panels QT_QPA_PLATFORM=wayland bash "$0" "$@" || status=$?
+    exit "$status"
+fi
+
 # A PanelWindow needs a real layer-shell backend, so unlike the other probes this
 # one cannot fall back to the offscreen platform plugin. Skip rather than fail:
 # the same container that runs test-surfaces.sh has no compositor.
@@ -58,9 +80,8 @@ trap cleanup EXIT
 # settings.json — these surfaces write through the same singletons the shell does.
 mkdir -p "$probe_cfg/silere-shell"
 
-# a login session's compositor is the desktop in use: with its backend the popup checks map their cards there and take
-# the keyboard. test-compositors.sh runs this nested without a session, so those runs keep their compositor
-if [ -n "${XDG_SESSION_ID:-}" ]; then unset HYPRLAND_INSTANCE_SIGNATURE NIRI_SOCKET; fi
+# without KWin the desktop in use has to do, but not with its backend: the popup checks would take the keyboard
+if [ "$live" = 1 ]; then unset HYPRLAND_INSTANCE_SIGNATURE NIRI_SOCKET; fi
 
 # XDG_RUNTIME_DIR is deliberately inherited: it is where the Wayland socket lives.
 # Never pkill — a name match would take down the user's shell.
