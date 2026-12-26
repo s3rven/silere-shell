@@ -64,6 +64,7 @@ settings file carries its own `__version` and migrates separately.
   open, as other trays do. It did nothing. Needs `busctl`.
 - A click on the tray icon of the app in front goes to the app, which many use to hide their window. It did nothing.
 - The arrow beside the workspaces also points to a window that wants you on a workspace with a name for a number.
+- Why a quick action key could not switch something stays on screen for five seconds, as other warnings do.
 
 ## Releases
 

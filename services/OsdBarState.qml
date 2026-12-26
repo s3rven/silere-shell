@@ -74,7 +74,7 @@ Singleton {
 
     function _hasBarKind(kind: string): bool {
         return kind !== "battery" && kind !== "temp" && kind !== "notif" && kind !== "power" && kind !== "script-note"
-            && kind !== "toggle"
+            && kind !== "toggle" && kind !== "toggle-failed"
     }
 
     // a script's own key or toggle answers in the shell's OSD: a level draws the bar volume uses, none holds a note

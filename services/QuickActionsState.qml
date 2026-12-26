@@ -96,7 +96,7 @@ AnchoredPopupState {
     function _answer(name: string, answer: string): string {
         if (!root._quiet && !ControlSurfaces.anyOpen) {
             const note = root.toggleNote(name, answer)
-            OsdBarState.showAlert("toggle", note.glyph, 0, note.text, note.failed ? Theme.warning : Theme.accent)
+            OsdBarState.showAlert(note.failed ? "toggle-failed" : "toggle", note.glyph, 0, note.text, note.failed ? Theme.warning : Theme.accent)
         }
         return answer
     }

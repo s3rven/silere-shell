@@ -1154,8 +1154,9 @@ ShellRoot {
                 && Object.keys(QuickActionsState._toggles).sort().join() === QuickActionsState.stateNames.slice().sort().join(),
             "a switch flipped from a key says what it did, or why it could not, for every quick action")
         root._check(OsdBarState.holdFor("toggle", 1200) === 1200 && OsdBarState.holdFor("power", 1200) === 5000
-                && !OsdBarState._hasBarKind("toggle"),
-            "a flipped switch is glanced at, with no level bar")
+                && OsdBarState.holdFor("toggle-failed", 1200) === 5000
+                && !OsdBarState._hasBarKind("toggle") && !OsdBarState._hasBarKind("toggle-failed"),
+            "a flipped switch is glanced at, with no level bar, and why one could not flip is read")
         root._check(KeybindList.shortCall("lock") === "session lock"
                 && KeybindList.shortCall("lock", "sleep") === "session lockAndSleep"
                 && KeybindList.shortCall("lock", "now") === ""
