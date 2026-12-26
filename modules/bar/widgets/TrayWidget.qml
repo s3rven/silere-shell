@@ -195,7 +195,7 @@ Item {
         if (!root._canInteract || !item || ShellSettings.trayItemHidden(ShellSettings.trayKey(item))) return
         if (item.onlyMenu) root._openMenu(item, tile)
         else if (!WindowActions.focusTrayItem(item.id, item.title, item.tooltipTitle))
-            item.activate()
+            TrayMenuState.activate(item, () => { if (tile) root._openMenu(item, tile) })
     }
 
     // the arrow keeps the zone's outer side, so unfolding never moves it from under the pointer

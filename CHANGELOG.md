@@ -60,6 +60,8 @@ settings file carries its own `__version` and migrates separately.
   "Up to date".
 - On Fedora, the update count follows a `dnf upgrade` run in a terminal, as it does for pacman and apt.
 - The high temperature warning is one card until the processor has cooled, not one for each swing across the line.
+- A left click on the tray icon of Steam, Spotify and other libayatana apps opens their menu when no window of theirs is
+  open, as other trays do. It did nothing. Needs `busctl`.
 
 ## Releases
 

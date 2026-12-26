@@ -246,6 +246,23 @@ ShellRoot {
         ShellSettings.trayPinned = ""
         ShellSettings.trayCollapsed = false
         root.wait(200)
+
+        // a click libayatana refuses opens the app's menu; one an app answers is the app's own
+        if (SystemTools.hasBusctl) {
+            root.trayWidget._activateItem(plain.modelData, plain)
+            root.wait(400)
+            root.check(!TrayMenuState.open, "a click an app answers opens no menu")
+            plain.modelData.secondaryActivate()
+            const third = () => root.trayWidget._tiles().find(t => String(t.modelData.id) === "lab-ayatana") ?? null
+            for (let i = 0; i < 100 && !third()?.modelData.hasMenu; i++) root.wait(50)
+            const refused = third()
+            if (refused) root.trayWidget._activateItem(refused.modelData, refused)
+            for (let i = 0; i < 60 && !TrayMenuState.open; i++) root.wait(50)
+            root.check(!!refused && TrayMenuState.open && root.source() === "lab-ayatana",
+                "a click libayatana refuses, as Steam's does, opens the app's menu (" + root.source() + ")")
+            TrayMenuState.close()
+            root.wait(300)
+        }
         ShellSettings.trayWidget = false
         root.wait(200)
         const hidden = root.call()

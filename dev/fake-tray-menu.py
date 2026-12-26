@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Two tray apps for dev/test-tray-keys.sh, on its private bus: one with a real DBus menu that nests two levels
 # of submenus plus one it never fills, and one with KDE's "/NoMenu", which Quickshell still asks for a menu. Menu events go to argv[1].
-# The second names its icon from its own folder, argv[2], as Electron apps do.
+# The second names its icon from its own folder, argv[2], as Electron apps do. A middle click on it brings a third, whose
+# address and missing Activate are libayatana's.
 import os
 import sys
 import time
@@ -93,8 +94,8 @@ class Menu(dbus.service.Object):
 
 
 class Item(dbus.service.Object):
-    def __init__(self, bus, ident, title, menu):
-        super().__init__(bus, "/StatusNotifierItem")
+    def __init__(self, bus, ident, title, menu, path="/StatusNotifierItem"):
+        super().__init__(bus, path)
         self.props = {"Category": String("ApplicationStatus"), "Id": String(ident), "Title": String(title),
                       "Status": String("Active"), "WindowId": Int32(0), "IconName": String(""), "IconPixmap": ICON,
                       "AttentionIconName": String(""), "AttentionIconPixmap": NO_PIXMAPS,
@@ -115,11 +116,15 @@ class Item(dbus.service.Object):
 
     @dbus.service.method(ITEM_IFACE, in_signature="ii", out_signature="")
     def Activate(self, x, y):
+        if self.props["Id"] == "lab-ayatana":
+            log("activate refused")
+            raise dbus.exceptions.DBusException("no", name="org.freedesktop.DBus.Error.UnknownMethod")
         log("activate")
 
     @dbus.service.method(ITEM_IFACE, in_signature="ii", out_signature="")
     def SecondaryActivate(self, x, y):
         log("secondary")
+        GLib.idle_add(add_ayatana)
 
     @dbus.service.method(ITEM_IFACE, in_signature="ii", out_signature="")
     def ContextMenu(self, x, y):
@@ -145,6 +150,17 @@ else:
     sys.exit(1)
 
 held = []
+
+
+def add_ayatana():
+    bus = connect()
+    path = "/org/ayatana/NotificationItem/lab_ayatana"
+    held.extend([bus, Item(bus, "lab-ayatana", "Lab Ayatana", "/MenuBar", path), Menu(bus, "/MenuBar")])
+    bus.get_object("org.kde.StatusNotifierWatcher", "/StatusNotifierWatcher").RegisterStatusNotifierItem(
+        path, dbus_interface="org.kde.StatusNotifierWatcher")
+    return False
+
+
 # one connection each: both serve /StatusNotifierItem
 for n, (ident, title, menu) in enumerate([("labapp", "Lab App", "/MenuBar"), ("plainapp", "Plain App", "/NoMenu")], 1):
     bus = connect()

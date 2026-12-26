@@ -21507,5 +21507,9 @@ ShellRoot {
         // Qt.exit starts teardown too early on newer Quickshell versions.
     }
 
-    Component.onCompleted: Qt.callLater(root._run)
+    Component.onCompleted: {
+        // the tray apps in here are plain objects, with no address on any bus to ask first
+        TrayMenuState.asksFirst = false
+        Qt.callLater(root._run)
+    }
 }

@@ -84,6 +84,37 @@ AnchoredPopupState {
             + 'done']
     }
 
+    // libayatana's icons (Steam, Spotify) answer a click with an error, meant to bring up their menu, and quickshell keeps
+    // that error to itself. Their address in the watcher's list ends in their id, so those are asked from here
+    property bool asksFirst: SystemTools.hasBusctl
+    property QtObject _clicked: null
+    property var _clickMenu: null
+    function activate(item, openMenu): void {
+        if (!root.asksFirst) { item.activate(); return }
+        if (_click.running) return
+        root._clicked = item
+        root._clickMenu = openMenu
+        _click.exec(["sh", "-c",
+            'w=org.kde.StatusNotifierWatcher; a=$(busctl --user get-property $w /StatusNotifierWatcher $w RegisteredStatusNotifierItems '
+            + '2>/dev/null | tr " " "\\n" | tr -d "\\042" | grep -m1 "^[^/]*/org/ayatana/NotificationItem/$1\\$") || exit 3; '
+            + 'exec busctl --user call "${a%%/*}" "/${a#*/}" org.kde.StatusNotifierItem Activate ii 0 0 >/dev/null 2>&1',
+            "silere-tray-click", String(item.id ?? "").replace(/[^A-Za-z0-9]/g, "_")])
+    }
+    property BoundedProcess _clickProc: BoundedProcess {
+        id: _click
+        timeoutMs: 2000
+        environment: ({ "LC_ALL": "C" })
+        onExited: code => {
+            const item = root._clicked
+            const openMenu = root._clickMenu
+            root._clicked = null
+            root._clickMenu = null
+            if (!item || _click.timedOut || code === 0) return
+            if (code === 3) item.activate()
+            else openMenu()
+        }
+    }
+
     // a diagonal move toward an open submenu crosses its siblings; only a pause there switches branches
     function siblingFlyoutOpen(siblings, self): bool {
         for (let i = 0; i < siblings.length; i++) {

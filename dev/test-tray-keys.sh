@@ -46,6 +46,10 @@ if [ "${1:-}" = --inner ]; then
         echo "  the menu activated $clicks entries, not Quit alone" >&2
         failed=1
     fi
+    if command -v busctl >/dev/null 2>&1 && [ "$(grep -cx 'activate' "$scratch/events.log" || true)" != 1 ]; then
+        echo "  a left click reached the app $(grep -cx activate "$scratch/events.log" || true) times, not once" >&2
+        failed=1
+    fi
     [ "$failed" = 0 ] || { echo "FAIL: a tray menu did not follow the keyboard" >&2; exit 1; }
     printf 'tray keyboard passed (%s)\n' "$(grep -oE '[0-9]+ checks' "$scratch/probe.log" | tail -1)"
     exit 0
