@@ -56,8 +56,7 @@ CollapsibleSection {
     }
     ControlRow {
         glyph: "󰏗"
-        title: Updates.lastFailed || Updates.upgradeError.length > 0 || !Updates.ready
-            ? "Last known updates" : "Pending packages"
+        title: Updates.lastFailed || !Updates.ready ? "Last known updates" : "Pending packages"
         valueText: Updates.packages.length < Updates.count
             ? Updates.packages.length + " of " + Updates.count : String(Updates.count)
         visible: root._packagesAvailable

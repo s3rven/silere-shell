@@ -13133,8 +13133,8 @@ ShellRoot {
         const success = Updates.upgradeOutcome(0, true)
         root._check(success.refresh && success.error === "", "exit zero requests a package refresh")
         const failed = Updates.upgradeOutcome(7, repo.transaction)
-        root._check(!failed.refresh && failed.error === "Update failed (exit 7)",
-            "a nonzero exit after a transaction reports the upgrade failure")
+        root._check(failed.refresh && failed.error === "Update failed (exit 7)",
+            "a nonzero exit after a transaction reports the upgrade failure and counts again what is left")
         const stopped = Updates.upgradeOutcome(1, aborted.transaction)
         root._check(!stopped.refresh && stopped.error === "Update stopped (exit 1)",
             "exit before a transaction reports that the command stopped")
@@ -13172,8 +13172,8 @@ ShellRoot {
         const stoppedSection = sectionType.createObject(barFixtureHost, { width: 420 })
         const stoppedCard = root._findTrayNode(stoppedSection, item => item.title === "Packages")
         root._check(stoppedCard?.status === stopped.error
-                && root._findTrayNode(stoppedSection, item => item.title === "Last known updates") !== null,
-            "Overview explains a stopped update and labels the previous package results")
+                && root._findTrayNode(stoppedSection, item => item.title === "Pending packages") !== null,
+            "Overview explains a stopped update over the packages still pending")
         if (stoppedSection) stoppedSection.destroy()
         Updates.upgradeError = ""
         Updates._acceptCheckResult(9, "0\n")

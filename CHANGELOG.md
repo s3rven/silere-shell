@@ -54,6 +54,7 @@ settings file carries its own `__version` and migrates separately.
 - Settings search no longer puts a row that is folded away first: "temperature" and "low battery" opened Bar and its line.
 - The keyboard goes on from the page a settings search opened, and from a look just named.
 - Thickness shows the bar's size under the Docked and Glass looks, where no choice was lit.
+- An update that failed partway counts again at once and says when a restart is due. The old count stayed for up to an hour.
 
 ## Releases
 

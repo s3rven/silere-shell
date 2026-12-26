@@ -674,7 +674,8 @@ Singleton {
         const interrupted = code === 129 || code === 130 || code === 143
         const error = code <= 0 || (interrupted && !transaction) ? ""
             : (transaction ? "Update failed" : "Update stopped") + " (exit " + code + ")"
-        return { refresh: code === 0, error: error }
+        // one that stopped partway left packages in place too: 41 of 42 installed is a new count, and maybe a new kernel
+        return { refresh: code === 0 || transaction, error: error }
     }
 
     function startUpgrade(argv): void {
@@ -686,8 +687,9 @@ Singleton {
     }
 
     function _finishUpgrade(code: int): void {
+        // only pacman's log tells whether anything was installed; the others are looked at again after any run
         const outcome = root.upgradeOutcome(code, root._upgrade.transaction)
-        const recount = code < 0 && root._upgrade.transaction
+        const recount = outcome.refresh || (code > 0 && root._localLog !== root._pacmanLog)
         _upgradeQuiet.stop()
         root._upgradeSince = Math.ceil(Date.now() / 1000) * 1000
         root._upgrade = root._emptyUpgrade
@@ -695,11 +697,14 @@ Singleton {
         root._upgradeExitCode = -1
         _upgradeStatus.watchChanges = false
         _upgradeLog.running = false
-        if (code >= 0) root.upgradeError = outcome.error
         if (code >= 0 || recount) _localChange.stop()
-        if (outcome.refresh || recount) root.checkRestart()
-        if (outcome.refresh) root.refresh()
-        else if (recount) root._refreshBackground()
+        if (recount) {
+            root.checkRestart()
+            if (code < 0) root._refreshBackground()
+            else root.refresh()
+        }
+        // after the recount, which clears it: the failure stays named beside the new count
+        if (code >= 0) root.upgradeError = outcome.error
     }
 
     Timer {
