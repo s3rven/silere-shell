@@ -199,10 +199,16 @@ Singleton {
         running: root._weakTier > root._weakSent && ShellSettings.osdBatteryWarn
         onTriggered: {
             const tier = root._weakTier
+            if (tier === 1) root._sayWhileQuiet(Battery.icon, Battery.pct, "Battery low, though plugged in")
             if (root._send(tier > 1 ? "Battery critical, though plugged in" : "Battery low, though plugged in",
                     Math.round(Battery.pct) + "% and falling. The charger gives less power than the computer uses.",
                     tier > 1 ? "critical" : "normal", "battery-caution", "", "silere-battery")) root._weakSent = tier
         }
+    }
+    // a call or a film holds an ordinary card back, and a headset then ran flat in the middle of it unannounced
+    function _sayWhileQuiet(icon: string, pct: real, text: string): void {
+        if (Notifications.silencingActive)
+            OsdBarState.showAlert("battery", icon, pct / 100, text + " · " + Math.round(pct) + "%", Theme.warning)
     }
     // the OSD carries the low tier; with the OSD off it comes here, or a low battery said nothing at all
     function _checkBattLow(): void {
@@ -336,6 +342,7 @@ Singleton {
             if (!ShellSettings.osdBatteryWarn
                     || !root._send(alert.name + " battery low", alert.pct + "%", "normal", "battery-caution"))
                 delete step.warned[alert.address]
+            else root._sayWhileQuiet("󰥉", alert.pct, alert.name + " battery low")
         }
         root._btWarned = step.warned
     }

@@ -68,6 +68,8 @@ settings file carries its own `__version` and migrates separately.
 - "Screenshot saved", "Text copied", a finished or refused eject, and a failed pairing or VPN show during Do Not Disturb,
   calls and fullscreen windows. They were held back as missed notifications, and their Open and Edit buttons were lost.
 - "Battery critical. Plug in now." goes once the charger is in, and the sign-in card once you are signed in.
+- A headset, mouse or keyboard running low, and a charger too weak for the load, show in the OSD while a call, a
+  fullscreen window or Do Not Disturb holds the card back.
 
 ## Releases
 
