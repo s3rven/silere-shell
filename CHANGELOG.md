@@ -26,6 +26,7 @@ settings file carries its own `__version` and migrates separately.
 - Low battery and high temperature warnings are plain switches; the choice of Alert, Glow or Both shows only while the
   bar's line is Reactive.
 - In the widget list an arrow marks a widget whose options are on another page; a chevron opens them in place.
+- The bar's dropdowns are one surface, as Quick Actions and the calendar are, instead of a card inside a frame.
 
 ## Releases
 

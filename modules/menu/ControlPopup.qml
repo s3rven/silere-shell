@@ -26,6 +26,7 @@ FittedPopupWindow {
 
     readonly property string _kind: ControlPopupState.kind
     readonly property int _rowTextX: 14 + Metrics.glyphSlotWidth + 10
+    component DropCard: SettingsCard { flat: true; dividerIndent: win._rowTextX }
     property int _keyboardChoice: -1
     readonly property bool _yieldLayoutFocus: Compositor.caps.perWindowKeyboardLayout && win._keyboardChoice >= 0
 
@@ -47,11 +48,10 @@ FittedPopupWindow {
         anchorX: ControlPopupState.effectiveAnchorX
         anchorWidth: ControlPopupState.effectiveAnchorWidth
 
-        readonly property int pad: 8
         // as wide as Home's page at 100% type, so a network name and its signal fit as they do there
         readonly property int contentW: Math.max(320, Metrics.snap4(320 * Settings.fontSize / 12))
-        width: Math.max(1, Math.min(contentW + pad * 2, Metrics.snap4Down(winW - 2 * _minX)))
-        naturalHeight: Metrics.snap4Up(_content.implicitHeight + card.pad * 2)
+        width: Math.max(1, Math.min(contentW, Metrics.snap4Down(winW - 2 * _minX)))
+        naturalHeight: Metrics.snap4Up(_content.implicitHeight)
 
         Component.onCompleted: if (open) takeFocus()
         // one level at a time, as Home does: what the user unfolded closes before the dropdown. The folds a dropdown opens
@@ -77,9 +77,8 @@ FittedPopupWindow {
 
         ShellFlickable {
             id: _viewport
-            x: card.pad; y: card.pad
-            width: Math.max(0, card.width - card.pad * 2)
-            height: Math.max(0, card.height - card.pad * 2)
+            width: card.width
+            height: card.height
             contentWidth: width
             contentHeight: _content.implicitHeight
             followFocusOnLayout: true
@@ -89,8 +88,7 @@ FittedPopupWindow {
         MenuScrollThumb {
             list: _viewport
             shown: card.open
-            rightInset: -2
-            trackInset: 4
+            trackInset: Theme.surfaceRadius
         }
 
         // only the open kind's rows exist, so a brightness dropdown never starts a Wi-Fi scan
@@ -108,11 +106,10 @@ FittedPopupWindow {
         // as Home's Connectivity card, without Bluetooth; the Wi-Fi list is always out here, so its row is only the switch
         Component {
             id: _network
-            SettingsCard {
+            DropCard {
                 id: _netCard
                 property bool vpnOpen: false
                 readonly property bool _wifi: Network.hasWifiDevice
-                dividerIndent: win._rowTextX
                 function dismissInline(): bool {
                     if (_wifiList.cancelPassword()) return true
                     if (!_netCard.vpnOpen) return false
@@ -129,7 +126,7 @@ FittedPopupWindow {
                     id: _wifiList
                     visible: _netCard._wifi && Network.wifiEnabled
                     open: ControlPopupState.open && visible
-                    lastRowRadius: !_signIn.wanted && !_address.wanted && !_vpn.wanted ? Theme.radiusCard : 0
+                    lastRowRadius: !_signIn.wanted && !_address.wanted && !_vpn.wanted ? Theme.surfaceRadius : 0
                 }
                 SignInRow { id: _signIn }
                 AddressRow {
@@ -150,7 +147,7 @@ FittedPopupWindow {
                             id: _vpnList
                             open: _netCard.vpnOpen
                             // the card's last thing when it opens below its row, as the Wi-Fi list's last row is
-                            EdgeRadius { column: _vpnList; radius: Metrics.barAtBottom ? 0 : Theme.radiusCard }
+                            EdgeRadius { column: _vpnList; radius: Metrics.barAtBottom ? 0 : Theme.surfaceRadius }
                         }
                     }
                 }
@@ -159,23 +156,21 @@ FittedPopupWindow {
 
         Component {
             id: _bt
-            SettingsCard {
-                dividerIndent: win._rowTextX
+            DropCard {
                 BluetoothRow { expandable: false }
                 BluetoothList {
                     visible: Bluetooth.enabled
                     open: ControlPopupState.open && Bluetooth.enabled
-                    lastRowRadius: Theme.radiusCard
+                    lastRowRadius: Theme.surfaceRadius
                 }
             }
         }
 
-        Component { id: _window; WindowCard { dividerIndent: win._rowTextX } }
+        Component { id: _window; WindowCard { flat: true; dividerIndent: win._rowTextX } }
 
         Component {
             id: _keyboard
-            SettingsCard {
-                dividerIndent: win._rowTextX
+            DropCard {
                 Repeater {
                     model: Compositor.keyboardLayouts
                     InlineOptionRow {
@@ -197,8 +192,7 @@ FittedPopupWindow {
         // the volume row Home folds, with its Output, Input and Apps choices out
         Component {
             id: _volume
-            SettingsCard {
-                dividerIndent: win._rowTextX
+            DropCard {
                 VolumeRow {
                     id: _volumeRow
                     visible: Audio.ready
@@ -216,9 +210,8 @@ FittedPopupWindow {
         // the reading, the power modes and the details with the last day's charge, as a laptop's battery applet has them
         Component {
             id: _battery
-            SettingsCard {
+            DropCard {
                 id: _batteryCard
-                dividerIndent: win._rowTextX
                 // on battery, what keeps the processor busy; read only while this is open
                 readonly property bool _watching: ControlPopupState.open && Battery.available && Battery.onBattery
                 on_WatchingChanged: SysInfo.requestProcesses(_batteryCard, _watching)
@@ -288,9 +281,10 @@ FittedPopupWindow {
             id: _system
             VitalsStrip {
                 id: _sysCard
+                flat: true
+                dividerIndent: win._rowTextX
                 active: ControlPopupState.open
                 batteryShown: false
-                dividerIndent: win._rowTextX
                 property string fold: "cpu"
                 openFold: _sysCard.fold
                 onFoldToggled: which => _sysCard.fold = _sysCard.fold === which ? "" : which
@@ -300,8 +294,7 @@ FittedPopupWindow {
         // the Packages card as Settings has it, the pending list open: what the count on the pill stands for
         Component {
             id: _updates
-            SettingsCard {
-                dividerIndent: win._rowTextX
+            DropCard {
                 // the card outlives a close, so each opening dates the last check again
                 Component.onCompleted: Updates.touchNow()
                 Connections {
@@ -326,10 +319,9 @@ FittedPopupWindow {
         // as Home's Audio & display card without the volume, then Night Light, as a desktop's brightness applet has it
         Component {
             id: _brightness
-            SettingsCard {
+            DropCard {
                 id: _lightCard
                 property bool nightOpen: false
-                dividerIndent: win._rowTextX
                 function dismissInline(): bool {
                     if (_backlightRow.closeInline()) return true
                     if (!_lightCard.nightOpen) return false
@@ -388,7 +380,7 @@ FittedPopupWindow {
                     content: Component {
                         NightLightOptions {
                             id: _nightOptions
-                            EdgeRadius { column: _nightOptions; radius: Metrics.barAtBottom ? 0 : Theme.radiusCard }
+                            EdgeRadius { column: _nightOptions; radius: Metrics.barAtBottom ? 0 : Theme.surfaceRadius }
                         }
                     }
                 }

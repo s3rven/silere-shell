@@ -10,16 +10,19 @@ Rectangle {
     default property alias rows: col.data
     // where row dividers start; a card whose rows all lead with a glyph starts them at the text
     property real dividerIndent: 14
+    // the one card of a popup: the rows lie on the popup's own surface and take its corners, without a box in a box
+    property bool flat: false
 
     width:  parent ? parent.width : 0
     implicitHeight: col.implicitHeight
     height: implicitHeight
-    radius: Theme.radiusCard
+    radius: root.flat ? Theme.surfaceRadius : Theme.radiusCard
     antialiasing: true
     clip: true
-    color: Theme.menuCard
+    color: root.flat ? "transparent" : Theme.menuCard
 
     OutlineBorder {
+        visible: !root.flat
         radius: root.radius
         outlineColor: Theme.menuCardBorder
     }
