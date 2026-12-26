@@ -52,6 +52,7 @@ settings file carries its own `__version` and migrates separately.
 - An all-day event no longer keeps the morning's finished meetings on the calendar in place of the next ones, and a click
   on a grey day with an event shows its events as the month turns.
 - Settings search no longer puts a row that is folded away first: "temperature" and "low battery" opened Bar and its line.
+- The keyboard goes on from the page a settings search opened, and from a look just named.
 
 ## Releases
 

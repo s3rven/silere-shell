@@ -118,6 +118,11 @@ PageShell {
     property string _revealSection: ""
     property string _revealKey: ""
     property bool _revealKeyed: false
+    readonly property bool _revealDue: root._revealKey !== "" || root._revealKeyed
+    function _dropReveal(): void {
+        root._revealKey = ""
+        root._revealKeyed = false
+    }
 
     // the loader reports Ready before its columns have laid out, so rows still read y 0
     Timer {
@@ -160,7 +165,7 @@ PageShell {
 
     function _revealPending(): void {
         const top = _detailBody.item
-        if (root._revealKey === "" || root._revealSection !== root._shownSection
+        if (!root._revealDue || root._revealSection !== root._shownSection
                 || !root.contentReady || !top || !root.scroller) return
         // the new section's controls stay disabled until it starts to enter; a focus handed then skipped them all and
         // wrapped to the rail's Home tab. While the panel resizes both timers can land on the same frame
@@ -170,8 +175,12 @@ PageShell {
         }
         let key = root._revealKey
         const keyed = root._revealKeyed
-        root._revealKey = ""
-        root._revealKeyed = false
+        root._dropReveal()
+        // a page found by a word none of its rows has: the keys start at its first one
+        if (key === "") {
+            top.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
+            return
+        }
         // an option inside a widget's row in Widgets unfolds that row first
         if (typeof top.revealOptions === "function") top.revealOptions(key)
         let row = root._keyRow(top, key)
@@ -262,7 +271,7 @@ PageShell {
     }
 
     onPageHidden: {
-        root._revealKey = ""
+        root._dropReveal()
         root._pauseSectionVisual()
     }
     onPageShown: root._settleSection()
@@ -330,7 +339,7 @@ PageShell {
         Connections {
             target: MenuState
             function onSettingsSectionChanged() {
-                if (MenuState.settingsSection !== root._revealSection) root._revealKey = ""
+                if (MenuState.settingsSection !== root._revealSection) root._dropReveal()
                 if (!root.active || !MenuState.open || root.powerOpen || !root._motionAllowed) {
                     root._settleSection()
                     return
@@ -393,7 +402,7 @@ PageShell {
                 if (!root.contentReady) return
                 // a turn later, so a panel resize the new height starts is already counted
                 Qt.callLater(() => _sectionEnterDefer.restart())
-                if (root._revealKey !== "") _revealDelay.restart()
+                if (root._revealDue) _revealDelay.restart()
             }
         }
 

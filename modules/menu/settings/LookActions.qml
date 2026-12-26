@@ -19,9 +19,12 @@ Column {
     width: parent ? parent.width : 0
 
     function _close(): void {
+        const held = _name.activeFocus
         root._naming = false
         root._draft = ""
         _name.focus = false
+        // the keys go on from the row that opened the field, or from the one that took its place once it was saved
+        if (held) Qt.callLater(() => { if (root.visible) (_saveRow.visible ? _saveRow : _removeRow).forceActiveFocus() })
     }
     // an empty field takes the name it shows; a name in use takes the new look
     function _save(): void {
@@ -32,6 +35,7 @@ Column {
     ArmConfirm { id: _arm }
 
     InlineOptionRow {
+        id: _saveRow
         visible: root.savedName.length === 0
         glyph: "󰐕"
         label: "Save this look"
@@ -45,6 +49,7 @@ Column {
         }
     }
     InlineOptionRow {
+        id: _removeRow
         readonly property bool _armed: _arm.key === root.savedName && root.savedName.length > 0
         visible: root.savedName.length > 0
         glyph: "󰆴"
