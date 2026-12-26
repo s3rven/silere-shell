@@ -108,6 +108,15 @@ import Quickshell
 Singleton {
     property bool screenShareSilenced: false
     property bool silencingActive: false
+    function closeOwn(tag) {}
+}
+EOF
+cat > "$scratch/services/Updates.qml" <<'EOF'
+pragma Singleton
+import Quickshell
+Singleton {
+    property string restartReason: ""
+    signal kernelReplaced()
 }
 EOF
 cat > "$scratch/services/SystemTools.qml" <<'EOF'

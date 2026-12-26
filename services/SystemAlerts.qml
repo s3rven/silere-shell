@@ -137,6 +137,7 @@ Singleton {
         function onConnectedChanged() { if (!Network.connected) root._signInSaid = false }
         function onConnectionNameChanged() { root._signInSaid = false }
         function onSignInNeededChanged() {
+            if (!Network.signInNeeded) Notifications.closeOwn("sign-in")
             if (!Network.signInNeeded || !Network.canOpenSignIn || root._signInSaid
                     || ControlSurfaces.showsLevel("network")) return
             root._signInSaid = root._send("Sign in to " + (Network.connectionName || "this network"),
@@ -260,7 +261,12 @@ Singleton {
             if (Battery.pct >= ShellSettings.batteryLowThreshold + 2) root._weakSent = 0
             Qt.callLater(root._rearmBattery)
         }
-        function onOnBatteryChanged(): void { root._weakSent = 0; Qt.callLater(root._rearmBattery) }
+        function onOnBatteryChanged(): void {
+            root._weakSent = 0
+            // "Plug in now" waits for a hand on the keyboard, and a charger going in is not one
+            if (!Battery.onBattery) Notifications.closeOwn("silere-battery")
+            Qt.callLater(root._rearmBattery)
+        }
     }
 
     // a reading that wobbles across the threshold must not send the warning again

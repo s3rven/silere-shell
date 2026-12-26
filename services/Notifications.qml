@@ -1183,6 +1183,12 @@ Singleton {
         root.dismissObjects([{ id: notifId, notification: notification }], expired)
     }
 
+    // an alert of Silere's own, by its tag, once what it asks for is done
+    function closeOwn(tag: string): void {
+        root.dismissObjects(root.list.filter(e => root.stackTagOf(e.notification) === tag && e.notification?.appName === "Silere Shell")
+            .map(e => ({ id: e.id, notification: e.notification })), true)
+    }
+
     // a card closes its notification as its exit starts, unmarked, so _onClosed archives it and holds the card as a
     // withdrawal: the sender hears at once, and a card whose exit timer never fires (nothing drawing) still closes it
     // A sender's close reaches here too, from inside its closed signal while still tracked: its withdrawal is recorded

@@ -67,6 +67,7 @@ settings file carries its own `__version` and migrates separately.
 - Why a quick action key could not switch something stays on screen for five seconds, as other warnings do.
 - "Screenshot saved", "Text copied", a finished or refused eject, and a failed pairing or VPN show during Do Not Disturb,
   calls and fullscreen windows. They were held back as missed notifications, and their Open and Edit buttons were lost.
+- "Battery critical. Plug in now." goes once the charger is in, and the sign-in card once you are signed in.
 
 ## Releases
 
