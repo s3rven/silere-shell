@@ -1401,7 +1401,7 @@ if [ -n "$starter_config" ]; then
     _ok "setting up a fresh $_starter config"
 elif compositor_found="$(_supported_compositor)"; then
     _ok "$compositor_found"
-elif [ -n "${WAYLAND_DISPLAY:-}" ]; then
+elif [ -n "${WAYLAND_DISPLAY:-}" ] && ! _silere_gnome; then
     # Sway, labwc, Mango and the rest: what the standard protocols give, and a start line the user places
     # Sway started from a TTY names itself only through its socket
     _other_session="${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-${SWAYSOCK:+sway}}}"
@@ -1414,7 +1414,9 @@ elif [ -n "${WAYLAND_DISPLAY:-}" ]; then
     fi
 else
     _session="${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-unknown}}"
-    _warn "no Wayland session, Hyprland or niri found — this session reports \"$_session\""
+    if _silere_gnome; then _warn "GNOME cannot show Silere, and no Hyprland or niri config was found"
+    else _warn "no Wayland session, Hyprland or niri found — this session reports \"$_session\""
+    fi
     _warn "Silere sets up its start on Hyprland and niri. It will install here, but"
     _warn "nothing starts the bar until you add its start line to your compositor."
     if ! _ask_no "Install anyway?"; then
@@ -2288,7 +2290,7 @@ elif ! $qs_modules_ok; then
 fi
 started=false
 # an older Quickshell would start a shell that fails to load
-if $has_qs && ! $qs_too_old && $qs_modules_ok && [ -n "${WAYLAND_DISPLAY:-}" ] && [ -f "$ROOT/scripts/silere" ] \
+if $has_qs && ! $qs_too_old && $qs_modules_ok && [ -n "${WAYLAND_DISPLAY:-}" ] && ! _silere_gnome && [ -f "$ROOT/scripts/silere" ] \
         && [ "$_no_start" = 0 ] && ! _assume_yes && [ "${SILERE_SANDBOX:-0}" != "1" ]; then
     # another quickshell config (an older silere elsewhere, or another shell) would end up beside this one
     qs_configs="$(_silere_running_configs)"

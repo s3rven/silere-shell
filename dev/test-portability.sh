@@ -1162,6 +1162,11 @@ test_compositor_order_matches_shell() (
     done
     for name in "${names[@]}"; do unset "$name"; done
     assert_eq wayland "$(WAYLAND_DISPLAY=wayland-1 _silere_compositor)" "scripts on any other Wayland compositor"
+    local desktop
+    for desktop in GNOME ubuntu:GNOME; do XDG_CURRENT_DESKTOP="$desktop" _silere_gnome || fail "$desktop is not GNOME"; done
+    for desktop in '' sway Hyprland niri labwc:wlroots KDE; do
+        if XDG_CURRENT_DESKTOP="$desktop" _silere_gnome; then fail "'$desktop' is GNOME"; fi
+    done
     assert_eq none "$(unset WAYLAND_DISPLAY; _silere_compositor)" "scripts outside a Wayland session"
     # the launcher's adopt_live_session checks both names for a dead login, and the preview waits for its own nested one
     stray="$(cd "$ROOT" && awk '/^(adopt_live_session|_inner)\(\)/ { skip = 1 } skip && /^}/ { skip = 0; next }

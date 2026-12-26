@@ -82,6 +82,8 @@ settings file carries its own `__version` and migrates separately.
 - Notifications you have not read come on top of the history limit until you open History. A busy night could drop its own
   first messages while the bell still counted them.
 - No popup lands in a recording Silere makes: on Sway they all did, and on Hyprland those in its first moment.
+- The installer and `silere doctor` say that GNOME cannot show Silere. Run from GNOME, the installer said it ran there with
+  less and offered to start it, and passed over a Hyprland or niri config it found.
 
 ## Releases
 

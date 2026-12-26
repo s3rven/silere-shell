@@ -181,6 +181,8 @@ elif [ "$compositor" = niri ]; then
         ok "compositor" "niri IPC reachable"
     else fail "compositor" "niri session detected but IPC is unavailable"
     fi
+elif [ "$compositor" = wayland ] && _silere_gnome; then
+    fail "compositor" "GNOME cannot show Silere; log in to Hyprland, niri or Sway"
 elif [ "$compositor" = wayland ]; then
     info "compositor" "${XDG_CURRENT_DESKTOP:-not Hyprland or niri}: workspaces through ext-workspace where it has it"
 else

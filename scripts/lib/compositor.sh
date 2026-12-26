@@ -9,3 +9,9 @@ _silere_compositor() {
     else echo none
     fi
 }
+
+# GNOME draws no layer-shell surfaces, so nothing of Silere can show there. Ubuntu and others put a name of their own first
+_silere_gnome() {
+    case ":${XDG_CURRENT_DESKTOP:-}:" in *:GNOME:*) return 0 ;; esac
+    return 1
+}
