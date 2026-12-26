@@ -39,7 +39,7 @@ FittedPopupWindow {
         context: Qt.ApplicationShortcut
         enabled: MenuState.open
         onActivated: {
-            panel.switchTab(MenuState.adjacentTab(panel.activeTab, Media.menuShown, 1))
+            panel.switchTab(MenuState.adjacentTab(panel.activeTab, Media.available, 1))
             Qt.callLater(rail.focusActiveTab)
         }
     }
@@ -48,7 +48,7 @@ FittedPopupWindow {
         context: Qt.ApplicationShortcut
         enabled: MenuState.open
         onActivated: {
-            panel.switchTab(MenuState.adjacentTab(panel.activeTab, Media.menuShown, -1))
+            panel.switchTab(MenuState.adjacentTab(panel.activeTab, Media.available, -1))
             Qt.callLater(rail.focusActiveTab)
         }
     }
@@ -446,7 +446,7 @@ FittedPopupWindow {
                     panel._syncPageRetention()
                     // closeFinished is canceled when a close animation reverses; transient drawer state must not depend on that callback
                     panel._takePower()
-                    if (panel.activeTab === MenuState.mediaTab && !Media.menuShown)
+                    if (panel.activeTab === MenuState.mediaTab && !Media.available)
                         MenuState.selectTab(MenuState.homeTab)
                     // a reopen during the fade reverses it: keep the switch a tab picked meanwhile started
                     if (panel.opacity <= 0.001) {
@@ -560,8 +560,8 @@ FittedPopupWindow {
 
         Connections {
             target: Media
-            function onMenuShownChanged() {
-                if (MenuState.open && !Media.menuShown && panel.activeTab === MenuState.mediaTab)
+            function onAvailableChanged() {
+                if (MenuState.open && !Media.available && panel.activeTab === MenuState.mediaTab)
                     panel.switchTab(MenuState.homeTab)
             }
         }

@@ -505,7 +505,7 @@ AnchoredPopupState {
         function tab(index: int): string {
             if (index < root.homeTab || index > root.mediaTab)
                 return "error: unknown menu tab " + index + "; valid: 0 (home), 1 (settings), 2 (notifications), 3 (now playing)"
-            if (index === root.mediaTab && !Media.menuShown)
+            if (index === root.mediaTab && !Media.available)
                 return "error: nothing is playing"
             // a keybind or script, as toggle: keys start on the rail
             root.keyboardEntry = true

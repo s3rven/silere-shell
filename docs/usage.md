@@ -223,7 +223,7 @@ The slider under the controls is the playing app's own volume; the computer's st
 whose sound Silere cannot find, such as one on your phone.
 
 A track you pause from the bar, Now Playing or `silere media play-pause` stays on the bar until you play again or step away; one paused
-elsewhere folds away after 15 seconds. When Bluetooth or USB headphones disconnect or run flat, Silere pauses
+elsewhere folds away after 15 seconds. Now Playing stays in the menu for as long as the player is open. When Bluetooth or USB headphones disconnect or run flat, Silere pauses
 the player instead of letting it carry on through the speakers, and that track stays on the bar too; switching
 outputs yourself never pauses. Pause
 when headphones disconnect, under Settings › Media, turns that off. The headphone jack isn't covered.
