@@ -1367,7 +1367,9 @@ _supported_compositor() { # prints what it found
     if _find_compositor_pid Hyprland >/dev/null 2>&1; then echo "Hyprland is running"
     elif _find_compositor_pid niri >/dev/null 2>&1; then echo "niri is running"
     # inside Sway or labwc, a config left from trying Hyprland or niri once is not the session to start in
-    elif [ "$(_silere_compositor)" = wayland ] && [ -z "${SILERE_HYPR_CONFIG:-}${SILERE_NIRI_CONFIG:-}" ]; then return 1
+    # but a GNOME one can only be where someone installs from
+    elif [ "$(_silere_compositor)" = wayland ] && ! _silere_gnome \
+            && [ -z "${SILERE_HYPR_CONFIG:-}${SILERE_NIRI_CONFIG:-}" ]; then return 1
     elif [ -n "$(_hypr_config_path)" ]; then echo "Hyprland config found"
     elif [ -f "$(_niri_config_path)" ]; then echo "niri config found"
     else return 1
@@ -1759,6 +1761,8 @@ LAUNCH_CMD_LUA="$(_lua_string "$LAUNCH_CMD")"
 # a line printed for someone to copy always uses a plain quoted path
 LAUNCH_SHOWN="exec $(_silere_pasteable "$ROOT/scripts/silere") run --startup"
 LAUNCH_SHOWN_LUA="$(_lua_string "$LAUNCH_SHOWN")"
+# where that line goes, for the summary to say again when nothing was written
+start_where="" start_line=""
 
 _already_present() { grep -qF 'silere-shell begin' "$1" 2>/dev/null; }
 
@@ -1865,10 +1869,15 @@ fi
 if ! $_autostart_done && [ -z "$HYPR_CONFIG" ] && [ -n "$_other_session" ]; then
     case "${_other_session,,}" in
         *sway*)
-            _info "add to ~/.config/sway/config: exec $(_silere_pasteable "$ROOT/scripts/silere") run --startup"
+            start_where="$(_tilde "$HOME/.config/sway/config")" start_line="$LAUNCH_SHOWN"
+            _info "add to $start_where: $start_line"
             _info "and remove its bar { } block, or swaybar draws beside Silere's bar" ;;
-        *labwc*) _info "add to ~/.config/labwc/autostart: $(_silere_pasteable "$ROOT/scripts/silere") run --startup &" ;;
-        *) _info "add to $_other_session's startup: $(_silere_pasteable "$ROOT/scripts/silere") run --startup" ;;
+        *labwc*)
+            start_where="$(_tilde "$HOME/.config/labwc/autostart")" start_line="${LAUNCH_SHOWN#exec } &"
+            _info "add to $start_where: $start_line" ;;
+        *)
+            start_where="$_other_session's startup" start_line="${LAUNCH_SHOWN#exec }"
+            _info "add to $start_where: $start_line" ;;
     esac
     _autostart_done=true
 fi
@@ -2334,14 +2343,21 @@ if $has_qs && ! $qs_too_old && $qs_modules_ok && [ -n "${WAYLAND_DISPLAY:-}" ] &
         printf '\n'
     fi
 fi
+if [ -z "$start_line" ]; then
+    case "$receipt_compositor:$HYPR_CONFIG" in
+        niri:*) start_line="spawn-at-startup \"sh\" \"-c\" $(_lua_string "$LAUNCH_SHOWN")" ;;
+        *.lua) start_line="hl.on(\"hyprland.start\", function() hl.exec_cmd($LAUNCH_SHOWN_LUA) end)" ;;
+        *) start_line="exec-once = $LAUNCH_SHOWN" ;;
+    esac
+    start_where="your compositor's config"
+fi
 if $autostart_ready; then
     $started || printf "  Silere starts at your next login, or now with: ${DIM}%s restart${R}\n" "$SILERE_CMD"
 elif $started; then
-    printf "  ${YELLOW}autostart is not set up${R} — add the line above to your compositor's startup so Silere starts at login\n"
+    printf "  ${YELLOW}autostart is not set up${R} — to have Silere at every login, add to %s:\n    ${DIM}%s${R}\n" "$start_where" "$start_line"
 else
-    printf "  ${YELLOW}autostart is not set up${R} — Silere will not start on its own\n"
-    printf "  add the line above to your compositor's startup, or start it now:\n"
-    printf "    ${DIM}%s restart${R}\n" "$SILERE_CMD"
+    printf "  ${YELLOW}autostart is not set up${R} — to have Silere at every login, add to %s:\n    ${DIM}%s${R}\n" "$start_where" "$start_line"
+    _silere_gnome || printf "  or start it now: ${DIM}%s restart${R}\n" "$SILERE_CMD"
 fi
 printf "  if a surface does not appear: ${DIM}%s doctor${R}\n" "$SILERE_CMD"
 if $did_keybind || $had_keybind; then
