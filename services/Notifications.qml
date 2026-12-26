@@ -27,8 +27,9 @@ Singleton {
     property bool _persistentReady: false
     readonly property int _historyCapacity: {
         const schema = ShellSettings.schemaFor("notifHistoryLimit")
+        // on top of the limit until read: one busy night dropped its own first messages while the bell still counted them
         return NotificationHistory.capacityFor(ShellSettings.notifHistoryLimit,
-            schema ? schema.max : 0, ShellSettings.ready)
+            schema ? schema.max : 0, ShellSettings.ready) + root.missedRows.length + root.newRows.length
     }
     readonly property int _maxIdentityChars: 512
     readonly property int maxSummaryChars: 2048

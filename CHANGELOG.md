@@ -72,6 +72,8 @@ settings file carries its own `__version` and migrates separately.
 - "Battery critical. Plug in now." goes once the charger is in, and the sign-in card once you are signed in.
 - A headset, mouse or keyboard running low, and a charger too weak for the load, show in the OSD while a call, a
   fullscreen window or Do Not Disturb holds the card back.
+- Notifications you have not read come on top of the history limit until you open History. A busy night could drop its own
+  first messages while the bell still counted them.
 
 ## Releases
 

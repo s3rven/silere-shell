@@ -9450,6 +9450,9 @@ ShellRoot {
             "a configured limit is never widened past the ceiling nor trimmed below the floor")
 
         const savedLimit = ShellSettings.notifHistoryLimit
+        const unreadWas = { missed: Notifications.missedRows, fresh: Notifications.newRows }
+        Notifications.missedRows = []
+        Notifications.newRows = []
         Notifications.clearHistory()
         ShellSettings.notifHistoryLimit = 5
         for (let i = 0; i < 12; i++)
@@ -9988,6 +9991,8 @@ ShellRoot {
             "a busy chat keeps its newest rows without pushing other apps out of history (" + keptRows + ")")
         Notifications.clearHistory()
         ShellSettings.notifHistoryLimit = savedLimit
+        Notifications.missedRows = unreadWas.missed
+        Notifications.newRows = unreadWas.fresh
 
         const historyPersistentWas = ShellSettings.notifHistoryPersistent
         ShellSettings.notifHistoryPersistent = false
@@ -10072,6 +10077,11 @@ ShellRoot {
             "opening History marks the rows that were missed, and the clock counts them by app")
         root._check(missedKeptOnHome && Notifications.missedCount === 0 && Notifications.silencingActive,
             "opening History ends the missed count while Do Not Disturb stays on, so its badge never opens a page already read")
+        const unread = Notifications.newRows.length
+        const roomUnread = Notifications._historyCapacity
+        Notifications.newRows = []
+        root._check(unread === 2 && Notifications._historyCapacity === roomUnread - 2,
+            "rows nobody has read come on top of History's limit until they are")
         const missedInFront = Notifications.missedOnArrival(true, false, "Chat")
         MenuState.setRecentFilter("Mail")
         const missedBehindFilter = Notifications.missedOnArrival(true, false, "Chat")
@@ -18115,6 +18125,8 @@ ShellRoot {
             "history restored after a restart is pruned and persisted against the active retention policy")
         const limitWas = ShellSettings.notifHistoryLimit
         ShellSettings.notifHistoryLimit = 5
+        Notifications.missedRows = []
+        Notifications.newRows = []
         Notifications.clearHistory()
         const expired = Array.from({ length: 5 }, (_, i) => ({ id: 6240 + i,
             appName: "Expired", time: now - day * 2 - i, summary: "Expired " + i }))
