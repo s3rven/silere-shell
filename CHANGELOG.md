@@ -90,6 +90,7 @@ settings file carries its own `__version` and migrates separately.
 - The installer and `silere doctor` say that GNOME cannot show Silere. Run from GNOME, the installer said it ran there with
   less and offered to start it, and passed over a Hyprland or niri config it found.
 - `silere doctor`, `run` and `restart` give the command that installs or updates Quickshell on your distribution.
+- The last row of the Wi-Fi list reads "Network settings": Quick Actions, which is narrower, cut its longer name off.
 
 ## Releases
 

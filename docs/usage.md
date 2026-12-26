@@ -184,8 +184,8 @@ with several volumes open needs each one ejected.
 | IP address, in the network widget's dropdown | This computer's address on the network in use, with the interface's name; click to copy it |
 
 A confirmation expires after three seconds. Disconnect a network or device before you forget it. Expand VPN to
-connect a saved NetworkManager profile. Advanced network settings, at the foot of the Wi-Fi list, opens
-nm-connection-editor (or nmtui) for hidden networks, enterprise Wi-Fi and IP or DNS settings; an enterprise
+connect a saved NetworkManager profile. Network settings, at the foot of the Wi-Fi list, opens
+nm-connection-editor (or nmtui; impala or iwctl with iwd) for hidden networks, enterprise Wi-Fi and IP or DNS settings; an enterprise
 network you haven't joined reads Set up and opens it too. Pair with a passkey opens blueman-manager for devices
 that need a PIN, and Controller picks one of several Bluetooth adapters.
 

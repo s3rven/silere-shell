@@ -378,7 +378,7 @@ Item {
 
         InlineOptionRow {
             glyph: "󰖟"
-            label: "Advanced network settings"
+            label: "Network settings"
             bottomRadius: root.lastRowRadius
             status: Settings.networkSettingsCommand.length > 0 ? "Open editor" : "Needs network editor"
             interactive: Settings.networkSettingsCommand.length > 0
