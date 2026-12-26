@@ -3868,6 +3868,11 @@ ShellRoot {
                 && Object.keys(oddTop.processes).length === 1 && oddTop.total === 20
                 && SysInfo.processSample("cpu 1 0 broken 10 0 0 0 0\n" + procLine(77, "a", 11, 12)) === null,
             "the CPU sampler handles parentheses in names and rejects missing or malformed counters")
+        const sharing = SysInfo.processSample(statAt(10, 10, [procLine(77, "web", 11, 12).replace(/0$/, "500"), procLine(78, "web", 1, 1).replace(/0$/, "300"),
+            "/proc/77/statm:9000 500 400 30 0 200 0", "/proc/99/statm:9 5 4 3 0 2 0"]))
+        root._check(sharing.processes["77"].rss === 100 && sharing.processes["78"].rss === 300
+                && Object.keys(sharing.processes).length === 2,
+            "pages a process shares with others are left out of its memory; one gone before the second read keeps its row")
         const exited = SysInfo.processSample(statAt(10, 10, [procLine(77, "left", 11, 12).replace(") R ", ") Z "),
             procLine(78, "Zed", 1, 1)]))
         root._check(Object.keys(exited.processes).join() === "78",

@@ -103,7 +103,8 @@ Singleton {
     function _sampleList(): void {
         if (_listProc.running || !root._listWanted) return
         // the page size first: 16 KiB on some ARM laptops, so rss pages are not always 4 KiB
-        _listProc.exec(["sh", "-c", "getconf PAGESIZE 2>/dev/null || echo 4096; exec cat /proc/stat /proc/[0-9]*/stat 2>/dev/null"])
+        _listProc.exec(["sh", "-c", "getconf PAGESIZE 2>/dev/null || echo 4096; cat /proc/stat /proc/[0-9]*/stat 2>/dev/null; "
+            + "exec grep -s '' /proc/[0-9]*/statm"])
     }
     BoundedProcess {
         id: _listProc
@@ -575,6 +576,13 @@ Singleton {
             const line = lines[i]
             if (line.startsWith("cpu")) {
                 if (/^cpu[0-9]+ /.test(line)) cpus++
+                continue
+            }
+            // the shared pages, its libraries and its program's own file: every process counts them as resident, so a
+            // browser's thirty summed to twice what the browser holds
+            const held = /^\/proc\/([0-9]+)\/statm:[0-9]+ [0-9]+ ([0-9]+) /.exec(line)
+            if (held) {
+                if (processes[held[1]]) processes[held[1]].rss -= Number(held[2])
                 continue
             }
             const open = line.indexOf(" (")
