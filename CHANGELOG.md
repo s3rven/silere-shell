@@ -88,6 +88,7 @@ settings file carries its own `__version` and migrates separately.
 - No popup lands in a recording Silere makes: on Sway they all did, and on Hyprland those in its first moment.
 - The installer and `silere doctor` say that GNOME cannot show Silere. Run from GNOME, the installer said it ran there with
   less and offered to start it, and passed over a Hyprland or niri config it found.
+- `silere doctor`, `run` and `restart` give the command that installs or updates Quickshell on your distribution.
 
 ## Releases
 

@@ -143,7 +143,7 @@ if [ "$git_install" -eq 1 ]; then
 fi
 qs_usable=0
 if ! command -v qs >/dev/null 2>&1; then
-    fail "Quickshell" "runtime is required"
+    fail "Quickshell" "not installed: $(_silere_quickshell_install_hint)"
 elif qs_text="$(env -u LC_ALL qs --version 2>&1)"; then
     qs_usable=1
     qs_version="$(_silere_quickshell_version || true)"
@@ -152,7 +152,7 @@ elif qs_text="$(env -u LC_ALL qs --version 2>&1)"; then
     elif _silere_version_at_least "$qs_version" "$SILERE_MIN_QUICKSHELL"; then
         ok "Quickshell" "$qs_version"
     else
-        fail "Quickshell" "$qs_version is older than required $SILERE_MIN_QUICKSHELL"
+        fail "Quickshell" "$qs_version is older than required $SILERE_MIN_QUICKSHELL: $(_silere_quickshell_install_hint)"
     fi
 else
     fail "Quickshell" "installed but could not start: ${qs_text%%$'\n'*}"
@@ -196,6 +196,8 @@ fi
 
 missing_modules=0
 for module in "${SILERE_REQUIRED_QML_MODULES[@]}"; do
+    # Quickshell's own come with it, and its line above says how to get it
+    if [[ "$module" = Quickshell* ]] && ! command -v qs >/dev/null 2>&1; then continue; fi
     if ! _qml_module_available "$module"; then
         fail "QML module" "$module is missing"
         missing_modules=$((missing_modules + 1))

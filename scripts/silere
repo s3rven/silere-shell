@@ -167,7 +167,7 @@ run_shell() {
     # ahead of the checks below: at login, nobody reads what they print
     [ "$startup" -eq 0 ] || ( report_failed_start </dev/null >/dev/null 2>&1 & )
     [ -f "$ROOT/shell.qml" ] || die "shell.qml is missing from $ROOT"
-    command -v qs >/dev/null 2>&1 || die "Quickshell is not installed"
+    command -v qs >/dev/null 2>&1 || die "Quickshell is not installed: $(_silere_quickshell_install_hint)"
 
     if [ "$startup" -eq 1 ]; then
         wait_for_wayland || true
@@ -367,7 +367,7 @@ ipc_shell() {
 IPC_OUT=""
 ipc_ask() { # target function [args...]
     local rc=0 hint="; try \`list\`"
-    command -v qs >/dev/null 2>&1 || die "Quickshell is not installed"
+    command -v qs >/dev/null 2>&1 || die "Quickshell is not installed: $(_silere_quickshell_install_hint)"
     # stop Quickshell's option parsing before passing positional arguments to QML
     IPC_OUT="$(ipc_shell call -- "$@")" || rc=$?
     # Quickshell's own refusals name neither the target nor where to look
@@ -562,7 +562,7 @@ stop_shell() {
 restart_shell() {
     local old_pid pid qs_error
     [ -f "$ROOT/shell.qml" ] || die "shell.qml is missing from $ROOT"
-    command -v qs >/dev/null 2>&1 || die "Quickshell is not installed"
+    command -v qs >/dev/null 2>&1 || die "Quickshell is not installed: $(_silere_quickshell_install_hint)"
     # after a Qt upgrade qs can fail to start while the running shell still works; stopping it would leave no UI
     qs_error="$(user_qs --version 2>&1 >/dev/null)" \
         || die "Quickshell cannot start, so the running shell was left alone: ${qs_error%%$'\n'*}"
@@ -626,7 +626,7 @@ use_checkout() {
         unit_root="$(_silere_unit_checkout)" || unit_root=""
     fi
     if [ "$dry" -eq 0 ]; then
-        command -v qs >/dev/null 2>&1 || die "Quickshell is not installed"
+        command -v qs >/dev/null 2>&1 || die "Quickshell is not installed: $(_silere_quickshell_install_hint)"
         qs_error="$(user_qs --version 2>&1 >/dev/null)" \
             || die "Quickshell cannot start, so the checkout switch was left unapplied: ${qs_error%%$'\n'*}"
         if [ -z "${WAYLAND_DISPLAY:-}" ]; then
@@ -905,7 +905,7 @@ case "$command_name" in
                 follow=(--follow) ;;
             *) bad_usage "log [--follow]" ;;
         esac
-        command -v qs >/dev/null 2>&1 || die "Quickshell is not installed"
+        command -v qs >/dev/null 2>&1 || die "Quickshell is not installed: $(_silere_quickshell_install_hint)"
         log_qml="$ROOT/shell.qml"
         if ! running_pid >/dev/null; then
             if other="$(other_shell)"; then
