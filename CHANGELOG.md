@@ -45,6 +45,8 @@ settings file carries its own `__version` and migrates separately.
   restart. A VPN that fails then says so instead of blaming its credentials.
 - The installer offers to stop Waybar, mako, dunst, swaync and other single-purpose programs in the question that starts
   Silere. It only warned about them, then started beside them.
+- `silere wifi`, `silere mute`, `silere screenshot` and other first guesses name the command that does it, and `silere help
+  volume` prints that command's lines.
 
 ### Fixed
 

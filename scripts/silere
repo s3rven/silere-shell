@@ -101,7 +101,7 @@ Run and maintain
   reset --undo [--yes]   Put back what the last reset replaced
   version, -V, -v        Print the installed Silere version
   uninstall              Remove integrations created by the installer
-  help                   Show this message
+  help [command]         Show this message, or one command's lines
 EOF
 }
 
@@ -865,8 +865,14 @@ adopt_live_session
 
 case "$command_name" in
     help|-h|--help)
-        [ "$#" -eq 0 ] || bad_usage "help"
-        usage
+        [ "$#" -le 1 ] || bad_usage "help [command]"
+        # one command's own lines, with what continues them
+        if [ -n "${1:-}" ]; then
+            usage | awk -v c="$1" '{ plain = $0; gsub(/\033\[[0-9]*m/, "", plain) }
+                plain !~ /^   / { on = index(plain " ", "  " c " ") == 1 } on { print; any = 1 } END { exit !any }' \
+                || { printf '%ssilere:%s no command named %s\n' "$ERED" "$ER" "$1" >&2; bad_usage "help [command]"; }
+        else usage
+        fi
         ;;
     version|-V|-v|--version)
         [ "$#" -eq 0 ] || bad_usage "version"
@@ -1266,7 +1272,19 @@ case "$command_name" in
         ;;
     *)
         printf '%ssilere:%s unknown command: %s\n' "$ERED" "$ER" "$command_name" >&2
-        # within two edits of a real command is a typo, not a guess; uninstall and reset only one edit away, or
+        # what people try first, under the command that does it
+        meant=""; word="${command_name#"${command_name%%[!-]*}"}"; word="${word,,}"
+        if quick_action "$word" >/dev/null; then meant="toggle $word"
+        else case "$word" in
+            mute) meant="volume mute" ;;
+            play|play-pause|playpause|next|previous|prev|pause) meant="media ${word/#play*/play-pause}" ;;
+            home|power|notifications|playing) meant="menu $word" ;;
+            history) meant="menu notifications" ;;
+            screenshot|record|recordsound|pick) meant="ipc capture $word" ;;
+            reload) meant="restart" ;;
+        esac; fi
+        [ -z "$meant" ] || { printf 'Did you mean: silere %s\n' "$meant" >&2; exit 2; }
+        # within two edits of a real command is a typo, not a guess; under four letters only one. uninstall and reset only one edit away, or
         # "-install" was answered with uninstall
         near="$(printf '%s\n' menu calendar quick tray toggle volume mic brightness dismiss lock media osd theme look indicator get set settings ipc \
             try reset run stop restart use status log doctor link update repair service version uninstall help \
@@ -1289,11 +1307,11 @@ case "$command_name" in
                 { x = dist(w, $0); if (($0 == "uninstall" || $0 == "reset") && x > 1) next
                   # a tie goes to the command the word starts: stat is status, not stop
                   if (best == "" || x < bestd || (x == bestd && index($0, w) == 1 && index(best, w) != 1)) { best = $0; bestd = x } }
-                END { if (best != "" && bestd <= 2) print best }')"
+                END { if (best != "" && bestd <= (length(w) < 4 ? 1 : 2)) print best }')"
         if [ -n "$near" ]; then
             printf 'Did you mean: silere %s\n' "$near" >&2
         else
-            usage >&2
+            printf 'silere help lists every command\n' >&2
         fi
         exit 2
         ;;

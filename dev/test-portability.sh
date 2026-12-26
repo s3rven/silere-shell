@@ -4281,6 +4281,26 @@ STUB
     case "$out" in *"Did you mean: silere restart"*) ;; *) fail "no suggestion for --restrat: $out" ;; esac
     out="$(cli menu --help 2>&1)" && fail "menu --help opened the menu"
     case "$out" in *"usage: silere menu"*) ;; *) fail "menu --help did not print its usage: $out" ;; esac
+    # what people try first is named under the command that does it, never as the nearest spelling
+    local tried meant
+    while read -r tried meant; do
+        out="$(cli "$tried" 2>&1)" && fail "$tried succeeded"
+        case "$out" in *"Did you mean: silere $meant") ;; *) fail "$tried was not offered $meant: $out" ;; esac
+    done <<'TRIED'
+dnd toggle dnd
+night-light toggle night-light
+mute volume mute
+play media play-pause
+next media next
+home menu home
+screenshot ipc capture screenshot
+reload restart
+TRIED
+    out="$(cli frobnicate 2>&1)" || true
+    [ "$(wc -l <<<"$out")" -eq 2 ] || fail "an unknown command printed more than its error and where to look: $out"
+    out="$(cli help volume 2>/dev/null)" || fail "help volume failed"
+    [ "$(grep -c '^  volume ' <<<"$out")" -eq 2 ] && [ "$(wc -l <<<"$out")" -eq 2 ] || fail "help volume: $out"
+    if cli help frobnicate >/dev/null 2>&1; then fail "help found a command there is not"; fi
     out="$(cli stat 2>&1)" && fail "an unknown command succeeded"
     case "$out" in *"Did you mean: silere status"*) ;; *) fail "stat was not offered status: $out" ;; esac
     out="$(cli -v 2>&1)" || fail "-v did not print the version: $out"
