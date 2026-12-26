@@ -218,10 +218,6 @@ Singleton {
     // `held` names the rows to keep, in their order, ahead of the busiest
     function topGroups(groups, by: string, count: int, sample, held = null): var {
         const processes = sample ? sample.processes : null
-        const nameOf = appId => {
-            const entry = appId.length > 0 ? IconResolver.appEntry(appId) : null
-            return entry ? SafeText.singleLineText(entry.name, 32) : ""
-        }
         let ownerId = ""
         const owners = Object.create(null)
         for (const w of Compositor.toplevels || []) if (w && w.pid > 0 && w.appId) owners[w.pid] = String(w.appId)
@@ -230,7 +226,7 @@ Singleton {
             for (let depth = 0; depth < 32 && at && processes[at]; depth++) {
                 if (owners[at]) {
                     ownerId = owners[at]
-                    return nameOf(owners[at])
+                    return root.appNamed(owners[at], Compositor.toplevels)
                 }
                 at = processes[at].ppid
             }
@@ -241,7 +237,7 @@ Singleton {
         const rest = groups.filter(g => kept.indexOf(g) < 0).sort((a, b) => b[by] - a[by] || b.memKb - a.memKb)
         return kept.concat(rest).slice(0, count).map(g => {
             const appId = g.self ? "" : root.windowApp(processes, g.pid, "", Compositor.toplevels)
-            const app = nameOf(appId)
+            const app = root.appNamed(appId, Compositor.toplevels)
             ownerId = ""
             const owner = app.length > 0 || g.self ? "" : ownerOf(g.pid)
             // the icon of the app it is, or runs under
@@ -654,11 +650,17 @@ Singleton {
         }
         return ""
     }
-    // as its launcher names it ("Firefox", a Steam game's title), else the program
+    // as its launcher names it ("Firefox"); a game under Proton has no launcher entry, so by its window's title. Its
+    // process is called after the engine's main thread, which made every Unity game "Unity Main Thre"
+    function appNamed(appId: string, windows): string {
+        if (appId.length === 0) return ""
+        const name = IconResolver.namelessGame(appId) ? (windows || []).find(w => w && w.appId === appId)?.title
+            : IconResolver.appEntry(appId)?.name
+        return SafeText.singleLineText(name ?? "", 32)
+    }
     function _nameFor(pid: int, comm: string, program: string): string {
-        const appId = root.windowApp(root._topLast ? root._topLast.processes : null, pid, program, Compositor.toplevels)
-        const entry = appId.length > 0 ? IconResolver.appEntry(appId) : null
-        const app = entry ? SafeText.singleLineText(entry.name, 32) : ""
+        const app = root.appNamed(root.windowApp(root._topLast ? root._topLast.processes : null, pid, program,
+            Compositor.toplevels), Compositor.toplevels)
         return app.length > 0 ? app : program.length > 0 ? program : comm
     }
     // read for the first busy sample's pick, so the name is there when the second one shows it

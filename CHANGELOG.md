@@ -28,6 +28,10 @@ settings file carries its own `__version` and migrates separately.
 - In the widget list an arrow marks a widget whose options are on another page; a chevron opens them in place.
 - The bar's dropdowns are one surface, as Quick Actions and the calendar are, instead of a card inside a frame.
 
+### Fixed
+
+- The CPU and memory lists name a game under Proton by its window's title. Every Unity game was "Unity Main Thre".
+
 ## Releases
 
 - [1.14.0](docs/releases/1.14.0.md) — 2026-12-25

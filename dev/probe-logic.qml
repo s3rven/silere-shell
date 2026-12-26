@@ -3908,6 +3908,10 @@ ShellRoot {
                 && SysInfo.windowApp(family, 101, "firefox", []) === "" && SysInfo.windowApp(null, 101, "firefox", familyWindows) === ""
                 && SysInfo.windowApp(family, 999, "x", familyWindows) === "",
             "a program run in a terminal keeps its own name, as does a process its parent chain cannot tie to a window")
+        const played = [{ pid: 1, appId: "kitty", title: "fish" }, { pid: 300, appId: "steam_app_0", title: " Lab\nGame " }]
+        root._check(SysInfo.appNamed("steam_app_0", played) === "Lab Game" && SysInfo.appNamed("steam_app_0", []) === ""
+                && SysInfo.appNamed("", played) === "",
+            "a Proton game is listed by its window's title, not by its engine's main thread")
         const heavyTop = { cores: 0.9 }, easingTop = { cores: 0.7 }, lightTop = { cores: 0.2 }
         root._check([SysInfo.topSamplesAfter(heavyTop, 0.1, 0), SysInfo.topSamplesAfter(heavyTop, 0.1, 1),
                 SysInfo.topSamplesAfter(easingTop, 0.1, 2), SysInfo.topSamplesAfter(lightTop, 0.1, 2),
