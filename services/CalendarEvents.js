@@ -46,7 +46,8 @@ function parseList(text, pattern) {
         if (!key || line.startsWith("critical:")) continue
         const fields = line.split("\x1f")
         if (fields.length !== 3 || (fields[2] !== "True" && fields[2] !== "False")) continue
-        const allDay = fields[2] === "True"
+        // khal gives the whole days in the middle of a longer meeting a bare arrow for a time
+        const allDay = fields[2] === "True" || fields[0].trim() === "↔"
         const time = allDay ? "All day" : fields[0].replace(/(\d{1,2}:\d{2}):00\b/g, "$1")
         if (!days[key]) days[key] = []
         days[key].push({ time, title: fields[1], allDay, end: allDay ? -1 : endMinute(time) })
@@ -72,11 +73,14 @@ function merged(known, first, last, days) {
     return out
 }
 
-// three of a day's events, from the first not over by that minute; the last three once all are
+function isOver(event, minute) { return event.end >= 0 && event.end <= minute }
+
+// three of a day's events: what is not over by that minute, led by the latest that is where fewer than three are left.
+// An all-day one comes first and is never over, so counting on from the first open one showed the morning all day
 function nextThree(events, minute) {
-    const open = events.findIndex(event => event.end < 0 || event.end > minute)
-    const from = Math.min(open < 0 ? events.length : open, events.length - 3)
-    return events.slice(from, from + 3)
+    const open = events.filter(event => !isOver(event, minute)).slice(0, 3)
+    const over = events.filter(event => isOver(event, minute)).slice(open.length - 3)
+    return events.filter(event => open.includes(event) || (open.length < 3 && over.includes(event)))
 }
 
 // the first day after this one with something on it, "" for none known

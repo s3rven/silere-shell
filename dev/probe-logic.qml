@@ -4604,6 +4604,10 @@ ShellRoot {
         root._check(names(0) === "012" && names(560) === "234" && names(700) === "234" && names(-1) === "012"
                 && Khal.nextThree(busy.slice(0, 4), 900).map(event => event.title).join("") === "123",
             "a busy day leads with what is still to come")
+        const holiday = [-1, 480, 540, 600, 660, 720].map((end, i) => ({ title: String(i), end: end }))
+        const beside = minute => Khal.nextThree(holiday, minute).map(event => event.title).join("")
+        root._check(beside(0) === "012" && beside(560) === "034" && beside(700) === "045" && beside(800) === "045",
+            "an all-day event does not hold the morning's finished ones on the card")
         const kept = Khal.merged({ "2026-12-31": ["old"], "2027-01-02": ["gone"], "2027-02-08": ["far"] }, "2026-12-28", "2027-02-07",
             { "2027-01-05": ["new"], "2026-12-31": ["read again"] })
         root._check(Object.keys(kept).sort().join() === "2026-12-31,2027-01-05,2027-02-08" && kept["2026-12-31"][0] === "read again"

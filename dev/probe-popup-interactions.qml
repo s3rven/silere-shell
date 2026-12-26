@@ -402,6 +402,43 @@ Item {
                 && frenchAdjacent.Accessible.description === "Show décembre 2025",
             "calendar headings and accessible dates agree in a non-English locale and include the full date")
         card._locale = localeWas
+
+        // events are handed over: the request itself would start khal
+        const toolsWas = SystemTools._tools, minuteWas = DateTime.minuteSample
+        SystemTools._tools = Object.assign({}, toolsWas, { khal: true })
+        CalendarEvents._retryOnOpen = true
+        const meeting = (title, end) => ({ time: "09:00-10:00", title: title, allDay: false, end: end })
+        CalendarEvents.byDay = { "2026-12-31": [meeting("Standup", 600)], "2027-01-01": [meeting("Brunch", 700)],
+            "2027-01-09": [meeting("Match", 900)] }
+        DateTime.minuteSample = new Date(2026, 11, 31, 9, 30)
+        card._readToday(DateTime.minuteSample)
+        card._go(2026, 11, -1)
+        const list = root._find(card, item => item.tomorrow !== undefined && item.entries !== undefined)
+        const heading = () => list && list.visible ? list.children[0].text + ": " + list.entries.map(e => e.title).join() : ""
+        const morning = heading()
+        DateTime.minuteSample = new Date(2026, 11, 31, 20, 0)
+        const evening = heading()
+        card._activateDay(card._todayCell)
+        const askedToday = heading()
+        card._activateDay(card._todayCell)
+        root._check(morning === "Today: Standup" && evening === "Tomorrow: Brunch" && askedToday === "Today: Standup"
+                && heading() === evening,
+            "once today's events are over the calendar lists what comes next, and a click on today still shows today's: "
+                + [morning, evening, askedToday].join(" / "))
+        card._activateDay(card._lead + 31)
+        const turned = card.shownYear === 2027 && card.shownMonth === 0 && card._pickedDay === 1 && heading() === "Tomorrow: Brunch"
+        card._go(2026, 11, -1)
+        card._activateDay(card._lead + 31 + 8)
+        const farDay = heading()
+        card._go(2026, 11, -1)
+        card._activateDay(card._lead + 31 + 1)
+        root._check(turned && farDay === "Saturday, " + DateTime.formatDate(new Date(2027, 0, 9), DateTime.monthDayFormat) + ": Match"
+                && card.shownMonth === 0 && card._pickedDay === 0,
+            "a grey day with events turns the month and shows them; one without turns the month alone: " + farDay)
+        CalendarEvents.byDay = ({})
+        CalendarEvents._retryOnOpen = false
+        SystemTools._tools = toolsWas
+        DateTime.minuteSample = minuteWas
         card._snapToday()
 
         // February 2027 fills exactly four Monday-first weeks, November 2026 needs six

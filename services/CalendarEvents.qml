@@ -19,9 +19,9 @@ Singleton {
 
     function keyOf(date: date): string { return Qt.formatDate(date, "yyyy-MM-dd") }
     function eventsOn(date: date): var { return root.byDay[root.keyOf(date)] ?? [] }
-    // a free day's next one with something on it, or the day itself
-    function busyFrom(date: date): date {
-        const next = root.eventsOn(date).length > 0 ? "" : Khal.dayAfter(root.byDay, root.keyOf(date))
+    // the next day with something on it once this one has nothing left by that minute, or the day itself
+    function busyFrom(date: date, minute: int): date {
+        const next = root.eventsOn(date).some(event => !Khal.isOver(event, minute)) ? "" : Khal.dayAfter(root.byDay, root.keyOf(date))
         return next.length > 0 ? new Date(Number(next.slice(0, 4)), Number(next.slice(5, 7)) - 1, Number(next.slice(8))) : date
     }
     function nextThree(events, minute: int): var { return Khal.nextThree(events, minute) }

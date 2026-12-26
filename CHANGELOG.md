@@ -29,6 +29,8 @@ settings file carries its own `__version` and migrates separately.
   bar's line is Reactive.
 - In the widget list an arrow marks a widget whose options are on another page; a chevron opens them in place.
 - The bar's dropdowns are one surface, as Quick Actions and the calendar are, instead of a card inside a frame.
+- Once today's events are over, the calendar lists the next day with something on it. The day is headed Tomorrow, or by
+  its weekday and date in your locale's order.
 
 ### Fixed
 
@@ -45,6 +47,8 @@ settings file carries its own `__version` and migrates separately.
 - Now Playing stays in the menu while a paused player is open. A track paused in its own app left after 15 seconds, with
   nothing to resume it.
 - A weather reading that could not be refreshed says how old it is instead of "Update failed".
+- An all-day event no longer keeps the morning's finished meetings on the calendar in place of the next ones, and a click
+  on a grey day with an event shows its events as the month turns.
 
 ## Releases
 

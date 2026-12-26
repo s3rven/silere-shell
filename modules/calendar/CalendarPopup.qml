@@ -126,6 +126,9 @@ FittedPopupWindow {
             (_todayY === shownYear && _todayM === shownMonth) ? _lead + _todayD - 1 : -1
         readonly property bool _hasEvents: CalendarEvents.available && Object.keys(CalendarEvents.byDay).length > 0
         property int _pickedDay: 0
+        // the day to pick once the month being turned to is drawn
+        property int _nextPick: 0
+        readonly property int _nowMinute: DateTime.minuteSample.getHours() * 60 + DateTime.minuteSample.getMinutes()
         readonly property date _pickedDate: _pickedDay > 0 ? new Date(shownYear, shownMonth, _pickedDay)
             : new Date(_todayY, _todayM, _todayD)
         // six weeks for every month, as GtkCalendar and GNOME Shell do: a four or five week month resized the card,
@@ -164,10 +167,12 @@ FittedPopupWindow {
             const date = card._dateForCell(index)
             if (date.getFullYear() === card.shownYear && date.getMonth() === card.shownMonth) {
                 if (CalendarEvents.eventsOn(date).length > 0)
-                    card._pickedDay = index === card._todayCell || card._pickedDay === date.getDate() ? 0 : date.getDate()
+                    card._pickedDay = (index === card._todayCell && _events.today) || card._pickedDay === date.getDate()
+                        ? 0 : date.getDate()
                 return
             }
-            card._go(date.getFullYear(), date.getMonth(), index < card._lead ? -1 : 1)
+            card._go(date.getFullYear(), date.getMonth(), index < card._lead ? -1 : 1,
+                CalendarEvents.eventsOn(date).length > 0 ? date.getDate() : 0)
             // the day stops taking focus as its month leaves, and the grid it parks on has no ring and no keys
             if (_grid.activeFocus) _monthButton.forceActiveFocus(Qt.TabFocusReason)
         }
@@ -187,22 +192,28 @@ FittedPopupWindow {
             shownYear = _todayY; shownMonth = _todayM
             _gridSwap.stop(); _grid.opacity = 1; _grid.xOff = 0
         }
-        function _go(y: int, m: int, dir: int): void {
+        function _go(y: int, m: int, dir: int, pick = 0): void {
             if (!CalendarState.open) return
-            card._pickedDay = 0
+            card._nextPick = pick
+            if (pick === 0) card._pickedDay = 0
             navDir = dir
             dispYear = y; dispMonth = m
             if (ShellSettings.reduceMotion) { card._settleMonth(); return }
             // a restart per wheel notch never reaches the swap; a running one takes the latest month at its midpoint
             if (!_gridSwap.running) _gridSwap.restart()
         }
-        function _settleMonth(): void {
-            _gridSwap.stop()
+        function _drawMonth(): void {
             shownYear = dispYear
             shownMonth = dispMonth
+            if (card._nextPick > 0) card._pickedDay = card._nextPick
+            card._nextPick = 0
+            card._requestEvents()
+        }
+        function _settleMonth(): void {
+            _gridSwap.stop()
+            card._drawMonth()
             _grid.opacity = 1
             _grid.xOff = 0
-            card._requestEvents()
         }
         function _step(delta: int): void {
             let m = dispMonth + delta, y = dispYear
@@ -236,7 +247,7 @@ FittedPopupWindow {
                     card._requestEvents()
                     card._requestWeather()
                 } else {
-                    card._pickedDay = 0
+                    card._pickedDay = card._nextPick = 0
                     _gridSwap.stop()
                     Scroll.resetControl("calendar")
                 }
@@ -291,10 +302,8 @@ FittedPopupWindow {
             }
             ScriptAction {
                 script: {
-                    card.shownYear = card.dispYear
-                    card.shownMonth = card.dispMonth
+                    card._drawMonth()
                     _grid.xOff = card.navDir * 14
-                    card._requestEvents()
                 }
             }
             ParallelAnimation {
@@ -695,11 +704,12 @@ FittedPopupWindow {
 
             Column {
                 id: _events
-                // with no day picked: today's, or on a free day what comes next
+                // with no day picked: today's, or what comes next once nothing is left of it
                 readonly property date day: card._pickedDay > 0 || !card._hasEvents ? card._pickedDate
-                    : CalendarEvents.busyFrom(card._pickedDate)
+                    : CalendarEvents.busyFrom(card._pickedDate, card._nowMinute)
                 readonly property bool today: Qt.formatDate(day, "yyyyMMdd") === Qt.formatDate(new Date(card._todayY, card._todayM, card._todayD), "yyyyMMdd")
-                readonly property int _minute: today ? DateTime.minuteSample.getHours() * 60 + DateTime.minuteSample.getMinutes() : -1
+                readonly property bool tomorrow: day.getTime() === new Date(card._todayY, card._todayM, card._todayD + 1).getTime()
+                readonly property int _minute: today ? card._nowMinute : -1
                 readonly property var entries: card._hasEvents ? CalendarEvents.eventsOn(day) : []
                 property bool all: false
                 readonly property var shown: entries.length > 4 && !all ? CalendarEvents.nextThree(entries, _minute) : entries
@@ -718,7 +728,9 @@ FittedPopupWindow {
                     height: _events.lineH
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
-                    text: _events.today && card._pickedDay <= 0 ? "Today" : card._dateLabel(_events.day)
+                    text: _events.today ? "Today" : _events.tomorrow ? "Tomorrow"
+                        : card._dayName(_events.day.getTime(), Locale.LongFormat) + ", "
+                            + DateTime.formatDate(_events.day, DateTime.monthDayFormat)
                     color: Theme.menuTextDetail
                     font.pixelSize: Settings.fontCaption
                 }

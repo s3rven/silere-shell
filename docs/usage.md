@@ -242,7 +242,7 @@ scrolling moves through the calendar and forecast instead, and the arrow buttons
 week numbers and weather are under Settings › Clock.
 
 With khal set up, the calendar marks days with events and lists the events for the day you pick. Until you pick one, it
-shows today, or on a free day the next one with something on it.
+shows today, or the next day with something on it once nothing is left of today.
 Silere reads from khal and never connects to your account.
 
 Weather is off by default. When on, the calendar and Home fetch the forecast from
