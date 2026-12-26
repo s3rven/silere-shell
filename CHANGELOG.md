@@ -58,6 +58,7 @@ settings file carries its own `__version` and migrates separately.
 - On Debian and Ubuntu, package lists nobody has fetched for a week are called old, with Update beside them, instead of
   "Up to date".
 - On Fedora, the update count follows a `dnf upgrade` run in a terminal, as it does for pacman and apt.
+- The high temperature warning is one card until the processor has cooled, not one for each swing across the line.
 
 ## Releases
 

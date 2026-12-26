@@ -16458,6 +16458,16 @@ ShellRoot {
                 && !OsdBarState.powerChangeShown("balanced", "power-saver", true)
                 && !OsdBarState._hasBarKind("power"),
             "a power mode change shows a label-only osd, but not the first read, a daemon restart or under the open menu")
+        const heatWas = [CpuTemp.hot, CpuTemp.critical, SystemAlerts._cpuCritSent, SystemAlerts._cpuHotSent]
+        CpuTemp.hot = true; CpuTemp.critical = true
+        SystemAlerts._cpuCritSent = true
+        CpuTemp.critical = false
+        const heldThroughDip = SystemAlerts._cpuCritSent
+        CpuTemp.hot = false
+        root._check(heldThroughDip && !SystemAlerts._cpuCritSent,
+            "a processor swinging across the critical line is one alert until it has cooled")
+        CpuTemp.hot = heatWas[0]; CpuTemp.critical = heatWas[1]
+        SystemAlerts._cpuCritSent = heatWas[2]; SystemAlerts._cpuHotSent = heatWas[3]
         root._check(SystemAlerts.criticalPopupFor(true, true, false, false)
                 && SystemAlerts.criticalPopupFor(true, true, true, true)
                 && !SystemAlerts.criticalPopupFor(true, true, false, true)

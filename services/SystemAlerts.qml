@@ -208,7 +208,7 @@ Singleton {
     // the hot tier is the OSD's too; with the OSD off only the critical one, 8° higher, said anything
     function _checkCpuHot(): void {
         if (CpuTemp.hot && !CpuTemp.critical && ShellSettings.osdTempWarn && !ShellSettings.osdEnabled && !_cpuHotSent) {
-            if (_send("CPU temperature high", Math.round(CpuTemp.temp) + "°C", "normal", "dialog-warning"))
+            if (_send("CPU temperature high", Math.round(CpuTemp.temp) + "°C", "normal", "dialog-warning", "", "silere-heat"))
                 _cpuHotSent = true
         }
     }
@@ -216,7 +216,7 @@ Singleton {
         if (CpuTemp.critical && ShellSettings.osdTempWarn && !_cpuCritSent) {
             if (_send("CPU temperature critical",
                 Math.round(CpuTemp.temp) + "°C — reduce load immediately",
-                "critical", "dialog-warning")) { _cpuCritSent = true; _cpuHotSent = true }
+                "critical", "dialog-warning", "", "silere-heat")) { _cpuCritSent = true; _cpuHotSent = true }
         }
     }
 
@@ -457,14 +457,12 @@ Singleton {
     Connections {
         target: CpuTemp
 
-        function onCriticalChanged(): void {
-            if (CpuTemp.critical) root._checkCpuCrit()
-            else root._cpuCritSent = false
-        }
+        function onCriticalChanged(): void { root._checkCpuCrit() }
         function onHotChanged(): void {
             // one sample can cross hot and critical: wait for critical to land, so only it is sent
             if (CpuTemp.hot) Qt.callLater(root._checkCpuHot)
-            else root._cpuHotSent = false
+            // only once it has cooled: a game swings a laptop across the critical line for hours, a card each time
+            else root._cpuCritSent = root._cpuHotSent = false
         }
     }
 
