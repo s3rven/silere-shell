@@ -34,7 +34,7 @@ floor and settings schema in step with `scripts/lib/qml-modules.sh` and `service
 lint checks both, and the release workflow rejects a version that doesn't match the tag. On `main`, the next
 planned version may carry a `-dev` suffix.
 
-Bump `pkgver` in `packaging/aur/PKGBUILD` and `.SRCINFO` to the new version too. Lint fails once a tag is newer
+Bump the tag in `docs/install.md`'s flake example, and `pkgver` in `packaging/aur/PKGBUILD` and `.SRCINFO` to the new version too. Lint fails once a tag is newer
 than the `pkgver` it finds, and the release workflow runs lint on the tagged commit, so tag the commit that
 carries the bump; a tag on the commit before it fails the release and publishes nothing.
 

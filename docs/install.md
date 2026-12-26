@@ -148,8 +148,7 @@ If Home Manager writes your Matugen config, add the entry there instead: `input_
 `"${config.programs.silere-shell.package}/share/silere-shell/assets/matugen-theme.json"` and `output_path` is
 `~/.config/matugen/silere-shell.json`.
 
-The flake follows `main`; a release tag pins it, such as `github:s3rven/silere-shell/v1.12.0` (1.12.0 is the first
-release with the flake). Silere's own updater stays off, and
+The flake follows `main`; a release tag pins it, such as `github:s3rven/silere-shell/v1.14.0`. Silere's own updater stays off, and
 `nix flake update silere-shell` updates it.
 
 ### As a Fedora package

@@ -107,8 +107,8 @@ updates. On Hyprland, hover over another workspace to see its windows.
 
 **Quick settings.** Switch Wi-Fi networks, connect a VPN, pair Bluetooth devices and adjust brightness,
 Night Light and power mode. Eject a USB drive from the Disk list, and choose your
-[default apps](docs/usage.md#default-apps) in Settings. From 1.13 onwards, click volume to mute or
-right-click for outputs, inputs and per-app levels. On 1.12, click to open the controls and double-click to mute.
+[default apps](docs/usage.md#default-apps) in Settings. Click volume to mute, or right-click
+for outputs, inputs and per-app levels.
 [Optional tools](docs/install.md#optional-tools) enable features such as external monitor brightness.
 
 **Notifications.** Reply inline, search conversations or schedule Do Not Disturb, and let the apps you choose

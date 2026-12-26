@@ -17,8 +17,8 @@ is what `modules-left`, `modules-center` and `modules-right` did. Click a widget
 
 | Waybar module | In Silere |
 |---|---|
-| `hyprland/workspaces`, `niri/workspaces` | Workspaces. Five show to start, as `persistent-workspaces` would; Settings › Workspaces has app icons, numbers and how many show |
-| `hyprland/window`, `niri/window` | Window title, off to start. A click floats, moves or closes the window |
+| `hyprland/workspaces`, `niri/workspaces`, `sway/workspaces` | Workspaces. Five show to start, as `persistent-workspaces` would; Settings › Workspaces has app icons, numbers and how many show |
+| `hyprland/window`, `niri/window`, `sway/window` | Window title, off to start. A click floats, moves or closes the window |
 | `hyprland/submap` | The submap's name appears after the workspaces while you are in one; click it to leave |
 | `hyprland/language`, `niri/language` | Keyboard layout, off to start; a click switches between two layouts, or lists three or more |
 | `clock` | Clock. Click it for the calendar, right-click for notification history; the date, seconds and 12-hour time are under Settings › Clock |
@@ -39,6 +39,8 @@ is what `modules-left`, `modules-center` and `modules-right` did. Click a widget
 | `custom/weather` | Weather in the calendar and beside the clock, off to start, under Settings › Clock. It needs no key |
 | `custom/updates` | Package updates, off to start; it counts your distribution's and Flatpak's updates, lists them on a click and can run them in your terminal |
 | `custom/power`, wlogout | The power button at the foot of the menu, and `silere lock` for a key |
+| `wlr/taskbar` | App icons on the workspaces, on Hyprland and niri, off to start under Settings › Workspaces |
+| `sway/mode`, `sway/language`, `keyboard-state` | Not there on Sway; on Hyprland and niri the keyboard layout widget shows Caps Lock too |
 | `user`, `load`, `gamemode`, `systemd-failed-units`, `image` | Not there. A script can show any of them as [its own mark](#your-own-modules) |
 
 ## Your own modules
