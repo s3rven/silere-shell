@@ -727,7 +727,8 @@ Singleton {
     property bool presentationMode: false
     readonly property bool automaticShareDetection: Compositor.sharingSupported
     readonly property bool screenShareSilenced: root.presentationMode
-        || (ShellSettings.notifScreenShareSilence && Compositor.screenSharing)
+        // a recording of its own: Sway never says one runs, and Hyprland only a moment in
+        || (ShellSettings.notifScreenShareSilence && (Compositor.screenSharing || Capture.recording))
     function togglePresentation(): void { root.presentationMode = !root.presentationMode }
     onScreenShareSilencedChanged: {
         // retire existing cards as well as incoming ones, including persistent cards and replies

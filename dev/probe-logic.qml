@@ -15155,6 +15155,14 @@ ShellRoot {
         const shareOptedOut = !Notifications.screenShareSilenced
         root._check(shareSilenced && shareOptedOut,
             "sharing the screen silences popups unless that is switched off")
+        ShellSettings.notifScreenShareSilence = true
+        Compositor.screenSharing = false
+        const fileWas = Capture._file
+        Capture._file = "/tmp/clip.mp4"
+        const recordSilenced = Notifications.screenShareSilenced
+        Capture._file = fileWas
+        root._check(recordSilenced && !Notifications.screenShareSilenced,
+            "a recording Silere makes holds popups back where the compositor says nothing of it")
         ShellSettings.notifScreenShareSilence = shareSilenceWas
         Compositor.screenSharing = shareWas
 
