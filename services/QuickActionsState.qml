@@ -79,7 +79,9 @@ AnchoredPopupState {
         nightLight: { label: "Night Light", on: "󰖔", off: "󰖙" },
         wifi: { label: "Wi-Fi", on: "󰤨", off: "󰤭" },
         bluetooth: { label: "Bluetooth", on: "󰂯", off: "󰂲" },
-        airplane: { label: "Airplane Mode", on: "󰀝", off: "󰀝" }
+        airplane: { label: "Airplane Mode", on: "󰀝", off: "󰀝" },
+        // only what goes wrong: the mode that lands has an OSD of its own
+        powerMode: { label: "Power Mode", on: PowerProfiles.glyph, off: PowerProfiles.glyph }
     })
     property bool _quiet: false
     function toggleNote(name: string, answer: string): var {
@@ -149,7 +151,7 @@ AnchoredPopupState {
         // the daemon answers over DBus, so the profile that landed is not readable yet
         function powerMode(): string {
             if (!PowerProfiles.available)
-                return "error: power modes need power-profiles-daemon or tuned-ppd"
+                return root._answer("powerMode", "error: power modes need power-profiles-daemon or tuned-ppd")
             const next = PowerProfiles.cycle()
             return next.length > 0 ? next : "error: a power profile change is already in flight"
         }

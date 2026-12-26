@@ -1151,7 +1151,7 @@ ShellRoot {
                 && note("dnd", "off; quiet hours hold popups until 08:00").text === "Do Not Disturb off, quiet hours still on"
                 && note("bluetooth", "error: no Bluetooth adapter").failed
                 && note("bluetooth", "error: no Bluetooth adapter").text === "No Bluetooth adapter"
-                && Object.keys(QuickActionsState._toggles).concat(["powerMode"]).sort().join() === QuickActionsState.stateNames.slice().sort().join(),
+                && Object.keys(QuickActionsState._toggles).sort().join() === QuickActionsState.stateNames.slice().sort().join(),
             "a switch flipped from a key says what it did, or why it could not, for every quick action")
         root._check(OsdBarState.holdFor("toggle", 1200) === 1200 && OsdBarState.holdFor("power", 1200) === 5000
                 && !OsdBarState._hasBarKind("toggle"),
@@ -1615,6 +1615,15 @@ ShellRoot {
         OsdBarState.show("volume", "", 0.5, "50%", false)
         root._check(underVolume && OsdBarState._entryIndex("volume") >= 0,
             "the volume OSD stays quiet while the volume dropdown shows its slider, and only then")
+        const powerErrorWas = PowerProfiles.lastError
+        PowerProfiles.lastError = "Not allowed"
+        const behindPanel = OsdBarState._entryIndex("power") < 0
+        PowerProfiles.lastError = ""
+        ControlPopupState.open = false
+        PowerProfiles.lastError = "Not allowed"
+        root._check(behindPanel && OsdBarState._entryIndex("power") >= 0,
+            "a power mode that could not change says so on screen, unless an open panel already does")
+        PowerProfiles.lastError = powerErrorWas
         ControlPopupState.kind = kindWas
         OsdBarState._clearEntries()
         OsdBarState._armed = was.armed

@@ -35,6 +35,7 @@ settings file carries its own `__version` and migrates separately.
   one row under one app's name, and End closed them both.
 - The memory list no longer counts the pages a program's processes share once for each of them. A browser or Steam read
   about twice what it held.
+- A power mode that could not change says why on screen, as the other quick action keys do.
 
 ## Releases
 

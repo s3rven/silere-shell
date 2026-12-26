@@ -497,6 +497,10 @@ Singleton {
                 root.showAlert("power", PowerProfiles.glyph, 0, PowerProfiles.label, Theme.accent)
             root._powerProfile = now
         }
+        function onLastErrorChanged() {
+            if (PowerProfiles.lastError.length > 0 && !ControlSurfaces.anyOpen)
+                root.showAlert("power", PowerProfiles.glyph, 0, PowerProfiles.lastError, Theme.warning)
+        }
     }
 
     Connections {
