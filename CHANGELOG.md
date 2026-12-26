@@ -57,6 +57,7 @@ settings file carries its own `__version` and migrates separately.
 - An update that failed partway counts again at once and says when a restart is due. The old count stayed for up to an hour.
 - On Debian and Ubuntu, package lists nobody has fetched for a week are called old, with Update beside them, instead of
   "Up to date".
+- On Fedora, the update count follows a `dnf upgrade` run in a terminal, as it does for pacman and apt.
 
 ## Releases
 

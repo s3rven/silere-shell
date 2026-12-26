@@ -586,7 +586,8 @@ Singleton {
     readonly property string _pacmanLog: "/var/log/pacman.log"
     readonly property string _localLog: !root.enabled ? ""
         : root.manager === "pacman" || root.manager === "aur" ? root._pacmanLog
-        : root.manager === "apt" ? "/var/log/dpkg.log" : ""
+        : root.manager === "apt" ? "/var/log/dpkg.log"
+        : root.manager === "dnf" ? "/usr/lib/sysimage/rpm/rpmdb.sqlite" : ""
     readonly property string _dataHome: XdgPaths.resolveHome(
         Quickshell.env("XDG_DATA_HOME"), Quickshell.env("HOME"), ".local/share")
     readonly property string _userFlatpakMark: root.enabled && root._dataHome.length > 0
