@@ -38,14 +38,20 @@ Item {
         return "/org/freedesktop/UPower/devices/battery_" + name.replace(/[^A-Za-z0-9_]/g, "_")
     }
 
-    // UPower answers newest first as [time, percent, state]; state 0 is the empty mark it writes at each boot
+    // UPower answers newest first as [time, percent, state]; state 0 is the empty mark it writes at each boot, in the
+    // same second as the first reading after it. The last boot is taken from the uptime below the answer: beside
+    // Windows the clock starts hours ahead, and so does that boot's mark
     function parseHistory(text: string, now: real): var {
         let rows = []
-        try { rows = JSON.parse(text).data[0] } catch (e) { return [] }
+        const [answer, uptime] = text.split("\n")
+        try { rows = JSON.parse(answer).data[0] } catch (e) { return [] }
         if (!Array.isArray(rows)) return []
         const start = now - root.span
-        const sorted = rows.filter(r => Array.isArray(r) && r.length >= 3 && isFinite(r[0]) && isFinite(r[1]))
-            .sort((a, b) => a[0] - b[0])
+        const boot = now - (parseFloat(uptime) || Infinity)
+        const sorted = rows.filter(r => Array.isArray(r) && r.length >= 3 && isFinite(r[0]) && isFinite(r[1])
+                && !(r[2] === 0 && r[0] > boot && isFinite(boot)))
+            .concat(isFinite(boot) ? [[boot, 0, 0]] : [])
+            .sort((a, b) => a[0] - b[0] || (b[2] === 0) - (a[2] === 0))
         const out = []
         for (let i = 0; i < sorted.length; i++) {
             const [t, v, state] = sorted[i]
@@ -79,7 +85,10 @@ Item {
         }
         return runs
     }
-    readonly property var runs: root.runsFor(root.points, Date.now() / 1000, Battery.pct, !Battery.onBattery,
+    // this battery's own charge: beside a second one, Battery.pct is the two together
+    readonly property var _device: Battery.detailDevices.find(d => d.nativePath === root.nativePath) ?? null
+    readonly property real _pct: root._device ? Battery.normalizedPercent(root._device.percentage) : Battery.pct
+    readonly property var runs: root.runsFor(root.points, Date.now() / 1000, root._pct, !Battery.onBattery,
         root._x0, root._x1, root._top, root._bottom)
 
     // the tool scan can finish after the details are built
@@ -87,9 +96,10 @@ Item {
     on_ReadyChanged: root.refresh()
     function refresh(): void {
         if (!root._ready || _read.running) return
-        _read.exec(["busctl", "--system", "--json=short", "--timeout=3", "call", "org.freedesktop.UPower",
-            root.objectPath(root.nativePath), "org.freedesktop.UPower.Device", "GetHistory", "suu", "charge",
-            String(root.span + 3600), "240"])
+        // asked for fewer points than it holds, UPower merges them and marks the newest as a boot
+        _read.exec(["sh", "-c", 'busctl --system --json=short --timeout=3 call org.freedesktop.UPower "$1" '
+            + 'org.freedesktop.UPower.Device GetHistory suu charge "$2" 5000 && cat /proc/uptime', "sh",
+            root.objectPath(root.nativePath), String(root.span + 3600)])
     }
     Component.onCompleted: root.refresh()
     Timer { interval: 60000; repeat: true; running: root._ready; onTriggered: root.refresh() }
@@ -149,13 +159,12 @@ Item {
         }
     }
 
-    // the reading now, where the line ends
+    // the reading now; after a boot with none recorded since, no line reaches it
     Rectangle {
-        readonly property var _end: root.runs.length > 0 ? root.runs[root.runs.length - 1].pts.slice(-1)[0] : null
-        visible: _end !== null && Battery.pct > 0
+        visible: root._pct > 0
         width: 7; height: 7; radius: 3.5
-        x: (_end ? _end.x : 0) - width / 2
-        y: (_end ? _end.y : 0) - height / 2
+        x: root._x1 - width / 2
+        y: root._bottom - root._graphH * Math.min(100, root._pct) / 100 - height / 2
         antialiasing: true
         color: Theme.accent
         border.width: 1.5

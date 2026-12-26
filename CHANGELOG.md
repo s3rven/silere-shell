@@ -38,6 +38,8 @@ settings file carries its own `__version` and migrates separately.
 - A power mode that could not change says why on screen, as the other quick action keys do.
 - The bar's brightness dropdown shows the keyboard light, external displays and the next sunrise or sunset as they are.
   It showed what the menu had last read, and no keyboard light until the menu had been opened once.
+- The battery chart stops where the laptop was switched off, and its dot sits at Now with the charge of the battery it
+  draws. It could run on through the night, or stop hours short after a start.
 
 ## Releases
 

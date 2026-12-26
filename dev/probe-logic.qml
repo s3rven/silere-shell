@@ -15969,6 +15969,14 @@ ShellRoot {
                     && Math.abs(runs[2].pts[1].x - 100) < 1e-9 && Math.abs(runs[2].pts[1].y - 42) < 1e-9
                     && history.parseHistory("not json", now).length === 0,
                 "battery history starts at the window's edge, breaks at a boot, splits plugged from battery and ends at now")
+            // booted 4000 s ago: the first reading shares its mark's second, and a mark stamped ahead of the clock is no boot
+            const booted = marks => history.parseHistory(JSON.stringify({ data: [marks.concat([[now - 9000, 70, 2]])] })
+                + "\n4000.5 9000.0\n", now).map(p => p ? p.v : "|").join()
+            root._check(booted([[now - 3990, 79, 5], [now - 3990, 0, 0]]) === "70,|,79"
+                    && booted([[now - 3990, 0, 0], [now - 3990, 79, 5]]) === "70,|,79"
+                    && booted([[now - 100, 0, 0]]) === "70,|" && booted([]) === "70,|"
+                    && booted([[now - 6000, 88, 5], [now - 6000, 0, 0]]) === "70,|,88,|",
+                "the battery line breaks where this boot began, whatever second or hour UPower's own mark carries")
             history.destroy()
         }
         const vitals = Qt.createComponent("modules/menu/VitalsStrip.qml").createObject(root, { active: false })
