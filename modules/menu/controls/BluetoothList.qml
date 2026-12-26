@@ -104,17 +104,18 @@ Item {
 
                 readonly property bool   _armed: root._confirm.key === "disconnect:" + modelData.address && modelData.connected
                 readonly property bool   _forgetArmed: root._confirm.key === "forget:" + modelData.address
-                readonly property bool   _failed: Bluetooth.errorAddr === modelData.address
+                readonly property bool   _asking: Bluetooth.askingAddr === modelData.address && !modelData.connected
+                readonly property bool   _failed: Bluetooth.errorAddr === modelData.address && !_row._asking
                 readonly property int _batt: Bluetooth.batteryPercent(modelData)
-                readonly property bool _busy: Bluetooth.deviceBusy(modelData.state, modelData.pairing, _row._failed)
+                readonly property bool _busy: _row._asking || Bluetooth.deviceBusy(modelData.state, modelData.pairing, _row._failed)
                 readonly property string _state:
                     _forgetArmed ? "Forget?"
                     : _armed ? "Disconnect?"
                     : modelData.pairing ? "Cancel?"
-                    : _row._busy && modelData.state === Bt.BluetoothDeviceState.Connecting ? "Connecting…"
+                    : _row._asking || _row._busy && modelData.state === Bt.BluetoothDeviceState.Connecting ? "Connecting…"
                     : _row._busy ? "Disconnecting…"
                     : modelData.connected ? (_batt >= 0 ? _batt + "%" : "Connected")
-                    : _row._failed ? ({ pair: "Pairing failed", key: "Pair again" }[Bluetooth.errorKind] ?? "Failed")
+                    : _row._failed ? ({ pair: "Pairing failed", key: "Pair again", again: "Pairing…" }[Bluetooth.errorKind] ?? "Failed")
                     : modelData.paired    ? ""
                     : "Pair"
 
@@ -138,6 +139,9 @@ Item {
                         if (root._confirm.press("disconnect:" + addr)) Bluetooth.disconnectDevice(addr)
                     } else if (_row._failed && Bluetooth.errorKind === "key") {
                         Bluetooth.pairAgain(addr)
+                    } else if (_row._failed && Bluetooth.errorKind === "again") {
+                        // the second half of a double click: the search for it runs already
+                        return
                     } else if (modelData.paired) {
                         Bluetooth.connectDevice(addr)
                     } else {
@@ -166,7 +170,7 @@ Item {
         }
 
         HintText {
-            visible: Bluetooth.errorAddr.length > 0
+            visible: Bluetooth.errorAddr.length > 0 && Bluetooth.askingAddr !== Bluetooth.errorAddr
             // an older BlueZ, or none to ask, does not say which it was: off, out of range or a lost key
             text: ({
                 pair: "Needs a passkey? Start a pairing agent such as blueman-applet, then retry.",

@@ -467,6 +467,8 @@ Singleton {
         _reason.address = root.errorAddr
         _reason.exec(["busctl", "--system", "--timeout=15", "call", "org.bluez", device.dbusPath, "org.bluez.Device1", "Connect"])
     }
+    // BlueZ turns away a second connect while this one runs, so until then the device is still being tried
+    readonly property string askingAddr: _reason.running ? _reason.address : ""
     function _reasonRead(address: string, reply: string): void {
         if (root.errorAddr === address && root.errorKind === "connect" && /connection-key-missing/.test(reply)) root.errorKind = "key"
     }
