@@ -33,6 +33,7 @@ settings file carries its own `__version` and migrates separately.
   its weekday and date in your locale's order.
 - Settings search knows more of the words other desktops use, such as keyboard shortcuts, virtual desktops, taskbar,
   transparency and wifi, and jumps to the row.
+- Home's Disk is amber past 90% used and red only where the low-disk alert would speak. 100 GB free on a 1 TB disk was red.
 
 ### Fixed
 

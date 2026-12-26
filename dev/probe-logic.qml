@@ -3832,7 +3832,12 @@ ShellRoot {
         root._check(memWarned && memHeld && w.severity === 0
                 && SysInfo.usageLevel(0.88, 2) === 2 && SysInfo.usageLevel(0.86, 2) === 1
                 && SysInfo.usageLevel(0.74, 0) === 0 && SysInfo.usageLevel(0.95, 0) === 2,
-            "memory and disk warnings let go only three points under their line, so a reading on it does not blink")
+            "the memory warning lets go only three points under its line, so a reading on it does not blink")
+        const gb = 1048576
+        root._check(SysInfo.diskLevelFor(0.91, 90 * gb, 1000 * gb, 0) === 1 && SysInfo.diskLevelFor(0.88, 120 * gb, 1000 * gb, 1) === 1
+                && SysInfo.diskLevelFor(0.88, 120 * gb, 1000 * gb, 0) === 0 && SysInfo.diskLevelFor(0.999, 1 * gb, 1000 * gb, 1) === 2
+                && SysInfo.diskLevelFor(0.96, 0.8 * gb, 20 * gb, 0) === 2 && SysInfo.diskLevelFor(0.93, 1.4 * gb, 20 * gb, 0) === 1,
+            "Disk turns amber past 90% and red only where the low-disk alert speaks")
         SysInfo.cpuReady = true
         SysInfo.cpuPct = 0.14
         SysInfo.memAvailKb = 32 * 1048576 * 0.03

@@ -270,7 +270,12 @@ Singleton {
     property int memLevel: 0
     property int diskLevel: 0
     onMemPctChanged: memLevel = usageLevel(memPct, memLevel)
-    onDiskPctChanged: diskLevel = usageLevel(diskPct, diskLevel)
+    // a disk fills for months: amber past 90%, and red only where the low-disk alert speaks. By share alone, 100 GB free
+    // on a 1 TB disk read as an emergency
+    function diskLevelFor(pct: real, availKb: real, totalKb: real, was: int): int {
+        return totalKb > 0 && availKb < Math.min(SystemAlerts.diskLowKb, totalKb * 0.05) ? 2 : pct > (was > 0 ? 0.87 : 0.9) ? 1 : 0
+    }
+    onDiskPctChanged: diskLevel = diskLevelFor(diskPct, diskAvailKb, diskTotalKb, diskLevel)
 
     readonly property string uptimeLabel: {
         if (uptimeSecs <= 0) return "—"
@@ -771,8 +776,9 @@ Singleton {
             !a || b.used / Math.max(1, b.used + b.avail) > a.used / Math.max(1, a.used + a.avail) ? b : a, null)
         if (!pick) return false
         root.diskTotalKb = pick.total
-        root.diskUsedKb = pick.used
+        // the free space first: a used figure beside none reads as a full disk for a moment
         root.diskAvailKb = pick.avail
+        root.diskUsedKb = pick.used
         root.diskMount = pick.mount
         root._lastDiskReadMs = Date.now()
         _slowPoll.interval = root._diskRefreshMs
