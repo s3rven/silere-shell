@@ -3418,7 +3418,14 @@ ShellRoot {
         root._check(!Notifications.alwaysShows(a1) && Notifications.mutesPopup(a1)
                 && ShellSettings.notifPriorityAppNames.indexOf("Chat") < 0,
             "an app holds one rule: muting it ends Always")
+        const answer = Object.assign({}, a1, { hints: { "x-silere-answer": "1" } })
+        const mutedAnswer = Notifications.mutesPopup(answer)
         ShellSettings.setNotifAppRule("Chat", "")
+        root._check(mutedAnswer && Notifications.alwaysShows(answer) && !Notifications.alwaysShows(a1)
+                && SystemAlerts.alertCommand("a", "b", "normal", "", 0, "", "", true).indexOf("--hint=string:x-silere-answer:1") > 0
+                && SystemAlerts.alertCommand("a", "b", "normal", "", 0).join().indexOf("x-silere-answer") < 0
+                && SystemAlerts.busAlertCommand("a", "b", "normal", "", 0, "", "", true).slice(15).join(" ") === "0 2 urgency y 1 x-silere-answer s 1 0",
+            "the answer to a key just pressed comes through Do Not Disturb, unless its app is muted")
         root._check(ShellSettings.notifAppRule("Chat") === "" && !Notifications.mutesPopup(a1),
             "Normal ends an app's rule")
         root._check(Notifications.allowsPopup(true, true, true, false, true)

@@ -65,6 +65,8 @@ settings file carries its own `__version` and migrates separately.
 - A click on the tray icon of the app in front goes to the app, which many use to hide their window. It did nothing.
 - The arrow beside the workspaces also points to a window that wants you on a workspace with a name for a number.
 - Why a quick action key could not switch something stays on screen for five seconds, as other warnings do.
+- "Screenshot saved", "Text copied", a finished or refused eject, and a failed pairing or VPN show during Do Not Disturb,
+  calls and fullscreen windows. They were held back as missed notifications, and their Open and Edit buttons were lost.
 
 ## Releases
 

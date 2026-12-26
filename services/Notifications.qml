@@ -740,8 +740,9 @@ Singleton {
     function _ruleOf(notification): string {
         return notification ? ShellSettings.notifAppRule(root.appKey(root.senderName(notification))) : ""
     }
-    // an app set to Always comes through what holds the rest back, as a critical alert does; a shared screen still hides it
-    function alwaysShows(notification): bool { return root._ruleOf(notification) === "always" }
+    // an app set to Always, and Silere's answer to a key just pressed, come through what holds the rest back, as a
+    // critical alert does; a shared screen still hides them
+    function alwaysShows(notification): bool { return root._ruleOf(notification) === "always" || SystemAlerts.isAnswer(notification) }
     function mutesPopup(notification): bool {
         if (root._ruleOf(notification) !== "muted") return false
         return root.urgencyOf(notification) !== NotificationUrgency.Critical || !ShellSettings.notifCriticalBypass

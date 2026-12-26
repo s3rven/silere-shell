@@ -30,32 +30,38 @@ Singleton {
     property bool _cpuHotSent:   false
 
     // a tag makes a later alert take the place of the earlier one with the same tag
-    function alertCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = "", tag = ""): var {
+    function alertCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = "", tag = "", answer = false): var {
         const argv = ["notify-send", "--urgency=" + urgency, "--expire-time=" + timeout, "--app-name=Silere Shell",
             "--icon=" + (icon || "dialog-information")]
         if (click.length > 0) argv.push("--hint=string:x-silere-click:" + click)
         if (tag.length > 0) argv.push("--hint=string:x-canonical-private-synchronous:" + tag)
+        if (answer) argv.push("--hint=string:x-silere-answer:1")
         // a bluetooth device can be named "-x": without the end of options, notify-send refuses the alert
         return argv.concat(["--", summary, body])
     }
 
     // the same alert as notify-send sends it: Notify(app, replaces, icon, summary, body, actions, hints, timeout), with
     // urgency as a byte and the click as a string hint. Options end before the arguments, as a summary can begin with -
-    function busAlertCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = "", tag = ""): var {
+    function busAlertCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = "", tag = "", answer = false): var {
         const level = urgency === "critical" ? "2" : urgency === "low" ? "0" : "1"
         const hints = ["urgency", "y", level]
         if (click.length > 0) hints.push("x-silere-click", "s", click)
         if (tag.length > 0) hints.push("x-canonical-private-synchronous", "s", tag)
+        if (answer) hints.push("x-silere-answer", "s", "1")
         return ["busctl", "--user", "--timeout=5", "call", "--", "org.freedesktop.Notifications",
             "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i",
             "Silere Shell", "0", icon || "dialog-information", summary, body, "0", String(hints.length / 3)]
             .concat(hints, [String(timeout)])
     }
 
-    function notificationCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = "", tag = ""): var {
-        return SystemTools.hasNotifySend ? root.alertCommand(summary, body, urgency, icon, timeout, click, tag)
-            : root.busAlertCommand(summary, body, urgency, icon, timeout, click, tag)
+    function notificationCommand(summary: string, body: string, urgency: string, icon: string, timeout: int, click = "", tag = "", answer = false): var {
+        return SystemTools.hasNotifySend ? root.alertCommand(summary, body, urgency, icon, timeout, click, tag, answer)
+            : root.busAlertCommand(summary, body, urgency, icon, timeout, click, tag, answer)
     }
+
+    // the outcome of something the person just asked for: a screenshot, an eject, a pairing. Held back with everyone
+    // else's messages, it left them with no answer and a missed notification
+    function isAnswer(notification): bool { return String(notification?.hints?.["x-silere-answer"] ?? "") === "1" }
 
     // a hint, not an action: an action keeps notify-send waiting as long as a critical alert stays up. A closed set, so a
     // faked one can only reload the shell, open the menu or its update page, or a network's sign-in page
@@ -65,9 +71,9 @@ Singleton {
         return ["reload", "menu", "updates", "signin"].indexOf(click) >= 0 ? click : ""
     }
 
-    function _send(summary: string, body: string, urgency: string, icon: string, click = "", tag = ""): bool {
+    function _send(summary: string, body: string, urgency: string, icon: string, click = "", tag = "", answer = false): bool {
         if (!SystemTools.ready || !root.canAlert || Quickshell.env("SILERE_SANDBOX") === "1") return false
-        Quickshell.execDetached(root.notificationCommand(summary, body, urgency, icon, ShellSettings.sysAlertTimeout, click, tag))
+        Quickshell.execDetached(root.notificationCommand(summary, body, urgency, icon, ShellSettings.sysAlertTimeout, click, tag, answer))
         return true
     }
 
@@ -105,7 +111,7 @@ Singleton {
 
     // for a service whose failure happens after the surface that started it has closed
     function send(summary: string, body: string, urgency: string, icon: string, click = ""): bool {
-        return root._send(summary, body, urgency, icon, click)
+        return root._send(summary, body, urgency, icon, click, "", true)
     }
 
     // the way into the menu is the active workspace, and otherwise only the installer's terminal output says so.

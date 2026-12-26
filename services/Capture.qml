@@ -94,7 +94,7 @@ Singleton {
             + "&& body=\"$body · copied to the clipboard\"; "
             + "command -v notify-send >/dev/null || exit 0; "
             + "set -- -A default=Open; command -v satty >/dev/null && set -- \"$@\" -A edit=Edit; "
-            + "say() { notify-send -a Screenshot \"$@\" -A folder='Show in folder' 'Screenshot saved' \"$body\"; }; "
+            + "say() { notify-send -h string:x-silere-answer:1 -a Screenshot \"$@\" -A folder='Show in folder' 'Screenshot saved' \"$body\"; }; "
             + "a=$(say -n applets-screenshooter -i \"file://$f\" \"$@\" 2>/dev/null) || a=$(say -i applets-screenshooter \"$@\"); "
             + "case $a in edit) exec satty --filename \"$f\" --output-filename \"$f\";; "
             + "folder) exec xdg-open \"$dir\";; default) exec xdg-open \"$f\";; esac", "sh", f])
@@ -107,7 +107,7 @@ Singleton {
     function copyText(): string {
         if (!root.canCopyText) return "error: copying text needs grim, slurp, tesseract and wl-copy"
         Compositor.launch(["sh", "-c", "say() { command -v notify-send >/dev/null "
-            + "&& notify-send -e -a 'Copy Text' -i edit-copy -- \"$@\"; }; "
+            + "&& notify-send -h string:x-silere-answer:1 -e -a 'Copy Text' -i edit-copy -- \"$@\"; }; "
             + "l=$(tesseract --list-langs 2>/dev/null | awk 'NR > 1 && !/^(osd|equ)$/ { n++; "
             + "all = all (n > 1 ? \"+\" : \"\") $0; if ($0 == \"eng\") eng = 1; if (n == 1) first = $0 } "
             + "END { print n <= 3 ? all : eng ? \"eng\" : first }'); "
@@ -190,10 +190,10 @@ Singleton {
         const f = root._pending
         root._pending = ""
         Compositor.launch(["sh", "-c", "f=$1; "
-            + "if [ -s \"$f\" ]; then a=$(notify-send -a 'Screen recording' -i media-record -A default=Open "
+            + "if [ -s \"$f\" ]; then a=$(notify-send -h string:x-silere-answer:1 -a 'Screen recording' -i media-record -A default=Open "
             + "-A folder='Show in folder' 'Recording saved' \"${f##*/}\"); "
             + "case $a in folder) exec xdg-open \"${f%/*}\";; default) exec xdg-open \"$f\";; esac; "
-            + "else rm -f -- \"$f\"; notify-send -a 'Screen recording' -i media-record 'Recording failed' "
+            + "else rm -f -- \"$f\"; notify-send -h string:x-silere-answer:1 -a 'Screen recording' -i media-record 'Recording failed' "
             + "'wf-recorder stopped before it wrote anything. Run it in a terminal to see why.'; fi", "sh", f])
     }
     Connections {
