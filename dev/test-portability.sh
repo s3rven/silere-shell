@@ -5155,6 +5155,38 @@ EOF
     assert_eq "" "$(<"$fixture/calls")" "refused and stale charge limit requests never reach upower"
 )
 
+test_iwd_helper() (
+    local stubs="$TMP/iwd-stubs" calls="$TMP/iwd-calls" code out
+    mkdir -p "$stubs"
+    cat > "$stubs/busctl" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$SILERE_TEST_IWD_CALLS"
+case "$*" in
+    *GetManagedObjects) [ -z "${SILERE_IWD_OFF:-}" ] && printf '{"data":[{"/net/connman/iwd/0/3":{},"/net/connman/iwd/0/3/a_psk":{}}]}\n' ;;
+    *GetOrderedNetworks) printf '{"data":[[["/net/connman/iwd/0/3/a_psk",-4800]]]}\n' ;;
+    *GetDiagnostics) exit 1 ;;
+esac
+STUB
+    chmod +x "$stubs/busctl"
+    export SILERE_TEST_IWD_CALLS="$calls" PATH="$stubs:$PATH"
+    out="$(bash "$ROOT/scripts/iwd.sh" list | grep -v '^wired')"
+    assert_eq $'objects\t{"data":[{"/net/connman/iwd/0/3":{},"/net/connman/iwd/0/3/a_psk":{}}]}\nrange\t{"data":[[["/net/connman/iwd/0/3/a_psk",-4800]]]}' \
+        "$out" "iwd's networks are listed once per card, with no reading for a card that is not connected"
+    code=0; SILERE_IWD_OFF=1 bash "$ROOT/scripts/iwd.sh" list > /dev/null || code=$?
+    assert_eq 1 "$code" "an iwd that is not running lists nothing"
+    if grep -v -- '--auto-start=no' "$calls"; then fail "asking iwd can start it"; fi
+    : > "$calls"
+    bash "$ROOT/scripts/iwd.sh" power true /net/connman/iwd/0 /net/connman/iwd/0/3
+    bash "$ROOT/scripts/iwd.sh" power false /net/connman/iwd/0 /net/connman/iwd/0/3
+    out="$(sed 's/.*set-property net.connman.iwd //' "$calls")"
+    assert_eq $'/net/connman/iwd/0 net.connman.iwd.Adapter Powered b true\n/net/connman/iwd/0/3 net.connman.iwd.Device Powered b true\n/net/connman/iwd/0 net.connman.iwd.Adapter Powered b false' \
+        "$out" "the radio comes on before its interface, and goes off by itself"
+    : > "$calls"
+    code=0; bash "$ROOT/scripts/iwd.sh" forget '/net/connman/iwd/a_psk x' || code=$?
+    assert_eq 2 "$code" "a path that is not iwd's is refused"
+    assert_eq "" "$(<"$calls")" "a refused path never reaches iwd"
+)
+
 test_layer_rule_detection() (
     local dir="$TMP/layer-rule/hypr" verdict out
     mkdir -p "$dir/conf"
@@ -5295,6 +5327,7 @@ test_script_options
 test_install_round_trip
 test_keyboard_brightness_helper
 test_battery_limit_helper
+test_iwd_helper
 test_fresh_install_permissions
 test_existing_checkout_installer_update
 test_lua_exec_return_guard
