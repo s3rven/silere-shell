@@ -2297,8 +2297,13 @@ if $has_qs && ! $qs_too_old && $qs_modules_ok && [ -n "${WAYLAND_DISPLAY:-}" ] &
     other_configs="$(printf '%s\n' "$qs_configs" | grep -Fxv -e "$ROOT/shell.qml" -e '')" || other_configs=""
     # whether or not Silere starts here, these draw beside it at the next login; silere restart runs detached and its
     # own note about them never reaches this terminal. Another Quickshell shell (Noctalia, DankMaterialShell) is one
+    # a program that only does what Silere takes over goes as Silere starts, in one question
+    stoppable=()
     while IFS= read -r bar; do
-        [ -n "$bar" ] && _warn "$bar is still running and will draw beside Silere: stop it first"
+        if [ -z "$bar" ]; then continue
+        elif [ -z "$other_configs" ] && _silere_stoppable "$bar"; then stoppable+=("$bar")
+        else _warn "$bar is still running and will draw beside Silere: stop it first"
+        fi
     done < <(_silere_other_bars)
     if command -v busctl >/dev/null 2>&1; then
         _silere_notification_owner
@@ -2306,15 +2311,22 @@ if $has_qs && ! $qs_too_old && $qs_modules_ok && [ -n "${WAYLAND_DISPLAY:-}" ] &
         case "$notif_comm:$notif_cmd" in
             ':'*|qs:*"$ROOT/shell.qml"*) ;;
             qs:*) _warn "another Quickshell shell holds notifications, so Silere's stay off until it stops" ;;
-            *) _warn "$notif_comm holds notifications, so Silere's stay off until it stops" ;;
+            *) if [ -z "$other_configs" ] && _silere_stoppable "$notif_comm"; then stoppable+=("$notif_comm")
+               else _warn "$notif_comm holds notifications, so Silere's stay off until it stops"
+               fi ;;
         esac
     fi
     if [ -z "$other_configs" ]; then
         start_prompt="Start Silere now?"
         [ -n "$qs_configs" ] && start_prompt="Restart Silere now to load this version?"
+        old="${stoppable[*]}" old="${old// / and }"
+        [ -z "$old" ] || start_prompt="Stop $old, and ${start_prompt,}"
         _recommended=0
         if _ask "$start_prompt"; then
+            for bar in "${stoppable[@]}"; do pkill -u "$(id -u)" -x "$bar" || true; done
             bash "$ROOT/scripts/silere" restart && started=true
+        elif [ -n "$old" ]; then
+            _warn "stop $old before you start Silere, or they get in its way"
         fi
         printf '\n'
     else

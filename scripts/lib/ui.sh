@@ -203,6 +203,13 @@ _silere_other_bars() {
     return 0
 }
 
+# whether stopping a program ends only what Silere takes over: swaybar comes back with Sway's config, and a shell or a
+# desktop's own daemon does more than that
+_silere_stoppable() {
+    case "$1" in waybar|ashell|ironbar|yambar|nwg-panel|mako|dunst|swaync|fnott) return 0 ;; esac
+    return 1
+}
+
 # a notification daemon D-Bus starts on its own (mako, dunst, swaync ship such a file) takes the name whenever an app
 # notifies before Silere is up, at any later login. One "program<TAB>systemd unit" line each; the unit may be empty.
 # Plasma's file only waits for the name, and Silere's own never comes from a D-Bus file

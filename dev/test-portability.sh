@@ -3769,6 +3769,11 @@ test_other_bars_are_named() (
     printf '#!/bin/sh\nexit 1\n' > "$stubs/pgrep"
     out="$(PATH="$stubs:$PATH" _silere_other_bars)"
     assert_eq "" "$out" "no other bar, nothing to say"
+    local name
+    for name in waybar mako dunst swaync; do _silere_stoppable "$name" || fail "$name is not offered to stop"; done
+    for name in swaybar hyprpanel noctalia-shell plasmashell python3 ''; do
+        if _silere_stoppable "$name"; then fail "'$name' would be stopped"; fi
+    done
 
     # another Quickshell shell on this display is named; Silere checkouts, probes and nested sessions are not
     mkdir -p "$TMP/bars-silere/scripts" && : > "$TMP/bars-silere/scripts/silere"

@@ -43,6 +43,8 @@ settings file carries its own `__version` and migrates separately.
 - Home's Disk is amber past 90% used and red only where the low-disk alert would speak. 100 GB free on a 1 TB disk was red.
 - One notification says when an update has replaced the running kernel, since a USB stick or a VPN may not work until you
   restart. A VPN that fails then says so instead of blaming its credentials.
+- The installer offers to stop Waybar, mako, dunst, swaync and other single-purpose programs in the question that starts
+  Silere. It only warned about them, then started beside them.
 
 ### Fixed
 
