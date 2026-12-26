@@ -44,7 +44,8 @@ Column {
         // this radius, and they round at half a row rather than half the bar
         SliderRow {
             glyph: "󱓻"
-            label: ShellSettings.barFloating ? "Roundness" : "Highlight roundness"
+            label: ShellSettings.barFloating ? "Roundness"
+                : ShellSettings.osdMatchBar && !ShellSettings.osdBarIntegrated ? "OSD & highlight corners" : "Highlight corners"
             key: "barRadius"
             displayValue: ShellSettings.barRadius === 0 ? "Flat"
                 : ShellSettings.barRadius >= (ShellSettings.barFloating
