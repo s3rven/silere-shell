@@ -144,7 +144,9 @@ Singleton {
     }
 
     function _setExpiry(kind: string): void {
-        _expiresAt[kind] = Date.now() + root.holdFor(kind, ShellSettings.osdTimeout)
+        // a device's name is read, and its charge can still be on the way
+        _expiresAt[kind] = Date.now() + Math.max(root.holdFor(kind, ShellSettings.osdTimeout),
+            kind === "volume" && root._showDeviceName ? _deviceNameTimer.interval : 0)
         delete _echo[kind]
         _scheduleSweep()
     }
@@ -323,6 +325,14 @@ Singleton {
             root._setEntryProperty("volume", "label", entry.muted ? "Muted" : Audio.label)
     }
 
+    // BlueZ learns the charge a moment after the sound arrives, so it joins a name still shown
+    readonly property int _namedCharge: root._showDeviceName ? Bluetooth.batteryForAddress(Audio.sinkBluetoothAddress) : -1
+    on_NamedChargeChanged: if (root._namedCharge >= 0 && _entries.count > 0) root._queueVolumeUpdate()
+    // beside a headset's name a bare 45% reads as its charge, so the charge is named
+    function deviceLine(name: string, charge: int, level: string): string {
+        return name + (charge >= 0 ? " · battery " + charge + "%" : "") + " · " + level
+    }
+
     function _updateVolume(): void {
         _volumeUpdateQueued = false
         // an output that went away reads as volume 0, which is not the user muting anything
@@ -332,7 +342,8 @@ Singleton {
         const effectiveMuted = Audio.muted
         const level = effectiveMuted ? "Muted" : Audio.label
         const lbl = root._showDeviceName && Audio.sinkName
-            ? (!effectiveMuted && root._pausedNote ? `Paused · ${Audio.sinkName}` : `${Audio.sinkName} · ${level}`)
+            ? (!effectiveMuted && root._pausedNote ? `Paused · ${Audio.sinkName}`
+                : root.deviceLine(Audio.sinkName, root._namedCharge, level))
             : level
         root.show("volume", Audio.icon, Audio.uiVolume, lbl, effectiveMuted)
     }

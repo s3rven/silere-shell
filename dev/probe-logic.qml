@@ -1809,7 +1809,9 @@ ShellRoot {
                 OsdBarState._upsertEntry(kind, "V", 0.45, prefix + "Muted", true, Theme.accent)
                 root._check(widget._labelWidth === unmuted && unmuted % 4 === 0
                         && OsdBarState.levelPrefix(prefix + "Muted") === prefix
-                        && OsdBarState.levelPrefix("Paused · Speakers") === "",
+                        && OsdBarState.levelPrefix("Paused · Speakers") === ""
+                        && OsdBarState.levelPrefix(OsdBarState.deviceLine("Lab Buds", 80, "45%")) === "Lab Buds · battery 80% · "
+                        && OsdBarState.deviceLine("Speakers", -1, "Muted") === "Speakers · Muted",
                     "muting a named output keeps the integrated OSD's track and level in place: " + prefix.trim())
             }
             const text = root._findTrayNode(widget, item => item.elide === Text.ElideMiddle)
