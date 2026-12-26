@@ -53,6 +53,7 @@ settings file carries its own `__version` and migrates separately.
   on a grey day with an event shows its events as the month turns.
 - Settings search no longer puts a row that is folded away first: "temperature" and "low battery" opened Bar and its line.
 - The keyboard goes on from the page a settings search opened, and from a look just named.
+- Thickness shows the bar's size under the Docked and Glass looks, where no choice was lit.
 
 ## Releases
 

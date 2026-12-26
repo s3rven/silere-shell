@@ -31,11 +31,14 @@ Column {
             // at a large interface size the widget row needs the Normal height anyway, and Compact drew the same bar
             readonly property bool _compactFits: Metrics.barRowHeight + 4 < 36
             currentValue: _compactFits ? ShellSettings.barHeight : Math.max(36, ShellSettings.barHeight)
-            model: [
+            readonly property var _sizes: [
                 { value: 28, label: "Compact" },
                 { value: 36, label: "Normal"  },
                 { value: 44, label: Metrics.barVertical ? "Wide" : "Tall" }
             ].filter(o => o.value !== 28 || _compactFits)
+            // a look, such as Docked, or `silere set` can sit between them: without a chip of its own none was lit
+            model: _sizes.some(o => o.value === currentValue) ? _sizes
+                : _sizes.concat([{ value: currentValue, label: currentValue + "px" }]).sort((a, b) => a.value - b.value)
         }
         // docked pins the bar's own corners to zero; the hover capsule and OSD pill still take
         // this radius, and they round at half a row rather than half the bar
