@@ -148,6 +148,27 @@ Singleton {
         return out.length === slots ? out : []
     }
 
+    // the first hour of the next twelve that turns wet from dry, or dry from wet; null when none does. WMO codes from 51
+    // up are all rain, snow or storm
+    function nextChange(code: int, hours): var {
+        const turn = hours.find(h => (h.code >= 51) !== (code >= 51))
+        return !turn ? null : { at: turn.at, hour: turn.hour, wet: turn.code >= 51,
+            word: root.wetWord(turn.code >= 51 ? turn.code : code) }
+    }
+    function wetWord(code: int): string {
+        return code >= 95 ? "Thunderstorm" : [56, 57, 66, 67].indexOf(code) >= 0 ? "Freezing rain"
+            : code >= 85 || (code >= 71 && code <= 77) ? "Snow" : "Rain"
+    }
+    property var _change: null
+    readonly property bool _turnsWet: root._change?.wet ?? false
+    // "Rain from 15:00" or "Rain until 17:00", empty when the sky stays as it is
+    readonly property string turn: !root._change || root.failed || root._change.at <= DateTime.minuteSample.getTime() ? ""
+        : root._change.word + (root._turnsWet ? " from " : " until ") + root.hourLabel(root._change.hour, ShellSettings.clock12h)
+    // the calendar's line, the shorter one for where the longer does not fit
+    readonly property string shortLine: root.turn || root.condition
+    readonly property string longLine: root.turn.length > 0 && root._turnsWet ? root.condition + " · " + root.turn
+        : root.shortLine + (root.place.length > 0 ? " · " + root.place : "")
+
     // day 0 is today, already the high and low above, so the days start tomorrow; all or nothing, as the hours
     function parseDays(data, slots: int): var {
         const d = data?.daily
@@ -255,6 +276,7 @@ Singleton {
             root.isDay = reading.isDay
             root.hours = root.parseHours(data, root.hourStep, root.hourSlots)
             root.days = root.parseDays(data, root.daySlots)
+            root._change = root.nextChange(reading.code, root.parseHours(data, 1, root.hourStep * root.hourSlots))
             root._readingFahrenheit = fahrenheit
             root.place = place.name
             root._fetchedFor = key

@@ -808,7 +808,7 @@ FittedPopupWindow {
                 Accessible.role: _weather.retry ? Accessible.Button : Accessible.StaticText
                 Accessible.name: !_weather.shown ? ""
                     : Weather.hasData ? "Weather in " + Weather.place + ", " + Weather.temperature
-                        + Weather.unit + ", " + Weather.condition + ", high " + Weather.high
+                        + Weather.unit + ", " + Weather.condition + (Weather.turn.length > 0 ? ", " + Weather.turn : "") + ", high " + Weather.high
                         + ", low " + Weather.low + (Weather.failed
                             ? ". Previous reading. " + (Weather.loading ? "Updating" : Weather.failure + ". Retry") : "")
                         + (_weather.forecast ? ". Later, " + Weather.upcomingHours.map(h => Weather.hourLabel(h.hour, ShellSettings.clock12h)
@@ -881,8 +881,7 @@ FittedPopupWindow {
                             text: Weather.loading && Weather.failed ? "Updating…"
                                 : Weather.hasData && Weather.failed ? Weather.ageText(DateTime.minuteSample.getTime()) + " · Retry"
                                 : Weather.hasData
-                                ? (Weather.place.length > 0 && _withPlace.advanceWidth <= _weatherText.width
-                                    ? _withPlace.text : Weather.condition)
+                                ? (_longLine.advanceWidth <= _weatherText.width ? Weather.longLine : Weather.shortLine)
                                 : Weather.failure
                             color: _weatherH.hovered ? Theme.withAlpha(Theme.text, 0.92)
                                 : Weather.failed && !Weather.loading ? Theme.warning
@@ -891,9 +890,9 @@ FittedPopupWindow {
                             elide: Text.ElideRight
                             ColorFade on color {}
                             TextMetrics {
-                                id: _withPlace
+                                id: _longLine
                                 font: _weatherText.font
-                                text: Weather.condition + " · " + Weather.place
+                                text: Weather.longLine
                             }
                         }
                     }

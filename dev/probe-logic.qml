@@ -4740,6 +4740,13 @@ ShellRoot {
             "the forecast takes four slots three hours apart, counted from the current hour")
         const holed = hourly(13)
         holed.hourly.weather_code[6] = 100
+        const sky = codes => codes.map((code, i) => ({ at: i, hour: 13 + i, code: code }))
+        const turnOf = (code, codes) => { const t = Weather.nextChange(code, sky(codes)); return t ? [t.word, t.wet, t.hour].join() : "none" }
+        root._check(turnOf(3, [3, 3, 61, 0]) === "Rain,true,15" && turnOf(61, [80, 63, 3, 61]) === "Rain,false,15"
+                && turnOf(0, [2, 45, 95]) === "Thunderstorm,true,15" && turnOf(73, [75, 1]) === "Snow,false,14"
+                && turnOf(1, [66]) === "Freezing rain,true,13" && turnOf(3, [0, 1, 2]) === "none" && turnOf(61, [61, 80]) === "none"
+                && Weather.nextChange(3, []) === null && Weather.parseHours(hourly(13), 1, 12).length === 12,
+            "the forecast names the hour the rain starts, or the one it stops, and nothing when the sky stays as it is")
         root._check(Weather.parseHours(hourly(10), 3, 4).length === 0 && Weather.parseHours(holed, 3, 4).length === 0
                 && Weather.parseHours({ hourly: { time: "x" } }, 3, 4).length === 0 && Weather.parseHours(null, 3, 4).length === 0,
             "a short or malformed hourly answer shows no forecast rather than one with a hole")
