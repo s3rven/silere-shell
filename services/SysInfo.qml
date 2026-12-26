@@ -104,7 +104,10 @@ Singleton {
         if (_listProc.running || !root._listWanted) return
         // the page size first: 16 KiB on some ARM laptops, so rss pages are not always 4 KiB
         _listProc.exec(["sh", "-c", "getconf PAGESIZE 2>/dev/null || echo 4096; cat /proc/stat /proc/[0-9]*/stat 2>/dev/null; "
-            + "exec grep -s '' /proc/[0-9]*/statm"])
+            + "grep -s '' /proc/[0-9]*/statm; "
+            // the first words of what each interpreter runs, which is the program a person knows
+            + "f=$(grep -lsE '" + root._interpreters.source + "' /proc/[0-9]*/comm | sed 's/comm$/cmdline/'); "
+            + "[ -z \"$f\" ] || grep -saHzm8 '' $f | tr '\\0\\n' '\\n '"])
     }
     BoundedProcess {
         id: _listProc
@@ -187,12 +190,21 @@ Singleton {
         // left behind by a crash, they belong to the session's systemd, which runs no browser
         return processes[at] && processes[at].name !== "systemd" ? at : id
     }
-    // apps that share a runtime share its process name too: one row for all of them wore one app's name, and End on it
-    // ended every other app with it. Each tree is an app of its own
+    // programs that share a runtime share its process name too: one row for all of them wore one's name, and End on it
+    // ended every other with it. Each tree is a program of its own
     readonly property var _runtimes: /^(electron[0-9]*|java)$/
+    readonly property var _interpreters: /^(node|nodejs|bun|deno|python[0-9.]*|ruby|perl|php)(-MainThread)?$/
+    function programTitle(process): string {
+        return process?.cmdline ? root.commandName(process.cmdline, process.name) : process?.name ?? ""
+    }
     function appRootOf(processes, id: string): string {
         let at = id
-        for (let depth = 0; depth < 32 && processes[processes[at].ppid]?.name === processes[id].name; depth++) at = processes[at].ppid
+        for (let depth = 0; depth < 32 && processes[processes[at].ppid]?.name === processes[id].name; depth++) {
+            // a script that starts another is not that other; a worker with no script of its own belongs to its parent
+            const runs = root.programTitle(processes[at])
+            if (runs !== processes[at].name && runs !== root.programTitle(processes[processes[at].ppid])) break
+            at = processes[at].ppid
+        }
         return at
     }
     // a program's processes sum into one row under the name they share, a browser's tabs into the browser's
@@ -211,7 +223,7 @@ Singleton {
             if (memKb <= 0 && cpu <= 0) continue
             const main = root.programOf(next.processes, id)
             const name = next.processes[main].name
-            const app = root._runtimes.test(name) ? root.appRootOf(next.processes, main) : ""
+            const app = root._runtimes.test(name) || root._interpreters.test(name) ? root.appRootOf(next.processes, main) : ""
             const key = id === self ? "\u0000self" : name + app
             const g = groups[key] ?? (groups[key] = { key: key, name: id === self ? "Silere" : name, self: id === self,
                 pid: Number(app || main), pids: [], cpu: span > 0 ? 0 : -1, memKb: 0, count: 0 })
@@ -251,7 +263,7 @@ Singleton {
             ownerId = ""
             const owner = app.length > 0 || g.self ? "" : ownerOf(g.pid)
             // the icon of the app it is, or runs under
-            return { key: g.key, name: app.length > 0 ? app : SafeText.singleLineText(g.name, 32), owner: owner,
+            return { key: g.key, name: app.length > 0 ? app : SafeText.singleLineText(root.programTitle(processes?.[g.pid]) || g.name, 32), owner: owner,
                 cpu: g.cpu, memKb: g.memKb, count: g.count, pids: g.pids, endable: !g.self && !root.keepsSession(g.name),
                 appId: app.length > 0 ? appId : owner.length > 0 ? ownerId : "" }
         })
@@ -590,6 +602,11 @@ Singleton {
                 if (processes[held[1]]) processes[held[1]].rss -= Number(held[2])
                 continue
             }
+            const word = /^\/proc\/([0-9]+)\/cmdline:(.*)$/.exec(line)
+            if (word) {
+                if (processes[word[1]]) processes[word[1]].cmdline = (processes[word[1]].cmdline ?? "") + word[2] + "\u0000"
+                continue
+            }
             const open = line.indexOf(" (")
             const close = line.lastIndexOf(") ")
             if (open <= 0 || close < open) continue
@@ -650,7 +667,9 @@ Singleton {
         const interpreter = /^(node|nodejs|bun|deno|python[0-9.]*|ruby|perl|php|bash|sh)$/
         // a login shell's argv[0] is its name after a dash: as an interpreter's own, "-bash" was shown as the name
         let name = base(argv[0]).replace(/^-/, "")
-        if (interpreter.test(name) && argv.length > 1 && !argv[1].startsWith("-")) name = base(argv[1])
+        // past its options, to the script or the module it runs; code handed over on the line has no name
+        const at = argv.findIndex((arg, i) => i > 0 && !arg.startsWith("-"))
+        if (interpreter.test(name) && at > 0 && !/^(-c|-e|-p|--eval|--print)$/.test(argv[at - 1])) name = base(argv[at])
         if (name.length === 0 || name === comm) return comm
         // wine names a Windows program's process after its main thread ("Main"), so the .exe its command line runs wins
         const cut = comm.length >= 15 || name.startsWith(comm) || interpreter.test(comm) || /\.exe$/i.test(name)

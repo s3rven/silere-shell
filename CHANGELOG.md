@@ -93,6 +93,8 @@ settings file carries its own `__version` and migrates separately.
   less and offered to start it, and passed over a Hyprland or niri config it found.
 - `silere doctor`, `run` and `restart` give the command that installs or updates Quickshell on your distribution.
 - The last row of the Wi-Fi list reads "Network settings": Quick Actions, which is narrower, cut its longer name off.
+- Node, Python, Ruby and similar programs each have their own row in the process list, named after what they run: "vite",
+  not "node-MainThread". They shared one, and End closed them all.
 
 ## Releases
 

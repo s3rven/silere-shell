@@ -3915,7 +3915,9 @@ ShellRoot {
                 && SysInfo.commandName("/opt/zen-browser-bin/zen-bin -contentproc -isForBrowser" + nul, "Isolated Web Co") === "zen-bin"
                 && SysInfo.commandName("/usr/lib/xdg-desktop-portal-hyprland" + nul, "xdg-desktop-por") === "xdg-desktop-portal-hyprland"
                 && SysInfo.commandName("/usr/bin/bash" + nul + "/home/u/build.sh" + nul, "bash") === "build.sh"
-                && SysInfo.commandName("/usr/bin/python3" + nul + "-m" + nul + "http.server" + nul, "python3") === "python3"
+                && SysInfo.commandName("/usr/bin/python3" + nul + "-m" + nul + "http.server" + nul, "python3") === "http.server"
+                && SysInfo.commandName("python3" + nul + "-c" + nul + "import time" + nul, "python3") === "python3"
+                && SysInfo.commandName("node" + nul + "--inspect" + nul + "/app/server.js" + nul, "node-MainThread") === "server.js"
                 && SysInfo.commandName("Z:\\games\\SomeGame\\Bin64\\SomeLongGame.x64.exe" + nul, "SomeLongGame.x6")
                     === "SomeLongGame.x64.exe"
                 && SysInfo.commandName("/opt/wine/drive_c/App/App.exe" + nul + "-flag" + nul, "Main") === "App.exe"
@@ -16201,6 +16203,13 @@ ShellRoot {
                         === "60+61+62:141,70+71:95,72:3,80:7,81:8"
                     && new Set(shared.map(g => g.key)).size === 5 && shared.every(g => g.pid === g.pids[0]),
                 "two apps on one Electron or Java runtime are two rows, so ending one leaves the other")
+            const stat = (pid, ppid, name) => `${pid} (${name}) S ${ppid} 1 1 0 -1 0 0 0 0 0 5 5 0 0 20 0 1 0 ${pid} 0 900 1`
+            const scripts = SysInfo.processSample(["cpu  10 0 10 100 0 0 0 0", "cpu0 10 0 10 100 0 0 0 0", stat(90, 1, "node-MainThread"),
+                stat(91, 90, "node-MainThread"), stat(92, 90, "node-MainThread"), stat(93, 92, "node-MainThread"), "/proc/90/cmdline:node", "/proc/90/cmdline:/app/.bin/vite",
+                "/proc/92/cmdline:/usr/bin/node", "/proc/92/cmdline:--inspect", "/proc/92/cmdline:lint server.js", "/proc/93/cmdline:node", "/proc/93/cmdline:lint server.js"].join("\n"))
+            const scriptRows = SysInfo.topGroups(SysInfo.processGroups(null, scripts, 1), "memKb", 5, scripts)
+            root._check(scriptRows.map(row => row.name + ":" + row.pids.join("+")).sort().join() === "lint server.js:92+93,vite:90+91",
+                "two programs on one interpreter are two rows, each with its own workers and named after what it runs")
             const session = SysInfo.topGroups([{ key: "niri", name: "niri", self: false, pid: 3, pids: [3], cpu: 0, memKb: 9,
                 count: 1 }], "memKb", 5, null)
             const webRow = byMemory.find(g => g.name === "web")
