@@ -7,6 +7,7 @@ import Quickshell.Io
 import "../config"
 import "SettingsMigrations.js" as SettingsMigrations
 import "SettingsTree.js" as SettingsTree
+import "TimeZonePlace.js" as TimeZonePlace
 
 Singleton {
     id: root
@@ -43,6 +44,8 @@ Singleton {
     property bool   weatherEnabled:      false
     property bool   clockShowWeather:    false
     property string weatherUnit:         "auto"
+    // a city picked in place of the time zone's own; it says where this computer is, so an export leaves it out
+    property string weatherPlace:        ""
     property bool   showWindowTitle:     false
     property bool   showWindowTitleApp:  false
     property bool   showWindowTitleIcon: false
@@ -440,6 +443,7 @@ Singleton {
         { k: "calendarWeekNumbers", t: "bool", sec: "clock", l: "Week numbers" },
         { k: "weatherEnabled",      t: "bool", sec: "clock", l: "Weather" },
         { k: "clockShowWeather",    t: "bool", sec: "clock", l: "Show on bar" },
+        { k: "weatherPlace",        t: "re",   re: TimeZonePlace.chosenPattern, sec: "clock", l: "Place", scope: "machine" },
         { k: "weatherUnit",         t: "enum", vals: ["auto", "c", "f"], sec: "clock", l: "Units" },
         { k: "showWindowTitle",     t: "bool", sec: "widgets", l: "Window title" },
         { k: "showWindowTitleApp",  t: "bool", sec: "widgets", l: "App name" },
@@ -864,7 +868,7 @@ Singleton {
         ],
         clock: [
             { master: "clockShowDate", hides: ["compactDate"] },
-            { master: "weatherEnabled", hides: ["clockShowWeather", "weatherUnit"] }
+            { master: "weatherEnabled", hides: ["weatherPlace", "clockShowWeather", "weatherUnit"] }
         ],
         widgets: [
             { master: "networkTrafficStats", hides: ["networkSpeedInline"] }

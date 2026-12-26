@@ -23,6 +23,8 @@ settings file carries its own `__version` and migrates separately.
 - Quick Actions names the Wi-Fi network and the Bluetooth device you are on, and the arrow beside each opens its list in
   place.
 - The calendar says when rain, snow or a storm starts or stops within twelve hours, such as "Rain from 15:00".
+- Weather can follow a city you pick, under Settings › Clock, instead of your time zone's main one. Automatic Night Light
+  and Home's sunrise and sunset follow it too.
 
 ### Changed
 

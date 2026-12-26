@@ -100,6 +100,13 @@ Column {
         }
         CollapsibleSection {
             expanded: ShellSettings.weatherEnabled
+            Loader {
+                // off leaves the Weather service uncreated
+                active: ShellSettings.weatherEnabled
+                width: parent.width
+                height: item ? item.implicitHeight : 0
+                sourceComponent: PlacePicker {}
+            }
             ToggleRow {
                 glyph: "󰖕"; label: "Show on bar"
                 description: "Beside the clock, refreshed every 30 min"

@@ -21,7 +21,7 @@ no network listener, and no privileged helper. What's in scope:
   command and the bundled font).
 - The installer and updater scripts under `scripts/`.
 - Responses to the optional weather lookup, which is off by default and asks Open-Meteo
-  over HTTPS only when the calendar opens.
+  over HTTPS for a forecast, and for a city when you search for one in Settings.
 
 Out of scope: Quickshell, the compositor, and anything requiring an attacker who
 already runs code as the user. That includes a program that plants a named pipe or

@@ -6,6 +6,7 @@ internal SettingsSearch SettingsSearch.qml
 internal LookActions LookActions.qml
 internal LockCommandEditor LockCommandEditor.qml
 internal CommandEditor CommandEditor.qml
+internal PlacePicker PlacePicker.qml
 internal DraggableWidgetList DraggableWidgetList.qml
 internal SettingsClockSection SettingsClockSection.qml
 internal SettingsDevicesSection SettingsDevicesSection.qml

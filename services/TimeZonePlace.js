@@ -45,6 +45,17 @@ function placeName(zone) {
     return parts[parts.length - 1].replace(/_/g, " ")
 }
 
+// a city picked in Settings, "Hamburg, Germany|DE|53.55|9.99": its label, country and coordinates
+var chosenPattern = /^$|^[^\u0000-\u001F\u007F|]{1,80}\|[A-Z]{0,2}\|-?\d{1,2}\.\d{2}\|-?\d{1,3}\.\d{2}$/
+function chosen(text) {
+    var value = String(text || "")
+    if (value.length === 0 || !chosenPattern.test(value)) return null
+    var fields = value.split("|")
+    var lat = Number(fields[2]), lon = Number(fields[3])
+    if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null
+    return { label: fields[0], name: fields[0].split(",")[0], country: fields[1], lat: lat, lon: lon, zone: value }
+}
+
 // split one line of the script's output
 function parseLine(text) {
     var fields = String(text || "").trim().split("\t")

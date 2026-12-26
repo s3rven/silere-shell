@@ -4729,6 +4729,34 @@ ShellRoot {
             "requests send rounded coordinates over https")
         root._check(Weather.forecastUrl(1, 2, false).indexOf("&hourly=temperature_2m,weather_code,is_day&forecast_hours=13") > 0,
             "the calendar's later-today forecast arrives in the same request as today's reading")
+        // a city picked in Settings
+        const found = Weather.parsePlaces({ results: [
+            { name: "Hamburg", country: "Germany", country_code: "DE", latitude: 53.55073, longitude: 9.99302, admin1: "Hamburg" },
+            { name: "Springfield", country: "United States", country_code: "US", latitude: 37.21533, longitude: -93.29824, admin1: "Missouri" },
+            { name: "Springfield", country: "United States", country_code: "US", latitude: 39.80172, longitude: -89.64371, admin1: "Illinois" },
+            { name: "Broken|Name", country: "X", country_code: "XX", latitude: 1, longitude: 2 }, { name: "Nowhere" }, null] })
+        root._check(found.map(f => f.label).join(" / ") === "Hamburg, Germany / Springfield, Missouri, United States / "
+                    + "Springfield, Illinois, United States / Broken Name, X"
+                && found[0].value === "Hamburg, Germany|DE|53.55|9.99" && found[1].value.endsWith("|US|37.22|-93.30")
+                && Weather.parsePlaces(null).length === 0 && Weather.parsePlaces({ results: "x" }).length === 0
+                && Weather.searchUrl(" São Paulo, Brazil").endsWith("&name=S%C3%A3o%20Paulo"),
+            "a searched city is named with its region only where two would read the same, and nothing malformed is offered")
+        const placeSettingWas = ShellSettings.weatherPlace
+        const weatherWas = ShellSettings.weatherEnabled
+        ShellSettings.weatherEnabled = false
+        ShellSettings.weatherPlace = found[0].value
+        const zoneLat = NightLight._geoResolved ? NightLight._autoLat : 45
+        root._check(Weather.chosen?.name === "Hamburg" && Weather.chosen.country === "DE" && !Weather.hasData
+                && !Weather.forgetMovedPlace(12345) && Math.abs(NightLight._useLat - 53.55) < 0.001 && NightLight._useLon === 9.99
+                && ShellSettings._exportText().indexOf("weatherPlace") < 0,
+            "a picked city stands in for the time zone's, for the sun too, and an export leaves it out")
+        ShellSettings.weatherPlace = ""
+        root._check(Weather.chosen === null && NightLight._useLat === zoneLat
+                && !ShellSettings._coerced(ShellSettings.schemaFor("weatherPlace"), "Hamburg").ok
+                && ShellSettings._coerced(ShellSettings.schemaFor("weatherPlace"), "Oslo, Norway|NO|59.91|10.75").ok,
+            "an empty place follows the time zone again, and a hand-written one without coordinates is refused")
+        ShellSettings.weatherPlace = placeSettingWas
+        ShellSettings.weatherEnabled = weatherWas
         const hourly = n => ({ hourly: {
             time: Array.from({ length: n }, (_, i) => "2026-11-21T" + String((18 + i) % 24).padStart(2, "0") + ":00"),
             temperature_2m: Array.from({ length: n }, (_, i) => 4.4 - i * 0.5),

@@ -45,9 +45,9 @@ Singleton {
     property real _triedAt: 0
     property string _fetchedFor: ""
     property bool _readingFahrenheit: false
-    // the time zone's principal city, resolved again when a forecast needs refreshing
+    // the city picked in Settings, or the time zone's principal one, resolved again when a forecast needs refreshing
+    readonly property var chosen: TimeZonePlace.chosen(ShellSettings.weatherPlace)
     property var _place: null
-    property var _xhr: null
     property bool _discardLookup: false
 
     // WMO codes: https://open-meteo.com/en/docs#weathervariables
@@ -218,7 +218,7 @@ Singleton {
 
     // a time zone change while the shell runs moves the place, and the old city's forecast is no answer
     function forgetMovedPlace(nowOffset: int): bool {
-        if (!root._place || root._place.offset === nowOffset) return false
+        if (!root._place || root.chosen || root._place.offset === nowOffset) return false
         root._place = null
         root._fetchedAt = 0
         return true
@@ -235,7 +235,9 @@ Singleton {
 
     function _startLookup(): void {
         if (!root.enabled || !root.loading || root._discardLookup || _zoneProc.running) return
-        _zoneProc.running = true
+        if (!root.chosen) { _zoneProc.running = true; return }
+        root._usePlace(root.chosen, new Date().getTimezoneOffset())
+        root._fetchForecast()
     }
 
     function _fail(reason: string): void {
@@ -244,29 +246,87 @@ Singleton {
         root.failure = reason
     }
 
-    function _get(url: string, done): void {
-        const xhr = new XMLHttpRequest()
-        root._xhr = xhr
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE || root._xhr !== xhr) return
-            root._xhr = null
-            _deadline.stop()
-            let data = null
-            if (xhr.status === 200 && xhr.responseText.length <= root.maxResponseChars) {
-                try { data = JSON.parse(xhr.responseText) } catch (e) { data = null }
-            }
-            done(data)
+    // one request at a time, a later one in place of the earlier; anything but a whole answer in time comes back null
+    component JsonRequest: Timer {
+        id: _request
+        property var _xhr: null
+        property var _done: null
+        interval: root.timeoutMs
+        onTriggered: {
+            const done = _request._done
+            _request.cancel()
+            done(null)
         }
-        xhr.open("GET", url)
-        xhr.send()
-        _deadline.restart()
+        function cancel(): void {
+            const xhr = _request._xhr
+            _request._xhr = null
+            _request.stop()
+            if (xhr) xhr.abort()
+        }
+        function get(url: string, done): void {
+            _request.cancel()
+            const xhr = new XMLHttpRequest()
+            _request._xhr = xhr
+            _request._done = done
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState !== XMLHttpRequest.DONE || _request._xhr !== xhr) return
+                _request._xhr = null
+                _request.stop()
+                let data = null
+                if (xhr.status === 200 && xhr.responseText.length <= root.maxResponseChars) {
+                    try { data = JSON.parse(xhr.responseText) } catch (e) { data = null }
+                }
+                done(data)
+            }
+            xhr.open("GET", url)
+            xhr.send()
+            _request.restart()
+        }
+    }
+    JsonRequest { id: _forecast }
+
+    // Settings' search for a city, asked once per Enter
+    JsonRequest { id: _placeSearch }
+    readonly property bool searching: _placeSearch.running
+    property string searchNote: ""
+    property var found: []
+    function searchUrl(name: string): string {
+        // the lookup knows names, not "Hamburg, Germany"
+        return "https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name=" + encodeURIComponent(name.split(",")[0].trim())
+    }
+    function search(name: string): void {
+        root.found = []
+        root.searchNote = ""
+        _placeSearch.get(root.searchUrl(name), data => {
+            root.found = root.parsePlaces(data)
+            root.searchNote = !data ? "Can't reach Open-Meteo" : root.found.length === 0 ? "No place by that name" : ""
+        })
+    }
+    function forgetSearch(): void {
+        _placeSearch.cancel()
+        root.found = []
+        root.searchNote = ""
+    }
+    // { label, value } each: the region only where two results would read the same, and the value as Settings keeps it
+    function parsePlaces(data): var {
+        const rows = (Array.isArray(data?.results) ? data.results : []).filter(r => r && typeof r.name === "string"
+            && typeof r.latitude === "number" && typeof r.longitude === "number")
+        const word = text => SafeText.singleLineText(String(text ?? "").replace(/\|/g, " "), 40)
+        const out = []
+        for (const r of rows) {
+            const twin = rows.some(o => o !== r && o.name === r.name && o.country_code === r.country_code)
+            const label = [word(r.name), twin ? word(r.admin1) : "", word(r.country)].filter(s => s.length > 0).join(", ").slice(0, 80)
+            const value = [label, String(r.country_code ?? ""), r.latitude.toFixed(2), r.longitude.toFixed(2)].join("|")
+            if (TimeZonePlace.chosen(value) && !out.some(o => o.label === label)) out.push({ label: label, value: value })
+        }
+        return out
     }
 
     function _fetchForecast(): void {
         const place = root._place
         const key = root._key(Date.now())
         const fahrenheit = root.fahrenheit
-        root._get(root.forecastUrl(place.lat, place.lon, fahrenheit), data => {
+        _forecast.get(root.forecastUrl(place.lat, place.lon, fahrenheit), data => {
             const reading = root.parseForecast(data)
             if (!reading) { root._fail("Can't reach Open-Meteo"); return }
             root.temperature = reading.temperature
@@ -289,24 +349,13 @@ Singleton {
         })
     }
 
-    Timer {
-        id: _deadline
-        interval: root.timeoutMs
-        onTriggered: {
-            const xhr = root._xhr
-            root._xhr = null
-            if (xhr) xhr.abort()
-            root._fail("Can't reach Open-Meteo")
-        }
-    }
-
     function _usePlace(found, offset: int): void {
         // two cities can share an offset, including after a move that never changed the clock
         const previous = root._place
         if (previous && (previous.zone !== found.zone || previous.lat !== found.lat
                 || previous.lon !== found.lon)) root._fetchedAt = 0
         root._place = { lat: found.lat, lon: found.lon, country: found.country,
-            name: TimeZonePlace.placeName(found.zone), zone: found.zone, offset: offset }
+            name: found.name ?? TimeZonePlace.placeName(found.zone), zone: found.zone, offset: offset }
     }
 
     readonly property BoundedProcess _zoneLookup: BoundedProcess {
@@ -356,6 +405,13 @@ Singleton {
     function _askIfWatched(): void {
         if (_barRefresh.running || CalendarState.open || MenuState.homeActive) root.request(false)
     }
+    // the reading on show is another city's; one on its way is too
+    onChosenChanged: {
+        root._reset()
+        root._place = null
+        root.place = root.chosen?.name ?? ""
+        if (root.enabled) root._askIfWatched()
+    }
     onFahrenheitChanged: if (root.hasData) root._askIfWatched()
     Connections {
         target: Network
@@ -371,12 +427,12 @@ Singleton {
         else if (CalendarState.open) root.request(false)
     }
     // first referenced by the calendar's row, which can appear while the calendar is already open
-    Component.onCompleted: if (root.enabled && CalendarState.open) root.request(false)
+    Component.onCompleted: {
+        root.place = root.chosen?.name ?? ""
+        if (root.enabled && CalendarState.open) root.request(false)
+    }
     function _reset(): void {
-        const xhr = root._xhr
-        root._xhr = null
-        _deadline.stop()
-        if (xhr) xhr.abort()
+        _forecast.cancel()
         root.loading = false
         root.failed = false
         root.failure = ""
@@ -384,6 +440,7 @@ Singleton {
         root._fetchedFor = ""
         root.hours = []
         root.days = []
+        root._change = null
         if (_zoneProc.running) {
             root._discardLookup = true
             _zoneProc.running = false
