@@ -449,6 +449,7 @@ Singleton {
         if (root._scanRequests.active) {
             root.errorAddr = root._pendingAddr
             root.errorKind = root._pendingKind
+            root._askReason(root._pendingDevice)
         } else {
             const name = SafeText.singleLineText(root._pendingDevice?.name || "the device", 128)
             SystemAlerts.send((root._pendingKind === "pair" ? "Could not pair " : "Could not connect to ") + name,
@@ -456,6 +457,43 @@ Singleton {
         }
         root._endAttempt()
     }
+
+    // Quickshell logs BlueZ's reason for a refused connect and keeps it from QML, so a paired device that failed is asked
+    // once more through busctl, which prints it. "key" is a device that forgot this computer, as headphones do once
+    // they pair with the other system on it: only pairing again helps
+    function _askReason(device): void {
+        if (root.errorKind !== "connect" || !device || !device.paired
+                || !SystemTools.hasBusctl || !SystemTools.writesDevices) return
+        _reason.address = root.errorAddr
+        _reason.exec(["busctl", "--system", "--timeout=15", "call", "org.bluez", device.dbusPath, "org.bluez.Device1", "Connect"])
+    }
+    function _reasonRead(address: string, reply: string): void {
+        if (root.errorAddr === address && root.errorKind === "connect" && /connection-key-missing/.test(reply)) root.errorKind = "key"
+    }
+    BoundedProcess {
+        id: _reason
+        property string address: ""
+        timeoutMs: 20000
+        stderr: StdioCollector { id: _reasonOut }
+        onExited: root._reasonRead(_reason.address, _reasonOut.text)
+    }
+
+    // the dead key goes first, and BlueZ drops the device with it: pair once the open list's scan finds it anew
+    property var _forgotten: null
+    function pairAgain(address: string): void {
+        root._act(address, d => {
+            root.forgetDevice(address)
+            root._forgotten = d
+            root.errorAddr = address
+            root.errorKind = "again"
+        })
+    }
+    readonly property bool _foundAgain: {
+        const d = root.errorKind === "again" ? root._deviceAt(root.errorAddr) : null
+        return !!d && d !== root._forgotten && !d.paired
+    }
+    on_FoundAgainChanged: if (root._foundAgain) Qt.callLater(root._pairFound)
+    function _pairFound(): void { if (root._foundAgain) root.pairDevice(root.errorAddr) }
 
     function _beginAttempt(address: string, kind: string): void {
         root._armPairable(kind === "pair" ? root.adapter : null)

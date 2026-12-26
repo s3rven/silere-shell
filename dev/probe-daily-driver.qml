@@ -22,6 +22,7 @@ Scope {
     Component {
         id: radioFactory
         QtObject {
+            property bool pairable: true
             property string adapterId: "hci0"
             property string name: "Fixture radio"
             property int state: Bt.BluetoothAdapterState.Blocked
@@ -43,6 +44,9 @@ Scope {
             property int state: Bt.BluetoothDeviceState.Disconnected
             property bool batteryAvailable: false
             property real battery: 0
+            property var asked: []
+            function forget(): void { asked = asked.concat(["forget"]) }
+            function pair(): void { asked = asked.concat(["pair"]) }
         }
     }
 
@@ -1072,6 +1076,30 @@ Scope {
         headset.paired = true
         root.waitFor(() => pairHeld && bt.errorAddr === "",
             "a failed pairing stays marked through a connection and clears once another tool pairs the device")
+
+        // the device forgot this computer: only BlueZ's reason tells that from one out of range
+        headset.connected = false
+        bt.errorAddr = headset.address
+        bt.errorKind = "connect"
+        bt._reasonRead(headset.address, "Call failed: br-connection-page-timeout")
+        const outOfRange = bt.errorKind
+        bt._reasonRead("another", "Call failed: br-connection-key-missing")
+        const otherDevice = bt.errorKind
+        bt._reasonRead(headset.address, "Call failed: br-connection-key-missing")
+        root.check(outOfRange === "connect" && otherDevice === "connect" && bt.errorKind === "key",
+            "a device that lost its pairing key is told apart from one that did not answer")
+        const anew = btDeviceFactory.createObject(root)
+        bt.pairAgain(headset.address)
+        // BlueZ can call the old entry unpaired before it drops it
+        headset.paired = false
+        input.wait(60)
+        const waited = headset.asked.join() === "forget" && bt.errorKind === "again"
+        radio.devices = { values: [] }
+        input.wait(60)
+        radio.devices = { values: [anew] }
+        root.waitFor(() => waited && anew.asked.join() === "pair" && headset.asked.join() === "forget" && bt._pendingKind === "pair",
+            "pairing again forgets the old key and pairs the device once the scan finds it anew")
+        anew.destroy()
         bt.destroy()
         radio.destroy()
         headset.destroy()

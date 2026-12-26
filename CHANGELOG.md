@@ -11,6 +11,12 @@ settings file carries its own `__version` and migrates separately.
 
 ## [Unreleased]
 
+### Added
+
+- A Bluetooth device that forgot this computer, as headphones do after pairing with another system on it, says "Pair
+  again" instead of "Failed". Put it in pairing mode and click it: Silere drops the old key, finds it and pairs. Needs
+  `busctl`.
+
 ### Changed
 
 - Settings is one list of 12 pages instead of 16 in folding groups. Bar holds what Layout, Underline and Spacing did;

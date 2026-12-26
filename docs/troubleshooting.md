@@ -258,6 +258,12 @@ needed": type it once, and it is saved with the network.
 Pairing with a PIN or a confirmation needs a separate Bluetooth agent. Start `blueman-applet` or `bt-agent` in
 your session, then pair again.
 
+### Headphones need pairing again after booting another system
+
+Two systems on one computer share its Bluetooth address, and headphones keep one key for it, so pairing with one system
+drops the other. The device then says "Pair again": put it in pairing mode and click it. To stop it for good, give both
+systems the same key. BlueZ keeps its own under `/var/lib/bluetooth`.
+
 ### Headphones do not reconnect when switched on
 
 BlueZ refuses a device that reconnects by itself unless it is trusted. Silere trusts a paired device the first

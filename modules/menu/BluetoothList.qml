@@ -115,7 +115,7 @@ Item {
                     : _row._busy && modelData.state === Bt.BluetoothDeviceState.Connecting ? "Connecting…"
                     : _row._busy ? "Disconnecting…"
                     : modelData.connected ? (_batt >= 0 ? _batt + "%" : "Connected")
-                    : _row._failed ? (Bluetooth.errorKind === "pair" ? "Pairing failed" : "Failed")
+                    : _row._failed ? ({ pair: "Pairing failed", key: "Pair again" }[Bluetooth.errorKind] ?? "Failed")
                     : modelData.paired    ? ""
                     : "Pair"
 
@@ -137,6 +137,8 @@ Item {
                         Bluetooth.cancelPair(addr)
                     } else if (modelData.connected) {
                         if (root._confirm.press("disconnect:" + addr)) Bluetooth.disconnectDevice(addr)
+                    } else if (_row._failed && Bluetooth.errorKind === "key") {
+                        Bluetooth.pairAgain(addr)
                     } else if (modelData.paired) {
                         Bluetooth.connectDevice(addr)
                     } else {
@@ -166,11 +168,14 @@ Item {
 
         HintText {
             visible: Bluetooth.errorAddr.length > 0
-            // the reason never reaches QML: a device that is off or out of range fails the same way
-            // as one that lost its pairing key, and only the second is fixed by pairing again
-            text: Bluetooth.errorKind === "pair"
-                ? "Needs a passkey? Start a pairing agent such as blueman-applet, then retry."
-                : "Check it is on and nearby, or right-click it or press Delete twice to forget and pair again."
+            // an older BlueZ, or none to ask, does not say which it was: off, out of range or a lost key
+            text: ({
+                pair: "Needs a passkey? Start a pairing agent such as blueman-applet, then retry.",
+                key: "It forgot this computer, as headphones do after pairing with another system on it. "
+                    + "Put it in pairing mode, then click it.",
+                again: "Looking for it. Keep it in pairing mode, and it pairs once it is found."
+            })[Bluetooth.errorKind]
+                ?? "Check it is on and nearby, or right-click it or press Delete twice to forget and pair again."
         }
 
         InlineOptionRow {
