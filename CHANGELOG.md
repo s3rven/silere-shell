@@ -62,6 +62,7 @@ settings file carries its own `__version` and migrates separately.
 - The high temperature warning is one card until the processor has cooled, not one for each swing across the line.
 - A left click on the tray icon of Steam, Spotify and other libayatana apps opens their menu when no window of theirs is
   open, as other trays do. It did nothing. Needs `busctl`.
+- A click on the tray icon of the app in front goes to the app, which many use to hide their window. It did nothing.
 
 ## Releases
 

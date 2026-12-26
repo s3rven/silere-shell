@@ -388,10 +388,9 @@ Singleton {
         for (let i = 0; i < hints.length && !best; i++)
             best = root._resolveByDesktopEntry(clients, hints[i])
 
-        if (best) {
-            Compositor.focusToplevel(best)
-            return true
-        }
-        return false
+        // in front already: the click is the app's own, which many use to go back to the tray
+        if (!best || best.ref === Compositor.activeToplevel?.ref) return false
+        Compositor.focusToplevel(best)
+        return true
     }
 }
