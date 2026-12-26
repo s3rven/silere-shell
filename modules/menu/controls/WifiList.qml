@@ -1,10 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import "../../config"
-import "../../services"
-import "../common"
-import "controls"
+import "../../../config"
+import "../../../services"
+import "../../common"
 
 Item {
     id: root

@@ -2,10 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Bluetooth as Bt
-import "../../config"
-import "../../services"
-import "../common"
-import "controls"
+import "../../../config"
+import "../../../services"
+import "../../common"
 
 Item {
     id: root

@@ -541,7 +541,7 @@ fi
 section "Bluetooth battery normalization"
 if ! grep -qF 'function batteryPercent(device)' services/Bluetooth.qml; then
   fail "Bluetooth battery conversion must have one validated service helper"
-elif grep -qF 'Math.round(modelData.battery' modules/menu/BluetoothList.qml; then
+elif grep -qF 'Math.round(modelData.battery' modules/menu/controls/BluetoothList.qml; then
   fail "Bluetooth menu must use the shared battery conversion"
 else
   ok "Bluetooth" "battery labels use a validated shared conversion"

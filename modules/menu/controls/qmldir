@@ -1,4 +1,5 @@
 # containers and layout
+BluetoothList      1.0 BluetoothList.qml
 CollapsibleSection 1.0 CollapsibleSection.qml
 EntryList          1.0 EntryList.qml
 InlinePicker       1.0 InlinePicker.qml
@@ -7,6 +8,7 @@ PageLoader         1.0 PageLoader.qml
 PackageRows        1.0 PackageRows.qml
 PickerList         1.0 PickerList.qml
 SettingsCard       1.0 SettingsCard.qml
+WifiList           1.0 WifiList.qml
 
 # rows and inputs
 ArmConfirm      1.0 ArmConfirm.qml

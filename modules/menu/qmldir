@@ -5,7 +5,6 @@ MenuWindow 1.0 MenuWindow.qml
 internal AddressRow AddressRow.qml
 internal BatteryDetails BatteryDetails.qml
 internal BatteryHistory BatteryHistory.qml
-internal BluetoothList BluetoothList.qml
 internal BluetoothRow BluetoothRow.qml
 internal BrightnessRow BrightnessRow.qml
 internal ControlPopup ControlPopup.qml
@@ -33,7 +32,6 @@ internal SunArc SunArc.qml
 internal VitalsStrip VitalsStrip.qml
 internal VolumeList VolumeList.qml
 internal VolumeRow VolumeRow.qml
-internal WifiList WifiList.qml
 internal WifiRow WifiRow.qml
 internal WindowCard WindowCard.qml
 internal VpnList VpnList.qml

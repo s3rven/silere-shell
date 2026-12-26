@@ -1524,7 +1524,7 @@ ShellRoot {
         const wifiErrorWas = Network.wifiError
         const wifiReasonWas = Network.wifiErrorReason
         for (const kind of ["Wifi", "Bluetooth", "Vpn"]) {
-            const component = Qt.createComponent("modules/menu/" + kind + "List.qml")
+            const component = Qt.createComponent((kind === "Vpn" ? "modules/menu/" : "modules/menu/controls/") + kind + "List.qml")
             const oldList = component.status === Component.Ready
                 ? component.createObject(barFixtureHost, { width: 320, open: false }) : null
             const newList = component.status === Component.Ready
@@ -1893,7 +1893,7 @@ ShellRoot {
         const scannerWas = Network._scannerWanted
         const connectingWas = Network.wifiConnecting
         ShellSettings.reduceMotion = true
-        const component = Qt.createComponent("modules/menu/WifiList.qml")
+        const component = Qt.createComponent("modules/menu/controls/WifiList.qml")
         const picker = component.status === Component.Ready
             ? component.createObject(root, { width: 320, open: true }) : null
         root._check(picker !== null, "the Wi-Fi picker builds for draft retention checks")
@@ -2151,7 +2151,7 @@ ShellRoot {
         const networks = Array.from({ length: 14 }, (_, i) => ({ ssid: "__panel_network_" + i,
             label: "Panel network " + i, glyph: "", secured: true, psk: true,
             passwordless: false, profileOnly: false, active: false, known: false }))
-        const component = Qt.createComponent("modules/menu/WifiList.qml")
+        const component = Qt.createComponent("modules/menu/controls/WifiList.qml")
         const wifi = component.createObject(host.contentItem, { width: 440, open: true })
         // an open list starts the machine's real scanner (the system bus is not the probe's), and nearby networks replaced
         // these mid-check; stopping that deferred start leaves the published list to the probe, and the fixture hold
@@ -5060,7 +5060,7 @@ ShellRoot {
     }
 
     function _checkBluetoothPairing(): void {
-        const component = Qt.createComponent("modules/menu/BluetoothList.qml")
+        const component = Qt.createComponent("modules/menu/controls/BluetoothList.qml")
         const picker = component.status === Component.Ready
             ? component.createObject(root, { width: 320 }) : null
         const device = bluetoothDeviceFixture.createObject(root)
@@ -5110,7 +5110,7 @@ ShellRoot {
         bonded.destroy()
         stranger.destroy()
 
-        const focusComponent = Qt.createComponent("modules/menu/BluetoothList.qml")
+        const focusComponent = Qt.createComponent("modules/menu/controls/BluetoothList.qml")
         const keyHost = keyboardFixtureFactory.createObject(root)
         const focusPicker = focusComponent.createObject(keyHost.contentItem, { width: 320 })
         const named = (address, connected) => bluetoothDeviceFixture.createObject(root, {
@@ -5174,8 +5174,8 @@ ShellRoot {
             pairing: false, paired: true, connected: true, state: -1
         })
         const cases = [
-            { name: "Wi-Fi", path: "modules/menu/WifiList.qml", identity: "__silere_confirmation_probe__" },
-            { name: "Bluetooth", path: "modules/menu/BluetoothList.qml", identity: device.address }
+            { name: "Wi-Fi", path: "modules/menu/controls/WifiList.qml", identity: "__silere_confirmation_probe__" },
+            { name: "Bluetooth", path: "modules/menu/controls/BluetoothList.qml", identity: device.address }
         ]
         for (const test of cases) {
             const component = Qt.createComponent(test.path)
