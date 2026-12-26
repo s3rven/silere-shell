@@ -29,7 +29,7 @@ var tree = [
     ]},
     { label: "System", children: [
         { glyph: "󰦉", label: "Devices", section: "devices",
-          description: "Displays, lighting, Bluetooth, and programs" },
+          description: "Displays, lock, Night Light, and default apps" },
         { glyph: "󰌌", label: "Keybinds", section: "keybinds",
           description: "Shortcuts and what each does" },
         { glyph: "󰒓", label: "Overview", section: "updates",

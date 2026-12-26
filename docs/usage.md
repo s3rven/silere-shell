@@ -150,7 +150,7 @@ oldest one first.
 
 | To | Use |
 |---|---|
-| Hold back one app | Popups › Muted on its history page. Its popups go straight to history. Undo it there or under Apps in Settings › Notifications. |
+| Hold back one app | Popups › Muted on its history page. Its popups go straight to history. Undo it there or under App rules in Settings › Notifications. |
 | Let one app through | Popups › Always on its history page. Its popups show through Do Not Disturb, quiet hours, fullscreen windows and calls, but never on a shared screen or in Presentation Mode. |
 | Hold back everything | Do Not Disturb in Home or Quick actions, or `silere toggle dnd`. It can end after an hour or when quiet hours end, and Scheduled Do Not Disturb in Settings › Notifications sets quiet hours. Let critical through decides whether critical ones still show. |
 | Let popups through during this quiet period | Pause quiet hours, in Quick actions, Do Not Disturb's options in Home, or the band at the top of notification history. The pause ends with the current quiet period; Resume quiet hours ends it early. |
@@ -276,7 +276,7 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 | Media | Track details and visualizer |
 | Notifications | Popups, quiet hours, history and app rules |
 | OSD & alerts | Volume and brightness feedback, battery and temperature limits |
-| Devices | Displays, lighting, Bluetooth, programs and default apps |
+| Devices | Displays, screen lock, Night Light, default apps, and which keyboard light or Bluetooth adapter to use |
 | Keybinds | Hyprland's shortcuts and what each does, and lines for Silere's own on Hyprland and niri |
 | Overview | Updates, diagnostics and recovery |
 

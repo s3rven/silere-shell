@@ -14,6 +14,7 @@ Column {
     SettingsCard {
         ToggleRow {
             glyph: "󰎇"; label: "Artist"
+            description: "Before the title on the bar"
             searchKey: "mediaWidgetFormat"
             checked: ShellSettings.mediaWidgetFormat === "artist-title"
             onToggled: nextChecked => ShellSettings.mediaWidgetFormat =
@@ -35,6 +36,10 @@ Column {
             glyph: "󰟎"; label: "Pause when headphones disconnect"
             description: "Bluetooth and USB, not the headphone jack"
             key: "mediaPauseOnDisconnect"
+        }
+        HintText {
+            visible: !ShellSettings.barShowMedia
+            text: "Artist and playback status show on the bar's media widget, which is hidden in Widgets."
         }
     }
 
