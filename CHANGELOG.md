@@ -31,6 +31,8 @@ settings file carries its own `__version` and migrates separately.
 - The bar's dropdowns are one surface, as Quick Actions and the calendar are, instead of a card inside a frame.
 - Once today's events are over, the calendar lists the next day with something on it. The day is headed Tomorrow, or by
   its weekday and date in your locale's order.
+- Settings search knows more of the words other desktops use, such as keyboard shortcuts, virtual desktops, taskbar,
+  transparency and wifi, and jumps to the row.
 
 ### Fixed
 
@@ -49,6 +51,7 @@ settings file carries its own `__version` and migrates separately.
 - A weather reading that could not be refreshed says how old it is instead of "Update failed".
 - An all-day event no longer keeps the morning's finished meetings on the calendar in place of the next ones, and a click
   on a grey day with an event shows its events as the month turns.
+- Settings search no longer puts a row that is folded away first: "temperature" and "low battery" opened Bar and its line.
 
 ## Releases
 

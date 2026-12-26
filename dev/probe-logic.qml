@@ -8951,12 +8951,12 @@ ShellRoot {
         // visible master row is supposed to dot its own page.
         ShellSettings.barBorderVisible = true
         ShellSettings.underlineGlow = false
-        root._check(ShellSettings._dotHidden("surface", "underlineBattGlow") === true,
+        root._check(ShellSettings.keyFolded("surface", "underlineBattGlow") === true,
             "a glow row stays hidden while another master on the page is on")
-        root._check(ShellSettings._dotHidden("surface", "barLineStrength") === false,
+        root._check(ShellSettings.keyFolded("surface", "barLineStrength") === false,
             "the line strength follows the border master, not the glow one")
         ShellSettings.underlineGlow = true
-        root._check(ShellSettings._dotHidden("surface", "underlineBattGlow") === false,
+        root._check(ShellSettings.keyFolded("surface", "underlineBattGlow") === false,
             "its own master brings a glow row back")
         ShellSettings.underlineGlow = savedGlow
         ShellSettings.barBorderVisible = savedBorder
@@ -8964,28 +8964,28 @@ ShellRoot {
         // osd and popups collapse behind their own masters the same way
         const savedOsdEnabled = ShellSettings.osdEnabled
         ShellSettings.osdEnabled = false
-        root._check(ShellSettings._dotHidden("warnings", "osdTimeout") === true
-                && ShellSettings._dotHidden("warnings", "osdEnabled") === false,
+        root._check(ShellSettings.keyFolded("warnings", "osdTimeout") === true
+                && ShellSettings.keyFolded("warnings", "osdEnabled") === false,
             "the OSD body hides behind its master while the master itself still counts")
         ShellSettings.osdEnabled = savedOsdEnabled
-        root._check(ShellSettings._dotHidden("warnings", "osdTimeout") === false,
+        root._check(ShellSettings.keyFolded("warnings", "osdTimeout") === false,
             "the OSD body counts again once it is back on")
 
         // osdMatchBar nests a second gate behind osdBarIntegrated, so it needs a negated
         // rule on top of the section's own osdEnabled one
         const savedBarIntegrated = ShellSettings.osdBarIntegrated
         ShellSettings.osdBarIntegrated = true
-        root._check(ShellSettings._dotHidden("warnings", "osdMatchBar") === true
-                && ShellSettings._dotHidden("warnings", "osdBarIntegrated") === false,
+        root._check(ShellSettings.keyFolded("warnings", "osdMatchBar") === true
+                && ShellSettings.keyFolded("warnings", "osdBarIntegrated") === false,
             "match-bar hides behind bar-integrated while that toggle itself still counts")
         ShellSettings.osdBarIntegrated = savedBarIntegrated
-        root._check(ShellSettings._dotHidden("warnings", "osdMatchBar") === false,
+        root._check(ShellSettings.keyFolded("warnings", "osdMatchBar") === false,
             "match-bar counts again once bar-integrated is back off")
 
         const savedDndGate = ShellSettings.dndSchedule
         ShellSettings.dndSchedule = false
-        root._check(ShellSettings._dotHidden("popups", "dndFrom") === true
-                && ShellSettings._dotHidden("popups", "notifCriticalBypass") === false,
+        root._check(ShellSettings.keyFolded("popups", "dndFrom") === true
+                && ShellSettings.keyFolded("popups", "notifCriticalBypass") === false,
             "quiet hours hides its own times without touching the rest of Popups")
         ShellSettings.dndSchedule = savedDndGate
 
@@ -8993,9 +8993,9 @@ ShellRoot {
         const savedDots = ShellSettings.dotStyle
         ShellSettings.barFloating = false
         ShellSettings.dotStyle = "none"
-        root._check(ShellSettings._dotHidden("surface", "barWidth") === true
-                && ShellSettings._dotHidden("surface", "barSeparatorMode") === true
-                && ShellSettings._dotHidden("surface", "dotStyle") === false,
+        root._check(ShellSettings.keyFolded("surface", "barWidth") === true
+                && ShellSettings.keyFolded("surface", "barSeparatorMode") === true
+                && ShellSettings.keyFolded("surface", "dotStyle") === false,
             "a docked bar hides its width and dots set to none hide their placement")
         const savedRadius = ShellSettings.barRadius
         ShellSettings.barRadius = 0
@@ -9012,32 +9012,32 @@ ShellRoot {
 
         const savedNeutral = ShellSettings.neutralTheme
         ShellSettings.neutralTheme = true
-        const neutralBase = ShellSettings._dotHidden("theme", "matugenDepth") && !ShellSettings._dotHidden("theme", "baseTone")
+        const neutralBase = ShellSettings.keyFolded("theme", "matugenDepth") && !ShellSettings.keyFolded("theme", "baseTone")
         ShellSettings.neutralTheme = false
-        root._check(neutralBase && ShellSettings._dotHidden("theme", "baseTone")
-                && !ShellSettings._dotHidden("theme", "matugenDepth"),
+        root._check(neutralBase && ShellSettings.keyFolded("theme", "baseTone")
+                && !ShellSettings.keyFolded("theme", "matugenDepth"),
             "the Base row of the other source stays out of the Theme page's dot and Reset")
         ShellSettings.neutralTheme = savedNeutral
         const savedBarOpacity = ShellSettings.barOpacity
         ShellSettings.barOpacity = 1
-        const opaqueHides = ShellSettings._dotHidden("theme", "surfaceBlur")
+        const opaqueHides = ShellSettings.keyFolded("theme", "surfaceBlur")
         ShellSettings.barOpacity = 0.9
-        root._check(opaqueHides && !ShellSettings._dotHidden("theme", "surfaceBlur"),
+        root._check(opaqueHides && !ShellSettings.keyFolded("theme", "surfaceBlur"),
             "an opaque bar keeps the folded blur rows out of the Theme page's dot and Reset")
         ShellSettings.barOpacity = savedBarOpacity
 
         const savedAccentAuto = ShellSettings.neutralAccentAuto
         ShellSettings.neutralTheme = true
         ShellSettings.neutralAccentAuto = false
-        const pickedHides = ShellSettings._dotHidden("theme", "matugenAccentBalance")
-            && ShellSettings._dotHidden("theme", "matugenAccentRole")
+        const pickedHides = ShellSettings.keyFolded("theme", "matugenAccentBalance")
+            && ShellSettings.keyFolded("theme", "matugenAccentRole")
         ShellSettings.neutralAccentAuto = true
-        const autoShows = !ShellSettings._dotHidden("theme", "matugenAccentBalance")
-            && !ShellSettings._dotHidden("theme", "matugenAccentRole")
+        const autoShows = !ShellSettings.keyFolded("theme", "matugenAccentBalance")
+            && !ShellSettings.keyFolded("theme", "matugenAccentRole")
         ShellSettings.neutralTheme = false
         ShellSettings.neutralAccentAuto = false
-        root._check(pickedHides && autoShows && !ShellSettings._dotHidden("theme", "matugenAccentBalance")
-                && !ShellSettings._dotHidden("theme", "matugenAccentRole"),
+        root._check(pickedHides && autoShows && !ShellSettings.keyFolded("theme", "matugenAccentBalance")
+                && !ShellSettings.keyFolded("theme", "matugenAccentRole"),
             "palette accent choices count on the Theme page in Wallpaper and Neutral with Auto")
         ShellSettings.neutralTheme = savedNeutral
         ShellSettings.neutralAccentAuto = savedAccentAuto
@@ -9045,10 +9045,10 @@ ShellRoot {
         const savedBattWarn = ShellSettings.osdBatteryWarn, savedTempWarn = ShellSettings.osdTempWarn
         ShellSettings.osdBatteryWarn = false
         ShellSettings.osdTempWarn = false
-        const bothOffHides = ShellSettings._dotHidden("warnings", "sysAlertTimeout")
+        const bothOffHides = ShellSettings.keyFolded("warnings", "sysAlertTimeout")
         ShellSettings.osdTempWarn = true
-        root._check(bothOffHides && !ShellSettings._dotHidden("warnings", "sysAlertTimeout")
-                && ShellSettings._dotHidden("warnings", "osdChargedNotify") === !ShellSettings.osdEnabled,
+        root._check(bothOffHides && !ShellSettings.keyFolded("warnings", "sysAlertTimeout")
+                && ShellSettings.keyFolded("warnings", "osdChargedNotify") === !ShellSettings.osdEnabled,
             "Dismiss after leaves the Alerts page's dot and Reset while both desktop alerts are off, and only then")
         ShellSettings.osdBatteryWarn = savedBattWarn
         ShellSettings.osdTempWarn = savedTempWarn
@@ -10206,8 +10206,25 @@ ShellRoot {
                 && top("second monitor").section === "devices" && top("flatpak").key === "updatesWidget",
             "common settings tasks reveal the control or page that can do them")
         root._check(ShellSettings.schema.every(e => !e.l || e.sec.split(",").every(sec =>
-                MenuState.searchSettings(e.l).some(row => row.section === sec && row.key === e.k))),
+                MenuState.searchSettings(e.l).some(row => row.section === sec
+                    && (row.key === e.k || ShellSettings.keyFolded(sec, e.k))))),
             "every labelled setting is found on each of its pages by the label it shows")
+        const lineWas = ShellSettings.underlineGlow
+        ShellSettings.underlineGlow = false
+        root._check(top("temperature").key === "systemShowTemp" && labelHit("temperature", "warnings")?.key === "osdTempWarn"
+                && top("low battery").key === "osdBatteryWarn" && top("screenshot").section === "keybinds"
+                && labelHit("screenshots", "surface")?.key === "underlineScreenshotGlow",
+            "a row folded away behind its switch comes after the ones on show, and is still found")
+        ShellSettings.underlineGlow = true
+        root._check(top("temperature").key === "underlineTempGlow",
+            "with the reactive line on, its Temperature row answers to its own name")
+        ShellSettings.underlineGlow = lineWas
+        root._check(top("keyboard shortcuts").section === "keybinds" && top("keybindings").section === "keybinds"
+                && top("virtual desktops").section === "workspaces" && top("taskbar").section === "surface"
+                && top("panel").section === "surface" && top("about").section === "updates"
+                && top("display scale").key === "uiScale" && top("transparency").key === "barOpacity"
+                && top("accent color").key.length > 0 && top("wifi").key === "barShowNetwork" && top("margin").key === "barGap",
+            "the words other desktops use for these settings find them")
         const revealPage = settingsPageFactory.createObject(root, { width: 320, active: false })
         const builtSections = {}
         const sectionFor = sec => builtSections[sec]

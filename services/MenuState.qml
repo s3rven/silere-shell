@@ -115,16 +115,16 @@ AnchoredPopupState {
     readonly property var _settingsSearchAliases: ({
         theme: "looks preset presets saved previous glass docked sharp accent wallpaper palette colors transparency transparent frosted matugen dark light mode black base border outline",
         interface: "font typeface text size bigger larger smaller zoom icons scale accessibility animations contrast",
-        keybinds: "shortcuts hotkeys bindings binds cheatsheet hyprland power menu lock key screenshot recording color picker ocr copy text",
+        keybinds: "keyboard shortcuts keybindings hotkeys bindings binds cheatsheet hyprland power menu lock key screenshot recording color picker ocr copy text",
         devices: "display monitor screen multi second external primary brightness ddc ddcutil external backlight dim keyboard light bluetooth controller adapter lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay polkit pkexec password prompt authentication agent default apps applications browser email file manager open with images video music pdf text archives mime",
-        surface: "position top bottom layout size shape corners rounded floating margin tooltip underline glow screenshot pulse activity spacing gaps padding dividers compact",
+        surface: "panel taskbar position top bottom layout size shape corners rounded floating margin tooltip underline glow screenshot pulse activity spacing gaps padding dividers compact",
         widgets: "widgets show hide arrange reorder move drag add remove position place left center right tray all apps layout caps lock language window title battery wifi wi-fi internet ethernet network vpn bluetooth microphone status ram processes indicators collapse double clicks",
-        workspaces: "workspaces desktops markers numbers apps icons",
+        workspaces: "workspaces virtual desktops markers numbers apps icons",
         clock: "clock time date calendar week sunday monday seconds temperature forecast events khal agenda appointments",
         media: "music now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
         popups: "notifications popup quiet hours do not disturb dnd critical gaming privacy notification history retention saved muted mute unmute apps priority allow always breakthrough through clear limit",
         warnings: "on screen display volume sound audio speaker brightness feedback popup integrated floating battery cpu temperature hot overheating critical alerts threshold disk storage space full",
-        updates: "updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems"
+        updates: "about updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems"
     })
 
     // the words a row shows besides its title (its chips) or answers to, so the row itself is found and flashed.
@@ -158,9 +158,14 @@ AnchoredPopupState {
         valuesOnHover: "battery percentage",
         batteryAutoHide: "charging plugged",
         osdChargedNotify: "charging",
-        uiScale: "interface scaling font size bigger text",
+        uiScale: "interface display scaling font size bigger text",
         trayWidget: "systray",
         barIconSize: "tray",
+        barGap: "margin",
+        barOpacity: "transparency transparent translucent",
+        barShowNetwork: "wifi wi fi internet ethernet",
+        neutralAccentAuto: "color",
+        matugenAccentRole: "color",
         underlineGlow: "reactive",
         underlineFullWidth: "full width",
         systemRings: "rings circles gauges",
@@ -306,28 +311,27 @@ AnchoredPopupState {
         const terms = words.split(" ").map(term => " " + term)
         const phrase = " " + words
         const within = text => terms.every(term => text.indexOf(term) >= 0)
+        // a row folded away behind a switch gives way to one that shows, on its page and between pages: Reactive's
+        // "Temperature" came before the CPU's own reading and the heat warning
+        const shown = row => row.keys.filter(k => !ShellSettings.keyFolded(row.section, k.key))
         // a page, its group, a row titled exactly this ("App icon" is not "App icons"), the page's own summary, any row title
         const rank = row => within(row.labelWords) ? 0
             : within(row.groupWords) ? 1
-            : row.keys.some(k => k.labelWords === phrase) ? 2
+            : ShellSettings.keyFolded(row.section, row.key) ? 7
+            : shown(row).some(k => k.labelWords === phrase) ? 2
             : within(row.descriptionWords) ? 3
-            : row.keys.some(k => within(k.labelWords)) ? 4
+            : shown(row).some(k => within(k.labelWords)) ? 4
             : within(row.featureWords) ? 5 : 6
         return root._settingsSearchEntries.filter(row => terms.every(term => row.words.indexOf(term) >= 0))
-            .sort((a, b) => rank(a) - rank(b) || a.order - b.order)
             .map(row => {
-                // a plain accent search follows the colour source; exact configuration names are resolved earlier
-                const hit = words === "accent" && row.section === "theme" && !ShellSettings.neutralTheme
-                    ? row.keys.find(k => k.key === "matugenAccentRole")
-                    : row.keys.find(k => k.labelWords === phrase) ?? root._matchedKey(row.keys, terms)
+                const hit = root._matchedKey(shown(row), phrase, terms) ?? root._matchedKey(row.keys, phrase, terms)
                 return Object.assign({}, row, { key: hit ? hit.key : "", keyLabel: hit ? hit.label : "" })
             })
+            .sort((a, b) => rank(a) - rank(b) || a.order - b.order)
     }
 
-    function _matchedKey(keys, terms): var {
-        for (let i = 0; i < keys.length; i++)
-            if (terms.every(term => keys[i].words.indexOf(term) >= 0)) return keys[i]
-        return null
+    function _matchedKey(keys, phrase: string, terms): var {
+        return keys.find(k => k.labelWords === phrase) ?? keys.find(k => terms.every(term => k.words.indexOf(term) >= 0)) ?? null
     }
 
     signal settingsSectionRequested()

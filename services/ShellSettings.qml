@@ -887,7 +887,7 @@ Singleton {
         return rule.any ? rule.any.every(folds) : folds(rule)
     }
 
-    function _dotHidden(section: string, key: string): bool {
+    function keyFolded(section: string, key: string): bool {
         const rules = root.sectionGates[section] || []
         return rules.some(rule => rule.hides.indexOf(key) >= 0 && root.gateFolded(rule))
     }
@@ -902,7 +902,7 @@ Singleton {
             if (!sec || sec === "-") continue
             const parts = sec.split(",")
             for (let i = 0; i < parts.length; i++) {
-                if (root._dotHidden(parts[i], key)) continue
+                if (root.keyFolded(parts[i], key)) continue
                 secs[parts[i]] = true
             }
         }
