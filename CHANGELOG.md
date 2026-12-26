@@ -97,6 +97,7 @@ settings file carries its own `__version` and migrates separately.
 - The last row of the Wi-Fi list reads "Network settings": Quick Actions, which is narrower, cut its longer name off.
 - Node, Python, Ruby and similar programs each have their own row in the process list, named after what they run: "vite",
   not "node-MainThread". They shared one, and End closed them all.
+- The installer and `silere doctor` name Omarchy's own shell when it is still running. They called it "shell".
 
 ## Releases
 

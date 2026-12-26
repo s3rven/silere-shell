@@ -3782,10 +3782,11 @@ test_other_bars_are_named() (
         instance "$TMP/bars-silere/shell.qml" wayland-test
         instance "$HOME/.config/quickshell/noctalia-shell/shell.qml" wayland-test
         instance "$TMP/bars-silere/dev/probe-logic.qml" wayland-test
+        instance "$HOME/.local/share/omarchy/shell/shell.qml" wayland-test
         instance "/usr/share/quickshell/dms/shell.qml" wayland-9
     } > "$TMP/bars-qs-list"
     out="$(PATH="$stubs:$PATH" WAYLAND_DISPLAY=wayland-test SILERE_TEST_QS_LIST="$TMP/bars-qs-list" _silere_other_bars)"
-    assert_eq "noctalia-shell" "$out" "another Quickshell shell on this display is named by its folder"
+    assert_eq "noctalia-shell"$'\n'"omarchy" "$out" "another Quickshell shell on this display is named by its folder"
 )
 
 test_autostart_lines_are_found() (

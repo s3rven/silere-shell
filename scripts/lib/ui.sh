@@ -198,6 +198,8 @@ _silere_other_bars() {
                 [ "${config##*/}" = shell.qml ] && [ ! -e "${config%/*}/scripts/silere" ] || continue
                 [ -z "${WAYLAND_DISPLAY:-}" ] || [ "${line##*/}" = "${WAYLAND_DISPLAY##*/}" ] || continue
                 config="${config%/*}"
+                # a folder called just that belongs to the one around it (omarchy/shell)
+                [ "${config##*/}" != shell ] || config="${config%/*}"
                 printf '%s\n' "${config##*/}" ;;
         esac
     done < <(env -u LC_ALL "$qs_bin" list --all 2>/dev/null)
