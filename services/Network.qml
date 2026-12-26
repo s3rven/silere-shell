@@ -101,6 +101,17 @@ Singleton {
         const best = _linkState.best
         return best && best.device ? (best.device.name || "") : ""
     }
+    // NetworkManager's default profile names and systemd's interface names (eno1, ens3, enp2s0, enx<mac>, end0, eth0)
+    function genericWiredName(name: string): bool {
+        return /^(ethernet|wired connection [0-9]+|(en[dops]|eth)[0-9][0-9a-z]*|enx[0-9a-f]{12})$/i.test(name)
+    }
+    function linkSpeedText(megabits: real): string {
+        return !(megabits > 0) ? "" : megabits >= 1000 ? megabits / 1000 + " Gb/s" : megabits + " Mb/s"
+    }
+    // a cable's line in Home and the dropdown: the name someone gave it, or that it is connected, and how fast it runs
+    readonly property string wiredText: !connected || isWifi ? ""
+        : [genericWiredName(connectionName) || !connectionName ? "Connected" : connectionName,
+            linkSpeedText(_linkState.best.device.linkSpeed)].filter(part => part).join(" · ")
     readonly property string deviceType: connected ? (isWifi ? "wifi" : "ethernet") : ""
     readonly property bool wifiEnabled: Iwd.running ? Iwd.powered : Networking.wifiEnabled
     // rfkill's hard block: the radio cannot come back until the hardware switch does,

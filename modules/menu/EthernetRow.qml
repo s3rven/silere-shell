@@ -12,7 +12,7 @@ ControlRow {
     glyph: Network.connectivityText.length > 0 ? Network.issueGlyph(false, 0) : "󰈀"
     title: "Ethernet"
     status: !Network.connected ? "Disconnected"
-        : Network.connectivityText || Network.connectionName || "Connected"
+        : Network.connectivityText || Network.wiredText
     statusColor: Network.connectivityText.length > 0 ? Theme.warning : "transparent"
     passive: Settings.networkSettingsCommand.length === 0
     onActivated: {

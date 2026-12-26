@@ -49,6 +49,7 @@ Singleton {
         property bool connected: false
         property bool hasLink: connected
         property bool scannerEnabled: false
+        property int linkSpeed: 0
         property var network: null
         readonly property int state: connected ? ConnectionState.Connected : ConnectionState.Disconnected
         readonly property QtObject networks: QtObject { property var values: [] }
@@ -67,8 +68,8 @@ Singleton {
         const current = Object.create(null)
         let objects = {}
         for (const line of String(raw || "").split("\n")) {
-            const [kind, first, second] = line.split("\t")
-            if (kind === "wired") { out.wired.push({ name: first, connected: second === "up" }); continue }
+            const [kind, first, second, speed] = line.split("\t")
+            if (kind === "wired") { out.wired.push({ name: first, connected: second === "up", linkSpeed: Number(speed) || 0 }); continue }
             if (kind !== "objects" && kind !== "range" && kind !== "now") continue
             let data = null
             try { data = JSON.parse(kind === "now" ? second : first).data?.[0] } catch (e) { continue }
@@ -121,7 +122,7 @@ Singleton {
             if (list.length !== held.length || list.some((n, i) => n !== held[i])) cards[c.path].networks.values = list
         }
         for (const w of found.wired)
-            cards[w.name] = root._keep(root._cards, _card, w.name, { type: DeviceType.Wired, name: w.name, connected: w.connected })
+            cards[w.name] = root._keep(root._cards, _card, w.name, Object.assign({ type: DeviceType.Wired }, w))
         const devices = Object.keys(cards).map(key => cards[key])
         const changed = devices.length !== root.devices.length || devices.some((d, i) => d !== root.devices[i])
         root._dropOthers(root._nets, nets)

@@ -50,6 +50,8 @@ settings file carries its own `__version` and migrates separately.
 - `silere wifi`, `silere mute`, `silere screenshot` and other first guesses name the command that does it, and `silere help
   volume` prints that command's lines.
 - Alt+M opens the menu in `silere try`. Alt+/ did nothing on keyboards where / needs Shift, such as German and French.
+- The Ethernet row reads "Connected · 1 Gb/s", which shows a cable or port that fell back to 100 Mb/s. It repeated the
+  interface's name.
 
 ### Fixed
 

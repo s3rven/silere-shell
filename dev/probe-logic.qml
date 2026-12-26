@@ -2875,8 +2875,8 @@ ShellRoot {
         const netComponent = Qt.createComponent("modules/bar/widgets/NetworkWidget.qml")
         const net = netComponent.status === Component.Ready ? netComponent.createObject(barFixtureHost, { screen: screen }) : null
         root._check(net !== null && ["Wired connection 1", "Ethernet", "eth0", "enp2s0", "eno1", "ens3", "enx00e04c680001",
-                "end0", "enP1p1s0", "enxaabbccddeeff"].every(n => net.genericWiredName(n))
-                && !["Home LAN", "Office", "en", "eth", "Endpoint", "Ensuite"].some(n => net.genericWiredName(n)),
+                "end0", "enP1p1s0", "enxaabbccddeeff"].every(n => Network.genericWiredName(n))
+                && !["Home LAN", "Office", "en", "eth", "Endpoint", "Ensuite"].some(n => Network.genericWiredName(n)),
             "the network pill says Wired for default profile and interface names, and keeps a name someone chose")
         root._check(Network.radioOffFor(true, false, false, true) && Network.radioOffFor(true, true, true, true)
                 && !Network.radioOffFor(true, false, false, false) && !Network.radioOffFor(false, false, false, true)
@@ -14133,6 +14133,9 @@ ShellRoot {
         root._check(docked.best.device === ethernet && docked.wifiLink.network === wifiAp && docked.hasWifi
                 && unplugged.best.device === wifiLink && Network.linkStateFor([ethernet]).wifiLink === null,
             "the wired route and connected Wi-Fi retain independent status on a docked machine")
+        root._check(Network.linkSpeedText(1000) === "1 Gb/s" && Network.linkSpeedText(2500) === "2.5 Gb/s"
+                && Network.linkSpeedText(100) === "100 Mb/s" && Network.linkSpeedText(0) === "" && Network.linkSpeedText(undefined) === "",
+            "a cable's speed reads as its box says it, and an unknown one not at all")
         // iwd in place of NetworkManager: the same shape, from its own bus service
         const iwdFace = props => {
             const face = {}

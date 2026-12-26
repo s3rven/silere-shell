@@ -10,12 +10,13 @@ valid_path() { [[ "$1" =~ ^/net/connman/iwd(/[A-Za-z0-9_]+)+$ ]]; }
 
 # iwd says nothing of cables, and a docked laptop is not offline
 wired() {
-    local dir type state
+    local dir type state speed
     for dir in /sys/class/net/*; do
         [ -e "$dir/device" ] && [ ! -e "$dir/phy80211" ] || continue
         { read -r type < "$dir/type" && read -r state < "$dir/operstate"; } 2>/dev/null || continue
         [ "$type" = 1 ] || continue
-        printf 'wired\t%s\t%s\n' "${dir##*/}" "$state"
+        { read -r speed < "$dir/speed"; } 2>/dev/null || speed=0
+        printf 'wired\t%s\t%s\t%s\n' "${dir##*/}" "$state" "$speed"
     done
 }
 

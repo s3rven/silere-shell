@@ -86,11 +86,7 @@ Pill {
     function _physicalLabel(): string {
         if (Network.isWifi) return Network.connectionName || "Wi-Fi"
         const name = Network.connectionName || Network.deviceName
-        return name.length === 0 || root.genericWiredName(name) ? "Ethernet" : name
-    }
-    // NetworkManager's default profile names and systemd's interface names (eno1, ens3, enp2s0, enx<mac>, end0, eth0)
-    function genericWiredName(name: string): bool {
-        return /^(ethernet|wired connection [0-9]+|(en[dops]|eth)[0-9][0-9a-z]*|enx[0-9a-f]{12})$/i.test(name)
+        return name.length === 0 || Network.genericWiredName(name) ? "Ethernet" : name
     }
 
     function _join(parts, separator = " · "): string {
