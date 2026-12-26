@@ -212,7 +212,7 @@ AnchoredPopupState {
             for (let i = 0; i < children.length; i++) {
                 const child = children[i]
                 rows.push({ section: child.section, label: child.label,
-                    glyph: child.glyph, group: group.label, description: child.description || "",
+                    glyph: child.glyph, description: child.description || "",
                     order: rows.length,
                     keys: keyWords[child.section] || [],
                     labelWords: spaced(child.label),
@@ -362,7 +362,7 @@ AnchoredPopupState {
         return 2
     }
 
-    // the next tab in the rail's order, around the ends; Now Playing is only there while something plays
+    // the next tab in the rail's order, around the ends; Now Playing is only there while a player is open
     function adjacentTab(index: int, mediaShown: bool, step: int): int {
         const order = mediaShown ? [homeTab, recentTab, settingsTab, mediaTab] : [homeTab, recentTab, settingsTab]
         const at = Math.max(0, order.indexOf(index))

@@ -24,7 +24,7 @@ Column {
     readonly property int toggleWidth: root.labelled ? _toggle.implicitWidth : root.toggleHeight
     readonly property string resultSummary: root.results.length === 0 ? "No matching settings"
         : root.results.length === 1 ? "1 page · Enter to open"
-        : root.results.length + " pages · Enter opens " + root.results[0].label
+        : root.results.length + " pages · Enter opens " + (root.results[0].keyLabel || root.results[0].label)
             + (root.results.length > 4 ? " · Scroll for more" : "")
     property bool _hintReady: false
     signal expanding()

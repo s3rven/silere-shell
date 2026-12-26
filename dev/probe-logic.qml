@@ -20021,8 +20021,9 @@ ShellRoot {
                 root._check(search.results.length === 2 && downOne && downTwo && input.activeFocus && search.expanded,
                     "arrow keys walk from the settings search field through its results and back")
                 search.query = "bar"
-                root._check(search.resultSummary.indexOf("Enter opens Bar") >= 0,
-                    "a broad settings query names the page Enter will open")
+                const lead = search.results[0]
+                root._check(lead && search.resultSummary.indexOf("Enter opens " + (lead.keyLabel || lead.label)) >= 0,
+                    "a broad settings query names what Enter will open, as the first result does")
                 f.input.keyClick(Qt.Key_Return)
                 root._check(MenuState.settingsSection === "surface" && !search.expanded && !input.activeFocus,
                     "Enter opens the top match of a broad settings query")

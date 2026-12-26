@@ -163,6 +163,14 @@ PageShell {
         return Math.max(viewHeight / 3, Math.max(0, topInset))
     }
 
+    // the keys start at the page's first stop; a page without one (Keybinds outside Hyprland and niri) takes none, or
+    // the next stop in line was in the rail
+    function _focusFirst(top): void {
+        const first = top.nextItemInFocusChain(true)
+        for (let it = first; it; it = it.parent)
+            if (it === top) { first.forceActiveFocus(Qt.TabFocusReason); return }
+    }
+
     function _revealPending(): void {
         const top = _detailBody.item
         if (!root._revealDue || root._revealSection !== root._shownSection
@@ -176,11 +184,8 @@ PageShell {
         let key = root._revealKey
         const keyed = root._revealKeyed
         root._dropReveal()
-        // a page found by a word none of its rows has: the keys start at its first one
-        if (key === "") {
-            top.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
-            return
-        }
+        // a page found by a word none of its rows has
+        if (key === "") { root._focusFirst(top); return }
         // an option inside a widget's row in Widgets unfolds that row first
         if (typeof top.revealOptions === "function") top.revealOptions(key)
         let row = root._keyRow(top, key)
@@ -188,7 +193,8 @@ PageShell {
             key = root.revealRowFor(root._revealSection, key)
             row = key.length > 0 ? root._keyRow(top, key) : null
         }
-        if (!row || !root._shownWithin(row, top)) return
+        // or by a row this computer does not show, such as a battery's on a desktop
+        if (!row || !root._shownWithin(row, top)) { root._focusFirst(top); return }
         root.scroller.cancelFlick()
         root._revealY = row.mapToItem(root.scroller.contentItem, 0, 0).y
             - root.revealOffset(root.scroller.height, Number(root.scroller.revealTopInset) || 0)
