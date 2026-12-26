@@ -36,6 +36,8 @@ settings file carries its own `__version` and migrates separately.
 - The memory list no longer counts the pages a program's processes share once for each of them. A browser or Steam read
   about twice what it held.
 - A power mode that could not change says why on screen, as the other quick action keys do.
+- The bar's brightness dropdown shows the keyboard light, external displays and the next sunrise or sunset as they are.
+  It showed what the menu had last read, and no keyboard light until the menu had been opened once.
 
 ## Releases
 

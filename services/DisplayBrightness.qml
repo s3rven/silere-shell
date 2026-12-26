@@ -9,9 +9,8 @@ Singleton {
 
     readonly property bool supported: SystemTools.hasDdcutil && SystemTools.hasTimeout && !SystemTools.preview
     readonly property bool available: ShellSettings.ddcBrightnessEnabled && root.supported
-    readonly property bool _menuWanted: MenuState.open
-        && (MenuState.homeActive || (MenuState.settingsActive
-            && (MenuState.settingsSection === "devices" || MenuState.settingsSection === "updates")))
+    readonly property bool _menuWanted: ControlSurfaces.lightsShown || (MenuState.open && MenuState.settingsActive
+        && (MenuState.settingsSection === "devices" || MenuState.settingsSection === "updates"))
     // set by `silere brightness` on its first call: a desktop with the widget hidden still needs its monitors found
     property bool keysWanted: false
     readonly property bool _wanted: root.available && !Idle.isIdle

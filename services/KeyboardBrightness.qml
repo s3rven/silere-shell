@@ -9,9 +9,10 @@ Singleton {
 
     // the preview leaves the desktop's own lights alone, so it offers no slider that could not move them
     readonly property bool toolAvailable: SystemTools.hasBusctl && !SystemTools.preview
-    readonly property bool _wanted: root.toolAvailable && !Idle.isIdle && MenuState.open
-        && (MenuState.homeActive || (MenuState.settingsActive
-            && (MenuState.settingsSection === "devices" || MenuState.settingsSection === "updates")))
+    readonly property bool _sliderShown: ControlSurfaces.lightsShown
+        || (MenuState.open && MenuState.settingsActive && MenuState.settingsSection === "devices")
+    readonly property bool _wanted: root.toolAvailable && !Idle.isIdle
+        && (root._sliderShown || (MenuState.open && MenuState.settingsActive && MenuState.settingsSection === "updates"))
     property var devices: []
     property string preferredKey: ""
     readonly property var selected: root.devices.find(d => d.key === root.preferredKey) || root.devices[0] || null
@@ -133,8 +134,7 @@ Singleton {
         // read back a light that exists and retry a failed read; a machine without one is rescanned at each open
         interval: root.ready ? 3000 : 15000
         // only where its slider shows: on any other page each read-back ran a handful of busctl calls for nothing
-        running: root._wanted && (MenuState.homeActive || (MenuState.settingsActive && MenuState.settingsSection === "devices"))
-            && (root.ready || root._readError.length > 0)
+        running: root._wanted && root._sliderShown && (root.ready || root._readError.length > 0)
         repeat: true
         onTriggered: if (root._file.length > 0 && root._readError.length === 0) _level.reload(); else root.rescan()
     }

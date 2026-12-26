@@ -750,6 +750,12 @@ Scope {
         Idle.isIdle = true
         root.check(!KeyboardBrightness._pollTimer.running, "keyboard polling stops when controls close or the session is idle")
         Idle.isIdle = false
+        root.write("keyboard-devices", root.keyboardLine(1))
+        ControlSurfaces.dropdownShown = true
+        root.waitFor(() => KeyboardBrightness.ready && KeyboardBrightness._pollTimer.running,
+            "the bar's brightness dropdown finds the keyboard light with no menu ever opened")
+        ControlSurfaces.dropdownShown = false
+        root.check(!KeyboardBrightness._pollTimer.running, "keyboard polling stops with the dropdown")
         SystemTools.hasBusctl = false
     }
 

@@ -192,7 +192,11 @@ EOF
 cat > "$scratch/services/ControlSurfaces.qml" <<'EOF'
 pragma Singleton
 import Quickshell
-Singleton { readonly property bool anyOpen: MenuState.open || QuickActionsState.open }
+Singleton {
+    readonly property bool anyOpen: MenuState.open || QuickActionsState.open
+    property bool dropdownShown: false
+    readonly property bool lightsShown: (MenuState.open && MenuState.homeActive) || dropdownShown
+}
 EOF
 cat > "$scratch/services/ShellSettings.qml" <<'EOF'
 pragma Singleton

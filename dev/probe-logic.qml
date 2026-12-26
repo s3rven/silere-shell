@@ -1615,6 +1615,13 @@ ShellRoot {
         OsdBarState.show("volume", "", 0.5, "50%", false)
         root._check(underVolume && OsdBarState._entryIndex("volume") >= 0,
             "the volume OSD stays quiet while the volume dropdown shows its slider, and only then")
+        const ticks = NightLight._solarTick
+        ControlPopupState.open = true
+        const besideVolume = KeyboardBrightness._sliderShown || DisplayBrightness._menuWanted
+        ControlPopupState.kind = "brightness"
+        root._check(!besideVolume && KeyboardBrightness._sliderShown && DisplayBrightness._menuWanted
+                && NightLight._solarTick === ticks + 1,
+            "the brightness dropdown reads the keyboard light, the displays and the sun as Home does, no other dropdown the lights")
         const powerErrorWas = PowerProfiles.lastError
         PowerProfiles.lastError = "Not allowed"
         const behindPanel = OsdBarState._entryIndex("power") < 0

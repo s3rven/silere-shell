@@ -175,14 +175,10 @@ Singleton {
 
     Timer {
         interval: 60000; repeat: true
-        // the menu draws the sun's position too, so it keeps moving while open
+        // the menu and the brightness dropdown draw the sun's position too, so it keeps moving while one is open
         running: root.toolAvailable && !Idle.isIdle
-            && ((ShellSettings.nightLightAuto && root.enabled) || MenuState.open)
+            && ((ShellSettings.nightLightAuto && root.enabled) || ControlSurfaces.anyOpen)
         onTriggered: root._solarTick++
-    }
-    Connections {
-        target: MenuState
-        function onOpenChanged() { if (MenuState.open) root._solarTick++ }
     }
     Connections {
         target: Idle
@@ -416,6 +412,7 @@ Singleton {
         target: ControlSurfaces
         function onAnyOpenChanged() {
             if (ControlSurfaces.anyOpen) {
+                root._solarTick++
                 root._init()
                 root._startGeo()
             }

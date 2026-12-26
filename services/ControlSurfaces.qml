@@ -17,6 +17,11 @@ Singleton {
         return false
     }
 
+    // the rows for the backlight, the keyboard light, external displays and Night Light: on Home, and in the brightness
+    // dropdown, which showed what Home had last read while their services asked about the menu alone
+    readonly property bool lightsShown: (MenuState.open && MenuState.homeActive)
+        || (ControlPopupState.open && ControlPopupState.kind === "brightness")
+
     // an open panel already showing this level's slider, Home's or that pill's dropdown, so the OSD need not repeat it;
     // the microphone sits folded away in both
     function showsLevel(kind: string): bool {
