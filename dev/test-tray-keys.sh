@@ -46,7 +46,9 @@ if [ "${1:-}" = --inner ]; then
         echo "  the menu activated $clicks entries, not Quit alone" >&2
         failed=1
     fi
-    if command -v busctl >/dev/null 2>&1 && [ "$(grep -cx 'activate' "$scratch/events.log" || true)" != 1 ]; then
+    # a probe stopped by a stalled compositor never got as far as the click
+    if command -v busctl >/dev/null 2>&1 && ! grep -q 'PROBE-NOTE.*the bar drew no frame' "$scratch/probe.log" \
+        && [ "$(grep -cx 'activate' "$scratch/events.log" || true)" != 1 ]; then
         echo "  a left click reached the app $(grep -cx activate "$scratch/events.log" || true) times, not once" >&2
         failed=1
     fi
