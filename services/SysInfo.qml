@@ -186,6 +186,14 @@ Singleton {
         // left behind by a crash, they belong to the session's systemd, which runs no browser
         return processes[at] && processes[at].name !== "systemd" ? at : id
     }
+    // apps that share a runtime share its process name too: one row for all of them wore one app's name, and End on it
+    // ended every other app with it. Each tree is an app of its own
+    readonly property var _runtimes: /^(electron[0-9]*|java)$/
+    function appRootOf(processes, id: string): string {
+        let at = id
+        for (let depth = 0; depth < 32 && processes[processes[at].ppid]?.name === processes[id].name; depth++) at = processes[at].ppid
+        return at
+    }
     // a program's processes sum into one row under the name they share, a browser's tabs into the browser's
     function processGroups(last, next, pageKb: real): var {
         if (!next) return []
@@ -202,9 +210,10 @@ Singleton {
             if (memKb <= 0 && cpu <= 0) continue
             const main = root.programOf(next.processes, id)
             const name = next.processes[main].name
-            const key = id === self ? "\u0000self" : name
+            const app = root._runtimes.test(name) ? root.appRootOf(next.processes, main) : ""
+            const key = id === self ? "\u0000self" : name + app
             const g = groups[key] ?? (groups[key] = { key: key, name: id === self ? "Silere" : name, self: id === self,
-                pid: Number(main), pids: [], cpu: span > 0 ? 0 : -1, memKb: 0, count: 0 })
+                pid: Number(app || main), pids: [], cpu: span > 0 ? 0 : -1, memKb: 0, count: 0 })
             if (span > 0) g.cpu += cpu
             g.memKb += memKb
             g.count++

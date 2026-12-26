@@ -31,6 +31,8 @@ settings file carries its own `__version` and migrates separately.
 ### Fixed
 
 - The CPU and memory lists name a game under Proton by its window's title. Every Unity game was "Unity Main Thre".
+- Two apps on the same system Electron or Java, such as Obsidian and Signal, are two rows in the process list. They were
+  one row under one app's name, and End closed them both.
 
 ## Releases
 

@@ -16018,6 +16018,14 @@ ShellRoot {
             root._check(browser.length === 3 && zen && zen.count === 4 && zen.memKb === 611 && zen.pid === 20
                     && zen.pids.join() === "20" && browser.some(g => g.name === "yt-dlp") && browser.some(g => g.name === "Web Content"),
                 "a browser's tab processes count as the browser, whose own process alone End asks; what it started keeps its name")
+            const shared = SysInfo.processGroups(null, { cpus: 2, total: 1, processes: {
+                "60": gecko("60", "1", "electron", 100), "61": gecko("61", "60", "electron", 1), "62": gecko("62", "61", "electron", 40),
+                "70": gecko("70", "1", "electron", 90), "71": gecko("71", "70", "electron", 5), "72": gecko("72", "71", "fish", 3),
+                "80": gecko("80", "1", "java", 7), "81": gecko("81", "72", "java", 8) } }, 1)
+            root._check(shared.length === 5 && shared.map(g => g.pids.join("+") + ":" + g.memKb).sort().join()
+                        === "60+61+62:141,70+71:95,72:3,80:7,81:8"
+                    && new Set(shared.map(g => g.key)).size === 5 && shared.every(g => g.pid === g.pids[0]),
+                "two apps on one Electron or Java runtime are two rows, so ending one leaves the other")
             const session = SysInfo.topGroups([{ key: "niri", name: "niri", self: false, pid: 3, pids: [3], cpu: 0, memKb: 9,
                 count: 1 }], "memKb", 5, null)
             const webRow = byMemory.find(g => g.name === "web")
