@@ -64,9 +64,10 @@ Singleton {
         id: _shooter
         // the pick waits on the user; one left open past this lets go of the screen
         timeoutMs: 120000
+        // grim's own level 6 takes twice as long as 3 over a full screen, for a file 4% smaller
         command: ["sh", "-c", root._dirScript("PICTURES", "${XDG_SCREENSHOTS_DIR:-$d/Screenshots}")
             + root._region + "mkdir -p \"$dir\" || exit 1; "
-            + "f=\"$dir/Screenshot_$(date +%Y-%m-%d_%H-%M-%S).png\"; grim -g \"$g\" \"$f\" || exit 1; "
+            + "f=\"$dir/Screenshot_$(date +%Y-%m-%d_%H-%M-%S).png\"; grim -l 3 -g \"$g\" \"$f\" || exit 1; "
             + "printf 'SHOT %s\\n' \"$f\""]
         stderr: StdioCollector { id: _shotError }
         onExited: code => {
