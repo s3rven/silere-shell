@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "WaylandWorkspaces.js" as WaylandWorkspaces
 
 // each list arrives whole whenever it changes, so the newest snapshot is the state and nothing is merged here.
 // Written against 1.1.0; its docs follow the development branch, which has commands 1.1.0 refuses
@@ -106,8 +107,10 @@ QtObject {
         const n = parseInt(String(ws?.id ?? "").slice(3), 10)
         return n > 0 ? n : -1
     }
+    // a list of names or global numbers gives a monitor 5 and 6 at places 1 and 2: the label says what the keys do
     readonly property var workspaces: root._workspaces.map(ws => ({
         wsId: ws.index, name: ws.named ? SafeText.singleLineText(ws.name, 64) : "", output: ws.output,
+        label: WaylandWorkspaces.label(ws.name),
         active: !!ws.active, urgent: !!ws.urgent, occupied: !!ws.occupied, ref: root._workspaceRef(ws)
     }))
     readonly property var _focusedWorkspace: root._workspaces.find(ws => ws.focused) ?? null

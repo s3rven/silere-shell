@@ -22,6 +22,9 @@ SettingsCard {
         if (!perOutput) for (let id = 1; id <= least; id++) if (ids.indexOf(id) < 0) ids.push(id)
         return ids.sort((a, b) => a - b)
     }
+    function labelOf(id: int): string {
+        return Compositor.workspaces.find(ws => ws.wsId === id && ws.output === root.win?.output)?.label || String(id)
+    }
     function run(action: string, wsId = 0): void {
         ControlPopupState.close()
         Compositor.windowAction(root.win, action, wsId)
@@ -48,7 +51,7 @@ SettingsCard {
         glyph: "󰁔"
         label: "Move to workspace"
         model: root.targets(Compositor.workspaces, Compositor.perOutputWorkspaceIds, root.win?.output ?? "",
-            ShellSettings.wsMinVisible).map(id => ({ value: id, label: String(id) }))
+            ShellSettings.wsMinVisible).map(id => ({ value: id, label: root.labelOf(id) }))
         currentValue: root.win?.wsId ?? 0
         onChosen: value => root.run("move", value)
     }

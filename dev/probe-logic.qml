@@ -13865,13 +13865,13 @@ ShellRoot {
             "Umbriel's outputs give each monitor its scale and serial, and an empty serial names none")
         umbrielSays("workspaces", [umbrielWs("ws-1", 1, "DP-1", { active: true, focused: true, occupied: true, focused_window: "b" }),
             umbrielWs("ws-7", 2, "DP-1", { name: "mail", named: true, occupied: true, urgent: true }),
-            umbrielWs("ws-3", 1, "HDMI-A-1", { active: true }), umbrielWs("ws-9", null, null)])
+            umbrielWs("ws-3", 1, "HDMI-A-1", { name: "5", named: true, active: true }), umbrielWs("ws-9", null, null)])
         umbrielSays("windows", [umbrielWin("b", "ws-1", "front", { active: true }),
             umbrielWin("a", "ws-7", "behind", { urgent: true, floating: true }), umbrielWin("s", "", "kept away")])
-        root._check(JSON.stringify(umbriel.workspaces.map(ws => [ws.wsId, ws.name, ws.output, ws.occupied, ws.ref]))
-                === JSON.stringify([[1, "", "DP-1", true, 1], [2, "mail", "DP-1", true, 7], [1, "", "HDMI-A-1", false, 3]])
+        root._check(JSON.stringify(umbriel.workspaces.map(ws => [ws.wsId, ws.name, ws.label, ws.output, ws.occupied, ws.ref]))
+                === JSON.stringify([[1, "", "1", "DP-1", true, 1], [2, "mail", "", "DP-1", true, 7], [1, "5", "5", "HDMI-A-1", false, 3]])
                 && umbriel.focusedMonitor === "DP-1" && umbriel.focusedWorkspaceRef === 1,
-            "Umbriel's workspaces keep their place, a name only where one was given, and the one with no monitor stays out")
+            "Umbriel's workspaces keep their place, show the number they are named by, and the one with no monitor stays out")
         root._check(umbriel.toplevels.map(w => w.wsId + ":" + w.wsRef + ":" + w.focusRank).join(" ") === "1:1:0 2:7:1 -1:-1:2"
                 && umbriel.urgentRefs.join() === "a" && umbriel.windowState({ ref: "a" }).floating
                 && !umbriel.windowState({ ref: "gone" }).floating,
@@ -14937,10 +14937,12 @@ ShellRoot {
         // Sway's 1 and 3, with 2 gone: two slots, each showing the compositor's own number
         const swayWs = WaylandWorkspaces.numbered([
             { ref: 1, name: "1", order: 1, active: false, urgent: false, outputs: ["DP-1"] },
-            { ref: 2, name: "3", order: 3, active: true, urgent: false, outputs: ["DP-1"] }
+            { ref: 2, name: "3", order: 3, active: true, urgent: false, outputs: ["DP-1"] },
+            { ref: 3, name: "10: web", order: 10, active: false, urgent: false, outputs: ["DP-1"] },
+            { ref: 4, name: "2026", order: 2026, active: false, urgent: false, outputs: ["DP-1"] }
         ], ["DP-1"])
-        root._check(swayWs.map(w => w.wsId + "=" + w.label).join(" ") === "1=1 2=3",
-            "a workspace named with a number keeps that number on its slot")
+        root._check(swayWs.map(w => w.wsId + "=" + w.label).join(" ") === "1=1 2=3 3=10 4=",
+            "a workspace whose name starts with a number keeps that number on its slot")
         root._check(["mail", "3", "10: web", "1", "chat"].map((name, i) => ({ name: name, at: WaylandWorkspaces.place(name, i) }))
                 .sort((a, b) => a.at - b.at).map(w => w.name).join() === "1,3,10: web,mail,chat",
             "without coordinates workspaces go by their leading number as Sway sorts them, then as they were made")
