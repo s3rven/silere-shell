@@ -66,7 +66,7 @@ try:
             continue
         result[section] = {key: values[key] for key in keys.split()
             if key in values and type(values[key]) in (bool, int, float) and math.isfinite(values[key])}
-    if source.get("compositor") in ("none", "hyprland", "niri", "wayland"):
+    if source.get("compositor") in ("none", "hyprland", "niri", "umbriel", "wayland"):
         result["compositor"] = source["compositor"]
     screens = source.get("screens", [])
     if isinstance(screens, list):
@@ -94,6 +94,8 @@ compositor="$(_silere_compositor)"
 compositor_version=""
 if [ "$compositor" = niri ]; then
     compositor_version="$(bounded niri --version | sed -n 's/^niri \([0-9][0-9.]*\).*/\1/p' | head -n 1 || true)"
+elif [ "$compositor" = umbriel ]; then
+    compositor_version="$(bounded umbriel --version | sed -n 's/^umbriel \([0-9][0-9.]*\).*/\1/p' | head -n 1 || true)"
 elif [ "$compositor" = hyprland ]; then
     compositor_version="$(bounded hyprctl version -j \
         | sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([0-9.]*\)".*/\1/p' | head -n 1 || true)"
@@ -126,7 +128,7 @@ config_home="$(_silere_xdg_home "${XDG_CONFIG_HOME:-}" .config 2>/dev/null || tr
 autostart="$(_silere_autostart_entry "$ROOT" "$config_home")"
 case "$autostart" in service) ;; "") autostart=none ;; *) autostart=compositor ;; esac
 # names from a fixed list in both helpers; another Quickshell shell's folder name stays out
-competing="$( { _silere_config_autostarts ${config_home:+"$config_home/hypr" "$config_home/niri" "$config_home/sway"} | cut -f1
+competing="$( { _silere_config_autostarts ${config_home:+"$config_home/hypr" "$config_home/niri" "$config_home/sway" "$config_home/umbriel"} | cut -f1
     _silere_bar_units | sed 's/\.service$//'
     _silere_other_bars | sed -E '/^(waybar|hyprpanel|ashell|ironbar|yambar|nwg-panel|noctalia|dms)$/!s/.*/quickshell/'; } | sort -u)"
 

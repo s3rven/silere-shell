@@ -10,6 +10,10 @@ through the standard ext-workspace protocol (Sway 1.12, labwc, Mango and others)
 the installer prints the start line for you to add to the compositor's startup. On Sway, also remove the `bar { }`
 block from `~/.config/sway/config`, or swaybar draws beside Silere's bar.
 
+Umbriel 1.1 or newer has the workspace app icons, the overview, submaps and the window actions too. The installer
+prints its two lines for `~/.config/umbriel/config.toml`: the start line, under `[general]`, and the menu's key, under
+`[keybinds]`.
+
 ```bash
 sudo pacman -S --needed quickshell git curl ttf-jetbrains-mono-nerd   # Arch and its derivatives
 sudo apt install quickshell qml6-module-qtquick-effects git curl      # Debian 14 and unstable, Ubuntu 27.04

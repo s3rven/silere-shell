@@ -495,7 +495,8 @@ _check_release_manifest() {
     # a release names the backends it ships: hyprland, niri, and wayland for any other compositor on the standard
     # protocols. Releases before 1.11 name only the first two, and those never ran off Hyprland and niri
     compositor="$(_silere_compositor)"
-    case "$compositor" in hyprland|niri|wayland) ;; *) compositor="" ;; esac
+    # a release from before Umbriel had a backend of its own runs there on the standard one, as this check then reads
+    case "$compositor" in hyprland|niri|wayland) ;; umbriel) compositor=wayland ;; *) compositor="" ;; esac
     if [ -n "$compositor" ] && ! grep -Eq "\"compositors\"[^]]*\"$compositor\"" <<<"$release_manifest"; then
         _release_fail "$mode" "$release_tag does not support the active $compositor session"
     fi

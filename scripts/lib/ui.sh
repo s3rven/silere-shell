@@ -223,12 +223,12 @@ _silere_stoppable() {
 # stopped now, a bar or notification daemon the compositor config starts is back at the next login, beside Silere and
 # holding the notification name. Prints "name<TAB>file:line" for each start line in the given folders: Hyprland's
 # exec-once/exec and hl.exec_cmd (not a bind's hl.dsp.exec_cmd), niri's spawn-at-startup, Sway's exec, exec_always and
-# swaybar_command; comments are skipped
+# swaybar_command, Umbriel's autostart; comments are skipped
 _silere_config_autostarts() {
     local hit where names='waybar|hyprpanel|ashell|ironbar|yambar|nwg-panel|noctalia|dms|mako|dunst|swaync|fnott|deadd-notification-center'
     [ "$#" -gt 0 ] || return 0
-    grep -rnE --include='*.conf' --include='*.lua' --include='*.kdl' --include=config \
-        "^[[:space:]]*(exec|swaybar_command|hl\.exec_cmd[[:space:]]*\(|spawn(-sh)?-at-startup[[:space:]]).*(^|[^A-Za-z0-9_.-])($names)([^A-Za-z0-9_-]|$)" \
+    grep -rnE --include='*.conf' --include='*.lua' --include='*.kdl' --include='*.toml' --include=config \
+        "^[[:space:]]*(exec|swaybar_command|hl\.exec_cmd[[:space:]]*\(|spawn(-sh)?-at-startup[[:space:]]|autostart[[:space:]]*=).*(^|[^A-Za-z0-9_.-])($names)([^A-Za-z0-9_-]|$)" \
         "$@" 2>/dev/null | while IFS= read -r hit; do
             [[ "$hit" =~ ^([^:]+:[0-9]+):(.*)$ ]] || continue
             where="${BASH_REMATCH[1]}"
@@ -300,7 +300,7 @@ _silere_autostart_entry() {
     fi
     if [ -z "$found" ] && [ -n "$config_home" ]; then
         found="$(grep -rliE "$autostart_re" "$config_home/hypr" "$config_home/niri" "$config_home/sway" \
-            "$config_home/labwc" 2>/dev/null | head -n 1 || true)"
+            "$config_home/umbriel" "$config_home/labwc" 2>/dev/null | head -n 1 || true)"
     fi
     if [ -z "$found" ] && command -v systemctl >/dev/null 2>&1 \
             && systemctl --user is-enabled --quiet silere-shell.service 2>/dev/null; then

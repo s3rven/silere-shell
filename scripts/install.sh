@@ -1321,7 +1321,7 @@ _optdep busctl        "notification daemon check"
 _optdep upower        "battery percentage + warnings"
 # hyprsunset needs a Hyprland-only protocol, so any other session is offered wlsunset alone, as the doctor does
 _night_session="$(_silere_compositor)"
-[ "$_night_session" != wayland ] || _night_session=niri
+case "$_night_session" in wayland|umbriel) _night_session=niri ;; esac
 [ "$_night_session" = niri ] || _optdep_any "night light" "night light toggle" hyprsunset wlsunset
 [ "$_night_session" != niri ] || _optdep_any "night light" "night light toggle" wlsunset
 _optdep pgrep         "optional night light external state check and stop"
@@ -1369,7 +1369,7 @@ _supported_compositor() { # prints what it found
     elif _find_compositor_pid niri >/dev/null 2>&1; then echo "niri is running"
     # inside Sway or labwc, a config left from trying Hyprland or niri once is not the session to start in
     # but a GNOME one can only be where someone installs from
-    elif [ "$(_silere_compositor)" = wayland ] && ! _silere_gnome \
+    elif [[ "$(_silere_compositor)" =~ ^(wayland|umbriel)$ ]] && ! _silere_gnome \
             && [ -z "${SILERE_HYPR_CONFIG:-}${SILERE_NIRI_CONFIG:-}" ]; then return 1
     elif [ -n "$(_hypr_config_path)" ]; then echo "Hyprland config found"
     elif [ -f "$(_niri_config_path)" ]; then echo "niri config found"
@@ -1409,8 +1409,13 @@ elif [ -n "${WAYLAND_DISPLAY:-}" ] && ! _silere_gnome; then
     # Sway started from a TTY names itself only through its socket
     _other_session="${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-${SWAYSOCK:+sway}}}"
     _other_session="${_other_session:-this compositor}"
-    _warn "$_other_session is not Hyprland or niri, so Silere runs here with less: workspaces only if it"
-    _warn "supports the ext-workspace protocol, no app icons on them, and you add its start line yourself"
+    if [ "$(_silere_compositor)" = umbriel ]; then
+        _other_session=Umbriel
+        _ok "Umbriel is running; you add Silere's start line to its config yourself"
+    else
+        _warn "$_other_session is not Hyprland or niri, so Silere runs here with less: workspaces only if it"
+        _warn "supports the ext-workspace protocol, no app icons on them, and you add its start line yourself"
+    fi
     if ! _ask "Install for $_other_session?"; then
         printf "\n  nothing was written\n\n"
         exit 0
@@ -1873,6 +1878,10 @@ if ! $_autostart_done && [ -z "$HYPR_CONFIG" ] && [ -n "$_other_session" ]; then
             start_where="$(_tilde "$HOME/.config/sway/config")" start_line="$LAUNCH_SHOWN"
             _info "add to $start_where: $start_line"
             _info "and remove its bar { } block, or swaybar draws beside Silere's bar" ;;
+        umbriel)
+            start_where="[general] in $(_tilde "$CONFIG_HOME/umbriel/config.toml")"
+            start_line="autostart = [$(_lua_string "${LAUNCH_SHOWN#exec }")]"
+            _info "add to $start_where: $start_line" ;;
         *labwc*)
             start_where="$(_tilde "$HOME/.config/labwc/autostart")" start_line="${LAUNCH_SHOWN#exec } &"
             _info "add to $start_where: $start_line" ;;
@@ -1996,7 +2005,7 @@ while IFS=$'\t' read -r other_start other_where; do
     [ -n "$other_start" ] || continue
     _warn "$(_tilde "$other_where") still starts $other_start at login, beside Silere: remove that line"
 done < <(_silere_config_autostarts \
-    "$CONFIG_HOME/hypr" "$CONFIG_HOME/niri" "$CONFIG_HOME/sway" ${HYPR_CONFIG:+"$(dirname -- "$HYPR_CONFIG")"} \
+    "$CONFIG_HOME/hypr" "$CONFIG_HOME/niri" "$CONFIG_HOME/sway" "$CONFIG_HOME/umbriel" ${HYPR_CONFIG:+"$(dirname -- "$HYPR_CONFIG")"} \
     ${NIRI_CONFIG:+"$(dirname -- "$NIRI_CONFIG")"} | sort -u)
 while IFS= read -r other_unit; do
     [ -n "$other_unit" ] && _warn "$other_unit starts it at login, beside Silere: systemctl --user disable --now $other_unit"
@@ -2089,7 +2098,11 @@ elif [[ "$HYPR_CONFIG" == *.lua ]]; then
         $shot_bind && _info "  $LUA_SHOT_BIND"
     fi
 elif [ -z "$HYPR_CONFIG" ] && [ -n "$_other_session" ]; then
-    _skip "bind a key in $_other_session to:"
+    if [ "$_other_session" = Umbriel ]; then
+        MENU_BIND_SHOWN="\"$(_niri_combo "$MENU_BIND_MODS" "$MENU_BIND_KEY")\" = $(_lua_string "spawn $MENU_BIND_SHOWN")"
+        _skip "bind a key under [keybinds] in $(_tilde "$CONFIG_HOME/umbriel/config.toml"):"
+    else _skip "bind a key in $_other_session to:"
+    fi
     _info "  $MENU_BIND_SHOWN"
 elif [ -z "$HYPR_CONFIG" ]; then
     _skip "no Hyprland config found — add manually:"

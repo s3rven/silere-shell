@@ -53,7 +53,8 @@ end)
 ```
 
 On niri it is `spawn-at-startup "sh" "-c" "$HOME/.config/silere-shell/scripts/silere run --startup"`, and on Sway
-`exec $HOME/.config/silere-shell/scripts/silere run --startup` in `~/.config/sway/config`.
+`exec $HOME/.config/silere-shell/scripts/silere run --startup` in `~/.config/sway/config`. On Umbriel it is
+`autostart = ["$HOME/.config/silere-shell/scripts/silere run --startup"]` under `[general]`.
 
 ### It stopped working after a system update
 
@@ -235,7 +236,7 @@ ddcutil --bus 7 getvcp 10 --brief
 
 ### Night Light is unavailable on niri
 
-Install `wlsunset`. `hyprsunset` needs Hyprland and cannot set niri's display gamma.
+Install `wlsunset`, on Umbriel too. `hyprsunset` needs Hyprland and cannot set another compositor's display gamma.
 
 ### The screen is unlocked after sleep
 

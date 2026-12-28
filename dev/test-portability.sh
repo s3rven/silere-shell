@@ -3859,6 +3859,11 @@ test_config_autostarts_are_named() (
     out="$(_silere_config_autostarts "$cfg/sway" | sort)"
     assert_eq $'dunst\t'"$cfg/sway/config:7"$'\nmako\t'"$cfg/sway/config:1"$'\nwaybar\t'"$cfg/sway/config:5" \
         "$out" "Sway's exec, exec_always and swaybar_command lines are named; its binds and comments are not"
+    mkdir -p "$cfg/umbriel"
+    printf '%s\n' '# autostart = ["waybar"]' 'autostart = ["noctalia", "kitty"]' '"Mod" = "spawn noctalia msg panel-toggle launcher"' \
+        > "$cfg/umbriel/config.toml"
+    out="$(_silere_config_autostarts "$cfg/umbriel")"
+    assert_eq $'noctalia\t'"$cfg/umbriel/config.toml:2" "$out" "a shell Umbriel's autostart line starts is named; its binds are not"
     out="$(_silere_config_autostarts "$TMP/starts-none")"
     assert_eq "" "$out" "no config folder, nothing to say"
 )

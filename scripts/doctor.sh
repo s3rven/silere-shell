@@ -181,6 +181,11 @@ elif [ "$compositor" = niri ]; then
         ok "compositor" "niri IPC reachable"
     else fail "compositor" "niri session detected but IPC is unavailable"
     fi
+elif [ "$compositor" = umbriel ]; then
+    if command -v umbriel >/dev/null 2>&1 && umbriel workspaces --json >/dev/null 2>&1; then
+        ok "compositor" "Umbriel IPC reachable"
+    else fail "compositor" "Umbriel session detected but IPC is unavailable"
+    fi
 elif [ "$compositor" = wayland ] && _silere_gnome; then
     fail "compositor" "GNOME cannot show Silere; log in to Hyprland, niri or Sway"
 elif [ "$compositor" = wayland ]; then
@@ -288,7 +293,7 @@ if [ -n "$doctor_config_home" ]; then
     while IFS=$'\t' read -r started where; do
         [ -n "$started" ] || continue
         warn "at login" "$started starts from ${where/#"$HOME"/\~}, beside Silere; remove that line"
-    done < <(_silere_config_autostarts "$doctor_config_home/hypr" "$doctor_config_home/niri" "$doctor_config_home/sway")
+    done < <(_silere_config_autostarts "$doctor_config_home/hypr" "$doctor_config_home/niri" "$doctor_config_home/sway" "$doctor_config_home/umbriel")
 fi
 while IFS= read -r started; do
     [ -n "$started" ] && warn "at login" "$started starts beside Silere; systemctl --user disable --now $started"
@@ -348,7 +353,7 @@ else
 fi
 # hyprsunset needs a hyprland-only protocol
 case "$compositor" in
-    niri|wayland) optional_any "night light" "warm display" wlsunset ;;
+    niri|umbriel|wayland) optional_any "night light" "warm display" wlsunset ;;
     *) optional_any "night light" "warm display" hyprsunset wlsunset ;;
 esac
 # loginctl lock-session locks nothing itself: only an idle daemon such as hypridle can answer it with a locker
@@ -356,7 +361,7 @@ if command -v loginctl >/dev/null 2>&1 && ! command -v hyprlock >/dev/null 2>&1 
         && ! command -v swaylock >/dev/null 2>&1 && ! command -v gtklock >/dev/null 2>&1; then
     warn "screen lock" "lock action relies on an idle daemon answering loginctl lock-session (optional; need one of: hyprlock swaylock gtklock)"
     optional_missing=$((optional_missing + 1))
-    if [ "$compositor" = niri ]; then _remember_package swaylock; else _remember_package hyprlock; fi
+    if [ "$compositor" = niri ] || [ "$compositor" = umbriel ]; then _remember_package swaylock; else _remember_package hyprlock; fi
 else
     optional_any "screen lock" "lock action" hyprlock swaylock gtklock
 fi
