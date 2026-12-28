@@ -18350,7 +18350,7 @@ ShellRoot {
         for (const key of ["reduceMotion", "barCompact", "barAutoCompact", "barCenterInGap",
                 "osdEnabled", "osdBarIntegrated", "osdBatteryWarn", "osdChargedNotify", "osdTempWarn",
                 "barShowClock", "barShowVolume", "showWindowTitle", "barFloating", "barHeight", "barRadius",
-                "barBorderVisible", "barShowSystem"])
+                "barBorderVisible", "barShowSystem", "barShowBattery"])
             settings[key] = ShellSettings[key]
         // the widths below were measured on a docked 36 px bar
         ShellSettings.barFloating = false
@@ -18358,6 +18358,8 @@ ShellRoot {
         ShellSettings.barRadius = 14
         ShellSettings.barBorderVisible = false
         ShellSettings.barShowSystem = false
+        // a laptop with under an hour left shows the time too, and that width crowds the zone
+        ShellSettings.barShowBattery = false
         const osd = {}
         for (const key of ["showing", "kind", "label", "muted", "icon", "nextIcon", "value"])
             osd[key] = OsdBarState[key]
