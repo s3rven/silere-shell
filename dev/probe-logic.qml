@@ -16011,6 +16011,12 @@ ShellRoot {
             "on niri the Keybinds page offers Silere's lines as niri binds, each through sh as the starter writes them")
         root._check(kdlLines.every(o => !/^(Mod\+Escape|Mod\+Shift\+Slash|Print) /.test(o.line)),
             "none of them on a key niri's default config binds, since niri refuses a config that binds one twice")
+        const tomlLines = KeybindList.suggest([], "toml", true, "silere")
+        root._check(tomlLines[0]?.line === '"Mod+Slash" = { action = "spawn silere menu", repeat = false }'
+                && tomlLines.every(o => o.free && /^"[A-Z][A-Za-z+]*" = \{ action = "spawn silere [^"]+", repeat = false \}$/.test(o.line)),
+            "on Umbriel the Keybinds page offers Silere's lines as TOML")
+        root._check(tomlLines.every(o => !/^"(Mod\+Escape|Print)"/.test(o.line)),
+            "none of them on a key Umbriel's default config binds, since TOML refuses a key given twice")
         const shots = can => KeybindList.suggest(KeybindList.parse(JSON.stringify([conf(0, "Print", "exec", "grimblast copy area"),
             conf(64, "Print", "exec", "silere ipc capture record")]), 500), false, false, "silere", can)
         const withTools = shots({ screenshot: true, record: true, pick: false })

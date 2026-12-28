@@ -24,10 +24,11 @@ Column {
     // a line names the launcher as the compositor will find it: on PATH, or this copy's own
     readonly property string launcher: !SystemTools.ready || SystemTools.hasSilere ? "silere"
         : KeybindList.launcherWord(Quickshell.shellDir + "/scripts/silere")
-    // niri's binds cannot be read, but Silere's own lines can still be offered in its language
-    readonly property bool kdl: Compositor.caps.bindSyntax === "kdl"
-    readonly property var suggestions: KeybindList.suggest(root.rows, root.kdl ? "kdl" : root.lua,
-        !root.kdl && Compositor.globalShortcuts, root.launcher,
+    // niri's and Umbriel's binds cannot be read, but Silere's own lines can still be offered in their language
+    readonly property string syntax: Compositor.caps.bindSyntax || ""
+    readonly property bool offered: root.syntax.length > 0
+    readonly property var suggestions: KeybindList.suggest(root.rows, root.syntax || root.lua,
+        !root.offered && Compositor.globalShortcuts, root.launcher,
         { screenshot: Capture.canScreenshot, record: Capture.canRecord, pick: Capture.canPick,
             text: Capture.canCopyText })
     property string copied: ""
@@ -200,11 +201,11 @@ Column {
     }
 
     SectionLabel {
-        visible: root.kdl || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
+        visible: root.offered || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
         label: "SILERE SHORTCUTS"
     }
     SettingsCard {
-        visible: root.kdl || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
+        visible: root.offered || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
 
         Repeater {
             model: root.suggestions
@@ -229,8 +230,9 @@ Column {
         }
     }
     HintText {
-        visible: root.kdl || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
-        text: root.kdl ? "Paste a copied line inside the binds block of config.kdl. niri refuses a key bound twice, so check it is free first."
+        visible: root.offered || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
+        text: root.syntax === "kdl" ? "Paste a copied line inside the binds block of config.kdl. niri refuses a key bound twice, so check it is free first."
+            : root.offered ? "Paste a copied line under [keybinds] in config.toml. Umbriel refuses a key bound twice, so check it is free first."
             : "Paste a copied line into " + (root.lua ? "hyprland.lua" : "hyprland.conf")
                 + " and save: Hyprland applies it at once."
     }

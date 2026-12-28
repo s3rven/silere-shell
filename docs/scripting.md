@@ -60,8 +60,8 @@ Settings › Keybinds also copies these and a few other commands (`silere quick`
 `silere toggle dnd`, `silere dismiss`, opening the newest notification, and a screenshot, a recording and the color
 picker once their tools are installed) as a line for your config, Lua or `.conf`, on keys none of your binds hold.
 Paste it and save; once Hyprland reloads, the page shows the keys it is on. On niri the page copies the same commands
-as lines for your `binds` block. It cannot read the binds you have, and niri refuses a key bound twice, so check that
-the key is free.
+as lines for your `binds` block, and on Umbriel for `[keybinds]`. It cannot read the binds you have, and neither takes a
+key bound twice, so check that the key is free.
 
 ## IPC calls
 

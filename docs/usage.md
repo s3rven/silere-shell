@@ -280,7 +280,7 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 | Notifications | Popups, quiet hours, history and app rules |
 | OSD & alerts | Volume and brightness feedback, battery and temperature limits |
 | Devices | Displays, screen lock, Night Light, default apps, and which keyboard light or Bluetooth adapter to use |
-| Keybinds | Hyprland's shortcuts and what each does, and lines for Silere's own on Hyprland and niri |
+| Keybinds | Hyprland's shortcuts and what each does, and lines for Silere's own on Hyprland, niri and Umbriel |
 | Overview | Updates, diagnostics and recovery |
 
 Start typing, press Ctrl+F, or click Search beside the page title. It finds a setting by its name, an everyday word (`zoom`,

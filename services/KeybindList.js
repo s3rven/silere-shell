@@ -447,13 +447,15 @@ function launcherWord(path) {
 var niriMods = [[64, "Mod"], [4, "Ctrl"], [8, "Alt"], [1, "Shift"]]
 function kdlString(s) { return "\"" + String(s).replace(/\\/g, "\\\\").replace(/"/g, "\\\"") + "\"" }
 
-// `lua` is "kdl" for niri: no global shortcuts there, so every line runs the launcher through sh, as the starter does
+// `lua` is "kdl" for niri and "toml" for Umbriel: no global shortcuts there, so every line runs the launcher, on niri
+// through sh, as the starter does; Umbriel's spawn is a shell already
 function bindLine(lua, mask, key, label, call, globalName, launcher) {
     var run = (launcher || "silere") + " " + (shortForms[call] || "ipc " + call)
-    if (lua === "kdl") {
+    if (lua === "kdl" || lua === "toml") {
         var combo = []
         for (var m = 0; m < niriMods.length; m++) if ((mask & niriMods[m][0]) !== 0) combo.push(niriMods[m][1])
         combo.push(key.charAt(0).toUpperCase() + key.slice(1))
+        if (lua === "toml") return kdlString(combo.join("+")) + " = { action = " + kdlString("spawn " + run) + ", repeat = false }"
         return combo.join("+") + " hotkey-overlay-title=" + kdlString(label)
             + " { spawn \"sh\" \"-c\" " + kdlString("exec " + run) + "; }"
     }
@@ -470,8 +472,9 @@ function bindLine(lua, mask, key, label, call, globalName, launcher) {
 // each suggestion against the binds there are: bound (and where), or the free keys to offer and the line to paste;
 // `can` names the capture tools installed, and without it every suggestion is listed
 function suggest(rows, lua, globals, launcher, can) {
-    // niri's binds cannot be read, and it refuses a config that binds a key twice: skip the ones its default config holds
-    var taken = lua === "kdl" ? { "64 escape": true, "65 slash": true, "0 print": true } : {}
+    // their binds cannot be read, and both refuse a config that binds a key twice: skip the ones the default config holds
+    var taken = lua === "kdl" ? { "64 escape": true, "65 slash": true, "0 print": true }
+        : lua === "toml" ? { "64 escape": true, "0 print": true, "65 t": true, "65 r": true } : {}
     var bound = {}
     var list = rows || []
     for (var i = 0; i < list.length; i++) {
