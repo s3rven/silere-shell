@@ -2306,7 +2306,7 @@ if $has_qs && ! $qs_too_old && $qs_modules_ok && [ -n "${WAYLAND_DISPLAY:-}" ] &
     qs_configs="$(_silere_running_configs)"
     other_configs="$(printf '%s\n' "$qs_configs" | grep -Fxv -e "$ROOT/shell.qml" -e '')" || other_configs=""
     # whether or not Silere starts here, these draw beside it at the next login; silere restart runs detached and its
-    # own note about them never reaches this terminal. Another Quickshell shell (Noctalia, DankMaterialShell) is one
+    # own note about them never reaches this terminal. Another whole shell (Noctalia, Dux, Omarchy) is one
     # a program that only does what Silere takes over goes as Silere starts, in one question
     stoppable=()
     while IFS= read -r bar; do

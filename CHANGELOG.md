@@ -17,6 +17,7 @@ settings file carries its own `__version` and migrates separately.
   workspace, submaps, the keyboard layout, and a bar that hides in the overview. The installer prints the lines for its
   config, Settings › Keybinds offers yours, and `silere doctor` knows it. Lock & sleep stays off, as Umbriel 1.1 does not
   say when it is locked.
+- The installer and `silere doctor` name Noctalia 5 and Dux as another shell that is running or set to start.
 - A Bluetooth device that forgot this computer, as headphones do after pairing with another system on it, says "Pair
   again" instead of "Failed". Put it in pairing mode and click it: Silere drops the old key, finds it and pairs. Needs
   `busctl`.

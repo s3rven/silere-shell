@@ -3766,12 +3766,15 @@ test_other_bars_are_named() (
     printf '#!/bin/sh\ncase "$2" in *swaybar*) echo "47 swaybar" ;; esac\n' > "$stubs/pgrep"
     out="$(PATH="$stubs:$PATH" _silere_other_bars)"
     assert_eq "swaybar" "$out" "the bar Sway's default config starts is named"
+    printf '#!/bin/sh\ncase "$2" in *noctalia*) printf "48 noctalia\\n49 dms\\n" ;; esac\n' > "$stubs/pgrep"
+    out="$(PATH="$stubs:$PATH" _silere_other_bars)"
+    assert_eq $'noctalia\ndms' "$out" "Noctalia 5 and Dux, no Quickshell config any more, are named"
     printf '#!/bin/sh\nexit 1\n' > "$stubs/pgrep"
     out="$(PATH="$stubs:$PATH" _silere_other_bars)"
     assert_eq "" "$out" "no other bar, nothing to say"
     local name
     for name in waybar mako dunst swaync; do _silere_stoppable "$name" || fail "$name is not offered to stop"; done
-    for name in swaybar hyprpanel noctalia-shell plasmashell python3 ''; do
+    for name in swaybar hyprpanel noctalia dms noctalia-shell plasmashell python3 ''; do
         if _silere_stoppable "$name"; then fail "'$name' would be stopped"; fi
     done
 

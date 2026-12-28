@@ -181,14 +181,18 @@ _silere_qml_module_package() {
 
 # another bar left running draws beside Silere's, which reads as Silere being broken. Named one per line
 _silere_other_bars() {
+    _silere_other_bars_seen | awk '!seen[$0]++'
+}
+_silere_other_bars_seen() {
     local line config="" qs_bin
     if command -v pgrep >/dev/null 2>&1; then
         # one pass over every process for all of them, not one each (~17 ms a pass here); HyprPanel execs its bundled
-        # app, so its process is hyprpanel-app. Sway's default config starts swaybar from its bar { } block
-        { pgrep -lx 'waybar|swaybar|hyprpanel-app|ashell|ironbar|yambar|nwg-panel' 2>/dev/null || true; } \
-            | awk '{ name = $2; sub(/-app$/, "", name); if (!seen[name]++) print name }'
+        # app, so its process is hyprpanel-app. Sway's default config starts swaybar from its bar { } block. Noctalia is
+        # a program of its own since 5.0, and Umbriel's config suggests it; Dux still answers to dms
+        { pgrep -lx 'waybar|swaybar|hyprpanel-app|ashell|ironbar|yambar|nwg-panel|noctalia|dms' 2>/dev/null || true; } \
+            | awk '{ name = $2; sub(/-app$/, "", name); print name }'
     fi
-    # another Quickshell shell on this display, such as Noctalia or DankMaterialShell, named by its config folder.
+    # another Quickshell shell on this display, such as Noctalia 4 or Omarchy's, named by its config folder.
     # Another Silere checkout is for silere use to name
     qs_bin="$(command -v qs || command -v quickshell)" || return 0
     while IFS= read -r line; do
@@ -221,7 +225,7 @@ _silere_stoppable() {
 # exec-once/exec and hl.exec_cmd (not a bind's hl.dsp.exec_cmd), niri's spawn-at-startup, Sway's exec, exec_always and
 # swaybar_command; comments are skipped
 _silere_config_autostarts() {
-    local hit where names='waybar|hyprpanel|ashell|ironbar|yambar|nwg-panel|mako|dunst|swaync|fnott|deadd-notification-center'
+    local hit where names='waybar|hyprpanel|ashell|ironbar|yambar|nwg-panel|noctalia|dms|mako|dunst|swaync|fnott|deadd-notification-center'
     [ "$#" -gt 0 ] || return 0
     grep -rnE --include='*.conf' --include='*.lua' --include='*.kdl' --include=config \
         "^[[:space:]]*(exec|swaybar_command|hl\.exec_cmd[[:space:]]*\(|spawn(-sh)?-at-startup[[:space:]]).*(^|[^A-Za-z0-9_.-])($names)([^A-Za-z0-9_-]|$)" \
@@ -247,7 +251,7 @@ _silere_power_profiles_on_bus() {
 _silere_bar_units() {
     local bar
     command -v systemctl >/dev/null 2>&1 || return 0
-    for bar in waybar hyprpanel ashell ironbar; do
+    for bar in waybar hyprpanel ashell ironbar noctalia dms; do
         systemctl --user is-enabled --quiet "$bar.service" 2>/dev/null && printf '%s\n' "$bar.service"
     done
     return 0
