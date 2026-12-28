@@ -112,11 +112,11 @@ Before Hyprland 0.57, the same rule in a `.conf` config is `layerrule = no_anim 
 
 ### No blur behind the bar
 
-Blur needs Hyprland 0.56 or niri 26.04 or newer, and a translucent bar: under Settings › Theme,
+Blur needs Hyprland 0.56, niri 26.04 or Umbriel 1.1, or newer, and a translucent bar: under Settings › Theme,
 set Bar opacity below 100%. Silere tells the compositor where to blur, so no layer rules are needed, but Hyprland's
 `decoration:blur:enabled = false` still turns blur off everywhere, and how soft it looks is Hyprland's `size` and
 `passes` under `decoration:blur`. On Hyprland, a dimmed Background blur row names what is stopping it, as
-`silere doctor` does; neither checks niri's version. Notifications, the calendar, tray menus and quick actions blur too once
+`silere doctor` does; neither checks niri's version or Umbriel's. Notifications, the calendar, tray menus and quick actions blur too once
 Popups match bar opacity is on; without blur they stay solid, since a window under them would drown their text.
 
 ### The gap under the floating bar is too wide
