@@ -39,10 +39,8 @@ QtObject {
     property var _wsRaw: []
     property var _winRaw: []
     property var _tileSizes: Object.create(null)
-    property int _titleTick: 0
-    property int _activeTitleTick: 0
     property bool _overview: false
-    readonly property bool _liveTitlesWanted: ShellSettings.showWindowTitle
+    readonly property CompositorTitleSync _titles: CompositorTitleSync {}
 
     function _identity(value): string {
         return SafeText.singleLineText(value, Compositor.maxWindowIdentityChars)
@@ -92,33 +90,11 @@ QtObject {
 
     function _sendAction(action): void {
         if (root.socketPath.length > 0)
-            _actionRequest.createObject(root, { message: JSON.stringify({ Action: action }) + "\n" })
+            _actionRequest.createObject(root, { path: root.socketPath, message: JSON.stringify({ Action: action }) })
     }
-
-    // the event stream owns its socket. each request gets one reply on its own connection
     property Component _actionSocket: Component {
         id: _actionRequest
-
-        Socket {
-            id: request
-
-            required property string message
-            path: root.socketPath
-            Component.onCompleted: connected = true
-            onConnectedChanged: {
-                if (connected) {
-                    write(message)
-                    flush()
-                }
-            }
-            onError: request.destroy()
-            parser: SplitParser { onRead: request.destroy() }
-            property Timer _deadline: Timer {
-                interval: 3000
-                running: true
-                onTriggered: request.destroy()
-            }
-        }
+        CompositorSocketRequest {}
     }
 
     function focusToplevel(c): void {
@@ -126,43 +102,7 @@ QtObject {
     }
 
     function refreshToplevels(): void { root.syncTitles() }
-    function syncTitles(): void {
-        root._titleTick++
-        root._activeTitleTick++
-    }
-
-    // niri sends WindowOpenedOrChanged for title-only updates too: publish at most one
-    // focused tick per interval, and batch the off-screen titles nothing paints
-    property Timer _titleSyncTimer: Timer {
-        id: _titleSync
-        interval: 180
-        onTriggered: root._activeTitleTick++
-    }
-
-    property Timer _backgroundTitleSyncTimer: Timer {
-        id: _backgroundTitleSync
-        interval: 1500
-        onTriggered: root._titleTick++
-    }
-
-    property Connections _idleConn: Connections {
-        target: Idle
-        function onIsIdleChanged() {
-            if (Idle.isIdle) {
-                _titleSync.stop()
-                _backgroundTitleSync.stop()
-            } else root.syncTitles()
-        }
-    }
-
-    property Connections _settingsConn: Connections {
-        target: ShellSettings
-        function onShowWindowTitleChanged(): void {
-            _titleSync.stop()
-            _backgroundTitleSync.stop()
-            root.syncTitles()
-        }
-    }
+    function syncTitles(): void { root._titles.sync() }
 
     readonly property bool overviewActive: root._overview
     // niri hands a click outside a popup to whatever is under it, so popups keep their full-screen dismiss windows
@@ -216,13 +156,13 @@ QtObject {
     readonly property var urgentRefs: root._winRaw.filter(w => w && w.is_urgent).map(w => w.id)
 
     readonly property var toplevels: {
-        void root._titleTick
+        void root._titles.all
         const homes = root._wsRaw
         return root._winRaw.filter(w => w).map(w => Object.assign(root._row(w, homes), { title: root._title(w.title) }))
     }
 
     readonly property var activeToplevel: {
-        void root._activeTitleTick
+        void root._titles.front
         const wins = root._winRaw
         const ws = root._wsRaw
         let focused = null
@@ -310,12 +250,6 @@ QtObject {
         return wins
     }
 
-    function _armTitleSync(focused: bool): void {
-        if (!root._liveTitlesWanted || Idle.isIdle) return
-        const timer = focused ? _titleSync : _backgroundTitleSync
-        if (!timer.running) timer.start()
-    }
-
     // a title-only change edits the row in place: rebuilding the list for every keystroke in a browser address bar wakes every consumer of the window model
     function _applyWindowOpenedOrChanged(w): void {
         const current = root._winRaw
@@ -324,7 +258,7 @@ QtObject {
             const titleChanged = current[at].title !== w.title
             current[at].title = w.title
             // the window kept in front while a layer surface holds the keyboard syncs as the focused one
-            if (titleChanged) root._armTitleSync(w.is_focused || w.id === root.activeToplevel?.ref)
+            if (titleChanged) root._titles.arm(w.is_focused || w.id === root.activeToplevel?.ref)
             return
         }
         root._winRaw = NiriEvents.windowsWithUpsert(current, w)
@@ -440,8 +374,7 @@ QtObject {
     }
 
     function _resetDisconnectedState(): void {
-        _titleSync.stop()
-        _backgroundTitleSync.stop()
+        root._titles.stop()
         root._overview = false
         root._winRaw = []
         root._tileSizes = Object.create(null)
@@ -450,21 +383,6 @@ QtObject {
         root._keyboardNames = []
         root.sharingSupported = false
         // keep the last sharing decision until a fresh snapshot confirms that casts stopped
-    }
-
-    // Socket.connected is both the current state and the connect request. A
-    // compositor restart drops it to false, so retry until the replacement
-    // niri socket accepts the event stream again
-    property int _reconnectFailures: 0
-    property Timer _reconnectTimer: Timer {
-        id: _reconnect
-        interval: Math.min(30000, 1500 * Math.pow(2, root._reconnectFailures))
-        repeat: true
-        running: root.socketPath.length > 0 && !_socket.connected
-        onTriggered: {
-            root._reconnectFailures = Math.min(5, root._reconnectFailures + 1)
-            _socket.connected = true
-        }
     }
 
     // Quickshell leaves ShellScreen.serialNumber empty on wayland (quickshell#903); niri's output list has the EDID
@@ -532,24 +450,10 @@ QtObject {
     }
     Component.onCompleted: root._askSerials()
 
-    property Socket _eventSocket: Socket {
-        id: _socket
+    property Socket _eventSocket: CompositorEventSocket {
         path: root.socketPath
-        connected: false
-        parser: SplitParser {
-            splitMarker: "\n"
-            onRead: line => root._onLine(line)
-        }
-        Component.onCompleted: connected = true
-        onConnectedChanged: {
-            if (connected) {
-                root._reconnectFailures = 0
-                write("\"EventStream\"\n")
-                flush()
-            } else {
-                root._resetDisconnectedState()
-                _reconnect.restart()
-            }
-        }
+        greeting: "\"EventStream\""
+        onLine: text => root._onLine(text)
+        onDropped: root._resetDisconnectedState()
     }
 }

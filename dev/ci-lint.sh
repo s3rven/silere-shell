@@ -563,21 +563,20 @@ else
   ok "Wayland" "public module only"
 fi
 
-section "niri event stream lifecycle"
-# Quickshell Socket buffers writes until flush(), so the Niri event-stream
-# subscription otherwise never reaches the compositor. A dropped compositor
-# socket also changes connected to false and needs an explicit retry.
+section "compositor event stream lifecycle"
+# Quickshell Socket buffers writes until flush(), so the subscription otherwise never reaches the compositor. A dropped
+# compositor socket also changes connected to false and needs an explicit retry. niri and Umbriel share the one socket.
 if ! awk '
-    /write\("\\"EventStream\\"\\n"\)/ { line = NR }
+    /write\(root\.greeting \+ "\\n"\)/ { line = NR }
     line && NR <= line + 2 && /flush\(\)/ { flushed = 1 }
     END { exit !flushed }
-' services/CompositorNiri.qml; then
-  fail "Niri EventStream request must flush the socket write"
-elif ! grep -qF 'id: _reconnect' services/CompositorNiri.qml \
-    || ! grep -qE 'running: .*![[:space:]]*_socket\.connected' services/CompositorNiri.qml; then
-  fail "Niri socket must retry after a dropped connection"
+' services/CompositorEventSocket.qml; then
+  fail "the compositor's event subscription must flush the socket write"
+elif ! grep -qF 'id: _reconnect' services/CompositorEventSocket.qml \
+    || ! grep -qE 'running: .*![[:space:]]*root\.connected' services/CompositorEventSocket.qml; then
+  fail "the compositor's event socket must retry after a dropped connection"
 else
-  ok "niri socket" "event stream flushes and reconnects"
+  ok "event socket" "event stream flushes and reconnects"
 fi
 
 section "compositor backend contract"

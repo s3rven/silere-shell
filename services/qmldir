@@ -23,6 +23,9 @@ CompositorNiri          1.0 CompositorNiri.qml
 CompositorWayland       1.0 CompositorWayland.qml
 CompositorHyprlandGrab  1.0 CompositorHyprlandGrab.qml
 CompositorHyprlandShortcuts 1.0 CompositorHyprlandShortcuts.qml
+CompositorEventSocket   1.0 CompositorEventSocket.qml
+CompositorSocketRequest 1.0 CompositorSocketRequest.qml
+CompositorTitleSync     1.0 CompositorTitleSync.qml
 singleton WindowActions 1.0 WindowActions.qml
 singleton NotificationSources 1.0 NotificationSources.qml
 singleton HyprDispatch  1.0 HyprDispatch.qml

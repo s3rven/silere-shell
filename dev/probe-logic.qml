@@ -13899,26 +13899,26 @@ ShellRoot {
         NotificationSources._sources = niriSourcesWas
         const titleSettingWas = ShellSettings.showWindowTitle
         ShellSettings.showWindowTitle = true
-        niri._titleSyncTimer.stop()
-        niri._backgroundTitleSyncTimer.stop()
+        niri._titles.frontTimer.stop()
+        niri._titles.allTimer.stop()
         niri._onLine(JSON.stringify({ WindowOpenedOrChanged: { window:
             { id: 90, workspace_id: 22, app_id: "probe.app", title: "background", pid: 1 }
         }}))
-        root._check(niri._backgroundTitleSyncTimer.running
-                && !niri._titleSyncTimer.running,
+        root._check(niri._titles.allTimer.running
+                && !niri._titles.frontTimer.running,
             "a background niri title waits for the batched title snapshot")
-        niri._backgroundTitleSyncTimer.stop()
+        niri._titles.allTimer.stop()
         niri._onLine(JSON.stringify({ WindowOpenedOrChanged: { window:
             { id: 90, workspace_id: 22, app_id: "probe.app", title: "focused", pid: 1,
               is_focused: true }
         }}))
-        niri._titleSyncTimer.stop()
+        niri._titles.frontTimer.stop()
         niri._onLine(JSON.stringify({ WindowOpenedOrChanged: { window:
             { id: 90, workspace_id: 22, app_id: "probe.app", title: "focused again", pid: 1,
               is_focused: true }
         }}))
-        root._check(niri._titleSyncTimer.running
-                && !niri._backgroundTitleSyncTimer.running,
+        root._check(niri._titles.frontTimer.running
+                && !niri._titles.allTimer.running,
             "the focused niri title keeps the responsive title path")
         ShellSettings.showWindowTitle = false
         const titleBeforeAction = niri.toplevels[0].title
@@ -14073,15 +14073,15 @@ ShellRoot {
         root._check(!sharingEvents[sharingEvents.length - 1], "niri sharing ends when its last stream stops")
 
         niri._overview = true
-        niri._titleSyncTimer.start()
-        niri._backgroundTitleSyncTimer.start()
+        niri._titles.frontTimer.start()
+        niri._titles.allTimer.start()
         niri._resetDisconnectedState()
         root._check(niri.workspaces.length === 0 && niri.toplevels.length === 0
                 && niri.workspaceToplevels.length === 0 && niri.activeToplevel === null
                 && niri.focusedMonitor === "" && niri.focusedWorkspaceRef === -1
                 && !niri.overviewActive,
             "a dropped niri socket clears stale windows, workspaces and overview state")
-        root._check(!niri._titleSyncTimer.running && !niri._backgroundTitleSyncTimer.running,
+        root._check(!niri._titles.frontTimer.running && !niri._titles.allTimer.running,
             "a dropped niri socket cancels queued title snapshots")
         niri._onLine(JSON.stringify({ WorkspacesChanged: { workspaces: [
             { id: 30, idx: 1, output: "DP-2", is_active: true, is_focused: true }
@@ -14101,13 +14101,13 @@ ShellRoot {
             "with a layer surface holding niri's keyboard (a popup, a launcher) the window in front keeps the title")
         const liveTitlesWas = ShellSettings.showWindowTitle
         ShellSettings.showWindowTitle = true
-        niri._titleSyncTimer.stop()
-        niri._backgroundTitleSyncTimer.stop()
+        niri._titles.frontTimer.stop()
+        niri._titles.allTimer.stop()
         niri._onLine(JSON.stringify({ WindowOpenedOrChanged: { window:
             { id: 92, workspace_id: 30, app_id: "probe.reconnected", title: "renamed", is_focused: false } } }))
-        root._check(niri._titleSyncTimer.running && !niri._backgroundTitleSyncTimer.running,
+        root._check(niri._titles.frontTimer.running && !niri._titles.allTimer.running,
             "the window kept in front syncs a new title on the focused window's pace, not the background one")
-        niri._titleSyncTimer.stop()
+        niri._titles.frontTimer.stop()
         ShellSettings.showWindowTitle = liveTitlesWas
         niri._onLine(JSON.stringify({ WorkspaceActiveWindowChanged: { workspace_id: 30, active_window_id: null } }))
         root._check(niri.activeToplevel === null, "an empty focused niri workspace has no active window")
