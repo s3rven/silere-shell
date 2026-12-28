@@ -311,7 +311,7 @@ Item {
         }
     }
 
-    implicitHeight: Metrics.barVertical ? root.pillH + root._sideValueH : Math.max(pillH, parent ? parent.height : 0)
+    implicitHeight: root.pillH + root._sideValueH
     // only while it eases open into wider text, or the scan sweeps in from off-pill; a standing clip node breaks batching
     clip: _contentScan.active || _ghostEl.visible || row.x < 0 || row.x + row.width > width
 
