@@ -62,6 +62,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- On a touchscreen, a tap on the volume mutes and one on the microphone turns it off, as a click does. The first did nothing
+  and the second opened the sound settings. A tap on the empty bar no longer opens Settings, one on a Wi-Fi network or a
+  Bluetooth device no longer also asks to forget it, and one on the clock's recording mark stops the recording.
 - On Sway a workspace named "10: web" shows 10, as its key does, instead of its place in the row.
 - The CPU and memory lists name a game under Proton by its window's title. Every Unity game was "Unity Main Thre".
 - Two apps on the same system Electron or Java, such as Obsidian and Signal, are two rows in the process list. They were

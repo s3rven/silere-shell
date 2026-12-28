@@ -5285,6 +5285,10 @@ ShellRoot {
                     keyHost.input.keyClick(Qt.Key_Delete)
                     root._check(arm.key === key, label + " arms from the Delete key")
                     arm.clear()
+                    // the row itself stays out of it: a tap on it would reach the real radio
+                    const forgets = row.data.filter(item => item instanceof TapHandler && (item.acceptedButtons & Qt.RightButton))
+                    root._check(forgets.length === 1 && !(forgets[0].acceptedDevices & PointerDevice.TouchScreen),
+                        label + " is the mouse's right click, not a finger's tap, which has no button")
                     picker.parent = pickerParent
                     keyHost.destroy()
                 }

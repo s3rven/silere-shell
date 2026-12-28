@@ -256,6 +256,7 @@ Item {
                     TapHandler {
                         enabled: _row.interactive
                         acceptedButtons: Qt.RightButton | Qt.MiddleButton
+                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                         onTapped: _row._forgetTap()
                     }
                     // the keyboard's right-click, as Delete removes a message in history

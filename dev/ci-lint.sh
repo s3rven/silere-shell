@@ -2603,6 +2603,27 @@ else
   structural_skip "row glyphs" "python3 or the row glyph check is unavailable"
 fi
 
+section "touch taps"
+# a finger has no button, so a TapHandler for the right or middle one alone takes its taps too, over the left one's
+touch_taps="$(git ls-files 'modules/*.qml' | xargs awk '
+    FNR == 1 { open = 0 }
+    /TapHandler[[:space:]]*\{/ { open = 1; line = FNR; buttons = ""; devices = 0; depth = 0 }
+    open {
+        if (/acceptedButtons:/) buttons = $0
+        if (/acceptedDevices:/) devices = 1
+        depth += gsub(/\{/, "{") - gsub(/\}/, "}")
+        if (depth > 0) next
+        open = 0
+        if (buttons ~ /(Right|Middle)Button/ && buttons !~ /(Left|All)Button/ && !devices) print FILENAME ":" line
+    }
+' | grep -v ContextMenuGuard || true)"
+if [ -n "$touch_taps" ]; then
+  fail "a right- or middle-click TapHandler needs acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad:"
+  printf '%s\n' "$touch_taps" | sed 's/^/  /'
+else
+  ok "touch taps" "a finger's tap never counts as a right or middle click"
+fi
+
 section "comment style"
 # comments drifted back to capitalised, full-stop prose after every cleanup that nothing checked
 if command -v python3 >/dev/null 2>&1 && [ -f dev/check-comment-style.py ]; then

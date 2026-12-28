@@ -76,6 +76,7 @@ Pill {
     TapHandler {
         enabled: root.canActivate && Audio.hasSoundSettings
         acceptedButtons: Qt.MiddleButton
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         gesturePolicy: TapHandler.ReleaseWithinBounds
         onSingleTapped: Audio.openSoundSettings()
     }

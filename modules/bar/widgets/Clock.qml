@@ -358,7 +358,8 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         onTapped: (eventPoint, button) => {
             if (!root._canInteract) return
-            if (button === Qt.LeftButton && Capture.recording) {
+            // not "is the left one": a finger has no button
+            if (button !== Qt.MiddleButton && button !== Qt.RightButton && Capture.recording) {
                 const mark = root._stacked ? _stackMark : _captureMark
                 const point = mark.mapFromItem(root, eventPoint.position)
                 // the mark takes the full width of a side bar or the full height of a horizontal bar

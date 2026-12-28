@@ -693,6 +693,8 @@ Item {
     TapHandler {
         enabled: root.canActivate && root.hasSecondary
         acceptedButtons: Qt.RightButton
+        // a finger has no button, so without this its tap is a right click as well, and the one that wins
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         gesturePolicy: TapHandler.ReleaseWithinBounds
         onTapped: root.secondaryActivated()
     }

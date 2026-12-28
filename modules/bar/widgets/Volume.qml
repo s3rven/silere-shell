@@ -75,6 +75,7 @@ Pill {
     TapHandler {
         enabled: root.canActivate
         acceptedButtons: Qt.RightButton | (Audio.hasSoundSettings ? Qt.MiddleButton : Qt.NoButton)
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         gesturePolicy: TapHandler.ReleaseWithinBounds
         // a double right click opens and closes the dropdown, as a double click on any pill does; one window per middle click
         onTapped: (point, button) => { if (root.canActivate && button === Qt.RightButton) root.activated() }
