@@ -147,7 +147,12 @@ Singleton {
     function pickColor(): string {
         if (!root.canPick) return "error: the color picker needs hyprpicker and wl-copy"
         // shortcut: a fixed wait lets Quick Actions fade out before hyprpicker freezes the screen; tie it to the popup's unmap if a slow machine shows the card
-        Compositor.launch(["sh", "-c", "sleep 0.3; exec hyprpicker -a" + (SystemTools.hasNotifySend ? " -n" : "")])
+        // its own notice comes under its own name, which Do Not Disturb holds back. The swatch is named by its color, as a
+        // path drawn once stays cached
+        Compositor.launch(["sh", "-c", "sleep 0.3; c=$(hyprpicker -ab | grep '^#') && command -v notify-send >/dev/null || exit 0; "
+            + "f=\"${XDG_RUNTIME_DIR:-/tmp}/silere-color-${c#?}.svg\"; printf '<svg xmlns=\"http://www.w3.org/2000/svg\" "
+            + "width=\"64\" height=\"64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"%s\"/></svg>' \"$c\" > \"$f\"; "
+            + "exec notify-send -h string:x-silere-answer:1 -e -a 'Pick Color' -i \"$f\" -- \"$c\" 'Copied to the clipboard'"])
         return "ok"
     }
 
