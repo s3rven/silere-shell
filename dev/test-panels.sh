@@ -81,7 +81,7 @@ trap cleanup EXIT
 mkdir -p "$probe_cfg/silere-shell"
 
 # without KWin the desktop in use has to do, but not with its backend: the popup checks would take the keyboard
-if [ "$live" = 1 ]; then unset HYPRLAND_INSTANCE_SIGNATURE NIRI_SOCKET; fi
+if [ "$live" = 1 ]; then unset HYPRLAND_INSTANCE_SIGNATURE NIRI_SOCKET UMBRIEL_SOCKET; fi
 
 # XDG_RUNTIME_DIR is deliberately inherited: it is where the Wayland socket lives.
 # Never pkill — a name match would take down the user's shell.

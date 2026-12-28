@@ -7,7 +7,7 @@ config file to port: the widgets are built in, and you set them up in Settings. 
 of a Waybar setup went.
 
 Remove the lines that start Waybar and your notification daemon from your compositor config; the installer and
-`silere doctor` name them. On Sway (1.12 or newer) and other compositors besides Hyprland and niri, workspaces come
+`silere doctor` name them. On Sway (1.12 or newer) and other compositors besides Hyprland, niri and Umbriel, workspaces come
 through the standard ext-workspace protocol, without app icons on them.
 
 ## Modules
@@ -39,7 +39,7 @@ is what `modules-left`, `modules-center` and `modules-right` did. Click a widget
 | `custom/weather` | Weather in the calendar and beside the clock, off to start, under Settings › Clock. It needs no key |
 | `custom/updates` | Package updates, off to start; it counts your distribution's and Flatpak's updates, lists them on a click and can run them in your terminal |
 | `custom/power`, wlogout | The power button at the foot of the menu, and `silere lock` for a key |
-| `wlr/taskbar` | App icons on the workspaces, on Hyprland and niri, off to start under Settings › Workspaces |
+| `wlr/taskbar` | App icons on the workspaces, on Hyprland, niri and Umbriel, off to start under Settings › Workspaces |
 | `sway/mode`, `sway/language`, `keyboard-state` | Not there on Sway; on Hyprland and niri the keyboard layout widget shows Caps Lock too |
 | `user`, `load`, `gamemode`, `systemd-failed-units`, `image` | Not there. A script can show any of them as [its own mark](#your-own-modules) |
 

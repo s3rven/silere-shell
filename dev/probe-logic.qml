@@ -360,6 +360,7 @@ ShellRoot {
     ClockDemand {}
     Component { id: persistedFileFactory; PersistedFile { writeAllowed: false } }
     Component { id: niriBackendFactory; CompositorNiri {} }
+    Component { id: umbrielBackendFactory; CompositorUmbriel {} }
     Component {
         id: notificationSlotFactory
         QtObject { property real height: 0; property bool shouldLoad: true }
@@ -13847,6 +13848,68 @@ ShellRoot {
         Brightness.lastError = brightnessErrorWas
         Brightness._applyQueued = brightnessQueuedWas
         SystemTools._tools = brightnessToolsWas
+
+        // Umbriel sends whole lists; the fields are 1.1.0's own
+        const umbriel = umbrielBackendFactory.createObject(root)
+        const umbrielSays = (event, data) => umbriel._onLine(JSON.stringify({ event: event, data: data }))
+        const umbrielWs = (id, index, output, more) => Object.assign({ id: id, index: index, output: output, name: String(index),
+            named: false, active: false, focused: false, occupied: false, urgent: false, focused_window: "" }, more)
+        const umbrielWin = (id, workspace, title, more) => Object.assign({ id: id, workspace: workspace, title: title,
+            app_id: "probe." + id, pid: 5, output: "DP-1", active: false, floating: false, fullscreen: false, pinned: false,
+            urgent: false, x: 0 }, more)
+        const umbrielSwitches = []
+        umbriel.workspaceActivated.connect(output => umbrielSwitches.push(output))
+        umbrielSays("outputs", [{ name: "DP-1", scale: 1.25, serial: " 0x0A1B " }, { name: "HDMI-A-1", scale: 1, serial: "" }])
+        root._check(umbriel.monitorScale({ name: "DP-1" }) === 1.25 && umbriel.monitorScale(null) === 0
+                && JSON.stringify(umbriel.monitorSerials) === JSON.stringify({ "DP-1": "0x0A1B" }),
+            "Umbriel's outputs give each monitor its scale and serial, and an empty serial names none")
+        umbrielSays("workspaces", [umbrielWs("ws-1", 1, "DP-1", { active: true, focused: true, occupied: true, focused_window: "b" }),
+            umbrielWs("ws-7", 2, "DP-1", { name: "mail", named: true, occupied: true, urgent: true }),
+            umbrielWs("ws-3", 1, "HDMI-A-1", { active: true }), umbrielWs("ws-9", null, null)])
+        umbrielSays("windows", [umbrielWin("b", "ws-1", "front", { active: true }),
+            umbrielWin("a", "ws-7", "behind", { urgent: true, floating: true }), umbrielWin("s", "", "kept away")])
+        root._check(JSON.stringify(umbriel.workspaces.map(ws => [ws.wsId, ws.name, ws.output, ws.occupied, ws.ref]))
+                === JSON.stringify([[1, "", "DP-1", true, 1], [2, "mail", "DP-1", true, 7], [1, "", "HDMI-A-1", false, 3]])
+                && umbriel.focusedMonitor === "DP-1" && umbriel.focusedWorkspaceRef === 1,
+            "Umbriel's workspaces keep their place, a name only where one was given, and the one with no monitor stays out")
+        root._check(umbriel.toplevels.map(w => w.wsId + ":" + w.wsRef + ":" + w.focusRank).join(" ") === "1:1:0 2:7:1 -1:-1:2"
+                && umbriel.urgentRefs.join() === "a" && umbriel.windowState({ ref: "a" }).floating
+                && !umbriel.windowState({ ref: "gone" }).floating,
+            "Umbriel's windows know their workspace, latest focused first, and a scratchpad's is on none")
+        umbrielSays("windows", [umbrielWin("b", "ws-1", "front"), umbrielWin("a", "ws-7", "behind", { urgent: true, floating: true }),
+            umbrielWin("s", "", "kept away")])
+        root._check(umbriel.activeToplevel?.title === "front" && !umbriel.toplevels[0].focused,
+            "a popup holding the keyboard on Umbriel leaves the workspace's own window in front")
+        const umbrielListWas = umbriel._windows
+        umbriel._titles.stop()
+        umbrielSays("windows", [umbrielWin("b", "ws-1", "front, renamed", { x: 40 }),
+            umbrielWin("a", "ws-7", "behind", { urgent: true, floating: true }), umbrielWin("s", "", "kept away")])
+        root._check(umbriel._windows === umbrielListWas && umbriel.activeToplevel.title === "front",
+            "a title change or a dragged window on Umbriel does not rebuild the window list")
+        umbriel.syncTitles()
+        root._check(umbriel.activeToplevel.title === "front, renamed" && umbriel.toplevels[0].title === "front, renamed",
+            "a window action reads Umbriel's latest titles on demand")
+        umbrielSays("workspaces", [umbrielWs("ws-1", 1, "DP-1"), umbrielWs("ws-7", 2, "DP-1", { active: true, focused: true }),
+            umbrielWs("ws-3", 1, "HDMI-A-1", { active: true })])
+        umbrielSays("workspaces", [umbrielWs("ws-1", 1, "DP-1"), umbrielWs("ws-7", 2, "DP-1", { active: true }),
+            umbrielWs("ws-3", 1, "HDMI-A-1", { active: true, focused: true })])
+        root._check(umbrielSwitches.join() === "DP-1",
+            "only a monitor that turned to another workspace closes its popups on Umbriel, not one the focus moved to")
+        umbrielSays("keyboard_layout", { names: ["English (US)", "German"], current_index: 1 })
+        umbrielSays("submap", "resize")
+        umbrielSays("overview", { open: true, mode: "switcher" })
+        const umbrielSwitcher = umbriel.overviewActive
+        umbrielSays("overview", { open: true, mode: "spread" })
+        root._check(umbriel.keyboardLayout === "German" && umbriel.keyboardLayoutCount === 2 && umbriel.submap === "resize"
+                && !umbrielSwitcher && umbriel.overviewActive,
+            "Umbriel's layout, submap and overview are read, and its Alt+Tab switcher does not hide the bar")
+        umbrielSays("keyboard_layout", null)
+        umbrielSays("submap", null)
+        umbriel._onLine("not json")
+        umbriel._onLine("null")
+        root._check(umbriel.keyboardLayoutCount === 0 && umbriel.keyboardLayout === "" && umbriel.submap === "",
+            "no keyboard and no submap on Umbriel read as none, and a broken line changes nothing")
+        umbriel.destroy()
 
         const niri = niriBackendFactory.createObject(root)
         const niriOutputs = JSON.stringify({

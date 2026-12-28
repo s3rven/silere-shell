@@ -178,7 +178,7 @@ inner_pid=""
 trap '_probe_stop "$inner_pid"; rm -rf -- "$scratch"' EXIT
 mkdir -p "$scratch/run"
 chmod 0700 "$scratch/run"
-env -u XDG_SESSION_ID -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u DISPLAY -u WAYLAND_DISPLAY \
+env -u XDG_SESSION_ID -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u UMBRIEL_SOCKET -u DISPLAY -u WAYLAND_DISPLAY \
     XDG_RUNTIME_DIR="$scratch/run" XDG_CONFIG_HOME="$scratch/parent-config" XDG_CACHE_HOME="$scratch/parent-cache" \
     XDG_STATE_HOME="$scratch/parent-state" LC_ALL=C.UTF-8 \
     timeout 180 dbus-run-session --config-file="$ROOT/dev/probe-bus.conf" -- bash "$0" --inner "$scratch" &

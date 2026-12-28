@@ -60,6 +60,13 @@ EOF
         # Hyprland 0.57.2 can crash during shutdown after a screenshot. Cleanup only owns this nested compositor.
         child_stop=KILL
     fi
+    if [ "$backend" = umbriel ]; then
+        printf '[general]\nxwayland = false\nshow_cheatsheet = false\n[output.HEADLESS-1]\nmode = "1280x900"\n[keybinds]\n"submap[resize],Escape" = "submap reset"\n' \
+            > "$scratch/umbriel.toml"
+        WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS=1 WLR_LIBINPUT_NO_DEVICES=1 \
+            umbriel -c "$scratch/umbriel.toml" > "$scratch/child.log" 2>&1 &
+        child_pid=$!
+    fi
     if [ -n "$child_pid" ]; then
         child_socket=""
         for _ in $(seq 1 200); do
@@ -80,6 +87,10 @@ EOF
         done
         export NIRI_SOCKET
         [ -n "$NIRI_SOCKET" ] || { cat "$scratch/child.log" >&2; exit 1; }
+    elif [ "$backend" = umbriel ]; then
+        export UMBRIEL_SOCKET="$XDG_RUNTIME_DIR/umbriel-$WAYLAND_DISPLAY.sock"
+        for _ in $(seq 1 100); do [ ! -S "$UMBRIEL_SOCKET" ] || break; sleep 0.1; done
+        [ -S "$UMBRIEL_SOCKET" ] || { cat "$scratch/child.log" >&2; exit 1; }
     elif [ "$backend" = hyprland ] || [ "$backend" = wayland ]; then
         his=""
         for _ in $(seq 1 100); do
@@ -418,6 +429,20 @@ EOF
         errors="$(_probe_errors "$scratch/workspaces.log")"
         [ -z "$errors" ] || { printf '%s\n' "$errors" >&2; exit 1; }
         checked="$checked, move and focus after workspace renumbering, window focus, keyboard layout, clipboard screenshot"
+    elif [ "$backend" = umbriel ]; then
+        mkdir -p "$scratch/umbriel"
+        _probe_project "$ROOT" "$ROOT/dev/probe-umbriel.qml" "$scratch/umbriel"
+        qs -p "$scratch/umbriel/probe-umbriel.qml" --no-color > "$scratch/umbriel.log" 2>&1 &
+        window_pid=$!
+        if ! _probe_wait "$scratch/umbriel.log" "$window_pid" '^.*PROBE-UMBRIEL passed' 100 0.1; then
+            cat "$scratch/umbriel.log" >&2
+            umbriel windows --json >&2
+            printf 'FAIL: the last step above never came\n' >&2
+            exit 1
+        fi
+        errors="$(_probe_errors "$scratch/umbriel.log")"
+        [ -z "$errors" ] || { printf '%s\n' "$errors" >&2; exit 1; }
+        checked="$checked, moving, floating, pinning and focusing windows, fullscreen, a submap, the overview, starting an app"
     elif [ "$backend" = wayland ]; then
         # a window on a second workspace, then the probe's own in front on the first
         printf 'import Quickshell\nShellRoot { FloatingWindow { title: "silere-probe-window"; implicitWidth: 200; implicitHeight: 120 } }\n' \
@@ -454,7 +479,7 @@ EOF
 fi
 
 backend="${1:-kwin}"
-case "$backend" in kwin|hyprland|niri|wayland) ;; *) echo 'Usage: test-compositors.sh kwin|hyprland|niri|wayland [--bench OUTPUT_DIR]' >&2; exit 2 ;; esac
+case "$backend" in kwin|hyprland|niri|umbriel|wayland) ;; *) echo 'Usage: test-compositors.sh kwin|hyprland|niri|umbriel|wayland [--bench OUTPUT_DIR]' >&2; exit 2 ;; esac
 benchmark=""
 if [ "${2:-}" = --bench ] && [ "$#" -eq 3 ]; then
     mkdir -p -- "$3"
@@ -463,7 +488,7 @@ elif [ "$#" -gt 1 ]; then exit 2; fi
 for tool in qs kwin_wayland dbus-run-session; do
     command -v "$tool" >/dev/null 2>&1 || { echo "FAIL: integration requires $tool" >&2; exit 1; }
 done
-case "$backend" in hyprland|wayland) need=Hyprland ;; niri) need=niri ;; *) need="" ;; esac
+case "$backend" in hyprland|wayland) need=Hyprland ;; niri|umbriel) need="$backend" ;; *) need="" ;; esac
 [ -z "$need" ] || command -v "$need" >/dev/null 2>&1 || { echo "FAIL: integration requires $need" >&2; exit 1; }
 # the starter configs in examples/ must load on the compositor they are written for; reading one needs no GPU
 starter_run="$(mktemp -d /tmp/ss.XXXXXX)"
@@ -473,9 +498,9 @@ case "$backend" in
     niri) starter="$(XDG_RUNTIME_DIR="$starter_run" timeout 20 niri validate --config "$ROOT/examples/niri/config.kdl" 2>&1)" ;;
 esac || { rm -rf -- "$starter_run"; printf 'FAIL: the %s starter config does not load:\n%s\n' "$backend" "$starter" >&2; exit 1; }
 rm -rf -- "$starter_run"
-# Hyprland cannot start without a render node, even nested; a hosted runner has none
-if [ "$need" = Hyprland ] && ! compgen -G '/dev/dri/renderD*' >/dev/null; then
-    printf 'SKIP: Hyprland integration needs a GPU render node\n'
+# Hyprland and Umbriel cannot start without a render node, even nested; a hosted runner has none
+if { [ "$need" = Hyprland ] || [ "$need" = umbriel ]; } && ! compgen -G '/dev/dri/renderD*' >/dev/null; then
+    printf 'SKIP: %s integration needs a GPU render node\n' "$need"
     exit 0
 fi
 # Hyprland appends its long instance signature to this path before binding a Unix socket.
@@ -493,7 +518,7 @@ cat > "$scratch/bus.conf" <<'EOF'
 EOF
 XDG_CONFIG_HOME="$scratch/config" XDG_STATE_HOME="$scratch/state" XDG_DATA_HOME="$scratch/data" \
 XDG_CACHE_HOME="$scratch/cache" XDG_RUNTIME_DIR="$scratch/run" LIBGL_ALWAYS_SOFTWARE=1 LC_ALL=C.UTF-8 \
-    timeout 150 env -u XDG_SESSION_ID -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u DISPLAY -u WAYLAND_DISPLAY \
+    timeout 150 env -u XDG_SESSION_ID -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u UMBRIEL_SOCKET -u DISPLAY -u WAYLAND_DISPLAY \
     dbus-run-session --config-file="$scratch/bus.conf" -- bash "$0" --inner "$scratch" "$backend" "$benchmark" &
 inner_pid=$!
 wait "$inner_pid"

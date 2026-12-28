@@ -76,7 +76,7 @@ mkdir -p "$scratch/config" "$scratch/state" "$scratch/data" "$scratch/cache" "$s
 chmod 0700 "$scratch/run"
 XDG_CONFIG_HOME="$scratch/config" XDG_STATE_HOME="$scratch/state" XDG_DATA_HOME="$scratch/data" \
 XDG_CACHE_HOME="$scratch/cache" XDG_RUNTIME_DIR="$scratch/run" LIBGL_ALWAYS_SOFTWARE=1 LC_ALL=C.UTF-8 \
-    timeout 150 env -u XDG_SESSION_ID -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u DISPLAY -u WAYLAND_DISPLAY \
+    timeout 150 env -u XDG_SESSION_ID -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u UMBRIEL_SOCKET -u DISPLAY -u WAYLAND_DISPLAY \
     dbus-run-session --config-file="$ROOT/dev/probe-bus.conf" -- bash "$0" --inner "$scratch" &
 inner_pid=$!
 wait "$inner_pid"

@@ -13,6 +13,10 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Umbriel has support of its own: workspace app icons, the window title and its menu, sending a window to another
+  workspace, submaps, the keyboard layout, and a bar that hides in the overview. The installer prints the lines for its
+  config, Settings › Keybinds offers yours, and `silere doctor` knows it. Lock & sleep stays off, as Umbriel 1.1 does not
+  say when it is locked.
 - A Bluetooth device that forgot this computer, as headphones do after pairing with another system on it, says "Pair
   again" instead of "Failed". Put it in pairing mode and click it: Silere drops the old key, finds it and pairs. Needs
   `busctl`.

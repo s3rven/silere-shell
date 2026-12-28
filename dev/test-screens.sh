@@ -158,7 +158,7 @@ EOF
 
 XDG_CONFIG_HOME="$TMP/config" XDG_DATA_HOME="$TMP/data" XDG_STATE_HOME="$TMP/state" \
 XDG_CACHE_HOME="$TMP/cache" XDG_RUNTIME_DIR="$TMP/run" \
-    timeout 90 env -u XDG_SESSION_ID -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u DISPLAY -u WAYLAND_DISPLAY \
+    timeout 90 env -u XDG_SESSION_ID -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u UMBRIEL_SOCKET -u DISPLAY -u WAYLAND_DISPLAY \
     dbus-run-session --config-file="$TMP/bus.conf" -- bash "$0" --inner "$TMP" &
 inner=$!
 # timeout signals its whole process group, so stopping it takes kwin and the shell down too

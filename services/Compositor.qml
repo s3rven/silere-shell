@@ -16,6 +16,8 @@ Singleton {
     }
 
     readonly property string backend: {
+        // the ones that can run nested first: Umbriel and niri in another compositor's window keep its name too
+        if (String(Quickshell.env("UMBRIEL_SOCKET") || "").length > 0) return "umbriel"
         if (String(Quickshell.env("NIRI_SOCKET") || "").length > 0) return "niri"
         if (String(Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || "").length > 0) return "hyprland"
         // any other compositor through the standard protocols; off Wayland (the offscreen probes) Quickshell aborts on them
@@ -211,7 +213,7 @@ Singleton {
     Loader {
         id: _backend
         source: ({ niri: "CompositorNiri.qml", hyprland: "CompositorHyprland.qml",
-            wayland: "CompositorWayland.qml" })[root.backend] ?? ""
+            umbriel: "CompositorUmbriel.qml", wayland: "CompositorWayland.qml" })[root.backend] ?? ""
     }
 
     Connections {

@@ -175,7 +175,8 @@ class Lab:
         self.procs, self.events, self.lock = [], [], threading.Lock()
         self.shell, self.tree, self.log_path = None, None, None
         self.env = dict(os.environ)
-        for key in ("WAYLAND_DISPLAY", "DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE", "NIRI_SOCKET", "PIPEWIRE_REMOTE"):
+        for key in ("WAYLAND_DISPLAY", "DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE", "NIRI_SOCKET", "UMBRIEL_SOCKET",
+                    "PIPEWIRE_REMOTE"):
             self.env.pop(key, None)
         self.env.update({"__EGL_VENDOR_LIBRARY_FILENAMES": EGL_VENDOR, "PIPEWIRE_RUNTIME_DIR": self.root,
                          "MESA_SHADER_CACHE_DIR": self.root + "/shadercache", "LC_ALL": "C.UTF-8"})

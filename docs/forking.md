@@ -106,7 +106,7 @@ and loader in `shell.qml`, and the rest keeps working.
 ## Another compositor
 
 Every widget reads the compositor through `services/Compositor.qml`, which loads one backend file by its path:
-`CompositorHyprland.qml` or `CompositorNiri.qml` when the session's socket variable is set, and
+`CompositorHyprland.qml`, `CompositorNiri.qml` or `CompositorUmbriel.qml` when the session's socket variable is set, and
 `CompositorWayland.qml` on any other compositor, from the standard ext-workspace and foreign-toplevel protocols. A
 compositor whose own IPC gives more than those is another file plus two lines in the facade: its socket variable
 in `backend`, and its file in the `Loader`. Loaded by path, it costs nothing at start on the other compositors.
@@ -141,7 +141,8 @@ Optional, read only when present: `urgentRefs`, `monitorSerials` (output name to
 `screencast(started)`, `sharingState(active)`, `screenshotTaken(path)` and `configReloaded()`. A backend without
 one simply lacks that feature: no layout pill, no submap mark, no screen-share detection. `CompositorWayland.qml`
 is the smallest to start from, and already what your compositor gets if it speaks ext-workspace;
-`CompositorNiri.qml` shows an event stream, with its pure model helpers in `services/NiriEvents.js`.
+`CompositorUmbriel.qml` and `CompositorNiri.qml` show an event stream. Both read it through `CompositorEventSocket`,
+which subscribes and reconnects, and `CompositorTitleSync`, which spaces out window titles that change every frame.
 
 ## Renaming your fork
 

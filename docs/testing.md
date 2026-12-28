@@ -44,6 +44,7 @@ preview at the end set `SILERE_UI_STRESS_CAPTURE=/tmp/silere-ui.png`.
 ```bash
 bash dev/test-compositors.sh hyprland
 bash dev/test-compositors.sh niri
+bash dev/test-compositors.sh umbriel
 bash dev/test-compositors.sh kwin
 bash dev/test-compositors.sh wayland
 ```
@@ -56,7 +57,7 @@ is busy; KWin hosts the output-removal and popup tests. `wayland` runs the same 
 the shell its socket, so it loads the standard-protocol backend that Sway, labwc and the rest get, and checks
 workspaces, the window in front and a workspace switch through it.
 
-Hyprland needs a GPU render node even nested, so without one its runner skips, and the niri runner checks panels
+Hyprland and Umbriel need a GPU render node even nested, so without one their runners skip, and the niri runner checks panels
 and popups but skips full shell startup. Read the skip message when you judge coverage.
 
 ## Audio checks

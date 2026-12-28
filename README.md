@@ -145,9 +145,10 @@ A microphone appears while an app is listening. Silere can also handle
 
 ### Which desktops work?
 
-Hyprland and niri have dedicated support. Sway 1.12+, labwc, Mango and other Wayland compositors with the
-standard workspace protocol have fewer controls. Workspace app icons, sending a window to another workspace
-and Lock & sleep are unavailable there. [Add the startup line yourself](docs/install.md#requirements).
+Hyprland and niri have dedicated support, and so does Umbriel, except for Lock & sleep. Sway 1.12+, labwc, Mango
+and other Wayland compositors with the standard workspace protocol have fewer controls. Workspace app icons,
+sending a window to another workspace and Lock & sleep are unavailable there.
+[Add the startup line yourself](docs/install.md#requirements) on any but Hyprland and niri.
 GNOME and X11 are unsupported.
 
 ### Where are my settings?

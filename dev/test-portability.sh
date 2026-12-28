@@ -1170,7 +1170,7 @@ test_compositor_order_matches_shell() (
     assert_eq none "$(unset WAYLAND_DISPLAY; _silere_compositor)" "scripts outside a Wayland session"
     # the launcher's adopt_live_session checks both names for a dead login, and the preview waits for its own nested one
     stray="$(cd "$ROOT" && awk '/^(adopt_live_session|_inner)\(\)/ { skip = 1 } skip && /^}/ { skip = 0; next }
-        !skip && /\$\{(NIRI_SOCKET|HYPRLAND_INSTANCE_SIGNATURE)(:-)?\}/ { print FILENAME ":" FNR ": " $0 }' \
+        !skip && /\$\{(NIRI_SOCKET|UMBRIEL_SOCKET|HYPRLAND_INSTANCE_SIGNATURE)(:-)?\}/ { print FILENAME ":" FNR ": " $0 }' \
         scripts/*.sh scripts/silere)"
     [ -z "$stray" ] || fail "a script asks which compositor runs on its own; use _silere_compositor:"$'\n'"$stray"
 )
@@ -1189,7 +1189,7 @@ case "\$*" in
 esac
 EOF
     chmod +x "$stubs/systemctl"
-    env -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET PATH="$stubs:$PATH" WAYLAND_DISPLAY=wayland-1 \
+    env -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u UMBRIEL_SOCKET PATH="$stubs:$PATH" WAYLAND_DISPLAY=wayland-1 \
         SWAYSOCK=/run/user/1000/sway-ipc.1000.1.sock bash "$ROOT/scripts/service.sh" start \
         || fail "service start failed in a Sway session"
     grep -qE '^--user unset-environment .* SWAYSOCK( |$)' "$calls" || fail "service start left an old SWAYSOCK set"
@@ -3662,7 +3662,7 @@ test_install_starter() (
     printf '#!/bin/sh\n[ -s "$3" ]\n' > "$stubs/niri"
     chmod +x "$stubs/"*
     run() {
-        env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u NIRI_CONFIG \
+        env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u UMBRIEL_SOCKET -u NIRI_CONFIG \
             -u SILERE_HYPR_CONFIG -u SILERE_NIRI_CONFIG HOME="$home" XDG_CONFIG_HOME="$home/config" \
             XDG_STATE_HOME="$home/state" XDG_DATA_HOME="$home/data" XDG_CACHE_HOME="$home/cache" \
             SILERE_PROC_ROOT="$home/proc" PATH="$stubs:$PATH" bash "$checkout/scripts/install.sh" --dir "$checkout" --yes --no-start "$@" </dev/null 2>&1
@@ -3867,7 +3867,7 @@ test_launcher_uses_real_name() (
     chmod +x "$stubs/quickshell"
     ln -s quickshell "$stubs/qs"
     : > "$calls"
-    env -u NIRI_SOCKET -u HYPRLAND_INSTANCE_SIGNATURE PATH="$stubs:$PATH" SILERE_TEST_CALLS="$calls" \
+    env -u NIRI_SOCKET -u UMBRIEL_SOCKET -u HYPRLAND_INSTANCE_SIGNATURE PATH="$stubs:$PATH" SILERE_TEST_CALLS="$calls" \
         bash "$ROOT/scripts/silere" run >/dev/null 2>&1 || fail "the launcher failed behind a qs link"
     assert_eq "$(readlink -f "$stubs")/quickshell" "$(cat "$calls")" \
         "the shell starts as quickshell, which ananicy rules for qs do not reach"
@@ -3887,7 +3887,7 @@ test_startup_waits_for_wayland() (
         local start
         : > "$launched"
         start="$(date +%s%N)"
-        env -u NIRI_SOCKET -u HYPRLAND_INSTANCE_SIGNATURE SILERE_STARTUP_GRACE=0 XDG_RUNTIME_DIR="$rt" \
+        env -u NIRI_SOCKET -u UMBRIEL_SOCKET -u HYPRLAND_INSTANCE_SIGNATURE SILERE_STARTUP_GRACE=0 XDG_RUNTIME_DIR="$rt" \
             SILERE_TEST_LAUNCHED="$launched" "$@" bash "$ROOT/scripts/silere" run --startup >/dev/null 2>&1 || true
         [ -s "$launched" ] || { printf 'none'; return 0; }
         printf '%s' $(( ($(cat "$launched") - start) / 1000000 ))
@@ -3910,7 +3910,7 @@ test_startup_waits_for_wayland() (
         local display="$1" rc=0
         shift
         : > "$launched"
-        "$@" env -u NIRI_SOCKET -u HYPRLAND_INSTANCE_SIGNATURE SILERE_SERVICE=1 XDG_RUNTIME_DIR="$rt" \
+        "$@" env -u NIRI_SOCKET -u UMBRIEL_SOCKET -u HYPRLAND_INSTANCE_SIGNATURE SILERE_SERVICE=1 XDG_RUNTIME_DIR="$rt" \
             PATH="$stubs:$PATH" SILERE_TEST_LAUNCHED="$launched" WAYLAND_DISPLAY="$display" \
             bash "$ROOT/scripts/silere" run >/dev/null 2>&1 || rc=$?
         printf '%s %s' "$([ -s "$launched" ] && echo launched || echo none)" "$rc"
@@ -3951,7 +3951,7 @@ test_startup_failure_report() (
     }
     startup() {
         : > "$calls"
-        env -u NIRI_SOCKET -u HYPRLAND_INSTANCE_SIGNATURE PATH="$stubs:$PATH" SILERE_STARTUP_GRACE=0 \
+        env -u NIRI_SOCKET -u UMBRIEL_SOCKET -u HYPRLAND_INSTANCE_SIGNATURE PATH="$stubs:$PATH" SILERE_STARTUP_GRACE=0 \
             SILERE_TEST_CALLS="$calls" "$@" >/dev/null 2>&1 || true
     }
 
@@ -3978,7 +3978,7 @@ test_startup_failure_report() (
     assert_eq "" "$(cat "$calls")" "only a login start reports, since a person is reading silere run"
 
     : > "$calls"
-    env -u NIRI_SOCKET PATH="$bare" HYPRLAND_INSTANCE_SIGNATURE=test SILERE_STARTUP_GRACE=0 \
+    env -u NIRI_SOCKET -u UMBRIEL_SOCKET PATH="$bare" HYPRLAND_INSTANCE_SIGNATURE=test SILERE_STARTUP_GRACE=0 \
         SILERE_TEST_CALLS="$calls" "$(command -v bash)" "$ROOT/scripts/silere" run --startup >/dev/null 2>&1 \
         && fail "a start with no Quickshell claimed success"
     await_report || fail "a start with no Quickshell reported nothing"
@@ -4851,7 +4851,7 @@ test_install_round_trip() (
     git -C "$installed" init -q
     git -C "$installed" add -A
     git -C "$installed" -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false commit -qm checkout
-    run() { env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET HOME="$home" \
+    run() { env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u UMBRIEL_SOCKET HOME="$home" \
         XDG_CONFIG_HOME="$home/.config" XDG_STATE_HOME="$home/.local/state" XDG_CACHE_HOME="$home/.cache" \
         XDG_DATA_HOME="$home/.local/share" PATH="$stubs:$PATH" "$@" </dev/null 2>&1; }
     out="$(run bash "$installed/scripts/install.sh" --yes --no-start)" || fail "the round-trip install failed: $out"

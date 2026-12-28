@@ -146,7 +146,7 @@ Singleton {
     property string _endKey: ""
     // ending the compositor or the session manager would end the session with it
     function keepsSession(name: string): bool {
-        return /^(Hyprland|niri|sway|labwc|river|wayfire|mango|systemd)$/.test(name)
+        return /^(Hyprland|niri|umbriel|sway|labwc|river|wayfire|mango|systemd)$/.test(name)
     }
     function endCommand(pids, force: bool): var {
         // a process that left on its own is no failure; one still there was not ours to signal

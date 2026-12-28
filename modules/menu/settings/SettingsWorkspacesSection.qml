@@ -63,7 +63,7 @@ Column {
             key: "wsNotifPulse"
             description: "On a workspace until you visit it"
             available: Compositor.caps.windowMove
-            dependsNote: "Hyprland and niri only"
+            dependsNote: "Hyprland, niri and Umbriel only"
         }
         ToggleRow {
             glyph: "󰕦"; label: "Urgent window pulse"

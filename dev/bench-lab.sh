@@ -33,7 +33,7 @@ trap cleanup EXIT
 trap 'exit 143' INT TERM
 
 # a group of its own: signalling dbus-run-session alone would leave the lab and its bus running
-env -u XDG_SESSION_ID -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u DISPLAY -u WAYLAND_DISPLAY -u PIPEWIRE_REMOTE \
+env -u XDG_SESSION_ID -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u UMBRIEL_SOCKET -u DISPLAY -u WAYLAND_DISPLAY -u PIPEWIRE_REMOTE \
     XDG_CONFIG_HOME="$scratch/config" XDG_STATE_HOME="$scratch/state" XDG_DATA_HOME="$scratch/data" \
     XDG_CACHE_HOME="$scratch/cache" XDG_RUNTIME_DIR="$scratch/run" SILERE_BENCH_LAB="$scratch/run" \
     SILERE_SANDBOX=1 PYTHONDONTWRITEBYTECODE=1 \
