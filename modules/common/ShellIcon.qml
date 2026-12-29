@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 import "../../config"
@@ -23,6 +24,13 @@ IconImage {
     backer.sourceSize.width:  root.decodeSide
     backer.sourceSize.height: root.decodeSide
     transform: PixelSnap { item: root; dpr: root.dpr }
+
+    // a symbolic icon is a one-colour shape for whoever shows it to paint: its own ink is near-black in most themes,
+    // dark ones too, and all but vanished on a dark bar
+    property color ink: Theme.text
+    layer.enabled: IconResolver.isSymbolic(root.source)
+    // no contrast and half brightness is white whatever it was drawn in, which the ink then multiplies
+    layer.effect: MultiEffect { contrast: -1; brightness: 0.5; colorization: 1; colorizationColor: root.ink }
 
     function _learnScale(): void {
         if (root.status === Image.Ready && root.themeScaled && IconResolver.themeScaleMissing(

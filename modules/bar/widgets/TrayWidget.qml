@@ -465,6 +465,7 @@ Item {
                             _tile._providedIconFailed = true
                     }
                     side: root.iconSize
+                    ink: Theme.barText
                     x: _tile._iconX + (root.iconSize - width) / 2
                     anchors.verticalCenter: parent.verticalCenter
                     // a hidden app can keep animating its icon, and each frame goes through the icon theme loader

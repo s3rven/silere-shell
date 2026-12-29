@@ -138,6 +138,8 @@ Singleton {
         }
     }
 
+    function isSymbolic(source): bool { return /-symbolic(-rtl)?(\.(svg|png))?(\?.*)?$/.test(String(source ?? "")) }
+
     function trayAppIconSource(raw, identity): string {
         const source = root.trayIconSource(raw)
         return source.length > 0 ? source : (root.appMeta(identity)?.icon ?? "")

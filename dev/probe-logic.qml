@@ -10639,6 +10639,10 @@ ShellRoot {
                 "image://icon/spotify-linux-32?path=/usr/share/spotify/icons")
                 === "image://icon/spotify-linux-32?path=/usr/share/spotify/icons",
             "a tray item keeps the icon directory its app ships")
+        root._check(["image://icon/input-keyboard-symbolic", "image://icon/x-symbolic?path=/opt/x/icons", "file:///opt/x/tray-symbolic.svg",
+                "image://icon/go-next-symbolic-rtl"].every(IconResolver.isSymbolic)
+                && !["image://icon/input-keyboard", "image://icon/symbolic", "image://icon/x-symbolic-theme", "", undefined].some(IconResolver.isSymbolic),
+            "an icon named as symbolic is painted in the shell's ink, and no other is")
         root._check(IconResolver.trayIconSource("image://icon/x?path=/usr/share/../../etc") === ""
                 && IconResolver.trayIconSource("image://icon/x?path=relative") === "",
             "a tray icon path cannot climb out of an absolute directory")
