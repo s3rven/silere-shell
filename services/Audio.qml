@@ -229,7 +229,7 @@ Singleton {
     // glance; the percentage and the hover level bar still carry the level
     readonly property string icon:
         !ready                   ? "󰝟" :
-        muted || uiVolume === 0  ? "󰖁" :
+        muted || uiVolume === 0  ? (sinkClass === "headset" ? "󰟎" : "󰖁") :
         sinkClass === "headset"  ? "󰋋" :
         uiVolume < 0.33          ? "󰕿" :
         uiVolume < 0.66          ? "󰖀" : "󰕾"
