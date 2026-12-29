@@ -63,6 +63,8 @@ settings file carries its own `__version` and migrates separately.
 - A screenshot of the whole screen saves in about half the time.
 - Pick Color shows the color it copied, on Silere's own card, so Do Not Disturb no longer hides it.
 - A game or app that keeps a paused microphone open no longer lights the microphone or holds notifications back as a call.
+- Now Playing's time follows a player that seeks or starts a track over without saying so, as Spotify's terminal players
+  do. It counted on from the old place.
 - Muted headphones show crossed-out headphones in the bar and the OSD, not a crossed-out speaker.
 - The Ethernet row reads "Connected · 1 Gb/s", which shows a cable or port that fell back to 100 Mb/s. It repeated the
   interface's name.

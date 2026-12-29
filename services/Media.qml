@@ -213,9 +213,54 @@ Singleton {
         root.shown && ShellSettings.mediaWidgetHelper && (ShellSettings.barShowMedia || root._visualizerClients > 0),
         OverviewState.active)
 
+    // Quickshell counts on from the last place a player announced, and Spotify's terminal players announce neither a seek
+    // nor a track that starts over: while the page shows the time, the player is asked, as Plasma does
+    property real _drift: 0
+    property real _lastPlace: -1
+    function placeFrom(raw: string): real {
+        const said = /^x (\d+)\s*$/.exec(raw)
+        return said ? Number(said[1]) / 1e6 : -1
+    }
+    // a player whose answer stands still while it plays does not know: the count is the better guess
+    function driftFor(place: real, last: real, counted: real, drift: real): real {
+        return last < 0 || place === last || Math.abs(place - counted - drift) < 1 ? drift : place - counted
+    }
+    function _hearPlace(place: real): void {
+        const drift = root.driftFor(place, root._lastPlace, player.position, root._drift)
+        root._lastPlace = place
+        if (drift === root._drift) return
+        root._drift = drift
+        root._reanchor()
+    }
+    function _placeAnnounced(): void {
+        root._drift = 0
+        root._reanchor()
+    }
+    BoundedProcess {
+        id: _placeAsk
+        property string bus: ""
+        timeoutMs: 2000
+        command: ["busctl", "--user", "get-property", bus, "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player", "Position"]
+        stdout: StdioCollector { id: _place }
+        onExited: code => {
+            const place = completedSuccessfully(code) ? root.placeFrom(_place.text) : -1
+            if (place >= 0 && root.playing && bus === root.player?.dbusName) root._hearPlace(place)
+        }
+    }
+    Timer {
+        interval: 1000; repeat: true
+        running: root.playing && root.hasPosition && MenuState.mediaActive && !Idle.isQuiet && SystemTools.hasBusctl
+        onRunningChanged: root._lastPlace = -1
+        onTriggered: {
+            if (_placeAsk.running) return
+            _placeAsk.bus = root.player.dbusName
+            _placeAsk.running = true
+        }
+    }
+
     function _reanchor(): void {
         root._anchorPos = (player && player.positionSupported)
-            ? root.finiteNonnegative(player.position) : 0
+            ? root.finiteNonnegative(player.position + root._drift) : 0
         root._anchorMs  = Date.now()
         _recompute()
     }
@@ -260,9 +305,9 @@ Singleton {
     Connections {
         target: root.player
         enabled: root.player !== null
-        function onPositionChanged() { root._reanchor() }
+        function onPositionChanged() { root._placeAnnounced() }
         function onRateChanged() { root._reanchor() }
-        function onTrackChanged() { root.trackRevision++; root._reanchor() }
+        function onTrackChanged() { root.trackRevision++; root._placeAnnounced() }
     }
     onPositionVisibleChanged: if (positionVisible) root._reanchor()
     Timer {
@@ -272,7 +317,7 @@ Singleton {
         onTriggered: root._recompute()
     }
 
-    onPlayerChanged: { root.trackRevision++; root._reanchor(); root._releasePause() }
+    onPlayerChanged: { root.trackRevision++; root._lastPlace = -1; root._placeAnnounced(); root._releasePause() }
     readonly property string artist: SafeText.singleLineText(
         player ? player.trackArtist : "", root.maxMetadataChars)
     readonly property string title: SafeText.singleLineText(

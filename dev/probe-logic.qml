@@ -12037,6 +12037,10 @@ ShellRoot {
                 && !Media.positionDemand(false, true, true)
                 && Media.positionDemand(true, false, true),
             "media progress pauses with a concealed bar but stays live for the menu")
+        root._check(Media.placeFrom("x 61500000\n") === 61.5 && Media.placeFrom("") === -1 && Media.placeFrom("x -5") === -1
+                && Media.driftFor(2, 64, 66, 0) === -64 && Media.driftFor(3.4, 2, 67.2, -64) === -64
+                && Media.driftFor(0, 0, 66, 0) === 0 && Media.driftFor(2, -1, 66, 0) === 0,
+            "a player that starts over unannounced is followed; one whose answer never moves is not believed")
         root._check(Media.formatElapsed(66, 3725) === "0:01:06"
                 && Media.formatElapsed(600, 3725) === "0:10:00"
                 && Media.formatElapsed(3725, 3725) === "1:02:05"
