@@ -4363,6 +4363,7 @@ STUB
     verb "quickActions nightLight" toggle Night-Light
     verb "quickActions keepAwake" toggle keep_awake
     verb "quickActions powerMode" toggle power-mode
+    verb "quickActions bar" toggle bar
     verb "settings toggle reduceMotion" toggle reduceMotion
     verb "audio volumeUp" volume up
     verb "audio toggleMute" volume MUTE

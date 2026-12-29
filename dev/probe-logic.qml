@@ -1152,8 +1152,16 @@ ShellRoot {
                 && note("dnd", "off; quiet hours hold popups until 08:00").text === "Do Not Disturb off, quiet hours still on"
                 && note("bluetooth", "error: no Bluetooth adapter").failed
                 && note("bluetooth", "error: no Bluetooth adapter").text === "No Bluetooth adapter"
-                && Object.keys(QuickActionsState._toggles).sort().join() === QuickActionsState.stateNames.slice().sort().join(),
+                && Object.keys(QuickActionsState._toggles).concat("bar").sort().join() === QuickActionsState.stateNames.slice().sort().join(),
             "a switch flipped from a key says what it did, or why it could not, for every quick action")
+        const barScreen = Quickshell.screens[0]
+        const barClear = Metrics.popupClearanceOn(barScreen, 8)
+        const barOff = [QuickActionsState.stateOf("bar"), QuickActionsState.setState("bar", "off"), QuickActionsState.setState("bar", "off")].join()
+        root._check(barOff === "on,off,off" && Monitors.barsHidden && Monitors.barEnabled(barScreen)
+                && !Metrics.barPresent(barScreen) && Metrics.popupClearanceOn(barScreen, 8) === 8 && barClear > 8 && OsdBarState.barConcealed
+                && QuickActionsState.setState("bar", "on") === "on" && !Monitors.barsHidden
+                && Metrics.popupClearanceOn(barScreen, 8) === barClear,
+            "a bar hidden from a key leaves its room to the popups, and its setting alone")
         root._check(OsdBarState.holdFor("toggle", 1200) === 1200 && OsdBarState.holdFor("power", 1200) === 5000
                 && OsdBarState.holdFor("toggle-failed", 1200) === 5000
                 && !OsdBarState._hasBarKind("toggle") && !OsdBarState._hasBarKind("toggle-failed"),
@@ -16000,7 +16008,7 @@ ShellRoot {
         const offer = (list, isLua, globals, launcher) => KeybindList.suggest(list, isLua, globals, launcher)
         const fresh = offer(stock, true, true)
         const byCall = (list, call) => list.find(s => s.call === call)
-        root._check(fresh.length === 13 && byCall(fresh, "menu toggle").bound === "Super + /"
+        root._check(fresh.length === 14 && byCall(fresh, "menu toggle").bound === "Super + /"
                 && byCall(fresh, "quickActions toggle").bound === "" && byCall(fresh, "quickActions toggle").free
                 && byCall(fresh, "quickActions toggle").line
                     === 'hl.bind("SUPER + A", hl.dsp.exec_cmd("silere quick"), { description = "Open or close quick actions" })'
@@ -16033,7 +16041,7 @@ ShellRoot {
         const shots = can => KeybindList.suggest(KeybindList.parse(JSON.stringify([conf(0, "Print", "exec", "grimblast copy area"),
             conf(64, "Print", "exec", "silere ipc capture record")]), 500), false, false, "silere", can)
         const withTools = shots({ screenshot: true, record: true, pick: false })
-        root._check(shots({ screenshot: false, record: false, pick: false }).length === 8 && withTools.length === 11
+        root._check(shots({ screenshot: false, record: false, pick: false }).length === 9 && withTools.length === 12
                 && byCall(withTools, "capture pick") === undefined && byCall(withTools, "capture text") === undefined
                 && byCall(shots({ text: true }), "capture text").line
                     === "bindd = SUPER SHIFT, T, Copy text from the screen, exec, silere ipc capture text"

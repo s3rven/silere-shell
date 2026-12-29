@@ -62,6 +62,7 @@ var silereCalls = {
     "quickActions wifi": "Turn Wi-Fi on or off",
     "quickActions bluetooth": "Turn Bluetooth on or off",
     "quickActions airplane": "Turn Airplane Mode on or off",
+    "quickActions bar": "Show or hide the bar",
     "audio volumeUp": "Volume up",
     "audio volumeDown": "Volume down",
     "audio toggleMute": "Mute or unmute output",
@@ -100,6 +101,7 @@ var shortForms = {
     "quickActions toggle": "quick",
     "tray toggle": "tray",
     "quickActions dnd": "toggle dnd",
+    "quickActions bar": "toggle bar",
     "quickActions nightLight": "toggle night-light",
     "quickActions keepAwake": "toggle keep-awake",
     "audio toggleMute": "volume mute",
@@ -117,7 +119,7 @@ var shortForms = {
 var menuWords = { home: 0, settings: 1, notifications: 2, playing: 3, nowplaying: 3 }
 var toggleWords = { dnd: "dnd", donotdisturb: "dnd", wifi: "wifi", bluetooth: "bluetooth", airplane: "airplane",
     airplanemode: "airplane", nightlight: "nightLight", keepawake: "keepAwake", presentation: "presentation",
-    presentationmode: "presentation", powermode: "powerMode" }
+    presentationmode: "presentation", powermode: "powerMode", bar: "bar" }
 var audioWords = { volume: ["volumeUp", "volumeDown", "toggleMute", "cycleOutput", "setVolume"],
     mic: ["micUp", "micDown", "toggleMicMute", "cycleInput", "setMicVolume"] }
 
@@ -419,6 +421,7 @@ var suggestions = [
     { call: "quickActions dnd", glyph: "󰂛", keys: [[72, "N"], [68, "N"], [72, "D"]] },
     { call: "notifications dismiss", glyph: "󰎟", keys: [[65, "N"], [68, "X"], [72, "X"]] },
     { call: "notifications invoke", glyph: "󰏌", keys: [[65, "O"], [72, "O"], [68, "O"]] },
+    { call: "quickActions bar", glyph: "󱔓", keys: [[65, "B"], [72, "B"], [68, "B"]] },
     { call: "tray toggle", glyph: "󰀻", global: "silere:tray", keys: [[65, "slash"], [72, "slash"], [65, "backslash"]] },
     // offered while the tool behind each is installed, as its quick action is
     { call: "capture screenshot", glyph: "󰹑", needs: "screenshot", keys: [[0, "Print"], [65, "S"], [72, "S"]] },

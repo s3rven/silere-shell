@@ -79,6 +79,9 @@ Silere draws one bar per screen. Settings › Devices picks which screens get on
 second bar on the same screen is not there. A bar on the left or right shows each widget's icon with a short reading
 under it and a longer one beside the bar on hover; the window title stays on top and bottom bars.
 
+`silere toggle bar` hides the bar and shows it again, as `pkill -SIGUSR1 waybar` did. Settings › Keybinds has the line
+for a key.
+
 ## Notifications
 
 Silere answers notifications itself, so mako, dunst or swaync must not be running. What their config files did

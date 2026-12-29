@@ -19,6 +19,7 @@ settings file carries its own `__version` and migrates separately.
   say when it is locked.
 - On niri and Umbriel, resting the pointer on another workspace lists its windows, as Hyprland shows a picture of them. A
   workspace with a name shows it there, on all three.
+- `silere toggle bar` hides the bar and gives windows its room, or brings it back. Settings › Keybinds offers it for a key.
 - The installer and `silere doctor` name Noctalia 5 and Dux as another shell that is running or set to start.
 - A Bluetooth device that forgot this computer, as headphones do after pairing with another system on it, says "Pair
   again" instead of "Failed". Put it in pairing mode and click it: Silere drops the old key, finds it and pairs. Needs

@@ -197,7 +197,7 @@ Singleton {
 
     // nothing to clear on a screen with the bar off; a null screen is still settling, so it keeps the full clearance
     function barPresent(screen): bool {
-        return !screen || Monitors.barEnabled(screen)
+        return !screen || (Monitors.barEnabled(screen) && !Monitors.barsHidden)
     }
 
     function popupClearanceOn(screen, extraGap: real): real {

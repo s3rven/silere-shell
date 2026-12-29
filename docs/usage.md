@@ -81,6 +81,8 @@ other keybind can run `silere menu`.
   - Hyprland draws them as a still picture, taken as it opens. A window with its `no_screen_share` rule keeps its content
     hidden. Where `enforce_permissions` is on, you get each window's outline and app icon instead, so it never brings up
     a permission prompt.
+- `silere toggle bar`, on a key from Settings › Keybinds, hides the bar on every screen until you press it again or
+  Silere restarts. Volume changes and notifications still show.
 - A crowded bar shortens window and media titles first. Compact widgets and Auto tighten under
   Settings › Bar set the density.
 - The bar can also run down the left or right edge (Settings › Bar › Position). The clock stacks hours over

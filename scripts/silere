@@ -49,7 +49,7 @@ Control the running shell
   calendar               Open or close the calendar
   quick                  Open or close quick actions
   tray                   Open the first tray app's menu
-  toggle <name>          Flip dnd, wifi, bluetooth, night-light...; alone, lists them
+  toggle <name>          Flip dnd, wifi, night-light, the bar...; alone, lists them
   volume [up|down|mute]  Change the output volume; alone, print it
   volume <0-100|next>    Set the output level, or move to the next output
   mic [...]              The microphone, with the same words as volume
@@ -416,6 +416,7 @@ quick_action() {
         keepawake) printf keepAwake ;;
         presentation|presentationmode) printf presentation ;;
         powermode) printf powerMode ;;
+        bar) printf bar ;;
         *) return 1 ;;
     esac
 }
@@ -491,7 +492,7 @@ audio_command() { # volume|mic [word]
 toggle_command() {
     local fn rc=0
     if [ "$#" -eq 0 ]; then
-        printf '%s\n' dnd wifi bluetooth airplane night-light keep-awake presentation power-mode \
+        printf '%s\n' dnd wifi bluetooth airplane night-light keep-awake presentation power-mode bar \
             'and any true|false setting; silere settings lists them'
         return 0
     fi

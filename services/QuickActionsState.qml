@@ -18,7 +18,7 @@ AnchoredPopupState {
 
     // a state to read, or to reach without flipping it: a meeting script sets Keep Awake on whatever it was
     readonly property var stateNames: ["dnd", "presentation", "keepAwake", "nightLight", "wifi", "bluetooth", "airplane",
-        "powerMode"]
+        "powerMode", "bar"]
     function stateOf(name: string): string {
         switch (name) {
         case "dnd": return Notifications.dnd ? "on" : "off"
@@ -29,6 +29,7 @@ AnchoredPopupState {
         case "wifi": return root.wifiControllable && Network.wifiEnabled ? "on" : "off"
         case "bluetooth": return root.btControllable && Bluetooth.enabled ? "on" : "off"
         case "airplane": return root.airplaneAvailable && !root.radiosOn ? "on" : "off"
+        case "bar": return Monitors.barsHidden ? "off" : "on"
         case "powerMode": return PowerProfiles.available ? PowerProfiles.profile
             : "error: power modes need power-profiles-daemon or tuned-ppd"
         }
@@ -115,6 +116,12 @@ AnchoredPopupState {
                 : "error: quick actions stay closed while the session is idle or the overview is open"
         }
         function close(): void { root.close() }
+
+        // no on-screen note: the bar leaving says it, in the place someone just cleared
+        function bar(): string {
+            Monitors.barsHidden = !Monitors.barsHidden
+            return root.stateOf("bar")
+        }
 
         function dnd(): string {
             Notifications.toggleDnd()

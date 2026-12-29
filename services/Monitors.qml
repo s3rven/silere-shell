@@ -8,6 +8,9 @@ Singleton {
 
     property bool _syncingPreferences: false
 
+    // every bar put away from a key or a script, never saved: a restart brings them back
+    property bool barsHidden: false
+
     // the compositor's serial first: Quickshell reports none on wayland today, so every saved key holds the
     // compositor's, and one Quickshell starts reporting in another format must not move them
     function identity(screen, serials = Compositor.monitorSerials): string {

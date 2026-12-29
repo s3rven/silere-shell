@@ -15,7 +15,7 @@ silere set osdTimeout 3000   # change a setting
 |---|---|
 | `silere menu [page]` | opens or closes the menu; `home`, `settings`, `notifications` or `playing` opens it on that tab, `power` on the power list with Lock selected, and any other word on that [Settings page](#settings-page-names) |
 | `silere calendar`, `silere quick`, `silere tray` | open or close the calendar, quick actions, or the first tray app's menu |
-| `silere toggle <name>` | flips `dnd`, `wifi`, `bluetooth`, `airplane`, `night-light`, `keep-awake`, `presentation` or `power-mode` (to the next profile), or any true/false setting; alone, it lists the names |
+| `silere toggle <name>` | flips `dnd`, `wifi`, `bluetooth`, `airplane`, `night-light`, `keep-awake`, `presentation`, `power-mode` (to the next profile) or `bar`, or any true/false setting; alone, it lists the names |
 | `silere volume [up\|down\|mute\|next\|0-100]` | steps, mutes or sets the output volume, or moves to the next output; alone, it prints the level |
 | `silere mic [up\|down\|mute\|next\|0-100]` | the same for the microphone |
 | `silere brightness [up\|down\|1-100]` | moves the backlight and every monitor External brightness reaches together, as the bar's wheel does; alone, it prints the level |
@@ -57,7 +57,7 @@ The other binds on this page use the script's full path, because the compositor 
 its `PATH`; a systemd unit does too.
 
 Settings › Keybinds also copies these and a few other commands (`silere quick`, `silere calendar`,
-`silere toggle dnd`, `silere dismiss`, opening the newest notification, and a screenshot, a recording and the color
+`silere toggle dnd`, `silere toggle bar`, `silere dismiss`, opening the newest notification, and a screenshot, a recording and the color
 picker once their tools are installed) as a line for your config, Lua or `.conf`, on keys none of your binds hold.
 Paste it and save; once Hyprland reloads, the page shows the keys it is on. On niri the page copies the same commands
 as lines for your `binds` block, and on Umbriel for `[keybinds]`. It cannot read the binds you have, and neither takes a
@@ -96,7 +96,8 @@ nothing: it lets a screenshot tool trigger the underline's flash without the fol
 ### Quick actions
 
 Everything on the quick actions panel also answers on its own, so a keybind can flip one without the panel. The
-on-screen display says what it did, or why it could not; setting one (`silere set wifi off`) shows nothing.
+on-screen display says what it did, or why it could not; setting one (`silere set wifi off`) or hiding the bar shows
+nothing.
 `silere toggle <name>` reaches each by its plain name, and `silere get <name>` and `silere set <name> on` read or
 set one without flipping it (`silere set keep-awake on`, `silere set power-mode performance`). `dnd` there stays the
 Do Not Disturb setting, which takes `on` and `off` too.
@@ -116,6 +117,7 @@ turn it off or restart the shell. `silere set keep-awake off` ends either kind o
 | `quickActions wifi` | turns Wi-Fi on or off |
 | `quickActions bluetooth` | turns Bluetooth on or off |
 | `quickActions airplane` | drops both radios, then restores the ones that were on |
+| `quickActions bar` | hides the bar on every screen and gives windows its room, or brings it back; a restart does too |
 | `quickActions get <name>` | prints `on` or `off` (for `powerMode`, the profile) without changing anything |
 | `quickActions set <name> <value>` | sets one to `on` or `off`. `keepAwake` also takes a duration such as `30m`. `powerMode` takes a profile name |
 

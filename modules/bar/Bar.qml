@@ -81,7 +81,7 @@ PanelWindow {
     // the surface sits barGap from the edge, so the window budgets the gap at both ends or it clips the bar
     readonly property int insetPad: Math.max(8, Metrics.barEdgeInset * 2)
 
-    readonly property bool concealed: OverviewState.active
+    readonly property bool concealed: OverviewState.active || Monitors.barsHidden
 
     readonly property real lineAlpha: Math.min(0.9, (ShellSettings.neutralTheme ? 0.22 : 0.28) * ShellSettings.barLineStrength)
 
@@ -94,7 +94,7 @@ PanelWindow {
         NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic }
     }
     // niri's overview is live: giving its strip back resized every column into it and back again on close
-    exclusiveZone: bar.concealed && !Compositor.overviewIsLive ? 0 : bar._targetCoreHeight
+    exclusiveZone: bar.concealed && (!Compositor.overviewIsLive || Monitors.barsHidden) ? 0 : bar._targetCoreHeight
     implicitHeight: 4 * Math.ceil((bar.surfaceHeight
         + bar.insetPad * bar.floatingProgress + bar.effectPad) / 4)
 

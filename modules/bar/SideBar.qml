@@ -20,7 +20,7 @@ PanelWindow {
     color: "transparent"
 
     readonly property bool onRight: Metrics.barOnRight
-    readonly property bool concealed: OverviewState.active
+    readonly property bool concealed: OverviewState.active || Monitors.barsHidden
     readonly property bool floating: ShellSettings.barFloating
     readonly property int inset: Metrics.barEdgeInset
     readonly property int thickness: Metrics.barHeight
@@ -45,7 +45,7 @@ PanelWindow {
     Component.onDestruction: OverlayCoordinator.removeBar(bar)
 
     anchors { top: true; bottom: true; left: !bar.onRight; right: bar.onRight }
-    exclusiveZone: bar.concealed && !Compositor.overviewIsLive ? 0 : bar.thickness + bar.inset
+    exclusiveZone: bar.concealed && (!Compositor.overviewIsLive || Monitors.barsHidden) ? 0 : bar.thickness + bar.inset
     implicitWidth: 4 * Math.ceil((bar.thickness + bar.inset + Math.max(bar.effectPad, bar.detailRoom)) / 4)
 
     // where the bar takes clicks, in screen coordinates: the surface and the gap between it and the screen's edge

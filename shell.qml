@@ -71,7 +71,7 @@ ShellRoot {
     Binding {
         target: Motion
         property: "barCovered"
-        value: Compositor.activeFullscreen && Quickshell.screens.length === 1
+        value: Monitors.barsHidden || (Compositor.activeFullscreen && Quickshell.screens.length === 1)
     }
     Binding {
         target: Motion

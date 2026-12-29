@@ -157,13 +157,13 @@ complete -c silere -n __silere_menu_page -a "$pages" -d 'Settings page'
 complete -c silere -n '__silere_verb_at calendar 0; or __silere_verb_at quick 0; or __silere_verb_at tray 0' -a close
 complete -c silere -n '__silere_verb_at volume 0; or __silere_verb_at mic 0' -a 'up down mute next'
 complete -c silere -n '__silere_verb_at dismiss 0' -a all -d 'Every popup on screen'
-complete -c silere -n '__silere_verb_at toggle 0' -a 'dnd wifi bluetooth airplane night-light keep-awake presentation power-mode' \
+complete -c silere -n '__silere_verb_at toggle 0' -a 'dnd wifi bluetooth airplane night-light keep-awake presentation power-mode bar' \
     -d 'Quick action'
 complete -c silere -n '__silere_verb_at toggle 0' -a '(__silere_bool_keys)'
 complete -c silere -n '__silere_verb_at get 0; or __silere_verb_at set 0' \
-    -a 'wifi bluetooth airplane night-light keep-awake presentation power-mode' -d 'Quick action'
+    -a 'wifi bluetooth airplane night-light keep-awake presentation power-mode bar' -d 'Quick action'
 complete -c silere -n '__silere_verb_at get 0; or __silere_verb_at set 0' -a '(__silere_setting_keys)'
-complete -c silere -n '__silere_quick_set wifi bluetooth airplane night-light keep-awake presentation' -a 'on off'
+complete -c silere -n '__silere_quick_set wifi bluetooth airplane night-light keep-awake presentation bar' -a 'on off'
 complete -c silere -n '__silere_quick_set power-mode' -a 'power-saver balanced performance'
 complete -c silere -n __silere_set_value -a '(__silere_setting_values 3)'
 complete -c silere -n '__silere_verb_at settings 0' -l changed -d 'Only the settings you changed'
