@@ -39,7 +39,7 @@ chmod 0700 "$scratch/run"
 printf '{"__version":1}\n' > "$scratch/config/silere-shell/settings.json"
 cat > "$scratch/pipewire.conf" <<'EOF'
 context.properties = { core.daemon = true, core.name = pipewire-0, default.clock.rate = 48000, support.dbus = false }
-context.spa-libs = { audio.convert.* = audioconvert/libspa-audioconvert, support.* = support/libspa-support }
+context.spa-libs = { audiotestsrc = audiotestsrc/libspa-audiotestsrc, audio.convert.* = audioconvert/libspa-audioconvert, support.* = support/libspa-support }
 context.modules = [
   { name = libpipewire-module-protocol-native }
   { name = libpipewire-module-metadata }
@@ -109,7 +109,10 @@ start_daemons() {
     fail "the private WirePlumber did not provide default-device metadata"
 }
 add_node() { # $1 = name, $2 = media class
-    timeout 4 pw-cli create-node adapter "{ factory.name=support.null-audio-sink node.name=$1 node.description=$1 media.class=$2 object.linger=true audio.position=[FL,FR] monitor.channel-volumes=true }" > /dev/null
+    local factory=support.null-audio-sink
+    # as a microphone the null sink cannot start, and an app recording it records nothing
+    [ "$2" != Audio/Source ] || factory=audiotestsrc
+    timeout 4 pw-cli create-node adapter "{ factory.name=$factory node.name=$1 node.description=$1 media.class=$2 object.linger=true audio.position=[FL,FR] monitor.channel-volumes=true }" > /dev/null
 }
 node_ids() { # $1 = name
     timeout 4 pw-cli ls Node 2>/dev/null | awk -v want="node.name = \"$1\"" '/^[[:space:]]*id /{ id = $2 + 0 } index($0, want) { print id }'
@@ -242,6 +245,12 @@ recorder_pid=$!
 expect "a recording app lights the microphone" 'mic=1$'
 _probe_stop "$recorder_pid"; _probe_stop "$meter_pid"
 expect "the microphone goes quiet when the recording stops" 'mic=0$'
+# a game that lists the microphones opens them paused, as this one never runs the microphone by itself
+pw-record --target lab-mic -P '{ node.name = lab-paused node.passive = true }' "$scratch/paused.wav" > /dev/null 2>&1 &
+paused_pid=$!
+wait_node lab-paused
+stays "an app that only looks at the microphone is not listening" 'mic=0$'
+_probe_stop "$paused_pid"
 
 # a call on a headset's microphone while another one is the default: the mute has to reach the one the call uses
 mic_mute() { timeout 5 qs ipc -p "$scratch/project/probe-audio.qml" call probe micMute | tail -n 1; }

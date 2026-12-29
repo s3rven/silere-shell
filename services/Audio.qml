@@ -320,11 +320,21 @@ Singleton {
         return out
     }
 
+    // a stream records only while its link runs: a Proton game lists the microphones by opening paused ones, and an app
+    // may keep one ready. Settled, since moving to another microphone replaces the link
+    readonly property var _inputLinks: root._linkGroups.filter(l => l && root._isType(l.target, PwNodeType.AudioInStream))
+    PwObjectTracker { objects: root._inputLinks }
+    readonly property var _fedStreams: root._inputLinks.filter(l => l.state === PwLinkState.Active).map(l => l.target)
+    on_FedStreamsChanged: if (!_recordSettle.running) _recordSettle.start()
+    property var _recording: []
+    Timer { id: _recordSettle; interval: 300; onTriggered: root._recording = root._fedStreams }
+
     readonly property var captureStreams: {
         const out = []
         const streams = root._inputStreams
         for (let i = 0; i < streams.length; i++) {
             const n = streams[i]
+            if (root._recording.indexOf(n) < 0) continue
             const props = n ? n.properties : null
             if (root.isAppStream(props) && !root.capturesOutput(props) && !root.isLevelMeter(props)) out.push(n)
         }
