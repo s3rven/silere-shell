@@ -7,7 +7,7 @@ import "../../config"
 import "../../services"
 import "../common"
 
-// another workspace's windows, drawn to scale beside the bar. It never takes a click or a key
+// another workspace's windows beside the bar, drawn to scale or listed by title. It never takes a click or a key
 PanelWindow {
     id: win
 
@@ -27,8 +27,17 @@ PanelWindow {
     readonly property int stageW: Metrics.snap4(win._screenW * win._scale)
     readonly property int stageH: Metrics.snap4(win._screenH * win._scale)
     readonly property int inset: 8
-    readonly property int cardW: win.stageW + 2 * win.inset
-    readonly property int cardH: win.inset + win.stageH + _label.height
+    readonly property bool _drawn: WorkspacePreview.drawn
+    readonly property int _mostRows: 8
+    readonly property int _rowH: Metrics.rowHeightFor(28)
+    property var _rows: []
+    readonly property int _listH: Math.min(win._rows.length, win._mostRows) * win._rowH
+    readonly property int cardW: (win._drawn ? win.stageW : Metrics.snap4(264 * Settings.fontSize / 12)) + 2 * win.inset
+    readonly property int cardH: win.inset + _heading.height + (win._drawn ? win.stageH : win._listH)
+        + (win._caption.length > 0 ? _label.height : win.inset)
+    // no input reaches this window, so it stays as tall as its longest list instead of resizing from cell to cell
+    readonly property int _roomH: win._drawn || Metrics.barVertical ? win.cardH
+        : 2 * win.inset + (win._mostRows + 2) * win._rowH
 
     readonly property int _pad: 24
     readonly property int _along: Metrics.barVertical
@@ -49,7 +58,7 @@ PanelWindow {
     margins.left: (Metrics.barVertical ? win._clear : win._along) - win._pad
     margins.right: win._clear - win._pad
     implicitWidth: win.cardW + 2 * win._pad
-    implicitHeight: win.cardH + 2 * win._pad
+    implicitHeight: win._roomH + 2 * win._pad
 
     // it fades in from the compositor's first frame, as the OSD does
     property bool presented: false
@@ -66,11 +75,20 @@ PanelWindow {
     property var _sets: ({})
     property int _serial: 0
     property string _caption: ""
+    property string _name: ""
     function _take(): void {
         if (!WorkspacePreview.open) return
+        if (!win._drawn) {
+            win._name = WorkspacePreview.name
+            win._rows = WorkspacePreview.windows
+            const more = win._rows.length - win._mostRows
+            win._caption = more > 0 ? "+" + more + " more" : ""
+            return
+        }
         win._serial++
         win._sets[win._serial] = WorkspacePreview.windows
-        win._caption = WorkspacePreview.captionOf(WorkspacePreview.windows, id => IconResolver.appMeta(id)?.name ?? "")
+        win._caption = [WorkspacePreview.name, WorkspacePreview.captionOf(WorkspacePreview.windows,
+            id => IconResolver.appMeta(id)?.name ?? "")].filter(part => part.length > 0).join(" · ")
         _pages.append({ serial: win._serial })
     }
     function _covered(serial: int): void {
@@ -93,9 +111,10 @@ PanelWindow {
     Item {
         id: _card
         x: win._pad
-        y: win._pad
+        y: win._pad + (Metrics.barAtBottom && !Metrics.barVertical ? win._roomH - height : 0)
         width: win.cardW
         height: win.cardH
+        MotionBehavior on height { gate: win._shown; NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
         opacity: win._shown ? 1 : 0
         MotionBehavior on opacity {
             id: _cardFade
@@ -120,8 +139,60 @@ PanelWindow {
             OutlineBorder { radius: _fill.radius; outlineColor: Theme.outline }
         }
 
+        ShellText {
+            id: _heading
+            x: win.inset + 2
+            y: win.inset
+            width: _card.width - 2 * x
+            height: win._name.length > 0 ? win._rowH : 0
+            visible: win._name.length > 0
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+            text: win._name
+            color: Theme.text
+            font.weight: Font.DemiBold
+        }
+
+        Item {
+            x: win.inset + 2
+            y: win.inset + _heading.height
+            width: _card.width - 2 * x
+            height: Math.max(0, Math.min(win._listH, _card.height - y))
+            clip: true
+            visible: !win._drawn
+            Column {
+                width: parent.width
+                Repeater {
+                    model: win._rows.slice(0, win._mostRows)
+                    Item {
+                        id: _row
+                        required property var modelData
+                        readonly property var _app: IconResolver.appMeta(modelData.appId)
+                        width: parent.width
+                        height: win._rowH
+                        SenderIcon {
+                            id: _icon
+                            anchors.verticalCenter: parent.verticalCenter
+                            primary: _row._app?.icon ?? ""
+                            initial: _row._app?.fallback ?? "?"
+                        }
+                        ShellText {
+                            anchors.left: _icon.right
+                            anchors.leftMargin: 8
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideRight
+                            text: _row.modelData.title || (_row._app?.name ?? "")
+                            color: Theme.text
+                        }
+                    }
+                }
+            }
+        }
+
         Item {
             id: _stage
+            visible: win._drawn
             x: win.inset
             y: win.inset
             width: win.stageW
@@ -194,9 +265,10 @@ PanelWindow {
         ShellText {
             id: _label
             x: win.inset + 2
-            y: win.inset + win.stageH
-            width: win.stageW - 4
-            height: Metrics.rowHeightFor(28)
+            y: win.cardH - height
+            width: _card.width - 2 * x
+            height: win._rowH
+            visible: win._caption.length > 0
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             text: win._caption

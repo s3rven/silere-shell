@@ -67,6 +67,8 @@ ShellRoot {
                 const selected = Compositor.workspaces.find(w => w.ref === target.ref)
                 const active = Compositor.activeToplevel
                 if (!selected || !active || active.wsRef !== source.ref || active.title !== window.title) return
+                if (Compositor.workspaceWindows(source.wsId, source.output)[0]?.title !== window.title
+                    || Compositor.workspaceWindows(target.wsId, target.output).length > 0) return
                 root._sourceIndex = source.wsId
                 root._targetIndex = selected.wsId
                 Compositor._be._eventSocket.parser = null

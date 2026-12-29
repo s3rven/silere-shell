@@ -137,7 +137,8 @@ Optional, read only when present: `urgentRefs`, `monitorSerials` (output name to
 (workspace id to the output a rule gives it before it exists), `monitorScale(screen)`,
 `keyboardLayout`, `keyboardLayoutCount` and `cycleKeyboardLayout()`, `submap` and `leaveSubmap()`,
 `sharingSupported`, `blurBlocker` and `checkBlur()`, `globalShortcuts`, `workspaceWindows(wsId)` and
-`expectCapture()` (with `windowCapture` in `caps`, for the workspace preview), and the signals
+`expectCapture()` (with `windowCapture` in `caps`, where the workspace preview draws windows; with `windowMove` alone it
+lists them), and the signals
 `screencast(started)`, `sharingState(active)`, `screenshotTaken(path)` and `configReloaded()`. A backend without
 one simply lacks that feature: no layout pill, no submap mark, no screen-share detection. `CompositorWayland.qml`
 is the smallest to start from, and already what your compositor gets if it speaks ext-workspace;

@@ -56,6 +56,8 @@ ShellRoot {
                 break
             case 1:
                 if (front?.title !== "probe two" || !a || !(b.focusRank < a.focusRank)) return
+                if (Compositor.workspaceWindows(1, front.output).map(w => w.title).join() !== "probe two,probe one"
+                    || Compositor.workspaceWindows(2, front.output).length > 0) return
                 Compositor.moveActiveToWorkspace(2, front.output)
                 break
             case 2:

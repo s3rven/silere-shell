@@ -15258,6 +15258,9 @@ ShellRoot {
                 && WorkspacePreview.captionOf([{ appId: "kitty", title: "notes" }, { appId: "files", title: "Home" }], previewName) === "Files · kitty"
                 && WorkspacePreview.captionOf([{ appId: "kitty", title: "" }], previewName) === "kitty",
             "the workspace preview names its apps, or the windows when there is only one app")
+        root._check(["3", "", "chat", "10: web"].map(name => WorkspacePreview.nameOf({ name: name })).join() === ",,chat,10: web"
+                && WorkspacePreview.nameOf(undefined) === "",
+            "the workspace preview says a workspace's name only where it is more than the number")
 
         // measured on hyprland 0.56: grim is one 250 ms burst, a recording a start per frame stopped 500 ms later
         const castIdle = { casts: 0, since: 0, last: 0, sharing: false }

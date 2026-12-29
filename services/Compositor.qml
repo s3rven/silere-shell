@@ -183,9 +183,10 @@ Singleton {
 
     // the compositor stops a capture to ask first (Hyprland's enforce_permissions), so nothing captures on a hover
     readonly property bool capturePrompts: !!(_be && _be.capturePrompts)
-    // only where caps.windowCapture says a hidden workspace's windows can be drawn
-    function workspaceWindows(wsId: int): var {
-        return root.caps.windowCapture ? root._be.workspaceWindows(wsId) : []
+    // back to front and placed, where caps.windowCapture says they can be drawn; elsewhere the last used comes first
+    function workspaceWindows(wsId: int, output: string): var {
+        if (root.caps.windowCapture) return root._be.workspaceWindows(wsId)
+        return root.toplevels.filter(w => w.wsId === wsId && w.output === output).sort((a, b) => a.focusRank - b.focusRank)
     }
 
     // said before each such capture, so it never counts as someone sharing the screen

@@ -8,7 +8,9 @@ import "../config"
 Singleton {
     id: root
 
-    readonly property bool supported: Compositor.caps.windowCapture
+    // drawn to scale where the compositor says where windows are and lets them be captured, listed by title elsewhere
+    readonly property bool drawn: Compositor.caps.windowCapture
+    readonly property bool supported: root.drawn || Compositor.caps.windowMove
     // what it shows is private to whoever holds the pointer: not on a projector, not on a shared screen
     readonly property bool allowed: root.supported && ShellSettings.wsPreview && !OverlayCoordinator.anyOpen
         && !Notifications.presentationMode && !Compositor.screenSharing && !Idle.isIdle && !OverviewState.active
@@ -19,6 +21,7 @@ Singleton {
     property var surfaceScreen: null
     property int wsId: 0
     property var windows: []
+    property string name: ""
     // along the bar: the strip's centre, which the card holds to while the pointer moves from cell to cell, and the cell's
     property real stripAt: 0
     property real cellAt: 0
@@ -64,7 +67,10 @@ Singleton {
     Timer {
         id: _dwell
         onTriggered: {
-            root.windows = Compositor.workspaceWindows(root._askedId)
+            const output = Compositor.monitorName(root.screen)
+            root.windows = Compositor.workspaceWindows(root._askedId, output)
+            root.name = root.nameOf(Compositor.workspaces.find(ws => ws.wsId === root._askedId
+                && (!Compositor.perOutputWorkspaceIds || ws.output === output)))
             root.cellAt = root._askedCell
             root.wsId = root._askedId
         }
@@ -74,6 +80,12 @@ Singleton {
         id: _release
         interval: 90
         onTriggered: root._clear()
+    }
+
+    // what the workspace is called, where that says more than the number on the bar
+    function nameOf(ws): string {
+        const name = SafeText.singleLineText(ws?.name ?? "", 64)
+        return /^[0-9]*$/.test(name) ? "" : name
     }
 
     // the apps front to back; with only one app there, what its windows are called says more than its name again

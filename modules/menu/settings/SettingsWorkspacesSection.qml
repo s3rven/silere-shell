@@ -50,7 +50,7 @@ Column {
             description: Compositor.capturePrompts ? "Outlines only: Hyprland asks before captures"
                 : "Rest on a workspace to see its windows"
             available: WorkspacePreview.supported
-            dependsNote: "Hyprland only"
+            dependsNote: "Hyprland, niri and Umbriel only"
         }
         ToggleRow {
             glyph: "󰗘"; label: "Switch animation"

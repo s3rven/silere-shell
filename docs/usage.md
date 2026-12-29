@@ -74,11 +74,13 @@ other keybind can run `silere menu`.
   notification. With app icons on, a dot sits under them instead. Silere marks one only when it knows which window it
   was; of several windows of one app, that is the one whose title the notification repeats. Notification mark, under
   Settings › Workspaces, turns it off.
-- On Hyprland, rest the pointer on another workspace to see its windows beside the bar, and move along the strip to
-  look through the rest. It is a still picture, taken as it opens. It stays away while you share your screen or use
-  Presentation Mode, and a window with Hyprland's `no_screen_share` rule keeps its content hidden. Where Hyprland's
-  `enforce_permissions` is on, it draws each window's outline and app icon instead, so it never brings up a
-  permission prompt. Preview on hover, under Settings › Workspaces, turns it off.
+- Rest the pointer on another workspace to see its windows beside the bar, and move along the strip to look through the
+  rest. A workspace with a name shows it there. It stays away in Presentation Mode, and on Hyprland and niri while you
+  share your screen. Preview on hover, under Settings › Workspaces, turns it off.
+  - niri and Umbriel list the windows' icons and titles, the last used first.
+  - Hyprland draws them as a still picture, taken as it opens. A window with its `no_screen_share` rule keeps its content
+    hidden. Where `enforce_permissions` is on, you get each window's outline and app icon instead, so it never brings up
+    a permission prompt.
 - A crowded bar shortens window and media titles first. Compact widgets and Auto tighten under
   Settings › Bar set the density.
 - The bar can also run down the left or right edge (Settings › Bar › Position). The clock stacks hours over
