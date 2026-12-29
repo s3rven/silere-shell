@@ -332,9 +332,11 @@ Singleton {
         return tier !== 0 ? tier : A.ssid.localeCompare(B.ssid)
     }
 
-    // Quickshell lists every saved profile, in range or not (signal 0); joining one out of range only times out
+    // Quickshell lists every saved profile, in range or not (signal 0); joining one out of range only times out. A saved
+    // network that hides reads 0 as well, so it is offered while one that hides is near
     function _wifiInRange(network): bool {
         return !network.known || network.connected || network.stateChanging || Number(network.signalStrength || 0) > 0
+            || (root.hiddenNearby && (network.nmSettings ?? []).some(s => s?.read()["802-11-wireless"]?.hidden === true))
     }
 
     function _wifiList(linkedOnly: bool): var {
@@ -464,9 +466,10 @@ Singleton {
         if (success) {
             wifiNeedsRestart = false
             _firstJoin = ""
+            _hiddenMade = ""
         }
         if (!success && wifiConnecting.length > 0) {
-            if (wifiConnecting === hiddenName) root._dropHidden()
+            root._dropHidden()
             wifiError = wifiConnecting
             wifiErrorReason = reason
             if (_wifiKeyRefused && !_cipherCheck.running) _cipherCheck.running = true
@@ -498,7 +501,7 @@ Singleton {
     // request too, otherwise its timeout reports a stale failure after Wi-Fi
     // has already been turned off
     function _cancelWifiConnect(): void {
-        if (wifiConnecting.length > 0 && wifiConnecting === hiddenName) root._dropHidden()
+        root._dropHidden()
         hiddenName = ""
         _connectTimeout.stop()
         wifiConnecting = ""
@@ -563,6 +566,8 @@ Singleton {
     property string hiddenName: ""
     property bool hiddenNearby: false
     property string _hiddenKey: ""
+    // the join that made a profile takes it back when it fails; one saved before stays
+    property string _hiddenMade: ""
     property string _hiddenAdded: ""
     readonly property var _hiddenProfile: _hiddenAdded.length === 0 ? null : (_findWifiNetwork(_hiddenAdded)?.nmSettings ?? [])[0] ?? null
 
@@ -576,6 +581,7 @@ Singleton {
             return
         }
         _hiddenKey = key
+        _hiddenMade = ssid
         wifiConnecting = ssid
         _wifiNameWasLinked = false
         _connectTimeout.extended = false
@@ -589,11 +595,13 @@ Singleton {
             "connection.autoconnect", "no"].concat(secured ? ["802-11-wireless-security.key-mgmt", "wpa-psk"] : [])
     }
     function _dropHidden(): void {
+        if (_hiddenMade.length === 0) return
         _hiddenAdd.running = false
         _hiddenAdded = ""
         _hiddenKey = ""
         _rekeyed = null
-        root._findWifiNetwork(hiddenName)?.forget()
+        root._findWifiNetwork(_hiddenMade)?.forget()
+        _hiddenMade = ""
     }
     on_HiddenProfileChanged: if (root._hiddenProfile) Qt.callLater(root._fillHidden)
     function _fillHidden(): void {
