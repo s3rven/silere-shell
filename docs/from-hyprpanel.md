@@ -58,6 +58,7 @@ widget's row there for its options.
 | `hyprpanel toggleWindow settings-dialog` | `silere menu settings` |
 | `hyprpanel toggleWindow calendarmenu` | `silere calendar` |
 | `hyprpanel toggleWindow notificationsmenu` | `silere menu notifications` |
+| `hyprpanel toggleWindow bar-0` | `silere toggle bar` |
 | `hyprpanel toggleDnd` | `silere toggle dnd` |
 | `hyprpanel adjustVolume +5` | `silere volume up` |
 | `hyprpanel playPause`, `playNext`, `playPrev` | `silere media play-pause`, `next`, `previous` |
