@@ -99,9 +99,15 @@ Singleton {
     property var _copying: []
     property int _copiesMade: 0
     property bool _wipeCopies: true
+    // a browser hands over its own logo as the cover of a page that has none, in a dot file: Chrome, Chromium, Brave and
+    // Brave Origin, by sha1. Drawn as a cover it filled the page
+    readonly property var _browserLogos: ["764a730860c5b8a7bbee690ee5a443672ae37dc8", "8f322bfd2cfb8e63647db1983ac85d569c825fc2",
+        "e41a2265fb57a79a93f93c971d18ca6de076cd75", "1a0e138f1c6817d0b68f43d4ff3f8ba64b2ce001"]
     // pairs of path and copy name; prints the 1-based index of each copy made
     readonly property string _copyScript: 'd=$1; w=$2; shift 2; [ "$w" = 1 ] && rm -rf -- "$d"; '
         + 'mkdir -p -m 700 -- "$d" || exit 0; i=0; while [ $# -ge 2 ]; do i=$((i+1)); p=$1; k=$2; shift 2; '
+        + 'case ${p##*/} in .*) [ -f "$p" ] && case "$(head -c 200000 -- "$p" | sha1sum)" in '
+        + root._browserLogos.map(sum => sum + "*").join("|") + ') continue;; esac;; esac; '
         + '[ -f "$p" ] && [ -r "$p" ] && head -c 10485761 -- "$p" > "$d/.$k" 2>/dev/null '
         + '&& [ $(($(wc -c < "$d/.$k"))) -le 10485760 ] && mv -f -- "$d/.$k" "$d/$k" && echo "$i"; rm -f -- "$d/.$k"; done; exit 0'
     function _copyFiles(): void {

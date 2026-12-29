@@ -11915,17 +11915,18 @@ ShellRoot {
             root._check(kept === '{"/a.jpg":"file:///copies/a"}' && IconResolver.fileCopy("relative", false) === false,
                 "a file found missing is looked at again on the next opening, a copied one is kept")
         }
-        // the check, run as written: a regular file is copied; a fifo, a directory, an unreadable or missing file are not
+        // the check, run as written: a regular file is copied; a fifo, a directory, an unreadable or missing file and a
+        // browser's own logo (here the letter x) are not
         const artRun = processFactory.createObject(root, { command: ["bash", "-c",
             "d=$(mktemp -d) || exit 1; trap 'chmod 600 \"$d/locked\" 2>/dev/null; rm -rf \"$d\"' EXIT; "
-            + "printf x > \"$d/ok\"; mkfifo \"$d/fifo\"; mkdir \"$d/dir\"; printf x > \"$d/locked\"; chmod 000 \"$d/locked\"; "
+            + "printf x > \"$d/ok\"; printf x > \"$d/.logo\"; mkfifo \"$d/fifo\"; mkdir \"$d/dir\"; printf x > \"$d/locked\"; chmod 000 \"$d/locked\"; "
             + "mkdir \"$d/c\"; printf old > \"$d/c/stale\"; "
             + "out=$(timeout 5 sh -c \"$1\" check \"$d/c\" 1 \"$d/fifo\" f1 \"$d/ok\" f2 \"$d/dir\" f3 \"$d/locked\" f4 "
-            + "\"$d/none\" f5 | tr '\\n' ,); [ \"$(cat \"$d/c/f2\")\" = x ] && [ ! -e \"$d/c/stale\" ] "
+            + "\"$d/none\" f5 \"$d/.logo\" f6 | tr '\\n' ,); [ \"$(cat \"$d/c/f2\")\" = x ] && [ ! -e \"$d/c/stale\" ] "
             + "&& { [ \"$out\" = 2, ] || { [ \"$(id -u)\" = 0 ] && [ \"$out\" = 2,4, ]; }; }",
-            "check", IconResolver._copyScript] })
+            "check", IconResolver._copyScript.replace(IconResolver._browserLogos[0], "11f6ad8ec52a2984abaafd7c3b516503785c2072")] })
         artRun.exited.connect(function(code) {
-            root._check(code === 0, "the file copy check copies a regular file into a fresh folder and refuses a fifo, a directory and an unreadable file")
+            root._check(code === 0, "the file copy check copies a regular file into a fresh folder and refuses a fifo, a directory, an unreadable file and a browser's logo")
             root._localArtDone = true
             artRun.destroy()
         })

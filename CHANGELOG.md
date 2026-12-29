@@ -65,6 +65,8 @@ settings file carries its own `__version` and migrates separately.
 - A game or app that keeps a paused microphone open no longer lights the microphone or holds notifications back as a call.
 - Now Playing's time follows a player that seeks or starts a track over without saying so, as Spotify's terminal players
   do. It counted on from the old place.
+- A web page with no artwork shows a small browser icon in Now Playing. Chrome, Chromium and Brave send their logo as
+  the cover, which filled the page.
 - Muted headphones show crossed-out headphones in the bar and the OSD, not a crossed-out speaker.
 - The Ethernet row reads "Connected · 1 Gb/s", which shows a cable or port that fell back to 100 Mb/s. It repeated the
   interface's name.
