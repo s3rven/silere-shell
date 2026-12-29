@@ -28,9 +28,21 @@ Item {
 
     // Escape from the password row's buttons, where the field's own Escape does not reach
     function cancelPassword(): bool {
-        if (root._selected === "") return false
+        if (root._selected === "" && !_hidden.naming) return false
         root._selected = ""
+        _hidden.naming = false
         return true
+    }
+
+    // the typed name becomes a row, which asks for the password and reports as any other does
+    function _joinByName(name: string): void {
+        _hidden.naming = false
+        Network.hiddenName = name
+        _list.forceLayout()
+        const at = root._networks.findIndex(n => n.ssid === name && !n.active)
+        if (at < 0) return
+        _list.positionViewAtIndex(at, ListView.Contain)
+        _list.itemAtIndex(at)?.choose()
     }
 
     function _openNetworkSettings(): void {
@@ -52,6 +64,7 @@ Item {
     }
 
     on_SelectedChanged: {
+        if (root._selected !== "") _hidden.naming = false
         root._passwordDraft = ""
         root._passwordVisible = false
     }
@@ -61,6 +74,7 @@ Item {
             Network.showLinkedWifi()
         } else {
             _selected = ""
+            _hidden.naming = false
             root._confirm.clear()
         }
     }
@@ -172,13 +186,15 @@ Item {
                     if (_row._canActivate) _row.forceActiveFocus(Qt.BacktabFocusReason)
                 }
 
+                function choose(): void { _row.trigger() }
+
                 function _submitPassword(): void {
                     if (!_entry._sel || _entry._connecting) return
                     // a key pasted with its line break: no WPA key holds one, and it reads as a wrong password
                     const secret = root._passwordDraft.replace(/[\r\n]+/g, "")
                     root._passwordDraft = ""
                     root._passwordVisible = false
-                    if (secret.length > 0) Network.connectWifi(modelData.ssid, secret)
+                    if (secret.length > 0 || modelData.hidden) Network.connectWifi(modelData.ssid, secret)
                 }
 
                 on_SelChanged: {
@@ -319,7 +335,8 @@ Item {
                             }
 
                             placeholder: _entry._connecting ? "Connecting…"
-                                : !_entry._failed ? "Password" : Network.wifiErrorText
+                                : _entry._failed ? Network.wifiErrorText
+                                : _entry.modelData.hidden ? "Password, if it has one" : "Password"
                             placeholderColor: _entry._failed ? Theme.withAlpha(Theme.error, 0.7) : Theme.menuTextQuiet
                         }
 
@@ -346,7 +363,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 30; height: 28; radius: Theme.radiusField
                             antialiasing: true
-                            enabled: _pw.text.length > 0 && !_entry._connecting
+                            enabled: (_pw.text.length > 0 || _entry.modelData.hidden === true) && !_entry._connecting
                             opacity: enabled ? 1.0 : Theme.disabledOpacity
                             MotionBehavior on opacity { gate: _entry.motionReady; NumberAnimation { duration: Motion.fast } }
                             color: Theme.emphasisButtonFill(
@@ -375,6 +392,12 @@ Item {
                     }
                 }
             }
+        }
+
+        HiddenNetworkRow {
+            id: _hidden
+            onNamed: name => root._joinByName(name)
+            onNamingChanged: if (naming) root._selected = ""
         }
 
         InlineOptionRow {

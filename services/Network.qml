@@ -266,7 +266,7 @@ Singleton {
     readonly property string wifiErrorText: wifiError.length === 0 ? ""
         : wifiErrorNeedsSecret ? (root.keyKeptElsewhere(root._findWifiNetwork(root.wifiError)) ? "Password needed" : "Wrong password")
         : _wifiKeyRefused ? "Restart first"
-        : wifiErrorReason === ConnectionFailReason.WifiNetworkLost ? "Out of range" : "Failed"
+        : wifiErrorReason !== ConnectionFailReason.WifiNetworkLost ? "Failed" : wifiError === hiddenName ? "Not found" : "Out of range"
     property var _pendingNetwork: null
     property string _firstJoin: ""
 
@@ -305,6 +305,7 @@ Singleton {
         if (wifiError.length > 0 && wifiError === _firstJoin && wifiErrorReason === ConnectionFailReason.NoSecrets && !wifiNeedsRestart)
             root.forgetWifi(wifiError)
         if (wifiConnecting !== _firstJoin) _firstJoin = ""
+        if (wifiConnecting !== hiddenName) hiddenName = ""
         wifiError = ""
         wifiErrorReason = ConnectionFailReason.Unknown
     }
@@ -375,6 +376,13 @@ Singleton {
             }
         }
 
+        const typed = linkedOnly ? "" : root.hiddenName
+        if (typed.length > 0 && !bySsid[typed]) {
+            bySsid[typed] = { ssid: typed, label: SafeText.singleLineText(typed, 128), signal: 0, secured: true, psk: true,
+                passwordless: false, profileOnly: false, active: false, known: false, hidden: true }
+            order.push(typed)
+        }
+
         order.sort((a, b) => root._compareWifi(bySsid[a], bySsid[b]))
         // the row draws a tier, never the percentage: publishing the raw signal changed the
         // list's content every few seconds, and one changed entry rebuilds every delegate
@@ -389,7 +397,8 @@ Singleton {
                 passwordless: entry.passwordless,
                 profileOnly: entry.profileOnly,
                 active: entry.active,
-                known: entry.known
+                known: entry.known,
+                hidden: entry.hidden === true
             }
         })
     }
@@ -457,6 +466,7 @@ Singleton {
             _firstJoin = ""
         }
         if (!success && wifiConnecting.length > 0) {
+            if (wifiConnecting === hiddenName) root._dropHidden()
             wifiError = wifiConnecting
             wifiErrorReason = reason
             if (_wifiKeyRefused && !_cipherCheck.running) _cipherCheck.running = true
@@ -464,6 +474,7 @@ Singleton {
             wifiError = ""
             wifiErrorReason = ConnectionFailReason.Unknown
         }
+        if (success || !_scannerWanted) hiddenName = ""
         wifiConnecting = ""
         _pendingNetwork = null
     }
@@ -487,6 +498,8 @@ Singleton {
     // request too, otherwise its timeout reports a stale failure after Wi-Fi
     // has already been turned off
     function _cancelWifiConnect(): void {
+        if (wifiConnecting.length > 0 && wifiConnecting === hiddenName) root._dropHidden()
+        hiddenName = ""
         _connectTimeout.stop()
         wifiConnecting = ""
         wifiErrorReason = ConnectionFailReason.Unknown
@@ -497,6 +510,10 @@ Singleton {
     function connectWifi(ssid: string, password: string): void {
         if (!toolAvailable || ssid.length === 0 || !SystemTools.writesDevices) return
         const network = _findWifiNetwork(ssid)
+        if (ssid === hiddenName && !network?.known) {
+            root._joinHidden(ssid, password)
+            return
+        }
         const security = network ? network.security : WifiSecurityType.Unknown
         const psk = security === WifiSecurityType.WpaPsk
             || security === WifiSecurityType.Wpa2Psk
@@ -538,6 +555,82 @@ Singleton {
             root._rekeyed = null
             if (root._pendingNetwork) root._pendingNetwork.connectWithSettings(profile)
         }
+    }
+
+    // a network that sends no name is never listed, so the name typed for one stands in the list as a row. It joins from a
+    // profile that says it hides: NetworkManager asks for it by that name now and at every login. The key goes in
+    // after, over D-Bus, as nmcli would take it only where any user can read it
+    property string hiddenName: ""
+    property bool hiddenNearby: false
+    property string _hiddenKey: ""
+    property string _hiddenAdded: ""
+    readonly property var _hiddenProfile: _hiddenAdded.length === 0 ? null : (_findWifiNetwork(_hiddenAdded)?.nmSettings ?? [])[0] ?? null
+
+    function _joinHidden(ssid: string, key: string): void {
+        if (_hiddenAdd.running) return
+        wifiError = ""
+        wifiErrorReason = ConnectionFailReason.Unknown
+        if (key.length > 0 && root.pskRefused(key)) {
+            wifiError = ssid
+            wifiErrorReason = ConnectionFailReason.NoSecrets
+            return
+        }
+        _hiddenKey = key
+        wifiConnecting = ssid
+        _wifiNameWasLinked = false
+        _connectTimeout.extended = false
+        _connectTimeout.restart()
+        _hiddenAdd.command = root.hiddenProfileCommand(ssid, key.length > 0)
+        _hiddenAdd.running = true
+    }
+    // off autoconnect until the key is in, or NetworkManager tries it without one. wpa-psk is WPA2 and WPA3 alike
+    function hiddenProfileCommand(ssid: string, secured: bool): var {
+        return ["nmcli", "connection", "add", "type", "wifi", "con-name", ssid, "ssid", ssid, "802-11-wireless.hidden", "yes",
+            "connection.autoconnect", "no"].concat(secured ? ["802-11-wireless-security.key-mgmt", "wpa-psk"] : [])
+    }
+    function _dropHidden(): void {
+        _hiddenAdd.running = false
+        _hiddenAdded = ""
+        _hiddenKey = ""
+        _rekeyed = null
+        root._findWifiNetwork(hiddenName)?.forget()
+    }
+    on_HiddenProfileChanged: if (root._hiddenProfile) Qt.callLater(root._fillHidden)
+    function _fillHidden(): void {
+        const profile = root._hiddenProfile
+        if (!profile) return
+        const key = root._hiddenKey
+        root._pendingNetwork = root._findWifiNetwork(root._hiddenAdded)
+        root._hiddenAdded = ""
+        root._hiddenKey = ""
+        root._rekeyed = profile
+        profile.write(Object.assign({ "connection": { "autoconnect": null } },
+            key.length > 0 ? { "802-11-wireless-security": { "psk": key } } : {}))
+    }
+    BoundedProcess {
+        id: _hiddenAdd
+        timeoutMs: 10000
+        onExited: code => {
+            if (root.wifiConnecting.length === 0 || root.wifiConnecting !== root.hiddenName) return
+            if (completedSuccessfully(code)) root._hiddenAdded = root.hiddenName
+            else root._finishWifi(false, ConnectionFailReason.Unknown)
+        }
+    }
+    // whether to offer it: one line a network in range, empty for one that sends no name
+    function namesHidden(raw: string): bool { return raw.split("\n").slice(0, -1).indexOf("") >= 0 }
+    BoundedProcess {
+        id: _hiddenLook
+        timeoutMs: 3000
+        command: ["nmcli", "-t", "-f", "SSID", "device", "wifi", "list", "--rescan", "no"]
+        stdout: StdioCollector { id: _names }
+        onExited: code => root.hiddenNearby = completedSuccessfully(code) && root.namesHidden(_names.text)
+    }
+    Timer {
+        interval: 6000
+        repeat: true
+        triggeredOnStart: true
+        running: root._scannerWanted && root.wifiEnabled && SystemTools.hasNmcli
+        onTriggered: if (!_hiddenLook.running) _hiddenLook.running = true
     }
 
     // WPA keys are 8-63 bytes or 64 hex digits; only what is surely outside that (a non-ASCII key's bytes are left to NetworkManager)

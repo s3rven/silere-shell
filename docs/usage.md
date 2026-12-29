@@ -179,6 +179,7 @@ with several volumes open needs each one ejected.
 | Item | Actions |
 |---|---|
 | Wi-Fi network | Click a saved or open network to join; a personal one asks for its password |
+| Hidden Wi-Fi network | Click Hidden network, type its name and press Enter, then its password. The row shows while one is in range (needs NetworkManager) |
 | Connected Wi-Fi | Click twice to disconnect |
 | Saved Wi-Fi | Right-click, middle-click or press Delete twice to forget |
 | Bluetooth device | Click to pair or connect; click a connected one twice to disconnect |
@@ -189,9 +190,9 @@ with several volumes open needs each one ejected.
 
 A confirmation expires after three seconds. Disconnect a network or device before you forget it. Expand VPN to
 connect a saved NetworkManager profile. Network settings, at the foot of the Wi-Fi list, opens
-nm-connection-editor (or nmtui; impala or iwctl with iwd) for hidden networks, enterprise Wi-Fi and IP or DNS settings; an enterprise
-network you haven't joined reads Set up and opens it too. Pair with a passkey opens blueman-manager for devices
-that need a PIN, and Controller picks one of several Bluetooth adapters.
+nm-connection-editor (or nmtui; impala or iwctl with iwd) for enterprise Wi-Fi and IP or DNS settings, and with iwd for
+hidden networks; an enterprise network you haven't joined reads Set up and opens it too. Pair with a passkey opens
+blueman-manager for devices that need a PIN, and Controller picks one of several Bluetooth adapters.
 
 ### Sound, light and power
 

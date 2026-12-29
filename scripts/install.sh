@@ -1307,7 +1307,7 @@ _optdep hyprpicker    "Pick Color in Quick actions"
 _optdep tesseract     "Copy Text in Quick actions (also needs a language pack)"
 _optdep wl-copy       "copy screenshots, colors and text to the clipboard"
 _optdep khal          "your events in the clock's calendar"
-_optdep nmcli         "VPN indicator + saved VPN controls"
+_optdep nmcli         "VPN indicator + saved VPN controls + hidden Wi-Fi"
 [ ! -d /var/lib/iwd ] || _optdep iwctl "Wi-Fi controls where iwd runs without NetworkManager"
 [ -z "$(compgen -G '/sys/class/bluetooth/hci*')" ] || _optdep blueman-manager "PIN and passkey pairing"
 # the shell takes either, nmtui in a terminal

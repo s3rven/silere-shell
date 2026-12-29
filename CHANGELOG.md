@@ -20,6 +20,8 @@ settings file carries its own `__version` and migrates separately.
 - On niri and Umbriel, resting the pointer on another workspace lists its windows, as Hyprland shows a picture of them. A
   workspace with a name shows it there, on all three.
 - `silere toggle bar` hides the bar and gives windows its room, or brings it back. Settings › Keybinds offers it for a key.
+- The Wi-Fi list joins a hidden network: while one is in range, Hidden network asks for its name, then its password. It
+  needs NetworkManager.
 - The installer and `silere doctor` name Noctalia 5 and Dux as another shell that is running or set to start.
 - A Bluetooth device that forgot this computer, as headphones do after pairing with another system on it, says "Pair
   again" instead of "Failed". Put it in pairing mode and click it: Silere drops the old key, finds it and pairs. Needs

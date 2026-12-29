@@ -2219,6 +2219,35 @@ ShellRoot {
         host.input.wait(30)
         root._check(host.activeFocusItem && host.activeFocusItem.Accessible.name === nearest.label,
             "back-to-back Wi-Fi scans retain the same pending focus target")
+        // a network that sends no name: offered only while one is near, typed, and then a row like the others
+        const nearbyWas = Network.hiddenNearby
+        const hiddenRow = root._findTrayNode(wifi, item => item.Accessible.name === "Hidden network")
+        Network.hiddenNearby = false
+        const unoffered = hiddenRow !== null && !hiddenRow.visible
+        Network.hiddenNearby = true
+        hiddenRow.Accessible.pressAction()
+        host.input.wait(20)
+        const nameBox = host.activeFocusItem
+        const asked = nameBox && nameBox.Accessible.name === "Hidden network's name"
+        host.input.keyClick(Qt.Key_Escape)
+        host.input.wait(20)
+        root._check(unoffered && hiddenRow.visible && asked && host.escapes === 1 && hiddenRow.activeFocus,
+            "a hidden Wi-Fi network is offered while one is in range, asks for its name, and Escape puts the box away")
+        hiddenRow.Accessible.pressAction()
+        host.input.wait(20)
+        nameBox.insert(0, " Probe Hides ")
+        host.input.keyClick(Qt.Key_Return)
+        const typed = Network._wifiList(false).find(item => item.ssid === "Probe Hides")
+        root._check(Network.hiddenName === "Probe Hides" && typed && typed.hidden && typed.psk && !typed.known && nameBox.text === ""
+                && Network.wifiConnecting === "" && !Network._wifiList(true).some(item => item.hidden),
+            "the name typed for a hidden network stands in the list as a row that asks for its password")
+        root._check(Network.hiddenProfileCommand("-a b", true).slice(3).join("|")
+                === "type|wifi|con-name|-a b|ssid|-a b|802-11-wireless.hidden|yes|connection.autoconnect|no|802-11-wireless-security.key-mgmt|wpa-psk"
+                && Network.hiddenProfileCommand("x", false).indexOf("802-11-wireless-security.key-mgmt") < 0
+                && Network.namesHidden("Lab\n\nCafe\n") && !Network.namesHidden("Lab\nCafe\n") && !Network.namesHidden(""),
+            "a hidden network's profile says it hides and never carries the key")
+        Network.hiddenName = ""
+        Network.hiddenNearby = nearbyWas
         Network._publishedWifiNetworks = networks.map(item => Object.assign({}, item))
         host.outside.forceActiveFocus(Qt.TabFocusReason)
         host.input.wait(30)
