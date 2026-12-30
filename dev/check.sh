@@ -897,6 +897,12 @@ else
   info "tray keys" "not run: needs KWin, python-dbus and PyGObject"
 fi
 
+section "whole-shell walk"
+# every surface on every edge, a frame at a time and then at rest. It measures stillness and steps between frames, so it
+# has the machine to itself
+[ "$qs_usable" != 1 ] || _start walk dev/test-walk.sh
+_report walk walk "a surface was off the screen, cut off or jumped, or the shell kept working at rest" 'passed [0-9]+ checks'
+
 if [ "$status" -eq 0 ]; then
   printf '\nchecks passed (%d warning(s))\n' "$warnings"
 else

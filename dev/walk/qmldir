@@ -1,0 +1,5 @@
+# loaded into a copy of the shell by dev/test-walk.sh
+singleton Walked 1.0 Walked.qml
+Walk        1.0 Walk.qml
+WalkTimer   1.0 WalkTimer.qml
+WalkProcess 1.0 WalkProcess.qml
