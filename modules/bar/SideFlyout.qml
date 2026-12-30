@@ -86,7 +86,9 @@ Item {
             width: Math.min(implicitWidth, root._textRoom)
             text: root._card?.detail ?? ""
             textFormat: Text.PlainText
-            maximumLineCount: 1
+            // the clock's modes and who was missed can take two
+            wrapMode: Text.WordWrap
+            maximumLineCount: root._single ? 1 : 2
             elide: Text.ElideRight
             color: root._single ? Theme.text : Theme.menuTextDetail
             font.pixelSize: Settings.fontLabel

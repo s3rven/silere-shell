@@ -7508,6 +7508,7 @@ ShellRoot {
                     "a widget rebuilt in place by a reorder arrives whole")
                 growZone.destroy()
             }
+            root._checkZoneHolds()
             // a widget folding away keeps its layout until the fold ends; its divider goes as the fold starts, beside it
             {
                 const foldZone = Qt.createComponent("modules/bar/BarZone.qml").createObject(barFixtureHost, {
@@ -7749,9 +7750,19 @@ ShellRoot {
         Idle.keepAwake = true
         ShellSettings.dnd = true
         root._check(statusClock.sideName.startsWith(DateTime.cachedWeekday)
-                && statusClock.sideDetail.includes("Do Not Disturb") && statusClock.sideDetail.includes("2 missed notifications")
-                && !statusClock.sideDetail.includes("Keep Awake"),
-            "the stacked clock's cup leaves Do Not Disturb and missed notifications on the card under the date")
+                && statusClock.sideDetail === "Keep Awake · Do Not Disturb · 2 missed notifications"
+                && statusClock._marksText.startsWith("Keep Awake") && !statusClock._marksText.includes("Do Not Disturb"),
+            "the side clock's card names every mode that is on, its own mark first, and a top bar's clock the first one alone")
+        Idle.setKeepAwake(true, Date.now() + 3600000)
+        Notifications.setDnd(true, Date.now() + 7200000)
+        const timed = statusClock._marksText.startsWith("Awake until " + DateTime.clockText(new Date(Idle.keepAwakeUntil)))
+            && statusClock.sideDetail.includes("Do Not Disturb until " + DateTime.clockText(new Date(Notifications.dndUntil)))
+        const shareWas = Compositor.screenSharing
+        Compositor.screenSharing = true
+        root._check(timed && statusClock._marksText.startsWith("Sharing screen") && statusClock.sideDetail.startsWith("Sharing screen · Awake until "),
+            "the clock says until when a mode is on, and a shared screen comes before them all")
+        Compositor.screenSharing = shareWas
+        Notifications.setDnd(false, 0)
         ShellSettings.dnd = false
         Idle.keepAwake = false
         const unseenBell = statusGlyph("󱅫 ")
@@ -22014,6 +22025,22 @@ ShellRoot {
             clock.destroy()
             const positionWas = ShellSettings.barPosition
             Capture._file = "/probe/recording.mp4"
+            {
+                // hung from the right, as the clock is by default
+                const topClock = clockFactory.createObject(f.contentItem, { y: 62 })
+                topClock.x = Qt.binding(() => 400 - topClock.width)
+                f.input.wait(300)
+                const dot = root._findTrayNode(topClock, item => item.visible && String(item.text ?? "").startsWith("󰑊"))
+                const at = dot ? dot.mapToItem(f.contentItem, 0, 0).x : NaN
+                const narrow = topClock.width
+                topClock.holdOpen = true
+                topClock._datePeek = true
+                f.input.wait(400)
+                root._check(dot && topClock.width > narrow && Math.abs(dot.mapToItem(f.contentItem, 0, 0).x - at) < 1
+                        && root._showsText(topClock, " Click the red dot to stop  "),
+                    "the clock names its recording mark on hover without moving the mark from under the pointer")
+                topClock.destroy()
+            }
             for (const edge of ["left", "right"]) {
                 ShellSettings.barPosition = edge
                 const sideClock = clockFactory.createObject(f.contentItem, { x: 215, y: 62 })

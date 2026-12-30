@@ -97,8 +97,22 @@ Item {
     readonly property bool _missed: Notifications.missedShown > 0
     readonly property string _missedText: Notifications.missedShown === 1 ? "1 missed notification"
         : Notifications.missedShown + " missed notifications"
+    // what the marks stand for, in the order they stand in, the first one on show first
+    readonly property var _modes: {
+        const modes = []
+        if (Capture.recording) modes.push("Click the red dot to stop")
+        // a recording reads as a share too
+        else if (Compositor.screenSharing) modes.push("Sharing screen")
+        if (Notifications.presentationMode) modes.push("Presentation Mode")
+        if (Idle.keepAwake) modes.push(Idle.keepAwakeUntil > 0 ? "Awake until " + DateTime.clockText(new Date(Idle.keepAwakeUntil)) : "Keep Awake")
+        if (Notifications.dnd) modes.push("Do Not Disturb" + (Notifications.dndUntil > 0
+            ? " until " + DateTime.clockText(new Date(Notifications.dndUntil)) : ""))
+        else if (Notifications.effectiveDnd) modes.push("Quiet hours until " + DateTime.hourText(ShellSettings.dndTo))
+        return modes
+    }
     // who it was, not on a shared screen
     readonly property string _missedApps: root._missed && !Compositor.screenSharing ? Notifications.missedApps : ""
+    readonly property string _marksText: [root._modes[0] ?? "", root._missedApps].filter(part => part.length > 0).join("  ")
     readonly property bool _hov: root.barActive && root.show
         && _hover.hovered && ShellSettings.barHoverHighlight
     readonly property color _cSub:   _hov ? Theme.mix(Theme.barSubtext, Theme.barAccent, 0.30) : Theme.barSubtext
@@ -161,13 +175,25 @@ Item {
         readonly property string _mark: root._capturing ? root._captureGlyph
             : Notifications.presentationMode ? "󰐨" : Idle.keepAwake ? "󰅶"
             : root._missed && !Notifications.silencingActive ? "󱅫" : Notifications.effectiveDnd ? "󰂛" : ""
-        ShellText {
-            id: _stackMark
+        // its line opens and closes: put there at once, it pushed the widgets before the clock a whole line up
+        Item {
+            id: _markLine
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: text.length > 0
-            text: _stack._mark
-            color: root._capturing ? Theme.barError
-                : root._missed ? Theme.barAccentMark : root._cSub
+            property string _last: ""
+            readonly property string _now: _stack._mark
+            on_NowChanged: if (_now.length > 0) _last = _now
+            property real _open: _now.length > 0 ? 1 : 0
+            MotionBehavior on _open { gate: root._animatable; NumberAnimation { duration: Motion.width; easing.type: Easing.OutCubic } }
+            width: _stackMark.implicitWidth
+            height: Math.round(_stackMark.implicitHeight * _open)
+            visible: _open > 0.001
+            opacity: _open
+            ShellText {
+                id: _stackMark
+                text: _markLine._now || _markLine._last
+                color: root._capturing ? Theme.barError
+                    : root._missed ? Theme.barAccentMark : root._cSub
+            }
         }
         // a Column places them: RollingText centres itself for a Row
         RollingText {
@@ -262,6 +288,15 @@ Item {
             }
         }
 
+        // what the first mark means, and who was missed. On the date's side, where it opens away from the marks: between
+        // them and the time it carried the red dot out from under the click that stops a recording
+        CollapsingText {
+            text:     root.mirrored ? "  " + root._marksText + " " : " " + root._marksText + "  "
+            color:    root._cSub
+            animate:  root._animatable
+            expanded: root._peeking && root._marksText.length > 0
+        }
+
         Row {
             anchors.verticalCenter: parent.verticalCenter
 
@@ -293,12 +328,6 @@ Item {
                 color:    root._missed ? Theme.barAccentMark : root._cSub
                 animate:  root._animatable
                 expanded: Notifications.effectiveDnd || root._missed
-            }
-            CollapsingText {
-                text:     root._missedApps + "  "
-                color:    root._cSub
-                animate:  root._animatable
-                expanded: root._peeking && root._missedApps.length > 0
             }
             RollingText {
                 tabularDigits: true
@@ -340,13 +369,9 @@ Item {
     readonly property string sideName: Capture.recording ? "Recording " + Capture.elapsedText
         : DateTime.cachedWeekday + ", " + DateTime.cachedMonthDay
     readonly property string sideDetail: {
-        const parts = Capture.recording ? ["Click the red dot to stop"] : []
-        if (Compositor.screenSharing && Capture.recording) parts.push("Sharing screen")
-        if (Notifications.presentationMode && _stack._mark !== "󰐨") parts.push("Presentation Mode")
-        if (Idle.keepAwake && _stack._mark !== "󰅶") parts.push("Keep Awake")
-        if (Notifications.effectiveDnd && _stack._mark !== "󰂛") parts.push("Do Not Disturb")
+        const parts = root._modes.slice()
         if (root._missedApps.length > 0) parts.push("Missed " + root._missedApps)
-        else if (root._missed && _stack._mark !== "󱅫") parts.push(root._missedText)
+        else if (root._missed) parts.push(root._missedText)
         if (!Capture.recording && root._weather.length > 0) parts.push(root._weather)
         return parts.join(" · ")
     }
