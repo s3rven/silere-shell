@@ -481,6 +481,9 @@ Singleton {
         function onAlertWarningChanged() { Qt.callLater(root._replayBatteryAlerts) }
         function onNearlyEmptyChanged() { if (Battery.nearlyEmpty) Qt.callLater(root._replayBatteryAlerts) }
         function onChargeRevisionChanged() { Qt.callLater(root._replayBatteryAlerts) }
+    }
+    Connections {
+        target: ShellSettings.osdEnabled && !Idle.isIdle ? Battery : null
         function onOnBatteryChanged() {
             if (Battery.onBattery) _plugIn.stop()
             else _plugIn.restart()
