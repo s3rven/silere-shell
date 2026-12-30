@@ -805,7 +805,7 @@ Singleton {
         }
     }
 
-    // the pages' dots count what a page shows; a reset also covers what no page lists, such as Do Not Disturb
+    // a reset also covers what no page lists, such as Do Not Disturb
     property int _modifiedTotal: 0
     readonly property int modifiedTotal: _modifiedTotal
     property var _modifiedKeys: Object.create(null)
@@ -819,19 +819,7 @@ Singleton {
     property bool _applying: false
     readonly property bool applying: _applying
 
-    property var _modifiedSections: Object.create(null)
-    readonly property var modifiedSections: _modifiedSections
-
-    readonly property var _sectionOf: {
-        const m = Object.create(null)
-        for (let i = 0; i < schema.length; i++) m[schema[i].k] = schema[i].sec
-        return m
-    }
-
-    // a row that collapses behind an off master has nothing on the page to clear it, so a
-    // changed value behind one must not dot the nav. Each rule pairs a master with the keys
-    // that collapse with it: one page can have several independent masters, and OR-ing them
-    // together left every glow key dotting Underline whenever the bar border alone was on.
+    // each rule pairs a master with the keys that collapse with it
     // A master, and anything that stays visible beside it, belongs in no rule. `negate` flips
     // a rule to fire while its master is ON, for a key nested behind "expanded: !master";
     // `off` names the enum value that collapses the rule, `on` the only one that keeps it open
@@ -901,23 +889,6 @@ Singleton {
         return rules.some(rule => rule.hides.indexOf(key) >= 0 && root.gateFolded(rule))
     }
 
-    // reassigned, never mutated: the nav reads this through a binding, and a mutation
-    // would leave every dot showing whatever the set held when the page was built
-    function _rebuildModifiedSections(): void {
-        const secs = Object.create(null)
-        for (const key in root._modifiedKeys) {
-            // "-" is a key controlled from somewhere other than a settings page
-            const sec = root._sectionOf[key]
-            if (!sec || sec === "-") continue
-            const parts = sec.split(",")
-            for (let i = 0; i < parts.length; i++) {
-                if (root.keyFolded(parts[i], key)) continue
-                secs[parts[i]] = true
-            }
-        }
-        root._modifiedSections = secs
-    }
-
     function _recountModified(): void {
         const keys = Object.create(null)
         for (let i = 0; i < schema.length; i++) {
@@ -928,7 +899,6 @@ Singleton {
         }
         root._modifiedKeys = keys
         root._modifiedTotal = Object.keys(keys).length
-        root._rebuildModifiedSections()
     }
 
     // one user action that moves several keys is still one settings change: without this each discrete key flushes the whole file on its own
@@ -1089,8 +1059,6 @@ Singleton {
             if (modified) root._modifiedKeys[key] = true
             else delete root._modifiedKeys[key]
             root._modifiedTotal += modified ? 1 : -1
-            // only when a key crosses its default, not on every slider tick
-            root._rebuildModifiedSections()
         }
         if (!_store.writeAllowed) return
         if (_loadedVersion > _settingsVersion) _futureTouched[key] = true
@@ -1318,7 +1286,6 @@ Singleton {
         }
         root._modifiedKeys = modifiedKeys
         root._modifiedTotal = Object.keys(modifiedKeys).length
-        root._rebuildModifiedSections()
         if (preserveFuture) _futureSettings = out
         return JSON.stringify(out, null, 2)
     }

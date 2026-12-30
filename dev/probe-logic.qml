@@ -522,13 +522,22 @@ ShellRoot {
         id: settingsSearchWindowFactory
         Window {
             visible: true
-            width: 380; height: 300
+            // tall enough for the whole page list, whose search field would scroll out of a shorter one
+            width: 232 + 380; height: 720
             color: Theme.panel
             property alias search: searchLoader.item
+            property alias nav: navLoader.item
             property alias input: inputDriver
             Loader {
+                id: navLoader
+                width: 232
+                height: parent.height
+                source: "modules/menu/SettingsNav.qml"
+            }
+            Loader {
                 id: searchLoader
-                width: parent.width
+                x: navLoader.width
+                width: parent.width - x
                 source: "modules/menu/settings/SettingsSearch.qml"
                 onLoaded: item.sectionChosen.connect(section => MenuState.setSettingsSection(section))
             }
@@ -9607,13 +9616,6 @@ ShellRoot {
         const clean = JSON.parse(ShellSettings._serialize())
         root._check(Object.keys(clean).length === 1 && clean.__version === ShellSettings._settingsVersion,
             "an unmodified settings file serializes to nothing but its version")
-
-        // the sec: on every schema entry exists only to light the nav dots, and ci-lint
-        // guards the attribution but not the reader; an unrelated refactor deleted the
-        // reader once and nothing failed, so pin the mapping here.
-        // per-key tracking gates on a completed load, which this offscreen probe never gets
-        root._check(Object.keys(ShellSettings.modifiedSections).length === 0,
-            "an unmodified settings file marks no settings page")
     }
 
     // looks: what a switch sets, what it leaves, and that trying them never costs a tuned appearance
@@ -9715,47 +9717,8 @@ ShellRoot {
         const savedLoaded = ShellSettings._loaded
         ShellSettings._loaded = true
 
-        const savedTone = ShellSettings.baseTone
-        ShellSettings.baseTone = savedTone === "black" ? "graphite" : "black"
-        root._check(ShellSettings.modifiedSections.theme === true,
-            "a changed setting marks the page that owns it")
-        ShellSettings.baseTone = savedTone
-        root._check(ShellSettings.modifiedSections.theme === undefined,
-            "restoring a setting clears its page")
-
-        const lockBeforeAttribution = ShellSettings.lockProvider
-        ShellSettings.lockProvider = "custom"
-        root._check(ShellSettings.modifiedSections.devices === true
-                && ShellSettings.modifiedSections.interface === undefined
-                && ShellSettings.modifiedSections.maintenance === undefined,
-            "program preferences mark Devices rather than Interface or Diagnostics")
-        ShellSettings.lockProvider = lockBeforeAttribution
-
-        const savedUpdates = ShellSettings.updatesWidget
-        ShellSettings.updatesWidget = !savedUpdates
-        root._check(ShellSettings.modifiedSections.widgets === true
-                && ShellSettings.modifiedSections.updates === true,
-            "a setting owned by two pages marks both")
-        ShellSettings.updatesWidget = savedUpdates
-
-        const savedBattGlow = ShellSettings.underlineBattGlow
         const savedGlow = ShellSettings.underlineGlow
         const savedBorder = ShellSettings.barBorderVisible
-        ShellSettings.underlineGlow = true
-        ShellSettings.underlineBattGlow = !savedBattGlow
-        root._check(ShellSettings.modifiedSections.surface === true
-                && ShellSettings.modifiedSections.warnings === undefined,
-            "what the line lights up for belongs to Bar alone")
-        // the event rows collapse behind the glow master, so a changed value behind that gate would dot a page
-        // with nothing on it to clear
-        ShellSettings.underlineGlow = savedGlow
-        root._check(ShellSettings.modifiedSections.surface === undefined,
-            "a value hidden behind the glow master stops dotting the page that folds it")
-        ShellSettings.underlineBattGlow = savedBattGlow
-
-        // the masters on one page are independent. Asserted on the gate rather than the
-        // aggregate because flipping a master makes that master itself non-default, and a
-        // visible master row is supposed to dot its own page.
         ShellSettings.barBorderVisible = true
         ShellSettings.underlineGlow = false
         root._check(ShellSettings.keyFolded("surface", "underlineBattGlow") === true,
@@ -9951,18 +9914,6 @@ ShellRoot {
         root._check(sideAt72 === 288 && sideFull === 12 && sideDocked === 0,
             "the bar and notifications share one side gap: 288 at 72%, the edge gap at 100%, none docked (got "
                 + sideAt72 + ", " + sideFull + ", " + sideDocked + ")")
-
-        const savedNight = ShellSettings.nightLightTemp
-        ShellSettings.nightLightTemp = savedNight === 4000 ? 3500 : 4000
-        root._check(Object.keys(ShellSettings.modifiedSections).length === 0,
-            "a setting with no page of its own does not offer a reset")
-        ShellSettings.nightLightTemp = savedNight
-        const dndBeforeSave = ShellSettings.dnd
-        ShellSettings.dnd = !dndBeforeSave
-        void ShellSettings._serialize()
-        root._check(Object.keys(ShellSettings.modifiedSections).length === 0,
-            "saving a setting with no page of its own does not offer a reset either")
-        ShellSettings.dnd = dndBeforeSave
 
         const beforeEdit = ShellSettings._serialize()
         const savedTitle = ShellSettings.showWindowTitle
@@ -21271,33 +21222,16 @@ ShellRoot {
             const search = f.search
             root._check(search !== null, "settings search builds in a real offscreen window")
             if (search) {
-                const input = root._findTrayNode(search, item => item.maximumLength !== undefined)
-                const toggle = root._findTrayNode(search, item => item.accessibleName === "Search settings")
-                const close = root._findTrayNode(search, item => item.accessibleName === "Close settings search")
-                const clear = root._findTrayNode(search, item => item.accessibleName === "Clear settings query")
+                const input = root._findTrayNode(f.nav, item => item.maximumLength !== undefined)
+                const clear = root._findTrayNode(f.nav, item => item.accessibleName === "Clear settings query")
                 root._check(input && input.Accessible.name === "Search settings"
                         && input.maximumLength === 256 && !search.searching,
                     "settings search exposes a labelled, bounded text field")
-                root._check(toggle && toggle.visible && !search.expanded && !input.visible
-                        && search.height === search.toggleHeight,
-                    "settings search starts as a compact icon with its text field hidden")
                 f.requestActivate()
-                if (toggle) f.input.mouseMove(toggle)
-                f.input.wait(550)
-                const hint = root._findTrayNode(search, item => item.text === "Search settings · Ctrl+F")
-                root._check(hint && hint.parent.visible && toggle.Accessible.description.indexOf("Ctrl+F") >= 0,
-                    "the compact search icon reveals its purpose and shortcut on hover")
-                f.input.mouseMove(f.contentItem, 10, 290)
-                root._check(hint && !hint.parent.visible,
-                    "leaving the search icon dismisses its hover hint")
-                if (toggle) f.input.mouseClick(toggle)
+                f.input.mouseClick(input)
                 root._check(input.width > 100 && input.activeFocus,
                     "search input has usable geometry and focus on the first opening frame")
                 f.input.keyClick(Qt.Key_F)
-                f.input.wait(Motion.fast + 20)
-                root._check(search.expanded && input.visible && input.activeFocus
-                        && close && close.visible && !toggle.visible,
-                    "clicking the search icon expands and focuses its field")
                 root._check(search.query === "f", "typing immediately after opening search preserves the first character")
                 search.focusSearch()
                 f.input.keyClick(Qt.Key_F)
@@ -21311,8 +21245,8 @@ ShellRoot {
                 root._check(result !== null, "a settings match names the setting first and its page under it")
                 if (result) f.input.mouseClick(result)
                 root._check(MenuState.settingsSection === "interface" && !search.searching
-                        && !search.expanded && !input.activeFocus,
-                    "clicking a settings result selects its section and releases text focus")
+                        && !search.expanded && input.text === "font",
+                    "clicking a settings result selects its section and keeps the query")
                 search.query = "bar"
                 root._check(search.results.length > 4,
                     "a broad settings query retains matches beyond the visible result cap")
@@ -21323,21 +21257,21 @@ ShellRoot {
                     "a row outside the current results cannot be selected through search")
                 f.input.wait(Motion.fast + 20)
                 if (clear) f.input.mouseClick(clear)
-                root._check(clear && search.expanded && search.query.length === 0
-                        && input.activeFocus && close.visible && search.results.length === 0,
-                    "clearing the query keeps search expanded and ready for another query")
-                f.input.keyClick(Qt.Key_Escape)
-                root._check(!search.searching && !search.expanded && !search.dismissInline() && toggle.activeFocus,
-                    "Escape collapses settings search and restores focus to the search button")
+                root._check(clear && !search.expanded && search.query.length === 0
+                        && input.activeFocus && search.results.length === 0,
+                    "clearing the query leaves the field ready for another query")
                 search.typeAhead("z")
                 root._check(search.expanded && search.query === "z" && input.activeFocus && input.cursorPosition === 1,
                     "a letter typed with no field focused opens settings search with that letter in it")
+                f.input.keyClick(Qt.Key_Escape)
+                root._check(!search.searching && !search.expanded && !search.dismissInline() && input.activeFocus,
+                    "Escape clears the results and keeps focus in the search field")
                 search.query = "calendarWeekStart"
                 search.focusSearch()
                 root._check(search.resultSummary === "1 result · Enter to open",
                     "a unique settings match advertises its Enter action")
                 f.input.keyClick(Qt.Key_Return)
-                root._check(MenuState.settingsSection === "clock" && !search.expanded && !input.activeFocus,
+                root._check(MenuState.settingsSection === "clock" && !search.expanded,
                     "Enter opens a unique settings match and folds search away")
                 search.query = "dismiss after"
                 search.focusSearch()
@@ -21369,32 +21303,19 @@ ShellRoot {
                 root._check(lead && search.resultSummary.indexOf("Enter opens " + (lead.keyLabel || lead.label)) >= 0,
                     "a broad settings query names what Enter will open, as the first result does")
                 f.input.keyClick(Qt.Key_Return)
-                root._check(MenuState.settingsSection === "surface" && !search.expanded && !input.activeFocus,
+                root._check(MenuState.settingsSection === "surface" && !search.expanded,
                     "Enter opens the top match of a broad settings query")
                 MenuState.setSettingsSection("interface")
                 search.query = "qzx nonexistent"
                 root._check(search.results.length === 0
                         && root._findTrayNode(search, item => item.text === "No matching settings. Try a feature name.") !== null,
                     "an unmatched settings query gives an explicit empty-state hint")
-                f.input.wait(Motion.fast + 20)
-                if (close) f.input.mouseClick(close)
-                // the icon's keyboard ring drew under the mouse when a click handed it the focus
-                root._check(!search.expanded && search.query.length === 0 && toggle.visible && !toggle.activeFocus
-                        && !input.activeFocus,
-                    "clicking the search close button discards its query and draws no focus ring on the icon")
-                search.query = "font"
-                search.focusSearch()
-                f.input.wait(Motion.fast + 20)
-                close.forceActiveFocus(Qt.TabFocusReason)
-                f.input.keyClick(Qt.Key_Return)
-                root._check(!search.expanded && search.query.length === 0 && toggle.visible && toggle.activeFocus,
-                    "the search close button pressed from the keyboard returns focus to the compact icon")
                 search.query = "font"
                 search.shown = false
                 search.choose(0)
                 search.submit()
-                root._check(!search.searching && search.results.length === 0 && !input.activeFocus,
-                    "leaving settings clears its query, results and input focus")
+                root._check(!search.searching && search.results.length === 0 && input.text === "",
+                    "leaving settings clears its query and results")
                 search.shown = true
                 search.query = "font"
                 const beforeHiddenChoice = MenuState.settingsSection
@@ -21407,12 +21328,12 @@ ShellRoot {
                 MenuState.setSettingsSection("clock")
                 root._check(!search.searching,
                     "a sidebar or IPC section request replaces the search with that section")
-                search.query = "font"
+                MenuState.settingsResultsReturned()
                 MenuState.setSettingsSection("clock")
                 root._check(!search.searching,
                     "retapping the selected settings section also clears search")
                 ShellSettings.uiScale = 1.5
-                f.width = 232
+                f.width = f.nav.width + 232
                 search.query = "notifications"
                 f.input.wait(60)
                 const row = root._findTrayNode(search, item => item.title === "Notifications")
@@ -21421,14 +21342,13 @@ ShellRoot {
                         && row.x + row.width <= search.width + 0.5
                         && input.width > 100,
                     "settings results and their input remain readable in a narrow pane at the largest scale")
-                search.docked = true
                 ShellSettings.uiScale = 1
-                f.width = 700
+                f.width = f.nav.width + 700
                 MenuState.settingsQuery = "font"
                 const asked = []
                 const listen = typed => asked.push(typed)
                 MenuState.settingsFieldRequested.connect(listen)
-                const found = search.searching && search.results.length > 0 && !toggle.visible && !input.visible
+                const found = search.searching && search.results.length > 0 && input.visible
                 search.typeAhead("b")
                 search.focusSearch()
                 MenuState.settingsResultsRequested(false)
@@ -21473,12 +21393,11 @@ ShellRoot {
                     "a result shows the page it is on and what the setting stands at now")
                 MenuState.settingsQuery = ""
                 MenuState.settingsFieldRequested.disconnect(listen)
-                search.docked = false
                 ShellSettings.uiScale = 1.5
-                f.width = 232
+                f.width = f.nav.width + 232
                 search.visible = false
                 const page = settingsPageFactory.createObject(f.contentItem, {
-                    width: 232, active: true, powerOpen: false
+                    x: f.nav.width, width: 232, active: true
                 })
                 const pageSearch = root._findTrayNode(page, item => typeof item.choose === "function")
                 const detail = page.children.find(child => child._bodyGap !== undefined)
@@ -21539,13 +21458,11 @@ ShellRoot {
                     scroller.contentY = 300
                     scroller.flick(0, -1000)
                     f.input.keyClick(Qt.Key_F, Qt.ControlModifier)
-                    const pageInput = root._findTrayNode(pageSearch, item => item.maximumLength !== undefined)
                     const heldAt = scroller.contentY
                     f.input.wait(30)
-                    root._check(pageSearch.expanded && pageInput.activeFocus && !scroller.flicking
-                            && heldAt > scroller.originY && scroller.contentY === heldAt
-                            && pageSearch.y >= heldAt - scroller.originY,
-                        "Ctrl+F stops scrolling and focuses the pinned settings search where the page stands")
+                    root._check(input.activeFocus && !scroller.flicking
+                            && heldAt > scroller.originY && scroller.contentY === heldAt,
+                        "Ctrl+F stops scrolling and focuses the sidebar search where the page stands")
                     const order = [ShellSettings.barWidgetOrderLeft, ShellSettings.barWidgetOrderCenter,
                         ShellSettings.barWidgetOrderRight]
                     const volumeShown = ShellSettings.barShowVolume
@@ -21570,8 +21487,8 @@ ShellRoot {
                     scroller.destroy()
                     pageSearch.query = "font"
                     page.active = false
-                    root._check(!pageSearch.searching && !pageSearch.expanded && !pageInput.activeFocus,
-                        "switching away from Settings clears a cached page's search state")
+                    root._check(!pageSearch.searching && !pageSearch.expanded && input.text === "",
+                        "switching away from Settings clears the search state")
                 }
                 page.destroy()
             }

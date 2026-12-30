@@ -234,7 +234,7 @@ FittedPopupWindow {
                     return null
                 }
 
-                Timer {
+                readonly property Timer _toggleRevealTimer: Timer {
                     id: _toggleReveal
                     property Item row: null
                     interval: Motion.medium + 24

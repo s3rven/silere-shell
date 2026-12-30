@@ -5,8 +5,6 @@ import "../../config"
 import "../../services"
 import "../common"
 import "controls"
-// loaded from a file, not named below; Quickshell only scans a directory it sees imported
-import "settings" // qmllint disable unused-imports
 
 FittedPopupWindow {
     id: win
@@ -23,7 +21,6 @@ FittedPopupWindow {
             if (panel._powerOnly) MenuState.close()
             else rail.closePower()
         } else if (panel.activeTab === 0 && homeLoader.item && homeLoader.item.dismissInline()) {
-        } else if (panel.activeTab === 1 && settingsLoader.item && settingsLoader.item.dismissInline()) {
         } else if (panel.activeTab === 2 && recentLoader.item && recentLoader.item.dismissInline()) {
         } else if (panel.activeTab === MenuState.mediaTab && mediaLoader.item && mediaLoader.item.dismissInline()) {
         } else {
@@ -82,26 +79,19 @@ FittedPopupWindow {
         // two columns, each with room for a whole row or a list; a screen too narrow for both gets the one-column page
         readonly property int _homeDeckW: 760 + 2 * Metrics.menuContentGrowth
         readonly property int _homeW: _homeDeckW <= _availablePanelW ? _homeDeckW : _compactW
-        readonly property int _settingsWideW: 896 + _typeGain + 2 * Metrics.menuContentGrowth
-        readonly property bool _settingsWide: _settingsWideW <= _availablePanelW
-        readonly property int _settingsW: _settingsWide ? _settingsWideW : 672 + _typeGain + Metrics.menuContentGrowth
         // what the power column adds to a page with no column of its own out (44 + 2 * 12 against 204 + 2 * 20): the page
         // keeps its exact width beside it, or every right-aligned value stepped back before the glide
         readonly property int _powerGainW: _navMaxW + 16
         readonly property int _recentBaseW: 492 + _typeGain + Metrics.menuContentGrowth
         readonly property int _recentW: _recentBaseW + _navMaxW + 16
-        readonly property bool _settingsNavVisible:
-            activeTab === 1 && !powerOpen && (!_compactSettingsNav || _settingsNavOverlay)
         // one app cannot be filtered against anything, so the drawer stays out of its way
         readonly property bool _recentHasAppFilters: activeTab === 2 && Notifications.historyApps.length > 1
         readonly property bool _recentNavDocked:
             activeTab === 2 && !powerOpen && _recentHasAppFilters && !_compactRecentNav
         readonly property bool _recentNavVisible: _recentNavDocked || _recentNavOverlay
-        readonly property bool _railExpanded:
-            (_settingsNavVisible && !_compactSettingsNav) || _recentNavDocked || powerOpen
-        readonly property int _targetPanelW: activeTab === 1 ? _settingsW
-            // opened by its own key the list is the point, with Home small beside it
-            : _powerOnly ? _compactW + _powerGainW
+        readonly property bool _railExpanded: _recentNavDocked || powerOpen
+        // opened by its own key the list is the point, with Home small beside it
+        readonly property int _targetPanelW: _powerOnly ? _compactW + _powerGainW
             : activeTab === 2 ? (_recentNavDocked || powerOpen ? _recentW : _recentBaseW)
             : (activeTab === 0 ? _homeW : _compactW) + (powerOpen ? _powerGainW : 0)
         // its window keeps room for the widest page, so a page change never resizes it
@@ -137,11 +127,8 @@ FittedPopupWindow {
         }
         // live width, not the target: the page reflows ahead of the outer edge otherwise
         readonly property real contentW: Math.max(1, width - railW)
-        readonly property real _targetContentPad: activeTab === 1
-            ? Metrics.snap4(Math.max(12, Math.min(20,
-                12 + (panelW - _compactW) * 8 / (_settingsW - _compactW))))
-            // 4px steps: an 18px pad starts the pane half a device pixel off at 1.25 and softens every outline in it
-            : _railExpanded && panelW >= 460 ? 20 : 12
+        // 4px steps: an 18px pad starts the pane half a device pixel off at 1.25 and softens every outline in it
+        readonly property real _targetContentPad: _railExpanded && panelW >= 460 ? 20 : 12
         readonly property real contentPad: _paddingGlide.value
         SmoothGlide {
             id: _paddingGlide
@@ -152,17 +139,13 @@ FittedPopupWindow {
         readonly property real innerW: Math.max(1, contentW - contentPad * 2)
         readonly property real pageLayoutW: Math.max(1, panelW
             - (_railExpanded ? railExpandedW : railCollapsedW) - _targetContentPad * 2)
-        // below the narrow layout-fit width, give the controls the sidebar's space and put sections in a drawer
-        readonly property bool _compactSettingsNav: activeTab === 1
-            && panelW - railExpandedW - _targetContentPad * 2 < 332
         // compute the docked width with filters present, so the first arrival from another app cannot change modes
         readonly property int _recentDockedW: Math.min(_recentW, _availablePanelW)
         readonly property bool _compactRecentNav: activeTab === 2 && _recentDockedW - railCollapsedW
             - panel._navWidthFor(_recentDockedW, false) - (_recentDockedW >= 460 ? 40 : 24) < 332
-        readonly property bool _canOpenNav: _compactSettingsNav || (_compactRecentNav && _recentHasAppFilters)
+        readonly property bool _canOpenNav: _compactRecentNav && _recentHasAppFilters
         property bool _navOpen: false
         readonly property bool _navOverlay: _canOpenNav && _navOpen && open && !powerOpen
-        readonly property bool _settingsNavOverlay: _navOverlay && _compactSettingsNav
         readonly property bool _recentNavOverlay: _navOverlay && _compactRecentNav
         readonly property int _navOverlayW: Math.max(0, Math.min(_navMaxW, panelW - railCollapsedW))
         on_CanOpenNavChanged: if (!_canOpenNav && _navOpen) {
@@ -214,17 +197,11 @@ FittedPopupWindow {
         property bool _tabHeightHeld: false
         property real _tabHeldH: idealMinH
         property bool _homeRetained:    false
-        property bool _settingsRetained: false
         property bool _recentRetained:  false
         property bool _mediaRetained:   false
-        property bool _settingsNavRetained: false
-        // the nav floors the settings panel and is unloaded with the page, so it stands in at its closing height too
-        readonly property real _settingsNavH: _compactSettingsNav ? 0
-            : rail.settingsNavHeight > 0 ? rail.settingsNavHeight : MenuState.settingsNavClosedHeight
 
         Component.onCompleted: {
             if (activeTab !== 0) _loadedDeferred = true
-            if (activeTab === 1) _settingsNavRetained = true
             panel._syncPageRetention()
             Qt.callLater(function() { panel._geometryReady = true })
             // a keybind open usually builds the window: the open edge came before it
@@ -242,23 +219,10 @@ FittedPopupWindow {
                 _homeUnload.restart()
             }
 
-            if (activeTab === 1)
-                _settingsNavRetained = true
-
             if (!_loadedDeferred) {
-                _settingsUnload.stop()
                 _recentUnload.stop()
-                _settingsRetained = false
                 _recentRetained = false
                 return
-            }
-
-            if (activeTab === 1) {
-                _settingsWarmUnload.stop()
-                _settingsUnload.stop()
-                _settingsRetained = true
-            } else if (_settingsRetained) {
-                _settingsUnload.restart()
             }
 
             if (activeTab === 2) {
@@ -279,9 +243,6 @@ FittedPopupWindow {
 
         on_LoadedDeferredChanged: _syncPageRetention()
 
-        // Settings opens in a surface of its own: there is no page to prepare here
-        function warmSettings(): void {}
-
         // the history page and its app drawer rebuild otherwise on the tap, so the drawer arrived after the panel widened
         function warmRecent(): void {
             if (!MenuState.menuOpen || panel.activeTab === 2 || panel._recentRetained) return
@@ -292,7 +253,6 @@ FittedPopupWindow {
 
         function _settlePageVisuals(): void {
             if (homeLoader.item) homeLoader.item.settleVisual(activeTab === 0)
-            if (settingsLoader.item) settingsLoader.item.settleVisual(activeTab === 1)
             if (recentLoader.item) recentLoader.item.settleVisual(activeTab === 2)
             if (mediaLoader.item) mediaLoader.item.settleVisual(activeTab === MenuState.mediaTab)
         }
@@ -316,14 +276,6 @@ FittedPopupWindow {
             if (!focused || focused === panel.Window.contentItem) panel.forceActiveFocus()
         }
         Keys.onPressed: (event) => {
-            // a letter nothing else took: a field and an open dropdown's list keep theirs
-            if (panel.activeTab === MenuState.settingsTab && !panel.powerOpen && !panel._navOverlay
-                    && /^[a-z0-9]$/i.test(event.text)
-                    && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
-                event.accepted = true
-                settingsLoader.item?.typeAhead(event.text)
-                return
-            }
             if (panel.powerOpen) rail.powerLetter(event)
             if (event.accepted) return
             if (panel.Window.activeFocusItem !== panel) {
@@ -348,7 +300,6 @@ FittedPopupWindow {
 
         function openNav(): void {
             if (!panel.open || panel.powerOpen || !panel._canOpenNav) return
-            if (panel._compactSettingsNav) MenuState.closeSettingsSelect()
             contentFlick.cancelFlick()
             panel._navOpen = true
         }
@@ -363,7 +314,7 @@ FittedPopupWindow {
         // the right arrow from the rail: true once the keys are inside the page; one still loading, fading in or behind
         // Power has no stop to take
         function focusPage(): bool {
-            const page = [homeLoader, settingsLoader, recentLoader, mediaLoader][activeTab]?.item
+            const page = [homeLoader, null, recentLoader, mediaLoader][activeTab]?.item
             if (!page || !page.visible || !page.enabled) return false
             const first = page.nextItemInFocusChain(true)
             let inside = false
@@ -374,7 +325,6 @@ FittedPopupWindow {
 
         function _focusNavButton(): void {
             if (!panel.open || panel._navOverlay || panel.powerOpen) return
-            if (panel._compactSettingsNav) settingsLoader.item?.focusSectionsButton()
             if (panel._compactRecentNav) recentLoader.item?.focusAppsButton()
         }
 
@@ -386,11 +336,6 @@ FittedPopupWindow {
         }
 
         function _activePageSettled(): bool {
-            if (panel.activeTab === 1) {
-                if (settingsLoader.status === Loader.Error) return true
-                return settingsLoader.status === Loader.Ready
-                    && settingsLoader.item?.contentReady === true
-            }
             if (panel.activeTab === 2) {
                 if (recentLoader.status === Loader.Error) return true
                 return recentLoader.status === Loader.Ready
@@ -428,7 +373,6 @@ FittedPopupWindow {
                 if (!panel._tabHeightHeld) panel._beginTabHeightHold()
                 // snapshot before activeTab changes its dependent geometry
                 homeLoader.holdLayout()
-                settingsLoader.holdLayout()
                 recentLoader.holdLayout()
                 mediaLoader.holdLayout()
                 rail.holdDrawerLayouts()
@@ -440,9 +384,6 @@ FittedPopupWindow {
                 panel._syncPageRetention()
                 panel._scheduleTabHeightRelease()
                 if (!MenuState.menuOpen) panel._settlePageVisuals()
-            }
-            function onSettingsSectionChanged() {
-                if (MenuState.settingsActive) panel._armOuterHeightMotion()
             }
             function onMenuOpenChanged() {
                 panel._navOpen = false
@@ -464,7 +405,6 @@ FittedPopupWindow {
                     }
                 } else {
                     rail.stopWarmDelays()
-                    if (rail.settingsNavHeight > 0) MenuState.settingsNavClosedHeight = rail.settingsNavHeight
                     if (recentLoader.item?.contentReady === true)
                         MenuState.recentClosedHeight = recentLoader.item.implicitHeight
                     _closedUnload.restart()
@@ -480,31 +420,8 @@ FittedPopupWindow {
         }
 
         Timer {
-            id: _settingsUnload
-            // keep Settings warm briefly for quick comparisons, then release both the page and its category delegates together
-            interval: 8000
-            onTriggered: {
-                if (panel.activeTab === 1) return
-                panel._settingsRetained = false
-                panel._settingsNavRetained = false
-            }
-        }
-
-        Timer {
-            id: _settingsWarmUnload
-            // a hover preload is speculative: long enough for a pause before the click, not the eight seconds a visited page keeps
-            interval: 2500
-            onTriggered: {
-                if (panel.activeTab === 1) return
-                _settingsUnload.stop()
-                panel._settingsRetained = false
-                panel._settingsNavRetained = false
-            }
-        }
-
-        Timer {
             id: _recentUnload
-            // like Settings: a return within seconds finds the page and its app drawer built
+            // a return within seconds finds the page and its app drawer built
             interval: 8000
             onTriggered: if (panel.activeTab !== 2) panel._recentRetained = false
         }
@@ -532,15 +449,11 @@ FittedPopupWindow {
             onTriggered: {
                 if (MenuState.menuOpen) return
                 rail.stopWarmDelays()
-                _settingsWarmUnload.stop()
                 _recentWarmUnload.stop()
-                _settingsUnload.stop()
                 _recentUnload.stop()
                 _mediaUnload.stop()
-                panel._settingsRetained = false
                 panel._recentRetained = false
                 panel._mediaRetained = false
-                panel._settingsNavRetained = false
             }
         }
 
@@ -651,12 +564,8 @@ FittedPopupWindow {
                 color: Theme.menuPane
             }
 
-            // every settings page is this tall, so going through them moves nothing but the page: a long one scrolls
-            // inside it. One column needs the height the second one saves
-            readonly property int _settingsH: Math.max(panel._settingsNavH + 16,
-                Metrics.rowHeightFor(panel._settingsWide ? 560 : 720))
-            readonly property real _fitH: Math.max(panel.minRailFitH, panel.idealMinH, panel.activeTab === 1 ? _settingsH
-                : panel.pageTopInset + tabContent.height + panel.pageBottomInset)
+            readonly property real _fitH: Math.max(panel.minRailFitH, panel.idealMinH,
+                panel.pageTopInset + tabContent.height + panel.pageBottomInset)
             readonly property int targetH: 4 * Math.ceil(_fitH / 4)
             // over a bottom bar the panel grows upward on the 4 px grid while a fold grows smoothly: the grid's
             // remainder goes above the page, or every row below the fold trembles against the fixed edge.
@@ -682,19 +591,8 @@ FittedPopupWindow {
                 // the whole page steps back behind the power list: row by row, only the kinds that dim when off did
                 opacity: panel.powerOpen ? Theme.disabledOpacity : 1.0
                 MotionBehavior on opacity { NumberAnimation { duration: Motion.medium } }
-                // settings pins its header over the top of the viewport, so a revealed row has to land below it
-                readonly property real revealTopInset: panel.activeTab === 1 && settingsLoader.item
-                    ? panel.pageTopInset + (settingsLoader.item.pinnedHeight ?? 0) : 0
-                // delayed reveals belong to the page that requested them
-                readonly property string _settingsRevealSection: MenuState.settingsActive && !panel.powerOpen
-                    ? MenuState.settingsSection : ""
                 readonly property bool _homeRevealActive: MenuState.homeActive && !panel.powerOpen
 
-                on_SettingsRevealSectionChanged: {
-                    _toggleReveal.stop()
-                    _toggleReveal.row = null
-                    _selectReveal.stop()
-                }
                 on_HomeRevealActiveChanged: if (!_homeRevealActive) {
                     _homeReveal.stop()
                     _homeReveal.control = null
@@ -717,44 +615,15 @@ FittedPopupWindow {
                     const top = Math.min(rowTop, choicesTop)
                     const bottom = Math.max(rowTop + row.height, choicesTop + (choices ? choices.height : 0))
                     const margin = 8
-                    const inset = contentFlick.revealTopInset
                     let target = contentY
-                    if (bottom - top + margin * 2 > height - inset)
-                        target = rowTop - margin - inset
-                    else if (top - margin < target + inset)
-                        target = top - margin - inset
+                    if (bottom - top + margin * 2 > height)
+                        target = rowTop - margin
+                    else if (top - margin < target)
+                        target = top - margin
                     else if (bottom + margin > target + height)
                         target = bottom + margin - height
                     contentY = Math.max(0,
                         Math.min(Math.max(0, contentHeight - height), target))
-                }
-
-                // the rows a switch opens sit right under it, in the same card
-                function sectionAfter(row): var {
-                    const siblings = row && row.parent ? row.parent.children : []
-                    for (let i = 0; i + 1 < siblings.length; i++)
-                        if (siblings[i] === row)
-                            return siblings[i + 1].isRadiusGroup && siblings[i + 1].expanded ? siblings[i + 1] : null
-                    return null
-                }
-
-                readonly property Timer _toggleRevealTimer: Timer {
-                    id: _toggleReveal
-                    property Item row: null
-                    interval: Motion.medium + 24
-                    onTriggered: {
-                        const flipped = row
-                        row = null
-                        if (flipped && flipped.enabled && flipped.visible && contentFlick._settingsRevealSection)
-                            contentFlick.revealControl(flipped, contentFlick.sectionAfter(flipped))
-                    }
-                }
-
-                Timer {
-                    id: _selectReveal
-                    interval: Motion.medium + 24
-                    onTriggered: if (contentFlick._settingsRevealSection)
-                        contentFlick.revealControl(MenuState.settingsSelectOwner, null)
                 }
 
                 Timer {
@@ -771,33 +640,8 @@ FittedPopupWindow {
                     }
                 }
 
-                Connections {
-                    target: MenuState
-                    function onSettingsRevealRequested(row) {
-                        if (!contentFlick._settingsRevealSection) return
-                        _toggleReveal.row = row
-                        _toggleReveal.restart()
-                    }
-                    function onSettingsSelectClaimed() {
-                        if (contentFlick._settingsRevealSection) {
-                            panel._armOuterHeightMotion()
-                            _selectReveal.restart()
-                        }
-                    }
-                    function onSettingsSelectOpenChanged() {
-                        if (!MenuState.settingsSelectOpen) {
-                            _selectReveal.stop()
-                            if (panel.activeTab === 1) panel._armOuterHeightMotion()
-                        }
-                    }
-                }
-
                 onContentHeightChanged: clampToContent()
-                onHeightChanged: {
-                    clampToContent()
-                    if (MenuState.settingsSelectOpen && contentFlick._settingsRevealSection)
-                        _selectReveal.restart()
-                }
+                onHeightChanged: clampToContent()
 
                 Item {
                     id: tabContent
@@ -805,14 +649,9 @@ FittedPopupWindow {
                     y: panel.pageTopInset + contentPane.gridSlack
                     width: panel.innerW
                     readonly property bool _pagePending:
-                        panel.activeTab === 1
-                            ? settingsLoader.status !== Loader.Ready
-                                || settingsLoader.item?.contentReady !== true
-                      : panel.activeTab === 2 ? recentLoader.status !== Loader.Ready
-                      : false
+                        panel.activeTab === 2 && recentLoader.status !== Loader.Ready
                     readonly property bool _pageError:
-                        panel.activeTab === 1 ? settingsLoader.failed
-                      : panel.activeTab === 2 ? recentLoader.failed
+                        panel.activeTab === 2 ? recentLoader.failed
                       : panel.activeTab === MenuState.mediaTab ? mediaLoader.failed
                       : false
                     // a build shorter than this reads as a flicker, not as feedback
@@ -832,8 +671,6 @@ FittedPopupWindow {
                     }
                     height: panel.activeTab === 0 ? (homeLoader.item?.implicitHeight ?? 0)
                           : panel.activeTab === MenuState.mediaTab ? (mediaLoader.item?.implicitHeight ?? 0)
-                          : panel.activeTab === 1 ? (settingsLoader.item?.implicitHeight
-                                ?? _pagePlaceholder.implicitHeight)
                           : (recentLoader.item?.implicitHeight ?? _pagePlaceholder.implicitHeight)
 
                     Item {
@@ -897,7 +734,7 @@ FittedPopupWindow {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: tabContent._pageError
                                     ? "Could not load this page"
-                                    : panel.activeTab === 1 ? "Loading settings…" : "Loading notifications…"
+                                    : "Loading notifications…"
                                 color: Theme.withAlpha(Theme.text, 0.76)
                                 font.pixelSize: Settings.fontSize
                                 font.weight: Font.Medium
@@ -964,29 +801,6 @@ FittedPopupWindow {
                     }
 
                     PageLoader {
-                        id: settingsLoader
-                        layoutWidth: panel.pageLayoutW
-                        shown: panel.activeTab === 1 && MenuState.menuOpen
-                        scrollOffset: contentFlick.contentY
-                        active: panel._loadedDeferred && panel._settingsRetained
-                        asynchronous: true
-                        onStatusChanged: panel._scheduleTabHeightRelease()
-                        source: "settings/SettingsPage.qml"
-                        pageActive: panel.activeTab === 1 && MenuState.menuOpen
-                        powerOpen: panel.powerOpen
-                        animateOnCreate: panel.fullyShown
-                        viewportReady: panel.pageViewportReady
-                        scroller: contentFlick
-                        compactNavigation: panel._compactSettingsNav
-                        Connections {
-                            target: settingsLoader.item
-                            function onContentReadyChanged() { panel._scheduleTabHeightRelease() }
-                            function onSectionSwapped() { contentFlick.scrollToTop() }
-                            function onSectionsRequested() { panel.openNav() }
-                        }
-                    }
-
-                    PageLoader {
                         id: recentLoader
                         layoutWidth: panel.pageLayoutW
                         shown: panel.activeTab === 2 && MenuState.menuOpen
@@ -1032,15 +846,11 @@ FittedPopupWindow {
                 id: _contentSettle
                 list: contentFlick
                 armed: panel.open
-                contextKey: panel.activeTab === 1
-                    ? "settings:" + MenuState.settingsSection
-                    : "tab:" + panel.activeTab
+                contextKey: "tab:" + panel.activeTab
             }
 
             ListEdgeLines {
                 anchors.fill: contentFlick
-                // the top line marks where scrolled rows are cut, which is under the settings header when it is pinned
-                anchors.topMargin: Math.max(0, contentFlick.revealTopInset - 1)
                 list: contentFlick
                 // faded, not switched: the lines left on the first frame of a close or a page change
                 opacity: panel.activeTab !== 2 && _contentSettle.ready ? 1 : 0

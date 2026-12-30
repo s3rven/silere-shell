@@ -13,17 +13,8 @@ PageShell {
 
     implicitHeight: _search.searching ? _search.height : _detail.height
     onSettingsSurface: true
-    // a page on its own has no page list beside it either
-    readonly property bool compactNavigation: root._pageLoader?.compactNavigation ?? true
-    signal sectionsRequested()
-
-    function focusSectionsButton(): void {
-        if (_sectionsButton.visible && _sectionsButton.enabled)
-            _sectionsButton.forceActiveFocus(Qt.TabFocusReason)
-    }
     // the outer SettingsPage can be Loader.Ready while its asynchronous section
-    // body is still incubating. MenuWindow uses this to avoid sizing to that
-    // short-lived header-only state during a tab transition
+    // body is still incubating
     readonly property bool contentReady: _detailBody.status === Loader.Ready
         || _detailBody.status === Loader.Error
     readonly property bool contentError: _detailBody.status === Loader.Error
@@ -70,16 +61,13 @@ PageShell {
         id: _search
         readonly property bool pinnedToViewport: true
         width: root.width
-        docked: !root.compactNavigation
         // what is left of the viewport under the field and the line that counts the results
         roomForResults: root.scroller ? root.scroller.height - (root._pageLoader?.y ?? 0) - fieldHeight - 56 : 0
-        y: root._pin + (expanded ? 0 : Math.max(0, (_detailHeader._mainH - toggleHeight) / 2))
-        // centred on the title, so its outline lands wherever the title's line height puts it
+        y: root._pin
         readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
-        // the closed button snaps itself, and a second snap here would move it off again
         transform: PixelSnap { item: _search.expanded ? _search : null; dpr: _search._dpr }
         z: 10
-        shown: root.active && root.enabled && MenuState.settingsActive && !root.powerOpen
+        shown: root.active && root.enabled && MenuState.settingsActive
         onExpanding: MenuState.closeSettingsSelect()
         onSearchingChanged: if (searching) {
             MenuState.closeSettingsSelect()
@@ -301,9 +289,6 @@ PageShell {
         root._pauseSectionVisual()
     }
     onPageShown: root._settleSection()
-    onPowerOpenChanged: {
-        if (root.powerOpen) root._settleSection()
-    }
 
     Connections {
         target: root
@@ -361,13 +346,13 @@ PageShell {
             && root.contentReady && !root._awaitingSectionEnter
 
         // beside the page list the title is large and has its line under it, and the page starts a clear step below
-        readonly property int _bodyGap: root.compactNavigation ? 8 : 20
+        readonly property int _bodyGap: 20
 
         Connections {
             target: MenuState
             function onSettingsSectionChanged() {
                 if (MenuState.settingsSection !== root._revealSection) root._dropReveal()
-                if (!root.active || !MenuState.open || root.powerOpen || !root._motionAllowed) {
+                if (!root.active || !MenuState.open || !root._motionAllowed) {
                     root._settleSection()
                     return
                 }
@@ -413,7 +398,7 @@ PageShell {
             if (!root._awaitingSectionEnter || !root.contentReady) return
             root._awaitingSectionEnter = false
             _sectionEnterDefer.stop()
-            if (!root.active || !MenuState.open || root.powerOpen || !root._motionAllowed) {
+            if (!root.active || !MenuState.open || !root._motionAllowed) {
                 _detail._fade = 1
                 _detail._shift = 0
                 _detail._lift = 0
@@ -454,9 +439,8 @@ PageShell {
             y: root._pin
             z: 1
             width: parent.width
-            readonly property bool _sectionsShown: root.compactNavigation && !_search.expanded
             readonly property real _mainH: _search.expanded ? _search.fieldHeight
-                : Math.max(Metrics.rowHeightFor(32), _hdrText.implicitHeight, _search.toggleHeight)
+                : Math.max(Metrics.rowHeightFor(32), _hdrText.implicitHeight)
             readonly property real _textBottom: _hdrDesc.visible ? _hdrDesc.y + _hdrDesc.height : _mainH
             readonly property real _contentBottom: _hdrError.visible
                 ? _hdrError.y + _hdrError.height
@@ -469,10 +453,8 @@ PageShell {
                 id: _hdrText
                 visible: !_search.expanded
                 anchors.left: parent.left
-                anchors.leftMargin: root.compactNavigation ? 0 : 4
-                width: Math.max(1, Math.min(_hdrTitle.implicitWidth, parent.width - anchors.leftMargin
-                    - (root.compactNavigation ? _search.toggleWidth + 8 : 0)
-                    - (_detailHeader._sectionsShown ? _sectionsButton.width + 8 : 0)))
+                anchors.leftMargin: 4
+                width: Math.max(1, Math.min(_hdrTitle.implicitWidth, parent.width - anchors.leftMargin))
                 y: Math.round((_detailHeader._mainH - implicitHeight) / 2)
                 height: implicitHeight
                 spacing: 1
@@ -483,22 +465,10 @@ PageShell {
                     width: parent.width
                     text: _detailHeader._meta.label
                     color: Theme.text
-                    font.pixelSize: Settings.fontSize + (root.compactNavigation ? 4 : 12)
+                    font.pixelSize: Settings.fontSize + 12
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
-            }
-
-            ActionButton {
-                id: _sectionsButton
-                visible: _detailHeader._sectionsShown
-                anchors.right: parent.right
-                anchors.rightMargin: _search.toggleWidth + 8
-                y: Math.round((_detailHeader._mainH - height) / 2)
-                glyph: "󰍜"
-                label: _detailHeader.width >= 288 ? "Sections" : ""
-                accessibleName: "Settings sections"
-                onTriggered: root.sectionsRequested()
             }
 
             ShellText {
@@ -507,11 +477,11 @@ PageShell {
                 // the one line that says what the page is for, under its name
                 anchors.left: _hdrText.left
                 anchors.right: parent.right
-                y: _detailHeader._mainH + (root.compactNavigation ? 0 : 2)
+                y: _detailHeader._mainH + 2
                 opacity: _detail._fade
                 text: _detailHeader._meta.description
                 color: Theme.menuTextDetail
-                font.pixelSize: root.compactNavigation ? Settings.fontCaption : Settings.fontSize + 1
+                font.pixelSize: Settings.fontSize + 1
                 elide: Text.ElideRight
             }
 
@@ -680,7 +650,7 @@ PageShell {
             SettingsMaintenanceSection {
                 id: _overview
                 animationActive: root.active && root._shownSection === "updates"
-                    && !root.powerOpen && !Idle.isIdle
+                    && !Idle.isIdle
                 SettingsUpdatesSection { animationActive: _overview.animationActive }
             }
         }

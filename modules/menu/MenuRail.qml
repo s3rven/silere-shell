@@ -19,13 +19,10 @@ Item {
     // a drawer names the tabs itself, unless the panel is too narrow to show it
     readonly property bool labelsShown: !rail.menu._navOverlay
         && (!rail.menu._railExpanded || rail.menu.navW < rail.menu._navMinW)
-    readonly property real settingsNavHeight: _settingsDrawer.item?.implicitHeight ?? 0
-    readonly property real _overlayOpacity: rail.menu._compactSettingsNav ? _settingsDrawer.opacity
-        : rail.menu._compactRecentNav ? _recentDrawer.opacity : 0
+    readonly property real _overlayOpacity: rail.menu._compactRecentNav ? _recentDrawer.opacity : 0
     readonly property bool _overlayDrawn: rail.menu._navOverlay || rail._overlayOpacity > 0.001
 
     function holdDrawerLayouts(): void {
-        _settingsDrawer.holdLayout()
         _recentDrawer.holdLayout()
     }
 
@@ -50,7 +47,7 @@ Item {
         row.forceActiveFocus(Qt.TabFocusReason)
     }
 
-    // the right arrow on a tab: its docked section or app list first, else the page's first control. A tab just
+    // the right arrow on a tab: its docked app list first, else the page's first control. A tab just
     // switched to loads and fades its page in first, and the tab chain skips a page not yet shown (wrapping to Home), so
     // this tries again on a short beat while the keys are still on the rail
     function enterTab(index: int): void {
@@ -80,15 +77,12 @@ Item {
         return false
     }
     function _enterActive(): bool {
-        const tab = rail.menu.activeTab
-        const drawer = tab === MenuState.settingsTab && rail.menu._settingsNavVisible && !rail.menu._compactSettingsNav
-            ? _settingsDrawer : tab === MenuState.recentTab && rail.menu._recentNavDocked ? _recentDrawer : null
-        if (!drawer) return rail.menu.focusPage()
-        if (!drawer.item || !drawer.item.visible) return false
-        if (tab === MenuState.settingsTab) drawer.item.focusCurrentSection()
-        else drawer.item.focusCurrentFilter()
+        if (!rail.menu._recentNavDocked) return rail.menu.focusPage()
+        const drawer = _recentDrawer.item
+        if (!drawer || !drawer.visible) return false
+        drawer.focusCurrentFilter()
         const window = rail.Window.window
-        return window !== null && rail._within(window.activeFocusItem, drawer.item)
+        return window !== null && rail._within(window.activeFocusItem, drawer)
     }
 
     function _activeTabItem(): Item {
@@ -107,7 +101,6 @@ Item {
     }
 
     function stopWarmDelays(): void {
-        _settingsWarmDelay.stop()
         _recentWarmDelay.stop()
     }
 
@@ -120,13 +113,6 @@ Item {
         id: _recentWarmDelay
         interval: 90
         onTriggered: if (_railRecent.hovered) rail.menu.warmRecent()
-    }
-
-    Timer {
-        id: _settingsWarmDelay
-        // ignore incidental sweeps down the icon rail; this is input intent detection, not visual motion, so reduce-motion does not collapse the delay to zero
-        interval: 90
-        onTriggered: if (_railSettings.hovered) rail.menu.warmSettings()
     }
 
     Rectangle {
@@ -240,13 +226,8 @@ Item {
             glyph: "󰒓"
             label: "Settings"
             labelPillEnabled: rail.labelsShown
-            active: rail.menu.activeTab === MenuState.settingsTab
             onTapped: rail.menu.switchTab(MenuState.settingsTab)
             onEntered: rail.menu.switchTab(MenuState.settingsTab)
-            onHoveredChanged: {
-                if (hovered) _settingsWarmDelay.restart()
-                else _settingsWarmDelay.stop()
-            }
         }
 
         RailNavItem {
@@ -372,7 +353,7 @@ Item {
     }
 
     Item {
-        // declared after the rail's buttons, so Tab reaches them before the section list or the power rows; z keeps
+        // declared after the rail's buttons, so Tab reaches them before the app list or the power rows; z keeps
         // it painted beneath them
         z: -1
         anchors.fill: parent
@@ -395,29 +376,6 @@ Item {
             color: Theme.blend(Theme.menuPane, Theme.menuControl, 0.14)
             visible: parent.width > rail.menu.railCollapsedW + 0.5
             opacity: rail._overlayDrawn ? rail._overlayOpacity : 1
-        }
-
-        RailDrawer {
-            id: _settingsDrawer
-            x: rail.menu.railCollapsedW
-            width: rail.menu._compactSettingsNav ? rail.menu._navOverlayW : rail.menu.navW
-            revealedWidth: rail.menu._settingsNavOverlay ? width
-                : Math.max(0, rail.menu.railW - rail.menu.railCollapsedW)
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            shown: rail.menu._settingsNavVisible
-            retained: rail.menu._settingsNavRetained
-                || (MenuState.open && rail.menu.activeTab === MenuState.settingsTab)
-            onEnabledChanged: if (enabled && rail.menu._settingsNavOverlay) item?.focusCurrentSection()
-            content: Component {
-                SettingsNav {
-                    powerOpen: rail.menu.powerOpen
-                    overlay: rail.menu._compactSettingsNav
-                    onCurrentPageRetapped: rail.scrollToTopRequested()
-                    onDismissRequested: rail.menu.dismissNav()
-                    onRailRequested: rail.focusActiveTab()
-                }
-            }
         }
 
         RailDrawer {

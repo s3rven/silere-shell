@@ -89,6 +89,21 @@ ShellRoot {
             view.revealControl(row, choices)
             const choicesAbove = choices.y >= view.contentY + 8
                 && row.y + row.height <= view.contentY + view.height - 8
+            if (!below || !above || !tall || !choicesBelow || !choicesAbove) {
+                console.warn("PROBE-FAIL MenuWindow :: requested controls must scroll into view, stop a flick and retain tall rows' headers")
+                root._failed++
+            }
+            choices.destroy()
+            row.destroy()
+        }
+
+        function _checkSettingsReveal(obj): void {
+            const view = host._controlViewport(obj.popupCard || obj.contentItem)
+            if (!view) {
+                console.warn("PROBE-FAIL SettingsWindow :: control reveal viewport missing")
+                root._failed++
+                return
+            }
             const card = Qt.createQmlObject('import QtQuick\nColumn {}', view.contentItem)
             const toggle = Qt.createQmlObject('import QtQuick\nItem { width: 100; height: 40 }', card)
             const opened = Qt.createQmlObject('import QtQuick\nItem { readonly property bool isRadiusGroup: true; property bool expanded: true; width: 100; height: 80 }', card)
@@ -97,13 +112,11 @@ ShellRoot {
             const closedSkipped = view.sectionAfter(toggle) === null
             card.destroy()
             if (!sectionFound || !closedSkipped) {
-                console.warn("PROBE-FAIL MenuWindow :: a switch's reveal must take in the open section right under it, and only that")
+                console.warn("PROBE-FAIL SettingsWindow :: a switch's reveal must take in the open section right under it, and only that")
                 root._failed++
             }
-            if (!below || !above || !tall || !choicesBelow || !choicesAbove) {
-                console.warn("PROBE-FAIL MenuWindow :: requested controls must scroll into view, stop a flick and retain tall rows' headers")
-                root._failed++
-            }
+
+            const row = Qt.createQmlObject('import QtQuick\nItem { width: 100; height: 40 }', view.contentItem)
             const MenuState = host._service("MenuState")
             const oldSection = MenuState.settingsSection
             const oldTab = MenuState.activeTab
@@ -120,18 +133,13 @@ ShellRoot {
             MenuState.selectTab(MenuState.homeTab)
             MenuState.selectTab(MenuState.settingsTab)
             const canceledOnReturn = reveal && !reveal.running && reveal.row === null
-            MenuState.settingsRevealRequested(row)
-            panel.powerOpen = true
-            const canceledOnPower = reveal && !reveal.running && reveal.row === null
-            panel.powerOpen = false
             MenuState.open = oldOpen
             MenuState.selectTab(oldTab)
             MenuState.setSettingsSection(oldSection)
-            if (!queued || !canceledOnSection || !canceledOnReturn || !canceledOnPower) {
-                console.warn("PROBE-FAIL MenuWindow :: a pending scroll reveal survives its settings section, tab or power context")
+            if (!queued || !canceledOnSection || !canceledOnReturn) {
+                console.warn("PROBE-FAIL SettingsWindow :: a pending scroll reveal survives a section change or a return to Settings")
                 root._failed++
             }
-            choices.destroy()
             row.destroy()
         }
 
@@ -248,6 +256,8 @@ ShellRoot {
             if (path === "modules/menu/MenuWindow.qml") {
                 host._checkWarmMenuReopen(obj)
                 host._checkControlReveal(obj)
+            } else if (path === "modules/menu/SettingsWindow.qml") {
+                host._checkSettingsReveal(obj)
             }
             root._settleTurn = 0
             Qt.callLater(host._settleCurrent)

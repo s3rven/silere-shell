@@ -39,9 +39,8 @@ AnchoredPopupState {
     readonly property bool recentActive: open && activeTab === recentTab
     readonly property bool mediaActive: open && activeTab === mediaTab
 
-    // the heights Settings' page list and History closed at: the menu's window unloads a moment after it closes, so a
-    // reopen builds them again and opens at these instead of growing from the placeholder's while the page fades in
-    property real settingsNavClosedHeight: 0
+    // the height History closed at: the menu's window unloads a moment after it closes, so a
+    // reopen builds it again and opens at this instead of growing from the placeholder's while the page fades in
     property real recentClosedHeight: 0
 
     // empty means every app; the rail owns the value, the page only reads it

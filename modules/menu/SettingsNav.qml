@@ -9,20 +9,10 @@ import "../common"
 Item {
     id: root
 
-    property bool powerOpen: false
-    property bool overlay: false
-    readonly property bool active: MenuState.settingsActive && !powerOpen
+    readonly property bool active: MenuState.settingsActive
     readonly property bool compact: width < 132
 
     signal currentPageRetapped()
-    signal dismissRequested()
-    // the left arrow from a docked list goes back to the rail, as the right one came in
-    signal railRequested()
-    function backToRail(): bool {
-        if (root.overlay) return false
-        root.railRequested()
-        return true
-    }
     // the right arrow goes into the page
     signal pageRequested()
 
@@ -80,7 +70,6 @@ Item {
         const retapped = MenuState.settingsSection === section
         MenuState.setSettingsSection(section)
         if (retapped) root.currentPageRetapped()
-        if (root.overlay) root.dismissRequested()
     }
 
     function focusCurrentSection(): void {
@@ -106,17 +95,14 @@ Item {
     NavDrawerScroll {
         id: _nav
         anchors.fill: parent
-        title: root.overlay ? "Settings" : ""
-        closeLabel: root.overlay ? "Close settings sections" : ""
+        title: ""
         headTop: 16
         headHeight: Metrics.rowHeightFor(40)
-        onCloseRequested: root.dismissRequested()
         contentHeight: Math.max(root.implicitHeight, root.height)
         onViewportResized: if (root.active) _settle.restart()
 
         Rectangle {
             id: _field
-            visible: !root.overlay
             x: root._side
             y: _nav.headTop
             width: parent.width - root._side * 2
@@ -153,7 +139,7 @@ Item {
                 anchors.right: text.length > 0 ? _clear.left : parent.right
                 anchors.rightMargin: text.length > 0 ? 0 : 8
                 anchors.verticalCenter: parent.verticalCenter
-                enabled: root.active && !root.overlay
+                enabled: root.active
                 font.pixelSize: Settings.fontSize + 1
                 maximumLength: 256
                 inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
@@ -196,7 +182,7 @@ Item {
             }
             Connections {
                 target: MenuState
-                enabled: root.active && !root.overlay
+                enabled: root.active
                 function onSettingsQueryChanged() {
                     if (_input.text !== MenuState.settingsQuery) _input.text = MenuState.settingsQuery
                 }
@@ -269,9 +255,8 @@ Item {
                     Accessible.selected: _row.active
                     Accessible.onPressAction: root._pick(_row.modelData.section)
                     KeyboardFocus { listNavigation: true; onActivated: root._pick(_row.modelData.section) }
-                    Keys.onLeftPressed: event => event.accepted = root.backToRail()
+                    Keys.onLeftPressed: event => event.accepted = true
                     Keys.onRightPressed: event => { event.accepted = true; root.pageRequested() }
-                    FocusScroll { enabled: root.overlay }
 
                     HoverHandler { id: _hover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { id: _tap; onTapped: root._pick(_row.modelData.section) }

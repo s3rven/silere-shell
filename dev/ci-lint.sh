@@ -1157,9 +1157,9 @@ fi
 
 section "lazy compile"
 # a parent naming one of these compiles its whole tree at shell start, opened or not: ~15 bytes of heap per source byte
-if grep -qE '(^|[^A-Za-z0-9_])(MenuWindow|NotificationPopups|CalendarPopup|TrayMenuPopup|QuickActionsPopup|ControlPopup)[[:space:]]*\{' shell.qml \
-    || grep -qE '(^|[^A-Za-z0-9_])(SettingsPage|RecentPage|MediaPage)[[:space:]]*\{' modules/menu/MenuWindow.qml \
-    || grep -qE 'setSource\(' modules/menu/MenuWindow.qml; then
+if grep -qE '(^|[^A-Za-z0-9_])(MenuWindow|SettingsWindow|NotificationPopups|CalendarPopup|TrayMenuPopup|QuickActionsPopup|ControlPopup)[[:space:]]*\{' shell.qml \
+    || grep -qE '(^|[^A-Za-z0-9_])(SettingsPage|RecentPage|MediaPage)[[:space:]]*\{' modules/menu/{MenuWindow,SettingsWindow}.qml \
+    || grep -qE 'setSource\(' modules/menu/{MenuWindow,SettingsWindow}.qml; then
   fail "popups and large menu pages must load from files, and without setSource(), which leaks per open"
 else
   ok "lazy compile" "popups and large menu pages compile when first wanted"
@@ -1671,8 +1671,7 @@ else
 fi
 
 section "slider default grid"
-# A slider snaps to min + k * step. A default between two steps can never be dragged
-# back to, so that page keeps its modified dot until a full reset.
+# A slider snaps to min + k * step, so a default between two steps can never be dragged back to.
 slider_grid=$(awk '
 function braces(s, c,   n, i) {
     n = 0
@@ -2047,7 +2046,6 @@ fi
 section "settings section attribution"
 shell_settings="services/ShellSettings.qml"
 if [ -f "$shell_settings" ] && [ -f "$settings_nav" ]; then
-    # the nav dot lies if a schema key is unattributed or points at a page that does not exist
     attr_nav=$(grep -oE 'section: "[^"]+"' "$settings_nav" \
                | sed -E 's/.*"([^"]+)"/\1/' | sort -u)
     schema_block=$(sed -n '/readonly property var schema: \[/,/^[[:space:]]*\]/p' "$shell_settings")
@@ -2070,8 +2068,7 @@ if [ -f "$shell_settings" ] && [ -f "$settings_nav" ]; then
         fi
     fi
 
-    # a key can name a real page and still miss the page it is edited on, which drops
-    # the changed dot from the one nav entry the user just used
+    # a key can name a real page and still miss the page it is edited on
     own_bad=""
     own_seen=0
     for sec_file in modules/menu/settings/Settings*Section.qml; do
@@ -2546,18 +2543,18 @@ fi
 
 section "menu step-back"
 # README promises Escape steps back before it closes. Every tab page is a PageShell, so
-# each one owes a dismissInline() and a branch in MenuWindow's Escape chain; a page missing
+# each one owes a dismissInline() and a branch in its window's Escape chain; a page missing
 # either makes Escape close the whole menu over whatever the user had open.
 no_step_back=""
 for f in $(grep -rl '^PageShell {' --include='*.qml' modules); do
   grep -qF 'function dismissInline' "$f" || no_step_back="$no_step_back $(basename "$f")"
 done
 page_count="$(grep -rl '^PageShell {' --include='*.qml' modules | wc -l)"
-branch_count="$(grep -c 'dismissInline()' modules/menu/MenuWindow.qml || true)"
+branch_count="$(grep -h 'dismissInline()' modules/menu/{MenuWindow,SettingsWindow}.qml | wc -l || true)"
 if [ -n "$no_step_back" ]; then
   fail "these menu pages have no dismissInline() for Escape to step back through:$no_step_back"
 elif [ "$branch_count" -ne "$page_count" ]; then
-  fail "MenuWindow's Escape chain calls dismissInline() $branch_count time(s) for $page_count menu page(s)"
+  fail "MenuWindow and SettingsWindow call dismissInline() $branch_count time(s) for $page_count menu page(s)"
 else
   ok "step back" "every menu page folds its inline state before Escape closes the menu"
 fi
