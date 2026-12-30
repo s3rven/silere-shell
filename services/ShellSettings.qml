@@ -428,7 +428,7 @@ Singleton {
         { k: "neutralTheme",        t: "bool", sec: "theme", l: "Color source" },
         { k: "neutralAccentAuto",   t: "bool", sec: "theme", l: "Accent" },
         { k: "neutralAccent",       t: "re",   re: /^#[0-9a-fA-F]{6}$/, sec: "theme" },
-        { k: "matugenAccentRole",   t: "enum", vals: ["primary", "secondary", "tertiary"], sec: "theme", l: "Accent from wallpaper" },
+        { k: "matugenAccentRole",   t: "enum", vals: ["primary", "secondary", "tertiary"], sec: "theme", l: "Accent" },
         { k: "matugenAccentBalance", t: "bool", sec: "theme", l: "Adjust accent brightness" },
         { k: "matugenDepth",        t: "enum", vals: ["none", "deep", "deeper"], sec: "theme", l: "Background" },
         { k: "baseTone",            t: "enum", vals: ["black", "charcoal", "graphite"], sec: "theme", l: "Background" },

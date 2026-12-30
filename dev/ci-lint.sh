@@ -1629,7 +1629,7 @@ FILENAME ~ /ShellSettings\.qml$/ {
     next
 }
 inrow {
-    if ($0 ~ /interactionKey:/) hardware = 1
+    if ($0 ~ /interactionKey:|paint:/) hardware = 1
     depth += braces($0, "{") - braces($0, "}")
     if (match($0, /key: *"[A-Za-z0-9_]+"/)) {
         k = substr($0, RSTART + 6, RLENGTH - 7)
@@ -1652,7 +1652,7 @@ inrow {
     nk = 0
     for (k in keys) { nk++; wmin[canon(smin[k])] = 1; wmax[canon(smax[k])] = 1 }
     if (nk == 0) {
-        # hardware sliders have their own bounds and identify the device they write
+        # hardware sliders have their own bounds and identify the device they write; one that mixes a colour paints its rail
         if (hardware) next
         printf "  row with hand-written bounds %s..%s matches no schema key (%s)\n",
             join(rmin), join(rmax), FILENAME

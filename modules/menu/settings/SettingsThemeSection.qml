@@ -1,7 +1,6 @@
 import QtQuick
 import "../../../config"
 import "../../../services"
-import "../../common"
 import "../controls"
 
 CardColumns {
@@ -33,11 +32,38 @@ CardColumns {
         ? "Showing the last colors." : "Showing the built-in colors."
 
     // the blur row names what stops it, read fresh each visit since a compositor config can change underneath
-    Component.onCompleted: Compositor.checkBlur()
+    Component.onCompleted: { root._readMix(); Compositor.checkBlur() }
 
-    function _hex2(v): string {
-        const s = Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16)
-        return s.length < 2 ? "0" + s : s
+    // a colour of your own: the presets' lightness, any hue, and up to a little past their strongest. The sliders keep
+    // hue and intensity themselves: read back out of the stored code, each took on the other's rounding, and a near-grey
+    // has no hue to read
+    readonly property real _mixL: 70.8
+    readonly property real _mixC: 38
+    property real _hue: 0
+    property real _intensity: 0
+    readonly property color _ownAccent: ShellSettings.neutralAccentAuto ? Theme.wallpaperAccent : ShellSettings.neutralAccent
+    property bool _mixing: false
+    on_OwnAccentChanged: if (!root._mixing) root._readMix()
+    function _readMix(): void {
+        const own = Theme.lchOf(root._ownAccent)
+        if (own.C >= 3) root._hue = own.h
+        root._intensity = Math.min(1, own.C / root._mixC)
+    }
+    function _mix(hue: real, intensity: real): void {
+        root._mixing = true
+        root._hue = hue
+        root._intensity = intensity
+        ShellSettings.batch(() => {
+            ShellSettings.neutralAccentAuto = false
+            ShellSettings.neutralAccent = String(Theme.lchColor(root._mixL, intensity * root._mixC, hue))
+        }, false)
+        root._mixing = false
+    }
+    // three or six digits, with or without the hash; empty for anything else
+    function _codeOf(text: string): string {
+        const digits = text.trim().replace(/^#/, "").toLowerCase()
+        if (/^[0-9a-f]{3}$/.test(digits)) return "#" + digits.replace(/./g, d => d + d)
+        return /^[0-9a-f]{6}$/.test(digits) ? "#" + digits : ""
     }
 
     // the look in use by name, a saved one first; none of them once something was tuned since
@@ -78,159 +104,82 @@ CardColumns {
             ]
             onChosen: (v) => ShellSettings.neutralTheme = (v === "neutral")
         }
-        CollapsibleSection {
-            expanded: ShellSettings.neutralTheme
-            symmetric: true
-
-            SwatchPickerRow {
-                id: _accentPicker
-                label: "Accent"
-                description: "Marks what is on or chosen; Auto follows the wallpaper"
-                searchKey: "neutralAccentAuto"
-                tintedReadout: true
-                options: _options
-                colors: _options.map(o => o.auto ? Theme.wallpaperAccent : o.custom ? _accentPicker._curColor : o.color)
-                activeIndex: _customOpen ? _customIndex : _presetIndex
-
-                // the palette's working point: presets hold L* 70.8 and use C* 20-36
-                readonly property real _accentL: 70.8
-                readonly property real _accentCMax: 38
-                function _accentForCh(hue01, c01): string {
-                    const c = Theme.lchColor(_accentPicker._accentL,
-                        c01 * _accentPicker._accentCMax, hue01 * 360)
-                    return "#" + root._hex2(c.r) + root._hex2(c.g) + root._hex2(c.b)
-                }
-                readonly property color _curColor: ShellSettings.neutralAccentAuto
-                    ? Theme.wallpaperAccent : ShellSettings.neutralAccent
-
-                // the strips own hue and intensity; the stored hex is only their output.
-                // reading both back out of one 8-bit colour made each axis inherit the
-                // other's rounding, and the untouched thumb animated that drift
-                property real _hueMemo: 0
-                property real _satMemo: 0
-                property bool _stripWrite: false
-                // an 8-bit near-grey carries no hue: below this the recovered angle is noise
-                readonly property real _hueFloorC: 3.0
-
-                function _syncFromColor(): void {
-                    // read the colour at the point of use; a second derived binding can still hold the previous value when _curColor's change handler runs
-                    const l = Theme.lchOf(_accentPicker._curColor)
-                    if (l.C >= _accentPicker._hueFloorC) _accentPicker._hueMemo = l.h / 360
-                    _accentPicker._satMemo = Math.min(1, l.C / _accentPicker._accentCMax)
-                }
-                function _writeStrips(hue01: real, sat01: real): void {
-                    _accentPicker._hueMemo = hue01
-                    _accentPicker._satMemo = sat01
-                    _accentPicker._stripWrite = true
-                    try {
-                        ShellSettings.batch(() => {
-                            ShellSettings.neutralAccentAuto = false
-                            ShellSettings.neutralAccent = _accentPicker._accentForCh(hue01, sat01)
-                        }, false)
-                    } finally {
-                        _accentPicker._stripWrite = false
+        SwatchPickerRow {
+            id: _accent
+            label: "Accent"
+            description: "Marks what is on or chosen"
+            searchKey: "neutralAccentAuto"
+            key: "matugenAccentRole"
+            tintedReadout: true
+            // the wallpaper's three, and beside the neutral theme the built-in ones and one of your own
+            readonly property var _roles: ["primary", "secondary", "tertiary"]
+            readonly property var _presets: ShellSettings.neutralTheme ? Theme.neutralAccentPresets : []
+            readonly property int _customIndex: ShellSettings.neutralTheme ? _roles.length + _presets.length : -1
+            options: _roles.map((role, i) => ({ name: "Wallpaper " + (i + 1), mark: i === 0 ? "󰸉" : "" }))
+                .concat(_presets.map((o, i) => ({ name: o.name, group: i === 0 })))
+                .concat(ShellSettings.neutralTheme ? [{ name: "Custom", group: true, spectrum: true }] : [])
+            colors: [MatugenTheme.accent, MatugenTheme.success, MatugenTheme.warning].map(c => Theme.sourcedAccent(c))
+                .concat(_presets.map(o => o.color)).concat([root._ownAccent])
+            readonly property int _presetIndex: _presets.findIndex(o => o.color.toLowerCase() === String(ShellSettings.neutralAccent).toLowerCase())
+            // the last dot keeps its sliders open while its colour is still a preset's
+            property bool _customPinned: false
+            readonly property bool _customOpen: !root._usesPalette && (_customPinned || _presetIndex < 0)
+            activeIndex: root._usesPalette ? _roles.indexOf(ShellSettings.matugenAccentRole)
+                : _customOpen ? _customIndex : _roles.length + _presetIndex
+            // a preset reads by name; a colour of your own has none, so it says what it is
+            activeName: _customOpen ? String(ShellSettings.neutralAccent).toUpperCase() : ""
+            onPicked: i => {
+                _customPinned = i === _customIndex
+                ShellSettings.batch(() => {
+                    if (i < _roles.length) {
+                        ShellSettings.matugenAccentRole = _roles[i]
+                        if (ShellSettings.neutralTheme) ShellSettings.neutralAccentAuto = true
+                        return
                     }
-                }
-                on_CurColorChanged: if (!_stripWrite) _syncFromColor()
-                Component.onCompleted: _syncFromColor()
-
-                readonly property real _curHue: _hueMemo
-                readonly property real _curSat: _satMemo
-
-                readonly property var _options:
-                    [{ auto: true, custom: false, color: "", name: "Auto" }]
-                    .concat(Theme.neutralAccentPresets.map(o => ({
-                        auto: false, custom: false,
-                        color: o.color, name: o.name
-                    })))
-                    .concat([{ auto: false, custom: true, color: "", name: "Custom", spectrum: true }])
-                // a preset reads by name; a custom colour has none, so it says what it is
-                activeName: _customOpen ? String(ShellSettings.neutralAccent).toUpperCase() : ""
-                readonly property int _customIndex: Theme.neutralAccentPresets.length + 1
-                readonly property int _presetIndex: {
-                    if (ShellSettings.neutralAccentAuto) return 0
-                    const current = String(ShellSettings.neutralAccent).toLowerCase()
-                    const at = Theme.neutralAccentPresets.findIndex(o => o.color.toLowerCase() === current)
-                    return at < 0 ? -1 : at + 1
-                }
-                // tapping Custom keeps the strips open even while the colour still equals a preset
-                property bool _customPinned: false
-                readonly property bool _customOpen: !ShellSettings.neutralAccentAuto
-                    && (_customPinned || _presetIndex < 0)
-                onPicked: (i) => {
-                    const opt = _options[i]
-                    _customPinned = opt.custom
-                    ShellSettings.batch(() => {
-                        if (opt.auto) {
-                            ShellSettings.neutralAccentAuto = true
-                            return
-                        }
-                        // custom opens on the colour already stored, or from Auto on the wallpaper's own, the one
-                        // in view; only a preset overwrites it
-                        if (opt.custom && ShellSettings.neutralAccentAuto)
-                            ShellSettings.neutralAccent = String(Theme.wallpaperAccent)
-                        ShellSettings.neutralAccentAuto = false
-                        if (!opt.custom) ShellSettings.neutralAccent = opt.color
-                    })
-                }
+                    // it opens on the colour in view: the one stored, or the wallpaper's own
+                    if (i !== _customIndex) ShellSettings.neutralAccent = _presets[i - _roles.length].color
+                    else if (ShellSettings.neutralAccentAuto) ShellSettings.neutralAccent = String(Theme.wallpaperAccent)
+                    ShellSettings.neutralAccentAuto = false
+                })
             }
-            CollapsibleSection {
-                expanded: _accentPicker._customOpen
-
-                Item {
-                    readonly property bool suppressDividerAbove: true
-                    width: parent.width
-                    height: _mixCaption.height + 6 + _mixField.height + 16
-
-                    ShellText {
-                        id: _mixCaption
-                        x: Metrics.amplePad
-                        text: "Hue " + Math.round(_accentPicker._curHue * 360) % 360 + "°"
-                        color: _mixField.dragging ? Theme.accentInk : Theme.menuTextDetail
-                        ColorFade on color {}
-                        font.pixelSize: Settings.fontAmpleDetail
-                    }
-                    ShellText {
-                        anchors.right: _mixField.right
-                        text: "Intensity " + Math.round(_accentPicker._curSat * 100) + "%"
-                        color: _mixCaption.color
-                        font.pixelSize: _mixCaption.font.pixelSize
-                    }
-                    AccentField {
-                        id: _mixField
-                        x: Metrics.amplePad
-                        y: _mixCaption.height + 6
-                        width: parent.width - 2 * x
-                        hue: _accentPicker._curHue
-                        intensity: _accentPicker._curSat
-                        lightness: _accentPicker._accentL
-                        maxChroma: _accentPicker._accentCMax
-                        thumbColor: _accentPicker._curColor
-                        onPicked: (hue, intensity) => _accentPicker._writeStrips(hue, intensity)
-                    }
+        }
+        CollapsibleSection {
+            expanded: _accent._customOpen
+            SliderRow {
+                label: "Hue"
+                min: 0; max: 359; step: 3
+                value: root._hue
+                displayValue: Math.round(root._hue) % 360 + "°"
+                paint: at => Theme.lchColor(root._mixL, root._mixC, at * 359)
+                knobColor: root._ownAccent
+                onChanged: value => root._mix(value, root._intensity)
+            }
+            SliderRow {
+                label: "Intensity"
+                min: 0; max: 1; step: 0.02
+                value: root._intensity
+                paint: at => Theme.lchColor(root._mixL, at * root._mixC, root._hue)
+                knobColor: root._ownAccent
+                onChanged: value => root._mix(root._hue, value)
+            }
+            FieldRow {
+                label: "Color code"
+                description: "Type or paste one, such as #8DB2D0, and press Enter"
+                value: String(ShellSettings.neutralAccent).toUpperCase()
+                maximumLength: 9
+                onSubmitted: text => {
+                    const code = root._codeOf(text)
+                    if (code.length > 0) ShellSettings.neutralAccent = code
+                    revert()
                 }
             }
         }
-
         CollapsibleSection {
             expanded: root._usesPalette
-            symmetric: true
-
-            SwatchPickerRow {
-                label: "Accent from wallpaper"
-                description: "Which of the wallpaper's three main colors to use"
-                searchKey: "matugenAccentRole"
-                options: [
-                    { value: "primary",   name: "Primary"   },
-                    { value: "secondary", name: "Secondary" },
-                    { value: "tertiary",  name: "Tertiary"  }
-                ]
-                colors: [Theme.sourcedAccent(MatugenTheme.accent),
-                         Theme.sourcedAccent(MatugenTheme.success),
-                         Theme.sourcedAccent(MatugenTheme.warning)]
-                activeIndex: options.findIndex(o => o.value === ShellSettings.matugenAccentRole)
-                tintedReadout: true
-                onPicked: (i) => ShellSettings.matugenAccentRole = options[i].value
+            ToggleRow {
+                label: "Adjust accent brightness"
+                key: "matugenAccentBalance"
+                description: "Makes the wallpaper's accent as bright as the built-in ones"
             }
         }
 
@@ -278,18 +227,6 @@ CardColumns {
             label: "Colored bar icons"
             key: "barAccentPills"
             description: "Icons on the bar use the accent color; warnings keep their own"
-        }
-        CollapsibleSection {
-            expanded: root._usesPalette
-            MoreRows {
-                title: "More color options"
-                description: "How bright the wallpaper's accent is"
-                ToggleRow {
-                    label: "Adjust accent brightness"
-                    key: "matugenAccentBalance"
-                    description: "Makes the wallpaper's accent as bright as the built-in ones"
-                }
-            }
         }
     }
 

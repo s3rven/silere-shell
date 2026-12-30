@@ -32,7 +32,6 @@ ToggleRow       1.0 ToggleRow.qml
 ToggleSwitch    1.0 ToggleSwitch.qml
 
 # colour and content controls
-AccentField     1.0 AccentField.qml
 MediaButton     1.0 MediaButton.qml
 SwatchPickerRow 1.0 SwatchPickerRow.qml
 SwatchRow       1.0 SwatchRow.qml
@@ -50,6 +49,7 @@ SectionLabel    1.0 SectionLabel.qml
 internal AccentSwatch AccentSwatch.qml
 internal HiddenNetworkRow HiddenNetworkRow.qml
 internal MenuRow MenuRow.qml
+internal PaintedRail PaintedRail.qml
 internal RowDividers RowDividers.qml
 internal SliderCore SliderCore.qml
 internal SliderHandle SliderHandle.qml

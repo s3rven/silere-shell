@@ -95,7 +95,6 @@ LogicProbe {
         ConfirmButton { label: "Probe confirm"; onConfirmed: root._confirmActions++ }
     }
 
-    Component { id: accentFieldFactory; AccentField {} }
     Component { id: sliderRowFactory; SliderRow { width: 320; label: "Probe slider"; glyph: "󰕰" } }
 
     Component {
@@ -2699,24 +2698,6 @@ LogicProbe {
             "a slider icon that is still loading shows no glyph in its place")
         iconSlider.destroy()
 
-        const field = accentFieldFactory.createObject(barFixtureHost, { width: 360, height: 100, hue: 0.5, intensity: 0.5 })
-        let picks = []
-        field.picked.connect((h, i) => picks.push([h, i]))
-        root._check(near(field._hueAt(90), 0.25) && near(field._hueAt(999), 359 / 360) && field._hueAt(-5) === 0
-                && near(field._intensityAt(0), 1) && near(field._intensityAt(75), 0.25) && field._intensityAt(500) === 0,
-            "the accent field reads hue across and intensity up, and stops at its edges")
-        field.hue = 359 / 360
-        field._step(1, 0)
-        field.hue = 0.5; field.intensity = 1
-        field._step(0, 1)
-        root._check(picks.length === 2 && near(picks[0][0], 0) && near(picks[1][1], 1) && near(picks[1][0], 0.5),
-            "the accent field's arrows wrap the hue past 359° and hold intensity at full")
-        field.enabled = false
-        picks = []
-        field._step(1, 0)
-        field.Accessible.increaseAction()
-        root._check(picks.length === 0 && !field.Accessible.focusable, "a disabled accent field takes no steps")
-        field.destroy()
     }
 
     function _checksUpdatesSysInfoAndGestures(): void {

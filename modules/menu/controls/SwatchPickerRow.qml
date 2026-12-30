@@ -11,6 +11,8 @@ Item {
     // one sentence under the name of a large row
     property string description: ""
     property string searchKey: ""
+    // a second setting it holds, for a search that names that one
+    property string key: ""
     readonly property int _pad: Metrics.amplePad
     readonly property int _padRight: Metrics.amplePad
     readonly property bool _described: root.description.length > 0
@@ -30,7 +32,7 @@ Item {
     readonly property real _inlineNeededW: root._pad
         + (root.glyph.length > 0 ? 28 : 0)
         + Math.max(Math.ceil(_label.implicitWidth), root._described ? Math.min(200, Math.ceil(_desc.implicitWidth)) : 0)
-        + 8 + Math.min(84, Math.ceil(_readout.implicitWidth))
+        + 8 + Math.min(100, Math.ceil(_readout.implicitWidth))
         + 10 + _sr.implicitWidth + root._padRight
     readonly property bool _stacked: root.width > 0
         && root._inlineNeededW > root.width
@@ -95,7 +97,7 @@ Item {
         anchors.right: root._stacked ? parent.right : _sr.left
         anchors.rightMargin: root._stacked ? root._padRight : 10
         anchors.verticalCenter: !root._stacked ? _sr.verticalCenter : _glyph.verticalCenter
-        width: Math.min(84, implicitWidth)
+        width: Math.min(100, implicitWidth)
         horizontalAlignment: Text.AlignRight
         text:           root._shownName
         elide:          Text.ElideRight
@@ -109,6 +111,7 @@ Item {
     SwatchRow {
         id: _sr
         accessiblePrefix: root.label
+        room: root.width - root._pad * 2 + edgePadding * 2
         anchors.right: parent.right
         // the chips end where the other rows' controls do, their ring's room past it
         anchors.rightMargin: root._padRight - edgePadding

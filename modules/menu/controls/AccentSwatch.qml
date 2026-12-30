@@ -17,9 +17,11 @@ Item {
     signal hoverChanged(string name, bool hovered)
 
     readonly property bool _canActivate: root.enabled && root.visible
+    // once chosen it stands in the colour that was mixed
+    readonly property bool _rainbow: root.spectrum && !root.active
     function _activate(): void { if (root._canActivate) root.picked() }
 
-    implicitWidth: 26
+    implicitWidth: 28
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
@@ -53,9 +55,9 @@ Item {
         // whole device pixels at a snapped position: on a 26px pitch every other chip sat on a half pixel at 1.25 with one soft side
         anchors.centerIn: parent
         anchors.alignWhenCentered: false
-        width: Metrics.devicePx(22, _dpr); height: width; radius: width / 2
+        width: Metrics.devicePx(24, _dpr); height: width; radius: width / 2
         antialiasing: true
-        color: root.spectrum ? "transparent" : root.chipColor
+        color: root._rainbow ? "transparent" : root.chipColor
         // the auto chip and the wallpaper's bases change with the wallpaper while the shell around them fades
         ColorFade on color { rawSource: true }
         readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
@@ -69,10 +71,19 @@ Item {
             PixelSnap { item: _chip; dpr: _chip._dpr }
         ]
 
+        ShellText {
+            anchors.centerIn: parent
+            visible: root.active || root.spectrum
+            text: root.active ? "󰄬" : "󰐕"
+            color: Theme.readableText(Theme.background, root.chipColor, 4.5)
+            font.pixelSize: Settings.fontAmple
+            z: 1
+        }
+
         // only the custom chip pays for a canvas; the presets stay a flat fill
         Loader {
             anchors.fill: parent
-            active: root.spectrum
+            active: root._rainbow
             sourceComponent: Canvas {
                 onPaint: {
                     const ctx = getContext("2d")

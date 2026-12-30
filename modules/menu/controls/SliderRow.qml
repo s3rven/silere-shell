@@ -26,6 +26,9 @@ MenuRow {
     // a level people reach for, such as a display's brightness, keeps the whole width for its track
     property bool   fullWidth: false
     readonly property real shownValue: _track.shownValue
+    // a slider that picks a colour, as SliderTrack takes it
+    property alias  paint:        _track.paint
+    property alias  knobColor:    _track.knobColor
     property color  glyphColor:   Theme.withAlpha(Theme.subtext, 0.85)
 
     rowHovered:     _rowHover.hovered
@@ -152,11 +155,11 @@ MenuRow {
         min:   root.min
         max:   root.max
         step:  root.step
+        // a drag catches at the setting's default, so the way back is easy to find
+        detent: root.key.length > 0 ? Number(ShellSettings.defaultFor(root.key)) : NaN
         commitOnRelease: root.commitOnRelease
         interactionKey: root.interactionKey
         wheelKey: "slider:" + root.label
-        // a drag catches at the setting's default, so the way back is easy to find
-        detent: root.key.length > 0 ? Number(ShellSettings.defaultFor(root.key)) : NaN
         wheelNeedsRest: true
         onChanged: value => root.changed(value)
     }

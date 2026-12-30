@@ -3072,34 +3072,60 @@ LogicProbe {
             "an anchorless quick actions open falls back to the published anchor x")
     }
 
-    // the accent stands in a row like its neighbours, whole at any width Settings has, and its field opens under it
+    // one row holds every accent: the wallpaper's three, and beside the neutral theme the built-in ones and one of your own
     function _checkAccentRow(): void {
-        const keys = ["neutralTheme", "neutralAccentAuto", "neutralAccent", "reduceMotion"]
+        const keys = ["neutralTheme", "neutralAccentAuto", "neutralAccent", "matugenAccentRole", "reduceMotion"]
         const saved = keys.map(key => ShellSettings[key])
         ShellSettings.reduceMotion = true
         ShellSettings.neutralTheme = true
         ShellSettings.neutralAccentAuto = true
+        ShellSettings.matugenAccentRole = "primary"
         const component = Qt.createComponent("modules/menu/settings/SettingsThemeSection.qml")
         const section = component.status === Component.Ready ? component.createObject(root, { width: 864 }) : null
         const row = root._findTrayNode(section, item => item._customPinned !== undefined)
         const swatches = root._findTrayNode(section, item => typeof item.colorAt === "function" && item.accessiblePrefix === "Accent")
-        const field = root._findTrayNode(section, item => item.maxChroma !== undefined)
-        root._check(row !== null && swatches !== null && field !== null, "the Theme page has its accent row")
-        if (row && swatches && field) {
+        const named = label => root._findTrayNode(section, item => item.label === label)
+        const hue = named("Hue"), intensity = named("Intensity"), code = named("Color code")
+        root._check(row && swatches && hue && intensity && code, "the Theme page has its accent row")
+        if (row && swatches && hue && intensity && code) {
             const whole = [864, 474].map(width => {
                 section.width = width
-                return swatches.width >= row.options.length * 26 && swatches.mapToItem(row, 0, 0).x >= 0
+                return swatches.width >= row.options.length * 28 && swatches.mapToItem(row, 0, 0).x >= 0
                     && swatches.mapToItem(row, swatches.width, 0).x <= row.width
             })
-            const closed = !row._customOpen && field.parent.parent.parent.height === 0 && row._shownName === "Auto"
+            const fold = hue.parent.parent
+            const closed = row.activeIndex === 0 && !row._customOpen && fold.height === 0 && row._shownName === "Wallpaper 1"
+            row.picked(2)
+            const role = ShellSettings.neutralAccentAuto && ShellSettings.matugenAccentRole === "tertiary" && row.activeIndex === 2
             row.picked(row._customIndex)
-            const opened = row._customOpen && !ShellSettings.neutralAccentAuto && field.parent.parent.parent.height > field.height
-                && row._shownName === String(ShellSettings.neutralAccent).toUpperCase()
-            row.picked(3)
-            root._check(whole.every(fits => fits) && closed && opened && !row._customOpen && row.activeIndex === 3
-                    && row._shownName === Theme.neutralAccentPresets[2].name,
-                "every accent is in view at any width, a custom one opens its field and says its code, and a preset its name: "
-                    + JSON.stringify([whole, closed, opened, row.activeIndex, row._shownName]))
+            const opened = row._customOpen && !ShellSettings.neutralAccentAuto && fold.height > hue.height
+                && row._shownName === String(ShellSettings.neutralAccent).toUpperCase() && code.value === row._shownName
+            row.picked(5)
+            root._check(whole.every(fits => fits) && closed && role && opened && !row._customOpen && row.activeIndex === 5
+                    && row._shownName === Theme.neutralAccentPresets[2].name && ShellSettings.matugenAccentRole === "tertiary",
+                "every accent is in one row, in view at any width: the wallpaper's, a preset by its name, and a custom one that opens its sliders and says its code: "
+                    + JSON.stringify([whole, closed, role, opened, row.activeIndex, row._shownName]))
+
+            hue.changed(210)
+            intensity.changed(0)
+            const grey = Theme.lchOf(ShellSettings.neutralAccent)
+            const keptHue = section._hue === 210 && grey.C < 1
+            intensity.changed(1)
+            const mixed = Theme.lchOf(ShellSettings.neutralAccent)
+            root._check(keptHue && Math.abs(mixed.h - 210) < 2 && Math.abs(mixed.C - 38) < 1.5 && row._customOpen,
+                "the sliders mix an accent, and a hue comes back from an intensity of zero")
+
+            code.submitted("  52B8E8 ")
+            const typed = ShellSettings.neutralAccent === "#52b8e8" && Math.abs(section._hue - Theme.lchOf("#52b8e8").h) < 0.5
+            code.submitted("#fa3")
+            const brief = ShellSettings.neutralAccent === "#ffaa33"
+            for (const wrong of ["", "blue", "#12345", "#12345g", "#11223344"]) code.submitted(wrong)
+            root._check(typed && brief && ShellSettings.neutralAccent === "#ffaa33" && code.value === "#FFAA33",
+                "a colour code is taken with or without its hash, moves the sliders, and anything else changes nothing")
+
+            ShellSettings.neutralTheme = false
+            root._check(row.options.length === 3 && row.activeIndex === 2 && !row._customOpen,
+                "a theme from the wallpaper offers the wallpaper's own accents only")
         }
         if (section) section.destroy()
         component.destroy()

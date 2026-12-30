@@ -21,6 +21,10 @@ SliderCore {
     property real thumbHeight: root.railHeight + 10
     property real railHeight: 10
     property real gap: 4
+    // for a slider that picks a colour: what stands at each place of the rail, from 0 to 1. The rail is painted with it
+    // from end to end, and the handle is a knob of the colour picked
+    property var paint: null
+    property color knobColor: Theme.accent
 
     property color trackColor: Theme.blend(Theme.menuTrack, Theme.text, root.hovered || root.dragging ? 0.10 : 0)
     readonly property color _fillColor: root.muted
@@ -45,11 +49,11 @@ SliderCore {
     readonly property real _fillEnd: Metrics.devicePx(root.at - root._reach, root.dpr)
     readonly property real _restStart: Metrics.devicePx(root.at + root._reach, root.dpr)
 
-    endInset: root.showThumb ? root.thumbWidth / 2 : 0
+    endInset: root.paint ? 10 : root.showThumb ? root.thumbWidth / 2 : 0
     implicitHeight: Math.max(root._railH, root._thumbH)
 
     readonly property int _stopCount: {
-        if (root.wavy || !(root.step > 0) || !(root.max > root.min)) return 0
+        if (root.wavy || root.paint || !(root.step > 0) || !(root.max > root.min)) return 0
         const n = (root.max - root.min) / root.step
         return n <= 12 ? Math.max(0, Math.ceil(n - 0.000001) - 1) : 0
     }
@@ -62,7 +66,7 @@ SliderCore {
         width: Math.max(0, to - from)
         height: Math.min(root._railH, root._railRadius > root._cutRadius ? Metrics.devicePx(width * 2, root.dpr) : root._railH)
         y: root._railY + Metrics.devicePx((root._railH - height) / 2, root.dpr)
-        visible: !root.wavy && width > 0
+        visible: !root.wavy && !root.paint && width > 0
         antialiasing: true
         ColorFade on color { gate: root.animate }
     }
@@ -130,7 +134,7 @@ SliderCore {
     Stop {
         value: root.max
         _at: root.trackEnd - root._railH / 2
-        visible: _clear && root.showThumb && !root.wavy
+        visible: _clear && root.showThumb && !root.wavy && !root.paint
     }
     Loader {
         active: isFinite(root.detent) && root._stopCount === 0 && !root.wavy && root.held > 0
@@ -142,7 +146,7 @@ SliderCore {
         id: _handle
         // held, it is squeezed: narrower and a little taller
         readonly property real _taller: Metrics.devicePx(root.held, root.dpr)
-        visible: root.showThumb
+        visible: root.showThumb && !root.paint
         width: Metrics.devicePx(root.thumbWidth * (1 - 0.5 * root.held), root.dpr)
         height: root._thumbH + _handle._taller * 2
         x: Metrics.devicePx(root.at - width / 2, root.dpr)
@@ -151,6 +155,12 @@ SliderCore {
         antialiasing: true
         color: root._handleColor
         ColorFade on color { gate: root.animate }
+    }
+
+    Loader {
+        active: !!root.paint
+        anchors.fill: parent
+        sourceComponent: PaintedRail { track: root; paint: root.paint; knobColor: root.knobColor }
     }
 
     Loader {
