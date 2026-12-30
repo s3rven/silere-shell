@@ -85,7 +85,8 @@ Rectangle {
         _trackH * Math.min(1, list.height / Math.max(1, list.contentHeight))))
     radius: 1
     antialiasing: true
-    color: Theme.accent
+    color: root.dragging || _mouse.containsMouse ? Theme.accent : Theme.text
+    ColorFade on color {}
     opacity: (visible ? (root.dragging || _mouse.containsMouse ? 1
         : list.moving ? movingOpacity : idleOpacity) : 0) * root.fadeMultiplier
     visible: _settle.ready
