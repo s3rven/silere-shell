@@ -46,14 +46,18 @@ Pill {
         if (root._showPhysicalLink || !Network.hasVpn) parts.push(root._physicalWithSignal)
         return root._join(parts)
     }
-    readonly property string _detailText: {
+    readonly property string _detailText: root._details(true)
+    // beside a side bar the link is the card's heading
+    sideName: Network.connected && !Network.hasVpn ? root._physical : ""
+    sideDetail: root._details(root.sideName.length === 0)
+    function _details(named: bool): string {
         if (!Network.connected) return root._radioOff ? "Wi-Fi off" : "Disconnected"
 
         const signal = root._showPhysicalLink || !Network.hasVpn ? root._signal : ""
         const parts = [root._join([Network.connectivityText, signal], ", ")]
         if (Network.hasVpn) parts.push(root._vpnText)
         if (root._showPhysicalLink) parts.push(root._linkSummary)
-        else if (!Network.hasVpn) parts.push(root._physical)
+        else if (!Network.hasVpn && named) parts.push(root._physical)
         if (Network.trafficActive) parts.push(Network.trafficLabel)
         return root._join(parts)
     }

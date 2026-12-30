@@ -71,8 +71,11 @@ Item {
     readonly property bool expanded: root.hoverEnabled && hoverActive
     // the reading shows at rest unless values wait for a hover; a function, as a derived property fed a text binding a stale frame
     function valueShown(): bool { return !ShellSettings.valuesOnHover || root.expanded }
-    // what a side bar shows beside the pill while it is hovered
+    // the card a side bar shows beside the pill while it is hovered: its name, "" for the widget's own, and a line under
+    // it; or a row for each of several readings, { glyph, name, value, color }
+    property string sideName: ""
     property string sideDetail: root.text
+    property var sideRows: []
     // down a side bar a reading short enough for the bar's width stands under the glyph, where a top bar's stands
     // beside it; a longer one shows only beside the bar while hovered
     readonly property bool sideValueShown: Metrics.barVertical && root.sideValueText.length > 0

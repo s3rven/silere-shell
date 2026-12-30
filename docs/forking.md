@@ -89,8 +89,9 @@ A new bar widget goes in four places, five if it can be hidden:
    exposing `show`, and `BarZone` reads that.
 2. its line in `modules/bar/widgets/qmldir`
 3. a `Component` in `modules/bar/BarContent.qml`, added to `_widgetComponents` under the key you want, and the same
-   in `modules/bar/SideBar.qml` for a bar on the left or right. A `Pill` draws its glyph alone there and shows
-   `sideDetail` beside the bar on hover; a widget with no narrow form sets `horizontalOnly: true` in the next step
+   in `modules/bar/SideBar.qml` for a bar on the left or right. A `Pill` draws its glyph there, a short reading under
+   it, and on hover a card with its label or `sideName` over `sideDetail`; a widget with no narrow form sets
+   `horizontalOnly: true` in the next step
 4. an entry under that key in `barWidgetMeta` in `services/ShellSettings.qml`: glyph, label, group, the `zone` it
    ships in, and the `setting` that hides it (an empty string means it cannot be hidden)
 5. that `setting` as a property with a `schema` entry whose `sec:` names the `widgets` page, if it can be hidden

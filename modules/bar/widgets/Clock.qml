@@ -322,6 +322,8 @@ Item {
     }
 
     // the recording timer, date and weather need more room than the stacked clock has
+    readonly property string sideName: Capture.recording ? "Recording " + Capture.elapsedText
+        : DateTime.cachedWeekday + ", " + DateTime.cachedMonthDay
     readonly property string sideDetail: {
         const parts = [Capture.recording ? "Recording " + Capture.elapsedText + " · Click the red dot to stop"
             : DateTime.cachedWeekday + " " + DateTime.cachedMonthDay]

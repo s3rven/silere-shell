@@ -29,6 +29,7 @@ Column {
     // the widget under the pointer and its slot, for the details shown beside the bar
     property Item hoveredSlot: null
     property Item hoveredItem: null
+    property string hoveredKey: ""
 
     // as in a top bar's zone, the pointer anywhere over the zone holds open the widget it last settled on: that is
     // what unfolds a folded tray, and a detail closing never slides the next widget out from under the pointer
@@ -74,6 +75,7 @@ Column {
                         if (hovered) {
                             zone.hoveredSlot = _cell
                             zone.hoveredItem = _loader.item
+                            zone.hoveredKey = _slot.modelData
                             _claim.restart()
                         } else {
                             _claim.stop()

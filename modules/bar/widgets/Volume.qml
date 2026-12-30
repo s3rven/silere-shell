@@ -37,6 +37,8 @@ Pill {
     text: !Audio.ready || !valueShown() ? ""
         : (expanded && Audio.muted ? "Muted" : root._level)
             + (expanded && root._outputLow ? " · " + root._outputNote : "")
+    sideDetail: !Audio.ready ? "" : [Audio.muted ? "Muted" : root._level, root._outputNote, Audio.sinkName]
+        .filter(part => part.length > 0).join(" · ")
     maxTextWidth: Math.round((compact ? 150 : 260) * Metrics.typeGain)
     levelValue: Audio.ready ? Audio.uiVolume : -1
     levelColor: Audio.muted ? Theme.barSubtext : Theme.barAccentMark

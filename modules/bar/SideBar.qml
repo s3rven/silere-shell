@@ -231,14 +231,6 @@ PanelWindow {
     readonly property Item _hoverItem: _top.hoveredItem ?? _middle.hoveredItem ?? _end.hoveredItem
     readonly property Item _detailItem: bar._hoverItem?.sideDetailItem ?? null
     on_DetailItemChanged: if (bar._detailItem) bar._placeDetail()
-    readonly property string _detail: {
-        const it = bar._hoverItem
-        if (!it) return ""
-        const d = it.sideDetail ?? it.text
-        // a reading already standing under the glyph needs no label repeating it
-        if (typeof d !== "string" || (it.sideValueShown === true && d === it.sideValueText)) return ""
-        return d.trim()
-    }
     property bool _dwelled: false
     on_HoverSlotChanged: {
         if (bar._hoverSlot) {
@@ -253,7 +245,7 @@ PanelWindow {
     function _placeDetail(): void {
         const it = bar._detailItem ?? bar._hoverSlot
         // the centre survives the tray's quarter turn
-        if (it) _flyout.slotY = it.mapToItem(surface, it.width / 2, it.height / 2).y + surface.y - _flyout.height / 2
+        if (it) _flyout.slotY = it.mapToItem(surface, it.width / 2, it.height / 2).y + surface.y
     }
     // as long as a pill takes to reveal its reading on a top bar
     Timer {
@@ -264,44 +256,23 @@ PanelWindow {
             bar._dwelled = true
         }
     }
-    readonly property bool _detailShown: bar._dwelled && bar._detail.length > 0 && !bar.concealed
+    readonly property bool _detailShown: bar._dwelled && _flyout.filled && !bar.concealed
         && !OverlayCoordinator.anyOpen
 
-    Item {
+    SideFlyout {
         id: _flyout
         property real slotY: 0
         readonly property int gap: 8
-        readonly property int textPadding: 20
-        width: Math.min(Math.ceil(_label.implicitWidth) + textPadding, bar.detailRoom - gap)
-        height: Metrics.barRowHeight
+        widget: bar._hoverItem
+        fallbackName: ShellSettings.barWidgetMeta[(_top.hoveredSlot ? _top : _middle.hoveredSlot ? _middle : _end).hoveredKey]?.label ?? ""
+        shown: bar._detailShown
+        maximumWidth: bar.detailRoom - gap
         x: bar.onRight ? surface.x - gap - width : surface.x + surface.width + gap
-        y: Math.round(_flyout.slotY)
-        opacity: bar._detailShown ? 1 : 0
-        visible: opacity > 0.001
-        MotionBehavior on opacity { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+        // centred on its widget, and whole on the screen
+        y: Math.round(Math.max(gap, Math.min(bar.height - height - gap, _flyout.slotY - height / 2)))
         MotionBehavior on y {
             gate: _flyout.opacity > 0.5
             NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Metrics.hoverRadiusFor(height)
-            antialiasing: true
-            color: Theme.popup
-        }
-        OutlineBorder {
-            radius: Metrics.hoverRadiusFor(_flyout.height)
-            outlineColor: Theme.outline
-        }
-        ShellText {
-            id: _label
-            anchors.centerIn: parent
-            width: _flyout.width - _flyout.textPadding
-            elide: Text.ElideRight
-            text: bar._detail
-            color: Theme.text
-            font.pixelSize: Settings.fontLabel
         }
     }
 
