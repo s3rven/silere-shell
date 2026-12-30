@@ -73,6 +73,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Notifications slide in and out whole, and a swiped one keeps the speed of your hand.
+- Menu pages no longer overlap or leave an empty panel as they change.
 - Home has a new layout: the time, the day and the weather on top, large volume and brightness bars, bigger rows, and a player
   lit by its cover. A list opens in the other column and nothing moves.
 - On Home, clicking a row's name opens its list; only the switch turns it on or off.
