@@ -192,7 +192,7 @@ CardColumns {
             glyph: "󰋽"
             title: "Release notes"
             status: root._showPending ? ShellUpdate.targetLabel : ShellUpdate.installedNotesTag + ", installed"
-            valueText: String(root._notes.length)
+            valueText: root._notes.length + (root._notes.length === 1 ? " change" : " changes")
             visible: root._releaseNotesAvailable
             expandable: true
             expanded: root._notesExpanded
