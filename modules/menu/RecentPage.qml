@@ -649,8 +649,8 @@ PageShell {
                     visible: !root.searching || root.filter.length === 0
                     text: root.searching ? "Try different search terms"
                         : root.filter.length > 0 ? "No notifications from this app"
-                        : Notifications.activeCount === 1 ? "The one on screen moves here when it closes"
-                        : Notifications.activeCount > 1 ? "The " + Notifications.activeCount + " on screen move here when they close"
+                        : Notifications.activeCount === 1 ? "The one still open moves here when it closes"
+                        : Notifications.activeCount > 1 ? "The " + Notifications.activeCount + " still open move here when they close"
                         : NotifWatch.conflict.length > 0 ? NotifWatch.conflict + " receives notifications instead; silere doctor shows how to stop it"
                         : "New notifications will appear here"
                     color: Theme.menuTextDetail
