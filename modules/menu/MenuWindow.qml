@@ -208,8 +208,8 @@ FittedPopupWindow {
         property bool _mediaRetained:   false
         property bool _settingsNavRetained: false
         // the nav floors the settings panel and is unloaded with the page, so it stands in at its closing height too
-        readonly property real _settingsNavH: _compactSettingsNav ? 0 : rail.settingsNavHeight > 0 ? rail.settingsNavHeight
-            : MenuState.settingsClosedSection === MenuState.settingsSection ? MenuState.settingsNavClosedHeight : 0
+        readonly property real _settingsNavH: _compactSettingsNav ? 0
+            : rail.settingsNavHeight > 0 ? rail.settingsNavHeight : MenuState.settingsNavClosedHeight
 
         Component.onCompleted: {
             if (activeTab !== 0) _loadedDeferred = true
@@ -460,11 +460,7 @@ FittedPopupWindow {
                     }
                 } else {
                     rail.stopWarmDelays()
-                    if (settingsLoader.item?.contentReady === true) {
-                        MenuState.settingsClosedHeight = settingsLoader.item.implicitHeight
-                        MenuState.settingsClosedSection = MenuState.settingsSection
-                        MenuState.settingsNavClosedHeight = rail.settingsNavHeight
-                    }
+                    if (rail.settingsNavHeight > 0) MenuState.settingsNavClosedHeight = rail.settingsNavHeight
                     if (recentLoader.item?.contentReady === true)
                         MenuState.recentClosedHeight = recentLoader.item.implicitHeight
                     _closedUnload.restart()
@@ -651,18 +647,11 @@ FittedPopupWindow {
                 color: Theme.menuPane
             }
 
-            // settings stops here, as history stops at its viewport: a long page scrolls inside it instead of
-            // stretching the panel to the screen edge. Tall enough for the widget list
-            readonly property int _settingsMaxH: Math.max(panel._settingsNavH + 16,
-                Metrics.rowHeightFor(720))
-            readonly property real _fitH: {
-                const contentH = panel.pageTopInset + tabContent.height
-                    + panel.pageBottomInset
-                const navH = panel.activeTab === 1
-                    ? panel._settingsNavH + 16 : 0
-                return Math.max(panel.minRailFitH, panel.idealMinH, navH,
-                    panel.activeTab === 1 ? Math.min(contentH, _settingsMaxH) : contentH)
-            }
+            // every settings page is this tall, so going through them moves nothing but the page: a long one scrolls
+            // inside it. Tall enough for the widget list
+            readonly property int _settingsH: Math.max(panel._settingsNavH + 16, Metrics.rowHeightFor(720))
+            readonly property real _fitH: Math.max(panel.minRailFitH, panel.idealMinH, panel.activeTab === 1 ? _settingsH
+                : panel.pageTopInset + tabContent.height + panel.pageBottomInset)
             readonly property int targetH: 4 * Math.ceil(_fitH / 4)
             // over a bottom bar the panel grows upward on the 4 px grid while a fold grows smoothly: the grid's
             // remainder goes above the page, or every row below the fold trembles against the fixed edge.
@@ -847,9 +836,7 @@ FittedPopupWindow {
                         width: parent.width
                         height: implicitHeight
                         implicitHeight: Math.max(1,
-                            panel.activeTab === 1 && MenuState.settingsClosedSection === MenuState.settingsSection
-                                && MenuState.settingsClosedHeight > 0 ? MenuState.settingsClosedHeight
-                            : panel.activeTab === 2 && MenuState.recentClosedHeight > 0 ? MenuState.recentClosedHeight
+                            panel.activeTab === 2 && MenuState.recentClosedHeight > 0 ? MenuState.recentClosedHeight
                             : panel.idealMinH - panel.pageTopInset - panel.pageBottomInset)
                         readonly property bool _shown:
                             tabContent._pageSlow || tabContent._pageError

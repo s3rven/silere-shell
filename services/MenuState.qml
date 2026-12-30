@@ -32,10 +32,8 @@ AnchoredPopupState {
     readonly property bool recentActive: open && activeTab === recentTab
     readonly property bool mediaActive: open && activeTab === mediaTab
 
-    // the heights Settings, its nav and History closed at: the menu's window unloads a moment after it closes, so a
+    // the heights Settings' page list and History closed at: the menu's window unloads a moment after it closes, so a
     // reopen builds them again and opens at these instead of growing from the placeholder's while the page fades in
-    property real settingsClosedHeight: 0
-    property string settingsClosedSection: ""
     property real settingsNavClosedHeight: 0
     property real recentClosedHeight: 0
 
