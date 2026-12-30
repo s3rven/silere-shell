@@ -109,7 +109,7 @@ SettingsCard {
             id: _list
             width: parent.width
             // short of the corners, which a row's fill would run past
-            height: parent.height - 4
+            height: Math.max(0, parent.height - 4)
             contentWidth: width
             contentHeight: _content.height
             followFocusOnLayout: true
