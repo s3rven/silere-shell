@@ -13,7 +13,8 @@ QtObject {
     property real damping: 0.62
     // the distance it stops within: slots need a fine one; pixels do not, and every frame spent on what nobody sees redraws a window
     property real precision: 0.005
-    readonly property bool running: _tick.running
+    // null while the glide is taken down with its item
+    readonly property bool running: _tick !== null && _tick.running
 
     property real _velocity: 0
     readonly property bool _moving: root.gate && !ShellSettings.reduceMotion && !Idle.isIdle && !Motion.unseen
