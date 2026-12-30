@@ -25,6 +25,7 @@ FittedPopupWindow {
     }
 
     readonly property string _kind: ControlPopupState.kind
+    on_KindChanged: card.contentSwapped()
     readonly property int _rowTextX: 14 + Metrics.glyphSlotWidth + 10
     component DropCard: SettingsCard { flat: true; dividerIndent: win._rowTextX }
     property int _keyboardChoice: -1

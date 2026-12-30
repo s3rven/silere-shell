@@ -138,10 +138,20 @@ Item {
     readonly property real _srcY: _vertical ? root._srcAlong
         : root.barBottom ? winH - root._barInset - Metrics.barHeight - root._srcThick : root._barInset + Metrics.barHeight
     readonly property real _srcH: _vertical ? root._srcSpan : root._srcThick
+    // another widget's rows took the card over: still drawn, it moves there from the box it had. Told, not read from the
+    // anchors: the bar closes up as one widget folds, and the next one then stands where the last did
+    property bool _swapped: false
+    function contentSwapped(): void { root._swapped = true }
+    property bool _fromCard: false
+    property rect _from: Qt.rect(0, 0, 0, 0)
+    // what those boxes spanned, kept until the card has closed: a window that shrinks under a drawn card stretches one frame
+    property point _spanFrom: Qt.point(Infinity, -Infinity)
+    function _takeBox(): void { root._from = Qt.rect(_surface.x, _surface.y, _surface.width, _surface.height) }
     // the widget's span across the screen's width, which the card's window must also cover while the card grows from it
-    readonly property point sourceSpanX: root.anchorWidth <= 0 ? Qt.point(Infinity, -Infinity)
-        : _vertical ? Qt.point(root._srcX, root._srcX + root._srcW)
-        : Qt.point(root.anchorX - root.anchorWidth / 2, root.anchorX + root.anchorWidth / 2)
+    readonly property point sourceSpanX: root.anchorWidth <= 0 ? root._spanFrom
+        : _vertical ? Qt.point(Math.min(root._spanFrom.x, root._srcX), Math.max(root._spanFrom.y, root._srcX + root._srcW))
+        : Qt.point(Math.min(root._spanFrom.x, root.anchorX - root.anchorWidth / 2),
+            Math.max(root._spanFrom.y, root.anchorX + root.anchorWidth / 2))
     function _lerp(a: real, b: real, t: real): real { return a + (b - a) * t }
 
     function _hiddenScale(): real {
@@ -190,7 +200,21 @@ Item {
             return
         }
         // the way it opens is chosen only from fully closed; a reopen mid-exit reverses the motion it is in
-        if (!root.drawn) {
+        const swap = root._swapped && root.drawn && root.anchorWidth > 0
+        root._swapped = false
+        if (swap) {
+            _enterAnimation.stop()
+            root._fromCard = true
+            root._spanFrom = Qt.point(Math.min(root._spanFrom.x, root._from.x), Math.max(root._spanFrom.y, root._from.x + root._from.width))
+            root._captureSource()
+            root._morphing = true
+            root.morph = 0
+            root.scaleAmt = 1
+            root.edgeOffset = 0
+            root.opacity = 0
+        } else if (!root.drawn) {
+            root._fromCard = false
+            root._spanFrom = Qt.point(Infinity, -Infinity)
             root._morphing = root.anchorWidth > 0
             if (root._morphing) {
                 root._captureSource()
@@ -211,6 +235,11 @@ Item {
             return
         }
         root._closing = true
+        root._takeBox()
+        if (root._fromCard) {
+            root._fromCard = false
+            root.morph = 1
+        }
         if (!Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)) {
             root._snapClosed(true)
         } else if (root._morphing) {
@@ -301,6 +330,8 @@ Item {
     onOpenChanged: {
         _opening = false
         if (open) {
+            // part of the way back already, before place() moves it
+            if (root.morph < 1) root._takeBox()
             _placementSettled = false
             place()
             _placementSettle.restart()
@@ -344,15 +375,15 @@ Item {
         parent: root.parent
         z: root.z - 0.5
         readonly property real _m: root._morphing ? root.morph : 1
-        x: root._lerp(root._srcX, root.x, _m)
-        y: root._lerp(root._srcY, root.y, _m)
-        width: root._lerp(root._srcW, root.width, _m)
-        height: root._lerp(root._srcH, root.height, _m)
-        radius: root._lerp(root._srcThick / 2, root.radius, _m)
+        x: root._lerp(root._fromCard ? root._from.x : root._srcX, root.x, _m)
+        y: root._lerp(root._fromCard ? root._from.y : root._srcY, root.y, _m)
+        width: root._lerp(root._fromCard ? root._from.width : root._srcW, root.width, _m)
+        height: root._lerp(root._fromCard ? root._from.height : root._srcH, root.height, _m)
+        radius: root._lerp(root._fromCard ? root.radius : root._srcThick / 2, root.radius, _m)
         antialiasing: true
         color: root.color
         // in over the first quarter of the growth, so a filled strip never blinks onto the screen
-        opacity: root._morphing ? Math.min(1, root.morph * 4) : root.opacity
+        opacity: root._fromCard ? 1 : root._morphing ? Math.min(1, root.morph * 4) : root.opacity
         visible: opacity > 0.001
         transform: [
             Translate { x: root.motionTranslateX; y: root.motionTranslateY },
@@ -516,8 +547,9 @@ Item {
     ParallelAnimation {
         id: _morphIn
         NumberAnimation { target: root; property: "morph"; to: 1.0; duration: Motion.popIn; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasizedDecel }
+        onFinished: root._fromCard = false
         SequentialAnimation {
-            PauseAnimation { duration: Math.round(Motion.popIn * 0.15) }
+            PauseAnimation { duration: root._fromCard ? 0 : Math.round(Motion.popIn * 0.15) }
             NumberAnimation { target: root; property: "opacity"; to: 1.0; duration: Math.round(Motion.popIn * 0.55); easing.type: Easing.OutQuad }
         }
     }

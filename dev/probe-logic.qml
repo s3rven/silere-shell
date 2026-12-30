@@ -4437,6 +4437,60 @@ ShellRoot {
         card.destroy(); host.destroy()
     }
 
+    // a second widget clicked while the first one's card is up: the card was drawn at the new place in one frame
+    function _checkCardMovesBetweenWidgets(): void {
+        const host = Qt.createQmlObject("import QtQuick; Item { width: 1536; height: 960 }", root)
+        const motionWas = ShellSettings.reduceMotion, unseenWas = Motion.unseen
+        ShellSettings.reduceMotion = false
+        Motion.unseen = false
+        const card = popupCardFactory.createObject(root, { win: host, open: false, anchorX: 700, anchorWidth: 60, width: 232, height: 300 })
+        card._transitionReady = true
+        card.open = true
+        card._snapOpen()
+        card._morphing = true
+        const s = card.surface
+        const box = () => [s.x, s.y, s.width, s.height]
+        const step = (x, width, height) => {
+            card.open = false
+            card.contentSwapped()
+            card.anchorX = x
+            card.width = width
+            card.height = height
+            card.open = true
+        }
+        const was = box()
+        step(1000, 280, 120)
+        const stays = box().every((v, i) => Math.abs(v - was[i]) < 0.01) && s.opacity === 1 && card.opacity === 0
+        const span = card.sourceSpanX
+        const covers = span.x <= was[0] && span.y >= was[0] + was[2]
+        const to = [card.x, card.y, card.width, card.height]
+        let last = was, share = 0
+        for (let i = 1; i <= 10; i++) {
+            card.morph = i / 10
+            const now = box()
+            now.forEach((v, k) => { if (Math.abs(to[k] - was[k]) > 1) share = Math.max(share, Math.abs(v - last[k]) / Math.abs(to[k] - was[k])) })
+            last = now
+        }
+        root._check(stays && covers && share < 0.11 && last.every((v, i) => Math.abs(v - to[i]) < 0.01),
+            "a card another widget takes over moves there from the box it had, a tenth of the way per tenth of the time (" + share.toFixed(2) + ")")
+        // a third click half-way there starts from where the card is, and a close half-way lets go of it
+        card.morph = 0.5
+        const half = box()
+        step(760, 232, 200)
+        const chained = box().every((v, i) => Math.abs(v - half[i]) < 0.01)
+        card.morph = 0.5
+        card.open = false
+        const lets = card._closing && !card._fromCard
+        card._snapClosed(false)
+        card.contentSwapped()
+        card.open = true
+        root._check(chained && lets && s.width === card.anchorWidth && s.opacity === 0,
+            "a swap clicked half-way goes on from there, and a card opened after its close grows from its widget again")
+        ShellSettings.reduceMotion = motionWas
+        Motion.unseen = unseenWas
+        card.destroy(); host.destroy()
+    }
+
     // W1.3: a card opened from a widget grows out of a strip under it with the content hidden, a keybind open keeps
     // the scale and slide, and a close reverses into the widget, still drawn while the content has gone
     function _checkCardGrowsFromWidget(): void {
@@ -6466,6 +6520,7 @@ ShellRoot {
         root._checkCardGrowsWhileOpening()
         root._checkCardHoldsWhileClosing()
         root._checkCardGrowsFromWidget()
+        root._checkCardMovesBetweenWidgets()
         root._checkAppHandoffs()
         root._checkBluetoothPairing()
         root._checkConnectivityConfirmations()
