@@ -210,7 +210,7 @@ Singleton {
     }
     readonly property bool positionVisible: root.positionDemand(
         MenuState.mediaActive,
-        root.shown && ShellSettings.mediaWidgetHelper && (ShellSettings.barShowMedia || root._visualizerClients > 0),
+        !Motion.barCovered && root.shown && ShellSettings.mediaWidgetHelper && (ShellSettings.barShowMedia || root._visualizerClients > 0),
         OverviewState.active)
 
     // Quickshell counts on from the last place a player announced, and Spotify's terminal players announce neither a seek
