@@ -806,6 +806,14 @@ Item {
         const firstHeld = stops.length > 0 && stops[0].focus
         actions.popupCard.focusRow(true)
         const lastHeld = stops.length > 1 && stops[stops.length - 1].focus && !stops[0].focus
+        const power = optional[1]
+        const mode = PowerProfiles.profile
+        power.visible = power.available = true
+        power._press()
+        const listed = actions.popupCard.unfolded
+        power._press()
+        root._check(listed === "power" && actions.popupCard.unfolded === "" && PowerProfiles.profile === mode && !PowerProfiles.changing,
+            "a click on Power Mode lists the modes, the next folds them, and neither changes the mode")
         QuickActionsState.open = false
         root._check(firstHeld && lastHeld,
             "quick actions' arrow keys reach the first and last rows from the card")

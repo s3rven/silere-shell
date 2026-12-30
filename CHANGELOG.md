@@ -77,7 +77,7 @@ settings file carries its own `__version` and migrates separately.
 - The bar's dropdowns and Quick Actions have Home's larger type, icon squares and switches.
 - The player list on Now Playing and an app's Popups choice in notification history have the larger type too.
 - In Quick Actions, clicking Wi-Fi, Bluetooth, Do Not Disturb or Keep Awake opens its list or its durations; only the switch
-  turns it on or off.
+  turns it on or off. Power Mode lists its modes there instead of jumping to the next one.
 - In the system dropdown each process is one line; click it for its other figure and, where possible, to end it.
 - Night Light's temperature is a tall bar like volume and brightness.
 - Up and Down move a row at a time and keep to their column; Left and Right move along the row. In notification history,

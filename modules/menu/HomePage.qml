@@ -469,19 +469,7 @@ PageShell {
     Component {
         id: _powerPicker
         WellRows {
-            Repeater {
-                model: PowerProfiles.choices
-
-                InlineOptionRow {
-                    required property var modelData
-                    glyph: modelData.glyph
-                    label: modelData.label
-                    accessiblePrefix: "Power Mode"
-                    selected: PowerProfiles.profile === modelData.name
-                    interactive: !PowerProfiles.changing
-                    onTriggered: PowerProfiles.setProfile(modelData.name)
-                }
-            }
+            PowerModes {}
             ToggleRow {
                 visible: Battery.available
                 glyph: "󰚥"

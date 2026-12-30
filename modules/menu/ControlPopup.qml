@@ -229,20 +229,7 @@ FittedPopupWindow {
                 }
                 BatteryHistory { nativePath: String(Battery.detailDevices[0]?.nativePath || "") }
                 // the power modes as Home lists them, out: three chips wrapped two and one at this width
-                Repeater {
-                    model: PowerProfiles.available && PowerProfiles.choices.length > 1 ? PowerProfiles.choices : []
-                    InlineOptionRow {
-                        required property var modelData
-                        glyph: modelData.glyph
-                        label: modelData.label
-                        accessiblePrefix: "Power Mode"
-                        selected: PowerProfiles.profile === modelData.name
-                        status: selected && !PowerProfiles.changing && PowerProfiles.degraded ? "Throttled" : ""
-                        warning: status.length > 0
-                        interactive: !PowerProfiles.changing
-                        onTriggered: PowerProfiles.setProfile(modelData.name)
-                    }
-                }
+                PowerModes {}
                 HintText {
                     visible: PowerProfiles.lastError.length > 0
                     text: PowerProfiles.lastError

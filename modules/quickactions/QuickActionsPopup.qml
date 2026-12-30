@@ -67,7 +67,7 @@ FittedPopupWindow {
         open: QuickActionsState.open
         anchorX: QuickActionsState.effectiveAnchorX
         anchorWidth: QuickActionsState.effectiveAnchorWidth
-        // the row unfolded below itself: "dnd" and "awake" for their durations, "wifi" and "bt" for their lists, or none
+        // the row unfolded below itself: "dnd" and "awake" for their durations, "power", "wifi" and "bt" for their lists, or none
         property string unfolded: ""
 
         width: Math.max(1, Math.min(Metrics.popupW, Metrics.snap4Down(winW - 2 * _minX)))
@@ -75,7 +75,7 @@ FittedPopupWindow {
 
         // the list folds; the keyboard goes back to the row it belongs to where a key asked for that
         function foldBack(keyed: bool): void {
-            const row = ({ dnd: _dnd, awake: _awake, wifi: _wifiRow, bt: _btRow })[card.unfolded]
+            const row = ({ dnd: _dnd, awake: _awake, power: _powerRow, wifi: _wifiRow, bt: _btRow })[card.unfolded]
             if (keyed) row.forceActiveFocus(Qt.BacktabFocusReason)
             card.unfolded = ""
         }
@@ -226,7 +226,7 @@ FittedPopupWindow {
             QuickActionRow {
                 id: _powerRow
                 visible: PowerProfiles.available
-                available: PowerProfiles.profile.length > 0 && !PowerProfiles.changing
+                available: PowerProfiles.profile.length > 0
                 glyph: PowerProfiles.glyph.length > 0 ? PowerProfiles.glyph : "󰾅"
                 title: "Power Mode"
                 // off the default either way, as Home's row reads it: Power Saver is a choice too
@@ -234,7 +234,13 @@ FittedPopupWindow {
                 status: PowerProfiles.controlLabel + (PowerProfiles.lastError.length > 0 ? " · " + PowerProfiles.lastError
                     : !PowerProfiles.changing && PowerProfiles.degraded ? " · Throttled" : "")
                 statusColor: PowerProfiles.lastError.length > 0 ? Theme.error : PowerProfiles.degraded ? Theme.warning : "transparent"
-                onActivated: PowerProfiles.cycle()
+                fold: "power"
+                expandable: true
+                onActivated: _powerRow.expandToggled()
+            }
+            CollapsibleSection {
+                expanded: card.open && card.unfolded === "power"
+                PowerModes {}
             }
             GroupBreak { visible: _wifiRow.visible || _btRow.visible || _airRow.visible }
             QuickActionRow {
