@@ -1,6 +1,4 @@
 import QtQuick
-import Quickshell
-import Quickshell.Widgets
 import "../../config"
 import "../../services"
 import "../common"
@@ -33,64 +31,11 @@ SettingsCard {
             HoverHandler { id: _openHover; enabled: _open._on; cursorShape: Qt.PointingHandCursor }
             TapHandler { id: _openTap; enabled: _open._on; onTapped: _open._go() }
 
-            ClippingRectangle {
+            CoverArt {
                 id: _cover
-                readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
                 x: 12
                 anchors.verticalCenter: parent.verticalCenter
-                width: 56
-                height: 56
-                radius: Theme.radiusInline
-                color: Theme.menuControl
-
-                ShellText {
-                    anchors.centerIn: parent
-                    opacity: _app.shown ? 0 : 1 - _art.opacity
-                    visible: opacity > 0.01
-                    text: Media.metadataPrivacyProtected ? "󰌾" : "󰝚"
-                    color: Theme.withAlpha(Theme.subtext, 0.55)
-                    font.pixelSize: Settings.iconSize + 8
-                }
-                // without a cover, the player's own icon, as on the Now Playing page
-                ShellIcon {
-                    id: _app
-                    readonly property bool shown: status === Image.Ready
-                    anchors.centerIn: parent
-                    anchors.alignWhenCentered: false
-                    side: 28
-                    opacity: 1 - _art.opacity
-                    visible: opacity > 0.01
-                    asyncSource: !root.visible || Media.metadataPrivacyProtected ? ""
-                        : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
-                }
-                Image {
-                    id: _art
-                    // the last cover stays up while the next one decodes, instead of blinking to the glyph
-                    property bool _shown: false
-                    anchors.fill: parent
-                    source: root.visible ? Media.stableArtUrl : ""
-                    onSourceChanged: if (String(source).length === 0) _shown = false
-                    // a cover that fails to decode moves Media to the next candidate, as Now Playing does
-                    onStatusChanged: {
-                        if (status === Image.Ready) _shown = true
-                        else if (status === Image.Error) { _shown = false; Media.artFailed(Media.stableArtUrl) }
-                    }
-                    retainWhileLoading: true
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: false
-                    sourceSize.width: Math.ceil(_cover.width * _cover._dpr)
-                    sourceSize.height: Math.ceil(_cover.width * _cover._dpr)
-                    opacity: _shown ? 1 : 0
-                    visible: opacity > 0.01
-                    MotionBehavior on opacity { NumberAnimation { duration: Motion.fast } }
-                }
-                OutlineBorder {
-                    z: 2
-                    radius: _cover.radius
-                    outlineWidth: 1
-                    outlineColor: Theme.menuControlLine
-                }
+                live: root.visible
             }
 
             Column {
