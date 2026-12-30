@@ -598,7 +598,13 @@ Item {
         const late = lateCalendar.createObject(root)
         root._check(late !== null && late.popupCard !== null && late.popupCard.focus,
             "a calendar built by its first open takes the keys, as every later open does")
-        if (late) late.destroy()
+        // its grab closes every calendar when the first one's takes over, so it has to be gone before anything else opens one
+        let gone = !late
+        if (late) {
+            late.Component.destruction.connect(() => gone = true)
+            late.destroy()
+        }
+        for (let i = 0; i < 50 && !gone; i++) input.wait(20)
         CalendarState.open = wasOpen
     }
 
