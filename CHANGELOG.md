@@ -73,6 +73,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Home has a new layout: the time, the day and the weather on top, large volume and brightness bars, bigger rows, and a player
+  lit by its cover. A list opens in the other column and nothing moves.
+- On Home, clicking a row's name opens its list; only the switch turns it on or off.
 - The visualizer uses up to two thirds less processor time, and the playing wave and sliding titles cost less to draw.
 - In Settings, Do Not Disturb holds quiet hours, fullscreen, calls and screen sharing together, battery and heat warnings are
   plain switches, Overview starts with what needs attention, and What clicks do lists only what works on your setup.
