@@ -59,6 +59,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Nothing on the bar moves from under the pointer. A widget that appears or leaves waits until the pointer has gone, and on a
+  side bar widgets glide in and out.
+- Script indicators come first of the right-hand widgets, where they push nothing. An order you set stays.
 - Resting the pointer on the clock says what its first mark means, such as Sharing screen or Awake until 17:00.
 - Notification history opens under the clock. Switching pages keeps the menu where it is while the screen has room.
 - The calendar and every dropdown open centred under the widget you click, and end with the bar at either end.

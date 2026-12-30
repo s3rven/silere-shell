@@ -6692,13 +6692,13 @@ ShellRoot {
             "a widget missing from every zone returns to its catalog zone")
         const savedRight = ShellSettings._normaliseBarWidgetLayout("workspaces,media", "windowTitle",
             "clock,shellUpdate,tray,updates,system,network,bluetooth,keyboard,volume,microphone,brightness,battery").right
-        root._check(savedRight.indexOf("indicators") === 0 && savedRight[1] === "clock"
+        root._check(savedRight[0] === "clock" && savedRight.indexOf("indicators") === savedRight.indexOf("shellUpdate") - 1
                 && legacyLayout.right.join(",") === ShellSettings._defaults.barWidgetOrderRight,
             "a widget an update adds takes its catalog place in a saved layout, not the end of its zone")
         root._check(ShellSettings._defaults.barWidgetOrderLeft === "workspaces,media"
                 && ShellSettings._defaults.barWidgetOrderCenter === "windowTitle"
                 && ShellSettings._defaults.barWidgetOrderRight
-                    === "shellUpdate,tray,updates,system,network,bluetooth,keyboard,volume,microphone,brightness,battery,indicators,clock",
+                    === "indicators,shellUpdate,tray,updates,system,network,bluetooth,keyboard,volume,microphone,brightness,battery,clock",
             "the widget catalog derives the shipped default layout")
     }
 
@@ -11813,6 +11813,154 @@ ShellRoot {
             glyphTitle.destroy()
             ShellSettings.fontFamily = fontWas
         }
+    }
+
+    // with the pointer on a zone nothing there moves: an arrival waits, a departure leaves its room empty
+    function _checkZoneHolds(): void {
+        const was = { reduce: ShellSettings.reduceMotion, position: ShellSettings.barPosition, bluetooth: ShellSettings.barShowBluetooth }
+        ShellSettings.reduceMotion = true
+        ShellSettings.barShowBluetooth = false
+        for (const side of [false, true]) {
+            ShellSettings.barPosition = side ? "left" : "top"
+            const zone = Qt.createComponent(side ? "modules/bar/SideZone.qml" : "modules/bar/BarZone.qml").createObject(barFixtureHost,
+                Object.assign({ orderKeys: ["network", "volume", "microphone"], widgetComponents: { network: foldingWidgetFactory,
+                    volume: foldingWidgetFactory, microphone: foldingWidgetFactory } }, side ? { width: 36 } : { height: 36, compact: false }))
+            const widgets = []
+            const walk = item => { if (item.fading !== undefined) widgets.push(item); for (const c of item.children) walk(c) }
+            walk(zone)
+            const [network, volume, microphone] = widgets
+            // the rooms of the slots on show: with no window to polish it, a Row keeps its first width
+            const span = () => {
+                discoveryClock.wait(30)
+                return zone.children.reduce((sum, slot) => sum + (slot.visible ? slot._hold?.room ?? 0 : 0), 0)
+            }
+            const keys = () => zone.visibleKeys.join()
+            volume.show = false
+            microphone.show = false
+            const one = span()
+            const name = side ? "a side bar's zone" : "a bar zone"
+            zone.pointerInside = true
+            volume.show = true
+            const waits = span() === one && keys() === "network"
+            microphone.show = true
+            const urgent = span() > one && keys() === "network,microphone"
+            microphone.show = false
+            zone.pointerInside = false
+            const two = span()
+            root._check(widgets.length === 3 && one > 0 && waits && two > one && keys() === "network,volume",
+                name + " holds back a widget that arrives under the pointer, and shows it once the pointer has gone")
+            root._check(urgent, name + " shows the microphone at once, pointer or not")
+            zone.pointerInside = true
+            network.show = false
+            const kept = span() === two && network.parent.opacity === 0 && keys() === "network,volume"
+            network.show = true
+            const back = span() === two && network.parent.opacity === 1
+            network.show = false
+            zone.pointerInside = false
+            root._check(kept && back && span() < two && keys() === "volume",
+                name + " keeps an emptied slot's room under the pointer and closes it after")
+            network.show = true
+            // an open dropdown holds the zone its widget sits in, however it was opened
+            zone.pointerInside = false
+            const settled = span()
+            ControlPopupState.openAt(10, null, volume)
+            network.show = false
+            const held = zone.holding && span() === settled
+            ControlPopupState.close()
+            discoveryClock.wait(260)
+            root._check(held && !zone.holding && span() < settled, name + " holds still while a dropdown hangs from one of its widgets")
+            // the switch in Settings is no arrival
+            network.show = true
+            ShellSettings.barShowNetwork = false
+            span()
+            const off = keys()
+            zone.pointerInside = true
+            ShellSettings.barShowNetwork = true
+            span()
+            root._check(off === "volume" && keys() === "network,volume", name + " shows a widget switched on in Settings under any hold")
+            zone.destroy()
+        }
+        // down a side bar the room opens as a glide, and the widget is unloaded only once it has closed
+        ShellSettings.reduceMotion = false
+        const zone = Qt.createComponent("modules/bar/SideZone.qml").createObject(barFixtureHost, { width: 36,
+            orderKeys: ["network", "volume"], widgetComponents: { network: foldingWidgetFactory, volume: foldingWidgetFactory } })
+        discoveryClock.wait(20)
+        const slot = zone.itemFor("volume").parent.parent.parent
+        const whole = slot.widgetHeight
+        ShellSettings.barShowVolume = false
+        const closing = slot.widget !== null && slot.widgetHeight > 0 && slot._hold.moving && zone.itemFor("volume") === null
+        for (let i = 0; i < 60 && slot._hold.moving; i++) slot._hold._share._advance(0.016)
+        const gone = slot.widgetHeight === 0 && slot.widget === null
+        ShellSettings.barShowVolume = true
+        const starts = slot.widget !== null && slot.widgetHeight < whole / 2
+        slot._hold._share._advance(0.03)
+        const opens = slot.widgetHeight > 0 && slot.widgetHeight < whole
+        for (let i = 0; i < 60 && slot._hold.moving; i++) slot._hold._share._advance(0.016)
+        root._check(whole === 36 && closing && gone && starts && opens && slot.widgetHeight === whole,
+            "a side bar's widget glides its room open and shut, and is built until the room has closed")
+        zone.destroy()
+        ShellSettings.barShowBluetooth = was.bluetooth
+        ShellSettings.barPosition = was.position
+        ShellSettings.reduceMotion = was.reduce
+    }
+
+    // an auto-hidden bar comes out by itself for what its screen has to say
+    function _checkAutoHideCalls(f): void {
+        const was = { hide: ShellSettings.barAutoHide, reduce: ShellSettings.reduceMotion, sharing: Compositor.screenSharing }
+        ShellSettings.barAutoHide = true
+        ShellSettings.reduceMotion = false
+        Compositor.screenSharing = false
+        const hide = Qt.createComponent("modules/bar/BarAutoHide.qml").createObject(f.contentItem,
+            { width: 420, height: 170, _output: "PROBE-1", _workspace: { occupied: true } })
+        f.input.wait(800)
+        let turns = 0
+        hide.hiddenChanged.connect(() => turns++)
+        hide.call(500)
+        const quiet = hide.hidden
+        hide.data.find(it => it.interval === 3000).stop()
+        Compositor.screenSharing = true
+        const shared = !hide.hidden
+        hide.call(100)
+        f.input.wait(200)
+        const longest = !hide.hidden && turns === 1
+        hide._calling = false
+        const left = hide.hidden
+        turns = 0
+        hide.call(150)
+        f.input.wait(80)
+        hide.call(150)
+        f.input.wait(100)
+        const once = !hide.hidden && turns === 1
+        f.input.wait(150)
+        root._check(quiet && shared && longest && left && once && hide.hidden,
+            "an auto-hidden bar comes out for a share, once for several calls at a time, and for nothing as the shell starts")
+        Compositor.workspaceActivated("PROBE-2")
+        const elsewhere = hide.hidden
+        Compositor.workspaceActivated("PROBE-1")
+        root._check(elsewhere && !hide.hidden, "an auto-hidden bar shows a workspace switch on its own screen alone")
+        hide._calling = false
+        hide._workspace = { occupied: false }
+        const waits = hide.hidden
+        f.input.wait(1000)
+        const roomy = !hide.hidden
+        hide._workspace = { occupied: true }
+        f.input.wait(800)
+        root._check(waits && roomy && hide.hidden, "an auto-hidden bar stays out while its workspace is empty")
+        if (Compositor.backend === "hyprland") {
+            Compositor._be.submap = "resize"
+            const named = !hide.hidden
+            Compositor._be.submap = ""
+            root._check(named && hide.hidden, "an auto-hidden bar stays out as long as a submap has the keys")
+        }
+        const touch = f.input.touchEvent(hide)
+        touch.press(0, hide, 200, 1).commit()
+        const pressed = !hide.hidden
+        touch.release(0, hide, 200, 1).commit()
+        root._check(pressed && !hide.hidden && !hide.hovered, "a finger on the edge brings an auto-hidden bar out, and lifted it leaves time to tap")
+        hide.destroy()
+        Compositor.screenSharing = was.sharing
+        ShellSettings.reduceMotion = was.reduce
+        ShellSettings.barAutoHide = was.hide
     }
 
     // out for the pointer or a panel, in once neither is there, and never while the setting is off
@@ -19416,8 +19564,9 @@ ShellRoot {
             && item.Accessible.name === ShellSettings.barWidgetMeta[key].label)
         // clock is built last, so first on the right its drawn neighbour is not its built one. The fixture has
         // no window to hold focus, so this checks the switch an arrow lands on
-        root._check(settings._toggleAfter("clock", 1) === toggleOf(ShellSettings.barWidgetOrderRightKeys[1])
-                && settings._toggleAfter(ShellSettings.barWidgetOrderRightKeys[1], -1) === toggleOf("clock"),
+        const afterClock = ShellSettings.barWidgetOrderRightKeys.slice(1).find(key => ShellSettings.barWidgetMeta[key].setting.length > 0)
+        root._check(settings._toggleAfter("clock", 1) === toggleOf(afterClock)
+                && settings._toggleAfter(afterClock, -1) === toggleOf("clock"),
             "arrow keys walk the widget switches in the order drawn, not the order the rows were built")
         const gripOf = key => root._findTrayNode(settings, item =>
             item.Accessible.name === "Move " + ShellSettings.barWidgetMeta[key].label)
@@ -21714,6 +21863,7 @@ ShellRoot {
             "the side workspace strip names the submap at its keyboard mark")
         strip.destroy()
         root._checkAutoHide(f.input)
+        root._checkAutoHideCalls(f)
         const previous = Indicators.items
         Indicators.items = []
         Indicators.set("vpn", "󰦝", "Work VPN")

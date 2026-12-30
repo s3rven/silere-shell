@@ -11,6 +11,7 @@ Column {
 
     required property var orderKeys
     required property var widgetComponents
+    property bool barActive: true
     // each widget owns the gap below it, as on a top bar: the Spacing gap, or a divider's span where one is marked
     spacing: 0
 
@@ -26,6 +27,15 @@ Column {
         return keys
     }
 
+    // the widget on show under that key, null with none
+    function itemFor(key: string): Item {
+        for (let i = 0; i < _slots.count; i++) {
+            const slot = _slots.itemAt(i)
+            if (slot?.modelData === key) return slot.present && slot.shown ? slot.widget : null
+        }
+        return null
+    }
+
     // the widget under the pointer and its slot, for the details shown beside the bar
     property Item hoveredSlot: null
     property Item hoveredItem: null
@@ -33,9 +43,10 @@ Column {
 
     // as in a top bar's zone, the pointer anywhere over the zone holds open the widget it last settled on: that is
     // what unfolds a folded tray, and a detail closing never slides the next widget out from under the pointer
-    readonly property bool _pointerInside: _zoneHover.hovered || _leaveGrace.running
+    // not readonly, so a test can stand in for the pointer
+    property bool pointerInside: _zoneHover.hovered || _leaveGrace.running
     property string _heldKey: ""
-    on_PointerInsideChanged: if (!_pointerInside) _heldKey = ""
+    onPointerInsideChanged: if (!pointerInside) _heldKey = ""
     HoverHandler {
         id: _zoneHover
         onHoveredChanged: if (hovered) _leaveGrace.stop(); else _leaveGrace.restart()
@@ -43,6 +54,10 @@ Column {
     Timer { id: _leaveGrace; interval: 200 }
 
     readonly property WidgetGate _gate: WidgetGate {}
+    readonly property bool _popupHere: zone._gate.popupFrom(zone)
+    on_PopupHereChanged: if (!zone._popupHere) _leaveGrace.restart()
+    // and by the same rule no widget comes or goes meanwhile
+    readonly property bool holding: zone.pointerInside || zone._popupHere
 
     Repeater {
         id: _slots
@@ -52,25 +67,49 @@ Column {
             id: _slot
             required property string modelData
             readonly property bool wanted: zone._gate.enabled(modelData)
-            readonly property bool shown: wanted && _loader.item !== null
-                && (_loader.item.layoutVisible ?? _loader.item.show ?? true)
+            property bool keepLoaded: false
+            readonly property Item widget: _loader.item
+            readonly property bool present: wanted && _loader.item !== null
+                && (_loader.item.show ?? _loader.item.layoutVisible ?? true)
+            readonly property SlotHold _hold: SlotHold {
+                holding: zone.holding
+                present: _slot.present
+                length: _slot.present ? Metrics.snap4Up(_loader.item.height) : 0
+                // a privacy mark
+                urgent: _slot.modelData === "microphone"
+                barActive: zone.barActive
+            }
+            readonly property bool shown: _hold.shown
             onShownChanged: zone._shownRevision++
+            readonly property bool _configured: ShellSettings.barWidgetConfiguredVisible(modelData)
+            on_ConfiguredChanged: Qt.callLater(() => { if (_slot) _slot._hold.apply() })
             readonly property int visibleIndex: zone.visibleKeys.indexOf(modelData)
             readonly property bool hasNext: visibleIndex >= 0 && visibleIndex + 1 < zone.visibleKeys.length
             readonly property bool groupBreak: hasNext
                 && ShellSettings.barWidgetMeta[modelData]?.group !== ShellSettings.barWidgetMeta[zone.visibleKeys[visibleIndex + 1]]?.group
-            readonly property int widgetHeight: shown ? Metrics.snap4Up(_loader.item.height) : 0
+            readonly property int widgetHeight: Math.round(_hold.room)
             width: zone.width
-            height: shown ? widgetHeight + _gap.height : 0
-            visible: shown
+            height: widgetHeight + _gap.height
+            visible: height > 0
+
+            // built until it has faded and its room has closed
+            onWantedChanged: if (wanted) keepLoaded = true
+            readonly property bool _spent: !wanted && !shown && !_hold.moving
+            on_SpentChanged: if (_spent) keepLoaded = false
+            Component.onCompleted: {
+                keepLoaded = wanted
+                _hold.live = true
+            }
 
             // the widget alone: the gap below is no part of it, so its details centre on it
             Item {
                 id: _cell
                 width: parent.width
                 height: _slot.widgetHeight
+                clip: _slot._hold.moving
 
                 HoverHandler {
+                    enabled: _slot.present
                     onHoveredChanged: {
                         if (hovered) {
                             zone.hoveredSlot = _cell
@@ -91,14 +130,25 @@ Column {
                 Binding {
                     target: _loader.item && _loader.item.holdOpen !== undefined ? _loader.item : null
                     property: "holdOpen"
-                    value: zone._pointerInside && zone._heldKey === _slot.modelData
+                    value: zone.pointerInside && zone._heldKey === _slot.modelData
+                }
+                Binding {
+                    target: _slot.modelData === "indicators" ? _loader.item : null
+                    property: "layoutHeld"
+                    value: zone.holding
                 }
 
                 Loader {
                     id: _loader
                     width: parent.width
                     anchors.verticalCenter: parent.verticalCenter
-                    active: _slot.wanted
+                    active: _slot.keepLoaded
+                    opacity: _slot.present && _slot.shown ? 1 : 0
+                    visible: opacity > 0.001
+                    MotionBehavior on opacity {
+                        gate: _slot._hold.live && zone.barActive
+                        NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic }
+                    }
                     sourceComponent: zone.widgetComponents[_slot.modelData] ?? null
                 }
             }
@@ -120,8 +170,10 @@ Column {
                         id: _divider
                         compact: ShellSettings.barCompact
                         hasNext: _slot.hasNext
-                        marked: _slot.hasNext && (ShellSettings.barSeparatorMode === "widgets" || _slot.groupBreak)
-                        groupBreak: _slot.groupBreak
+                        readonly property bool _wide: ShellSettings.barSeparatorMode === "widgets" || _slot.groupBreak
+                        // an emptied slot keeps its span and lets the mark go, which would stand beside nothing
+                        marked: _slot.hasNext && _wide && !_slot._hold.emptied
+                        groupBreak: _slot.groupBreak || (_slot._hold.emptied && _wide && ShellSettings.dotStyle !== "none")
                     }
                 }
             }

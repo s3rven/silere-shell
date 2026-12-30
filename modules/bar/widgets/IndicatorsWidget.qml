@@ -30,7 +30,11 @@ Grid {
         return -1
     }
     property bool _built: false
+    // the pointer is on this zone: a mark set now waits for it to leave, and a cleared one fades but keeps its room
+    property bool layoutHeld: false
+    onLayoutHeldChanged: root._sync()
     function _sync(): void {
+        if (root.layoutHeld && root._built) return
         for (const item of Indicators.items) {
             if (root._at(item.name) >= 0) continue
             _marks.append({ modelData: item.name })
@@ -64,11 +68,16 @@ Grid {
             on_LiveChanged: if (_live) _last = _live
             Component.onCompleted: if (_live) _last = _live
             show: _live !== null
+            collapsed: !show && !root.layoutHeld
+            // down a side bar a mark opens and folds along with the width it would have across a top one
+            readonly property real _open: Metrics.barVertical
+                ? Math.min(1, implicitWidth / Math.max(1, rowWidth + 2 * horizontalPadding)) : 1
+            opacity: shownOpacity * _open
             visible: layoutVisible || implicitWidth > 0.5
-            readonly property bool _folded: !show && !layoutVisible && implicitWidth <= 0.5
+            readonly property bool _folded: collapsed && !layoutVisible && implicitWidth <= 0.5
             on_FoldedChanged: if (_folded) Qt.callLater(root._drop, modelData)
             width: Metrics.barVertical ? root.width : implicitWidth
-            height: Metrics.barVertical ? pill.implicitHeight : root.height
+            height: Metrics.barVertical ? Math.min(implicitHeight, Metrics.snap4Up(implicitHeight * _open)) : root.height
             compact: root.compact
             barActive: root.barActive
             glyph: mark.glyph

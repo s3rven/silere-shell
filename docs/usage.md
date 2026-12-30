@@ -36,7 +36,7 @@ other keybind can run `silere menu`.
 | Microphone | Mute | Inputs, their level and the apps listening | pwvucontrol or pavucontrol | Input level | Level, and the apps listening |
 | Brightness | Brightness sliders, the keyboard light, Night Light | | | Every controllable display | |
 | Battery | Charge, power modes, the last day's charge and the battery details | | | | Time left or charging state |
-| Script indicators | Run the script's click action, if set | | | | Shown only while a script has set one with `silere indicator set` |
+| Script indicators | Run the script's click action, if set | | | | Shown only while a script has set one with `silere indicator set`. First of the right-hand widgets by default |
 | Package updates | The pending packages, with Check and Update | Check again | | | Status, or why the last check failed |
 | Shell update | Settings › Overview | | | | |
 | Tray | The app's menu or window | Its menu, with Hide from bar | The app's secondary action | Passed to the app | App name, unless widgets are compact |
@@ -87,7 +87,11 @@ other keybind can run `silere menu`.
 - A crowded bar shortens window and media titles first. Compact widgets and Auto tighten under
   Settings › Bar set the density.
 - Auto-hide, under Settings › Bar, slides the bar away and gives windows its room. Rest the pointer on the screen edge
-  it came from to bring it back; it stays while the pointer is on it or something it opened is on screen.
+  it came from, or tap there, to bring it back; it stays while the pointer is on it or something it opened is on screen,
+  and while the workspace has no windows. It comes out by itself for a moment when a window wants you, an app starts
+  sharing the screen or using the microphone, or the workspace changes, and as long as a submap is active.
+- A widget that appears or leaves while the pointer is on its part of the bar waits until the pointer has gone, so nothing
+  moves from under a click. The microphone shows at once.
 - Level rings, on the same page, draws volume, brightness, battery and the microphone's level as rings round their
   icons, as the system monitor draws its readings.
 - The media widget starts with the track's cover. Settings › Media › Cover on the bar turns that off. Covers from the

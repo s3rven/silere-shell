@@ -259,6 +259,7 @@ Item {
         orderKeys: ShellSettings.barWidgetOrderLeftKeys
         widgetComponents: root._widgetComponents
         compact: root.effectiveCompact
+        barActive: root.barActive
         textFitScale: root._sideFit(leftZone.widthMetrics)
         onImplicitWidthChanged: root._queueAutoCompact()
         onOrderKeysChanged: root._orderChanged()
@@ -288,6 +289,7 @@ Item {
         orderKeys: ShellSettings.barWidgetOrderCenterKeys
         widgetComponents: root._widgetComponents
         compact: root.effectiveCompact
+        barActive: root.barActive
         textFitScale: root.textFitScale
         opacity: root._osdBarShowing ? 0 : 1
         visible: opacity > 0.001
@@ -340,6 +342,7 @@ Item {
         orderKeys: ShellSettings.barWidgetOrderRightKeys
         widgetComponents: root._widgetComponents
         compact: root.effectiveCompact
+        barActive: root.barActive
         textFitScale: root._sideFit(rightZone.widthMetrics)
         onImplicitWidthChanged: root._queueAutoCompact()
         onOrderKeysChanged: root._orderChanged()

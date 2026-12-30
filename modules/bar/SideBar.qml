@@ -205,6 +205,7 @@ PanelWindow {
                 y: _zones.pad
                 orderKeys: ShellSettings.barWidgetOrderLeftKeys
                 widgetComponents: bar._widgetComponents
+                barActive: bar._active
             }
             SideZone {
                 id: _middle
@@ -213,6 +214,7 @@ PanelWindow {
                     _top.y + _top.height + _zones.pad, _end.y - _zones.pad)
                 orderKeys: ShellSettings.barWidgetOrderCenterKeys
                 widgetComponents: bar._widgetComponents
+                barActive: bar._active
             }
             SideZone {
                 id: _end
@@ -220,6 +222,7 @@ PanelWindow {
                 y: parent.height - height - _zones.pad
                 orderKeys: ShellSettings.barWidgetOrderRightKeys
                 widgetComponents: bar._widgetComponents
+                barActive: bar._active
             }
         }
     }
@@ -244,8 +247,15 @@ PanelWindow {
     // taken when the pointer arrives and again as the label shows: a widget above can still be folding away
     function _placeDetail(): void {
         const it = bar._detailItem ?? bar._hoverSlot
-        // the centre survives the tray's quarter turn
-        if (it) _flyout.slotY = it.mapToItem(surface, it.width / 2, it.height / 2).y + surface.y
+        if (it) _flyout.slotY = bar._middleOf(it)
+    }
+    // the centre survives the tray's quarter turn
+    function _middleOf(it: Item): real { return it.mapToItem(surface, it.width / 2, it.height / 2).y + surface.y }
+    // for what stands beside a widget of this bar: the widget, null with none, and its middle down the screen
+    function itemFor(key: string): Item { return _top.itemFor(key) ?? _middle.itemFor(key) ?? _end.itemFor(key) }
+    function alongOf(key: string): real {
+        const it = bar.itemFor(key)
+        return it ? bar._middleOf(it) : NaN
     }
     // as long as a pill takes to reveal its reading on a top bar
     Timer {
@@ -281,7 +291,7 @@ PanelWindow {
         id: _turned
         default property alias inner: _turn.data
         readonly property Item turnedItem: _turn.children.length > 0 ? _turn.children[0] : null
-        readonly property bool layoutVisible: turnedItem ? (turnedItem.layoutVisible ?? turnedItem.show ?? true) : false
+        readonly property bool show: turnedItem ? (turnedItem.show ?? turnedItem.layoutVisible ?? true) : false
         readonly property string sideDetail: turnedItem?.sideDetail ?? ""
         readonly property Item sideDetailItem: turnedItem?.sideDetailItem ?? null
         // the zone's hold, handed on to the row inside: it unfolds a folded tray

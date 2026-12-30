@@ -163,6 +163,9 @@ Singleton {
         // no setting: the diamond is the only way into the menu, so this one cannot be hidden
         workspaces:  { glyph: "󰕰", label: "Workspaces",      group: "workspaces",  zone: "left",   setting: "" },
         windowTitle: { glyph: "󰖯", label: "Window title",    group: "windowTitle", zone: "center", setting: "showWindowTitle" },
+        // no setting either: it is empty until a script sets an indicator. First in a zone that hangs from the right, so
+        // a mark that comes or goes moves nothing
+        indicators:  { glyph: "󰈽", label: "Script indicators", group: "indicators", zone: "right", setting: "" },
         shellUpdate: { glyph: "󰑐", label: "Shell update",    group: "updates",     zone: "right",  setting: "barShowShellUpdate" },
         tray:        { glyph: "󰇘", label: "System tray",     group: "tray",        zone: "right",  setting: "trayWidget" },
         updates:     { glyph: "󰚰", label: "Package updates", group: "updates",     zone: "right",  setting: "updatesWidget" },
@@ -175,8 +178,6 @@ Singleton {
         brightness:  { glyph: "󰃟", label: "Brightness",      group: "status",      zone: "right",  setting: "barShowBrightness" },
         battery:     { glyph: "󰂄", label: "Battery",         group: "status",      zone: "right",  setting: "barShowBattery" },
         media:       { glyph: "󰝚", label: "Media",           group: "media",       zone: "left",   setting: "barShowMedia" },
-        // no setting either: it is empty until a script sets an indicator
-        indicators:  { glyph: "󰈽", label: "Script indicators", group: "indicators", zone: "right", setting: "" },
         clock:       { glyph: "󰅐", label: "Clock",           group: "clock",       zone: "right",  setting: "barShowClock" }
     })
 

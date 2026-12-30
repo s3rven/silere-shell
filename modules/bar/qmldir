@@ -11,6 +11,7 @@ internal BarZone BarZone.qml
 internal EmptyBarTap EmptyBarTap.qml
 internal SideFlyout SideFlyout.qml
 internal SideZone SideZone.qml
+internal SlotHold SlotHold.qml
 internal WidgetGate WidgetGate.qml
 internal GlowLine GlowLine.qml
 internal EventGlow EventGlow.qml

@@ -3,6 +3,13 @@ import "../../services"
 
 // whether a bar widget is wanted: switched on, and its device or reading there. One answer for both bar layouts
 QtObject {
+    // an open popup hangs from a widget of this zone, so a neighbour that came or went would carry that widget off
+    function popupFrom(zone: Item): bool {
+        return OverlayCoordinator.anyOpen && OverlayCoordinator.popups.some(popup => {
+            for (let at = popup.open ? popup.anchorSource : null; at; at = at.parent) if (at === zone) return true
+            return false
+        })
+    }
     function enabled(key: string): bool {
         if (!ShellSettings.barWidgetConfiguredVisible(key)) return false
         if (key === "battery" && !Battery.available && !Battery.lowPeripheral) return false

@@ -12,7 +12,7 @@ Row {
     required property var widgetComponents
     required property bool compact
     property real textFitScale: 1
-
+    property bool barActive: true
 
     // the pointer anywhere over the zone holds its widgets' hover details open: one closing as the pointer moved on slid
     // its neighbours out from under it, and aimed at a neighbour's centre, two moves in three landed on the next one over;
@@ -37,7 +37,10 @@ Row {
             zone._popupHold = OverlayCoordinator.anyOpen && zone.pointerInside
         }
     }
-    readonly property bool holding: zone.pointerInside || zone._popupHold || zone._popupRelease.running
+    // one opened from a key hangs from its widget too
+    readonly property bool _popupHere: zone._gate.popupFrom(zone)
+    on_PopupHereChanged: if (!zone._popupHere) zone._popupRelease.restart()
+    readonly property bool holding: zone.pointerInside || zone._popupHold || zone._popupHere || zone._popupRelease.running
     // settling on a widget closes the details left behind, unless one folding would slide that widget out from under the
     // pointer: in a zone hung from the right, a detail folding moves everything left of it (battery to brightness: 64 px,
     // onto Wi-Fi). Those stay open until the pointer leaves the zone
@@ -132,19 +135,35 @@ Row {
             readonly property bool wanted: zone._widgetEnabled(key)
             property bool keepLoaded: false
             readonly property bool widthClosing: _loader.item?.collapsed === true && _loader.width > 0
-            readonly property bool show: _loader.loadedKey === key && _loader.item
-                && (widthClosing || (_loader.item.layoutVisible !== undefined
-                    ? _loader.item.layoutVisible
-                    : wanted && _loader.item.show))
+            readonly property bool show: !(_hold.waiting && _loader.width < 1) && (_hold.emptied || (_hold.moving && !present)
+                || (_loader.loadedKey === key && _loader.item
+                    && (widthClosing || (_loader.item.layoutVisible !== undefined
+                        ? _loader.item.layoutVisible
+                        : wanted && _loader.item.show))))
+            // what the widget asks for, which the pointer on the zone holds back. The title is no arrival: it follows the
+            // focused window, and its width does too
+            readonly property bool present: _loader.loadedKey === key && _loader.item !== null
+                && (key === "windowTitle" || (wanted && (_loader.item.show ?? _loader.item.layoutVisible ?? true)))
+            readonly property SlotHold _hold: SlotHold {
+                holding: zone.holding
+                present: _slot.present
+                // a fractional implicit width gives every later 1px divider a different subpixel phase
+                length: _loader.item ? Math.ceil(_loader.item.implicitWidth) : 0
+                // a privacy mark
+                urgent: _slot.key === "microphone"
+                barActive: zone.barActive
+            }
+            readonly property bool _configured: ShellSettings.barWidgetConfiguredVisible(key)
+            on_ConfiguredChanged: Qt.callLater(() => { if (_slot) _slot._hold.apply() })
             // a widget can keep its reserved width while its own content already faded out;
             // divider placement follows content, not a lingering width-collapse animation. Without its own
             // content flag a widget's target state stands in: its layout stays visible until the fold ends,
             // and the divider then left the bar in one step after the pill had slid shut
-            readonly property bool contentShown: _loader.loadedKey === key && _loader.item
+            readonly property bool contentShown: _hold.emptied || (_loader.loadedKey === key && _loader.item && !_hold.waiting
                 && (_loader.item.contentVisible !== undefined ? _loader.item.contentVisible
                     : _loader.item.show !== undefined ? wanted && _loader.item.show
                     : show)
-                && !squeezedOut
+                && !squeezedOut)
             readonly property real fitLimit: Math.floor(flexibleWidth * zone.textFitScale)
             // a text cut below two glyphs, or half a short one, leaves with its dividers and returns only past the room
             // they free: that room alone would bring it straight back, then take it away again
@@ -152,8 +171,8 @@ Row {
             onFitLimitChanged: squeezedOut = flexible && fitLimit < flexibleWidth
                 && fitLimit < Math.min(flexibleWidth / 2, 2 * Metrics.glyphSlotWidth)
                     + (squeezedOut ? 2 * Metrics.dividerSpanFor(zone.compact) : 0)
-            readonly property bool flexible: key === "windowTitle" || key === "media"
-            readonly property real flexibleWidth: flexible && _loader.item
+            readonly property bool flexible: (key === "windowTitle" || key === "media") && !_hold.emptied
+            readonly property real flexibleWidth: flexible && _loader.item && !_hold.waiting
                 ? Math.ceil(_loader.item.preferredWidth) : 0
             readonly property real dividerWidth: _divider.implicitWidth
             readonly property real fixedWidth: dividerWidth + (flexible ? 0 : _loader.width)
@@ -175,16 +194,12 @@ Row {
             visible: key.length > 0 && show
             onShowChanged: zone._queueVisibilitySync()
             onContentShownChanged: zone._queueVisibilitySync()
-            onWantedChanged: {
-                if (wanted) {
-                    _unload.stop()
-                    keepLoaded = true
-                } else if (keepLoaded) {
-                    _unload.restart()
-                }
-            }
+            onWantedChanged: if (wanted) keepLoaded = true
+            readonly property bool _spent: !wanted && !_hold.shown
+            on_SpentChanged: if (_spent && keepLoaded) _unload.restart(); else _unload.stop()
             Component.onCompleted: {
                 keepLoaded = wanted
+                _hold.live = true
                 zone._queueVisibilitySync()
             }
 
@@ -200,8 +215,13 @@ Row {
             Loader {
                 id: _loader
                 anchors.verticalCenter: parent.verticalCenter
-                // round the slot: fractional implicit widths give every later 1px divider a different subpixel phase
-                width: item ? Math.ceil(item.implicitWidth) : 0
+                width: Math.ceil(_slot._hold.room)
+                clip: _slot._hold.moving
+                opacity: _slot.present && _slot._hold.shown ? 1 : 0
+                MotionBehavior on opacity {
+                    gate: _slot._hold.live && zone.barActive
+                    NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic }
+                }
                 property string loadedKey: ""
                 active: _slot.keepLoaded && _slot.key.length > 0
                 sourceComponent: _slot.key.length > 0 ? zone.widgetComponents[_slot.key] : null
@@ -219,6 +239,12 @@ Row {
                 target: _loader.item && _loader.item.holdOpen !== undefined ? _loader.item : null
                 property: "holdOpen"
                 value: zone.holding && zone._heldKeys.indexOf(_slot.key) >= 0
+            }
+            // for a widget of several parts, which come and go by the same rule
+            Binding {
+                target: _slot.key === "indicators" ? _loader.item : null
+                property: "layoutHeld"
+                value: zone.holding
             }
             // settled on, not passed over on the way to another: the claim waits as long as a reveal does
             HoverHandler {
@@ -243,10 +269,10 @@ Row {
                 id: _divider
                 compact: zone.compact
                 hasNext: _slot.hasNext
-                marked: _slot.hasNext
-                    && (ShellSettings.barSeparatorMode === "widgets"
-                        || _slot.groupBreak)
-                groupBreak: _slot.groupBreak
+                readonly property bool _wide: ShellSettings.barSeparatorMode === "widgets" || _slot.groupBreak
+                // an emptied slot keeps its span and lets the mark go, which would stand beside nothing
+                marked: _slot.hasNext && _wide && !_slot._hold.emptied
+                groupBreak: _slot.groupBreak || (_slot._hold.emptied && _wide && ShellSettings.dotStyle !== "none")
             }
         }
     }
