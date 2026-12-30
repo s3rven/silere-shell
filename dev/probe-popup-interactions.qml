@@ -294,11 +294,10 @@ Item {
         root._check(root._isDate(card._dateForCell(leapIndex), 2024, 1, 29),
             "the grid includes leap day")
         card._activateDay(leapIndex)
-        root._check(card.shownYear === 2024 && card.shownMonth === 1,
-            "current-month dates are passive")
         const current = root._find(card, item => item.index === leapIndex && item.date !== undefined)
-        root._check(current !== null && current.Accessible.role === Accessible.StaticText,
-            "current-month dates are announced as text rather than controls")
+        root._check(card.shownYear === 2024 && card.shownMonth === 1 && card._pickedDay === 29
+                && current !== null && current.Accessible.role === Accessible.Button && current.Accessible.description === "Selected",
+            "any day of the month can be picked, with or without events")
 
         const localeWas = card._locale
         card._locale = Qt.locale("fr_FR")
@@ -346,8 +345,8 @@ Item {
         card._go(2026, 11, -1)
         card._activateDay(card._lead + 31 + 1)
         root._check(turned && farDay === "Saturday, " + DateTime.formatDate(new Date(2027, 0, 9), DateTime.monthDayFormat) + ": Match"
-                && card.shownMonth === 0 && card._pickedDay === 0,
-            "a grey day with events turns the month and shows them; one without turns the month alone: " + farDay)
+                && card.shownMonth === 0 && card._pickedDay === 2 && heading() === "",
+            "a grey day turns the month and is picked there, and lists its events where it has some: " + farDay)
         CalendarEvents.byDay = ({})
         CalendarEvents._retryOnOpen = false
         SystemTools._tools = toolsWas
@@ -593,6 +592,54 @@ Item {
             "a calendar built by its first open takes the keys, as every later open does")
         if (late) late.destroy()
         CalendarState.open = wasOpen
+    }
+
+    // a picked day names itself in the header, and the keys walk the days as one stop
+    function _checkCalendarDays(): void {
+        const card = calendar.popupCard
+        const localeWas = card._locale, minuteWas = DateTime.minuteSample
+        ShellSettings.reduceMotion = true
+        ShellSettings.calendarWeekStart = "monday"
+        card._locale = Qt.locale("en_US")
+        CalendarState.open = true
+        DateTime.minuteSample = new Date(2026, 11, 30, 12, 0)
+        card._readToday(DateTime.minuteSample)
+        card._go(2026, 11, 1)
+        const header = root._find(card, item => item.canReturn !== undefined)
+        const said = () => root._findAll(header, item => item.elide === Text.ElideRight).map(item => item.text).join(", ")
+        const number = root._find(header, item => item.font?.pixelSize === Settings.fontSize + 20)
+        const words = root._find(header, item => item.text === "Wednesday")
+        const plain = said(), wordsX = words ? words.x + words.parent.x : -1
+        const idle = !header.canReturn
+        card._activateDay(card._lead + 32)
+        const picked = said()
+        root._check(plain === "Wednesday, Week 53" && idle && picked === "Saturday, January · Week 53 · in 3 days"
+                && number !== null && number.text === "2" && header.canReturn && header.Accessible.name === "Return to today",
+            "the header says day and week for today, and the month and the distance for a picked day: " + [plain, picked].join(" / "))
+        input.wait(20)
+        root._check(words !== null && words.x + words.parent.x === wordsX, "a one-digit day leaves the words beside it where they were")
+        card._goToday()
+        root._check(card.onTodayMonth && card._pickedDay === 0 && said() === plain, "the header takes the calendar back to today")
+        card._step(2)
+        root._check(said() === "Wednesday, December · Week 53", "with another month below, today names its own")
+        card._goToday()
+
+        // an unmapped window hands out no focus, so where the keys are is said here
+        const cells = root._findAll(card, item => item.dayNum !== undefined)
+        const stops = () => { input.wait(20); return cells.filter(item => item.activeFocusOnTab).map(item => item.index).join() }
+        const atToday = stops()
+        card._keyCell = card._todayCell - 7
+        const weekUp = stops()
+        card._activateDay(card._lead + 32)
+        const walked = [atToday, weekUp, stops()].join(" / ")
+        root._check(walked === "30 / 23 / 5",
+            "the days are one stop for Tab: today, then where the keys went, then the day picked in a new month: " + walked)
+        root._check(card._focusDay(0) && card._focusDay(41) && !card._focusDay(-1) && !card._focusDay(42),
+            "the arrows end at the first and the last day of the six weeks")
+        CalendarState.close()
+        card._locale = localeWas
+        DateTime.minuteSample = minuteWas
+        card._snapToday()
     }
 
     // the bell beside the clock opens the calendar, so its first row says what was missed and leads to History
@@ -1458,6 +1505,7 @@ Item {
     function _run(): void {
         root._checkCalendar()
         root._checkCalendarFirstOpen()
+        root._checkCalendarDays()
         root._checkCalendarMissed()
         root._checkActions()
         root._checkTray()

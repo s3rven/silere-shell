@@ -117,7 +117,6 @@ FittedPopupWindow {
         property int    _todayY:      -1
         property int    _todayM:      -1
         property int    _todayD:      -1
-        property int    _todayWeek:   -1
         property string todayWeekday: ""
 
         readonly property int _lead: CalendarState.leadingDays(shownYear, shownMonth)
@@ -139,12 +138,16 @@ FittedPopupWindow {
         // standalone, not the "MMMM" format form: some locales decline the month inside a date
         readonly property string monthName: card._monthName(dispMonth)
         readonly property bool onTodayMonth: dispYear === _todayY && dispMonth === _todayM
-        readonly property string _todayWeekLabel: ShellSettings.calendarWeekNumbers && _todayWeek > 0
-            ? "Week " + _todayWeek : ""
-        readonly property string todayCaption: _todayM < 0 ? "" : card._monthName(_todayM)
-            + (card._todayWeekLabel.length > 0 ? " · " + card._todayWeekLabel : "")
-        readonly property string _todayDateLabel: _todayD < 0 ? ""
-            : card._dateLabel(new Date(_todayY, _todayM, _todayD))
+        // the header names the picked day and how far off it is, or else today
+        readonly property int _daysOff: _pickedDay > 0
+            ? Math.round((_pickedDate - new Date(_todayY, _todayM, _todayD)) / 86400000) : 0
+        readonly property string _offLabel: _daysOff === 0 ? "" : _daysOff === 1 ? "tomorrow" : _daysOff === -1 ? "yesterday"
+            : _daysOff > 0 ? "in " + _daysOff + " days" : -_daysOff + " days ago"
+        readonly property string _weekLabel: ShellSettings.calendarWeekNumbers && _todayD > 0
+            ? "Week " + CalendarState.weekOf(_pickedDate) : ""
+        // today's month stands right below it, unless the calendar shows another one
+        readonly property string dayCaption: _todayM < 0 ? "" : [_daysOff !== 0 || !onTodayMonth ? card._monthName(_pickedDate.getMonth()) : "",
+            _weekLabel, _offLabel].filter(text => text.length > 0).join(" · ")
 
         function _monthName(month: int): string {
             return card._locale.standaloneMonthName(month, Locale.LongFormat)
@@ -166,15 +169,23 @@ FittedPopupWindow {
             if (!CalendarState.open || _gridSwap.running || index < 0 || index >= card._rowCount * 7) return
             const date = card._dateForCell(index)
             if (date.getFullYear() === card.shownYear && date.getMonth() === card.shownMonth) {
-                if (CalendarEvents.eventsOn(date).length > 0)
-                    card._pickedDay = (index === card._todayCell && _events.today) || card._pickedDay === date.getDate()
-                        ? 0 : date.getDate()
+                // today is what shows with nothing picked, except its events once they are over
+                const plain = index === card._todayCell && (CalendarEvents.eventsOn(date).length === 0
+                    || CalendarEvents.busyFrom(date, card._nowMinute).getTime() === date.getTime())
+                card._pickedDay = plain || card._pickedDay === date.getDate() ? 0 : date.getDate()
                 return
             }
-            card._go(date.getFullYear(), date.getMonth(), index < card._lead ? -1 : 1,
-                CalendarEvents.eventsOn(date).length > 0 ? date.getDate() : 0)
-            // the day stops taking focus as its month leaves, and the grid it parks on has no ring and no keys
-            if (_grid.activeFocus) _monthButton.forceActiveFocus(Qt.TabFocusReason)
+            card._go(date.getFullYear(), date.getMonth(), index < card._lead ? -1 : 1, date.getDate())
+        }
+
+        // the grid is one stop for Tab, at the day the keys were last on, and the arrows walk its days
+        property int _keyCell: -1
+        readonly property int _tabCell: _keyCell >= 0 ? _keyCell : _pickedDay > 0 ? _lead + _pickedDay - 1
+            : _todayCell >= 0 ? _todayCell : _lead
+        function _focusDay(index: int): bool {
+            const cell = index < 0 ? null : _dayCells.itemAt(index)
+            if (cell) cell.forceActiveFocus(Qt.TabFocusReason)
+            return cell !== null
         }
 
         function _weekForRow(r: int): int {
@@ -183,7 +194,6 @@ FittedPopupWindow {
 
         function _readToday(t: date): void {
             _todayY = t.getFullYear(); _todayM = t.getMonth(); _todayD = t.getDate()
-            _todayWeek = CalendarState.weekOf(t)
             todayWeekday = card._locale.standaloneDayName(t.getDay(), Locale.LongFormat)
         }
         function _snapToday(): void {
@@ -191,6 +201,7 @@ FittedPopupWindow {
             dispYear  = _todayY; dispMonth  = _todayM
             shownYear = _todayY; shownMonth = _todayM
             _gridSwap.stop(); _grid.opacity = 1; _grid.xOff = 0
+            card._keyCell = -1
         }
         function _go(y: int, m: int, dir: int, pick = 0): void {
             if (!CalendarState.open) return
@@ -203,10 +214,14 @@ FittedPopupWindow {
             if (!_gridSwap.running) _gridSwap.restart()
         }
         function _drawMonth(): void {
+            const onDays = card._keyCell >= 0 && _dayCells.itemAt(card._keyCell).activeFocus
             shownYear = dispYear
             shownMonth = dispMonth
             if (card._nextPick > 0) card._pickedDay = card._nextPick
             card._nextPick = 0
+            card._keyCell = -1
+            // the keys go with the day they picked, or to where the new month starts
+            if (onDays) card._focusDay(card._tabCell)
             card._requestEvents()
         }
         function _settleMonth(): void {
@@ -280,9 +295,6 @@ FittedPopupWindow {
         Connections {
             target: CalendarEvents
             function onAvailableChanged() { if (CalendarEvents.available) card._requestEvents() }
-            function onByDayChanged() {
-                if (card._pickedDay && !CalendarEvents.eventsOn(card._pickedDate).length) card._pickedDay = 0
-            }
         }
         function _requestEvents(): void {
             if (CalendarState.open && CalendarEvents.available)
@@ -465,8 +477,9 @@ FittedPopupWindow {
                     height: parent.height
 
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Today"
-                    Accessible.description: [card._todayDateLabel, card._todayWeekLabel].filter(text => text.length > 0).join(", ")
+                    Accessible.name: card._daysOff === 0 ? "Today" : "Return to today"
+                    Accessible.description: card._todayD < 0 ? "" : [card._dateLabel(card._pickedDate), card._weekLabel, card._offLabel]
+                        .filter(text => text.length > 0).join(", ")
                     readonly property bool canReturn: CalendarState.open && (!card.onTodayMonth || card._pickedDay > 0)
                     Accessible.focusable: _todayButton.canReturn || (CalendarState.open && _todayButton.activeFocus)
                     Accessible.onPressAction: card._goToday()
@@ -493,9 +506,12 @@ FittedPopupWindow {
                         ShellText {
                             id: _todayNumber
                             anchors.verticalCenter: parent.verticalCenter
-                            text: card._todayD < 0 ? "" : card._todayD
-                            color: Theme.accentInk
+                            // room for two digits: the words beside it stay put from day to day
+                            width: Math.max(implicitWidth, Math.ceil(_twoDigits.advanceWidth))
+                            text: card._todayD < 0 ? "" : card._pickedDate.getDate()
+                            color: card._daysOff === 0 ? Theme.accentInk : Theme.text
                             font.pixelSize: Settings.fontSize + 20; font.weight: Font.DemiBold
+                            TextMetrics { id: _twoDigits; font: _todayNumber.font; text: "30" }
                         }
                         Column {
                             width: Math.max(0, Math.min(Math.max(_todayDayLabel.implicitWidth, _todayCaptionLabel.implicitWidth),
@@ -506,7 +522,7 @@ FittedPopupWindow {
                                 id: _todayDayLabel
                                 width: parent.width
                                 elide: Text.ElideRight
-                                text: card.todayWeekday
+                                text: card._daysOff === 0 ? card.todayWeekday : card._dayName(card._pickedDate.getTime(), Locale.LongFormat)
                                 color: _todayH.hovered ? Theme.text : Theme.withAlpha(Theme.text, 0.9)
                                 font.pixelSize: Settings.fontSize + 6; font.weight: Font.DemiBold
                                 ColorFade on color {}
@@ -515,7 +531,7 @@ FittedPopupWindow {
                                 id: _todayCaptionLabel
                                 width: parent.width
                                 elide: Text.ElideRight
-                                text: card.todayCaption
+                                text: card.dayCaption
                                 color: Theme.menuTextDetail
                                 font.pixelSize: Settings.fontSize
                             }
@@ -710,6 +726,7 @@ FittedPopupWindow {
                     layer.enabled: _gridSwap.running && !ShellSettings.reduceMotion
 
                     Repeater {
+                        id: _dayCells
                         model: card._rowCount * 7
                         delegate: Item {
                             id: _dayCell
@@ -725,22 +742,35 @@ FittedPopupWindow {
 
                             width: card.cell; height: card.rowH
 
-                            Accessible.role: !_dayCell.cur || _dayCell.marked ? Accessible.Button : Accessible.StaticText
+                            readonly property bool _live: CalendarState.open && !_gridSwap.running
+
+                            Accessible.role: Accessible.Button
                             Accessible.name: card._dateLabel(_dayCell.date)
                             Accessible.description: !_dayCell.cur
                                 ? "Show " + card._monthName(_dayCell.date.getMonth()) + " " + _dayCell.date.getFullYear()
                                 : _dayCell.today ? "Today" : _dayCell.picked ? "Selected" : _dayCell.marked ? "Show events" : ""
-                            Accessible.focusable: (!_dayCell.cur || _dayCell.marked) && CalendarState.open && !_gridSwap.running
+                            Accessible.focusable: CalendarState.open
                             Accessible.onPressAction: card._activateDay(_dayCell.index)
-                            KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
+                            onActiveFocusChanged: if (activeFocus) card._keyCell = index
+                            Keys.onLeftPressed: card._focusDay(_dayCell.index - 1)
+                            Keys.onRightPressed: card._focusDay(_dayCell.index + 1)
+                            KeyboardFocus {
+                                id: _dayKeys
+                                interactive: CalendarState.open && card._tabCell === _dayCell.index
+                                listNavigation: true
+                                customNavigation: true
+                                // past the first or the last week, on to what stands above or below the grid
+                                onNavigated: direction => { if (!card._focusDay(_dayCell.index + 7 * direction)) _dayKeys.moveFocus(direction) }
+                                onActivated: card._activateDay(_dayCell.index)
+                            }
                             HoverHandler {
                                 id: _dayH
-                                enabled: _dayCell.Accessible.focusable
+                                enabled: _dayCell._live
                                 cursorShape: Qt.PointingHandCursor
                             }
                             TapHandler {
                                 id: _dayTap
-                                enabled: _dayCell.Accessible.focusable
+                                enabled: _dayCell._live
                                 onTapped: card._activateDay(_dayCell.index)
                             }
 
