@@ -184,7 +184,8 @@ and the screenshot buttons.
 Click Disk in Home or the system dropdown to see usage and free space for mounted local filesystems. The list
 also offers Open system monitor when one is available. A USB drive or card has Eject on its row: it writes out what
 is left, unmounts it and says when you can unplug it, in a notification if you closed the menu meanwhile. A drive
-with several volumes open needs each one ejected.
+with several volumes open needs each one ejected. A USB drive you plug in gets a card with Open, which mounts it first
+where needed, and Eject once it is mounted.
 
 ### Connections
 

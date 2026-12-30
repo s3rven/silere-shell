@@ -253,7 +253,7 @@ marked unavailable. `silere doctor` names missing tools and suggests packages wh
 | `wf-recorder` + `slurp` | Record Screen and Record with Sound in Quick actions |
 | `hyprpicker` + `wl-copy` | Pick Color in Quick actions |
 | `grim` + `slurp` + `wl-copy` + `tesseract` with a language pack | Copy Text in Quick actions |
-| `udisksctl` (udisks2) | Eject on USB drives in the Disk list |
+| `udisksctl` (udisks2) | Eject on USB drives in the Disk list, and Open and Eject on the card of one you plug in |
 | `khal`, set up with your calendars | events in the clock's calendar |
 | `checkupdates`, `apt`, `dnf`, `zypper` or `xbps-install` | the package update count; `checkupdates` also needs `fakeroot` |
 | `paru` or `yay` | AUR updates in that count |

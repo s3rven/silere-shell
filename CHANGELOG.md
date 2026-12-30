@@ -46,6 +46,8 @@ settings file carries its own `__version` and migrates separately.
   and Home's sunrise and sunset follow it too.
 - Wi-Fi works with iwd alone. The network widget, its list, Home and Quick Actions join, leave and forget networks and
   switch the radio without NetworkManager, which they needed before. VPNs and the sign-in notice still need it.
+- A USB drive you plug in gets a card with its name and size, Open, and Eject once it is mounted. Mounting needs
+  `udisksctl`.
 - A saved VPN that goes down by itself says so, and a click on the card opens Home, where you can connect it again.
 - Plugging in the charger shows the charge on the OSD, such as "Charging · 62%".
 - An update run from Silere says when it is done, with the number of packages.

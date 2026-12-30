@@ -136,6 +136,7 @@ ShellRoot {
         void Indicators.armed
         // the welcome, the low-disk and crash checks run whatever the battery and temperature switches say
         void SystemAlerts.armed
+        void UsbDrives.armed
         root.armNightLightIfNeeded()
     }
 

@@ -77,6 +77,36 @@ Singleton {
         return true
     }
 
+    // a card with buttons, each [id, label]; a click on the card itself is the first. notify-send waits for the answer as
+    // long as the card is up. Without it the card stands alone
+    function offer(summary: string, body: string, icon: string, tag: string, buttons, answered): void {
+        if (buttons.length === 0 || !SystemTools.hasNotifySend) {
+            root._send(summary, body, "normal", icon, "", tag)
+            return
+        }
+        if (!SystemTools.ready || Quickshell.env("SILERE_SANDBOX") === "1") return
+        _offer.createObject(root, { command: root.offerCommand(
+            root.alertCommand(summary, body, "normal", icon, ShellSettings.sysAlertTimeout, "", tag), buttons),
+            first: buttons[0][0], answered: answered }).running = true
+    }
+    function offerCommand(alert, buttons): var {
+        return alert.slice(0, 1).concat([["default", buttons[0][1]]].concat(buttons).map(b => "--action=" + b[0] + "=" + b[1]), alert.slice(1))
+    }
+    readonly property Component _offerProcess: Component {
+        id: _offer
+        BoundedProcess {
+            id: _asking
+            property string first: ""
+            property var answered: null
+            stdout: StdioCollector { id: _answer }
+            onExited: {
+                const id = _answer.text.trim()
+                if (id.length > 0) _asking.answered(id === "default" ? _asking.first : id)
+                _asking.destroy()
+            }
+        }
+    }
+
     function _shellQuote(s: string): string {
         return "'" + String(s).replace(/'/g, "'\\''") + "'"
     }
