@@ -34,7 +34,7 @@ Item {
         tray: "Icons of apps that run in the background",
         updates: "Checks your system's packages and shows how many can update",
         system: "CPU, memory and temperature",
-        network: "Wi-Fi, cable and VPN; click to choose a network",
+        network: "Wi-Fi, cable and VPN; click for the list",
         bluetooth: "Your connected devices; click for the list",
         keyboard: "The language you type in; click to change it",
         volume: "Click to mute, scroll to change it",
