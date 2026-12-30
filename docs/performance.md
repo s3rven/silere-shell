@@ -150,9 +150,8 @@ These were taken before the visualizer moved into a shader (`modules/common/shad
 turns gave the shell 3.7 instead of 11.9 percent at the Edge, 3.3 instead of 5.9 in the Center and 3.3 instead of 4.7
 beside the media widget.
 
-The underline position traces a curve across the whole bar each frame, so it costs about twice
-the others. A larger display or a higher scale raises every row, the center and underline
-positions most, since they span more of the bar. Eco is the lightest preset that still moves.
+A larger display or a higher scale raises every row, the center and edge positions most, since
+they span more of the bar. Eco quality is the lightest that still moves.
 
 Silere creates its own temporary Cava profile at runtime, so it does not alter or depend on your
 personal Cava configuration.
