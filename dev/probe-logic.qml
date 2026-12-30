@@ -4437,7 +4437,7 @@ ShellRoot {
         card.destroy(); host.destroy()
     }
 
-    // W1.3: a card opened from a widget grows out of its hover capsule with the content hidden, a keybind open keeps
+    // W1.3: a card opened from a widget grows out of a strip under it with the content hidden, a keybind open keeps
     // the scale and slide, and a close reverses into the widget, still drawn while the content has gone
     function _checkCardGrowsFromWidget(): void {
         const host = Qt.createQmlObject("import QtQuick; Item { width: 1536; height: 960 }", root)
@@ -4448,9 +4448,10 @@ ShellRoot {
         card._transitionReady = true
         card.open = true
         const s = card.surface
-        root._check(card._morphing && s.x === 870 && s.width === 60 && s.height === Metrics.barRowHeight
-                && s.y < card.y && card.opacity === 0,
-            "a popup card opened from a widget starts as the widget's capsule with its content hidden ("
+        const barEnd = card._barInset + Metrics.barHeight
+        root._check(card._morphing && s.x === 870 && s.width === 60 && s.y >= barEnd && s.y + s.height <= card.y
+                && card.opacity === 0,
+            "a popup card opened from a widget starts under it, clear of the bar, with its content hidden ("
                 + s.x + "," + s.y + " " + s.width + "x" + s.height + ", content " + card.opacity + ")")
         card.morph = 0.5
         const clipBox = card.contentItem.parent

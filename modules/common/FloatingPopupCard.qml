@@ -119,7 +119,7 @@ Item {
     property real edgeOffset: 0
     opacity: 0
 
-    // 0 is the widget's hover capsule, 1 the card; only an open from a widget runs it
+    // 0 is a strip under the widget, 1 the card; only an open from a widget runs it
     property real morph: 1
     property bool _morphing: false
     // the widget's span along the bar, taken as the card opens and as it closes
@@ -130,14 +130,14 @@ Item {
         root._srcSpan = root.anchorWidth
         root._srcAlong = root.anchorX - root.anchorWidth / 2
     }
-    // across the bar the widget is one row high, or one row wide on a side bar, centred in the bar's thickness
-    readonly property real _srcAcross: (Metrics.barHeight - Metrics.barRowHeight) / 2
+    // it starts at the bar's edge, in the gap the card leaves there: from inside the bar it covered the widget just clicked
+    readonly property real _srcThick: 8
     readonly property real _srcX: !_vertical ? root._srcAlong
-        : _rightBar ? winW - root._barInset - Metrics.barHeight + root._srcAcross : root._barInset + root._srcAcross
-    readonly property real _srcW: _vertical ? Metrics.barRowHeight : root._srcSpan
+        : _rightBar ? winW - root._barInset - Metrics.barHeight - root._srcThick : root._barInset + Metrics.barHeight
+    readonly property real _srcW: _vertical ? root._srcThick : root._srcSpan
     readonly property real _srcY: _vertical ? root._srcAlong
-        : root.barBottom ? winH - root._barInset - Metrics.barHeight + root._srcAcross : root._barInset + root._srcAcross
-    readonly property real _srcH: _vertical ? root._srcSpan : Metrics.barRowHeight
+        : root.barBottom ? winH - root._barInset - Metrics.barHeight - root._srcThick : root._barInset + Metrics.barHeight
+    readonly property real _srcH: _vertical ? root._srcSpan : root._srcThick
     // the widget's span across the screen's width, which the card's window must also cover while the card grows from it
     readonly property point sourceSpanX: root.anchorWidth <= 0 ? Qt.point(Infinity, -Infinity)
         : _vertical ? Qt.point(root._srcX, root._srcX + root._srcW)
@@ -348,10 +348,10 @@ Item {
         y: root._lerp(root._srcY, root.y, _m)
         width: root._lerp(root._srcW, root.width, _m)
         height: root._lerp(root._srcH, root.height, _m)
-        radius: root._lerp(Metrics.hoverRadiusFor(Metrics.barRowHeight), root.radius, _m)
+        radius: root._lerp(root._srcThick / 2, root.radius, _m)
         antialiasing: true
         color: root.color
-        // in over the first quarter of the growth, so a filled capsule never blinks onto the bar
+        // in over the first quarter of the growth, so a filled strip never blinks onto the screen
         opacity: root._morphing ? Math.min(1, root.morph * 4) : root.opacity
         visible: opacity > 0.001
         transform: [
@@ -522,11 +522,12 @@ Item {
         }
     }
 
-    // the content fades as the surface closes over it back into the widget
+    // the content leaves first, then the surface closes to the widget; an accelerating curve held the card still for the
+    // first 60 ms after the click
     ParallelAnimation {
         id: _morphOut
-        NumberAnimation { target: root; property: "opacity"; to: 0.0; duration: Motion.popOut; easing.type: Easing.InQuad }
-        NumberAnimation { target: root; property: "morph"; to: 0.0; duration: Motion.popOutFade; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasizedAccel }
+        NumberAnimation { target: root; property: "opacity"; to: 0.0; duration: Motion.ms(90); easing.type: Easing.OutQuad }
+        NumberAnimation { target: root; property: "morph"; to: 0.0; duration: Motion.popOutFade; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard }
         onFinished: {
             if (root.open || !root._closing) return
             root._snapClosed(true)
