@@ -82,6 +82,20 @@ if [ "${1:-}" = --inner ]; then
     notify-send -t 0 "Another sender" "a second card"
     expect "a new notification moves the stack to the screen popups want" "screens=2 notif=$one menu=$two keepawake=$two"
 
+    # popups want the first screen, and only the second has a bar
+    qs ipc -p "$TMP/copy/shell.qml" call settings set barDisabledMonitors "$one" >/dev/null
+    qs ipc -p "$TMP/copy/shell.qml" call settings set osdBarIntegrated true >/dev/null
+    sleep 0.5
+    qs ipc -p "$TMP/copy/shell.qml" call -- osd show "" "Probe" 40 >/dev/null
+    osd=""
+    for _ in $(seq 1 20); do
+        osd="$(qs ipc -p "$TMP/copy/shell.qml" call screenprobe osd 2>/dev/null)"
+        [ "$osd" = "$one" ] && break
+        sleep 0.05
+    done
+    if [ "$osd" = "$one" ]; then checks=$((checks + 1))
+    else echo "PROBE-FAIL an OSD kept in the bar shows by itself on a screen without one: expected '$one', got '$osd'"; failed=1; fi
+
     qs ipc -p "$TMP/copy/shell.qml" call quickActions keepAwake >/dev/null
     expect "keep awake releases its surface" "screens=2 notif=$one menu=$two keepawake="
 
@@ -120,6 +134,7 @@ cat >"$TMP/probe.qml" <<'EOF'
     IpcHandler {
         target: "screenprobe"
         function names(): string { return Quickshell.screens.map(s => s.name).join(",") }
+        function osd(): string { return _osdPopup.loaded && _osdPopup.latchedScreen ? _osdPopup.latchedScreen.name : "none" }
         function state(): string {
             const n = s => s ? s.name : "none"
             return "screens=" + Quickshell.screens.length

@@ -18,7 +18,9 @@ Singleton {
     property color  fillColor: Theme.accent
     readonly property bool hasBar: _hasBarKind(kind)
     readonly property real clamped: Math.max(0, Math.min(1, value))
+    // no bar in view on the screen in use, which can be one that has none: the OSD inside the bar shows on its own there
     readonly property bool barConcealed: OverviewState.active || FullscreenState.active || Monitors.barsHidden || ShellSettings.barAutoHide
+        || Monitors.overlayBarScreen !== Monitors.overlayScreen
     readonly property alias entries: _entries
     readonly property int activeCount: _entries.count
 
