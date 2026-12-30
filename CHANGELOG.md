@@ -48,6 +48,7 @@ settings file carries its own `__version` and migrates separately.
 - Settings stays one height while you go through its pages, instead of resizing on every click.
 - Settings search is a labelled button, and typing a letter anywhere in Settings starts a search. It lists every setting
   that matches instead of one for each page, in as many rows as the panel has room for.
+- The power list opens beside the page you are on instead of narrowing it.
 - Low battery and high temperature warnings are plain switches; the choice of Alert, Glow or Both shows only while the
   bar's line is Reactive.
 - In the widget list an arrow marks a widget whose options are on another page; a chevron opens them in place.

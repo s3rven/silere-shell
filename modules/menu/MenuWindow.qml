@@ -77,10 +77,15 @@ FittedPopupWindow {
 
         // every panel width stays on the 4px grid, or the outline's right edge lands on a half output px at fractional scale and rasterizes wider than its left
         readonly property int _compactW: 400 + Metrics.menuContentGrowth
-        // the home pane at its own width beside the power column (400 - 44 - 2 * 12 = 576 - 204 - 2 * 20): at 572 Home
-        // reflowed 4 px narrower as the drawer opened, and every right-aligned value stepped back before the glide
-        readonly property int _powerW: 576 + _typeGain + Metrics.menuContentGrowth
-        readonly property int _settingsW: 672 + _typeGain + Metrics.menuContentGrowth
+        // two columns, each with a whole row's room; a screen too narrow for both gets the one-column page
+        readonly property int _homeDeckW: 724 + 2 * Metrics.menuContentGrowth
+        readonly property int _homeW: _homeDeckW <= _availablePanelW ? _homeDeckW : _compactW
+        readonly property int _settingsWideW: 896 + _typeGain + 2 * Metrics.menuContentGrowth
+        readonly property bool _settingsWide: _settingsWideW <= _availablePanelW
+        readonly property int _settingsW: _settingsWide ? _settingsWideW : 672 + _typeGain + Metrics.menuContentGrowth
+        // what the power column adds to a page with no column of its own out (44 + 2 * 12 against 204 + 2 * 20): the page
+        // keeps its exact width beside it, or every right-aligned value stepped back before the glide
+        readonly property int _powerGainW: _navMaxW + 16
         readonly property int _recentBaseW: 492 + _typeGain + Metrics.menuContentGrowth
         readonly property int _recentW: _recentBaseW + _navMaxW + 16
         readonly property bool _settingsNavVisible:
@@ -93,14 +98,15 @@ FittedPopupWindow {
         readonly property bool _railExpanded:
             (_settingsNavVisible && !_compactSettingsNav) || _recentNavDocked || powerOpen
         readonly property int _targetPanelW: activeTab === 1 ? _settingsW
-            : powerOpen ? _powerW
-            : activeTab === 2 ? (_recentNavDocked ? _recentW : _recentBaseW)
-            : _compactW
+            // opened by its own key the list is the point, with Home small beside it
+            : _powerOnly ? _compactW + _powerGainW
+            : activeTab === 2 ? (_recentNavDocked || powerOpen ? _recentW : _recentBaseW)
+            : (activeTab === 0 ? _homeW : _compactW) + (powerOpen ? _powerGainW : 0)
         // x is clamped once, against the widest page, so switching tabs never moves the card
-        readonly property int _widestW: Math.max(_settingsW, _recentW)
+        readonly property int _widestW: Math.max(_settingsW, _recentW, _homeW + _powerGainW)
         readonly property int _availablePanelW: winW > 0
             ? Math.max(4, Metrics.snap4Down(winW - _minX * 2))
-            : _widestW
+            : 4096
         readonly property int panelW: Math.max(1,
             Math.min(_targetPanelW, _availablePanelW))
         readonly property int placementW: Math.max(1,
@@ -194,8 +200,10 @@ FittedPopupWindow {
         // a screen unplugged under the list takes the window with no close to finish
         Component.onDestruction: MenuState.powerShown = false
         function _takePower(): void {
-            powerOpen = MenuState.takePowerRequest()
-            _powerOnly = powerOpen
+            const asked = MenuState.takePowerRequest()
+            // first, so the width has one destination
+            _powerOnly = asked
+            powerOpen = asked
         }
         property bool _loadedDeferred: false
         property bool _geometryReady:  false
@@ -648,8 +656,9 @@ FittedPopupWindow {
             }
 
             // every settings page is this tall, so going through them moves nothing but the page: a long one scrolls
-            // inside it. Tall enough for the widget list
-            readonly property int _settingsH: Math.max(panel._settingsNavH + 16, Metrics.rowHeightFor(720))
+            // inside it. One column needs the height the second one saves
+            readonly property int _settingsH: Math.max(panel._settingsNavH + 16,
+                Metrics.rowHeightFor(panel._settingsWide ? 560 : 720))
             readonly property real _fitH: Math.max(panel.minRailFitH, panel.idealMinH, panel.activeTab === 1 ? _settingsH
                 : panel.pageTopInset + tabContent.height + panel.pageBottomInset)
             readonly property int targetH: 4 * Math.ceil(_fitH / 4)
