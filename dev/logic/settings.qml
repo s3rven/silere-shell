@@ -37,10 +37,10 @@ LogicProbe {
         root._checksAlertAndOverviewPages,
         root._checksKeybindList,
         root._checksAccentBalanceAndAnchors,
-        root._checksThemeAndPrimitives
+        root._checksThemeAndPrimitives,
+        root._checkAccentRow
     ]
     waits: [
-        root._startAccentResizeProbe,
         root._startLockEditorProbe,
         root._startSettingsSearchProbe,
         root._startAnchorTeardown,
@@ -3072,75 +3072,38 @@ LogicProbe {
             "an anchorless quick actions open falls back to the published anchor x")
     }
 
-    property var _accentResizeState: null
-
-    function _startAccentResizeProbe(): void {
-        const saved = [ShellSettings.neutralTheme, ShellSettings.neutralAccentAuto, ShellSettings.reduceMotion]
-        ShellSettings.neutralTheme = true
-        ShellSettings.neutralAccentAuto = false
+    // the accent stands in a row like its neighbours, whole at any width Settings has, and its field opens under it
+    function _checkAccentRow(): void {
+        const keys = ["neutralTheme", "neutralAccentAuto", "neutralAccent", "reduceMotion"]
+        const saved = keys.map(key => ShellSettings[key])
         ShellSettings.reduceMotion = true
+        ShellSettings.neutralTheme = true
+        ShellSettings.neutralAccentAuto = true
         const component = Qt.createComponent("modules/menu/settings/SettingsThemeSection.qml")
-        const section = component.status === Component.Ready
-            ? component.createObject(root, { width: 520 }) : null
-        const viewport = root._findTrayNode(section, item => typeof item.revealIndex === "function")
-        const swatches = root._findTrayNode(section, item => typeof item.itemRight === "function"
-            && item.accessiblePrefix === "Accent")
-        const picker = root._findTrayNode(section, item => item._customPinned !== undefined)
-        root._check(viewport !== null && swatches !== null && picker !== null,
-            "theme controls expose the accent viewport for resize checks")
-        if (!viewport || !swatches || !picker) {
-            if (section) section.destroy()
-            component.destroy()
-            ShellSettings.neutralTheme = saved[0]
-            ShellSettings.neutralAccentAuto = saved[1]
-            ShellSettings.reduceMotion = saved[2]
-            root._next()
-            return
+        const section = component.status === Component.Ready ? component.createObject(root, { width: 864 }) : null
+        const row = root._findTrayNode(section, item => item._customPinned !== undefined)
+        const swatches = root._findTrayNode(section, item => typeof item.colorAt === "function" && item.accessiblePrefix === "Accent")
+        const field = root._findTrayNode(section, item => item.maxChroma !== undefined)
+        root._check(row !== null && swatches !== null && field !== null, "the Theme page has its accent row")
+        if (row && swatches && field) {
+            const whole = [864, 474].map(width => {
+                section.width = width
+                return swatches.width >= row.options.length * 26 && swatches.mapToItem(row, 0, 0).x >= 0
+                    && swatches.mapToItem(row, swatches.width, 0).x <= row.width
+            })
+            const closed = !row._customOpen && field.parent.parent.parent.height === 0 && row._shownName === "Auto"
+            row.picked(row._customIndex)
+            const opened = row._customOpen && !ShellSettings.neutralAccentAuto && field.parent.parent.parent.height > field.height
+                && row._shownName === String(ShellSettings.neutralAccent).toUpperCase()
+            row.picked(3)
+            root._check(whole.every(fits => fits) && closed && opened && !row._customOpen && row.activeIndex === 3
+                    && row._shownName === Theme.neutralAccentPresets[2].name,
+                "every accent is in view at any width, a custom one opens its field and says its code, and a preset its name: "
+                    + JSON.stringify([whole, closed, opened, row.activeIndex, row._shownName]))
         }
-        picker._customPinned = true
-        root._accentResizeState = { saved: saved, component: component, section: section,
-            viewport: viewport, swatches: swatches, step: 0 }
-        _accentResizeTick.restart()
-    }
-
-    Timer {
-        id: _accentResizeTick
-        interval: 40
-        onTriggered: {
-            const s = root._accentResizeState
-            if (s.step === 0) {
-                root._check(!s.viewport.interactive && s.viewport.contentX === 0,
-                    "a wide accent picker shows all its swatches without a scroll offset")
-                s.section.width = 240
-            } else if (s.step === 1) {
-                const left = s.swatches.itemLeft(s.swatches.activeIndex) - s.swatches.edgePadding
-                const right = s.swatches.itemRight(s.swatches.activeIndex) + s.swatches.edgePadding
-                root._check(s.viewport.interactive && s.viewport.contentX > 0
-                        && left >= s.viewport.contentX - 0.5
-                        && right <= s.viewport.contentX + s.viewport.width + 0.5,
-                    "shrinking a theme pane reveals the selected accent even when its index did not change")
-                s.viewport.contentX = 0
-                s.viewport.movementEnded()
-            } else if (s.step === 2) {
-                root._check(s.viewport.contentX === 0,
-                    "scrolling the accent picker without a pending resize does not snap back to its selection")
-                s.viewport.contentX = 24
-                s.section.width = 520
-            } else {
-                root._check(!s.viewport.interactive && s.viewport.contentX === 0,
-                    "expanding the theme pane clears an obsolete horizontal scroll offset")
-                s.section.destroy()
-                s.component.destroy()
-                ShellSettings.neutralTheme = s.saved[0]
-                ShellSettings.neutralAccentAuto = s.saved[1]
-                ShellSettings.reduceMotion = s.saved[2]
-                root._accentResizeState = null
-                root._next()
-                return
-            }
-            s.step++
-            restart()
-        }
+        if (section) section.destroy()
+        component.destroy()
+        for (let i = keys.length - 1; i >= 0; i--) ShellSettings[keys[i]] = saved[i]
     }
 
     property var _lockEditorProbe: null

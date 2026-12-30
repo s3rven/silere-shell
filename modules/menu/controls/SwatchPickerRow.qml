@@ -22,6 +22,8 @@ Item {
     property alias colors: _sr.colors
     property alias activeIndex: _sr.activeIndex
     property bool tintedReadout: false
+    // what the chosen one is called, where its option's name does not say it
+    property string activeName: ""
 
     signal picked(int index)
 
@@ -46,7 +48,7 @@ Item {
     MotionBehavior on opacity {NumberAnimation { duration: Motion.medium } }
 
     readonly property int _shownIdx: _sr.hoveredIndex >= 0 ? _sr.hoveredIndex : _sr.activeIndex
-    readonly property string _shownName: _shownIdx >= 0 && _shownIdx < _sr.options.length
+    readonly property string _shownName: _sr.hoveredIndex < 0 && root.activeName.length > 0 ? root.activeName : _shownIdx >= 0 && _shownIdx < _sr.options.length
         ? (_sr.options[_shownIdx].name ?? "") : ""
 
     RowGlyph {
@@ -77,7 +79,7 @@ Item {
         anchors.left: _label.left
         anchors.top: _label.bottom
         anchors.topMargin: 3
-        anchors.right: root._stacked ? parent.right : _sr.left
+        anchors.right: root._stacked ? parent.right : root._shownName.length > 0 ? _readout.left : _sr.left
         anchors.rightMargin: root._stacked ? root._padRight : Metrics.ampleGap
         text: root.description
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere

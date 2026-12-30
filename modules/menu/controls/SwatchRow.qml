@@ -11,7 +11,6 @@ Item {
     property var options: []
     property var colors: []
     property int activeIndex: -1
-    property bool spread: false
     property int edgePadding: 4
     property int hoveredIndex: -1
     property string accessiblePrefix: ""
@@ -25,40 +24,21 @@ Item {
 
     implicitHeight: Metrics.rowHeightFor(32)
     implicitWidth: edgePadding * 2 + options.length * 26
-        + Math.max(0, options.length - 1) * (root.spread ? 2 : 6)
+        + Math.max(0, options.length - 1) * 6
 
     function colorAt(i: int): color {
         return (colors && i >= 0 && i < colors.length) ? colors[i] : Theme.accent
     }
 
-    function itemLeft(i: int): real {
-        void root._rev
-        const item = i >= 0 && i < _rep.count ? _rep.itemAt(i) : null
-        return item ? _chipRow.x + item.x : 0
-    }
-
-    function itemRight(i: int): real {
-        void root._rev
-        const item = i >= 0 && i < _rep.count ? _rep.itemAt(i) : null
-        return item ? _chipRow.x + item.x + item.width : 0
-    }
-
-    // itemAt() is null while the repeater populates; the bump forces a re-eval
-    property int _rev: 0
     Row {
         id: _chipRow
         x: root.edgePadding
         width: Math.max(0, parent.width - root.edgePadding * 2)
         height: parent.height
-        spacing: root.spread
-            ? Math.max(2, (width - root.options.length * 26) / Math.max(1, root.options.length - 1))
-            : 6
+        spacing: 6
 
         Repeater {
-            id: _rep
             model: root.options
-            onItemAdded:   root._rev++
-            onItemRemoved: root._rev++
 
             delegate: AccentSwatch {
                 id: _sw
