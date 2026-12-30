@@ -219,7 +219,8 @@ Item {
             tabularDigits: true
             text: root._stacked && ShellSettings.showSeconds ? DateTime.cachedSeconds.slice(1) : ""
             color: root._cSec
-            animate: root._animatable
+            // a roll each second kept the whole bar drawing; on a top bar they change in one frame too
+            animate: false
         }
         ShellText {
             anchors.horizontalCenter: parent.horizontalCenter
