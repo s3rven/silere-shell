@@ -23,7 +23,7 @@ Mod+D { spawn "vicinae" "toggle"; }
 ```
 
 If your launcher has a Matugen template, add it to the Matugen config the installer wrote to, and it follows your
-wallpaper, as Silere does when Settings › Theme › Source is Wallpaper.
+wallpaper, as Silere does when Settings › Theme › Color source is Wallpaper.
 
 ## Clipboard
 
@@ -166,9 +166,9 @@ Mod+Print { spawn "sh" "-c" "exec \"$HOME/.config/silere-shell/scripts/silere\" 
 
 The full path works where `~/.local/bin` is not on the compositor's `PATH`, as after a display manager login.
 
-To have the bar's line flash when a screenshot is saved, open Settings › Bar, turn on Underline (Outline on
-a floating bar) under Line, set Line mode to Reactive and turn on Screenshots. niri reports its own screenshots; on Hyprland, Silere watches your Pictures
-and Screenshots folders with `inotifywait`. A script can also flash it with `silere ipc screenshot flash`.
+To have the bar's line flash when a screenshot is saved, open Settings › Bar, turn on Bar line, set Line style to
+Reactive and turn on Screenshots under Line lights up for. niri reports its own screenshots; on Hyprland, Silere
+watches your Pictures and Screenshots folders with `inotifywait`. A script can also flash it with `silere ipc screenshot flash`.
 
 ## Apps the bar opens
 
