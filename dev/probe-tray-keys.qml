@@ -24,6 +24,7 @@ ShellRoot {
     Bar { id: bar; targetScreen: root.screen0 }
     TrayMenuPopup { id: tray; targetScreen: root.screen0 }
     MenuWindow { id: menu; targetScreen: root.screen0 }
+    SettingsWindow { id: settings }
     QuickActionsPopup { id: quick; targetScreen: root.screen0 }
     // internal to the menu module, so built from its file as the shell's loader does
     readonly property var control: Qt.createComponent("modules/menu/ControlPopup.qml").createObject(root)
@@ -287,16 +288,31 @@ ShellRoot {
         const start = railFocus()
         railKeys.keyClick(Qt.Key_Down)
         root.wait(150)
-        const above = railFocus()
-        railKeys.keyClick(Qt.Key_Down)
-        root.wait(150)
         const next = railFocus()
         railKeys.keyClick(Qt.Key_Right)
         railKeys.keyClick(Qt.Key_Up)
         root.wait(900)
-        root.check(start === "Home" && next === "Settings" && railFocus() === above,
+        root.check(start === "Home" && next === "Notifications" && railFocus() === start,
             "Right on a tab then Up before its page shows leaves the keys on the rail ("
-                + [start, above, next, railFocus() || "the page"].join(" > ") + ")")
+                + [start, next, railFocus() || "the page"].join(" > ") + ")")
+        // Settings is a window of its own: Right on its tab takes the keys there, onto the page list
+        railKeys.keyClick(Qt.Key_Down)
+        root.wait(150)
+        railKeys.keyClick(Qt.Key_Down)
+        root.wait(150)
+        const gear = railFocus()
+        railKeys.keyClick(Qt.Key_Right)
+        const listed = () => String(settings.popupCard?.Window.activeFocusItem?.Accessible.name ?? "")
+        for (let i = 0; i < 60 && listed() === ""; i++) root.wait(50)
+        const page = listed()
+        if (page.length > 0) {
+            const pageKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', settings.popupCard)
+            pageKeys.keyClick(Qt.Key_Down)
+            root.wait(150)
+        }
+        root.check(gear === "Settings" && MenuState.settingsActive && !MenuState.menuOpen && page.length > 0
+                && listed().length > 0 && listed() !== page,
+            "Right on Settings hands the keys to its window, where Down walks the pages (" + [gear, page, listed()].join(" > ") + ")")
         MenuState.close()
         root.wait(300)
 
