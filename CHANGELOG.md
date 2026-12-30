@@ -16,7 +16,8 @@ settings file carries its own `__version` and migrates separately.
 - On Now Playing the cover casts a soft light of its own colors.
 - The neutral theme's greys lean a little toward your accent: warm beside orange, cool beside blue. With a grey accent
   they stay plain. The bar throws a faint light of the accent on the menus that open from it.
-- Settings › Theme shows Black, Charcoal and Graphite in their own color, by name, instead of three dark dots.
+- Settings › Theme shows Black, Charcoal and Graphite in their own color, by name, instead of three dark dots. The accents
+  stand together at the end of their row, and a custom one opens its field under it.
 - A list on Home has its tile's switch at the top, so Wi-Fi, Bluetooth, Night Light, Do Not Disturb and Keep Awake can be
   switched without going back. Keep Awake can run for 30 minutes to 4 hours, and each length of time says when it ends.
 - Home's Wi-Fi list shows your IP address, a click copies it, and says so when no other network is near.
@@ -87,6 +88,9 @@ settings file carries its own `__version` and migrates separately.
 ### Changed
 
 - The arrow on Home's tiles is a button of its own, as far from the edge as the icon.
+- The page list in Settings names its groups, has icons of one style and marks the open page with a soft grey, as the menu's
+  own rail does. On a low screen it leaves the group names out, so that every page stays in view.
+- The scrollbar in menus is grey until you hold it. The window menu has a line between its groups only.
 - With see-through menus, Settings lets less through, so what is behind it no longer shows between its words.
 - The bar's dropdowns and Quick Actions have Home's larger type, icon squares and switches.
 - The player list on Now Playing and an app's Popups choice in notification history have the larger type too.
