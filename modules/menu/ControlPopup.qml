@@ -52,6 +52,7 @@ FittedPopupWindow {
         // as wide as Home's page at 100% type, so a network name and its signal fit as they do there
         readonly property int contentW: Math.max(320, Metrics.snap4(320 * Settings.fontSize / 12))
         width: Math.max(1, Math.min(contentW, Metrics.snap4Down(winW - 2 * _minX)))
+        swapRoom: width
         naturalHeight: _content.implicitHeight
 
         Component.onCompleted: if (open) takeFocus()

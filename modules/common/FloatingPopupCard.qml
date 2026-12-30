@@ -146,14 +146,21 @@ Item {
     function contentSwapped(): void { root._swapped = true }
     property bool _fromCard: false
     property rect _from: Qt.rect(0, 0, 0, 0)
-    // what those boxes spanned, kept until the card has closed: a window that shrinks under a drawn card stretches one frame
-    property point _spanFrom: Qt.point(Infinity, -Infinity)
+    // how far to each side such a move may go. The window has that room from the start: one that resizes under a drawn card
+    // shows it stretched for a frame. The next widget further off gets an opening of its own
+    property real swapRoom: 0
+    property point _room: Qt.point(Infinity, -Infinity)
+    function _inRoom(): bool {
+        const slack = 48, left = Math.min(root.x - slack, root.anchorX - root.anchorWidth / 2)
+        const right = Math.max(root.x + root.targetWidth + slack, root.anchorX + root.anchorWidth / 2)
+        return root._vertical || (Math.max(0, left) >= root._room.x && Math.min(winW, right) <= root._room.y)
+    }
     function _takeBox(): void { root._from = Qt.rect(_surface.x, _surface.y, _surface.width, _surface.height) }
     // the widget's span across the screen's width, which the card's window must also cover while the card grows from it
-    readonly property point sourceSpanX: root.anchorWidth <= 0 ? root._spanFrom
-        : _vertical ? Qt.point(Math.min(root._spanFrom.x, root._srcX), Math.max(root._spanFrom.y, root._srcX + root._srcW))
-        : Qt.point(Math.min(root._spanFrom.x, root.anchorX - root.anchorWidth / 2),
-            Math.max(root._spanFrom.y, root.anchorX + root.anchorWidth / 2))
+    readonly property point sourceSpanX: root.anchorWidth <= 0 ? root._room
+        : _vertical ? Qt.point(root._srcX, root._srcX + root._srcW)
+        : Qt.point(Math.min(root._room.x, root.anchorX - root.anchorWidth / 2),
+            Math.max(root._room.y, root.anchorX + root.anchorWidth / 2))
     function _lerp(a: real, b: real, t: real): real { return a + (b - a) * t }
 
     function _hiddenScale(): real {
@@ -204,23 +211,26 @@ Item {
         // the way it opens is chosen only from fully closed; a reopen mid-exit reverses the motion it is in
         const swap = root._swapped && root.drawn && root.anchorWidth > 0
         root._swapped = false
-        if (swap) {
+        if (swap && root._inRoom()) {
             _enterAnimation.stop()
             root._fromCard = true
-            root._spanFrom = Qt.point(Math.min(root._spanFrom.x, root._from.x), Math.max(root._spanFrom.y, root._from.x + root._from.width))
             root._captureSource()
             root._morphing = true
             root.morph = 0
             root.scaleAmt = 1
             root.edgeOffset = 0
             root.opacity = 0
-        } else if (!root.drawn) {
+        } else if (swap || !root.drawn) {
             root._fromCard = false
-            root._spanFrom = Qt.point(Infinity, -Infinity)
+            root._room = root.swapRoom > 0 && !root._vertical
+                ? Qt.point(Math.max(0, root.x - root.swapRoom), Math.min(winW, root.x + root.targetWidth + root.swapRoom))
+                : Qt.point(Infinity, -Infinity)
+            root.opacity = 0
             root._morphing = root.anchorWidth > 0
             if (root._morphing) {
                 root._captureSource()
-                root.morph = 0
+                // never quite nothing in a window still up: a blur region taken away there did not come back
+                root.morph = swap ? 0.001 : 0
                 root.scaleAmt = 1
                 root.edgeOffset = 0
             }

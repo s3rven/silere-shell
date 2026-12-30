@@ -4443,7 +4443,7 @@ ShellRoot {
         const motionWas = ShellSettings.reduceMotion, unseenWas = Motion.unseen
         ShellSettings.reduceMotion = false
         Motion.unseen = false
-        const card = popupCardFactory.createObject(root, { win: host, open: false, anchorX: 700, anchorWidth: 60, width: 232, height: 300 })
+        const card = popupCardFactory.createObject(root, { win: host, open: false, anchorX: 700, anchorWidth: 60, width: 232, height: 300, swapRoom: 400 })
         card._transitionReady = true
         card.open = true
         card._snapOpen()
@@ -4458,11 +4458,11 @@ ShellRoot {
             card.height = height
             card.open = true
         }
-        const was = box()
+        const was = box(), room = card.sourceSpanX
         step(1000, 280, 120)
         const stays = box().every((v, i) => Math.abs(v - was[i]) < 0.01) && s.opacity === 1 && card.opacity === 0
         const span = card.sourceSpanX
-        const covers = span.x <= was[0] && span.y >= was[0] + was[2]
+        const covers = span.x === room.x && span.y === room.y && span.x <= was[0] - 48 && span.y >= card.x + card.width + 48
         const to = [card.x, card.y, card.width, card.height]
         let last = was, share = 0
         for (let i = 1; i <= 10; i++) {
@@ -4472,7 +4472,8 @@ ShellRoot {
             last = now
         }
         root._check(stays && covers && share < 0.11 && last.every((v, i) => Math.abs(v - to[i]) < 0.01),
-            "a card another widget takes over moves there from the box it had, a tenth of the way per tenth of the time (" + share.toFixed(2) + ")")
+            "a card another widget takes over moves there from the box it had, a tenth of the way per tenth of the time, in a window that keeps its size ("
+                + [stays, covers, share.toFixed(2)] + ")")
         // a third click half-way there starts from where the card is, and a close half-way lets go of it
         card.morph = 0.5
         const half = box()
@@ -4481,6 +4482,11 @@ ShellRoot {
         card.morph = 0.5
         card.open = false
         const lets = card._closing && !card._fromCard
+        // past the window's room it opens anew, with something drawn throughout: the blur did not come back otherwise
+        step(80, 232, 200)
+        root._check(!card._fromCard && s.width < 70 && s.opacity > 0 && s.opacity < 0.01 && card.sourceSpanX.x === 0,
+            "a widget out of the window's reach gets an opening of its own (" + [s.width, s.opacity, card.sourceSpanX.x] + ")")
+        card.open = false
         card._snapClosed(false)
         card.contentSwapped()
         card.open = true
