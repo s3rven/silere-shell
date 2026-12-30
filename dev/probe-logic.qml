@@ -11711,9 +11711,9 @@ ShellRoot {
             root._check(hiddenWithoutPlayer && mark.show && mark.text === "",
                 "the side media mark shows a glyph alone when playback starts")
             player.trackTitle = "Another probe track"
-            root._check(mark.sideDetail === Media.label && mark.sideDetail.includes(player.trackTitle)
+            root._check(mark.sideName === player.trackTitle && mark.sideCover && mark.glyphItem === null
                     && mark.accessibleName === "Pause " + Media.label,
-                "the side media mark follows the media label for hover and keyboard activation")
+                "the side media mark names the track beside the bar, and keeps its glyph without a cover")
             root._check(mark.glyphRing < 0 && !Media.positionVisible,
                 "the side media mark requests no ring or position ticks without Playback status")
             ShellSettings.mediaWidgetHelper = true

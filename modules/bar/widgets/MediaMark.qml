@@ -11,11 +11,25 @@ Pill {
     property var screen: null
 
     show: ShellSettings.barShowMedia && Media.shown
-    sideDetail: Media.label
+    sideName: Media.displayTitle || Media.label
+    sideDetail: Media.displayTitle.length > 0 ? Media.displayArtist || Media.sourceLabel : ""
+    readonly property bool sideCover: true
     glyph: Media.playing ? "󰏤" : "󰐊"
     glyphColor: Media.playing ? Theme.withAlpha(Theme.barAccentMark, 0.92)
         : Theme.withAlpha(Theme.barSubtext, 0.72)
-    glyphPixelSize: Settings.iconSize + 1
+    // the cover takes most of the bar's width; without one the glyph keeps its size
+    readonly property bool _cover: ShellSettings.mediaWidgetCover && Media.stableArtUrl.length > 0
+    glyphPixelSize: root._cover ? Math.round(Math.min(Metrics.barHeight - 10, Metrics.barRowHeight - 4) / 1.1) : Settings.iconSize + 1
+    glyphItem: root._cover ? _coverArt : null
+    Component {
+        id: _coverArt
+        CoverArt {
+            radius: root.glyphRing >= 0 ? width / 2 : 5
+            live: root.show
+            glyphSize: Settings.iconSize
+            overlayGlyph: root.hovered || !Media.playing ? root.glyph : ""
+        }
+    }
     // a narrow bar uses the compact padding so the ring and capsule both fit
     compact: ShellSettings.barCompact || root.ringSize + 2 * Metrics.pillPadFor(false) > Metrics.barHeight
     glyphRing: ShellSettings.mediaWidgetHelper && Media.lengthKnown

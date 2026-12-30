@@ -43,6 +43,9 @@ Item {
     // reading's height, two pixels inside the hover capsule, round a glyph three sizes smaller than the bar's others
     readonly property int ringSize: Metrics.iconCellFor(root.glyphPixelSize) + 2
     readonly property int _ringGlyphSize: Math.max(8, root.glyphPixelSize - 2)
+    // drawn in the glyph's place, filling its cell: a cover, an app's icon
+    property Component glyphItem: null
+    readonly property bool _pictured: root.glyphItem !== null
     // a reading sits left in its reserve: one digit keeps to its glyph and the spare room trails it
     property string reserveText: ""
     readonly property real _reserveW: reserveText.length > 0 ? Math.ceil(_reserveMetrics.implicitWidth) : 0
@@ -420,13 +423,19 @@ Item {
             readonly property color _ringInk: root._glyphTint(root.glyphRingColor, root._contentHot)
             // Math.round, as the row did before it filled the pill: centre anchors round half down and lift the glyph
             y: Math.round((parent.height - height) / 2)
-            implicitWidth:  root._shownGlyph.length === 0 ? 0
+            implicitWidth:  root._shownGlyph.length === 0 && !root._pictured ? 0
                 : _ringed ? root.ringSize : Metrics.iconCellFor(root.glyphPixelSize)
-            implicitHeight: _ringed ? root.ringSize : _glyphText.implicitHeight
+            implicitHeight: _ringed ? root.ringSize : root._pictured ? implicitWidth : _glyphText.implicitHeight
 
             Loader {
                 anchors.fill: parent
-                active: _glyphBox._ringed && root._shownGlyph.length > 0
+                anchors.margins: _glyphBox._ringed ? 3 : 0
+                active: root._pictured
+                sourceComponent: root.glyphItem
+            }
+            Loader {
+                anchors.fill: parent
+                active: _glyphBox._ringed && (root._shownGlyph.length > 0 || root._pictured)
                 sourceComponent: RingGauge {
                     value: root.glyphRing
                     arcColor: _glyphBox._ringInk
@@ -439,6 +448,7 @@ Item {
 
             ShellText {
                 id: _glyphText
+                visible: !root._pictured
                 anchors.centerIn: parent
                 // a ring shows any rounding: centred to the whole pixel, half down, the glyph sat 0.75 px high and left in it
                 anchors.alignWhenCentered: !_glyphBox._ringed
