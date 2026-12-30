@@ -690,11 +690,16 @@ Item {
         card.win = window
         settle()
         const held = card.naturalHeight
+        // with its fade: without one the card is off the screen at once on Hyprland, and everything on it reads as hidden
+        ShellSettings.reduceMotion = false
         if (row) row.openHistory(true)
         settle()
         root._check(!CalendarState.open && MenuState.recentActive && MenuState.keyboardEntry && Notifications.missedShown === 0
                 && row !== null && row.visible && card.naturalHeight === held,
             "the row opens History in the calendar's place, and stays on the card that is fading")
+        ShellSettings.reduceMotion = true
+        // over with, or the grab checks after this one still find one popup giving way to another
+        OverlayCoordinator.handingOver = false
         MenuState.close()
         CalendarState.open = true
         input.wait(30)
