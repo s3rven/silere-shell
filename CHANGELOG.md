@@ -15,7 +15,8 @@ settings file carries its own `__version` and migrates separately.
 
 - The calendar's first row says how many notifications you missed and from which apps. Click it for the history.
 - The bar can hide itself. Auto-hide, under Settings › Bar, slides it away and gives windows its room, on any edge; rest
-  the pointer on that edge to bring it back.
+  the pointer on that edge to bring it back. It comes out by itself when a window wants you, an app
+  starts sharing the screen or using the microphone, or you change workspace, and stays while a workspace is empty.
 - The media widget shows the track's cover, with what a click does over it while the pointer is there. Settings › Media
   has the switch.
 - A bar on the left or right shows more. The system monitor has a ring for each reading, music is the cover inside its

@@ -325,7 +325,7 @@ PanelWindow {
         brightness: _cBrightness, battery: _cBattery, media: _cMedia
     })
 
-    BarAutoHide { id: _autoHide; hovered: _windowHover.hovered }
+    BarAutoHide { id: _autoHide; anchors.fill: parent; z: 1; screen: bar.targetScreen; hovered: _windowHover.hovered }
     HoverHandler { id: _windowHover; enabled: ShellSettings.barAutoHide }
 
     // above every widget, and passive: it sees each press on the bar without taking it from the widget under it
