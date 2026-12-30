@@ -22,6 +22,12 @@ Item {
     property real anchorWidth: 0
     // clamp against the width the card is headed for, not the live one, or an animating width fights the x Behavior every frame
     property real targetWidth: width
+    // the open page's own width, for a card whose pages differ in it: targetWidth is then the widest page's, which the
+    // window keeps room for, so it never resizes under a page change
+    property real placeWidth: targetWidth
+    // once open such a card keeps its left edge from page to page, where the menu has its rail, and gives way to the left
+    // only where the screen ends
+    property bool keepsLeft: false
     property bool animateScale: true
     property bool scaleUniform: true
     property bool animatePlacement: true
@@ -229,45 +235,44 @@ Item {
     function _xAt(w: real, snapped: bool): real {
         if (root._pinnedRight) return snapped ? Metrics.snap4Down(winW - root._edgeY - w) : winW - root._edgeY - w
         if (root._vertical) return Metrics.snap4Up(root._edgeY)
+        if (root._holdsLeft) return Math.min(root.x, root._clampedX(Infinity, w, snapped))
         return root._clampedX(anchorX - w / 2, w, snapped)
     }
+    readonly property bool _holdsLeft: keepsLeft && open && _placementSettled
     function _targetX(): real {
-        return Metrics.snap4(root._xAt(root._pinnedRight ? width : targetWidth, true))
+        return Metrics.snap4(root._xAt(root._pinnedRight ? width : placeWidth, true))
     }
-    // what a window fitted around the card must cover: the whole glide while one runs, else where it sits; set here, as a binding on x re-entered when that window resized mid-glide
+    // what a window fitted around the card must cover: the whole glide while one runs, else where it sits, and how far
+    // left the widest page can push it; set here, as a binding on x re-entered when that window resized mid-glide
     property point placementSpan: Qt.point(0, 0)
-    function _spanTo(from: real, to: real): void {
-        // beside a right side bar a wider page starts further left, and the window has to reach it from the start
-        if (_pinnedRight) from = Math.min(from, _xAt(targetWidth, true))
-        placementSpan = _pinnedRight || _xGlide.running ? Qt.point(Math.min(from, to), Math.max(from, to)) : Qt.point(to, to)
+    function _spanTo(from: real, to: real, moving: bool): void {
+        const low = Math.min(to, _vertical ? _xAt(targetWidth, true) : _clampedX(Infinity, targetWidth, true))
+        const was = _holdsLeft ? placementSpan : Qt.point(moving ? from : to, moving ? from : to)
+        placementSpan = Qt.point(Math.min(was.x, low), Math.max(was.y, to))
     }
     function place(): void {
-        const from = x, to = _targetX()
-        if (_followingWidth) {
-            // the fitted window covers the whole move up front, as it does for a glide
-            _xGlide.stop()
-            placementSpan = Qt.point(Math.min(from, to), Math.max(from, to))
-            x = _xAt(width, false)
-            return
-        }
-        x = to
-        _spanTo(from, to)
+        const from = x, to = _targetX(), behind = _followsWidth && !_widthArrived()
+        x = behind ? _xAt(width, false) : to
+        // the fitted window covers the whole move up front, as it does for a glide
+        _spanTo(from, to, behind || _xGlide.running)
     }
-    readonly property bool _followingWidth: placeFollowsWidth && open && _placementSettled
-        && Math.abs(width - targetWidth) > 0.5
-    // unsnapped, so x moves with the glided width frame by frame
-    onWidthChanged: if (_followingWidth || _pinnedRight) x = _xAt(width, false)
-    // the glide's end lands on the snapped placement
-    on_FollowingWidthChanged: if (!_followingWidth && open) place()
+    readonly property bool _followsWidth: (placeFollowsWidth || keepsLeft) && open && _placementSettled
+    // asked, not bound: placeWidth's own handler runs before a binding on it catches up, and the card jumped ahead of its width
+    function _widthArrived(): bool { return Math.abs(width - placeWidth) <= 0.5 }
+    // unsnapped, so x moves with the glided width frame by frame; the glide's end lands on the snapped placement
+    onWidthChanged: {
+        if (_followsWidth && _widthArrived()) place()
+        else if (_followsWidth || _pinnedRight) x = _xAt(width, false)
+    }
     // only keeps the card on screen; the bar's ends were met when it was placed
     function reclamp(): void {
-        const nx = Metrics.snap4(_screenClampedX(x, _pinnedRight ? width : targetWidth, true))
+        const nx = Metrics.snap4(_screenClampedX(x, _pinnedRight ? width : placeWidth, true))
         if (Math.abs(nx - x) <= 0.5) return
         // clamp corrections are geometry invariants, not placement motion. Snapping also avoids retargeting x on every radius-animation frame
         _hardClamping = true
         x = nx
         _hardClamping = false
-        _spanTo(x, nx)
+        _spanTo(x, nx, _xGlide.running)
     }
 
     onRadiusChanged: {
@@ -275,7 +280,7 @@ Item {
         else _radiusReclamp.restart()
     }
     // place() not reclamp(): clamping the old x makes a widening card grow from its left edge
-    onTargetWidthChanged: if (open) place()
+    onPlaceWidthChanged: if (open) place()
     // the anchor moves with the bar it sits in; once the card has settled it holds still, so a
     // bar edited from inside the menu does not drag the control being edited out from under the pointer. A closing
     // card holds still too: its state lets go of the widget as it closes, and the anchor falls back to the click's x
@@ -394,7 +399,7 @@ Item {
 
     MotionBehavior on x {
         gate: root.animatePlacement && root.open && root._transitionReady
-            && root._placementSettled && !root._hardClamping && !root._followingWidth && !root._pinnedRight
+            && root._placementSettled && !root._hardClamping && !root._followsWidth && !root._pinnedRight
         NumberAnimation {
             id: _xGlide
             duration: Motion.medium

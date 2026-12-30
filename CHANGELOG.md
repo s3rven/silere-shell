@@ -57,6 +57,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Notification history opens under the clock. Switching pages keeps the menu where it is while the screen has room.
 - The calendar and every dropdown open centred under the widget you click, and end with the bar at either end.
 - Settings is one list of 12 pages instead of 16 in folding groups. Bar holds what Layout, Underline and Spacing did;
   Notifications includes History; OSD and Alerts are one page. Keybinds and scripts that name an old page still open

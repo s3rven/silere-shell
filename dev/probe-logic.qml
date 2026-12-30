@@ -4321,15 +4321,70 @@ ShellRoot {
         ShellSettings.barPosition = "right"
         ShellSettings.barFloating = false
         const card = popupCardFactory.createObject(root, { win: host, open: true, anchorX: 700, width: 500, targetWidth: 800,
-            animatePlacement: false })
+            placeWidth: 500, keepsLeft: true, animatePlacement: false })
         card._placementSettled = true
         const right = card.x + card.width
+        card.placeWidth = 800
         card.width = 800
         root._check(card.x + 800 === right && card.placementSpan.x <= card.x,
             "a wider page beside a right side bar stays inside the window the card opened with (" + card.x + ", " + card.placementSpan + ")")
         card.destroy(); host.destroy()
         ShellSettings.barPosition = was[0]
         ShellSettings.barFloating = was[1]
+    }
+
+    // the menu's pages differ in width: it opens at the open page's own, then keeps its left edge, where the rail is, and
+    // moves left only where the screen ends, inside a window that never resizes
+    function _checkPagedCardKeepsLeft(): void {
+        const was = [ShellSettings.barPosition, ShellSettings.barFloating, ShellSettings.barWidth, ShellSettings.reduceMotion]
+        const host = Qt.createQmlObject("import QtQuick; Item { width: 1536; height: 960 }", root)
+        ShellSettings.reduceMotion = false
+        ShellSettings.barWidth = 0.9
+        const openAt = x => {
+            const card = popupCardFactory.createObject(root, { win: host, open: true, anchorX: x, anchorWidth: 40, width: 500,
+                targetWidth: 800, placeWidth: 500, keepsLeft: true, animatePlacement: false })
+            card._transitionReady = true
+            card._placementSettled = true
+            return card
+        }
+        // the width arrives a frame at a time after the page has changed
+        const turn = (card, page) => {
+            const from = card.width, seen = [card.x]
+            card.placeWidth = page
+            seen.push(card.x)
+            for (const t of [0.4, 0.9, 1]) {
+                card.width = from + (page - from) * t
+                seen.push(card.x)
+            }
+            return seen
+        }
+        for (const position of ["top", "bottom"]) for (const floating of [false, true]) {
+            ShellSettings.barPosition = position
+            ShellSettings.barFloating = floating
+            const name = (floating ? "floating " : "docked ") + position + " bar"
+            const card = openAt(host.width), end = host.width - Math.max(card._minX, card._barSide)
+            const span = JSON.stringify(card.placementSpan), flush = card.x + card.width === end
+            const wide = turn(card, 800)
+            root._check(flush && wide[1] === wide[0] && Math.abs(wide[2] + 620 - end) < 1 && card.x + 800 === end,
+                "a wider page keeps the card's right edge at the end of a " + name + " while it grows (" + wide + ")")
+            const back = turn(card, 500)
+            root._check(back.every(x => x === end - 800) && JSON.stringify(card.placementSpan) === span
+                    && card.placementSpan.x <= end - 800 && card.placementSpan.y === end - 500,
+                "going back leaves the rail where it is, and the card's window never resized on a " + name + " (" + back + ", " + span + ")")
+            card.open = false
+            card.open = true
+            root._check(card.x + card.width === end, "the next open is placed for its own page again on a " + name)
+            card.destroy()
+            const middle = openAt(700), x = middle.x
+            root._check(turn(middle, 800).every(v => v === x) && turn(middle, 500).every(v => v === x),
+                "with room to the right a page change moves nothing under a " + name)
+            middle.destroy()
+        }
+        ShellSettings.barPosition = was[0]
+        ShellSettings.barFloating = was[1]
+        ShellSettings.barWidth = was[2]
+        ShellSettings.reduceMotion = was[3]
+        host.destroy()
     }
 
     // closing drops the widget's live x for the click's, and a card that had followed the widget jumped mid-fade
@@ -6242,6 +6297,7 @@ ShellRoot {
         root._checkCardWidenKeepsMargin()
         root._checkCardCentresOnWidget()
         root._checkSideCardWindow()
+        root._checkPagedCardKeepsLeft()
         root._checkCardHoldsWhileClosing()
         root._checkCardGrowsFromWidget()
         root._checkAppHandoffs()

@@ -65,6 +65,8 @@ FittedPopupWindow {
         // glass makes the rail and pane tints over this, so the blur reads through; opaque, they cover every pixel and a translucent fill would only buy a blur pass nothing shows
         color: Theme.glass ? Theme.popup : Theme.background
         targetWidth: placementW
+        placeWidth: panelW
+        keepsLeft: true
         animateScale: true
         scaleUniform: false
         animatePlacement: false
@@ -102,7 +104,7 @@ FittedPopupWindow {
             : _powerOnly ? _compactW + _powerGainW
             : activeTab === 2 ? (_recentNavDocked || powerOpen ? _recentW : _recentBaseW)
             : (activeTab === 0 ? _homeW : _compactW) + (powerOpen ? _powerGainW : 0)
-        // x is clamped once, against the widest page, so switching tabs never moves the card
+        // its window keeps room for the widest page, so a page change never resizes it
         readonly property int _widestW: Math.max(_settingsW, _recentW, _homeW + _powerGainW)
         readonly property int _availablePanelW: winW > 0
             ? Math.max(4, Metrics.snap4Down(winW - _minX * 2))
