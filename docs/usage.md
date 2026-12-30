@@ -334,8 +334,9 @@ terminal or a keybind.
 ### Colours
 
 Under Settings › Theme, the source is Neutral, a dark theme with an accent you pick, or Wallpaper,
-the palette Matugen writes from your wallpaper ([setup](install.md#matugen)). Neutral's Auto accent also takes
-the wallpaper's accent. `silere theme <image>` sets the neutral accent from a picture instead.
+the palette Matugen writes from your wallpaper ([setup](install.md#matugen)). The first three dots of the
+accent row take the accent alone from that palette, and the last one mixes your own. `silere theme <image>` sets the
+neutral accent from a picture instead.
 
 ### Displays
 
