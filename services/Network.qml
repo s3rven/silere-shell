@@ -749,7 +749,7 @@ Singleton {
         for (const line of raw.split("\n")) {
             const [type, port, uuid, ...name] = root.splitNmcliLine(line)
             if (type === "vpn" || type === "wireguard" || (type === "tun" && !port))
-                return { active: true, name: SafeText.singleLineText(name.join(":"), 128), uuid: uuid ?? "" }
+                return { active: true, name: SafeText.singleLineText(name.join(":"), 128), uuid: uuid ?? "", saved: type !== "tun" }
         }
         return { active: false, name: "", uuid: "" }
     }
@@ -838,7 +838,9 @@ Singleton {
         onExited: (code) => {
             // hold the last known state through transient nmcli failures and publish one coherent update
             const next = root.vpnFrom(_vpnOut.text)
-            if (_vpnProc.completedSuccessfully(code) && JSON.stringify(next) !== JSON.stringify(root._vpnState)) {
+            const read = _vpnProc.completedSuccessfully(code)
+            if (read) root._watchVpnDrop(root._vpnState, next, Date.now())
+            if (read && JSON.stringify(next) !== JSON.stringify(root._vpnState)) {
                 root._vpnState = next
             } else if (root.hasVpn && root.vpnAddress.length === 0) {
                 // a tunnel listed while still activating has no address yet, and finishing changes nothing above
@@ -849,6 +851,45 @@ Singleton {
             if (refreshAgain) _vpnRefresh.restart()
         }
     }
+
+    // a saved tunnel that went down by itself, and is still down at a second look three seconds later: one VPN taking
+    // over from another leaves a gap. The network moving takes its tunnels along, and a sleep does; Silere's own switch
+    // says so. A tun is its own app's, which says it when it stops
+    signal vpnDropped(string name)
+    property string _vpnLost: ""
+    property bool _vpnLostDue: false
+    property real _vpnSeenAt: 0
+    property real _vpnExcusedAt: 0
+    function excuseVpnDrop(): void { root._vpnExcusedAt = Date.now() }
+    // whatever explains it came since the tunnel was last seen up, or just before
+    function vpnExcused(excusedAt: real, seenAt: real, now: real): bool { return excusedAt > seenAt || now - excusedAt < 10000 }
+    function _watchVpnDrop(was, next, now: real): void {
+        const due = root._vpnLostDue
+        root._vpnLostDue = false
+        if (next.active) {
+            root._vpnSeenAt = now
+            root._vpnLost = ""
+            return
+        }
+        if (was.active && was.saved && was.name.length > 0) {
+            root._vpnLost = was.name
+            _vpnLostWait.restart()
+        } else if (due && root._vpnLost.length > 0) {
+            if (root.connected && root.connectivityIssue.length === 0 && !root.vpnExcused(root._vpnExcusedAt, root._vpnSeenAt, now))
+                root.vpnDropped(root._vpnLost)
+            root._vpnLost = ""
+        }
+    }
+    readonly property Timer _vpnLostTimer: Timer {
+        id: _vpnLostWait
+        interval: 3000
+        onTriggered: {
+            DateTime.catchUp()
+            root._vpnLostDue = root._vpnLost.length > 0
+            root.queueVpnRefresh()
+        }
+    }
+    Connections { target: DateTime; function onWoke() { root.excuseVpnDrop() } }
 
     BoundedProcess {
         id: _vpnAddressProc
@@ -892,7 +933,10 @@ Singleton {
         _localAddressProc.exec(Iwd.running ? ["sh", "-c", 'ip -o addr show dev "$1" scope global | awk \'{ print $4 }\'', "silere-address",
             root.deviceName] : ["nmcli", "-t", "--escape", "no", "-g", "IP4.ADDRESS,IP6.ADDRESS", "device", "show", root.deviceName])
     }
-    on_LocalAddressKeyChanged: root.refreshLocalAddress()
+    on_LocalAddressKeyChanged: {
+        root.excuseVpnDrop()
+        root.refreshLocalAddress()
+    }
     BoundedProcess {
         id: _localAddressProc
         property string reading: ""

@@ -179,6 +179,7 @@ Singleton {
     property string vpnName: ""
     property int refreshes: 0
     function queueVpnRefresh() { refreshes++ }
+    function excuseVpnDrop() {}
     function splitNmcliLine(raw) { return raw.split(":") }
 }
 EOF

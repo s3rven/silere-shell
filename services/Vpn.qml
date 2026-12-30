@@ -116,6 +116,7 @@ Singleton {
         _action.uuid = uuid
         _action.wantActive = !profile.active
         _action.command = ["nmcli", "--wait", "60", "connection", profile.active ? "down" : "up", "uuid", uuid]
+        Network.excuseVpnDrop()
         if (Quickshell.env("SILERE_SANDBOX") === "1" && !SystemTools.preview) {
             root.pendingUuid = ""
             return
@@ -163,6 +164,7 @@ Singleton {
         environment: ({ "LC_ALL": "C" })
         onExited: code => {
             root.pendingUuid = ""
+            Network.excuseVpnDrop()
             root._actionError = _action.timedOut ? "VPN request timed out."
                 : code !== 0 && Updates.restartReason === "kernel"
                     ? "VPN request failed. The running kernel was replaced, so it may need a restart first."

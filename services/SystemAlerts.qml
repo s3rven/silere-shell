@@ -145,6 +145,16 @@ Singleton {
         }
     }
 
+    // the click goes to Home, whose row has it back; with Home open that row says it already
+    Connections {
+        target: Network
+        function onVpnDropped(name) {
+            if (!MenuState.homeActive) root._send("VPN disconnected", name + " went down. Click to connect it again from Home.",
+                "normal", "network-vpn-symbolic", "menu", "silere-vpn")
+        }
+        function onHasVpnChanged() { if (Network.hasVpn) Notifications.closeOwn("silere-vpn") }
+    }
+
     // the pill leaves the bar with the last update, so a run started here says it is through. A restart it leaves due is
     // the one card then: a USB stick that did not mount was otherwise the first sign
     function updateCard(count: int, reason: string): var {
