@@ -3605,12 +3605,28 @@ ShellRoot {
                 && pill.height === restHeight,
             "a widget that names its short reading keeps it, and its side pill's height, under a longer hover label")
         pill.hoverActive = false
-        pill.sideValue = Qt.binding(() => pill.text.split(" · ")[0])
+        pill.sideValue = Qt.binding(() => pill.text.split(" · ")[0].replace(/%$/, ""))
         pill.text = Qt.binding(() => pill.expanded ? "45%" : "")
-        const bare = !pill.sideValueShown
+        const bare = !pill.sideValueShown, bareHeight = pill.height
         pill.hoverActive = true
-        root._check(bare && pill.sideValueShown && pill.sideValueText === "45%",
-            "a reading that waits for a hover still shows under its side pill's glyph")
+        const onCard = !pill.sideValueShown && pill.sideDetail === "45%" && pill.height === bareHeight
+        pill.hoverActive = false
+        pill.text = "100%"
+        root._check(bare && onCard && pill.sideValueShown && pill.sideValueText === "100",
+            "a side bar's reading stands under its glyph without its percent sign, and one that waits for the hover moves nothing")
+        pill.sideSegments = [{ glyph: "a", value: "16", ring: 0.16 }, { glyph: "b", value: "" }]
+        const tall = pill.height
+        pill.sideSegments = []
+        root._check(tall === pill.height + 2 * pill.pillH + pill._sideValueH,
+            "further readings stand under the first down a side bar, each as tall as what it shows")
+        const levelRingsWas = ShellSettings.levelRings
+        pill.levelValue = 0.4
+        ShellSettings.levelRings = false
+        const plain = pill.glyphRing
+        ShellSettings.levelRings = true
+        root._check(plain === -1 && pill.glyphRing === 0.4 && !pill.levelVisible,
+            "Level rings draws a pill's level round its glyph in place of the line under it")
+        ShellSettings.levelRings = levelRingsWas
         pill.destroy()
         const leftClear = Metrics.barSideClearanceOn(null, false, 0)
         const rightClearOnLeft = Metrics.barSideClearanceOn(null, true, 0)
@@ -4158,9 +4174,18 @@ ShellRoot {
             "nearly full memory turns its own ring red and leaves the CPU's in the accent")
         const positionWas = ShellSettings.barPosition
         ShellSettings.barPosition = "right"
-        root._check(w.segments.length === 0 && w.glyphRing >= 0 && Qt.colorEqual(w.glyphColor, Theme.barError)
-                && w.sideDetail.includes("97%"),
-            "on a side bar the single ring's glyph warns of nearly full memory beside a quiet CPU")
+        root._check(w.segments.length === 0 && w.glyphRing >= 0 && Qt.colorEqual(w.glyphColor, Theme.barText)
+                && Qt.colorEqual(w.sideSegments[0].color, Theme.barError) && w.sideSegments[0].value === "97"
+                && w.sideRows.some(row => row.name === "Memory" && row.value.startsWith("97%")),
+            "down a side bar nearly full memory warns on its own ring, beside a quiet CPU's")
+        ShellSettings.valuesOnHover = true
+        const ringsAlone = w.sideSegments.length > 0 && w.sideSegments.every(cell => cell.value === "")
+        const ringsWas = ShellSettings.systemRings
+        ShellSettings.systemRings = false
+        root._check(ringsAlone && w.sideSegments.length === 0 && Qt.colorEqual(w.glyphColor, Theme.barError),
+            "without rings or numbers one glyph is left on a side bar, and warns for every reading")
+        ShellSettings.systemRings = ringsWas
+        ShellSettings.valuesOnHover = false
         ShellSettings.barPosition = positionWas
         SysInfo.cpuReady = false
         root._check(w.glyphRing === 0 && w.text === "—" && Qt.colorEqual(w.glyphColor, Theme.barSubtext)

@@ -49,6 +49,8 @@ Item {
     // further { glyph, text, reserve, color } pairs after the text, for one widget showing several readings;
     // the content scan does not sweep them, which only the status pills use
     property var    segments: []
+    // the same down a side bar, each under the one before it
+    property var    sideSegments: []
     property bool   contentScanEnabled: false
     property color  contentScanColor: Theme.barText
     property real   contentScanProgress: 0.0
@@ -83,8 +85,13 @@ Item {
     // the reading alone: what a hover adds after a " · " (a battery's time left, a muted output's battery) shows beside
     // the bar, so the reading under the glyph holds still under the pointer. A widget whose hover swaps the whole
     // reading for a longer one names the short one itself
-    property string sideValue: root.text.split(" · ")[0]
-    readonly property string sideValueText: Metrics.barVertical ? root.sideValue : ""
+    // A percent sign is left out: "100%" ran from one edge of the bar to the other
+    property string sideValue: root.text.split(" · ")[0].replace(/%$/, "")
+    readonly property string sideValueText: Metrics.barVertical && root._sideAtRest ? root.sideValue : ""
+    // a reading that waits for the hover is on the card then; under the glyph it pushed every widget after it down
+    property bool _sideAtRest: false
+    function _noteRest(): void { if (!root.expanded) root._sideAtRest = root.sideValue.length > 0 }
+    onSideValueChanged: root._noteRest()
     readonly property int _sideValueH: root.sideValueShown ? Math.ceil(_sideValue.implicitHeight) - 2 : 0
 
     property bool   pressed: false
@@ -226,6 +233,7 @@ Item {
         _release.restart()
     }
     onExpandedChanged: {
+        root._noteRest()
         if (!expanded) root._releaseHold()
         Qt.callLater(function() { if (root) root._expandedBefore = root.expanded })
     }
@@ -271,6 +279,7 @@ Item {
         _shownGlyph = root.glyph
         _nextGlyph = root.glyph
         _lastText = root.text
+        root._noteRest()
         Qt.callLater(function() {
             if (!root) return
             root._ready = true
@@ -316,7 +325,7 @@ Item {
         }
     }
 
-    implicitHeight: root.pillH + root._sideValueH
+    implicitHeight: root.pillH + root._sideValueH + _sideMore.height
     // only while it eases open into wider text, or the scan sweeps in from off-pill; a standing clip node breaks batching
     clip: _contentScan.active || _ghostEl.visible || row.x < 0 || row.x + row.width > width
 
@@ -686,6 +695,66 @@ Item {
         text: root.sideValueText
         color: root._hoverTextColor
         font.pixelSize: Settings.fontCaption
+    }
+
+    Loader {
+        id: _sideMore
+        active: Metrics.barVertical && root.sideSegments.length > 0
+        visible: active
+        y: root.pillH + root._sideValueH
+        width: parent.width
+        height: item ? item.implicitHeight : 0
+        sourceComponent: Column {
+            Repeater {
+                // indexed, as the row's are
+                model: root.sideSegments.length
+                Item {
+                    id: _cell
+                    required property int index
+                    readonly property var seg: root.sideSegments[index] ?? ({})
+                    readonly property color _ink: root._glyphTint(_cell.seg.color ?? root.glyphColor, root._contentHot)
+                    readonly property bool _ringed: (_cell.seg.ring ?? -1) >= 0
+                    width: parent ? parent.width : 0
+                    readonly property string _value: seg.value ?? ""
+                    height: root.pillH + (_cell._value.length > 0 ? Math.ceil(_cellValue.implicitHeight) - 2 : 0)
+                    Item {
+                        // on the first glyph's own column
+                        x: Math.floor((parent.width + 1) / 2) - Math.floor((width + 1) / 2)
+                        y: Math.round((root.pillH - height) / 2)
+                        width: root.ringSize
+                        height: root.ringSize
+                        Loader {
+                            anchors.fill: parent
+                            active: _cell._ringed
+                            sourceComponent: RingGauge {
+                                value: _cell.seg.ring
+                                arcColor: root._glyphTint(_cell.seg.ringColor ?? root.glyphRingColor, root._contentHot)
+                                ColorFade on arcColor {}
+                                trackColor: Theme.withAlpha(Theme.barSubtext, 0.22)
+                            }
+                        }
+                        ShellText {
+                            anchors.centerIn: parent
+                            anchors.alignWhenCentered: !_cell._ringed
+                            text: _cell.seg.glyph ?? ""
+                            color: _cell._ink
+                            font.pixelSize: _cell._ringed ? root._ringGlyphSize : root.glyphPixelSize
+                            ColorFade on color {}
+                        }
+                    }
+                    ShellText {
+                        id: _cellValue
+                        visible: text.length > 0
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: root.pillH - 4
+                        text: _cell._value
+                        color: root._hoverTextColor
+                        font.pixelSize: Settings.fontCaption
+                        font.features: ({ "tnum": 1 })
+                    }
+                }
+            }
+        }
     }
 
     HoverHandler {

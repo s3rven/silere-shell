@@ -54,7 +54,7 @@ Pill {
     readonly property var _parts: {
         const parts = []
         // two digits reserved per reading: the pill keeps its width as values tick, and only grows at 100%
-        if (root._cpuOn) parts.push({ glyph: "󰍛", value: root.percent(root._cpu), reserve: "00%",
+        if (root._cpuOn) parts.push({ glyph: "󰍛", name: "CPU", value: root.percent(root._cpu), reserve: "00%",
             detail: root.percent(root._cpu) + (root._busiest.length > 0 ? " · " + root._busiest : ""),
             ready: root._cpu >= 0, level: root._cpuLevel, ring: Math.max(0, root._cpu),
             spoken: root._cpu < 0 ? "CPU usage unavailable"
@@ -64,7 +64,7 @@ Pill {
             const amount = root._mem < 0 ? "—"
                 : root.gigabytes(used) + " of " + root.gigabytes(SysInfo.memTotalKb)
             const swap = SysInfo.swapActive ? root.gigabytes(SysInfo.swapUsedKb) + " swap" : ""
-            parts.push({ glyph: "󰘚", value: root.percent(root._mem), reserve: "00%",
+            parts.push({ glyph: "󰘚", name: "Memory", value: root.percent(root._mem), reserve: "00%",
                 shortDetail: amount,
                 detail: root._mem >= 0 && swap.length > 0 ? amount + " · " + swap : amount,
                 ready: root._mem >= 0, level: root._memLevel, ring: Math.max(0, root._mem),
@@ -74,7 +74,7 @@ Pill {
         if (root._tempOn) {
             const t = root._temp < 0 ? "—" : Math.round(root._temp) + "°"
             // a ring on the 0 to 100 °C scale: the warning lines sit high on it, where a full ring reads as hot
-            parts.push({ glyph: "󰔏", value: t, reserve: "00°", shortDetail: t,
+            parts.push({ glyph: "󰔏", name: "Temperature", value: t, reserve: "00°", shortDetail: t,
                 detail: root._temp < 0 ? t : t + "C",
                 ready: root._temp >= 0, level: root._tempLevel,
                 ring: Math.max(0, Math.min(1, root._temp / 100)),
@@ -86,9 +86,16 @@ Pill {
 
     // resting as the glyph alone, it speaks for every reading; beside the readings, each glyph speaks for its own
     glyph: root._parts.length > 0 ? root._parts[0].glyph : "󰍛"
-    glyphColor: !Metrics.barVertical && (root.valueShown() || root._rings) && root._parts.length > 0
+    glyphColor: (root._apart || !Metrics.barVertical && root.valueShown()) && root._parts.length > 0
         ? root._levelTint(root._parts[0].level, root._parts[0].ready)
         : root._levelTint(root.severity, root._parts.some(p => p.ready))
+    // each reading in a place of its own: without rings or values only the first glyph shows, and speaks for them all
+    readonly property bool _apart: root._rings || !ShellSettings.valuesOnHover
+    sideSegments: !Metrics.barVertical || !root._apart ? [] : root._parts.slice(1).map(p => ({
+        glyph: p.glyph, color: root._levelTint(p.level, p.ready), ring: root._rings ? p.ring : -1,
+        ringColor: root._ringTint(p.level), value: ShellSettings.valuesOnHover ? "" : p.value.replace(/%$/, "") }))
+    sideRows: root._parts.map(p => ({ glyph: p.glyph, name: p.name, value: p.name === "Memory" ? p.value + " · " + p.detail : p.detail,
+        color: root._levelTint(p.level, p.ready) }))
     glyphRing: root._rings && root._parts.length > 0 ? root._parts[0].ring : -1
     glyphRingColor: root._ringTint(root._parts.length > 0 ? root._parts[0].level : 0)
     textColor: Theme.barSubtext

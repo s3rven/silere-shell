@@ -65,6 +65,8 @@ settings file carries its own `__version` and migrates separately.
 - Overview sits at the foot of the page list with the version under it, or Update ready.
 - The power list opens beside the page you are on instead of narrowing it.
 - A reading on the bar brightens under the pointer, with Hover highlight off too.
+- On a side bar readings have no percent sign, so 100 no longer runs into the edges, and one that waits for a hover no
+  longer pushes the widgets under it down.
 - Low battery and high temperature warnings are plain switches; the choice of Alert, Glow or Both shows only while the
   bar's line is Reactive.
 - In the widget list an arrow marks a widget whose options are on another page; a chevron opens them in place.
