@@ -46,6 +46,7 @@ settings file carries its own `__version` and migrates separately.
   and Home's sunrise and sunset follow it too.
 - Wi-Fi works with iwd alone. The network widget, its list, Home and Quick Actions join, leave and forget networks and
   switch the radio without NetworkManager, which they needed before. VPNs and the sign-in notice still need it.
+- An update run from Silere says when it is done, with the number of packages.
 
 ### Changed
 
@@ -99,6 +100,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- The card that asks for a restart after an update opens the power list. It opened Silere's release notes.
 - On a touchscreen, a tap on the volume mutes and one on the microphone turns it off, as a click does. The first did nothing
   and the second opened the sound settings. A tap on the empty bar no longer opens Settings, one on a Wi-Fi network or a
   Bluetooth device no longer also asks to forget it, and one on the clock's recording mark stops the recording.

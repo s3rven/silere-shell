@@ -342,6 +342,7 @@ Item {
                 MenuState.showTabUnanchored(MenuState.settingsTab)
             }
             else if (click === "signin") Network.openSignIn()
+            else if (click === "power") MenuState.showPower()
             else MenuState.showTabUnanchored(MenuState.homeTab)
             return
         }

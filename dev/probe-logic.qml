@@ -8169,6 +8169,17 @@ ShellRoot {
         root._check(reloadAsked && reloadCard._leaving && !reloadAlertInvoked,
             "clicking Silere's own panel alert reloads the shell and closes the alert instead of running the sender's action")
         reloadCard.destroy()
+        MenuState.close()
+        const restartCard = notificationCardFactory.createObject(root, {
+            notification: Object.assign({}, notificationCard.notification, {
+                appName: "Silere Shell", hints: { "x-silere-click": SystemAlerts.updateCard(3, "kernel")[3] }, expireTimeout: 0 })
+        })
+        restartCard.activatePrimary()
+        const powerAsked = MenuState.takePowerRequest()
+        root._check(powerAsked && MenuState.open && MenuState.homeActive,
+            "clicking the card that asks for a restart opens the menu on its power list")
+        MenuState.close()
+        restartCard.destroy()
 
         root._check(notificationCard.swipeOffset(120, 1) === 120
                 && notificationCard.swipeOffset(-120, -1) === -120
@@ -10857,6 +10868,7 @@ ShellRoot {
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "menu" } }) === "menu"
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "updates" } }) === "updates"
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "signin" } }) === "signin"
+                && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "power" } }) === "power"
                 && SystemAlerts.clickOf({ appName: "Other", hints: { "x-silere-click": "reload" } }) === ""
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "run" } }) === ""
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: {} }) === ""

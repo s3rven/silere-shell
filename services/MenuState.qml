@@ -497,6 +497,9 @@ AnchoredPopupState {
     function togglePower(): string {
         if (root.open && root.powerShown) { root.close(); return "ok" }
         root.keyboardEntry = true
+        return root.showPower()
+    }
+    function showPower(): string {
         root._powerWanted = true
         if (root.open) root.powerRequested()
         else {

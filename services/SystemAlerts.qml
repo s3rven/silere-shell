@@ -64,11 +64,11 @@ Singleton {
     function isAnswer(notification): bool { return String(notification?.hints?.["x-silere-answer"] ?? "") === "1" }
 
     // a hint, not an action: an action keeps notify-send waiting as long as a critical alert stays up. A closed set, so a
-    // faked one can only reload the shell, open the menu or its update page, or a network's sign-in page
+    // faked one can only reload the shell, open the menu, its update page or its power list, or a network's sign-in page
     function clickOf(notification): string {
         const click = !!notification && notification.appName === "Silere Shell"
             ? String(notification.hints?.["x-silere-click"] ?? "") : ""
-        return ["reload", "menu", "updates", "signin"].indexOf(click) >= 0 ? click : ""
+        return ["reload", "menu", "updates", "signin", "power"].indexOf(click) >= 0 ? click : ""
     }
 
     function _send(summary: string, body: string, urgency: string, icon: string, click = "", tag = "", answer = false): bool {
@@ -145,13 +145,23 @@ Singleton {
         }
     }
 
-    // the pill leaves the bar with the last update, and a USB stick that did not mount was then the first sign
+    // the pill leaves the bar with the last update, so a run started here says it is through. A restart it leaves due is
+    // the one card then: a USB stick that did not mount was otherwise the first sign
+    function updateCard(count: int, reason: string): var {
+        return reason.length > 0 ? ["Restart to finish the update", reason === "kernel"
+                ? "The running kernel was replaced. Until you restart, a USB stick or a VPN may not work."
+                : "Programs already running keep the old version until then.", "system-reboot-symbolic", "power"]
+            : ["Updates installed", count <= 0 ? "" : count + (count === 1 ? " package" : " packages"),
+                "object-select-symbolic", ""]
+    }
+    function _sendUpdateCard(count: int): void {
+        const [summary, body, icon, click] = root.updateCard(count, Updates.restartReason)
+        root._send(summary, body, "normal", icon, click, "silere-update")
+    }
     Connections {
         target: Updates
-        function onKernelReplaced() {
-            root._send("Restart to finish the update", "The running kernel was replaced. Until you restart, a USB stick or a VPN may not work.",
-                "normal", "system-reboot", "updates")
-        }
+        function onKernelReplaced() { root._sendUpdateCard(0) }
+        function onUpgraded(count) { root._sendUpdateCard(count) }
     }
 
     // Quickshell never reconnects Hyprland's event socket, and a reload keeps the dead one: only a restart recovers

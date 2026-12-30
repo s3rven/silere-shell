@@ -120,6 +120,7 @@ import Quickshell
 Singleton {
     property string restartReason: ""
     signal kernelReplaced()
+    signal upgraded(int count)
 }
 EOF
 cat > "$scratch/services/SystemTools.qml" <<'EOF'

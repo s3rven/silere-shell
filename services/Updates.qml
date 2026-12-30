@@ -532,6 +532,9 @@ Singleton {
     readonly property bool restartNeeded: root.restartReason.length > 0
     // while the shell runs: one already waiting at its start was there before anyone could be told
     signal kernelReplaced()
+    // a run started here went through, sent once it is known whether a restart is due; 0 when nothing had counted it
+    signal upgraded(int count)
+    property int _upgradedCount: -1
     property bool _restartAsked: false
     readonly property string _restartScript: 'r=$(cat /proc/sys/kernel/osrelease) || exit 0\n'
         + 'if [ -e "$2" ]; then if grep -qs "^linux-image" "$2.pkgs"; then echo kernel; else echo update; fi\n'
@@ -548,13 +551,18 @@ Singleton {
         command: ["sh", "-c", root._restartScript, "silere-restart-check", "/usr/lib/modules", "/run/reboot-required",
             "/run/reboot-needed", "/run"]
         stdout: StdioCollector { id: _restartOut }
-        onExited: code => {
-            if (!_restartCheck.completedSuccessfully(code)) return
-            const was = root._restartAsked ? root.restartReason : "kernel"
+        onExited: code => root._acceptRestart(_restartCheck.completedSuccessfully(code), _restartOut.text)
+    }
+    function _acceptRestart(read: bool, text: string): void {
+        const was = root._restartAsked ? root.restartReason : "kernel"
+        const installed = root._upgradedCount
+        root._upgradedCount = -1
+        if (read) {
             root._restartAsked = true
-            root.restartReason = root.restartReasonFrom(_restartOut.text)
-            if (root.restartReason === "kernel" && was !== "kernel") root.kernelReplaced()
+            root.restartReason = root.restartReasonFrom(text)
         }
+        if (installed >= 0) root.upgraded(installed)
+        else if (read && root.restartReason === "kernel" && was !== "kernel") root.kernelReplaced()
     }
     function checkRestart(): void {
         if (!_restartCheck.running) _restartCheck.running = true
@@ -713,6 +721,9 @@ Singleton {
         // Flatpak's count is already dropped when it wrote something
         const outcome = root.upgradeOutcome(code, root._upgrade.transaction)
         const recount = outcome.refresh || root._flatpakCheckedMs === 0 || (code > 0 && root._localLog !== root._pacmanLog)
+        // pacman ends well with nothing to do too
+        if (root._terminalUpgrade && code === 0 && (root._upgrade.transaction || root._flatpakCheckedMs === 0
+                || root._localLog !== root._pacmanLog)) root._upgradedCount = root.count
         _upgradeQuiet.stop()
         root._upgradeSince = Math.ceil(Date.now() / 1000) * 1000
         root._upgrade = root._emptyUpgrade
