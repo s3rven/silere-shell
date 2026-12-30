@@ -114,7 +114,7 @@ other keybind can run `silere menu`.
 | Enter, Space | Activate |
 | Up, Down | Move through rows and lists |
 | Left, Right | Adjust a slider, move along a row of buttons |
-| Home, End, Page Up, Page Down | Jump further in sliders, open choice lists and notification history; in the calendar, turn the month or return to today |
+| Home, End, Page Up, Page Down | Jump further in sliders, open choice lists and notification history; in the calendar, turn the month or return to today, and the arrows walk its days |
 | Right, Left on the menu's side rail | Right moves into the page, or into Settings' section list or history's app list; Left from those lists returns to the rail |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next or previous menu page |
 | Ctrl+F | Search notification history or Settings |
@@ -262,14 +262,16 @@ visualizer starts it again once Cava and PipeWire are fixed.
 
 ## Calendar and weather
 
-While you have missed notifications, the first row of the calendar says how many and from which apps, and opens the history.
+The first row of the calendar opens your notification history. After missed notifications it says how many and from which
+apps.
 
 Scroll, or press Page Up or Page Down, to change the month; Shift with a page key jumps a year. Home or a click
 on the header returns to today, and a date from the next or previous month takes you there. On a short display,
 scrolling moves through the calendar and forecast instead, and the arrow buttons change the month. Week start,
 week numbers and weather are under Settings › Clock.
 
-With khal set up, the calendar marks days with events and lists the events for the day you pick. Until you pick one, it
+Click any day to see its week and how far away it is. With khal set up, the calendar also marks days with events and
+lists those of the day you pick. Until you pick one, it
 shows today, or the next day with something on it once nothing is left of today.
 Silere reads from khal and never connects to your account.
 

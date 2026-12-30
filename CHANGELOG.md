@@ -21,7 +21,8 @@ settings file carries its own `__version` and migrates separately.
   Switches can be dragged and stretch as they flip.
 - Click the memory ring of the system monitor for what uses the most memory, and right-click any workspace for Quick
   Actions.
-- The calendar's first row says how many notifications you missed and from which apps. Click it for the history.
+- The calendar's first row opens your notification history, and says how many you missed and from which apps.
+- Pick any day in the calendar to see its week and how far away it is; click the header to return to today.
 - The bar can hide itself. Auto-hide, under Settings › Bar, slides it away and gives windows its room, on any edge; rest
   the pointer on that edge to bring it back. It comes out by itself when a window wants you, an app
   starts sharing the screen or using the microphone, or you change workspace, and stays while a workspace is empty.
@@ -67,6 +68,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Notifications are larger and calmer: the app and the time on top, a bigger icon and buttons, and a fainter countdown
+  line, so a critical one stands out.
+- The calendar, notification history, power list, Now Playing, tray menus and the updates list have larger text and rows.
 - Silere starts in about 0.3 seconds instead of 0.5, uses about 5 MB less memory, and opens Settings and the calendar
   sooner the first time: Qt now keeps its compiled code between starts.
 - A bar widget unfolds once the pointer rests on it, not while it passes, so the one you aim at no longer moves away.
