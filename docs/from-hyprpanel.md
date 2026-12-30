@@ -34,7 +34,7 @@ widget's row there for its options.
 | `kbinput`, `submap` | Keyboard layout, off to start. A submap's name appears after the workspaces while you are in one |
 | `updates` | Package updates, off to start |
 | `weather` | Settings › Clock, off to start. It uses Open-Meteo and needs no key |
-| `hyprsunset`, `hypridle` | Night Light and Keep Awake, in Quick actions (right-click the active workspace) |
+| `hyprsunset`, `hypridle` | Night Light and Keep Awake, in Quick actions (right-click a workspace) |
 | `cava` | The visualizer under Settings › Media, with `cava` installed |
 | `power` | The power button at the foot of the menu, or `silere menu power` |
 | `worldclock` | Not there. A script can show another time zone as [its own mark](scripting.md#a-mark-in-the-bar) |
@@ -75,8 +75,9 @@ doesn't set the wallpaper; [Companions](companions.md#wallpaper-and-colours) sho
 
 ## What you gain and what you lose
 
-Silere can put the bar on the left or right edge, connect a VPN from its network dropdown, set the brightness of
-external monitors with `ddcutil`, and search and keep notification history across restarts.
+Silere can put the bar on the left or right edge, hide it until you point there, connect a VPN from its network
+dropdown, set the brightness of external monitors with `ddcutil`, and search and keep notification history across
+restarts.
 
-Its bar can't hide while a single window is open, every monitor gets the same widgets, volume stops at 100%, and you
-can't choose what a click on a widget runs. If you rely on one of those, Wayle may suit you better.
+Every monitor gets the same widgets, volume stops at 100%, and you can't choose what a click on a widget runs.
+If you rely on one of those, Wayle may suit you better.

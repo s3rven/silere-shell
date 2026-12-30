@@ -33,7 +33,7 @@ is what `modules-left`, `modules-center` and `modules-right` did. Click a widget
 | `mpris` | Media: the track, play or pause on a click, Now Playing on a right-click |
 | `mpd` | Media too, once a bridge such as mpd-mpris or mpDris2 runs: it shows MPD as a player like any other |
 | `cava` | The visualizer under Settings › Media, with `cava` installed |
-| `idle_inhibitor` | Keep Awake in Quick actions (right-click the active workspace), or `silere toggle keep-awake` on a key |
+| `idle_inhibitor` | Keep Awake in Quick actions (right-click a workspace), or `silere toggle keep-awake` on a key |
 | `privacy` | The microphone widget appears, in red, while an app listens, and the clock gets a red mark while the screen is shared |
 | `custom/notification` for swaync | Built in: right-click the clock for history, and Do Not Disturb is in Home and Quick actions |
 | `custom/weather` | Weather in the calendar and beside the clock, off to start, under Settings › Clock. It needs no key |
@@ -72,8 +72,9 @@ programs when the battery, network, media, workspace or theme changes.
 There is no `style.css`. Settings › Theme takes the colours from your wallpaper through Matugen or
 from an accent you pick, and holds the bar's opacity, blur and shadow. Settings › Bar has what `position`,
 `height`, `margin` and `spacing` did: top, bottom, left or right, its thickness, a floating bar (how it starts) or one
-docked to the edge, its length and corners, its border, and the gaps between widgets. Changes apply as you make them, so there is no reload signal. Fonts and
-sizes are under Settings › Interface.
+docked to the edge, its length and corners, the line along it, and the gaps between widgets. Auto-hide, there too,
+slides the bar away until you point at its edge. Changes apply as you make them, so there is no reload signal. Fonts
+and sizes are under Settings › Interface.
 
 Silere draws one bar per screen. Settings › Devices picks which screens get one, as `"output"` did; a
 second bar on the same screen is not there. A bar on the left or right shows each widget's icon with a short reading
