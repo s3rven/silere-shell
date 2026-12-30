@@ -223,7 +223,14 @@ Singleton {
 
     function focusNotificationSource(notification): void {
         const c = root._sourceNow(notification)
-        if (c) Compositor.focusToplevel(c)
+        if (c) root._showSource(c)
+    }
+
+    // an open panel stays beside the card clicked, and closes only as that click goes to a window: Hyprland gives none
+    // the focus while a panel holds the keys
+    function _showSource(c): void {
+        OverlayCoordinator.closeAll()
+        Compositor.focusToplevel(c)
     }
 
     // an app that raises its own window from its default action (kitty requests its own
@@ -274,7 +281,7 @@ Singleton {
             root._pendingSource = null
             if (!root._guessSource) return
             const c = root._fallbackSource(source, Compositor.toplevels, root._focusAtClick, root._focusKey())
-            if (c) Compositor.focusToplevel(c)
+            if (c) root._showSource(c)
         }
     }
 
@@ -299,7 +306,7 @@ Singleton {
             if (!t) return
             root._sourceFallback.stop()
             root._pendingSource = null
-            Compositor.focusToplevel(t)
+            root._showSource(t)
         }
     }
 

@@ -107,6 +107,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- Dismissing a notification leaves an open panel as it is. It closed both.
 - The card that asks for a restart after an update opens the power list. It opened Silere's release notes.
 - Scrolling on the volume, brightness or microphone in the bar no longer opens the OSD as well.
 - Home makes room for the player smoothly when music starts or stops. It jumped in one step.
