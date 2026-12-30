@@ -136,7 +136,7 @@ FittedPopupWindow {
                 active: Notifications.dnd
                 status: Notifications.dndUntil > 0 ? Notifications.dndUntilText
                     : Notifications.dnd ? ""
-                    : Notifications.effectiveDnd ? "Quiet hours until " + DateTime.hourText(ShellSettings.dndTo)
+                    : Notifications.effectiveDnd ? "Quiet until " + DateTime.hourText(ShellSettings.dndTo)
                     : Notifications.fullscreenSilenced ? "Fullscreen"
                     : Notifications.callSilenced ? "In a call"
                     : Notifications.presentationMode ? "Presentation Mode"

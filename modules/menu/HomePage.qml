@@ -226,7 +226,7 @@ PageShell {
                 glyph: Notifications.silencingActive ? "󰂛" : "󰂚"
                 title: "Do Not Disturb"
                 status: Notifications.dndUntil > 0 ? Notifications.dndUntilText
-                    : Notifications.effectiveDnd && !Notifications.dnd ? "Quiet hours until " + DateTime.hourText(ShellSettings.dndTo)
+                    : Notifications.effectiveDnd && !Notifications.dnd ? "Quiet until " + DateTime.hourText(ShellSettings.dndTo)
                     : Notifications.quietHoursPaused && Notifications.inQuietHours && !Notifications.dnd ? "Quiet hours paused"
                     : Notifications.fullscreenSilenced ? "Fullscreen"
                     : Notifications.callSilenced ? "In a call"

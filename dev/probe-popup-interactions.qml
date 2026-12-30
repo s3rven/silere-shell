@@ -733,7 +733,7 @@ Item {
         ShellSettings.dndSchedule = true
         ShellSettings.dndFrom = DateTime.hour24
         ShellSettings.dndTo = (DateTime.hour24 + 1) % 24
-        root._check(Notifications.silencingActive && row.status.startsWith("Quiet hours until")
+        root._check(Notifications.silencingActive && row.status.startsWith("Quiet until")
             && !row.active && !row.Accessible.checked,
             "quiet hours are named without announcing manual DND as checked")
         ShellSettings.dndSchedule = false
