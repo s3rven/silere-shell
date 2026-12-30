@@ -24,12 +24,12 @@ other keybind can run `silere menu`.
 
 | Widget | Click | Right-click | Middle-click | Scroll | Hover |
 |---|---|---|---|---|---|
-| Workspaces | Switch; on the active one, open the menu | Quick actions | Send the focused window there | Switch, once Scroll to switch is on | Its number, while numbers are off, and on Hyprland its windows |
+| Workspaces | Switch; on the active one, open the menu | Quick actions | Send the focused window there, on Hyprland, niri and Umbriel | Switch, once Scroll to switch is on | Its number, while numbers are off, and on Hyprland its windows |
 | Clock | Calendar | Notification history | Add seconds, the date, or both | | The date, while it is off, what its first mark means, and who you missed |
 | Window title | Float, fullscreen, move or close the window | The same menu | | | Scroll a title that is cut short |
 | System monitor | CPU, memory and disk, with the busiest processes | Your system monitor app | | | Busiest process, while the CPU is busy |
 | Media | Play or pause | Now Playing | Jump to the player | Change track | The end of a cut title, or the title beside a side bar |
-| Network | Wi-Fi, Ethernet and VPN | nm-connection-editor, or nmtui | | | Network, signal, VPN, problems, traffic |
+| Network | Wi-Fi, Ethernet and VPN | nm-connection-editor, or nmtui; with iwd, impala or iwctl | | | Network, signal, VPN, problems, traffic |
 | Bluetooth | The Bluetooth list | blueman-manager | | | Connected devices and their battery |
 | Keyboard layout | Switch between two layouts, or pick from the list with three or more | Next layout when three or more are set | | | Full layout name |
 | Volume | Mute | Volume, outputs, input and app volumes | pwvucontrol or pavucontrol | Volume | Level, and a low Bluetooth battery |
