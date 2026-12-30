@@ -63,7 +63,8 @@ WellRows {
             ControlRow {
                 id: _process
                 width: _slot.width
-                glyph: ""
+                // a program without an icon of its own
+                glyph: glyphSource.length > 0 ? "" : "󰘔"
                 glyphSource: (_slot.row?.appId ?? "").length > 0 ? (IconResolver.appMeta(_slot.row.appId)?.icon ?? "") : ""
                 title: !_slot.row ? "" : _slot.row.count > 1 ? _slot.row.name + " ×" + _slot.row.count : _slot.row.name
                 valueText: !_slot.row ? ""
