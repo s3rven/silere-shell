@@ -22,7 +22,8 @@ settings file carries its own `__version` and migrates separately.
 - A slider you drag in Settings catches at its default.
 - Changing an option of the on-screen display in Settings shows it once, in its new shape and place.
 - A list on Home has its tile's switch at the top, so Wi-Fi, Bluetooth, Night Light, Do Not Disturb and Keep Awake can be
-  switched without going back. Keep Awake can run for 30 minutes to 4 hours, and each length of time says when it ends.
+  switched without going back. Keep Awake can run for 30 minutes to 4 hours, there and
+  in Quick Actions, and each length of time says when it ends.
 - Home's Wi-Fi list shows your IP address, a click copies it, and says so when no other network is near.
 - Settings search shows what each setting is set to and keeps your words while you look at a result. Searching for sleep,
   shut down or sound output takes you to where it is.

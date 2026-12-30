@@ -166,7 +166,7 @@ oldest one first.
 |---|---|
 | Hold back one app | Popups › Muted on its history page. Its popups go straight to history. Undo it there or under App rules in Settings › Notifications. |
 | Let one app through | Popups › Always on its history page. Its popups show through Do Not Disturb, quiet hours, fullscreen windows and calls, but never on a shared screen or in Presentation Mode. |
-| Hold back everything | Do Not Disturb in Home or Quick actions, or `silere toggle dnd`. It can end after an hour, after two (in Home) or when quiet hours end, and Quiet hours in Settings › Notifications sets a time for every day. Let critical through decides whether critical ones still show. The answer to something you just did, such as a saved screenshot, still shows. |
+| Hold back everything | Do Not Disturb in Home or Quick actions, or `silere toggle dnd`. It can end after an hour, after two or when quiet hours end, and Quiet hours in Settings › Notifications sets a time for every day. Let critical through decides whether critical ones still show. The answer to something you just did, such as a saved screenshot, still shows. |
 | Let popups through during this quiet period | Pause quiet hours, in Quick actions, Do Not Disturb's options in Home, or the band at the top of notification history. The pause ends with the current quiet period; Resume quiet hours ends it early. |
 | Dismiss the popups at once | Dismiss all, shown with two or more popups, or `silere dismiss all`. History keeps them. |
 | Hide content while presenting | Presentation Mode, in Quick actions or Do Not Disturb's options. It hides every notification's content, critical ones included, and keeps the screen awake until you turn it off. |
@@ -227,7 +227,7 @@ stays on another output send one too, with a button that switches to them.
 | CPU, memory and disk | The CPU row names the busiest process while the CPU is busy. Click CPU or memory to list what uses the most, refreshed every two seconds, with your system monitor a row below; click disk to list your filesystems. Click a process for End, which asks every process under that name to quit; one still listed after that offers Force quit. The list keeps its order while a row is open. Silere and the compositor have no End. |
 | Battery | Click it for the last 24 hours of charge (plugged-in time shaded, from UPower's history; needs `busctl`), health, stored energy and power draw, per battery or UPS. In the bar's battery dropdown, on battery, Busiest app names what keeps the processor busy; click it for the list, where a click on a program offers End. |
 | Charge limit | In the battery details when UPower supports it; Charge to full once, offered while plugged in, turns it off until you unplug. Needs `busctl`; Lenovo's conservation mode needs UPower 1.90.10 or newer. |
-| Keep Awake | Its switch holds the screen awake until you turn it off. For a set time, click its name in Quick actions (one or two hours) or its arrow in Home (30 minutes to 4 hours). In Home the tile also names an app that keeps the computer awake by itself, such as a video player (windows on Hyprland, and any program that asks logind). |
+| Keep Awake | Its switch holds the screen awake until you turn it off. For 30 minutes to 4 hours, click its name in Quick actions or its arrow in Home. In Home the tile also names an app that keeps the computer awake by itself, such as a video player (windows on Hyprland, and any program that asks logind). |
 
 None of these ask for administrator rights.
 

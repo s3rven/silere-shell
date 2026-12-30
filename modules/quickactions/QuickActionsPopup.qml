@@ -150,18 +150,22 @@ FittedPopupWindow {
                 id: _dndFold
                 expanded: card.open && card.unfolded === "dnd"
                 Repeater {
-                    model: !_dndFold.used ? [] : [{ glyph: "󰔛", label: "For 1 hour", hour: false },
-                        { glyph: "󰖔", label: "Until " + DateTime.hourText(ShellSettings.dndTo), hour: true }]
-                    InlineOptionRow {
-                        required property var modelData
-                        glyph: modelData.glyph
-                        label: modelData.label
+                    model: _dndFold.used ? [60, 120] : []
+                    TimedRow {
                         accessiblePrefix: "Do Not Disturb"
                         onTriggered: {
-                            Notifications.setDnd(true, modelData.hour ? Notifications.dndEndAtHour(Date.now(), ShellSettings.dndTo)
-                                : Notifications.dndEndFor(Date.now(), 60))
+                            Notifications.setDnd(true, Notifications.dndEndFor(Date.now(), minutes))
                             card.foldBack(activeFocus)
                         }
+                    }
+                }
+                InlineOptionRow {
+                    glyph: "󰖔"
+                    label: "Until " + DateTime.hourText(ShellSettings.dndTo)
+                    accessiblePrefix: "Do Not Disturb"
+                    onTriggered: {
+                        Notifications.setDnd(true, Notifications.dndEndAtHour(Date.now(), ShellSettings.dndTo))
+                        card.foldBack(activeFocus)
                     }
                 }
             }
@@ -198,14 +202,11 @@ FittedPopupWindow {
                 id: _awakeFold
                 expanded: card.open && card.unfolded === "awake"
                 Repeater {
-                    model: _awakeFold.used ? [1, 2] : []
-                    InlineOptionRow {
-                        required property int modelData
-                        glyph: "󰔛"
-                        label: "For " + modelData + (modelData === 1 ? " hour" : " hours")
-                        Accessible.name: "Keep awake " + label.toLowerCase()
+                    model: _awakeFold.used ? [30, 60, 120, 240] : []
+                    TimedRow {
+                        accessiblePrefix: "Keep Awake"
                         onTriggered: {
-                            Idle.keepAwakeFor(Date.now(), modelData * 60)
+                            Idle.keepAwakeFor(Date.now(), minutes)
                             card.foldBack(activeFocus)
                         }
                     }

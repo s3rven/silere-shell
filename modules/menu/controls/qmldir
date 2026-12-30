@@ -28,6 +28,7 @@ QuickSlider     1.0 QuickSlider.qml
 SelectRow       1.0 SelectRow.qml
 SliderRow       1.0 SliderRow.qml
 SliderTrack     1.0 SliderTrack.qml
+TimedRow        1.0 TimedRow.qml
 ToggleRow       1.0 ToggleRow.qml
 ToggleSwitch    1.0 ToggleSwitch.qml
 

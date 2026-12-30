@@ -917,8 +917,8 @@ Item {
         root._check(awake.Accessible.role === Accessible.Button && awakeSwitch.Accessible.role === Accessible.CheckBox
                 && awakeSwitch.Accessible.focusable, "a row with a list is a button, and its switch the check box")
         awake.Accessible.pressAction()
-        const oneHour = root._find(column, item => item.Accessible.name === "Keep awake for 1 hour")
-        const twoHours = root._find(column, item => item.Accessible.name === "Keep awake for 2 hours")
+        const oneHour = root._find(column, item => item.label === "For 1 hour" && item.accessiblePrefix === "Keep Awake")
+        const twoHours = root._find(column, item => item.label === "For 2 hours" && item.accessiblePrefix === "Keep Awake")
         root._check(oneHour?.Accessible.focusable && twoHours?.Accessible.focusable && !Idle.keepAwake,
             "opening the duration choices leaves the hold off")
         if (oneHour) oneHour.Accessible.pressAction()
@@ -938,8 +938,7 @@ Item {
         const dndWas = Notifications.dnd, dndUntilWas = Notifications.dndUntil
         awake.Accessible.pressAction()
         row.Accessible.pressAction()
-        const dndHour = root._find(column, item => item.Accessible.name === "Do Not Disturb: For 1 hour")
-            ?? root._find(column, item => item.label === "For 1 hour" && item.accessiblePrefix === "Do Not Disturb")
+        const dndHour = root._find(column, item => item.label === "For 1 hour" && item.accessiblePrefix === "Do Not Disturb")
         root._check(dndHour?.Accessible.focusable && !oneHour?.Accessible.focusable && !Notifications.dnd,
             "Do Not Disturb unfolds its own durations and folds Keep Awake's")
         if (dndHour) dndHour.Accessible.pressAction()
