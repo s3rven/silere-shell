@@ -90,11 +90,9 @@ MenuRow {
     // a list of names, such as search results, wants more of them on screen than a page of controls does. In a popup it
     // is a row that only names something: one line, and no square for its icon
     property bool compact: false
-    // a card with many of them, as Quick Actions, takes a little off each
-    property real extraHeight: 0
     width: !parent ? 0 : root.tile ? parent.tileWidth(root) : parent.width
     // beside a square the words need less air of their own: one line or two, the row is one height
-    height: root.tile ? parent.tileHeight : root.extraHeight + (!root.compact
+    height: root.tile ? parent.tileHeight : !root.compact
         ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + (root.wells ? 16 : 24)))
         : Math.max(Metrics.rowHeightFor(root.wells ? 40 : 44), Metrics.snap4Up(_textCol.implicitHeight + 16)))
 

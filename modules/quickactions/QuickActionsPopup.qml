@@ -29,7 +29,7 @@ FittedPopupWindow {
         }
     }
 
-    // the row Home has, a step lower: a name with a list opens it below and leaves the switching to the switch
+    // the row Home has: a name with a list opens it below and leaves the switching to the switch
     component QuickActionRow: ControlRow {
         id: _row
         // the list's name in card.unfolded
@@ -37,7 +37,6 @@ FittedPopupWindow {
         // what the letter keys go by
         readonly property string label: _row.title
         readonly property bool _canActivate: _row._canTap
-        extraHeight: -4
         live: card.open
         apart: _row.fold.length > 0
         expanded: _row.fold.length > 0 && card.unfolded === _row.fold
