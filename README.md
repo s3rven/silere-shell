@@ -23,8 +23,8 @@ screen and wallpaper tool, and [Companions](docs/companions.md) shows how to con
 
 - Wi-Fi, Bluetooth, sound, brightness and power mode share one page of the menu.
 - You set it up in a Settings window, where each change shows as you make it. There is no config file to write.
-- On my laptop it takes [about 110 MB of memory](docs/performance.md), 130 once the menu has been open, and less than 1%
-  of one CPU core at idle.
+- On my laptop, 1.14.0 takes [about 110 MB of memory](docs/performance.md), 130 once the menu has been open, and less
+  than 1% of one CPU core at idle.
 - You can [try it in a window](#try-it) before you install it, and undo the install with one command.
 
 ## Try it
