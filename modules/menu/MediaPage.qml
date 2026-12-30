@@ -127,6 +127,16 @@ PageShell {
             : Math.min(_col.width, Math.max(96, Metrics.snap4Down(root.viewportHeight - above)))
     }
 
+    // drawn first, so it lies under the page's own text and buttons
+    CoverLight {
+        pictureA: _artA
+        pictureB: _artB
+        x: -16
+        width: parent.width + 32
+        height: frame.y + frame.height + 112
+        frame: Qt.rect(_cover.x + 16, _cover.y, _cover.width, _cover.height)
+    }
+
     Column {
         id: _col
         width: parent.width
