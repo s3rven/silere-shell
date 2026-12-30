@@ -169,8 +169,8 @@ FittedPopupWindow {
             _navOpen = false
             if (_compactRecentNav) Qt.callLater(panel._focusNavButton)
         }
-        // reveal when nearly all of the incoming layout fits. Width and rail can keep settling behind it without clipping the first visible frame
-        readonly property bool pageViewportReady: innerW >= pageLayoutW - 12
+        // reveal when most of the incoming layout fits: the edge gets there before the page has faded in
+        readonly property bool pageViewportReady: innerW >= pageLayoutW * 0.8
         readonly property int idealMinH: activeTab === 2 ? 440 : 360
         readonly property int minRailFitH: 252
         readonly property int pageTopInset: 12

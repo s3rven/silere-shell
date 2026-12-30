@@ -60,7 +60,7 @@ Item {
     }
 
     function _startEnter(): void {
-        if (!root._awaitingEnter || !root.revealReady || !root.viewportReady || !root.active) return
+        if (!root._awaitingEnter || _lead.running || !root.revealReady || !root.viewportReady || !root.active) return
         root._awaitingEnter = false
         if (!root._surfaceOpen() || !root._motionAllowed) root.settleVisual(root.active)
         else _enter.restart()
@@ -72,8 +72,11 @@ Item {
             root._pageLift = Motion.pageLift
         }
         root._awaitingEnter = true
+        if (root.opacity < 0.01 && root._motionAllowed) _lead.restart()
         root._startEnter()
     }
+    // counted from the click, whichever way it goes: the page before is all but gone by then, so no two are read at once
+    Timer { id: _lead; interval: Motion.ms(60); onTriggered: root._startEnter() }
 
     onRevealReadyChanged: if (root.revealReady) root._startEnter()
     onViewportReadyChanged: if (root.viewportReady) root._startEnter()

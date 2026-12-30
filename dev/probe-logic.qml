@@ -21973,6 +21973,16 @@ ShellRoot {
                 root._check(page.opacity === 1 && !page._awaitingEnter,
                     "reduced motion clears a pending reveal without leaving a page invisible")
                 ShellSettings.reduceMotion = false
+                {
+                    const host = pageLoaderFactory.createObject(root), next = host.item
+                    next.active = false
+                    next.settleVisual(false)
+                    next._menuOpenSettled = true
+                    next.active = true
+                    root._check(next.revealReady && next.viewportReady && next._awaitingEnter && next.opacity === 0,
+                        "a page ready at once still lets the one before it fade first")
+                    host.destroy()
+                }
                 page.active = false
                 page.settleVisual(false)
                 page.active = true
