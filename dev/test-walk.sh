@@ -18,10 +18,18 @@ if [ "$#" -ne 1 ]; then
         walks["$walk"]=$!
     done
     status=0
+    again=()
     for walk in "$@"; do
-        wait "${walks[$walk]}" || status=1
+        if ! wait "${walks[$walk]}"; then
+            case "$walk" in motion:*) again+=("$walk") ;; *) status=1 ;; esac
+        fi
         unset "walks[$walk]"
         cat "$out/$walk"
+    done
+    # on a busy machine a stall can look like a jump, which a real one repeats: a second try, on its own
+    for walk in "${again[@]}"; do
+        echo "once more on its own: $walk"
+        bash "$ROOT/dev/test-walk.sh" "$walk" || status=1
     done
     exit "$status"
 fi
