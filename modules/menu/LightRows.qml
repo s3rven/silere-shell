@@ -3,11 +3,26 @@ import "../../config"
 import "../../services"
 import "controls"
 
-// the lights beside the backlight: the keyboard's, and each external display's
+// the lights beside the backlight: which panel its slider moves, where there are several, the keyboard's, and each
+// external display's
 CollapsibleSection {
     id: root
 
-    property var displays: []
+    // without the scanned level, so a rescan that only read a new level does not rebuild a slider in use
+    readonly property var _displays: (Brightness.controllable ? DisplayBrightness.besideBacklight(Brightness.deviceName)
+        : DisplayBrightness.controllableDisplays).map(d => ({ key: d.key, label: d.label }))
+
+    Repeater {
+        model: Brightness.devices.length > 1 ? Brightness.deviceChoices : []
+        InlineOptionRow {
+            required property var modelData
+            glyph: modelData.value === "" ? "󰘸" : "󰃟"
+            label: modelData.label
+            selected: modelData.value === Brightness.deviceChoice
+            accessiblePrefix: "Brightness display"
+            onTriggered: ShellSettings.brightnessDevice = modelData.value
+        }
+    }
 
     SliderRow {
         fullWidth: true
@@ -26,8 +41,7 @@ CollapsibleSection {
         textColor: Theme.menuTextWarning
     }
     Repeater {
-        // without the scanned level, so a rescan that only read a new level does not rebuild a slider in use
-        model: root.displays.map(d => ({ key: d.key, label: d.label }))
+        model: root._displays
         SliderRow {
             required property var modelData
             fullWidth: true

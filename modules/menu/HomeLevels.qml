@@ -100,6 +100,5 @@ SettingsCard {
     LightRows {
         id: _lights
         expanded: !root.brightnessShown
-        displays: root.brightnessShown ? [] : DisplayBrightness.controllableDisplays
     }
 }

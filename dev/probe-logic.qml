@@ -1008,27 +1008,6 @@ ShellRoot {
         }
         choices.destroy()
 
-        // Home builds this row on every open with its options closed; their controls wait for the first look
-        const chipsIn = item => root._findTrayNode(item, node => node.currentValue !== undefined
-            && node.model !== undefined && node.chosen !== undefined)
-        const volumeReduceWas = ShellSettings.reduceMotion
-        ShellSettings.reduceMotion = true
-        const volumeRow = Qt.createComponent(Qt.resolvedUrl("modules/menu/VolumeRow.qml")).createObject(barFixtureHost, { width: 320 })
-        const closedChips = chipsIn(volumeRow)
-        volumeRow.open = true
-        const openChips = chipsIn(volumeRow)
-        volumeRow.open = false
-        root._check(volumeRow !== null && closedChips === null && openChips !== null && chipsIn(volumeRow) === null,
-            "the volume row builds its options only while they show")
-        volumeRow.destroy()
-        // the volume pill's dropdown: its choices stay out after a pick, and no chevron offers to fold them
-        const pinnedRow = Qt.createComponent(Qt.resolvedUrl("modules/menu/VolumeRow.qml")).createObject(barFixtureHost,
-            { width: 320, open: true, foldable: false })
-        const pinnedSlider = pinnedRow ? root._findTrayNode(pinnedRow, item => item.expandToggled !== undefined) : null
-        root._check(pinnedRow !== null && !pinnedRow.closeInline() && pinnedRow.open && chipsIn(pinnedRow) !== null
-                && pinnedSlider !== null && !pinnedSlider.expandable,
-            "a volume row that does not fold keeps its choices out and offers no chevron")
-        if (pinnedRow) pinnedRow.destroy()
         // the options a volume or brightness row opens: only the row at the card's edge takes its corner
         const edged = edgeColumnFactory.createObject(barFixtureHost)
         const bottomEdge = edged.last.bottomRadius === 12 && edged.first.bottomRadius === 0 && edged.first.topRadius === 0
@@ -1040,7 +1019,6 @@ ShellRoot {
         root._check(bottomEdge && movedUp && labelLeads && edged.first.topRadius === 12 && edged.first.bottomRadius === 0,
             "an opened row's choices round only the fill at the card's edge, and none behind a label there")
         edged.destroy()
-        ShellSettings.reduceMotion = volumeReduceWas
 
         const quick = quickSliderFactory.createObject(root, { expandable: true })
         let expansions = 0
@@ -2057,9 +2035,7 @@ ShellRoot {
     }
 
     function _checkPanelFocus(): void {
-        const was = { motion: ShellSettings.reduceMotion, position: ShellSettings.barPosition,
-            presentation: Audio._profilePresentation,
-            devices: Brightness.devices }
+        const was = { motion: ShellSettings.reduceMotion, position: ShellSettings.barPosition }
         ShellSettings.reduceMotion = true
         const host = panelKeyboardWindowFactory.createObject(root)
         host.requestActivate()
@@ -2154,38 +2130,6 @@ ShellRoot {
         SystemTools._tools = dayTools
         homeComponent.destroy()
         ShellSettings.reduceMotion = true
-        Audio._profilePresentation = { ready: true, micReady: true, volume: 0.5, effectiveVolume: 0.5,
-            muted: false, name: "Probe output", micVolume: 0.5, micEffectiveVolume: 0.5,
-            micMuted: false, sourceName: "Probe input" }
-        for (const kind of ["Volume", "Brightness"]) {
-            const component = Qt.createComponent("modules/menu/" + kind + "Row.qml")
-            const control = component.createObject(host.contentItem, { width: 440, open: true })
-            host.input.wait(10)
-            if (kind === "Brightness") {
-                // finish queued hardware reads before installing this inventory fixture
-                Brightness.devices = [{ name: "__panel_focus_probe__" }, { name: "__dock_focus_probe__" }]
-                control.open = true
-            }
-            const choice = root._findTrayNode(control, item => kind === "Volume"
-                ? item.Accessible.role === Accessible.Slider && item.Accessible.name === "Microphone"
-                : item.accessiblePrefix === "Brightness display")
-            if (choice) choice.forceActiveFocus(Qt.TabFocusReason)
-            control.closeInline()
-            const returned = host.activeFocusItem
-                && host.activeFocusItem.Accessible.name === "Show " + kind.toLowerCase() + " options"
-            host.input.wait(10)
-            root._check(choice !== null && returned,
-                "closing " + kind + " choices returns focus to its expander")
-            control.open = true
-            host.outside.forceActiveFocus(Qt.TabFocusReason)
-            control.closeInline()
-            root._check(host.outside.activeFocus, kind + " choices never take focus from another control")
-            control.destroy()
-            host.input.wait(10)
-            component.destroy()
-        }
-        Audio._profilePresentation = was.presentation
-        Brightness.devices = was.devices
         const networks = Array.from({ length: 14 }, (_, i) => ({ ssid: "__panel_network_" + i,
             label: "Panel network " + i, glyph: "", secured: true, psk: true,
             passwordless: false, profileOnly: false, active: false, known: false }))
@@ -12766,50 +12710,41 @@ ShellRoot {
             host.destroy()
         }
 
-        // the backlight choices name what they choose, as the output and input choices beside them do
-        const backlightsWas = Brightness.devices
-        const backlightReduceWas = ShellSettings.reduceMotion
-        ShellSettings.reduceMotion = true
-        Brightness.devices = [{ name: "__silere_probe_panel__" }, { name: "__silere_probe_dock__" }]
-        const brightnessRow = Qt.createComponent(Qt.resolvedUrl("modules/menu/BrightnessRow.qml"))
-            .createObject(barFixtureHost, { width: 320, open: true })
-        const backlightChoice = root._findTrayNode(brightnessRow, item => item.accessiblePrefix !== undefined
-            && item.label === "__silere_probe_dock__")
-        root._check(backlightChoice !== null
-                && backlightChoice.Accessible.name === "Brightness display: __silere_probe_dock__"
-                && backlightChoice.Accessible.role === Accessible.RadioButton && backlightChoice.Accessible.checkable,
-            "a backlight choice on Home is announced as a named, checkable choice")
-        if (brightnessRow) brightnessRow.destroy()
-        // an external display folds under the backlight's slider instead of taking a row of its own; one the selected
-        // kernel DDC backlight drives is that slider already
-        const foldDisplaysWas = { displays: DisplayBrightness.displays, values: DisplayBrightness.values }
-        const foldDeviceWas = Brightness._device
-        const foldKey = "card1-DP-1:" + "b".repeat(64)
-        Brightness.devices = [{ name: "ddcci8" }]
+        // the lights beside the backlight, on Home and in the brightness dropdown: a named choice of panel, and the displays
+        // the selected kernel DDC backlight does not already drive
+        const lightsWere = { devices: Brightness.devices, device: Brightness._device, ready: Brightness.ready,
+            displays: DisplayBrightness.displays, values: DisplayBrightness.values, tools: SystemTools._tools }
+        Brightness.devices = [{ name: "__silere_probe_panel__" }, { name: "ddcci8" }]
+        const firstDisplay = "card1-DP-1:" + "b".repeat(64)
+        SystemTools._tools = Object.assign({}, SystemTools._tools, { brightnessctl: true })
+        Brightness.ready = true
         Brightness._device = "ddcci8"
         DisplayBrightness.displays = [
-            { key: foldKey, connector: "card1-DP-1", label: "DP-1", bus: "7", identity: "b".repeat(64),
+            { key: firstDisplay, connector: "card1-DP-1", label: "DP-1", bus: "7", identity: "b".repeat(64),
                 unreadable: false, percent: 40, maximum: 100 },
             { key: "card1-DP-2:" + "c".repeat(64), connector: "card1-DP-2", label: "DP-2", bus: "8",
                 identity: "c".repeat(64), unreadable: false, percent: 30, maximum: 100 }]
-        DisplayBrightness.values = { [foldKey]: 40 }
-        const foldRow = Qt.createComponent(Qt.resolvedUrl("modules/menu/BrightnessRow.qml"))
-            .createObject(barFixtureHost, { width: 320, open: true })
-        const foldSlider = root._findTrayNode(foldRow, item => item.accessibleName === "DP-1 brightness"
-            && item.commitOnRelease !== undefined)
-        root._check(foldRow && foldRow.expandable && foldSlider !== null && foldSlider.value === 0.4
-                && foldSlider.valueText === "40%" && foldSlider.commitOnRelease
-                && root._findTrayNode(foldRow, item => item.accessibleName === "DP-2 brightness") === null,
-            "an external display folds under the backlight's slider, and the one its kernel backlight drives does not")
+        DisplayBrightness.values = { [firstDisplay]: 40 }
+        const lights = Qt.createComponent(Qt.resolvedUrl("modules/menu/LightRows.qml")).createObject(barFixtureHost, { width: 320 })
+        const panelChoice = root._findTrayNode(lights, item => item.accessiblePrefix !== undefined && item.label === "__silere_probe_panel__")
+        const displaySlider = root._findTrayNode(lights, item => item.label === "DP-1 brightness")
+        root._check(panelChoice !== null && panelChoice.Accessible.name === "Brightness display: __silere_probe_panel__"
+                && panelChoice.Accessible.role === Accessible.RadioButton && panelChoice.Accessible.checkable,
+            "a backlight choice is announced as a named, checkable choice")
+        root._check(Brightness.controllable && displaySlider !== null && displaySlider.value === 40
+                && displaySlider.displayValue === "40%" && displaySlider.commitOnRelease
+                && root._findTrayNode(lights, item => item.label === "DP-2 brightness") === null,
+            "an external display has a slider beside the backlight's, and the one its kernel backlight drives does not")
         root._check(DisplayBrightness.besideBacklight("ddcci8").map(d => d.label).join() === "DP-1"
                 && DisplayBrightness.besideBacklight("").length === 2,
             "brightness keys, the wheel and Home's slider skip the monitor the kernel ddcci backlight already drives")
-        if (foldRow) foldRow.destroy()
-        Brightness._device = foldDeviceWas
-        DisplayBrightness.displays = foldDisplaysWas.displays
-        DisplayBrightness.values = foldDisplaysWas.values
-        Brightness.devices = backlightsWas
-        ShellSettings.reduceMotion = backlightReduceWas
+        if (lights) lights.destroy()
+        SystemTools._tools = lightsWere.tools
+        Brightness.ready = lightsWere.ready
+        Brightness._device = lightsWere.device
+        Brightness.devices = lightsWere.devices
+        DisplayBrightness.displays = lightsWere.displays
+        DisplayBrightness.values = lightsWere.values
     }
 
     function _checksRailWavesAndAudioRoutes(): void {

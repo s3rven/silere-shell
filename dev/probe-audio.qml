@@ -37,9 +37,9 @@ ShellRoot {
         }
         function volumeTab(): string {
             const component = Qt.createComponent(Qt.resolvedUrl("modules/menu/VolumeRow.qml"))
-            const row = component.createObject(root, { width: 320, foldable: false })
+            const row = component.createObject(root, { width: 320 })
             if (!row) return "unavailable"
-            const tab = row.expandable ? row._tab : "closed"
+            const tab = row._tabs.length > 0 ? row._tab : "closed"
             row.destroy()
             return tab
         }

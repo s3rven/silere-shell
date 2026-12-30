@@ -189,17 +189,13 @@ FittedPopupWindow {
             }
         }
 
-        // the volume row Home folds, with its Output, Input and Apps choices out
+        // with no choice to make and no mixer to open, the slider alone
         Component {
             id: _volume
             DropCard {
                 VolumeRow {
-                    id: _volumeRow
                     visible: Audio.ready
                     panelOpen: win.open
-                    // with no choice to make and no mixer to open, the slider alone, without an empty fold under it
-                    open: _volumeRow.expandable || Audio.hasSoundSettings
-                    foldable: false
                     readonly property bool _forMic: win._kind === "mic"
                     on_ForMicChanged: tab = _forMic ? "input" : "output"
                     Component.onCompleted: if (_forMic) tab = "input"
@@ -316,61 +312,33 @@ FittedPopupWindow {
             }
         }
 
-        // as Home's Audio & display card without the volume, then Night Light, as a desktop's brightness applet has it
+        // every light there is, then Night Light, as a desktop's brightness applet has it
         Component {
             id: _brightness
             DropCard {
                 id: _lightCard
                 property bool nightOpen: false
                 function dismissInline(): bool {
-                    if (_backlightRow.closeInline()) return true
                     if (!_lightCard.nightOpen) return false
                     _lightCard.nightOpen = false
                     return true
                 }
-                BrightnessRow { id: _backlightRow; visible: Brightness.controllable }
+                QuickSlider {
+                    visible: Brightness.controllable
+                    glyph: Brightness.icon
+                    accessibleName: "Brightness"
+                    wheelKey: "brightness"
+                    interactionKey: Brightness.deviceName
+                    value: Brightness.pendingPercent / 100
+                    valueText: Brightness.pendingPercent + "%"
+                    onMoved: value => Brightness.setPercent(Math.round(value * 100))
+                }
                 HintText {
                     visible: Brightness.controllable && Brightness.lastError.length > 0
                     text: Brightness.lastError
                     textColor: Theme.withAlpha(Theme.error, 0.90)
                 }
-                Repeater {
-                    // without a backlight, one slider per external display; with one they fold under its slider
-                    model: Brightness.controllable ? []
-                        : DisplayBrightness.controllableDisplays.map(d => ({ key: d.key, label: d.label }))
-                    SliderRow {
-                        required property var modelData
-                        fullWidth: true
-                        glyph: "󰍹"
-                        label: modelData.label + " brightness"
-                        min: 1; max: 100; step: 1
-                        value: DisplayBrightness.levelFor(modelData.key)
-                        displayValue: Math.round(shownValue) + "%"
-                        interactionKey: modelData.key
-                        commitOnRelease: true
-                        onChanged: value => DisplayBrightness.setPercent(modelData.key, value)
-                    }
-                }
-                HintText {
-                    visible: ShellSettings.ddcBrightnessEnabled && DisplayBrightness.lastError.length > 0
-                    text: DisplayBrightness.lastError
-                }
-                SliderRow {
-                    fullWidth: true
-                    visible: KeyboardBrightness.ready
-                    glyph: "󰌌"
-                    label: "Keyboard light"
-                    min: 0; max: KeyboardBrightness.maximum; step: 1
-                    value: KeyboardBrightness.currentLevel
-                    displayValue: value === 0 ? "Off" : Math.round(100 * value / Math.max(1, max)) + "%"
-                    interactionKey: KeyboardBrightness.key
-                    onChanged: value => KeyboardBrightness.setLevel(value)
-                }
-                HintText {
-                    visible: KeyboardBrightness.lastError.length > 0
-                    text: KeyboardBrightness.lastError
-                    textColor: Theme.menuTextWarning
-                }
+                LightRows {}
                 InlinePicker { id: _nightAbove; mirror: _nightPicker }
                 NightLightRow {
                     expanded: _lightCard.nightOpen

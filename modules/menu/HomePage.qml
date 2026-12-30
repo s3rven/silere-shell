@@ -424,31 +424,10 @@ PageShell {
         id: _volumeList
         VolumeRow {
             panelOpen: MenuState.homeActive
-            open: true
-            foldable: false
             sliderShown: false
         }
     }
-    Component {
-        id: _brightnessList
-        Column {
-            width: parent ? parent.width : 0
-
-            Repeater {
-                // a choice only among several
-                model: Brightness.devices.length > 1 ? Brightness.deviceChoices : []
-                InlineOptionRow {
-                    required property var modelData
-                    glyph: modelData.value === "" ? "󰘸" : "󰃟"
-                    label: modelData.label
-                    selected: modelData.value === Brightness.deviceChoice
-                    accessiblePrefix: "Brightness display"
-                    onTriggered: ShellSettings.brightnessDevice = modelData.value
-                }
-            }
-            LightRows { displays: _levels.displaysBeside }
-        }
-    }
+    Component { id: _brightnessList; Column { width: parent ? parent.width : 0; LightRows {} } }
     Component {
         id: _wifiPicker
         WifiList {
