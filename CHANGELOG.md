@@ -81,6 +81,7 @@ settings file carries its own `__version` and migrates separately.
   `udisksctl`.
 - A saved VPN that goes down by itself says so, and a click on the card opens Home, where you can connect it again.
 - USB or Bluetooth headphones that connect while the sound stays on another output offer to switch to them.
+- The key that turns the light under a laptop's keyboard shows its level on the OSD, where the laptop reports the key.
 - Plugging in the charger shows the charge on the OSD, such as "Charging · 62%", with a bar that fills up to it.
 - Notifications make room for an open calendar, dropdown or menu. They showed under it, and a new one waited unseen until it
   closed.
@@ -105,6 +106,7 @@ settings file carries its own `__version` and migrates separately.
   spring back once letting go would dismiss it.
 - With a side bar, the on-screen display and a widget's hover card no longer cover each other. A click that mutes on the bar
   shows on the bar only.
+- With the OSD in the bar, its level line is thicker, and Muted is easier to read.
 - The power list has only what locks, pauses or ends the session, and fits without scrolling. The power mode and the
   battery have their own tiles on Home.
 - Menu pages no longer overlap or leave an empty panel as they change.
@@ -187,6 +189,11 @@ settings file carries its own `__version` and migrates separately.
 - Dismissing a notification leaves an open panel as it is. It closed both.
 - The card that asks for a restart after an update opens the power list. It opened Silere's release notes.
 - Scrolling on the volume, brightness or microphone in the bar no longer opens the OSD as well.
+- The OSD shows for a volume above 100%, which a key without a limit or another mixer can set, and tells the level, such as
+  120%. Nothing showed there, and the bar and Home said 100%.
+- A brightness key pressed at 100% or at the lowest level shows the OSD when it runs `brightnessctl` too. The key seemed dead.
+- With the OSD in the bar, a screen that has no bar shows it by itself while you work there. It showed on the other screen.
+- The OSD stays beside the bar over a panel that leaves it room. On a small screen it moved to the bottom, on top of Settings.
 - Home makes room for the player smoothly when music starts or stops. It jumped in one step.
 - On a touchscreen, a tap on the volume mutes and one on the microphone turns it off, as a click does. The first did nothing
   and the second opened the sound settings. A tap on the empty bar no longer opens Settings, one on a Wi-Fi network or a
