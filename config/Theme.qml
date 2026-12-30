@@ -21,7 +21,24 @@ Singleton {
         charcoal: { background: "#0b0c0e", surface: "#1b1b1c", subtext: "#9a9eaa" },
         graphite: { background: "#131315", surface: "#232324", subtext: "#a3a7b2" }
     })
-    readonly property var _pal: tones[ShellSettings.baseTone] ?? tones.charcoal
+    // a plain grey beside a warm accent reads cold, and beside a blue one muddy: the greys lean to the accent's side by a
+    // trace, the lightness as it was. An accent with no colour leaves them plain
+    function _leaning(c: color, chroma: real): color {
+        if (accentColorless) return c
+        const out = lchColor(lchOf(c).L, chroma, lchOf(_tAccent).h)
+        // in the steps a screen has, so what a control holds equals what it was given
+        const step = v => Math.round(v * 255) / 255
+        return Qt.rgba(step(out.r), step(out.g), step(out.b), 1)
+    }
+    // the darker, the less of it: near black a trace is already a colour
+    function toneBase(tone: string): color {
+        const base = (tones[tone] ?? tones.charcoal).background
+        return root._leaning(base, 0.45 * lchOf(base).L)
+    }
+    readonly property var _pal: {
+        const tone = tones[ShellSettings.baseTone] ?? tones.charcoal
+        return { background: toneBase(ShellSettings.baseTone), surface: _leaning(tone.surface, 3), subtext: _leaning(tone.subtext, 5) }
+    }
 
     readonly property color _matuAccent: ShellSettings.matugenAccentRole === "secondary" ? MatugenTheme.success
                                        : ShellSettings.matugenAccentRole === "tertiary"  ? MatugenTheme.warning
@@ -36,7 +53,7 @@ Singleton {
     readonly property color _matuSurface: mix(MatugenTheme.surface,    depthSink, _depthK * 0.6)
 
     readonly property color _surfaceBase: _n ? _pal.surface   : _matuSurface
-    readonly property color _textBase:    _n ? "#e9eaf0"      : MatugenTheme.text
+    readonly property color _textBase:    _n ? _leaning("#e9eaf0", 2) : MatugenTheme.text
     // on_surface_variant sits only 1.31:1 from on_surface, so secondary text reads as loud as
     // primary; sinking it toward the base restores the neutral palette's 2.2:1 split
     readonly property color _subtextBase: _n ? _pal.subtext

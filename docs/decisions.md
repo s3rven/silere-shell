@@ -34,6 +34,9 @@ Colours come from two places: the built-in neutral theme, with an accent you pic
 (`silere theme`), or the palette Matugen writes from your wallpaper. There is no second import for other palette
 tools or theme files.
 
+The neutral greys are not a third source: they keep their own lightness and lean to the accent by a trace, so a warm
+accent does not sit on a cold grey.
+
 Matugen already themes GTK, Qt, terminals and much of a desktop from the same wallpaper, so joining it keeps one
 palette across everything. A second path would mean a second set of templates to keep working and a second way
 for colours to disagree. Silere reads one file, recolours when it changes, and keeps the last good palette if a

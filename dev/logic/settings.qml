@@ -23,6 +23,7 @@ LogicProbe {
 
     checks: [
         root._checkMenuContrast,
+        root._checkLeaningGreys,
         root._checkAccentContrast,
         root._checkLightPalette,
         root._checkContrastKeepsHue,
@@ -193,6 +194,33 @@ LogicProbe {
     function _hueDistance(a: real, b: real): real {
         const d = Math.abs(a - b) % 360
         return Math.min(d, 360 - d)
+    }
+
+    // the neutral greys lean to the accent and keep their lightness, and a grey accent leaves them as they are
+    function _checkLeaningGreys(): void {
+        const keys = ["reduceMotion", "neutralTheme", "neutralAccentAuto", "neutralAccent", "baseTone", "highContrast"]
+        const saved = keys.map(key => ShellSettings[key])
+        ShellSettings.reduceMotion = true
+        ShellSettings.highContrast = false
+        ShellSettings.neutralTheme = true
+        ShellSettings.neutralAccentAuto = false
+        let worst = "", plain = true
+        for (const tone of ["black", "charcoal", "graphite"]) {
+            ShellSettings.baseTone = tone
+            const own = Theme.lchOf(Theme.tones[tone].background)
+            for (const accent of Theme.neutralAccentPresets) {
+                ShellSettings.neutralAccent = accent.color
+                const base = Theme.lchOf(Theme.background), text = Theme.lchOf(Theme.text)
+                if (Math.abs(base.L - own.L) > 0.5 || base.C > 4 || text.C > 3 || Math.abs(text.L - 92.8) > 1
+                        || (tone === "graphite" && root._hueDistance(base.h, Theme.lchOf(accent.color).h) > 30))
+                    worst += " " + tone + "/" + accent.name + " " + JSON.stringify(base)
+                if (!Qt.colorEqual(Theme.toneBase(tone), Theme.background)) worst += " swatch/" + tone
+            }
+            ShellSettings.neutralAccent = "#c9c9c9"
+            plain = plain && Qt.colorEqual(Theme.background, Theme.tones[tone].background)
+        }
+        root._check(worst === "" && plain, "the neutral greys lean to the accent's hue at their own lightness, and stay plain beside a grey one:" + worst)
+        for (let i = keys.length - 1; i >= 0; i--) ShellSettings[keys[i]] = saved[i]
     }
 
     function _checkAccentContrast(): void {
