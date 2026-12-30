@@ -15,6 +15,9 @@ MenuRow {
     // for a row that refuses on its own: enabled also goes false with the whole page during a
     // transition, so reading it here flashed the note and resized the panel on every page switch
     property bool   blocked:      false
+    // among a list's choices, whose icons stand in no square
+    property bool   compact:      false
+    readonly property bool _square: root.wells && !root.compact
     enabled: !root.blocked
 
     rowHovered:     _hover.hovered
@@ -52,7 +55,7 @@ MenuRow {
 
     // a description grows the row to fit its wrapping subtitle, still on the shared grid
     readonly property int _descPadV: 11
-    height:         Math.max(Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + (root.wells ? 16 : 24)))
+    height:         Math.max(root.compact ? Metrics.choiceRowH : Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + (root.wells ? 16 : 24)))
     // a live dependsNote lengthens the detail text mid-interaction (toggling the update
     // timer appends "Working"), which can rewrap and change this height under the cursor
     // armed a tick late, or every row animates its first layout when a page opens
@@ -91,7 +94,7 @@ MenuRow {
 
     IconWell {
         id: _well
-        visible: root.wells && root.glyph.length > 0
+        visible: root._square && root.glyph.length > 0
         x: Metrics.wellPad
         anchors.verticalCenter: parent.verticalCenter
         opacity: _glyph.opacity
@@ -105,9 +108,9 @@ MenuRow {
         width: root.glyph.length > 0 ? Metrics.glyphSlotWidth : 0
         text:           root.glyph
         opacity: root._showDependsNote ? root._controlOpacity : 1.0
-        font.pixelSize: Settings.iconSize + (root.wells ? 6 : 2)
+        font.pixelSize: Settings.iconSize + (root._square ? 6 : root.compact ? 3 : 2)
         color:          !root.checked ? Theme.withAlpha(Theme.subtext, 0.85)
-            : root.wells ? _well.ink : Theme.withAlpha(Theme.accentInk, 0.9)
+            : root._square ? _well.ink : Theme.withAlpha(Theme.accentInk, 0.9)
         ColorFade on color {}
     }
 

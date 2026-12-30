@@ -447,6 +447,7 @@ PageShell {
                 }
             }
             ToggleRow {
+                compact: true
                 glyph: "󰐨"
                 label: "Presentation Mode"
                 description: "Hides popups, keeps the screen awake"
@@ -498,6 +499,7 @@ PageShell {
         WellRows {
             PowerModes {}
             ToggleRow {
+                compact: true
                 visible: Battery.available
                 glyph: "󰚥"
                 label: "Remember per power source"
