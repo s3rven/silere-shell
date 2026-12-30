@@ -35,8 +35,10 @@ Item {
     property bool   animateText: false
     property int    glyphPixelSize: Settings.iconSize + 2
     // 0 to 1 draws the glyph inside a ring filled that far, as a segment's `ring` does for its own glyph; under 0, no ring
-    property real   glyphRing: -1
-    property color  glyphRingColor: Theme.barAccentMark
+    property real   glyphRing: root.ringsLevel && root.levelValue >= 0 ? root.levelValue : -1
+    property color  glyphRingColor: root.ringsLevel ? root.levelColor : Theme.barAccentMark
+    // a level drawn round its glyph, as the system monitor's readings are
+    property bool   ringsLevel: ShellSettings.levelRings
     // the icon's own cell and a stroke either side, its glyph a size down: sized off the row, the ring stood twice the
     // reading's height, two pixels inside the hover capsule, round a glyph three sizes smaller than the bar's others
     readonly property int ringSize: Metrics.iconCellFor(root.glyphPixelSize) + 2
@@ -52,7 +54,7 @@ Item {
     property real   contentScanProgress: 0.0
     property real   contentScanWidth: 10.0
     property real   levelValue: -1.0
-    property bool   levelVisible: !root.valueShown() && ShellSettings.hoverLevelBar
+    property bool   levelVisible: !root.valueShown() && ShellSettings.hoverLevelBar && !root.ringsLevel
     property color  levelColor: Theme.barAccentMark
 
     property bool   hoverActive: false

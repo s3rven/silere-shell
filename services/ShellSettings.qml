@@ -60,6 +60,7 @@ Singleton {
     property string trayPinned:          ""
     property bool   valuesOnHover:       true
     property bool   hoverLevelBar:       false
+    property bool   levelRings:          false
     property bool   batteryAutoHide:     true
     property bool   barShowBattery:      true
     property bool   barShowMic:          true
@@ -457,6 +458,7 @@ Singleton {
         { k: "trayPinned",          t: "re",   re: /^[A-Za-z0-9%._~!*'()-]*(,[A-Za-z0-9%._~!*'()-]+)*$/, sec: "widgets" },
         { k: "valuesOnHover",       t: "bool", sec: "surface", l: "Reveal values on hover" },
         { k: "hoverLevelBar",       t: "bool", sec: "surface", l: "Level bars" },
+        { k: "levelRings",          t: "bool", sec: "surface", l: "Level rings" },
         { k: "batteryAutoHide",     t: "bool", sec: "widgets", l: "Hide while plugged in" },
         { k: "barShowBattery",      t: "bool", sec: "widgets" },
         { k: "barShowNetwork",      t: "bool", sec: "widgets" },

@@ -3611,6 +3611,14 @@ ShellRoot {
         pill.hoverActive = true
         root._check(bare && pill.sideValueShown && pill.sideValueText === "45%",
             "a reading that waits for a hover still shows under its side pill's glyph")
+        const levelRingsWas = ShellSettings.levelRings
+        pill.levelValue = 0.4
+        ShellSettings.levelRings = false
+        const plain = pill.glyphRing
+        ShellSettings.levelRings = true
+        root._check(plain === -1 && pill.glyphRing === 0.4 && !pill.levelVisible,
+            "Level rings draws a pill's level round its glyph in place of the line under it")
+        ShellSettings.levelRings = levelRingsWas
         pill.destroy()
         const leftClear = Metrics.barSideClearanceOn(null, false, 0)
         const rightClearOnLeft = Metrics.barSideClearanceOn(null, true, 0)

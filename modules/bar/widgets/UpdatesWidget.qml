@@ -27,6 +27,7 @@ StatusActionPill {
     // how far an update has got, on the track the volume and battery pills draw their level on
     levelValue: Updates.upgrading && Updates.upgradeFraction.length > 0 ? Updates.upgradeProgress : -1
     levelVisible: true
+    ringsLevel: false
 
     onActivated: if (root.canActivate) ControlPopupState.toggleAt("updates", root, root.screen)
     hasSecondary: !root.busy && !Updates.upgrading

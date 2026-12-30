@@ -87,6 +87,8 @@ other keybind can run `silere menu`.
   Settings › Bar set the density.
 - Auto-hide, under Settings › Bar, slides the bar away and gives windows its room. Rest the pointer on the screen edge
   it came from to bring it back; it stays while the pointer is on it or something it opened is on screen.
+- Level rings, on the same page, draws volume, brightness, battery and the microphone's level as rings round their
+  icons, as the system monitor draws its readings.
 - The bar can also run down the left or right edge (Settings › Bar › Position). The clock stacks hours over
   minutes, with seconds and AM or PM under them when those are on; middle-click it for seconds. Short readings appear
   under their icons. Hover a widget for the rest, beside the bar: a tray icon's app, a script indicator's text, a

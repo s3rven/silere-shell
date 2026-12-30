@@ -79,22 +79,27 @@ CardColumns {
     }
 
     SettingsCard {
-        title: "Hover"
+        title: "Readings"
         ToggleRow {
-            label: "Hover highlight"
-            key: "barHoverHighlight"
+            label: "Level rings"
+            description: "Volume, brightness, battery, microphone"
+            key: "levelRings"
         }
         ToggleRow {
             label: "Reveal values on hover"
             key: "valuesOnHover"
         }
         CollapsibleSection {
-            expanded: ShellSettings.valuesOnHover
+            expanded: ShellSettings.valuesOnHover && !ShellSettings.levelRings
             ToggleRow {
                 key: "hoverLevelBar"
                 label: "Level bars"
                 description: "A thin line shows each level until hover"
             }
+        }
+        ToggleRow {
+            label: "Hover highlight"
+            key: "barHoverHighlight"
         }
     }
 }
