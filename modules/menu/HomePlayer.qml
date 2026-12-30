@@ -9,8 +9,19 @@ SettingsCard {
     id: root
 
     property bool live: false
-    readonly property string _title: Media.displayTitle || Media.displayArtist || Media.sourceLabel || "Media"
-    readonly property string _under: (Media.displayTitle.length > 0 ? Media.displayArtist : "") || Media.sourceLabel
+    // the last track's while the card leaves
+    property string _title: ""
+    property string _under: ""
+    Binding on _title {
+        when: Media.available
+        value: Media.displayTitle || Media.displayArtist || Media.sourceLabel || "Media"
+        restoreMode: Binding.RestoreNone
+    }
+    Binding on _under {
+        when: Media.available
+        value: (Media.displayTitle.length > 0 ? Media.displayArtist : "") || Media.sourceLabel
+        restoreMode: Binding.RestoreNone
+    }
 
     Item {
         width: root.width

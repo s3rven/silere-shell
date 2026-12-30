@@ -359,15 +359,23 @@ PageShell {
 
                 HomeToday {
                     id: _today
+                    readonly property real _free: _left.height - _vitals.height - root.gap - Metrics.rowHeightFor(160)
                     visible: root.wide
                     height: _vitals.y - _player.taken - root.gap
-                    roomy: _left.height - _vitals.height - _player.taken - root.gap >= Metrics.rowHeightFor(160)
+                    roomy: _free >= 0
+                    roomyBeside: _free >= playerRoom
+                    playerRoom: _player.implicitHeight + root.gap
+                    squeeze: _player.come
                 }
+                // the day makes room, and the card opens and fades in within it; the other way round as it goes
                 HomePlayer {
                     id: _player
-                    readonly property bool shown: root.wide && Media.available
-                    readonly property real taken: _player.shown ? height + root.gap : 0
-                    visible: _player.shown
+                    property real come: Media.available ? 1 : 0
+                    MotionBehavior on come { gate: root.active; NumberAnimation { duration: Motion.medium; easing.type: Easing.InOutCubic } }
+                    readonly property real taken: _player.come * (implicitHeight + root.gap)
+                    height: Math.max(0, _player.taken - root.gap)
+                    visible: root.wide && _player.come > 0
+                    opacity: Math.max(0, 2 * _player.come - 1)
                     y: _vitals.y - root.gap - height
                     live: root.active
                 }
