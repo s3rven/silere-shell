@@ -182,7 +182,7 @@ PanelWindow {
 
                 width: pillW
                 // a Column only stacks: unset, a narrower pill hangs off the wider one's left edge
-                x: !osd._side ? OsdBarState.pillX(stack.width, width) : Metrics.barOnRight ? stack.width - width : 0
+                x: OsdBarState.pillX(osd._side ? (Metrics.barOnRight ? 2 * stack.width - width : width) : stack.width, width)
                 height: 0
                 visible: osd._active && (_ready || _op > 0.001 || height > 0.5)
                 z: serial
