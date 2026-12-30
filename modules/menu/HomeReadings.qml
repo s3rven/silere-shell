@@ -12,8 +12,6 @@ SettingsCard {
     id: root
 
     property bool active: true
-    // one under another beside a lone bar, or abreast under two
-    property bool stacked: false
     property string openFold: ""
     signal foldToggled(string which)
 
@@ -24,7 +22,6 @@ SettingsCard {
     readonly property bool batteryOpenable: batteryShown
         && (Battery.hasDetails || BatteryLimit.devices.length > 0 || Battery.peripherals.length > 0)
     readonly property int _count: root.batteryShown ? 4 : 3
-    readonly property int ringSide: Metrics.snap4(40 * Metrics.typeGain)
 
     // closing a list hands the keyboard back to the cell that opened it
     function restorePickerFocus(picker: Item): void {
@@ -47,8 +44,8 @@ SettingsCard {
         onActivated: root.foldToggled(cell.which)
         function restoreFocusFrom(container: Item): bool { return _focus.restoreFrom(container) }
 
-        width: Math.floor(_cells.width / (root.stacked ? 1 : root._count))
-        height: Math.floor(_cells.height / (root.stacked ? root._count : 1))
+        width: Math.floor(_cells.width / root._count)
+        height: _cells.height
 
         Accessible.role: cell.openable ? Accessible.Button : Accessible.StaticText
         Accessible.name: cell.label + " " + cell.reading.value
@@ -60,7 +57,7 @@ SettingsCard {
         TapHandler { id: _tap; enabled: cell._canOpen; onTapped: cell.activated() }
         HoverFill {
             anchors.fill: parent
-            hovered: _hover.hovered || root.openFold === cell.which
+            hovered: _hover.hovered
             pressed: _tap.pressed
         }
 
@@ -69,7 +66,7 @@ SettingsCard {
             spacing: 4
             RingGauge {
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: root.ringSide
+                width: Metrics.snap4(40 * Metrics.typeGain)
                 height: width
                 value: cell.reading.progress
                 strokeWidth: 3
@@ -97,13 +94,12 @@ SettingsCard {
     Item {
         width: root.width
         height: root.height
-        Grid {
+        Row {
             id: _cells
             x: 4
             y: 4
             width: parent.width - 8
             height: parent.height - 8
-            columns: root.stacked ? 1 : root._count
             Cell { id: _cpu; which: "cpu"; reading: _data.cpu }
             Cell { id: _memory; which: "memory"; reading: _data.memory }
             Cell { id: _disk; which: "disk"; reading: _data.disk }

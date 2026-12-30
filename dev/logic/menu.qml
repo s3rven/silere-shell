@@ -614,9 +614,12 @@ LogicProbe {
                     && line[line.length - 1].x + line[line.length - 1].width === home._mainW)
                 && tiles.every(tile => tile.height === home._tileH) && home._tileH >= 64,
             "Home's tiles fill their side to one edge, two to a line, and an odd one has a line to itself")
-        root._check(at(volume).top === home._top && Math.round(at(readings).bottom) === home._foot
-                && home._mainY + home._mainH === home._foot && at(readings).right === 692 && at(volume).left === home._mainW + home.gap,
-            "the bars and the readings stand beside the tiles, from the same line to the same line")
+        const last = light.wanted ? light : volume
+        root._check(at(readings).top === at(tiles[tiles.length - 1]).bottom + home.gap && at(readings).left === 0
+                && at(readings).right === home._mainW && at(volume).left === home._mainW + home.gap && at(last).right === 692
+                && [volume, last].every(bar => at(bar).top === home._mainY && Math.round(at(bar).bottom) === home._foot)
+                && at(readings).bottom === home._foot,
+            "the readings stand under the tiles, and the bars beside both, from the same line to the same line")
         // a click outside the window goes nowhere
         const hostWidth = host.width
         host.width = 720
@@ -627,12 +630,12 @@ LogicProbe {
         home._togglePicker("dnd")
         host.input.wait(Motion.slow + 60)
         const dnd = home._openerOf("dnd"), awake = home._openerOf("awake")
-        const beside = () => volume.visible && volume.enabled && readings.visible && readings.enabled && home.levelsBottom > 0
+        const beside = () => volume.visible && volume.enabled && home.levelsBottom > 0
         root._check(pane.visible && pane.opacity === 1 && pane.heading === "Do Not Disturb" && dnd.expanded
                 && pane.x === 0 && pane.width === home._mainW && pane.y === home._mainY && pane.height === home._mainH
-                && tiles.every(tile => !tile.visible && !tile.enabled) && beside()
+                && tiles.concat(readings).every(item => !item.visible && !item.enabled) && beside()
                 && root._findTrayNode(pane, item => item.label === "For 1 hour") !== null && spots() === placed,
-            "a tile's list takes the tiles' place, and leaves the bars and the readings where they are, in use")
+            "a tile's list takes the place of the tiles and the readings, and leaves the bars where they are, in use")
         home._togglePicker("awake")
         let cardStayed = true
         for (let i = 0; pane.shown !== "awake" && i < 50; i++) {
@@ -644,13 +647,14 @@ LogicProbe {
             "another list takes the place of the one that is out, with the card never leaving")
         const backed = home.dismissInline()
         host.input.wait(Motion.slow + 60)
-        root._check(backed && home._picker === "" && pane.shown === "" && !pane.visible && tiles.every(tile => tile.visible && tile.enabled)
+        root._check(backed && home._picker === "" && pane.shown === "" && !pane.visible
+                && tiles.concat(readings).every(item => item.visible && item.enabled)
                 && beside() && spots() === placed && !home.dismissInline(),
             "Escape brings the tiles back and unloads the list, and the next one is the menu's")
         root._check(!Media.available && root._homeParts(home, item => item.glowStrength !== undefined).length === 0
                 && home.implicitHeight === home._foot,
             "Home builds no player while nothing plays, and keeps no room for one")
-        // the opener can be across the page from its list, and takes the keyboard back all the same
+        // a list hides its opener, which takes the keyboard back all the same
         const cpu = root._findTrayNode(home, item => item.label === "CPU" && item.openable)
         cpu.forceActiveFocus(Qt.TabFocusReason)
         home._togglePicker("cpu")
@@ -731,12 +735,19 @@ LogicProbe {
         host.input.keyClick(Qt.Key_Left)
         root._check(up && isNaN(set) && !bar.activeFocus, "Up raises a tall bar and Left goes on to what stands beside it")
         const cell = root._findTrayNode(home, item => item.label === "CPU" && item.openable)
-        cell.forceActiveFocus(Qt.TabFocusReason)
-        FocusWalk.step(cell, Qt.Key_Up)
+        root._check(home._tiles.includes(FocusWalk.next(cell, Qt.Key_Up, cell.mapToItem(null, 24, 0).x)), "Up from a reading goes to the tile over it")
+        const width = home.width
+        home.width = 376
+        host.input.wait(20)
+        const under = home._tiles.find(tile => tile.activeFocusOnTab)
+        under.forceActiveFocus(Qt.TabFocusReason)
+        FocusWalk.step(under, Qt.Key_Up)
         const over = host.activeFocusItem.Accessible.name
         FocusWalk.step(host.activeFocusItem, Qt.Key_Down)
-        root._check(over === "Mute volume" && cell.activeFocus && isNaN(set),
-            "Up from a reading goes to the foot of the bar over it, where the next press moves no level, and Down comes back")
+        root._check(!home.wide && over === "Mute volume" && under.activeFocus && isNaN(set),
+            "on a narrow page Up from the first tile goes to the foot of the bar over it, where the next press moves no level, and Down comes back")
+        home.width = width
+        host.input.wait(20)
         root._check(home._tiles.every(tile => {
             const arrow = root._homeParts(tile, item => item.Accessible.name === "Show " + tile.title + " options")[0]
             const x = tile.mapToItem(null, 24, 0).x

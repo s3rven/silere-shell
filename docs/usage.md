@@ -180,14 +180,13 @@ Element and Discord do, still plays it: turn that off in the app.
 
 ## Home
 
-The time, what is left of today in your calendar and the weather are on top. Under them is a tile for each switch, with the
-screenshot buttons below, and beside the tiles are two tall bars for volume and brightness over the system readings.
-Whatever plays is at the foot.
+The time, what is left of today in your calendar and the weather are on top. Under them is a tile for each switch with the
+system readings below, and beside the tiles are two tall bars for volume and brightness. Whatever plays is at the foot.
 
 Click a tile to turn it on or off; it is filled while it is on. The arrow at its end opens what is behind it in the tiles'
 place: networks, devices, timers. On the volume bar the speaker mutes and the arrow opens outputs and app volumes. A reading
 opens the busiest processes, your disks or the battery's day. The back button or Escape brings the tiles back. A narrow
-screen shows one column, without the screenshot buttons.
+screen shows one column. Screenshots, recording and the color picker are in Quick actions.
 
 Click Disk in Home or the system dropdown to see usage and free space for mounted local filesystems. The list
 also offers Open system monitor when one is available. A USB drive or card has Eject on its row: it writes out what

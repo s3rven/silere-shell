@@ -5,8 +5,8 @@ import "../../../config"
 import "../../../services"
 import "../../common"
 
-// the capture tools side by side, at the foot of Quick Actions and of Home: five of them as rows made the card half as
-// long again for things each used once in a while
+// the capture tools side by side, at the foot of Quick Actions: five of them as rows made the card half as long again for
+// things each used once in a while
 Item {
     id: root
 
@@ -14,8 +14,6 @@ Item {
     readonly property var tiles: [_shotTile, _recordTile, _soundTile, _pickTile, _textTile].filter(t => t.offered)
     // two or three tools keep a tile's size and sit in the middle, not stretched across the card
     readonly property real tileW: Math.floor(root.width / Math.max(3, root.tiles.length))
-    // the room each icon stands in, to line the captions up with what stands beside the strip
-    property real glyphRoom: 0
     // the surface closes first, so it is in neither the shot nor the picker's frozen frame
     signal leaving()
 
@@ -71,18 +69,16 @@ Item {
         ShellText {
             id: _tileGlyph
             anchors.horizontalCenter: parent.horizontalCenter
-            y: Math.round((parent.height - height - _tileCaption.anchors.topMargin - _tileCaption.height) / 2)
-            height: Math.max(implicitHeight, root.glyphRoom)
-            verticalAlignment: Text.AlignVCenter
+            y: Math.round((parent.height - height - 2 - _tileCaption.height) / 2)
             text: _tile.glyph
             color: _tile.recording ? Theme.error : _tileHover.hovered ? Theme.text : Theme.withAlpha(Theme.text, 0.80)
-            font.pixelSize: Settings.fontSize + (root.glyphRoom > 0 ? 11 : 8)
+            font.pixelSize: Settings.fontSize + 8
             ColorFade on color {}
         }
         ShellText {
             id: _tileCaption
             anchors.top: _tileGlyph.bottom
-            anchors.topMargin: root.glyphRoom > 0 ? 4 : 2
+            anchors.topMargin: 2
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: _tile.caption

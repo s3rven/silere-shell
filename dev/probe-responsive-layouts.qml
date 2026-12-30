@@ -355,8 +355,8 @@ Item {
         Loader { id: wideUpdate; width: 456; sourceComponent: updateCard }
         Loader {
             id: homeReadings
-            // the width of Home's two tall bars, which it stands under
-            width: 2 * Config.Metrics.snap4(100 * Config.Metrics.typeGain) + 12
+            // inside Home at one column, the narrowest it stands in
+            width: 324 + Config.Metrics.menuContentGrowth
             source: "../modules/menu/HomeReadings.qml"
             onLoaded: { item.active = false; item.batteryShown = true; item.height = Config.Metrics.snap4(76 * Config.Metrics.typeGain) }
         }

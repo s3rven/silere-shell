@@ -16,15 +16,16 @@ PageShell {
     }
     onPageHidden: _picker = ""
 
-    // the switches as tiles with the capture tools under them, and beside them the two levels as tall bars over the
-    // system's readings. A list takes the tiles' side and leaves the other as it is. On a narrow page the bars come first
+    // the switches as tiles over the system's readings, and beside them the levels as tall bars. A list takes the tiles'
+    // side and leaves the bars as they are. On a narrow page the bars come first
     readonly property bool wide: width >= 600
     readonly property int gap: 12
+    readonly property int _bars: _light.wanted ? 2 : 1
     readonly property int _tileW: root.wide
-        ? Metrics.snap4Down((root.width - 2 * Metrics.snap4(100 * Metrics.typeGain) - 3 * root.gap) / 2) : root.width
+        ? Metrics.snap4Down((root.width - root._bars * (Metrics.snap4(76 * Metrics.typeGain) + root.gap) - root.gap) / 2) : root.width
     readonly property int _mainW: root.wide ? 2 * root._tileW + root.gap : root.width
     readonly property int _sideX: root.wide ? root._mainW + root.gap : 0
-    readonly property int _barW: Metrics.snap4Down((root.width - root._sideX - root.gap) / 2)
+    readonly property int _barW: Metrics.snap4Down((root.width - root._sideX - (root._bars - 1) * root.gap) / root._bars)
     readonly property int _stripH: Metrics.snap4(76 * Metrics.typeGain)
 
     // the list that is out: a tile's, a level's or a reading's, or none
@@ -157,14 +158,12 @@ PageShell {
         [_vpnRow, root._vpnShown], [_btRow, root._btAvailable || root._btServiceOff], [_nightRow, NightLight.toolAvailable],
         [_dndRow, true], [_awakeRow, true], [_powerRow, PowerProfiles.available]].filter(t => t[1]).map(t => t[0])
     readonly property int _lines: root.wide ? Math.ceil(root._tiles.length / 2) : root._tiles.length
-    readonly property bool _captureShown: root.wide && _captureStrip.tiles.length > 0
-    readonly property int _captureRoom: root._captureShown ? root._stripH + root.gap : 0
     // however few switches a machine has, a bar is worth reaching for and a list has room: the tiles grow into it
     readonly property int _tileH: Math.max(Metrics.snap4(64 * Metrics.typeGain), !root.wide ? 0
-        : Metrics.snap4Up((Metrics.snap4(264 * Metrics.typeGain) - root._captureRoom + root.gap) / root._lines - root.gap))
-    readonly property int _mainH: root._lines * (root._tileH + root.gap) - root.gap + root._captureRoom
+        : Metrics.snap4Up((Metrics.snap4(264 * Metrics.typeGain) - root._stripH) / root._lines - root.gap))
+    readonly property int _mainH: root._lines * (root._tileH + root.gap) + root._stripH
     readonly property real _mainY: root.wide ? root._top : root.levelsBottom + root.gap
-    readonly property real _foot: root._mainY + root._mainH + (root.wide ? 0 : root.gap + root._stripH)
+    readonly property real _foot: root._mainY + root._mainH
 
     HomeHeader {
         id: _header
@@ -273,31 +272,27 @@ PageShell {
             }
         }
 
-        SettingsCard {
-            visible: root._captureShown
+        HomeReadings {
+            id: _vitals
             y: parent.height - height
+            width: parent.width
             height: root._stripH
-            CaptureStrip {
-                id: _captureStrip
-                x: 4
-                width: parent.width - 8
-                height: root._stripH
-                glyphRoom: _vitals.ringSide
-                live: root.active && root.wide
-                onLeaving: MenuState.close()
-            }
+            active: root.active
+            openFold: root._openerOf(root._picker) === _vitals ? root._picker : ""
+            onFoldToggled: which => root._togglePicker(which)
+            // a UPower restart takes the cell away: its details close with it, or Escape had nothing left to shut
+            onBatteryOpenableChanged: if (!batteryOpenable && root._picker === "battery") root._closePicker()
         }
     }
 
     component Side: Item {
         y: root._top
         width: root._barW
-        height: !root.wide ? Metrics.snap4(132 * Metrics.typeGain) : root._mainH - (_vitals.stacked ? 0 : root.gap + root._stripH)
+        height: root.wide ? root._mainH : Metrics.snap4(132 * Metrics.typeGain)
     }
     Side {
         id: _volumeSide
         x: root._sideX
-        width: _light.wanted || root.wide ? root._barW : root.width
         LevelBar {
             id: _volume
             upright: true
@@ -328,20 +323,6 @@ PageShell {
             onOpened: root._togglePicker("brightness")
             onOpensChanged: if (!opens && expanded) root._closePicker()
         }
-    }
-
-    HomeReadings {
-        id: _vitals
-        stacked: root.wide && !_light.wanted
-        x: root._sideX + (stacked ? root._barW + root.gap : 0)
-        y: stacked ? root._top : root._foot - height
-        width: root.width - x
-        height: stacked ? root._mainH : root._stripH
-        active: root.active
-        openFold: root._openerOf(root._picker) === _vitals ? root._picker : ""
-        onFoldToggled: which => root._togglePicker(which)
-        // a UPower restart takes the cell away: its details close with it, or Escape had nothing left to shut
-        onBatteryOpenableChanged: if (!batteryOpenable && root._picker === "battery") root._closePicker()
     }
 
     // at the foot: music that starts or ends while Home is open moves nothing over it. Built only once something plays

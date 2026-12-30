@@ -115,8 +115,8 @@ settings file carries its own `__version` and migrates separately.
 - Settings is one list of 12 pages instead of 16 in folding groups. Bar holds what Layout, Underline and Spacing did;
   Notifications includes History; OSD and Alerts are one page. Keybinds and scripts that name an old page still open
   the right one. Keep groups open is gone with the groups.
-- Home has Quick Actions' screenshot, recording, color and text buttons. The one that records with sound is called With sound
-  and has a sound wave for its icon; the speaker looked like a volume control.
+- In Quick Actions, the button that records with sound is called With sound and has a sound wave for its icon; the speaker
+  looked like a volume control.
 - A slider sits on its setting's own line, a row of choices is one joined control, and the icon in front of every setting
   is gone; widgets, shortcuts and system checks keep theirs.
 - Settings search is a field above the page list, and typing a letter anywhere in Settings starts a search. It lists every
