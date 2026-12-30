@@ -135,36 +135,35 @@ PageShell {
             id: _header
             x: 4
             width: parent.width - 8
-            height: Metrics.snap4Up(_heading.implicitHeight + 2 + _source.implicitHeight)
+            height: Metrics.rowHeightFor(28)
 
+            // whose page it is, on one line with its state; the track under the cover is what reads first
             ShellText {
                 id: _heading
-                anchors { top: parent.top; left: parent.left; right: _open.left; rightMargin: 12 }
-                text: "Now Playing"
+                anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                width: Math.max(0, Math.min(implicitWidth, _open.x - 12 - (Media.playing ? 0 : _state.implicitWidth)))
+                text: Media.sourceLabel.length > 0 ? Media.sourceLabel : "Now Playing"
                 color: Theme.text
-                font.pixelSize: Settings.fontSize + 5
+                font.pixelSize: Settings.fontSize + 2
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
 
             ShellText {
-                id: _source
-                anchors { top: _heading.bottom; topMargin: 2; left: parent.left; right: _open.left; rightMargin: 12 }
-                text: [Media.sourceLabel, Media.playing ? ""
-                    : Media.stopped ? "Stopped" : "Paused"]
-                    .filter(s => s.length > 0).join(" · ")
+                id: _state
+                anchors { left: _heading.right; baseline: _heading.baseline }
+                visible: !Media.playing
+                text: Media.stopped ? " · Stopped" : " · Paused"
                 color: Theme.menuTextDetail
-                font.pixelSize: Settings.fontLabel
-                font.weight: Font.Medium
-                elide: Text.ElideRight
+                font.pixelSize: Settings.fontSize
             }
 
             Item {
                 id: _open
                 readonly property bool _hot: _openHover.hovered || _openTap.pressed
-                anchors { right: parent.right; verticalCenter: _source.verticalCenter }
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 width: _openText.implicitWidth + 8
-                height: Math.max(24, _openText.implicitHeight + 8)
+                height: parent.height
                 visible: Media.playerName.length > 0
                 Accessible.role: Accessible.Button
                 Accessible.name: "Open " + Media.sourceLabel
@@ -180,7 +179,7 @@ PageShell {
                     anchors.centerIn: parent
                     text: "Open  󰏌"
                     color: _open._hot ? Theme.withAlpha(Theme.text, 0.92) : Theme.menuTextDetail
-                    font.pixelSize: Settings.fontLabel
+                    font.pixelSize: Settings.fontSize + 1
                     font.weight: Font.Medium
                     ColorFade on color {}
                 }
@@ -399,7 +398,7 @@ PageShell {
                     width: _unrolled ? implicitWidth : parent.width
                     text: root._shownTitle
                     color: Theme.text
-                    font.pixelSize: Settings.fontSize + 4
+                    font.pixelSize: Settings.fontSize + 6
                     font.weight: Font.DemiBold
                     elide: _unrolled ? Text.ElideNone : Text.ElideRight
                 }
@@ -439,7 +438,7 @@ PageShell {
                 topPadding: 3
                 text: root._shownSub
                 color: Theme.menuTextDetail
-                font.pixelSize: Settings.fontSize
+                font.pixelSize: Settings.fontSize + 1
                 elide: Text.ElideRight
             }
         }
@@ -469,7 +468,7 @@ PageShell {
                 width: _seek._timeW
                 text: Media.formatElapsed(_seek._position, Media.length)
                 color: _seekTrack.previewing ? Theme.withAlpha(Theme.text, 0.85) : Theme.menuTextDetail
-                font.pixelSize: Settings.fontMicro
+                font.pixelSize: Settings.fontLabel
                 // the colon at the digits' height, as the bar clock's: the font's own sits on the x-height
                 font.features: ({ "case": 1 })
                 ColorFade on color {}
@@ -520,7 +519,7 @@ PageShell {
                     : Media.endless ? "LIVE" : "--:--"
                 color: _totalHover.hovered || (_totalLabel._remaining && _seekTrack.previewing)
                     ? Theme.withAlpha(Theme.text, 0.85) : Theme.menuTextDetail
-                font.pixelSize: Settings.fontMicro
+                font.pixelSize: Settings.fontLabel
                 font.features: ({ "case": 1 })
                 ColorFade on color {}
                 Accessible.role: Accessible.Button
@@ -713,7 +712,7 @@ PageShell {
                 text: Math.round(_volume._held * 100) + "%"
                 opacity: _volume._live ? 1 : Theme.disabledOpacity
                 color: Theme.menuTextDetail
-                font.pixelSize: Settings.fontMicro
+                font.pixelSize: Settings.fontLabel
             }
         }
         Item { width: 1; height: 8; visible: _volume.visible }
