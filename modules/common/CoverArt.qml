@@ -16,7 +16,8 @@ ClippingRectangle {
     property int glyphSize: Settings.iconSize + 8
     // where the next cover comes from: 1 the right, -1 the left, 0 in place
     property int from: 0
-    // the cover as light on what is behind it: a handful of pixels stretched over the whole, which is blur enough
+    // the cover as light on what is behind it: a few pixels stretched over the whole, which is blur enough. With more of
+    // them a small bright spot in the cover showed as a streak
     property bool glow: false
     readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
 
@@ -24,7 +25,7 @@ ClippingRectangle {
     implicitHeight: root.side
     radius: Theme.radiusInline
     color: root.glow ? "transparent" : Theme.menuControl
-    readonly property int _decode: root.glow ? 16 : Math.ceil(root.width * root._dpr)
+    readonly property int _decode: root.glow ? 4 : Math.ceil(root.width * root._dpr)
 
     readonly property real _empty: 1 - Math.max(_one.opacity, _two.opacity)
     ShellText {
