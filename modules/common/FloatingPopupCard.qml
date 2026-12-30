@@ -229,8 +229,7 @@ Item {
     function _xAt(w: real, snapped: bool): real {
         if (root._pinnedRight) return snapped ? Metrics.snap4Down(winW - root._edgeY - w) : winW - root._edgeY - w
         if (root._vertical) return Metrics.snap4Up(root._edgeY)
-        const t = Math.max(0, Math.min(winW, anchorX))
-        return root._clampedX(t - w * t / Math.max(1, winW), w, snapped)
+        return root._clampedX(anchorX - w / 2, w, snapped)
     }
     function _targetX(): real {
         return Metrics.snap4(root._xAt(root._pinnedRight ? width : targetWidth, true))

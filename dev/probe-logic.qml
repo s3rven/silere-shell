@@ -4285,6 +4285,34 @@ ShellRoot {
         card.destroy(); host.destroy()
     }
 
+    // a card stands centred on its widget. At either end of the bar it lies flush instead: by the screen's margin when the
+    // bar is docked, by the bar's own end when it floats
+    function _checkCardCentresOnWidget(): void {
+        const was = [ShellSettings.barPosition, ShellSettings.barFloating, ShellSettings.barWidth]
+        const host = Qt.createQmlObject("import QtQuick; Item { width: 1536; height: 960 }", root)
+        ShellSettings.barWidth = 0.7
+        for (const position of ["top", "bottom"]) for (const floating of [false, true]) {
+            ShellSettings.barPosition = position
+            ShellSettings.barFloating = floating
+            const at = x => {
+                const card = popupCardFactory.createObject(root, { win: host, open: true, anchorX: x, anchorWidth: 40, width: 320 })
+                const span = [card.x, card.x + card.width, card._minX, card._barSide]
+                card.destroy()
+                return span
+            }
+            const middle = at(700), left = at(floating ? 250 : 30), right = at(floating ? 1286 : 1506)
+            const edge = floating ? middle[3] : middle[2]
+            root._check((!floating || edge > 100) && Math.abs((middle[0] + middle[1]) / 2 - 700) <= 2
+                    && left[0] === edge && right[1] === host.width - edge,
+                "a card centres on its widget and lies flush at the ends of a " + (floating ? "floating" : "docked") + " " + position
+                    + " bar (" + middle + " | " + left + " | " + right + ")")
+        }
+        ShellSettings.barPosition = was[0]
+        ShellSettings.barFloating = was[1]
+        ShellSettings.barWidth = was[2]
+        host.destroy()
+    }
+
     // beside a right side bar the card's right edge is the fixed one, and its window is sized from placementSpan: taken for
     // the page it opened on, a wider one lost its left end, with the rail in it
     function _checkSideCardWindow(): void {
@@ -6212,6 +6240,7 @@ ShellRoot {
         root._checkReadingsOutlastFade()
         root._checkPageBuildHidden()
         root._checkCardWidenKeepsMargin()
+        root._checkCardCentresOnWidget()
         root._checkSideCardWindow()
         root._checkCardHoldsWhileClosing()
         root._checkCardGrowsFromWidget()
