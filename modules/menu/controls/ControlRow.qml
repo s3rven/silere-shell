@@ -176,21 +176,29 @@ MenuRow {
 
         ShellText {
             anchors.centerIn: parent
-            visible: !_appIcon.visible
+            visible: _appIcon.item?.shown !== true
             text:           root.glyph
             color:          root.active ? (root.tile || _iconSlot._square ? _well.ink : Theme.withAlpha(root._ink, 0.95))
                                         : Theme.withAlpha(Theme.subtext, 0.85)
             font.pixelSize: Settings.iconSize + (root.tile ? 7 : _iconSlot._square ? 6 : root.wells ? 3 : 2)
             ColorFade on color {}
         }
-        ShellIcon {
+        LatePart {
             id: _appIcon
-            anchors.centerIn: parent
-            anchors.alignWhenCentered: false
-            side: root.wells ? 20 : 16
-            asynchronous: true
-            visible: root.glyphSource.length > 0 && status === Image.Ready
-            source: root.glyphSource
+            wanted: root.glyphSource.length > 0
+            anchors.fill: parent
+            sourceComponent: Item {
+                readonly property bool shown: _app.visible
+                ShellIcon {
+                    id: _app
+                    anchors.centerIn: parent
+                    anchors.alignWhenCentered: false
+                    side: root.wells ? 20 : 16
+                    asynchronous: true
+                    visible: root.glyphSource.length > 0 && status === Image.Ready
+                    source: root.glyphSource
+                }
+            }
         }
 
         LatePart {

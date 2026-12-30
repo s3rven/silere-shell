@@ -33,9 +33,13 @@ Rectangle {
     scale: _give.scale
     readonly property PressSpring _give: PressSpring { pressed: root.pressed; length: root.width }
 
-    OutlineBorder {
-        visible: ShellSettings.highContrast && !root.lit
-        radius: root.radius
-        outlineColor: Theme.menuControlLine
+    LatePart {
+        wanted: ShellSettings.highContrast
+        visible: wanted && !root.lit
+        anchors.fill: parent
+        sourceComponent: OutlineBorder {
+            radius: root.radius
+            outlineColor: Theme.menuControlLine
+        }
     }
 }
