@@ -603,6 +603,13 @@ Item {
                     if (point.position.x < _toggleTarget.x) _chevron.activate()
                 }
             }
+            // lifted, it covers the place it will drop into
+            Rectangle {
+                visible: _row.dragging
+                anchors.fill: parent
+                radius: _row.topRadius
+                color: Theme.menuControlSolid
+            }
             RowHoverBg {
                 anchors.fill: parent
                 cardInset: _row.cardInset
