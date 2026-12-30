@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../config"
 
 // screenshots, screen recordings, the color picker and text read off the screen, each offered only while its tools are
 // installed
@@ -36,13 +37,16 @@ Singleton {
             + "[ -n \"$d\" ] || d=$HOME/" + kind.charAt(0) + kind.slice(1).toLowerCase() + "; dir=" + sub + "; "
     }
 
+    // what is left out dims and the choice stays as it is, under an accent edge: slurp's own wash greys the choice's
+    // surroundings, which on a dark screen makes the other window look chosen
+    readonly property string _picker: "slurp -o -w 2 -b 00000080 -B 00000080 -s 00000000 -c " + String(Theme.accent).slice(-6) + "ff"
     // slurp takes ready-made window boxes. Hyprland 0.57 names workspaces by address, and older versions use ids
     readonly property string _region: "g=$({ hyprctl -j monitors; hyprctl -j clients; } 2>/dev/null | awk -F'[][, ]+' '"
         + "/Workspace\":/ { want = 1 } /\"workspace\":/ { want = 2 } "
         + "want && (/\"address\":/ || (!key && /\"id\":/)) { key = $0; sub(/^[^:]*: +/, \"\", key); sub(/,$/, \"\", key) } "
         + "want && /^ *}/ { if (want == 1 && key && key != \"\\\"\\\"\") on[key] = 1; "
         + "if (want == 2 && key in on && !hid) print box; want = 0; key = \"\" } "
-        + "/\"hidden\":/ { hid = /true/ } /\"at\":/ { at = $3 \",\" $4 } /\"size\":/ { box = at \" \" $3 \"x\" $4 }' | slurp -o) || exit 0; "
+        + "/\"hidden\":/ { hid = /true/ } /\"at\":/ { at = $3 \",\" $4 } /\"size\":/ { box = at \" \" $3 \"x\" $4 }' | " + root._picker + ") || exit 0; "
 
     function screenshot(): string {
         if (!root.canScreenshot) return "error: screenshots need grim and slurp"
