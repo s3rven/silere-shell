@@ -61,7 +61,7 @@ other keybind can run `silere menu`.
   workspace (Hyprland and Umbriel), make it fullscreen, copy its app ID for a window rule, or close it. On Sway and other
   compositors besides Hyprland, niri and Umbriel it has fullscreen, the app ID and close, and a workspace's
   middle-click does nothing.
-- A battery on its own power warns when it gets low (Low below, under Settings › OSD & alerts), again at half that,
+- A battery on its own power warns when it gets low (Low battery level, under Settings › OSD & alerts), again at half that,
   and once more at 5%. Each says how long is left, and the one at 5% also says whether the computer is about to turn
   off or go to sleep.
 - Plugging in the charger shows the charge on the OSD.

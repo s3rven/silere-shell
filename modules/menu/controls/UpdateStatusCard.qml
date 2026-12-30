@@ -29,8 +29,10 @@ Rectangle {
     property bool secondaryShown: false
     readonly property bool layoutPresent: visible
 
-    readonly property int _textLeft: 14 + Metrics.glyphSlotWidth + 10
-    readonly property int _edge: 16
+    readonly property bool ample: parent?.ample === true
+    readonly property int _lead: root.ample ? Metrics.amplePad : 14
+    readonly property int _textLeft: root._lead + Metrics.glyphSlotWidth + 10
+    readonly property int _edge: root.ample ? Metrics.amplePad : 16
     // leave room for the status to read as a sentence before putting actions beside it
     readonly property bool _stackActions: width - _textLeft - 12 - _edge - _actions.preferredWidth
         < Settings.fontSize * 10
@@ -61,7 +63,7 @@ Rectangle {
             RowGlyph {
                 id: _g
                 anchors.left: parent.left
-                anchors.leftMargin: 14
+                anchors.leftMargin: root._lead
                 anchors.verticalCenter: _txt.verticalCenter
                 text: root.glyph
                 color: root._statusInk
