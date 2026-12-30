@@ -307,8 +307,10 @@ Scope {
             yield ms
             Walked.clear()
             root._drawn = 0
+            const minute = new Date().getMinutes()
             yield 2000
-            return { polls: Walked.polls(), ran: Walked.ran, drawn: root._drawn }
+            // the clock's new minute is worth a picture
+            return { polls: Walked.polls(), ran: Walked.ran, drawn: new Date().getMinutes() === minute ? root._drawn : Math.max(0, root._drawn - 1) }
         }
         const checkStill = (now, when) => {
             root._check(now.polls.length === 0, when + ", these still poll: " + now.polls.join("; "))
