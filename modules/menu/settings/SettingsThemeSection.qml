@@ -69,7 +69,7 @@ CardColumns {
         title: "Colors"
         ChoiceChipRow {
             label: "Color source"
-            description: "Neutral is plain dark; Wallpaper takes its colors from your picture with Matugen"
+            description: "Neutral is a dark grey; Wallpaper takes every color from your picture"
             searchKey: "neutralTheme"
             currentValue: ShellSettings.neutralTheme ? "neutral" : "wallpaper"
             model: [
@@ -401,33 +401,21 @@ CardColumns {
             expanded: !Theme.paletteLight
             symmetric: true
 
-            SwatchPickerRow {
+            ChoiceChipRow {
                 readonly property bool _neutral: ShellSettings.neutralTheme
                 searchKey: _neutral ? "baseTone" : "matugenDepth"
                 label: "Background"
                 description: "How dark the bar and the menus are"
-                options: _neutral
-                    ? [{ value: "black",  name: "Black" },
-                       { value: "charcoal", name: "Charcoal" },
-                       { value: "graphite", name: "Graphite" }]
-                    : [{ value: "deeper", name: "Black" },
-                       { value: "deep",   name: "Charcoal" },
-                       { value: "none",   name: "Graphite" }]
-                // preview Theme.background exactly: the elevated surface read lighter than the applied color
-                colors: _neutral
-                    ? [Theme.tones.black.background,
-                       Theme.tones.charcoal.background,
-                       Theme.tones.graphite.background]
-                    : [Theme.mix(MatugenTheme.background, Theme.depthSink, Theme.depths.deeper),
-                       Theme.mix(MatugenTheme.background, Theme.depthSink, Theme.depths.deep),
-                       Theme.mix(MatugenTheme.background, Theme.depthSink, Theme.depths.none)]
-                activeIndex: options.findIndex(o => o.value ===
-                    (_neutral ? ShellSettings.baseTone : ShellSettings.matugenDepth))
-                outlined: true
-                ringColor: Theme.accent
-                onPicked: (i) => {
-                    if (_neutral) ShellSettings.baseTone = options[i].value
-                    else ShellSettings.matugenDepth = options[i].value
+                model: _neutral
+                    ? [{ value: "black",  label: "Black" }, { value: "charcoal", label: "Charcoal" }, { value: "graphite", label: "Graphite" }]
+                    : [{ value: "deeper", label: "Black" }, { value: "deep",     label: "Charcoal" }, { value: "none",     label: "Graphite" }]
+                // Theme.background exactly: the raised surface read lighter than what is applied
+                fills: _neutral ? model.map(tone => Theme.toneBase(tone.value))
+                    : model.map(depth => Theme.mix(MatugenTheme.background, Theme.depthSink, Theme.depths[depth.value]))
+                currentValue: _neutral ? ShellSettings.baseTone : ShellSettings.matugenDepth
+                onChosen: value => {
+                    if (_neutral) ShellSettings.baseTone = value
+                    else ShellSettings.matugenDepth = value
                 }
             }
         }

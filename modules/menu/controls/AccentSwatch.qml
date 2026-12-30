@@ -8,7 +8,6 @@ Item {
 
     property color  chipColor: Theme.accent
     property bool   active:    false
-    property bool   outlined:  false
     property bool   spectrum:  false
     property string name:      ""
     property string accessiblePrefix: ""
@@ -88,13 +87,6 @@ Item {
                     ctx.fill()
                 }
             }
-        }
-
-        // a circle is all corner, so Rectangle.border over-weights its whole perimeter
-        OutlineBorder {
-            radius: width / 2
-            outlineWidth: 1
-            outlineColor: root.outlined ? Theme.swatchEdge : "transparent"
         }
     }
 }

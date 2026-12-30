@@ -16,6 +16,9 @@ MenuRow {
     property var    model: []
     property var    currentValue: root.key.length > 0 ? ShellSettings[root.key] : undefined
     property color  accentColor: Theme.accent
+    // the colour each choice stands for: it is drawn in it, and the chosen one takes a ring
+    property var    fills: []
+    readonly property bool _painted: root.fills.length > 0
     // the tint as a word or a glyph: fills and rings keep accentColor
     readonly property color _ink: Theme.inkFor(root.accentColor)
 
@@ -32,7 +35,7 @@ MenuRow {
     }
 
     readonly property int _optionCount: Math.max(1, root.model.length)
-    readonly property int _controlH: Metrics.ampleControlH
+    readonly property int _controlH: root._painted ? Metrics.rowHeightFor(40) : Metrics.ampleControlH
     readonly property int _pad: root.wells ? Metrics.wellGlyphX : Metrics.amplePad
     readonly property int _gap: root.wells ? Metrics.wellGlyphGap : 10
     readonly property int _padRight: root.wells ? Metrics.wellTrail : Metrics.amplePad
@@ -199,6 +202,7 @@ MenuRow {
         // one well for the whole set: a box around every option read as so many separate buttons
         Rectangle {
             id: _well
+            visible: !root._painted
             anchors.fill: parent
             radius: Theme.radiusField
             antialiasing: true
@@ -221,13 +225,13 @@ MenuRow {
             radius: Theme.radiusField
             antialiasing: true
             visible: root._activeIndex >= 0
-            color: Theme.withAlpha(root.accentColor, 0.26)
+            color: root._painted ? "transparent" : Theme.withAlpha(root.accentColor, 0.26)
 
             OutlineBorder {
-                visible: ShellSettings.highContrast
+                visible: ShellSettings.highContrast || root._painted
                 radius: _selection.radius
-                outlineWidth: 1
-                outlineColor: Theme.controlLineActive(root.accentColor)
+                outlineWidth: root._painted ? 2 : 1
+                outlineColor: root._painted ? root.accentColor : Theme.controlLineActive(root.accentColor)
                 ColorFade on outlineColor {}
             }
         }
@@ -285,6 +289,21 @@ MenuRow {
                         }
                     }
 
+                    Rectangle {
+                        id: _paint
+                        visible: root._painted
+                        anchors.fill: parent
+                        // the ring stands clear of it
+                        anchors.margins: 4
+                        radius: Math.max(0, Theme.radiusField - 3)
+                        antialiasing: true
+                        color: root._painted ? root.fills[_option.index] ?? "transparent" : "transparent"
+                        OutlineBorder {
+                            radius: _paint.radius
+                            outlineWidth: 1
+                            outlineColor: Theme.swatchEdge
+                        }
+                    }
                     Rectangle {
                         id: _surface
                         anchors.fill: parent

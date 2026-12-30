@@ -11,10 +11,8 @@ Item {
     property var options: []
     property var colors: []
     property int activeIndex: -1
-    property bool outlined: false
     property bool spread: false
     property int edgePadding: 4
-    property color ringColor: "transparent"
     property int hoveredIndex: -1
     property string accessiblePrefix: ""
 
@@ -72,7 +70,6 @@ Item {
                 name:      modelData.name ?? ""
                 accessiblePrefix: root.accessiblePrefix
                 spectrum:  modelData.spectrum === true
-                outlined:  root.outlined
                 active:    index === root.activeIndex
                 onPicked:  root.picked(index)
                 onHoverChanged: (n, h) => {
@@ -121,12 +118,12 @@ Item {
             NumberAnimation { duration: Motion.fast }
         }
 
-        // the chosen colour itself, not a whitened mix of it: on an accent row that is the accent, which a row of dark swatches passes as ringColor, so every swatch row marks its choice alike
+        // the chosen colour itself, not a whitened mix of it
         OutlineBorder {
             radius: _selection.radius
             outlineWidth: 2
-            outlineColor: root.ringColor.a > 0 ? root.ringColor : root.colorAt(root.activeIndex)
-            ColorFade on outlineColor { rawSource: root.ringColor.a === 0 }
+            outlineColor: root.colorAt(root.activeIndex)
+            ColorFade on outlineColor { rawSource: true }
         }
     }
 }
