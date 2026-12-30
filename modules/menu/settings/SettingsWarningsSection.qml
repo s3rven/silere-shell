@@ -5,63 +5,26 @@ import "../controls"
 CardColumns {
     id: root
 
-
-    function _alertMode(osdEnabled, glowEnabled): string {
-        const o = osdEnabled === true
-        const g = glowEnabled === true
-        return o && g ? "both" : o ? "osd" : g ? "glow" : "off"
-    }
-    function _setAlertMode(v, osdKey, glowKey): void {
-        ShellSettings.batch(() => {
-            ShellSettings[osdKey] = (v === "osd" || v === "both")
-            ShellSettings[glowKey] = (v === "glow" || v === "both")
-        })
-    }
-
-    readonly property string _battAlertMode: root._alertMode(
-        ShellSettings.osdBatteryWarn, ShellSettings.underlineBattGlow)
-    readonly property string _tempAlertMode: root._alertMode(
-        ShellSettings.osdTempWarn, ShellSettings.underlineTempGlow)
     // the low battery warning also covers Bluetooth devices and mice or keyboards on their own receivers, so without a
     // battery of its own the switch has to stay reachable while either can report one
     readonly property bool _devicesOnly: !Battery.available && (Bluetooth.available || Battery.peripherals.length > 0)
-    readonly property bool _batteryDesktopAlert:
+    readonly property bool _batteryAlert:
         (Battery.available || root._devicesOnly) && ShellSettings.osdBatteryWarn
-    readonly property bool _tempDesktopAlert:
+    readonly property bool _tempAlert:
         !CpuTemp.sensorMissing && ShellSettings.osdTempWarn
-    readonly property bool _desktopAlertsEnabled:
-        root._batteryDesktopAlert || root._tempDesktopAlert
-    readonly property bool _hardwareStatusVisible:
-        !Battery.available && !root._devicesOnly && CpuTemp.sensorMissing
-
-    // a choice only while the bar's line can glow; without it the row is a plain switch
-    readonly property var _alertChipModel: [
-        { value: "off",  label: "Off"  },
-        { value: "osd",  label: "Alert" },
-        { value: "glow", label: "Glow" },
-        { value: "both", label: "Both" }
-    ]
 
     SettingsCard {
         title: "Battery"
-        column: 1
         visible: Battery.available
         ToggleRow {
-            visible: !ShellSettings.underlineGlow
             label: "Low battery warning"
+            description: "At the level below, at half of it and at 5%; for wireless devices at " + SystemAlerts.btLowPct + "%"
             key: "osdBatteryWarn"
         }
-        ChoiceChipRow {
-            visible: ShellSettings.underlineGlow
-            label: "Low battery warning"
-            searchKey: "osdBatteryWarn"
-            currentValue: root._battAlertMode
-            model: root._alertChipModel
-            onChosen: (v) => root._setAlertMode(v, "osdBatteryWarn", "underlineBattGlow")
-        }
-        // ungated: the power rail label, the vitals strip and the battery colour read this threshold whether or not either warning is switched on
+        // ungated: the power rail label, the vitals strip and the battery colour read this threshold whether or not the warning is switched on
         SliderRow {
-            label: "Low below"
+            label: "Low battery level"
+            description: "The battery icon also changes color here"
             key: "batteryLowThreshold"
             step: 5
             displayValue: ShellSettings.batteryLowThreshold + "%"
@@ -70,6 +33,7 @@ CardColumns {
             expanded: ShellSettings.osdEnabled
             ToggleRow {
                 label: "Fully charged alert"
+                description: "A message on screen when the battery is full"
                 key: "osdChargedNotify"
             }
         }
@@ -77,7 +41,6 @@ CardColumns {
 
     SettingsCard {
         title: "Battery"
-        column: 1
         visible: root._devicesOnly
         ToggleRow {
             label: "Low battery warning"
@@ -88,33 +51,24 @@ CardColumns {
 
     SettingsCard {
         title: "CPU temperature"
-        column: 1
         visible: !CpuTemp.sensorMissing
         ToggleRow {
-            visible: !ShellSettings.underlineGlow
             label: "High temperature warning"
+            description: "When the CPU stays over the limit below, and again 8 degrees higher"
             key: "osdTempWarn"
         }
-        ChoiceChipRow {
-            visible: ShellSettings.underlineGlow
-            label: "High temperature warning"
-            searchKey: "osdTempWarn"
-            currentValue: root._tempAlertMode
-            model: root._alertChipModel
-            onChosen: (v) => root._setAlertMode(v, "osdTempWarn", "underlineTempGlow")
-        }
         SliderRow {
-            label: "Hot above"
+            label: "High temperature limit"
+            description: "The reading on the bar also changes color here"
             key: "tempHotThreshold"
             step: 5
-            displayValue: ShellSettings.tempHotThreshold + "°"
+            displayValue: ShellSettings.tempHotThreshold + " °C"
         }
     }
 
     SettingsCard {
         title: "Hardware"
-        column: 1
-        visible: root._hardwareStatusVisible
+        visible: !Battery.available && !root._devicesOnly && CpuTemp.sensorMissing
         ControlRow {
             title: "No alert hardware found"
             status: "Battery and temperature alerts stay hidden"
@@ -123,37 +77,26 @@ CardColumns {
     }
 
     CollapsibleSection {
-        id: _alertsSection
-        expanded: root._desktopAlertsEnabled
-        Loader {
-            width: parent.width
-            active: root._desktopAlertsEnabled || _alertsSection.height > 0.5
-            height: item ? item.implicitHeight : 0
-            sourceComponent: Component {
-                Column {
-                    width: parent.width
-                    SettingsCard {
-                        title: "Alert notifications"
-                        SelectRow {
-                            key: "sysAlertTimeout"
-                            label: "Dismiss alerts after"
-                            enabled: SystemAlerts.canAlert
-                            fallbackLabel: ShellSettings.sysAlertTimeout === 0
-                                ? "Stay" : (ShellSettings.sysAlertTimeout / 1000) + "s"
-                            model: [
-                                { value: 5000,  label: "5s"   },
-                                { value: 10000, label: "10s"  },
-                                { value: 20000, label: "20s"  },
-                                { value: 0,     label: "Stay" }
-                            ]
-                        }
-                        HintText {
-                            flush: true
-                            visible: SystemTools.ready && !SystemAlerts.canAlert
-                            text: "Desktop notifications need libnotify."
-                        }
-                    }
-                }
+        expanded: root._batteryAlert || root._tempAlert
+        SettingsCard {
+            title: "Silere's own notifications"
+            SelectRow {
+                key: "sysAlertTimeout"
+                label: "Dismiss alerts after"
+                description: "Low battery, high temperature, a full disk and other messages"
+                enabled: SystemAlerts.canAlert
+                fallbackLabel: ShellSettings.sysAlertTimeout === 0
+                    ? "Until closed" : (ShellSettings.sysAlertTimeout / 1000) + " seconds"
+                model: [
+                    { value: 5000,  label: "5 seconds"    },
+                    { value: 10000, label: "10 seconds"   },
+                    { value: 20000, label: "20 seconds"   },
+                    { value: 0,     label: "Until closed" }
+                ]
+            }
+            HintText {
+                visible: SystemTools.ready && !SystemAlerts.canAlert
+                text: "Desktop notifications need libnotify."
             }
         }
     }

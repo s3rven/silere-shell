@@ -630,7 +630,7 @@ PageShell {
                         title: "What clicks do"
                         description: "What each mouse button and the wheel do on every widget"
                         Repeater {
-                            model: _clicks.rowsWanted ? BarControls.shown() : []
+                            model: _clicks.rowsWanted ? BarControls.shown(Compositor.caps.windowMove, Iwd.running) : []
                             ControlRow {
                                 required property var modelData
                                 glyph: ShellSettings.barWidgetMeta[modelData[0]].glyph
@@ -677,15 +677,11 @@ PageShell {
 
         Component {
             id: _secUpdates
-            CardColumns {
-                SettingsUpdatesSection {
-                    animationActive: root.active && root._shownSection === "updates"
-                        && !root.powerOpen && !Idle.isIdle
-                }
-                SettingsMaintenanceSection {
-                    animationActive: root.active && root._shownSection === "updates"
-                        && !root.powerOpen && !Idle.isIdle
-                }
+            SettingsMaintenanceSection {
+                id: _overview
+                animationActive: root.active && root._shownSection === "updates"
+                    && !root.powerOpen && !Idle.isIdle
+                SettingsUpdatesSection { animationActive: _overview.animationActive }
             }
         }
     }

@@ -7,8 +7,8 @@ import "../../common"
 import "../controls"
 import "../../../services/KeybindList.js" as KeybindList
 
-// the compositor's shortcuts and what each does, read from Hyprland when the page opens or the config is saved;
-// nothing polls. Then Silere's own calls worth a key, each a line to paste into that config
+// the calls of Silere worth a key, each a line to paste into the compositor's config, folded so the list under them shows:
+// the compositor's shortcuts and what each does, read from Hyprland when the page opens or the config is saved. Nothing polls
 CardColumns {
     id: root
 
@@ -72,25 +72,66 @@ CardColumns {
         }
     }
 
-    HintText {
-        flush: true
-        visible: !Compositor.caps.readsBinds
-        text: Compositor.caps.bindsHint || "Read from Hyprland only; your compositor's config holds them."
+    SettingsCard {
+        visible: root.offered || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
+        MoreRows {
+            id: _calls
+            title: "Add a Silere shortcut"
+            description: "Lines to copy for the menu, quick actions, screenshots and more"
+            // the whole page where the compositor's own shortcuts cannot be read
+            open: !Compositor.caps.readsBinds
+            HintText {
+                text: root.syntax === "kdl" ? "Copy a line and paste it inside the binds block of config.kdl. niri refuses a key bound twice, so check it is free first."
+                    : root.offered ? "Copy a line and paste it under [keybinds] in config.toml. Umbriel refuses a key bound twice, so check it is free first."
+                    : "Copy a line, paste it into " + (root.lua ? "hyprland.lua" : "hyprland.conf")
+                        + " and save. Hyprland applies it at once."
+            }
+            Repeater {
+                model: _calls.rowsWanted ? root.suggestions : []
+                ControlRow {
+                    required property var modelData
+                    readonly property bool bound: modelData.bound.length > 0
+                    glyph: modelData.glyph
+                    title: modelData.label
+                    status: bound ? "On " + modelData.bound
+                        : modelData.free ? "Copies a line for " + modelData.keys
+                        : modelData.keys + " is taken; change the key after you paste"
+                    statusColor: !bound && !modelData.free ? Theme.warning : "transparent"
+                    valueText: bound ? "" : root.copied === modelData.call ? "Copied" : "Copy"
+                    valueIsAction: !bound
+                    passive: bound
+                    onActivated: {
+                        Quickshell.clipboardText = modelData.line
+                        root.copied = modelData.call
+                        _copiedHold.restart()
+                    }
+                }
+            }
+        }
     }
 
     SettingsCard {
-        title: "Keybinds"
-        summary: root.loaded && root.failure.length === 0 ? String(root.rows.length) : ""
-        visible: Compositor.caps.readsBinds
+        title: "Your shortcuts"
+        summary: !root.loaded || root.rows.length === 0 ? ""
+            : root.query.trim().length > 0 ? root.shown.length + " of " + root.rows.length
+            : root.rows.length + " in your Hyprland config"
+
+        ControlRow {
+            visible: !Compositor.caps.readsBinds
+            title: "Not listed here"
+            status: Compositor.caps.bindsHint || "Silere can read them from Hyprland only; yours are in your compositor's config."
+            passive: true
+        }
 
         Item {
+            visible: Compositor.caps.readsBinds
             width: parent.width
-            height: 4 * Math.ceil((_field.height + 20) / 4)
+            height: Metrics.snap4Up(_field.height + 24)
             Rectangle {
                 id: _field
-                x: 14
+                x: Metrics.amplePad
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.max(0, parent.width - 28)
+                width: Math.max(0, parent.width - x * 2)
                 height: 4 * Math.ceil(Math.max(Metrics.rowHeightFor(36), _input.implicitHeight + 20) / 4)
                 radius: Theme.radiusField
                 color: Theme.menuControl
@@ -106,6 +147,7 @@ CardColumns {
                     id: _input
                     anchors.fill: parent
                     anchors.margins: 10
+                    font.pixelSize: Settings.fontAmpleControl
                     onTextEdited: root.query = text
                     Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape && text.length > 0) event.accepted = true }
                     Keys.onEscapePressed: event => {
@@ -128,115 +170,74 @@ CardColumns {
         // took a gigabyte and froze the shell 3.5 s. Each row draws the divider above it instead
         Column {
             width: parent.width
-        Repeater {
-            // a count, so typing in the filter rebinds rows instead of rebuilding them
-            model: root.shown.length
-            delegate: Item {
-                id: _bind
-                required property int index
-                readonly property var bind: root.shown[_bind.index] ?? null
-                readonly property bool described: !!_bind.bind && _bind.bind.action.length > 0
-                // a reading such as "Run a command" names a kind of bind, not this one
-                readonly property bool exact: _bind.described && _bind.bind.exact
-                width: parent ? parent.width : 0
-                height: Math.max(Metrics.rowHeightFor(32), _action.implicitHeight + 12)
-                Accessible.role: Accessible.StaticText
-                Accessible.name: _bind.bind ? (_bind.described ? _bind.bind.action : "No description") + ", " + _bind.bind.keys : ""
+            bottomPadding: 8
+            Repeater {
+                // a count, so typing in the filter rebinds rows instead of rebuilding them
+                model: root.shown.length
+                delegate: Item {
+                    id: _bind
+                    required property int index
+                    readonly property var bind: root.shown[_bind.index] ?? null
+                    readonly property bool described: !!_bind.bind && _bind.bind.action.length > 0
+                    // a reading such as "Run a command" names a kind of bind, not this one
+                    readonly property bool exact: _bind.described && _bind.bind.exact
+                    width: parent ? parent.width : 0
+                    height: Math.max(Metrics.rowHeightFor(40), _action.implicitHeight + 16)
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: _bind.bind ? (_bind.described ? _bind.bind.action : "No description") + ", " + _bind.bind.keys : ""
 
-                // as the card's own dividers draw: whole logical pixels, one output pixel thick
-                Rectangle {
-                    readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
-                    visible: _bind.index > 0
-                    x: 14
-                    y: Math.round(_bind.y) - _bind.y
-                    width: Math.max(0, parent.width - 28)
-                    height: Math.max(1, Math.ceil(_dpr - 0.5)) / _dpr
-                    antialiasing: false
-                    color: Theme.menuDivider
-                }
+                    // as the card's own dividers draw: whole logical pixels, one output pixel thick
+                    Rectangle {
+                        readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
+                        visible: _bind.index > 0
+                        x: Metrics.amplePad
+                        y: Math.round(_bind.y) - _bind.y
+                        width: Math.max(0, parent.width - x * 2)
+                        height: Math.max(1, Math.ceil(_dpr - 0.5)) / _dpr
+                        antialiasing: false
+                        color: Theme.menuDivider
+                    }
 
-                ShellText {
-                    id: _keys
-                    anchors.right: parent.right
-                    anchors.rightMargin: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(implicitWidth, Math.round(parent.width * 0.5))
-                    horizontalAlignment: Text.AlignRight
-                    text: _bind.bind ? (_bind.bind.submap.length > 0 ? _bind.bind.submap + " · " : "") + _bind.bind.keys : ""
-                    color: Theme.menuTextDetail
-                    font.pixelSize: Settings.fontCaption
-                    elide: Text.ElideLeft
-                }
-                ShellText {
-                    id: _action
-                    x: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.max(0, _keys.x - x - 12)
-                    text: _bind.described ? _bind.bind.action : "No description"
-                    color: _bind.exact ? Theme.text : _bind.described ? Theme.menuTextDetail : Theme.menuTextQuiet
-                    font.pixelSize: Settings.fontSize
-                    elide: Text.ElideRight
-                }
-            }
-        }
-        }
-    }
-
-    HintText {
-        flush: true
-        visible: Compositor.caps.readsBinds && root.loaded
-        text: root.failure.length > 0 ? root.failure
-            : root.rows.length === 0 ? "Hyprland reports no keybinds."
-            : root.shown.length === 0 ? "No keybind matches."
-            : root.query.trim().length > 0 ? root.shown.length + " of " + root.rows.length + " keybinds"
-            : root.rows.length + (root.rows.length === 1 ? " keybind" : " keybinds") + ", as your Hyprland config sets them"
-        textColor: root.failure.length > 0 ? Theme.menuTextWarning : Theme.menuTextDetail
-    }
-    HintText {
-        flush: true
-        visible: Compositor.caps.readsBinds && root.loaded && root.failure.length === 0 && root.unnamed > 0
-            && root.query.trim().length === 0
-        text: (root.unnamed === root.rows.length ? "No bind has a description, so each is named by what it does."
-                : root.unnamed === 1 ? "One bind has no description, so it is named by what it does."
-                : root.unnamed + " binds have no description, so they are named by what they do.")
-            + (root.lua ? " To name one, add { description = \"…\" } to its hl.bind."
-                : " To name one, write it as bindd = SUPER, Q, Terminal, exec, kitty.")
-    }
-
-    SettingsCard {
-        title: "Silere shortcuts"
-        column: 1
-        visible: root.offered || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
-
-        Repeater {
-            model: root.suggestions
-            ControlRow {
-                required property var modelData
-                readonly property bool bound: modelData.bound.length > 0
-                glyph: modelData.glyph
-                title: modelData.label
-                status: bound ? "On " + modelData.bound
-                    : modelData.free ? "Copies a bind on " + modelData.keys
-                    : modelData.keys + " is taken: edit after pasting"
-                statusColor: !bound && !modelData.free ? Theme.warning : "transparent"
-                valueText: bound ? "" : root.copied === modelData.call ? "Copied" : "Copy"
-                valueIsAction: !bound
-                passive: bound
-                onActivated: {
-                    Quickshell.clipboardText = modelData.line
-                    root.copied = modelData.call
-                    _copiedHold.restart()
+                    ShellText {
+                        id: _keys
+                        anchors.right: parent.right
+                        anchors.rightMargin: Metrics.amplePad
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, Math.round(parent.width * 0.5))
+                        horizontalAlignment: Text.AlignRight
+                        text: _bind.bind ? (_bind.bind.submap.length > 0 ? _bind.bind.submap + " · " : "") + _bind.bind.keys : ""
+                        color: Theme.menuTextDetail
+                        font.pixelSize: Settings.fontAmpleControl
+                        elide: Text.ElideLeft
+                    }
+                    ShellText {
+                        id: _action
+                        x: Metrics.amplePad
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.max(0, _keys.x - x - Metrics.ampleGap)
+                        text: _bind.described ? _bind.bind.action : "No description"
+                        color: _bind.exact ? Theme.text : _bind.described ? Theme.menuTextDetail : Theme.menuTextQuiet
+                        font.pixelSize: Settings.fontAmple
+                        elide: Text.ElideRight
+                    }
                 }
             }
         }
-    }
-    HintText {
-        flush: true
-        column: 1
-        visible: root.offered || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
-        text: root.syntax === "kdl" ? "Paste a copied line inside the binds block of config.kdl. niri refuses a key bound twice, so check it is free first."
-            : root.offered ? "Paste a copied line under [keybinds] in config.toml. Umbriel refuses a key bound twice, so check it is free first."
-            : "Paste a copied line into " + (root.lua ? "hyprland.lua" : "hyprland.conf")
-                + " and save: Hyprland applies it at once."
+
+        HintText {
+            visible: Compositor.caps.readsBinds && root.loaded && (root.failure.length > 0 || root.shown.length === 0)
+            text: root.failure.length > 0 ? root.failure
+                : root.rows.length === 0 ? "Hyprland reports no keybinds." : "No keybind matches."
+            textColor: root.failure.length > 0 ? Theme.menuTextWarning : Theme.menuTextDetail
+        }
+        HintText {
+            visible: Compositor.caps.readsBinds && root.loaded && root.failure.length === 0 && root.unnamed > 0
+                && root.query.trim().length === 0
+            text: (root.unnamed === root.rows.length ? "No bind has a description, so each is named by what it does."
+                    : root.unnamed === 1 ? "One bind has no description, so it is named by what it does."
+                    : root.unnamed + " binds have no description, so they are named by what they do.")
+                + (root.lua ? " To name one, add { description = \"…\" } to its hl.bind."
+                    : " To name one, write it as bindd = SUPER, Q, Terminal, exec, kitty.")
+        }
     }
 }

@@ -132,7 +132,7 @@ AnchoredPopupState {
         media: "music now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
         popups: "notifications popup quiet hours do not disturb dnd critical gaming privacy notification history retention saved muted mute unmute apps priority allow always breakthrough through clear limit notification center centre alerts sender",
         warnings: "on screen display volume sound audio speaker brightness feedback popup integrated floating battery cpu temperature hot overheating critical alerts threshold disk storage space full",
-        updates: "about updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems software update pacman paru yay dnf apt packages factory reset troubleshoot logs debug bug report"
+        updates: "about updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems software update pacman paru yay dnf apt packages factory reset troubleshoot logs debug bug report feature readiness"
     })
 
     // the words a row shows besides its title (its chips) or answers to, so the row itself is found and flashed.
@@ -152,9 +152,14 @@ AnchoredPopupState {
         wsPreview: "thumbnail peek",
         dotStyle: "bullet ring slash separators",
         barSeparatorMode: "groups every divider placement",
-        dndSchedule: "quiet hours",
-        notifMaxVisible: "stack",
-        notifDefaultTimeout: "notification popup timeout",
+        dndSchedule: "scheduled do not disturb dnd focus assist",
+        dndFrom: "from",
+        dndTo: "to until",
+        notifPopupEnabled: "banner banners toast",
+        notifPosition: "notification position corner",
+        notifFullscreenSilence: "focus game games mode meeting",
+        notifMaxVisible: "max shown stack",
+        notifDefaultTimeout: "notification popup timeout duration",
         calendarWeekStart: "first day",
         weatherEnabled: "forecast rain snow sunny",
         weatherPlace: "location city town weather",
@@ -162,7 +167,13 @@ AnchoredPopupState {
         systemShowMemory: "ram",
         barRadius: "rounded corners radius border highlight osd",
         updatesWidget: "flatpak",
-        nightLightProvider: "nightlight warm sunset sunrise redshift night mode blue light filter",
+        batteryLowThreshold: "low below threshold",
+        tempHotThreshold: "hot above threshold overheating",
+        sysAlertTimeout: "disk full",
+        overlayMonitor: "overlay display follow focus primary main monitor",
+        barDisabledMonitors: "bar output multiple displays monitors",
+        lockProvider: "screensaver screen saver lock screen",
+        nightLightProvider: "nightlight warm sunset sunrise redshift night mode blue light filter night color shift gamma gammastep",
         // off shows the battery percentage and other readings all the time
         valuesOnHover: "reveal battery percentage percent",
         batteryAutoHide: "charging plugged",

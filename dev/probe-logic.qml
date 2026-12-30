@@ -17,6 +17,7 @@ import "services/CalendarEvents.js" as Khal
 import "services/DefaultApps.js" as Mime
 import "services/TimeZonePlace.js" as TimeZonePlace
 import "services/KeybindList.js" as KeybindList
+import "services/BarControls.js" as BarControls
 import "services/SettingsTree.js" as SettingsTree
 import "services"
 import "modules/bar"
@@ -4747,7 +4748,9 @@ ShellRoot {
                 .createObject(barFixtureHost, { width: 340 })
             const row = (page, key) => root._findTrayNode(page, item => item.key === key)
             const unavailable = item => item && item.blocked
-                && ["Only on a top or bottom bar", "Top or bottom bar"].includes(item.dependsNote)
+                && item.dependsNote === "Only on a top or bottom bar"
+            const panelRows = root._findTrayNode(osd, item => typeof item.unfoldForSearch === "function")
+            if (panelRows) panelRows.unfoldForSearch()
             root._check(unavailable(centre) && unavailable(row(spacing, "barAutoCompact"))
                     && row(spacing, "dotStyle").enabled && row(spacing, "barSeparatorMode").enabled
                     && unavailable(row(osd, "osdBarIntegrated")) && row(osd, "osdMatchBar").enabled
@@ -6120,6 +6123,7 @@ ShellRoot {
         root._checkLooks()
         root._checksNotificationHistory()
         root._checksSettingsSearchAndText()
+        root._checksAlertAndOverviewPages()
         root._checksWindowTextAndToolOutput()
         root._checksWindowTitle()
         root._checkSideMediaMark()
@@ -9442,25 +9446,27 @@ ShellRoot {
             "program preferences mark Devices rather than Interface or Diagnostics")
         ShellSettings.lockProvider = lockBeforeAttribution
 
+        const savedUpdates = ShellSettings.updatesWidget
+        ShellSettings.updatesWidget = !savedUpdates
+        root._check(ShellSettings.modifiedSections.widgets === true
+                && ShellSettings.modifiedSections.updates === true,
+            "a setting owned by two pages marks both")
+        ShellSettings.updatesWidget = savedUpdates
+
         const savedBattGlow = ShellSettings.underlineBattGlow
         const savedGlow = ShellSettings.underlineGlow
         const savedBorder = ShellSettings.barBorderVisible
         ShellSettings.underlineGlow = true
         ShellSettings.underlineBattGlow = !savedBattGlow
         root._check(ShellSettings.modifiedSections.surface === true
-                && ShellSettings.modifiedSections.warnings === true,
-            "a setting owned by two pages marks both")
-        // the event rows collapse behind the glow master, and Alerts offers no Glow choice without it,
-        // so a changed value behind that gate would dot a page with nothing on it to clear
+                && ShellSettings.modifiedSections.warnings === undefined,
+            "what the line lights up for belongs to Bar alone")
+        // the event rows collapse behind the glow master, so a changed value behind that gate would dot a page
+        // with nothing on it to clear
         ShellSettings.underlineGlow = savedGlow
-        root._check(ShellSettings.modifiedSections.warnings === undefined
-                && ShellSettings.modifiedSections.surface === undefined,
-            "a value hidden behind the glow master stops dotting both pages that fold it")
-        ShellSettings.underlineGlow = true
+        root._check(ShellSettings.modifiedSections.surface === undefined,
+            "a value hidden behind the glow master stops dotting the page that folds it")
         ShellSettings.underlineBattGlow = savedBattGlow
-        root._check(ShellSettings.modifiedSections.warnings === undefined,
-            "clearing the shared setting clears the page that still showed it")
-        ShellSettings.underlineGlow = savedGlow
 
         // the masters on one page are independent. Asserted on the gate rather than the
         // aggregate because flipping a master makes that master itself non-default, and a
@@ -10602,6 +10608,60 @@ ShellRoot {
         else MenuState.close()
     }
 
+    // Notifications, OSD & alerts, Overview and the click list: what stands where, and what each row changes
+    function _checksAlertAndOverviewPages(): void {
+        const settings = settingsPageFactory.createObject(root, { width: 704, active: false })
+        const build = section => settings._sectionComponents[section].createObject(barFixtureHost, { width: 704 })
+        const find = (page, test) => root._findTrayNode(page, test)
+        const was = { popups: ShellSettings.notifPopupEnabled, line: ShellSettings.underlineGlow,
+            warn: ShellSettings.osdBatteryWarn, glow: ShellSettings.underlineBattGlow }
+
+        const quiet = build("popups")
+        ShellSettings.notifPopupEnabled = false
+        const held = ["notifFullscreenSilence", "notifScreenShareSilence", "notifCriticalBypass"]
+            .map(key => find(quiet, item => item.key === key))
+        const folded = find(quiet, item => item.key === "notifPosition")
+        let inFold = false
+        for (let it = folded; it && it !== quiet; it = it.parent) if (it.isRadiusGroup && !it.expanded) inFold = true
+        root._check(inFold && held.every(row => {
+            for (let it = row; it && it !== quiet; it = it.parent) if (it.isRadiusGroup && !it.expanded) return false
+            return row && !row.available && row._detailText.endsWith("Popups are off")
+        }), "with popups off, what holds them back stays under Do Not Disturb and says why it waits")
+        ShellSettings.notifPopupEnabled = was.popups
+        quiet.destroy()
+
+        const alerts = build("warnings")
+        ShellSettings.underlineGlow = true
+        ShellSettings.osdBatteryWarn = true
+        ShellSettings.underlineBattGlow = true
+        const warning = find(alerts, item => item.key === "osdBatteryWarn")
+        if (warning) warning.toggled(false)
+        root._check(warning && warning.checked === false && !ShellSettings.osdBatteryWarn && ShellSettings.underlineBattGlow,
+            "with the reactive line on, the low battery warning is one switch and leaves the line alone")
+        ShellSettings.osdBatteryWarn = was.warn
+        ShellSettings.underlineBattGlow = was.glow
+        ShellSettings.underlineGlow = was.line
+        alerts.destroy()
+
+        const page = build("updates")
+        const cards = []
+        find(page, item => {
+            if (item.titleHeight !== undefined && item.title) cards.push(item.title)
+            return false
+        })
+        root._check(cards.join(", ") === "Needs attention, Silere Shell, System packages, Health, Reset",
+            "Overview starts with what needs attention and ends with the reset: " + cards.join(", "))
+        page.destroy()
+        settings.destroy()
+
+        const click = (moves, iwd, key) => BarControls.shown(moves, iwd).find(row => row[0] === key)
+        root._check(click(true, false, "workspaces")[3].length > 0 && click(false, false, "workspaces")[3] === ""
+                && click(false, false, "windowTitle")[1].indexOf("move") < 0
+                && BarControls.lines(click(true, true, "network")).indexOf("nm-") < 0
+                && BarControls.lines(click(true, false, "network")).indexOf("iwd") < 0,
+            "what clicks do leaves out moving windows where the compositor cannot, and names the tool of the Wi-Fi service in use")
+    }
+
     function _checksSettingsSearchAndText(): void {
         const savedSection = MenuState.settingsSection
         root._check(MenuState._settingsSearchEntries.length === MenuState.flatSections.length
@@ -10706,8 +10766,7 @@ ShellRoot {
                 && labelHit("switch animation", "workspaces")?.key === "workspaceShift",
             "settings search finds a row by the label it shows, not only by its configuration name")
         root._check(labelHit("track package updates", "updates")?.key === "updatesWidget"
-                && labelHit("track package updates", "widgets")?.key === "updatesWidget"
-                && labelHit("underlineTempGlow", "warnings")?.key === "underlineTempGlow",
+                && labelHit("track package updates", "widgets")?.key === "updatesWidget",
             "a setting shared by two sections is searchable from both")
         const top = query => MenuState.searchSettings(query)[0] ?? {}
         root._check(top("format").section === "clock" && top("format").key === "clock12h"
@@ -10745,6 +10804,10 @@ ShellRoot {
         ShellSettings.underlineGlow = true
         root._check(top("temperature").key === "underlineTempGlow",
             "with the reactive line on, its Temperature row answers to its own name")
+        root._check(top("battery low").key === "underlineBattGlow"
+                && ["battery", "battery low", "low battery"].every(q => labelHit(q, "warnings")?.key === "osdBatteryWarn")
+                && labelHit("temperature", "warnings")?.key === "osdTempWarn",
+            "with the reactive line on, OSD & alerts answers with its warnings and Bar with what lights the line")
         ShellSettings.underlineGlow = lineWas
         root._check(top("keyboard shortcuts").section === "keybinds" && top("keybindings").section === "keybinds"
                 && top("virtual desktops").section === "workspaces" && top("taskbar").section === "surface"
@@ -10769,12 +10832,10 @@ ShellRoot {
         const reachable = (sec, key, hops) => rowsFor(sec, key).length > 0
             || (hops > 0 && revealPage.revealRowFor(sec, key).length > 0
                 && reachable(sec, revealPage.revealRowFor(sec, key), hops - 1))
-        // the glow half of an alert chip has no independent row
-        const unkeyed = ["underlineBattGlow@warnings", "underlineTempGlow@warnings"]
         const unreachable = []
         for (const e of ShellSettings.schema.filter(e => e.l))
             for (const sec of e.sec.split(","))
-                if (unkeyed.indexOf(e.k + "@" + sec) < 0 && !reachable(sec, e.k, 3)) unreachable.push(e.k + "@" + sec)
+                if (!reachable(sec, e.k, 3)) unreachable.push(e.k + "@" + sec)
         root._check(unreachable.length === 0,
             "every labelled setting has a row on each of its pages for search to flash: " + unreachable.join(" "))
         const flashless = []
@@ -10806,11 +10867,11 @@ ShellRoot {
         }), "settings search can reveal every widget toggle directly in Widgets")
         const battRows = rowsFor("warnings", "osdBatteryWarn")
         const lastBatt = battRows[battRows.length - 1]
-        if (battRows.length === 3) {
+        if (battRows.length === 2) {
             battRows[0].parent.parent.visible = false
             lastBatt.parent.parent.visible = true
         }
-        root._check(battRows.length === 3 && revealPage._keyRow(sectionFor("warnings"), "osdBatteryWarn") === lastBatt,
+        root._check(battRows.length === 2 && revealPage._keyRow(sectionFor("warnings"), "osdBatteryWarn") === lastBatt,
             "search reveals the shown row when a setting has one per hardware case")
         const savedMuted = ShellSettings.notifMutedApps
         ShellSettings.notifMutedApps = ""
@@ -21468,7 +21529,7 @@ ShellRoot {
                 const settings = root._motionSettings
                 if (root._motionNotYet(settings.contentReady)) break
                 root._check(root._findTrayNode(settings, item => item.title === "Silere Shell") !== null
-                        && root._findTrayNode(settings, item => item.title === "Feature readiness") !== null
+                        && root._findTrayNode(settings, item => item.title === "Health check") !== null
                         && root._findTrayNode(settings, item => item.key === "updatesWidget") !== null,
                     "the system overview builds update controls and diagnostics in one page")
                 const detail = settings.children.find(child => child._bodyGap !== undefined)

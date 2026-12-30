@@ -8,6 +8,8 @@ import "../controls"
 CardColumns {
     id: root
 
+    // the updates, which the page puts between what needs attention and the checks
+    default property alias between: _between.data
     property bool animationActive: true
     property bool _optionalExpanded: false
     property bool _devicesExpanded: false
@@ -183,21 +185,52 @@ CardColumns {
     readonly property string _healthDetail: {
         if (SystemTools.probeFailed) return SystemTools.lastError
         if (root._healthBusy) return "The last confirmed results stay visible while Silere checks again."
-        if (root._attentionCount > 0)
-            return "Review the items below. Expand Optional features to see available add-ons."
+        if (root._attentionIssues.length > 0)
+            return root._deviceWarnings > 0 ? "See Needs attention at the top of this page, and Device checks below."
+                : "See Needs attention at the top of this page."
+        if (root._deviceWarnings > 0) return "See Device checks below."
         if (root._optionalIssues.length > 0)
-            return "Expand Optional features to see packages you can add when you want them."
+            return "Optional features lists packages you can add when you want them."
         return "All checked tools and integrations are available."
     }
 
     SettingsCard {
+        title: "Needs attention"
+        visible: SystemTools.ready && !SystemTools.probeFailed
+            && root._attentionIssues.length > 0
+        Repeater {
+            model: root._attentionIssues
+            ControlRow {
+                required property var modelData
+                glyph: modelData.g
+                title: modelData.n
+                status: modelData.s
+                valueText: modelData.v
+                statusColor: modelData.c
+                passive: !modelData.a
+                valueIsAction: modelData.a.length > 0
+                onActivated: {
+                    if (modelData.a === "matugen") SystemTools.repairMatugen()
+                    else if (modelData.a === "interface" || modelData.a === "devices")
+                        MenuState.setSettingsSection(modelData.a)
+                }
+            }
+        }
+    }
+
+    Column {
+        id: _between
+        readonly property bool ample: true
+        width: parent.width
+    }
+
+    SettingsCard {
         title: "Health"
-        column: 1
         UpdateStatusCard {
             glyph: root._healthBusy ? "󰑐"
                 : SystemTools.probeFailed ? "󰀦"
                 : root._attentionCount > 0 ? "󰀪" : "󰄬"
-            title: "Feature readiness"
+            title: "Health check"
             status: root._healthStatus
             detail: root._healthDetail
             detailError: SystemTools.probeFailed
@@ -247,43 +280,43 @@ CardColumns {
             glyph: "󰆏"
             title: "Copy diagnostic report"
             status: DeviceDiagnostics.copyError.length > 0 ? DeviceDiagnostics.copyError
-                : "Versions and status, no identifiers"
+                : "Versions and states for a bug report, without names or addresses"
             valueText: DeviceDiagnostics.copyState === "working" ? "Collecting…"
                 : DeviceDiagnostics.copyState === "done" ? "Copied" : "Copy"
             available: DeviceDiagnostics.copyState !== "working"
             valueIsAction: true
             onActivated: DeviceDiagnostics.copyReport()
         }
-    }
-
-    SettingsCard {
-        title: "Needs attention"
-        column: 1
-        visible: SystemTools.ready && !SystemTools.probeFailed
-            && root._attentionIssues.length > 0
-        Repeater {
-            model: root._attentionIssues
-            ControlRow {
-                required property var modelData
-                glyph: modelData.g
-                title: modelData.n
-                status: modelData.s
-                valueText: modelData.v
-                statusColor: modelData.c
-                passive: !modelData.a
-                valueIsAction: modelData.a.length > 0
-                onActivated: {
-                    if (modelData.a === "matugen") SystemTools.repairMatugen()
-                    else if (modelData.a === "interface" || modelData.a === "devices")
-                        MenuState.setSettingsSection(modelData.a)
+        ControlRow {
+            visible: SystemTools.ready && !SystemTools.probeFailed
+                && root._optionalIssues.length > 0
+            glyph: "󰀻"
+            title: "Optional features"
+            status: root._optionalIssues.length + (root._optionalIssues.length === 1
+                ? " add-on or check available" : " add-ons or checks available")
+            expandable: true
+            expanded: root._optionalExpanded
+            onActivated: root._optionalExpanded = !root._optionalExpanded
+            onExpandToggled: root._optionalExpanded = !root._optionalExpanded
+        }
+        CollapsibleSection {
+            expanded: root._optionalExpanded && root._optionalIssues.length > 0
+            Repeater {
+                model: root._optionalIssues
+                ControlRow {
+                    required property var modelData
+                    glyph: modelData.g
+                    title: modelData.n
+                    status: modelData.s
+                    valueText: modelData.v
+                    passive: true
                 }
             }
         }
     }
 
     SettingsCard {
-        title: "Recovery"
-        column: 1
+        title: "Reset"
         ControlRow {
             glyph: "󰦛"
             // a file that will not load blocks every save, and its values never arrived to count as changed
@@ -326,37 +359,7 @@ CardColumns {
             }
         }
         HintText {
-            text: "Wallpaper colors, the newest 20 notifications and your looks are kept, this one as Previous. In a terminal, silere reset also repairs edited files and clears caches."
-        }
-    }
-    SettingsCard {
-        title: "Optional features"
-        column: 1
-        visible: SystemTools.ready && !SystemTools.probeFailed
-            && root._optionalIssues.length > 0
-        ControlRow {
-            glyph: "󰀻"
-            title: "Optional features"
-            status: root._optionalIssues.length + (root._optionalIssues.length === 1
-                ? " add-on or check available" : " add-ons or checks available")
-            expandable: true
-            expanded: root._optionalExpanded
-            onActivated: root._optionalExpanded = !root._optionalExpanded
-            onExpandToggled: root._optionalExpanded = !root._optionalExpanded
-        }
-        CollapsibleSection {
-            expanded: root._optionalExpanded
-            Repeater {
-                model: root._optionalIssues
-                ControlRow {
-                    required property var modelData
-                    glyph: modelData.g
-                    title: modelData.n
-                    status: modelData.s
-                    valueText: modelData.v
-                    passive: true
-                }
-            }
+            text: "Your saved looks, the wallpaper colors and the newest 20 notifications stay, and the look you have now becomes Previous. In a terminal, silere reset also repairs Silere's files."
         }
     }
 }

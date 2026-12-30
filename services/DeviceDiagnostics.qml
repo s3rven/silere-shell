@@ -54,7 +54,7 @@ Singleton {
                 Brightness.lastError.length > 0 ? "Retry" : Brightness.controllable ? "Ready" : "Check",
                 "brightness", Brightness.lastError.length > 0)
         if (ShellSettings.ddcBrightnessEnabled && !DisplayBrightness.available)
-            add("externalBrightness", "󰍹", "External brightness", "Needs ddcutil and timeout", "Unavailable", "", false)
+            add("externalBrightness", "󰍹", "External brightness", "Install ddcutil first", "Unavailable", "", false)
         else if (ShellSettings.ddcBrightnessEnabled)
             add("externalBrightness", "󰍹", "External brightness", DisplayBrightness.lastError
                     || (DisplayBrightness.scanning ? "Checking displays…" : detected(DisplayBrightness.displays.length, "display")),

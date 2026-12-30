@@ -10,7 +10,6 @@ import "../controls"
 CardColumns {
     id: root
 
-
     readonly property bool _hasBrightnessChoice: Brightness.devices.length > 1
         || ShellSettings.brightnessDevice.length > 0
     readonly property bool _hasMultiScreen: Quickshell.screens.length > 1
@@ -61,101 +60,76 @@ CardColumns {
     SettingsCard {
         title: "Displays"
         CollapsibleSection {
-            expanded: root._hasBrightnessChoice
-            SelectRow {
-                key: "brightnessDevice"
-                label: "Brightness display"
-                fallbackLabel: ShellSettings.brightnessDevice + " (unavailable)"
-                model: Brightness.deviceChoices
-            }
-        }
-
-        CollapsibleSection {
             expanded: root._hasOverlayChoice
+            Repeater {
+                model: root._hasMultiScreen ? Quickshell.screens : []
+                delegate: ToggleRow {
+                    required property var modelData
+                    searchKey: "barDisabledMonitors"
+                    label: "Bar on " + Monitors.label(modelData).replace(/^Built-in/, "built-in")
+                    checked: Monitors.barEnabled(modelData)
+                    // turning off the last one is refused, and a switch that springs back with no reason reads as a broken toggle
+                    blocked: checked && Monitors.liveBarCount <= 1
+                    dependsNote: "One display has to keep a bar"
+                    onToggled: nextChecked => Monitors.setBarEnabled(
+                        modelData.name, nextChecked)
+                }
+            }
             SelectRow {
                 key: "overlayMonitor"
-                label: "Overlay display"
-                description: "Where popups and the OSD appear"
+                label: "Show popups on"
+                description: "Notifications, the volume display and menus you open with a key"
                 onChosen: value => Monitors.selectOverlay(String(value))
                 fallbackLabel: ShellSettings.overlayMonitor.length > 0
-                    ? ShellSettings.overlayMonitor + " (unavailable)" : "Follow focus"
+                    ? ShellSettings.overlayMonitor + " (unavailable)" : "The display in use"
                 model: {
-                    const choices = [{ value: "", label: "Follow focus" }]
+                    const choices = [{ value: "", label: "The display in use" }]
                     const screens = Quickshell.screens || []
                     for (let i = 0; i < screens.length; i++)
                         choices.push({ value: screens[i].name, label: Monitors.label(screens[i], screens) })
                     return choices
                 }
             }
-
-            Repeater {
-                model: root._hasMultiScreen ? Quickshell.screens : []
-                delegate: ToggleRow {
-                    required property var modelData
-                    label: "Bar on " + Monitors.label(modelData).replace(/^Built-in/, "built-in")
-                    checked: Monitors.barEnabled(modelData)
-                    // turning off the last one is refused, and a switch that springs back with no reason reads as a broken toggle
-                    blocked: checked && Monitors.liveBarCount <= 1
-                    dependsNote: "Keeps the menu reachable"
-                    onToggled: nextChecked => Monitors.setBarEnabled(
-                        modelData.name, nextChecked)
-                }
-            }
         }
 
         ToggleRow {
             label: "External brightness"
+            description: "Also changes the brightness of external monitors that support DDC/CI"
             key: "ddcBrightnessEnabled"
             available: DisplayBrightness.supported
-            dependsNote: SystemTools.preview ? "Not in the preview" : !SystemTools.ready ? "Checking" : "Needs ddcutil and timeout"
+            dependsNote: SystemTools.preview ? "Not in the preview" : !SystemTools.ready ? "Checking" : "Install ddcutil first"
         }
-        HintText {
-            flush: true
-            visible: ShellSettings.ddcBrightnessEnabled && text.length > 0
-            text: DisplayBrightness.scanning ? "Checking external displays…"
-                : DisplayBrightness.lastError.length > 0 ? DisplayBrightness.lastError
-                : DisplayBrightness.displays.length === 0 ? "No DDC/CI display found. Check its DDC/CI option and I2C access."
-                : ""
-        }
-        Repeater {
-            // without the scanned level, so the rescan a switch starts keeps its row (and its focus)
-            model: ShellSettings.ddcBrightnessEnabled
-                ? DisplayBrightness.displays.map(d => ({ key: d.key, label: d.label })) : []
-            ToggleRow {
-                required property var modelData
-                label: "Control " + modelData.label
-                checked: !DisplayBrightness.disabled(modelData.key)
-                onToggled: nextChecked => DisplayBrightness.setEnabled(modelData.key, nextChecked)
+        CollapsibleSection {
+            expanded: ShellSettings.ddcBrightnessEnabled
+            HintText {
+                visible: text.length > 0
+                text: DisplayBrightness.scanning ? "Checking external displays…"
+                    : DisplayBrightness.lastError.length > 0 ? DisplayBrightness.lastError
+                    : DisplayBrightness.displays.length === 0 ? "No DDC/CI display found. Check its DDC/CI option and I2C access."
+                    : ""
+            }
+            Repeater {
+                // without the scanned level, so the rescan a switch starts keeps its row (and its focus)
+                model: ShellSettings.ddcBrightnessEnabled
+                    ? DisplayBrightness.displays.map(d => ({ key: d.key, label: d.label })) : []
+                ToggleRow {
+                    required property var modelData
+                    searchKey: "ddcDisabledDisplays"
+                    label: "Control " + modelData.label
+                    checked: !DisplayBrightness.disabled(modelData.key)
+                    onToggled: nextChecked => DisplayBrightness.setEnabled(modelData.key, nextChecked)
+                }
             }
         }
-    }
 
-    CollapsibleSection {
-        column: 1
-        expanded: KeyboardBrightness.devices.length > 1
-        SettingsCard {
-            title: "Keyboard lighting"
+        CollapsibleSection {
+            expanded: root._hasBrightnessChoice
             SelectRow {
-                label: "Keyboard light"
-                description: "Applies to this session"
-                model: KeyboardBrightness.choices
-                currentValue: KeyboardBrightness.key
-                onChosen: value => KeyboardBrightness.preferredKey = String(value)
-            }
-        }
-    }
-
-    CollapsibleSection {
-        column: 1
-        expanded: Bluetooth.adapterCount > 1
-        SettingsCard {
-            title: "Bluetooth"
-            SelectRow {
-                label: "Controller"
-                description: "Applies to this session"
-                model: Bluetooth.adapterChoices
-                currentValue: Bluetooth.adapterChoice
-                onChosen: value => Bluetooth.selectAdapter(String(value))
+                key: "brightnessDevice"
+                label: "Brightness display"
+                description: "The built-in screen light that the slider and the keys change"
+                fallbackLabel: ShellSettings.brightnessDevice + " (unavailable)"
+                model: Brightness.deviceChoices
             }
         }
     }
@@ -165,6 +139,7 @@ CardColumns {
         SelectRow {
             key: "lockProvider"
             label: "Screen lock"
+            description: "The program that locks your screen"
             model: root._lockChoices
         }
         CollapsibleSection {
@@ -174,13 +149,11 @@ CardColumns {
         // one hint at a time, and none while the tools are still being looked for: with no locker the readiness line
         // only repeated the one below
         HintText {
-            flush: true
             visible: text.length > 0
             text: Session.lastError.length > 0 ? Session.lastError
                 : Session.canLockSleep || !SystemTools.ready || Settings.lockCommand.length === 0 ? "" : Session.readiness
         }
         HintText {
-            flush: true
             visible: SystemTools.ready && ShellSettings.lockProvider !== "custom"
                 && Settings.lockCommand.length === 0
             text: ShellSettings.lockProvider === "auto"
@@ -190,10 +163,10 @@ CardColumns {
         SelectRow {
             key: "nightLightProvider"
             label: "Night Light"
+            description: "The program that warms the screen's colors; turn it on in Quick actions"
             model: root._nightLightChoices
         }
         HintText {
-            flush: true
             visible: SystemTools.ready && Settings.nightLightTool.length === 0
             text: ShellSettings.nightLightProvider !== "auto"
                 ? "The chosen program is unavailable. Choose Automatic or install a compatible program."
@@ -211,19 +184,20 @@ CardColumns {
                 : PolkitPrompt.registered ? "Silere"
                 : PolkitPrompt.unavailable ? "Off" : "Another program"
             status: !PolkitPrompt.looked ? ""
-                : PolkitPrompt.otherAgent.length > 0 ? "Your session starts it, so it keeps them"
-                : PolkitPrompt.registered ? "Its own dialog, as no other agent runs"
+                : PolkitPrompt.otherAgent.length > 0 ? "Your desktop starts this program, and it asks for passwords"
+                : PolkitPrompt.registered ? "Silere asks, because no other program does"
                 : PolkitPrompt.unavailable ? "This Quickshell was built without polkit"
-                : "Another agent took them first"
+                : "Another program was first"
         }
     }
 
     CollapsibleSection {
-        column: 1
         expanded: _defaults.shown.length > 0
         SettingsCard {
-            title: "Default apps"
             id: _defaults
+            title: "Default apps"
+            // the desktop's own list, not one of Silere's
+            summary: "Used by every app, not only Silere"
             // a kind only one app opens leaves nothing to choose
             readonly property var shown: DefaultApps.kinds.filter(kind => DefaultApps.choicesFor(kind).length > 1).map(kind => kind.id)
             Repeater {
@@ -239,9 +213,36 @@ CardColumns {
                 }
             }
             HintText {
-                flush: true
                 visible: DefaultApps.failedKind.length > 0
                 text: "That choice did not stick. Check that ~/.config/mimeapps.list can be written."
+            }
+        }
+    }
+
+    CollapsibleSection {
+        expanded: KeyboardBrightness.devices.length > 1
+        SettingsCard {
+            title: "Keyboard lighting"
+            SelectRow {
+                label: "Keyboard light"
+                description: "The light that Silere changes, until Silere restarts"
+                model: KeyboardBrightness.choices
+                currentValue: KeyboardBrightness.key
+                onChosen: value => KeyboardBrightness.preferredKey = String(value)
+            }
+        }
+    }
+
+    CollapsibleSection {
+        expanded: Bluetooth.adapterCount > 1
+        SettingsCard {
+            title: "Bluetooth"
+            SelectRow {
+                label: "Controller"
+                description: "The Bluetooth adapter to use, until Silere restarts"
+                model: Bluetooth.adapterChoices
+                currentValue: Bluetooth.adapterChoice
+                onChosen: value => Bluetooth.selectAdapter(String(value))
             }
         }
     }

@@ -13,15 +13,15 @@ CardColumns {
 
     SettingsCard {
         title: "History"
-        column: 1
         ToggleRow {
             label: "Keep after restart"
-            description: "Off also clears text saved earlier"
+            description: "When off, a restart clears it, and entries from before are deleted now"
             key: "notifHistoryPersistent"
         }
         SliderRow {
             id: _historyLimit
             label: "History limit"
+            description: "How many to keep; a lower number deletes the oldest at once"
             displayValue: Math.round(_historyLimit.shownValue)
             key: "notifHistoryLimit"
             step: 5
@@ -32,6 +32,7 @@ CardColumns {
             id: _keepFor
             key: "notifHistoryDays"
             label: "Keep history for"
+            description: "A shorter time deletes older ones at once"
             fallbackLabel: ShellSettings.notifHistoryDays === 0 ? "Until cleared"
                 : ShellSettings.notifHistoryDays + " days"
             model: [
@@ -41,22 +42,17 @@ CardColumns {
                 { value: 30, label: "1 month" }
             ]
         }
-        HintText {
-            flush: true
-            text: "A shorter time deletes older history now."
-        }
     }
 
     SettingsCard {
         title: "App rules"
-        column: 1
         ControlRow {
             visible: _ruleRows.count === 0
             searchKey: "notifMutedApps"
             // with no rule at all, a search for either kind lands here
             readonly property string key: "notifPriorityApps"
             title: "No app rules"
-            status: "Pick an app in the Notifications tab"
+            status: "Open the menu, choose Notifications, then an app, to mute it or always show it"
             passive: true
         }
         // switching one off gives the app back the settings above, and the row leaves with it
@@ -70,7 +66,8 @@ CardColumns {
                 readonly property bool _muted: modelData.rule === "muted"
                 searchKey: _muted ? "notifMutedApps" : "notifPriorityApps"
                 label: Notifications.appLabel(modelData.name)
-                description: _muted ? "Muted" : "Always shown"
+                description: _muted ? "Muted: only in history. Switch off to remove the rule"
+                    : "Always shown, even in Do Not Disturb. Switch off to remove the rule"
                 checked: true
                 Accessible.name: (_muted ? "Mute popups from " : "Always show popups from ") + label
                 onToggled: {

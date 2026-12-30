@@ -106,7 +106,6 @@ CardColumns {
         function onApplyingChanged() { if (ShellUpdate.applying) root._disarmInstall() }
     }
 
-
     SettingsCard {
         title: "Silere Shell"
         UpdateStatusCard {
@@ -168,17 +167,17 @@ CardColumns {
             visible: ShellUpdate.packaged
             glyph: ShellUpdate.plainCopy ? "󰀦" : "󰄬"
             title: "Silere Shell"
-            status: ShellUpdate.plainCopy ? "Not a Git checkout" : "Package-managed install"
+            status: ShellUpdate.plainCopy ? "This copy cannot update itself" : "Package-managed install"
             valueText: ShellUpdate.versionLabel
             statusColor: ShellUpdate.plainCopy ? Theme.warning : Theme.success
             passive: true
         }
         ControlRow {
-            visible: ShellUpdate.packaged
+            visible: ShellUpdate.packaged && !ShellUpdate.plainCopy
             glyph: "󰏗"
             title: "Managed by"
             status: "Built-in self-update is disabled"
-            valueText: ShellUpdate.plainCopy ? "nothing" : ShellUpdate.packageManagerLabel
+            valueText: ShellUpdate.packageManagerLabel
             passive: true
         }
         HintText {
@@ -208,16 +207,16 @@ CardColumns {
                 readonly property bool shown: !root._showPending && ShellUpdate.installedLead.length > 0
                 visible: shown
                 width: parent.width
-                height: shown ? Metrics.snap4Up(_lead.implicitHeight + 12) : 0
+                height: shown ? Metrics.snap4Up(_lead.implicitHeight + 24) : 0
                 ShellText {
                     id: _lead
-                    x: 14 + Metrics.glyphSlotWidth + 10
-                    y: 4
-                    width: parent.width - x - 12
+                    x: Metrics.amplePad + Metrics.glyphSlotWidth + 10
+                    y: 12
+                    width: parent.width - x - Metrics.amplePad
                     text: ShellUpdate.installedLead
                     wrapMode: Text.Wrap
                     color: Theme.withAlpha(Theme.text, 0.80)
-                    font.pixelSize: Settings.fontLabel
+                    font.pixelSize: Settings.fontAmpleControl
                 }
             }
             EntryList {
@@ -232,7 +231,7 @@ CardColumns {
         ControlRow {
             glyph: "󰜘"
             title: "Technical details"
-            status: "Commits in this release"
+            status: "Every change in this release"
             valueText: ShellUpdate.pendingCommits.length < ShellUpdate.count
                 ? ShellUpdate.pendingCommits.length + " of " + ShellUpdate.count
                 : String(ShellUpdate.count)
@@ -256,7 +255,8 @@ CardColumns {
             glyph: "󰄉"
             visible: !ShellUpdate.packaged
             title: "Recent changes"
-            status: ShellUpdate.recentBusy ? "Reading history" : ShellUpdate.recentError
+            status: ShellUpdate.recentBusy ? "Reading history"
+                : ShellUpdate.recentError || "The newest changes in the copy you run"
             statusColor: ShellUpdate.recentError.length > 0 ? Theme.warning : "transparent"
             valueText: ShellUpdate.recentReady
                 ? String(ShellUpdate.recentCommits.length) : ""
@@ -279,11 +279,13 @@ CardColumns {
             visible: !ShellUpdate.packaged
             glyph: "󰥔"; label: "Daily shell update check"
             description: ShellUpdate.timerError.length > 0
-                ? ShellUpdate.timerError : ShellUpdate.nextCheckText
+                ? ShellUpdate.timerError
+                : ShellUpdate.development ? ""
+                : ShellUpdate.nextCheckText || "Looks for a new version once a day; it never installs by itself"
             checked: ShellUpdate.timerEnabled
             blocked: ShellUpdate.development || ShellUpdate.timerBusy
             available: ShellUpdate.timerSupported && !ShellUpdate.development
-            dependsNote: ShellUpdate.development ? "Git managed"
+            dependsNote: ShellUpdate.development ? "You update this copy with git"
                 : ShellUpdate.timerBusy ? "Working"
                 : (!SystemTools.ready ? "Checking" : "No systemd")
             onToggled: nextChecked => ShellUpdate.setTimerEnabled(nextChecked)
@@ -292,10 +294,6 @@ CardColumns {
 
     SettingsCard {
         title: "System packages"
-        PackageRows {
-            expanded: ShellSettings.updatesWidget
-            animationActive: root.animationActive
-        }
         ControlRow {
             visible: Updates.restartNeeded
             glyph: "󰑐"
@@ -305,15 +303,21 @@ CardColumns {
         }
         ToggleRow {
             glyph: "󰚰"; label: "Track package updates"
+            description: "Checks for updates to your system's packages and counts them on the bar"
             key: "updatesWidget"
             available: !SystemTools.ready || Updates.supported
-            dependsNote: Updates.canConfigureAur ? "Include AUR packages below" : "No supported checker"
+            dependsNote: Updates.canConfigureAur ? "Turn on Include AUR packages first" : "No supported package manager found"
+        }
+        PackageRows {
+            expanded: ShellSettings.updatesWidget
+            animationActive: root.animationActive
         }
         // under tracking like any dependent row, except where it is the switch that makes tracking possible
         CollapsibleSection {
             expanded: Updates.canConfigureAur && (ShellSettings.updatesWidget || Updates.aurOnly)
             ToggleRow {
                 glyph: "󰮯"; label: "Include AUR packages"
+                description: "Also counts packages from the AUR, checked with paru or yay"
                 key: "updatesIncludeAur"
             }
         }

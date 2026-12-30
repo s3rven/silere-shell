@@ -23,6 +23,8 @@ Column {
     readonly property bool _canEdit: root.enabled && root.visible
         && root.editingEnabled
     readonly property string validationMessage: root.validationFor(root.draft)
+    // a settings page's own editor: the hint in here takes the page's larger type with it
+    readonly property bool ample: true
 
     width: parent ? parent.width : 0
 
@@ -59,23 +61,23 @@ Column {
 
     Item {
         width: parent.width
-        height: Math.max(Metrics.rowHeightFor(32), _label.implicitHeight + 12)
+        height: Math.max(Metrics.rowHeightFor(40), Metrics.snap4Up(_label.implicitHeight + 12))
         ShellText {
             id: _label
-            x: 14
+            x: Metrics.amplePad
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, parent.width - x - 14)
+            width: Math.max(0, parent.width - x * 2)
             text: root.label
             color: Theme.text
-            font.pixelSize: Settings.fontSize
+            font.pixelSize: Settings.fontAmple
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         }
     }
 
     Rectangle {
         id: _field
-        x: 14
-        width: Math.max(0, parent.width - 28)
+        x: Metrics.amplePad
+        width: Math.max(0, parent.width - x * 2)
         height: 4 * Math.ceil(Math.max(Metrics.rowHeightFor(36), _input.implicitHeight + 20) / 4)
         radius: Theme.radiusField
         color: Theme.menuControl
@@ -93,6 +95,7 @@ Column {
             anchors.fill: parent
             anchors.margins: 10
             enabled: root._canEdit
+            font.pixelSize: Settings.fontAmpleControl
             text: root.draft
             onTextEdited: root.draft = text
             onAccepted: root.save()
@@ -109,6 +112,7 @@ Column {
         }
     }
 
+    Item { width: 1; height: 8 }
     HintText {
         text: root.validationMessage.length > 0 ? root.validationMessage
             : root.dirty ? "Unsaved changes"
@@ -119,10 +123,10 @@ Column {
 
     Item {
         width: parent.width
-        height: Metrics.rowHeightFor(40)
+        height: Metrics.rowHeightFor(44)
         Row {
             anchors.right: parent.right
-            anchors.rightMargin: 12
+            anchors.rightMargin: Metrics.amplePad
             spacing: 8
             // each goes disabled once nothing is unsaved, which drops a keyboard focus: it goes back to the field
             ActionButton {
