@@ -154,7 +154,8 @@ Item {
             labels: _railLabels
             glidingSelection: true
             railW: rail.menu.railCollapsedW
-            glyph: "󰋜"
+            glyph: "󰚡"
+            activeGlyph: "󰋜"
             label: "Home"
             labelPillEnabled: rail.labelsShown
             active: rail.menu.activeTab === MenuState.homeTab
@@ -223,7 +224,7 @@ Item {
             labels: _railLabels
             glidingSelection: true
             railW: rail.menu.railCollapsedW
-            glyph: "󰒓"
+            glyph: "󰢻"
             label: "Settings"
             labelPillEnabled: rail.labelsShown
             onTapped: rail.menu.switchTab(MenuState.settingsTab)

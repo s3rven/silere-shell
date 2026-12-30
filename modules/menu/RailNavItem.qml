@@ -6,7 +6,10 @@ import "../common"
 Item {
     id: root
 
+    // an outline, and the filled one of it for the tab that is open
     property string glyph: ""
+    property string activeGlyph: root.glyph
+    readonly property string _drawn: root.active ? root.activeGlyph : root.glyph
     property string label: ""
     property bool active: false
     // the strip draws one shared selection that glides between items
@@ -85,7 +88,7 @@ Item {
         id: _ink
         font.family: Settings.font
         font.pixelSize: Settings.iconSize + 2
-        text: root.glyph
+        text: root._drawn
     }
 
     Rectangle {
@@ -121,7 +124,7 @@ Item {
         x: Math.round(parent.width / 2
             - (_ink.tightBoundingRect.x + _ink.tightBoundingRect.width / 2))
         y: Math.round((parent.height - _iconText.height) / 2)
-        text: root.glyph
+        text: root._drawn
         color: root.active
             ? Theme.mix(root._ink, Theme.text, 0.10)
             : Theme.withAlpha(Theme.mix(Theme.subtext, root._ink, _hover.hovered ? 0.24 : 0),

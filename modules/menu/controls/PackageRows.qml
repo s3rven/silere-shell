@@ -20,7 +20,7 @@ CollapsibleSection {
     UpdateStatusCard {
         animationActive: root.animationActive
         glyph: Updates.isChecking ? "󰓦"
-            : Updates.lastFailed || Updates.upgradeError.length > 0 ? "󰀦" : Updates.icon
+            : Updates.lastFailed || Updates.upgradeError.length > 0 ? "󰀪" : Updates.icon
         title: "Packages"
         status: Updates.statusText
         meta: Updates.managerLabel

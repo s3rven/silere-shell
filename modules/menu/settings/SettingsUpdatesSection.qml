@@ -113,7 +113,7 @@ CardColumns {
             animationActive: root.animationActive
             glyph: ShellUpdate.checking || ShellUpdate.applying ? "󰓦"
                 : ShellUpdate.checkError.length > 0 || ShellUpdate.lastApplyError.length > 0
-                    || ShellUpdate.statusReadError.length > 0 ? "󰀦"
+                    || ShellUpdate.statusReadError.length > 0 ? "󰀪"
                 : ShellUpdate.development ? "󰊢"
                 : ShellUpdate.pending ? "󰚰"
                 : !ShellUpdate.statusReady || ShellUpdate.neverChecked || ShellUpdate.checkStale
@@ -165,7 +165,7 @@ CardColumns {
 
         ControlRow {
             visible: ShellUpdate.packaged
-            glyph: ShellUpdate.plainCopy ? "󰀦" : "󰄬"
+            glyph: ShellUpdate.plainCopy ? "󰀪" : "󰄬"
             title: "Silere Shell"
             status: ShellUpdate.plainCopy ? "This copy cannot update itself" : "Package-managed install"
             valueText: ShellUpdate.versionLabel
@@ -189,7 +189,7 @@ CardColumns {
         }
 
         ControlRow {
-            glyph: "󰋼"
+            glyph: "󰋽"
             title: "Release notes"
             status: root._showPending ? ShellUpdate.targetLabel : ShellUpdate.installedNotesTag + ", installed"
             valueText: String(root._notes.length)

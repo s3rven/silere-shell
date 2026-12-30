@@ -507,7 +507,7 @@ PageShell {
                     anchors.leftMargin: 10
                     anchors.top: parent.top
                     anchors.topMargin: 8
-                    text: "󰀦"
+                    text: "󰀪"
                     color: Theme.warning
                     font.pixelSize: Settings.fontCaption
                 }

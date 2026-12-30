@@ -79,12 +79,12 @@ CardColumns {
 
         // wallpaper theming degrades instead of hiding, so it reads as working while the palette silently stays bundled — both causes need naming
         if (!SystemTools.hasMatugen)
-            add(optional, "󰉦", "Wallpaper theming",
+            add(optional, "󰸌", "Wallpaper theming",
                 MatugenTheme.usingFallback ? "Wallpaper colors are unavailable"
                     : "Last palette stays; sync stops",
                 "matugen", true)
         else if (MatugenTheme.loadState === "unreadable")
-            add(attention, "󰉦", "Wallpaper palette unreadable",
+            add(attention, "󰸌", "Wallpaper palette unreadable",
                 MatugenTheme.paletteStale ? "Showing the last colors that loaded" : "Showing built-in colors",
                 "", false,
                 "", Theme.warning)
@@ -94,9 +94,9 @@ CardColumns {
             // so until Wallpaper colours are chosen it is an add-on, not a fault
             const used = !ShellSettings.neutralTheme || ShellSettings.neutralAccentAuto
             if (!used && SystemTools.matugenRepairState.length === 0)
-                add(optional, "󰉦", "Wallpaper palette", MatugenTheme.loadState === "invalid"
+                add(optional, "󰸌", "Wallpaper palette", MatugenTheme.loadState === "invalid"
                     ? "Has missing colors; Wallpaper colors need it" : "Not written yet; Wallpaper colors need it", "", true)
-            else add(repaired ? optional : attention, "󰉦", "Wallpaper palette",
+            else add(repaired ? optional : attention, "󰸌", "Wallpaper palette",
                 SystemTools.matugenRepairState === "working" ? "Rewiring Matugen…"
                     : SystemTools.matugenRepairState === "done" ? "Rewired. Run your wallpaper or Matugen command."
                     : SystemTools.matugenRepairState === "failed" ? "Could not rewire"
@@ -228,7 +228,7 @@ CardColumns {
         title: "Health"
         UpdateStatusCard {
             glyph: root._healthBusy ? "󰑐"
-                : SystemTools.probeFailed ? "󰀦"
+                : SystemTools.probeFailed ? "󰀪"
                 : root._attentionCount > 0 ? "󰀪" : "󰄬"
             title: "Health check"
             status: root._healthStatus
