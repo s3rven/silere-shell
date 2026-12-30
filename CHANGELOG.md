@@ -13,6 +13,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- On Now Playing the cover casts a soft light of its own colors.
 - Settings search shows what each setting is set to and keeps your words while you look at a result. Searching for sleep,
   shut down or sound output takes you to where it is.
 - On Hyprland, a key can open the calendar or Quick Actions, switch Do Not Disturb or hide the bar at once, without
@@ -72,6 +73,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- The visualizer uses up to two thirds less processor time, and the playing wave and sliding titles cost less to draw.
 - In Settings, Do Not Disturb holds quiet hours, fullscreen, calls and screen sharing together, battery and heat warnings are
   plain switches, Overview starts with what needs attention, and What clicks do lists only what works on your setup.
 - Clicking another bar widget moves the open dropdown there, and dropdowns no longer cover the widget you clicked.
