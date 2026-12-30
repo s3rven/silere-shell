@@ -295,7 +295,6 @@ Item {
                 }
             }
 
-            // the value slot is measured for "100%", so the app name cannot live there
             Repeater {
                 model: ScriptModel { values: root._shownTab === "apps" ? Audio.playbackStreams : [] }
                 delegate: Column {
@@ -309,23 +308,13 @@ Item {
 
                     width: _options.width
 
-                    ShellText {
-                        x: 14
-                        width: Math.max(1, parent.width - 28)
-                        topPadding: 6
-                        // an app sent to another output says so without unfolding its list
-                        text: _app.sink && _app.sink !== Audio.sink ? _app.label + " · " + Audio.sinkLabel(_app.sink) : _app.label
-                        elide: Text.ElideRight
-                        // the app is what the row is for; it should not be the faintest thing in it
-                        color: Theme.withAlpha(Theme.text, 0.88)
-                        font.pixelSize: Settings.fontLabel
-                    }
-
                     QuickSlider {
                         id: _appSlider
                         width: _app.width
                         glyph: _app.ctl.muted ? "󰝟" : "󰝚"
                         glyphSource: _app.ctl.muted ? "" : _app.icon
+                        // an app sent to another output says so without unfolding its list
+                        label: _app.sink && _app.sink !== Audio.sink ? _app.label + " · " + Audio.sinkLabel(_app.sink) : _app.label
                         accessibleName: _app.label
                         wheelKey: "appvolume"
                         interactionKey: _app.ctl.node ? String(_app.ctl.node.id) : ""

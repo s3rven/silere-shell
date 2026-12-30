@@ -17,6 +17,7 @@ ArmConfirm      1.0 ArmConfirm.qml
 ChoiceChipRow   1.0 ChoiceChipRow.qml
 ControlRow      1.0 ControlRow.qml
 InlineOptionRow 1.0 InlineOptionRow.qml
+LevelBar        1.0 LevelBar.qml
 QuickSlider     1.0 QuickSlider.qml
 SelectRow       1.0 SelectRow.qml
 SliderRow       1.0 SliderRow.qml
@@ -44,4 +45,5 @@ internal AccentSwatch AccentSwatch.qml
 internal HiddenNetworkRow HiddenNetworkRow.qml
 internal MenuRow MenuRow.qml
 internal RowDividers RowDividers.qml
+internal SliderCore SliderCore.qml
 internal SliderHandle SliderHandle.qml

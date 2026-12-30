@@ -269,6 +269,8 @@ ShellRoot {
         }
     }
     Component { id: knobSwitchFactory; ToggleSwitch {} }
+    Component { id: springGlideFactory; SpringGlide { target: 0 } }
+    Component { id: levelBarFactory; LevelBar { width: 200; height: 40; label: "Probe level"; valueText: "40%"; glyph: "󰕾"; glyphClickable: true; value: 0.4 } }
     Component { id: foldDisclosureFactory; Item { property real h: 0; property alias disclosure: _foldDisclosure; Disclosure on h { id: _foldDisclosure } } }
     Component { id: sliderRowFactory; SliderRow { width: 320; label: "Probe slider"; glyph: "󰕰" } }
     Component {
@@ -5453,6 +5455,153 @@ ShellRoot {
         device.destroy()
     }
 
+    // the parts a hand moves: the number is true at once, the handle is under the pointer, and every spring comes to rest
+    function _settleSpring(glide): real {
+        let spent = 0
+        while (glide.running && spent < 2) { glide._advance(1 / 240); spent += 1 / 240 }
+        return spent
+    }
+    function _springsOf(item): var {
+        return Array.prototype.filter.call(item.resources, r => r && r._advance !== undefined && r.displace !== undefined)
+    }
+    function _checkHandledLevels(): void {
+        const reduceWas = ShellSettings.reduceMotion
+        ShellSettings.reduceMotion = false
+        try {
+            const near = (a, b) => Math.abs(a - b) < 0.001
+            const times = [Motion.springTravel, Motion.springLead, Motion.springTrail, Motion.springRecoil].map(law => {
+                const glide = springGlideFactory.createObject(root, { spring: law.spring, damping: law.damping, precision: 0.25 })
+                glide.displace(12, 0)
+                const started = glide.running && near(glide.value, 12)
+                let low = 12, spent = 0
+                while (glide.running && spent < 2) { glide._advance(1 / 240); spent += 1 / 240; low = Math.min(low, glide.value) }
+                const out = { ok: started && glide.value === 0, spent: spent, low: low }
+                glide.destroy()
+                return out
+            })
+            root._check(times.every(t => t.ok && t.spent > 0.05 && t.spent < 0.4),
+                "a displaced spring comes back to its target and stops inside 0.4 s")
+            root._check(times[0].low > -0.01, "the spring that carries a value never passes it")
+
+            const track = sliderTrackFactory.createObject(root, { width: 204, height: 20, value: 0.25 })
+            track.changed.connect(value => track.value = value)
+            const slip = root._springsOf(track)[0]
+            const placeOf = v => 2 + 200 * v
+            track.value = 0.75
+            const numberFirst = track.shownValue === 0.75 && near(track.at, placeOf(0.25)) && slip.running
+            root._settleSpring(slip)
+            root._check(numberFirst && near(track.at, placeOf(0.75)),
+                "a level changed from elsewhere shows its number at once while the handle travels there")
+            track.width = 304
+            const resized = near(track.at, 2 + 300 * 0.75) && !slip.running
+            track.width = 204
+            track.value = 0.753
+            root._check(resized && !slip.running && near(track.at, placeOf(0.753)),
+                "a resized track, or a change under two pixels, moves the handle with no spring")
+            track.value = 0.75
+
+            track._press(placeOf(0.75) + 4)
+            const followed = [110, 111, 140.4, 60].every(x => {
+                track._drag(x)
+                return near(track.at, x - 4) && near(track.shownValue, Math.round((x - 6) / 200 / 0.05) * 0.05)
+            })
+            root._check(followed, "a dragged handle is exactly under the hand while the number keeps to its steps")
+            const pulls = [212, 222, 232, 400].map(x => { track._drag(x); return track.trackEnd - 204 })
+            const held = track.shownValue === 1 && pulls[0] > 0 && pulls[1] - pulls[0] > pulls[2] - pulls[1] && pulls[3] < 12
+            track._release()
+            const letGo = root._springsOf(track)[1]
+            root._check(held && letGo.running && root._settleSpring(letGo) < 0.4 && track.trackEnd === 204,
+                "a track pulled past its end gives less for every pixel more, holds 100%, and springs back when let go")
+            let asked = 0
+            track.changed.connect(() => asked++)
+            track.nudge(1, 1)
+            const pushed = letGo.running
+            root._settleSpring(letGo)
+            track.nudge(1, 1)
+            root._check(pushed && !letGo.running && asked === 0,
+                "a step at the end of a track is felt once and asks for nothing")
+
+            track.detent = 0.62
+            track._press(placeOf(0.4))
+            track._drag(placeOf(0.62) + 5)
+            const caught = track.shownValue === 0.62
+            track._drag(placeOf(0.62) + 9)
+            root._check(caught && near(track.shownValue, 0.65), "a drag catches at a slider's marked value and leaves it easily")
+            track._release()
+
+            ShellSettings.reduceMotion = true
+            track.value = 0.1
+            track._press(placeOf(0.6))
+            track._drag(400)
+            root._check(!slip.running && track.trackEnd === 204 && near(track.at, placeOf(1)),
+                "reduce motion leaves a slider with no spring and no give")
+            track._release()
+            ShellSettings.reduceMotion = false
+            track.destroy()
+
+            const bar = levelBarFactory.createObject(barFixtureHost)
+            let moves = 0, taps = 0
+            bar.changed.connect(value => { moves++; bar.value = value })
+            bar.glyphClicked.connect(() => taps++)
+            bar._press(16)
+            bar._release()
+            const tapped = taps === 1 && moves === 0
+            bar._press(16)
+            bar._drag(56)
+            bar._release()
+            root._check(tapped && taps === 1 && near(bar.value, 0.6),
+                "a click on a level bar's glyph is the glyph's, and a drag begun there moves the level from where it is")
+            const words = []
+            root._findTrayNode(bar, item => { if (item.text === "Probe level") words.push(item.parent.parent); return false })
+            root._check(words.length === 2 && near(words[0].width + words[1].width, 200) && !Qt.colorEqual(words[0].ink, words[1].ink)
+                    && words.every(side => Theme.contrastRatio(side.ink, Theme.mix(Theme.menuControlSolid, side.fill, side.fill.a)) >= 4.5),
+                "a level bar's words are inked for the fill and for the track, and the two meet at the level")
+            bar.destroy()
+        } finally {
+            ShellSettings.reduceMotion = reduceWas
+        }
+    }
+    function _checkSwitchKnob(): void {
+        const reduceWas = ShellSettings.reduceMotion
+        ShellSettings.reduceMotion = false
+        try {
+            const row = toggleRowFactory.createObject(barFixtureHost, { checked: false })
+            row.toggled.connect(next => row.checked = next)
+            const sw = root._findTrayNode(row, item => item.armFlipAnimation !== undefined)
+            const knob = root._findTrayNode(sw, item => item._across !== undefined)
+            const springs = root._springsOf(sw)
+            const off = { x: knob.x, width: knob.width, height: knob.height }
+            row.Accessible.pressAction()
+            const waits = row.checked && springs.every(s => s.running) && Math.abs(knob.x - off.x) < 1
+            let widest = 0
+            for (let i = 0; i < 480 && springs.some(s => s.running); i++) {
+                springs.forEach(s => { if (s.running) s._advance(1 / 240) })
+                widest = Math.max(widest, knob.width)
+            }
+            root._check(waits && widest > knob.width + 3 && !springs.some(s => s.running)
+                    && Math.abs(knob.x + knob.width - 33) < 0.5,
+                "a flipped switch's knob stretches on its way and settles at the other side")
+            root._check(knob.width > off.width && knob.height > off.height,
+                "a switch that is on has a larger knob than one that is off")
+            sw._dragged = 0.2
+            const under = !sw._lit && knob.x < 16
+            sw._dragged = NaN
+            sw._flip()
+            const flipped = !row.checked
+            row.available = false
+            sw._flip()
+            root._check(under && flipped && !row.checked, "a dragged switch asks its row, and a row that cannot be used stays as it is")
+            sw._expected = false
+            row.available = true
+            springs.forEach(s => root._settleSpring(s))
+            row.checked = true
+            root._check(!springs.some(s => s.running) && Math.abs(knob.x + knob.width - 33) < 0.5,
+                "a switch that changes with its page, not by hand, does not replay the slide")
+            row.destroy()
+        } finally {
+            ShellSettings.reduceMotion = reduceWas
+        }
+    }
     function _checkSmoothGlide(): void {
         const reduceWas = ShellSettings.reduceMotion
         ShellSettings.reduceMotion = false
@@ -6226,6 +6375,8 @@ ShellRoot {
 
     function _checksRailScrollAndMic(): void {
         root._checkSmoothGlide()
+        root._checkHandledLevels()
+        root._checkSwitchKnob()
         root._checkPageLayout()
         root._checkAccessibleControls()
         root._checkNotificationKeyboard()
@@ -6540,26 +6691,6 @@ ShellRoot {
                 && d.enterEasing === Easing.BezierSpline && endSlope(d.enterCurve) < 1,
             "a fold eases into rest both ways, so the rows below never land at full speed")
         host.destroy()
-
-        // the release stretch eases the knob's width while the flip slides it: a destination read off that width
-        // moved every frame, restarted the slide each time, and held the knob still until the stretch had settled
-        const knobReduceWas = ShellSettings.reduceMotion
-        ShellSettings.reduceMotion = true
-        try {
-            const sw = knobSwitchFactory.createObject(root, { checked: true })
-            const knob = root._findTrayNode(sw, it => it._restWidth !== undefined)
-            sw._animateX = true
-            const aimed = knob.x
-            knob.width = knob._restWidth + 3
-            const held = Math.abs(knob.x - aimed) < 0.01
-            sw._animateX = false
-            const pinned = Math.abs(knob.x + knob.width - (aimed + knob._restWidth)) < 0.01
-            root._check(held && pinned,
-                "a toggle's slide aims past the release stretch, while a held knob keeps its outer edge pinned")
-            sw.destroy()
-        } finally {
-            ShellSettings.reduceMotion = knobReduceWas
-        }
     }
 
     function _checksControlFillsAndWidgetCatalog(): void {
@@ -13184,7 +13315,7 @@ ShellRoot {
         track.nudgeStep = 5 / 7200
         track.Accessible.increaseAction()
         root._check(near((track.shownValue - 0.5) * 7200, 5)
-                && near(track._posToVal(track._railInset + track._railWidth * 0.12345), 0.12345),
+                && near(track._posToVal(track.endInset + track._railWidth * 0.12345), 0.12345),
             "continuous playback controls move five seconds on a long track while pointer seeking stays exact")
         track.nudge(-1, 10)
         root._check(near(track.shownValue * 7200, 3555),
@@ -13296,21 +13427,6 @@ ShellRoot {
         root._check(stopsFor(1, 10, 1) === 8 && stopsFor(0, 24, 4) === 5 && stopsFor(50, 105, 5) === 10
                 && stopsFor(0, 1, 0.3) === 3 && stopsFor(0, 1, 0.05) === 0 && stopsFor(0, 1, 0) === 0,
             "a slider marks the inner stops of a short grid and leaves a fine or continuous one plain")
-        // a dimmed track fades as one layer, so its rail does not show through the handle; a live one draws direct
-        const layerOf = slider => Array.prototype.find.call(slider.children, child => child.children
-            && Array.prototype.some.call(child.children, part => part.hoverGrow !== undefined))
-        const layerTrack = sliderTrackFactory.createObject(barFixtureHost, { width: 100, value: 0.4 })
-        const trackBody = layerOf(layerTrack)
-        const liveDirect = trackBody && !trackBody.layer.enabled
-        layerTrack.interactive = false
-        const idleLayered = trackBody && trackBody.layer.enabled
-        layerTrack.showThumb = false
-        const barePlain = trackBody && !trackBody.layer.enabled
-        layerTrack.showThumb = true
-        layerTrack.interactive = true
-        root._check(liveDirect && idleLayered && barePlain && !trackBody.layer.enabled,
-            "a slider that cannot be used is drawn as one layer while it has a handle, and a live one is not")
-        layerTrack.destroy()
         track.destroy()
         const spineScaleWas = ShellSettings.uiScale
         const spineSlider = sliderRowFactory.createObject(barFixtureHost)
@@ -13364,8 +13480,7 @@ ShellRoot {
         deviceSlider.expandable = true
         deviceSlider.glyphClicked.connect(() => glyphActions++)
         deviceSlider.expandToggled.connect(() => expandActions++)
-        const deviceGlyph = deviceSlider.children.find(child =>
-            child.Accessible.name === "Mute probe device")
+        const deviceGlyph = root._findTrayNode(deviceSlider, child => child.Accessible.name === "Mute probe device")
         deviceSlider.visible = false
         if (deviceGlyph) deviceGlyph.Accessible.pressAction()
         deviceSlider._requestExpand()

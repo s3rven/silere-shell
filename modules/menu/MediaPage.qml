@@ -488,7 +488,8 @@ PageShell {
                 interactive: Media.canSeek && Media.lengthKnown
                 showThumb: interactive
                 railHeight: 4
-                thumbWidth: 12; thumbHeight: 12
+                thumbHeight: 20
+                bubbleText: Media.formatElapsed(_seekTrack.shownValue, Media.length)
                 wavy: true
                 waveAmplitude: Media.playing ? 2.5 : 0
                 waveFlowing: Media.playing && root._motionOk && !_seekTrack.previewing
@@ -697,9 +698,8 @@ PageShell {
                 min: 0; max: 1; step: 0
                 nudgeStep: _volCtl.stepPct
                 value: _volume._held
-                railHeight: 4
-                thumbWidth: 12; thumbHeight: 12
-                hitPad: 8
+                muted: _volCtl.muted
+                hitPad: 4
                 opacity: _volume._live ? 1 : Theme.disabledOpacity
                 wheelKey: "playervolume"
                 interactionKey: _volume._app

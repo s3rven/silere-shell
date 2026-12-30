@@ -24,16 +24,18 @@ CollapsibleSection {
         }
     }
 
-    SliderRow {
-        fullWidth: true
+    QuickSlider {
+        readonly property int _levels: Math.max(1, KeyboardBrightness.maximum)
+        width: root.width
         visible: KeyboardBrightness.ready
         glyph: "󰌌"
-        label: "Keyboard light"
-        min: 0; max: KeyboardBrightness.maximum; step: 1
-        value: KeyboardBrightness.currentLevel
-        displayValue: value === 0 ? "Off" : Math.round(100 * value / Math.max(1, max)) + "%"
+        accessibleName: "Keyboard light"
+        wheelKey: "keyboardlight"
         interactionKey: KeyboardBrightness.key
-        onChanged: value => KeyboardBrightness.setLevel(value)
+        step: 1 / _levels
+        value: KeyboardBrightness.currentLevel / _levels
+        valueText: value <= 0 ? "Off" : Math.round(100 * value) + "%"
+        onMoved: value => KeyboardBrightness.setLevel(Math.round(value * _levels))
     }
     HintText {
         visible: KeyboardBrightness.lastError.length > 0
@@ -42,17 +44,18 @@ CollapsibleSection {
     }
     Repeater {
         model: root._displays
-        SliderRow {
+        QuickSlider {
             required property var modelData
-            fullWidth: true
+            width: root.width
             glyph: "󰍹"
-            label: modelData.label + " brightness"
-            min: 1; max: 100; step: 1
-            value: DisplayBrightness.levelFor(modelData.key)
-            displayValue: Math.round(shownValue) + "%"
+            label: modelData.label
+            accessibleName: modelData.label + " brightness"
+            wheelKey: "displaylight"
             interactionKey: modelData.key
+            value: DisplayBrightness.levelFor(modelData.key) / 100
+            valueText: Math.round(shownValue * 100) + "%"
             commitOnRelease: true
-            onChanged: value => DisplayBrightness.setPercent(modelData.key, value)
+            onMoved: value => DisplayBrightness.setPercent(modelData.key, Math.max(1, Math.round(value * 100)))
         }
     }
     HintText {

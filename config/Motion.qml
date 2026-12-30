@@ -46,6 +46,13 @@ Singleton {
     readonly property int bumpRise:   _rm ? 0 : 70
     readonly property int bumpSettle: _rm ? 0 : 140
 
+    // springs in SpringGlide's terms (spring = 0.016 k, damping = 0.032 z sqrt k), all still to the eye inside 0.4 s. A
+    // place never passes its mark, or the control would lie for a moment; a shape may, and only after a hand has moved it
+    readonly property var springTravel: ({ spring: 11.2, damping: 0.85 })   // a handle on its way (k 700, z 1)
+    readonly property var springLead:   ({ spring: 12.8, damping: 0.543 })  // the edge in front (k 800, z 0.6)
+    readonly property var springTrail:  ({ spring: 6.1, damping: 0.499 })   // the edge behind it (k 380, z 0.8)
+    readonly property var springRecoil: ({ spring: 7.0, damping: 0.503 })   // a pulled end let go (k 440, z 0.75)
+
     // shared curves keep surfaces, content and shadows on the same velocity profile. The trailing 1,1 is the bezier end point Qt requires
     readonly property var standard:        [0.2, 0.0, 0.0, 1.0, 1, 1]
     readonly property var standardDecel:   [0.0, 0.0, 0.0, 1.0, 1, 1]

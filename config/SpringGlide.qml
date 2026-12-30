@@ -11,6 +11,9 @@ QtObject {
     property bool gate: true
     property real spring: 4.4
     property real damping: 0.62
+    // the distance it stops within: slots need a fine one; pixels do not, and every frame spent on what nobody sees redraws a window
+    property real precision: 0.005
+    readonly property bool running: _tick.running
 
     property real _velocity: 0
     readonly property bool _moving: root.gate && !ShellSettings.reduceMotion && !Idle.isIdle && !Motion.unseen
@@ -21,6 +24,14 @@ QtObject {
         root.value = root.target
     }
 
+    // off its target by this much, from where and as fast as it is now: how a hand lets go, or a push lands
+    function displace(by: real, speed: real): void {
+        if (!root._moving) { root._snap(); return }
+        root.value += by
+        root._velocity += speed
+        _tick.running = true
+    }
+
     onTargetChanged: {
         if (root._moving) _tick.running = true
         else root._snap()
@@ -28,21 +39,21 @@ QtObject {
     on_MovingChanged: if (!root._moving) root._snap()
     Component.onCompleted: root.value = root.target
 
-    property FrameAnimation _tick: FrameAnimation {
-        onTriggered: {
-            // a slow frame still integrates in small steps, or the spring overshoots on catch-up
-            const span = Math.min(frameTime, 0.05)
-            const steps = Math.max(1, Math.ceil(span / 0.004))
-            const h = span / steps
-            let x = root.value
-            let v = root._velocity
-            for (let i = 0; i < steps; i++) {
-                v += (root.spring * (root.target - x) - root.damping * v) / 0.016 * h
-                x += v * h
-            }
-            root._velocity = v
-            if (Math.abs(root.target - x) < 0.005 && Math.abs(v) < 0.05) root._snap()
-            else root.value = x
+    function _advance(seconds: real): void {
+        // a slow frame still integrates in small steps, or the spring overshoots on catch-up
+        const span = Math.min(seconds, 0.05)
+        const steps = Math.max(1, Math.ceil(span / 0.004))
+        const h = span / steps
+        let x = root.value
+        let v = root._velocity
+        for (let i = 0; i < steps; i++) {
+            v += (root.spring * (root.target - x) - root.damping * v) / 0.016 * h
+            x += v * h
         }
+        root._velocity = v
+        if (Math.abs(root.target - x) < root.precision && Math.abs(v) < root.precision * 10) root._snap()
+        else root.value = x
     }
+
+    property FrameAnimation _tick: FrameAnimation { onTriggered: root._advance(frameTime) }
 }
