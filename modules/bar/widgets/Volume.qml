@@ -25,7 +25,7 @@ Pill {
 
     glyph:      Audio.icon
     accessibleName: !Audio.ready ? "Volume"
-        : (Audio.muted ? "Volume muted" : "Volume " + Math.round(Audio.uiVolume * 100) + "%")
+        : (Audio.muted ? "Volume muted" : "Volume " + root._level)
           + (Audio.sinkName.length > 0 ? ", " + Audio.sinkName : "")
           + (root._outputLow ? ", " + root._outputNote : "")
     glyphColor: Audio.muted ? Theme.barSubtext : root._outputLow ? Theme.barWarning : Theme.barText
@@ -33,7 +33,7 @@ Pill {
     interactive: Audio.ready
     // two digits is the common case; reserving "100%" left a character of air after every reading
     reserveText: "00%"
-    readonly property string _level: Math.round(Audio.uiVolume * 100) + "%"
+    readonly property string _level: Audio.label
     text: !Audio.ready || !valueShown() ? ""
         : (expanded && Audio.muted ? "Muted" : root._level)
             + (expanded && root._outputLow ? " · " + root._outputNote : "")

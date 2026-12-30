@@ -381,6 +381,7 @@ Singleton {
         target: Audio
         function onUiVolumeChanged() { root._queueVolumeUpdate() }
         function onTargetVolumeChanged() { root._queueVolumeUpdate() }
+        function onBoostChanged() { root._queueVolumeUpdate() }
         function onPendingApplyChanged() {
             if (!Audio.pendingApply) return
             if (_profileHold.running) root._heldVolumeWrite = true

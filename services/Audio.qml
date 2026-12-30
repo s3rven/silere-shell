@@ -233,7 +233,9 @@ Singleton {
         sinkClass === "headset"  ? "󰋋" :
         uiVolume < 0.33          ? "󰕿" :
         uiVolume < 0.66          ? "󰖀" : "󰕾"
-    readonly property string label: ready ? `${Math.round(uiVolume * 100)}%` : "--%"
+    // a level past full, from a key without a limit or another mixer: Silere's sliders stand at their end, the number tells
+    readonly property real boost: _out.ready && !muted && !pendingApply && _out.audio.volume > 1.005 ? _out.audio.volume : 0
+    readonly property string label: ready ? `${Math.round((boost || uiVolume) * 100)}%` : "--%"
     readonly property string sinkName: _profilePresentation ? _profilePresentation.name : root.sinkLabel(sink)
 
     readonly property string micIcon: !micReady || micMuted ? "󰍭" : "󰍬"

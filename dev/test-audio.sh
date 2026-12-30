@@ -229,7 +229,7 @@ expect "a default input replaced under its name stays the input" 'source=lab-mic
 # an output or a microphone boosted in another mixer keeps its boost; the shell's own controls stop at 100%
 level_of() { wait_node "$1"; timeout 4 wpctl get-volume "$id" 2>/dev/null; }
 set_volume lab-mic 1.5; set_volume lab-a 1.5
-expect "an output boosted elsewhere reads as full" 'sink=lab-a .*vol=100 '
+expect "an output boosted elsewhere reads as full, and the display tells by how much" 'sink=lab-a .*vol=100 muted=0 osd=.*150%'
 [[ "$(level_of lab-a)" == "Volume: 1.50"* ]] || fail "an output boosted elsewhere was pulled back: $(level_of lab-a)"
 [[ "$(level_of lab-mic)" == "Volume: 1.50"* ]] || fail "a microphone boosted elsewhere was pulled back: $(level_of lab-mic)"
 checks=$((checks + 2))
