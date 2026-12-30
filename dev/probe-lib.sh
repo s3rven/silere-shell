@@ -16,6 +16,9 @@ export QML_DISABLE_DISK_CACHE=1
 # reporter/relaunch process behind after the harness has reaped its child.
 # Scope this to probes; keep normal desktop crash reporting available.
 export QS_DISABLE_CRASH_HANDLER=1
+# No system bus, as in CI, which has none. The machine's own Wi-Fi, battery and radios otherwise answer in the middle of
+# a check: the network settling there made the calendar ask for the weather again, and under an hour of battery widened a pill
+export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent/no-system-bus
 
 # A probe on the desktop's own session bus takes org.freedesktop.Notifications from a live shell that
 # restarts during the run, and the desktop's players and tray items leak into what it checks. Each probe

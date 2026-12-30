@@ -27,10 +27,10 @@ Item {
 
     function fillVitals(item): void {
         item.active = false
+        // no battery here, as in CI; a long battery time caption is measured all the same, by the bars beside it too
+        item.batteryShown = true
         for (const row of item.rows) {
             if (row.value === undefined) continue
-            // CI has no battery; still measure a long battery time caption.
-            row.visible = true
             row.value = "100%"
             if (row.label === "CPU") row.sub = "125°"
             if (row.label === "Memory") row.sub = "999G used"

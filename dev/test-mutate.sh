@@ -71,7 +71,7 @@ cat "$work"/[0-9]*/log > "$log"
 
 failed=0
 if grep -q 'PROBE-FAIL' "$log"; then
-    grep 'PROBE-FAIL' "$log" | sed 's/^.*PROBE-FAIL/  /' | sort -u | head -20 >&2
+    grep 'PROBE-FAIL' "$log" | sed 's/^.*PROBE-FAIL/  /' | sort -u | sed -n 1,20p >&2
     failed=1
 fi
 errs="$(_probe_errors "$log")"

@@ -561,6 +561,8 @@ Item {
         Weather.failure = "Can't reach Open-Meteo"
         root._check(weather !== null && weather.retry && weather.Accessible.name.indexOf("Weather unavailable") === 0,
             "a first weather failure still offers retry without inventing a temperature")
+        // parked again: a calendar opened over a failed reading asks at once, and here that is the real service
+        Weather.loading = true
         ShellSettings.uiScale = ShellSettings.schemaFor("uiScale").max
         card.win = { screen: null, width: 320, height: 270 }
         const viewport = root._find(card, item => item.contentItem !== undefined && item.contentY !== undefined)
