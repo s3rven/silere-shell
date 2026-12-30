@@ -51,19 +51,23 @@ Rectangle {
         root._armedAtMs = now
         _armTimer.restart()
         root._armLeft = 1
-        if (Motion.ms(1) > 0) _drain.restart()
     }
 
     function disarm(): void {
         root._armed = false
         _armTimer.stop()
-        _drain.stop()
     }
 
     // the confirm window, drained around the outline like a notification's countdown. Reduced motion draws none, as
     // the power rows do: a ring sitting full for the whole window read as nothing expiring
     property real _armLeft: 1
-    NumberAnimation { id: _drain; target: root; property: "_armLeft"; from: 1; to: 0; duration: _armTimer.interval }
+    // stepped, as a notification's countdown is: an animation this slow redrew its whole window on every frame
+    Timer {
+        interval: 50
+        repeat: true
+        running: root._armed && Motion.ms(1) > 0
+        onTriggered: root._armLeft = Math.max(0, 1 - (Date.now() - root._armedAtMs) / _armTimer.interval)
+    }
 
     Timer { id: _armTimer; interval: 3000; onTriggered: root._armed = false }
 

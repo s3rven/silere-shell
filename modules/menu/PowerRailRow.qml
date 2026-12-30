@@ -80,11 +80,13 @@ Rectangle {
     on_CanActivateChanged: if (!root._canActivate && root.armed) root.confirm.clear()
 
     property real _confirmLeft: 0
-    NumberAnimation on _confirmLeft {
+    // stepped, as a notification's countdown is: an animation this slow redrew the whole menu on every frame for three seconds
+    Timer {
+        interval: 50
+        repeat: true
+        triggeredOnStart: true
         running: root.armed && !ShellSettings.reduceMotion
-        from: 1
-        to: 0
-        duration: root.confirm ? root.confirm.interval : 1
+        onTriggered: root._confirmLeft = Math.max(0, 1 - (Date.now() - root.confirm.armedAtMs) / root.confirm.interval)
     }
 
     PerimeterProgress {
