@@ -26,7 +26,10 @@ Item {
     // no window to make room for. The standard workspace protocol alone never says which windows are where
     readonly property bool _roomy: root._workspace !== null && !root._workspace.occupied && Compositor.backend !== "wayland"
         && Compositor.specialOutputs.indexOf(root._output) < 0
-    readonly property bool _wanted: root.hovered || root._roomy || OverlayCoordinator.anyOpen
+    // a card on another screen is none of this bar's
+    readonly property bool _cardHere: OverlayCoordinator.anyOpen
+        && (!OverlayCoordinator.cardScreen || !root.screen || OverlayCoordinator.cardScreen === root.screen)
+    readonly property bool _wanted: root.hovered || root._roomy || root._cardHere
 
     function _update(): void {
         if (!ShellSettings.barAutoHide) {
@@ -35,7 +38,7 @@ Item {
             root._out = true
         } else if (root._wanted) {
             _hide.stop()
-            if (OverlayCoordinator.anyOpen || !root.hidden) root._out = true
+            if (root._cardHere || !root.hidden) root._out = true
             else _show.restart()
         } else {
             _show.stop()

@@ -71,12 +71,14 @@ ShellRoot {
     Binding {
         target: Motion
         property: "barCovered"
-        value: Monitors.barsHidden || (Compositor.activeFullscreen && Quickshell.screens.length === 1)
+        value: root._barUnder || (ShellSettings.barAutoHide && OverlayCoordinator.bars.length > 0
+            && OverlayCoordinator.bars.every(bar => bar.autoHidden === true))
     }
+    readonly property bool _barUnder: Monitors.barsHidden || (Compositor.activeFullscreen && Quickshell.screens.length === 1)
     Binding {
         target: Motion
         property: "unseen"
-        value: Motion.barCovered && !OverlayCoordinator.anyOpen
+        value: root._barUnder && !OverlayCoordinator.anyOpen
             && OsdBarState.activeCount === 0 && Notifications.popupModel.values.length === 0
     }
 
