@@ -161,7 +161,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: root.label
             color: _hover.hovered ? Theme.withAlpha(Theme.text, 0.88) : Theme.withAlpha(Theme.text, 0.76)
-            font.pixelSize: Settings.fontCaption
+            font.pixelSize: Settings.fontSize + 1
             ColorFade on color {}
         }
     }
@@ -199,7 +199,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: root.armedLabel
             color: root.tint
-            font.pixelSize: Settings.fontCaption
+            font.pixelSize: Settings.fontSize + 1
             font.weight: Font.DemiBold
         }
     }

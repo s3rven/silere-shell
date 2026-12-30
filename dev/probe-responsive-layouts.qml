@@ -174,13 +174,13 @@ Item {
             const card = loader.item
             const disc = root.descendants(card, item => (item.Accessible || {}).name === "Dismiss notification")[0]
             const title = root.descendants(card, item => item.text === card.titleText && item.wrapMode === Text.Wrap)[0]
-            if (!disc || !title) failures.push("notification fixture lacks its title or dismiss disc")
+            if (!disc || !title) failures.push("notification fixture lacks its title or dismiss button")
             else {
                 const d = disc.mapToItem(card, 0, 0), t = title.mapToItem(card, 0, 0)
                 if (disc.width < Config.Metrics.rowHeightFor(24) || disc.height !== disc.width)
-                    failures.push("notification dismiss disc ignores interface size")
-                if (t.x + title.width > d.x - 5.5)
-                    failures.push("notification title runs under its dismiss disc")
+                    failures.push("notification dismiss button ignores interface size")
+                if (t.y < d.y + disc.height - 4.5)
+                    failures.push("notification title runs into its dismiss button")
             }
             if (loader === narrowNotification && rows.size < 2)
                 failures.push("narrow notification keeps squeezing four actions into one row")
@@ -297,15 +297,15 @@ Item {
         }
         Loader {
             id: narrowNotification
-            width: 232
+            width: 320
             Component.onCompleted: setSource("../modules/notifications/NotificationCard.qml", {
-                width: 232, notification: root.notificationFixture(),
+                width: 320, notification: root.notificationFixture(),
                 notifId: 2147483645, createdAt: Date.now()
             })
         }
         Loader {
             id: wideNotification
-            width: Math.max(520, Config.Metrics.snap4(400 * Config.Settings.fontSize / 12))
+            width: Config.Metrics.snap4(520 * Config.Settings.fontSize / 12)
             Component.onCompleted: setSource("../modules/notifications/NotificationCard.qml", {
                 width: wideNotification.width, notification: root.notificationFixture(),
                 notifId: 2147483644, createdAt: Date.now()
@@ -314,9 +314,9 @@ Item {
 
         Loader {
             id: replyNotification
-            width: 232
+            width: 320
             Component.onCompleted: setSource("../modules/notifications/NotificationCard.qml", {
-                width: 232, notification: root.notificationFixture(true),
+                width: 320, notification: root.notificationFixture(true),
                 notifId: 2147483643, createdAt: Date.now()
             })
             onLoaded: item.beginReply()

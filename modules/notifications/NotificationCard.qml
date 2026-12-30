@@ -102,8 +102,10 @@ Item {
         || _previewImg.status === Image.Ready || _previewImg.status === Image.Error
     // keep every header on the same text grid. Invalid or absent app icons get an initial instead of collapsing the slot and shifting the whole card
     readonly property bool showIconSlot: _previewSettled
-    // the app icon and the close disc grow with the type above 100%, as the menu's rows do; fixed at 24 they shrank beside an 18 px title
-    readonly property int _iconSide: Metrics.rowHeightFor(24)
+    // the app icon and the close button grow with the type above 100%, as the menu's rows do
+    readonly property int _iconSide: Metrics.rowHeightFor(36)
+    readonly property int _closeSide: Metrics.rowHeightFor(28)
+    readonly property int _pad: 16
 
     Accessible.role: Accessible.Notification
     Accessible.name: card.appNameText.length > 0
@@ -728,7 +730,7 @@ Item {
     Rectangle {
         id: cardRect
         width:  card.width
-        height: Metrics.snap4Up(contentCol.implicitHeight + 26)
+        height: Metrics.snap4Up(contentCol.implicitHeight + 28)
         radius: card._cardRadius
         clip:   true
         antialiasing: true
@@ -782,12 +784,12 @@ Item {
         ClippingRectangle {
             visible: card.showIconSlot
             width: card._iconSide; height: card._iconSide
-            radius: Theme.radiusField
+            radius: Theme.radiusControl
             color: "transparent"
             anchors.top:        parent.top
             anchors.left:       parent.left
-            anchors.topMargin:  13
-            anchors.leftMargin: 14
+            anchors.topMargin:  card._pad
+            anchors.leftMargin: card._pad
 
             SenderIcon {
                 side: card._iconSide
@@ -797,7 +799,7 @@ Item {
                     ? card.notificationImageSource : card.appIconSource
                 fallback: card.entryIconSource
                 initial: card.fallbackInitial
-                initialSize: Settings.fontCaption
+                initialSize: Settings.fontSize + 2
             }
         }
 
@@ -808,11 +810,66 @@ Item {
                 top:         parent.top
                 left:        parent.left
                 right:       parent.right
-                topMargin:   13
-                leftMargin:  card.showIconSlot ? 22 + card._iconSide : 16
-                rightMargin: 16
+                topMargin:   14
+                leftMargin:  card._pad + (card.showIconSlot ? card._iconSide + 12 : 0)
+                rightMargin: card._pad
             }
-            spacing: 5
+            spacing: 4
+
+            // who and when, as History heads its entries
+            Row {
+                id: _head
+                width: Math.max(0, parent.width - card._closeSide)
+                spacing: 6
+
+                ShellText {
+                    id: _appCap
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible:        text.length > 0
+                    text:           card.captionText
+                    color:          Theme.withAlpha(Theme.menuTextMuted, card.isCritical ? 0.92 : 0.82)
+                    font.pixelSize: Settings.fontSize
+                    font.weight:    Font.Medium
+                    elide:          Text.ElideRight
+                    width: Math.min(implicitWidth, Math.max(0, parent.width - _capDot.implicitWidth - _capTime.implicitWidth - parent.spacing * 2
+                        - (card.earlierCount > 0 ? _capThreadDot.implicitWidth + _capThread.implicitWidth + parent.spacing * 2 : 0)))
+                }
+
+                ShellText {
+                    id: _capDot
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: _appCap.visible
+                    text:  "·"
+                    color: Theme.withAlpha(Theme.menuTextFaint, 0.62)
+                    font.pixelSize: Settings.fontSize
+                }
+
+                ShellText {
+                    id: _capTime
+                    anchors.verticalCenter: parent.verticalCenter
+                    text:           card._timeLabel
+                    color:          Theme.withAlpha(Theme.menuTextFaint, 0.82)
+                    font.pixelSize: Settings.fontSize
+                }
+
+                ShellText {
+                    id: _capThreadDot
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: _capThread.visible
+                    text:  "·"
+                    color: Theme.withAlpha(Theme.menuTextFaint, 0.62)
+                    font.pixelSize: Settings.fontSize
+                }
+
+                ShellText {
+                    id: _capThread
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible:        card.earlierCount > 0
+                    text:           card.earlierCount + " earlier"
+                    color:          Theme.withAlpha(Theme.menuTextFaint, 0.82)
+                    font.pixelSize: Settings.fontSize
+                }
+            }
 
             Item {
                 width:  parent.width
@@ -828,7 +885,7 @@ Item {
                         / Math.max(1, _summary.lineCount) - height) / 2)
                     text:           "󰀦"
                     color:          Theme.error
-                    font.pixelSize: Settings.fontSize + 1
+                    font.pixelSize: Settings.fontSize + 2
                 }
 
                 ShellText {
@@ -836,13 +893,12 @@ Item {
                     anchors.left:       card.isCritical ? _critIcon.right : parent.left
                     anchors.leftMargin: card.isCritical ? 6 : 0
                     anchors.right:      parent.right
-                    anchors.rightMargin: card._iconSide + 6
                     text:             card.titleText
                     // a message in Hebrew or Arabic reads from the right, as its body does; the labels around it keep to the start
                     horizontalAlignment: SafeText.startsRightToLeft(text) ? Text.AlignRight : Text.AlignLeft
                     // glyph, rim and ring already carry urgency; red text on the red-tinted fill only costs contrast
                     color:            Theme.text
-                    font.pixelSize:   Settings.fontSize + 1
+                    font.pixelSize:   Settings.fontSize + 2
                     font.weight:      Font.DemiBold
                     wrapMode:         Text.Wrap
                     // a sender that puts its whole message in the summary gets the lines a body would have had
@@ -866,8 +922,8 @@ Item {
                         width: _earlier.width
                         text: modelData
                         horizontalAlignment: SafeText.startsRightToLeft(text) ? Text.AlignRight : Text.AlignLeft
-                        color: Theme.menuTextQuiet
-                        font.pixelSize: Settings.fontLabel
+                        color: Theme.menuTextDetail
+                        font.pixelSize: Settings.fontSize + 1
                         maximumLineCount: 1
                         elide: Text.ElideRight
                     }
@@ -879,8 +935,8 @@ Item {
                 width:            parent.width
                 text:             card.bodyText
                 horizontalAlignment: SafeText.startsRightToLeft(text) ? Text.AlignRight : Text.AlignLeft
-                color:            Theme.withAlpha(Theme.menuTextMuted, 0.82)
-                font.pixelSize:   Settings.fontLabel
+                color:            Theme.withAlpha(Theme.text, 0.78)
+                font.pixelSize:   Settings.fontSize + 1
                 wrapMode:         Text.Wrap
                 maximumLineCount: card._expanded ? Notifications.maxBodyChars : 3
                 elide:            card._expanded ? Text.ElideNone : Text.ElideRight
@@ -894,7 +950,7 @@ Item {
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width:  parent.width
-                    height: 3; radius: 1.5
+                    height: 4; radius: 2
                     color:  Theme.menuTrack
 
                     Rectangle {
@@ -945,7 +1001,7 @@ Item {
                 // the reply field takes their place: another button moving under the pointer took a double click on Reply
                 visible: card._buttons.length > 0 && !card._replyOpen
                 width: parent.width
-                topPadding: 4
+                topPadding: 8
                 bottomPadding: 2
                 spacing: 8
                 readonly property real _preferredButtonWidth: {
@@ -974,8 +1030,8 @@ Item {
                         transform: PixelSnap { item: _actBtn; dpr: _actBtn._dpr }
                         width: Math.max(0, Math.floor((_actionsFlow.width
                             - _actionsFlow.spacing * (_inRow - 1)) / _inRow * _dpr) / _dpr)
-                        height: Metrics.rowHeightFor(30)
-                        radius: Theme.radiusInline
+                        height: Metrics.rowHeightFor(34)
+                        radius: Theme.radiusControl
                         antialiasing: true
                         color: _actMa.pressed       ? Theme.withAlpha(_tint, 0.24)
                              : _actMa.containsMouse ? Theme.withAlpha(_tint, 0.13)
@@ -985,7 +1041,7 @@ Item {
                         TextMetrics {
                             id: _actionMetrics
                             font.family: Settings.font
-                            font.pixelSize: Settings.fontLabel
+                            font.pixelSize: Settings.fontSize + 1
                             font.weight: Font.Medium
                             text: card._actionText(_actBtn.modelData)
                         }
@@ -1005,7 +1061,7 @@ Item {
                             elide: Text.ElideRight
                             text: card._actionText(_actBtn.modelData)
                             color: _actMa.containsMouse ? _actBtn._tint : Theme.withAlpha(Theme.text, 0.85)
-                            font.pixelSize: Settings.fontLabel
+                            font.pixelSize: Settings.fontSize + 1
                             font.weight: Font.Medium
                             ColorFade on color {}
                         }
@@ -1037,7 +1093,7 @@ Item {
                 visible: card.hasInlineReply && card._replyOpen
                 width: parent.width
                 height: Metrics.rowHeightFor(36)
-                radius: Theme.radiusField
+                radius: Theme.radiusControl
                 antialiasing: true
                 color: Theme.menuControl
 
@@ -1057,6 +1113,7 @@ Item {
                     anchors.right: _replyCancel.left
                     anchors.rightMargin: 7
                     anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: Settings.fontSize + 1
                     maximumLength: 2048
                     onAccepted: card.submitReply()
                     Keys.onEscapePressed: event => {
@@ -1092,61 +1149,6 @@ Item {
                     enabled: _replyInput.text.trim().length > 0
                     accentColor: card.isCritical ? Theme.error : Theme.accent
                     onTriggered: card.submitReply()
-                }
-            }
-
-            Row {
-                width: parent.width
-                spacing: 6
-
-                ShellText {
-                    id: _appCap
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible:        text.length > 0
-                    text:           card.captionText
-                    color:          Theme.withAlpha(Theme.menuTextMuted, card.isCritical ? 0.92 : 0.82)
-                    font.pixelSize: Settings.fontMicro
-                    font.weight:    Font.Medium
-                    font.capitalization: Font.AllUppercase
-                    font.letterSpacing:  0.6
-                    elide:          Text.ElideRight
-                    width: Math.min(implicitWidth, Math.max(0, parent.width - _capDot.implicitWidth - _capTime.implicitWidth - parent.spacing * 2
-                        - (card.earlierCount > 0 ? _capThreadDot.implicitWidth + _capThread.implicitWidth + parent.spacing * 2 : 0)))
-                }
-
-                ShellText {
-                    id: _capDot
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: _appCap.visible
-                    text:  "·"
-                    color: Theme.withAlpha(Theme.menuTextFaint, 0.62)
-                    font.pixelSize: Settings.fontMicro
-                }
-
-                ShellText {
-                    id: _capTime
-                    anchors.verticalCenter: parent.verticalCenter
-                    text:           card._timeLabel
-                    color:          Theme.withAlpha(Theme.menuTextFaint, 0.82)
-                    font.pixelSize: Settings.fontMicro
-                }
-
-                ShellText {
-                    id: _capThreadDot
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: _capThread.visible
-                    text:  "·"
-                    color: Theme.withAlpha(Theme.menuTextFaint, 0.62)
-                    font.pixelSize: Settings.fontMicro
-                }
-
-                ShellText {
-                    id: _capThread
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible:        card.earlierCount > 0
-                    text:           card.earlierCount + " earlier"
-                    color:          Theme.withAlpha(Theme.menuTextFaint, 0.82)
-                    font.pixelSize: Settings.fontMicro
                 }
             }
         }
@@ -1187,24 +1189,23 @@ Item {
         }
 
         Item {
-            id: _closeDisc
+            id: _closeButton
             anchors.top:         parent.top
             anchors.right:       parent.right
-            // the disc rides the content grid and centres on the summary's first line
-            anchors.topMargin:   13 + (_summary.contentHeight
-                / Math.max(1, _summary.lineCount) - height) / 2
-            anchors.rightMargin: 16
-            width: card._iconSide; height: card._iconSide
+            // on the line with the app and the time, its glyph over the right end of the text
+            anchors.topMargin:   14 + (_head.height - height) / 2
+            anchors.rightMargin: card._pad - 8
+            width: card._closeSide; height: card._closeSide
             readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
-            transform: PixelSnap { item: _closeDisc; dpr: _closeDisc._dpr }
-            opacity: card._expanded ? 1.0 : 0.48
+            transform: PixelSnap { item: _closeButton; dpr: _closeButton._dpr }
+            opacity: card._expanded ? 1.0 : 0.70
 
+            // only under the pointer: a disc on every waiting card was a column of buttons
             Rectangle {
                 anchors.fill: parent
-                radius: Theme.capsuleRadius(height)
+                radius: Theme.radiusControl
                 antialiasing: true
-                color: _closeTap.pressed ? Theme.withAlpha(Theme.error, 0.24)
-                    : _closeHover.hovered ? Theme.withAlpha(Theme.error, 0.18) : Theme.menuControl
+                color: Theme.withAlpha(Theme.error, _closeTap.pressed ? 0.24 : _closeHover.hovered ? 0.18 : 0)
                 scale: _closeTap.pressed ? 0.94 : 1.0
                 MotionBehavior on scale {
                     NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
@@ -1212,7 +1213,7 @@ Item {
                 ColorFade on color {}
                 OutlineBorder {
                     radius: parent.radius
-                    outlineColor: _closeHover.hovered ? Theme.withAlpha(Theme.error, 0.32) : Theme.menuControlLine
+                    outlineColor: Theme.withAlpha(Theme.error, _closeHover.hovered ? 0.32 : 0)
                     ColorFade on outlineColor {}
                 }
             }
@@ -1224,14 +1225,14 @@ Item {
             Accessible.onPressAction: card.dismiss()
             KeyboardFocus { onActivated: card.dismiss() }
 
-            // wider than the disc: the card opens the app all round it, so a near miss did the opposite
+            // wider than the button: the card opens the app all round it, so a near miss did the opposite
             HoverHandler { id: _closeHover; margin: 8; cursorShape: Qt.PointingHandCursor }
             TapHandler   { id: _closeTap; margin: 8; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: card.dismiss() }
             ShellText {
                 anchors.centerIn: parent
                 text:  "󰅖"
                 color: _closeHover.hovered ? Theme.error : Theme.withAlpha(Theme.menuTextMuted, 0.78)
-                font.pixelSize: Settings.fontCaption
+                font.pixelSize: Settings.fontSize + 2
                 ColorFade on color {}
             }
         }
@@ -1263,8 +1264,9 @@ Item {
             arcWidth: card._borderWidth
             cornerRadius: cardRect.radius
             progress: card._timeoutProgress
-            arcColor: Theme.withAlpha(card.isCritical ? Theme.error
-                : (card._timeoutProgress < 0.30 ? Theme.warning : Theme.accent), 0.80)
+            // faint on an ordinary card: a stack of bright outlines drowned the critical one among them
+            arcColor: card.isCritical ? Theme.withAlpha(Theme.error, 0.80)
+                : Theme.withAlpha(card._timeoutProgress < 0.30 ? Theme.warning : Theme.accent, 0.38)
         }
     }
 }

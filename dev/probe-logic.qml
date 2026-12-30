@@ -8677,6 +8677,17 @@ ShellRoot {
             "with under 120 px left on either side the stack has no room, and critical cards get the side with more")
     }
 
+    // a card says who and when before what
+    function _checkPanelLayouts(): void {
+        const note = notificationCardFactory.createObject(root, { width: 420, notification: ({
+            actions: [], hints: ({}), appIcon: "", image: "", appName: "Probe", desktopEntry: "", summary: "Title",
+            body: "Body", urgency: 1, expireTimeout: 0, resident: false, transient: false, hasInlineReply: false }) })
+        const line = text => root._findTrayNode(note, item => item.text === text)
+        const top = text => { const item = line(text); return item ? item.parent.y + item.y : -1 }
+        root._check(line("Probe") !== null && top("Probe") < top("Title"), "a notification names its app over its title, as History does")
+        note.destroy()
+    }
+
     function _checksSurfaceGatingAndDropdowns(): void {
         const openWas = OverlayCoordinator._openCount
         OverlayCoordinator._openCount = 0
@@ -15795,6 +15806,7 @@ ShellRoot {
                 && StackLayout.slotInLimit(0, 4, 3, false, false, false, true, false, true),
             "with no room beside an open card only critical cards, one leaving and one being answered stay in the stack")
         root._checkRoomBesideCard()
+        root._checkPanelLayouts()
         const firstSlot = notificationSlotFactory.createObject(root, { height: 80 })
         const secondSlot = notificationSlotFactory.createObject(root, { height: 120 })
         stackLayoutProbe.slots = [firstSlot, secondSlot]
@@ -15814,7 +15826,7 @@ ShellRoot {
         firstSlot.destroy()
         secondSlot.destroy()
         // a lone card starts 8 px under the bar: the window's 2 and the column's 6
-        const chipStep = Metrics.rowHeightFor(30) + StackLayout.columnSpacing
+        const chipStep = Metrics.rowHeightFor(32) + StackLayout.columnSpacing
         root._check((Metrics.popupClearanceOn(null, 2) + 6 + chipStep) % 4 === 0 && chipStep % 4 === 0,
             "notification cards under the clear chip, and the more chip under them, keep the 4px grid a lone card has")
 
@@ -18333,7 +18345,7 @@ ShellRoot {
         const rowIcon = iconIn(row)
         const railIcon = iconIn(nav)
         root._check(cardIcon && rowIcon && railIcon
-                && cardIcon.backer.sourceSize.width === Math.round(24 * dpr)
+                && cardIcon.backer.sourceSize.width === Math.round(36 * dpr)
                 && rowIcon.backer.sourceSize.width === Math.round(16 * dpr)
                 && railIcon.backer.sourceSize.width === Math.round(16 * dpr),
             "notification, history and app rail icons decode at their device size, as the tray's do")

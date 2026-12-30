@@ -56,8 +56,8 @@ PanelWindow {
     readonly property int _shadowPad: ShellSettings.barShadow ? 16 : 0
     // the body wraps at 3 lines collapsed, so a card pinned at one width elides sooner as type grows
     readonly property int _cardW: Math.max(1, Math.min(
-        Metrics.snap4(400 * Settings.fontSize / 12),
-        targetScreen ? targetScreen.width - 24 - _shadowPad : 400))
+        Metrics.snap4(420 * Settings.fontSize / 12),
+        targetScreen ? targetScreen.width - 24 - _shadowPad : 420))
     readonly property bool _hasBar: Metrics.barPresent(targetScreen)
     readonly property real _barSideGap: _hasBar && targetScreen ? Metrics.barSideGapOn(targetScreen, targetScreen.width) : 0
     // under a floating top bar the stack lines up with the bar's end; beside a side bar it keeps clear of the bar instead
@@ -155,7 +155,7 @@ PanelWindow {
         signal triggered()
 
         width:   parent ? parent.width : 0
-        height:  shown ? Metrics.rowHeightFor(30) : 0
+        height:  shown ? Metrics.rowHeightFor(32) : 0
         clip:    true
         enabled: shown
         visible: height > 0.5
@@ -176,8 +176,8 @@ PanelWindow {
                 : chip.alignCenter ? Math.round((parent.width - width) / 2)
                 : parent.width - width
             anchors.verticalCenter: parent.verticalCenter
-            width:  _row.implicitWidth + 20
-            height: Metrics.rowHeightFor(26)
+            width:  _row.implicitWidth + 24
+            height: Metrics.rowHeightFor(32)
             radius: Theme.capsuleRadius(height)
             antialiasing: true
             // the popup window is transparent, so an alpha tint would let the desktop through - blend into the base
@@ -213,7 +213,7 @@ PanelWindow {
                     text: chip.glyph
                     color: _hover.hovered ? Theme.inkFor(chip.tint)
                         : Theme.withAlpha(Theme.menuTextMuted, 0.76)
-                    font.pixelSize: Settings.fontLabel
+                    font.pixelSize: Settings.fontSize
                     ColorFade on color {}
                 }
 
@@ -222,7 +222,7 @@ PanelWindow {
                     text: chip.label
                     color: _hover.hovered ? Theme.withAlpha(Theme.text, 0.90)
                         : Theme.withAlpha(Theme.menuTextMuted, 0.86)
-                    font.pixelSize: Settings.fontCaption
+                    font.pixelSize: Settings.fontSize + 1
                     font.weight: Font.Medium
                     ColorFade on color {}
                 }
@@ -533,7 +533,7 @@ PanelWindow {
         readonly property var _order: win._barBottom
             ? [_moreChip, _cardViewport, _clearChip] : [_clearChip, _cardViewport, _moreChip]
         // a chip's gap folds with the chip: dropped whole as it hid, the cards closed their last 8 px in one frame
-        readonly property real _chipH: Metrics.rowHeightFor(30)
+        readonly property real _chipH: Metrics.rowHeightFor(32)
         function _share(item): real {
             return item === _cardViewport ? 1 : Math.max(0, Math.min(1, item.height / outerCol._chipH))
         }
@@ -573,7 +573,7 @@ PanelWindow {
                 || (win._dismissing && win._pendingDismissItems.length > 1))
 
             width:   parent.width
-            height:  shown ? Metrics.rowHeightFor(30) : 0
+            height:  shown ? Metrics.rowHeightFor(32) : 0
             clip:    true
             enabled: shown
             visible: height > 0.5
@@ -602,7 +602,7 @@ PanelWindow {
                 needsConfirm: false
                 tint: Theme.accent
                 // the size and corner of Show more under the stack
-                designHeight: 26
+                designHeight: 32
                 radius: Theme.capsuleRadius(height)
                 onConfirmed: win.dismissAll()
             }
