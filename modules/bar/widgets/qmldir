@@ -20,4 +20,5 @@ TrayWidget    1.0 TrayWidget.qml
 OsdBarWidget  1.0 OsdBarWidget.qml
 
 # widget-only implementation types
+internal ActiveWindow ActiveWindow.qml
 internal StatusActionPill StatusActionPill.qml

@@ -40,9 +40,7 @@ Item {
     KeyboardFocus { ringY: Metrics.barWidgetReach; ringHeight: height - 2 * Metrics.barWidgetReach; interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
 
     function openMenu(): void {
-        if (!root._canInteract) return
-        if (!root._menuOpen) ControlPopupState.window = Compositor.activeToplevel
-        ControlPopupState.toggleAt("window", root, root.screen)
+        if (root._canInteract) root._window.openMenu(root)
     }
     HoverHandler { id: _hover; enabled: root._canInteract; cursorShape: Qt.PointingHandCursor }
     TapHandler {
@@ -70,8 +68,8 @@ Item {
             Math.round(span * (root.compact ? 0.18 : 0.25)))
     }
 
-    readonly property string monitorName: Compositor.monitorName(root.screen)
-    readonly property int    monitorWsId: Compositor.activeWorkspaceId(root.monitorName)
+    readonly property ActiveWindow _window: ActiveWindow { screen: root.screen; menuOpen: root._menuOpen }
+    readonly property int    monitorWsId: Compositor.activeWorkspaceId(root._window.monitorName)
     property int             _lastWsId:      1
     property bool            _wsJustChanged: false
 
@@ -82,17 +80,10 @@ Item {
         }
     }
 
-    // its menu can take the focus off the window it is for, and Sway then names none
-    readonly property var    toplevel:     root._menuOpen ? ControlPopupState.window : Compositor.activeToplevel
-    readonly property string clientOutput: toplevel ? String(toplevel.output || "") : ""
-    readonly property bool   hasClient:    toplevel !== null && toplevel !== undefined
-                                           && (clientOutput === monitorName
-                                               || (clientOutput.length === 0
-                                                   && Compositor.focusedMonitor === monitorName))
-    readonly property string currentRef:   hasClient ? String(toplevel?.ref ?? "") : ""
-    readonly property string rawTitle:     hasClient ? (toplevel?.title ?? "") : ""
-    readonly property string currentApp:   hasClient
-        ? String(toplevel?.appId || toplevel?.cls || toplevel?.initialClass || "") : ""
+    readonly property bool   hasClient:    root._window.present
+    readonly property string currentRef:   root._window.ref
+    readonly property string rawTitle:     root._window.title
+    readonly property string currentApp:   root._window.app
 
     function _matchKey(s: string): string {
         return String(s || "").toLowerCase()
