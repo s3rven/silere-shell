@@ -10,7 +10,7 @@ Item {
     property bool adjustable: false
     property bool listNavigation: false
     property bool customNavigation: false
-    // a row of controls: Left and Right walk it, Up and Down leave it
+    // every row walks with Left and Right now (FocusWalk): this goes with the last `sideways: true`
     property bool sideways: false
     // while a list is taking typed text, Space is part of it rather than a press
     property bool spaceIsText: false
@@ -85,11 +85,8 @@ Item {
             event.accepted = true
             if (root.customNavigation) root.navigated(key === Qt.Key_Down ? 1 : -1)
             else root.moveFocus(key === Qt.Key_Down ? 1 : -1)
-        } else if (root.sideways && (key === Qt.Key_Right || key === Qt.Key_Left)) {
-            const next = root.control.nextItemInFocusChain(key === Qt.Key_Right)
-            if (!next || next.parent !== root.control.parent) return
-            event.accepted = true
-            next.forceActiveFocus(Qt.TabFocusReason)
+        } else if ((key === Qt.Key_Right || key === Qt.Key_Left) && !event.accepted) {
+            event.accepted = FocusWalk.step(root.control, key)
         }
     }
     function moveFocus(direction: int): void {
@@ -97,6 +94,8 @@ Item {
             const view = item.ListView.view
             if (!view || item.index === undefined) continue
             const start = item.index
+            // past a list's first or last row stands whatever the list stands in
+            if (start + direction < 0 || start + direction >= view.count) break
             const origin = root.control
             const window = origin.Window.window
             const token = ++root._navigationToken
@@ -135,10 +134,7 @@ Item {
             visit(start + direction)
             return
         }
-        let next = root.control.nextItemInFocusChain(direction > 0)
-        while (root.sideways && next && next !== root.control && next.parent === root.control.parent)
-            next = next.nextItemInFocusChain(direction > 0)
-        if (next) next.forceActiveFocus(Qt.TabFocusReason)
+        FocusWalk.step(root.control, direction > 0 ? Qt.Key_Down : Qt.Key_Up)
     }
 
     // a disclosure returns focus only if it still owns it, before disabling its contents

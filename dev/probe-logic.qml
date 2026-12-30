@@ -6408,6 +6408,7 @@ ShellRoot {
             "a cut keeps a subdivision flag's tags with its black flag, or drops the whole flag")
         root._checkPaletteWatch()
         root._checkFocusHandoff()
+        root._checkFocusWalk()
     }
 
     // a card that takes Down for itself, as the popups' cards do, around a group of controls that can go away
@@ -6494,6 +6495,95 @@ ShellRoot {
                 && IconResolver.trayAppIconSource("image://icon/own-tray-icon?path=/opt/app/icons", "no-such-app-anywhere")
                     === "image://icon/own-tray-icon?path=/opt/app/icons",
             "a tray icon named for a theme icon that does not exist falls back instead of drawing a missing pattern")
+        host.close()
+        host.destroy()
+    }
+
+    // two columns whose rows do not line up, over a row across both, as Home and its lists stand
+    Component {
+        id: focusWalkFactory
+        Window {
+            id: walkHost
+            width: 440; height: 320; visible: true
+            property alias input: walkInput
+            property alias card: walkCard
+            component Stop: Item {
+                id: stop
+                property bool slides: false
+                Accessible.role: stop.slides ? Accessible.Slider : Accessible.Button
+                Accessible.name: stop.objectName
+                KeyboardFocus { listNavigation: true; adjustable: stop.slides }
+            }
+            Item {
+                id: walkCard
+                anchors.fill: parent
+                Item {
+                    width: 200; height: 200
+                    Stop { objectName: "wifi"; width: 200; height: 50; Stop { objectName: "wifi-switch"; x: 150; y: 15; width: 36; height: 20 } }
+                    Item {
+                        y: 50; width: 200; height: 40
+                        Stop { objectName: "mute"; width: 30; height: 40 }
+                        Stop { objectName: "level"; slides: true; x: 40; width: 100; height: 40 }
+                        Stop { objectName: "level-list"; x: 150; width: 30; height: 40 }
+                    }
+                    Stop { objectName: "grip"; readonly property bool ownArrows: true; y: 90; width: 200; height: 30 }
+                    Item {
+                        y: 120; width: 200; height: 40
+                        Stop { objectName: "narrow"; x: 170; width: 30; height: 40 }
+                    }
+                    // the last row stands lower than anything beside it
+                    Stop { objectName: "power"; y: 160; width: 200; height: 40 }
+                }
+                Item {
+                    x: 220; width: 200; height: 190
+                    Stop { objectName: "net-1"; width: 200; height: 34 }
+                    Stop { objectName: "net-2"; y: 34; width: 200; height: 34 }
+                    Repeater {
+                        model: 3
+                        Stop { required property int index; objectName: "tile-" + index; x: index * 66; y: 80 + index * 3; width: 66; height: 50 }
+                    }
+                    Stop { objectName: "net-3"; y: 146; width: 200; height: 44 }
+                }
+                Stop { objectName: "player"; y: 230; width: 420; height: 50 }
+            }
+            TestCase { id: walkInput; when: false }
+        }
+    }
+    function _checkFocusWalk(): void {
+        const host = focusWalkFactory.createObject(root)
+        host.requestActivate()
+        host.input.wait(20)
+        const stops = []
+        const gather = it => { for (const c of it.children) { if (c.activeFocusOnTab) stops.push(c); gather(c) } }
+        gather(host.card)
+        const focus = () => host.activeFocusItem?.objectName ?? ""
+        // keys pressed one after the other from a control, and where each one led
+        const walk = (from, ...keys) => {
+            stops.find(it => it.objectName === from).forceActiveFocus(Qt.TabFocusReason)
+            return keys.map(key => { host.input.keyClick(key); return focus() }).join(" ")
+        }
+        const down = Qt.Key_Down, up = Qt.Key_Up, left = Qt.Key_Left, right = Qt.Key_Right
+        const same = (got, wanted, what) => root._check(got === wanted, what + " (" + got + ")")
+        same(walk("wifi", down, down, down, down, down), "mute narrow power player player",
+            "Down goes a row at a time down its own column, past what stands beside each control, and stops at the last row")
+        same(walk("net-1", down, down, down, down), "net-2 tile-0 net-3 player", "Down in the second column stays in it")
+        const lost = [], wrong = []
+        for (const it of stops) for (const [there, back] of [[down, up], [up, down]]) {
+            const [to, returned] = walk(it.objectName, there, back).split(" ")
+            if (to === it.objectName) continue
+            const a = it.mapToItem(null, 0, 0).y, b = stops.find(s => s.objectName === to).mapToItem(null, 0, 0).y
+            if (there === down ? b <= a : b >= a) wrong.push(it.objectName + ">" + to)
+            if (returned !== it.objectName) lost.push(it.objectName + ">" + to + ">" + returned)
+        }
+        root._check(stops.length === 15 && wrong.length === 0, "Down always lands lower and Up higher (" + wrong.join(", ") + ")")
+        root._check(lost.length === 0, "Up undoes Down and Down undoes Up from every control (" + lost.join(", ") + ")")
+        same(walk("tile-2", down, down, up, up, up), "net-3 player net-3 tile-2 net-2",
+            "a longer way back is the way there, through rows wider than the column")
+        same(walk("wifi", right, right, left, left), "wifi-switch net-1 wifi-switch wifi",
+            "Right goes along a row, through the control inside it and on into the next column, and Left comes back")
+        same(walk("mute", right, left), "level-list mute", "Left and Right pass a slider, which another press would move")
+        same(walk("level", right, down), "level narrow", "a slider keeps Right, and Down leaves it")
+        same(walk("wifi", Qt.Key_Tab, Qt.Key_Tab, Qt.Key_Tab), "wifi-switch mute level", "Tab still goes through every control")
         host.close()
         host.destroy()
     }
@@ -16465,9 +16555,9 @@ ShellRoot {
         const walked = chip("B").activeFocus
         keyboard.input.keyClick(Qt.Key_Left)
         const back = chip("A").activeFocus
-        keyboard.input.keyClick(Qt.Key_Down)
+        keyboard.input.keyClick(Qt.Key_Up)
         root._check(walked && back && !["A", "B", "C"].some(letter => chip(letter).activeFocus),
-            "Left and Right walk a row of choices, and Down leaves it")
+            "Left and Right walk a row of choices, and Up leaves it")
         chips.destroy()
         const powerComponent = Qt.createComponent("file://" + Quickshell.shellDir + "/modules/menu/PowerRailRow.qml")
         const powerFirst = powerComponent.createObject(keyboard.toggle.parent, { width: 200, label: "Lock" })
@@ -20066,12 +20156,6 @@ ShellRoot {
         root._check(pressedOn, "pressing a widget's grip, as a screen reader does, moves it one place along the bar")
         const toggleOf = key => root._findTrayNode(settings, item => item.Accessible.role === Accessible.CheckBox
             && item.Accessible.name === ShellSettings.barWidgetMeta[key].label)
-        // clock is built last, so first on the right its drawn neighbour is not its built one. The fixture has
-        // no window to hold focus, so this checks the switch an arrow lands on
-        const afterClock = ShellSettings.barWidgetOrderRightKeys.slice(1).find(key => ShellSettings.barWidgetMeta[key].setting.length > 0)
-        root._check(settings._toggleAfter("clock", 1) === toggleOf(afterClock)
-                && settings._toggleAfter(afterClock, -1) === toggleOf("clock"),
-            "arrow keys walk the widget switches in the order drawn, not the order the rows were built")
         const gripOf = key => root._findTrayNode(settings, item =>
             item.Accessible.name === "Move " + ShellSettings.barWidgetMeta[key].label)
         const readingsWas = [ShellSettings.systemShowCpu, ShellSettings.systemShowMemory, ShellSettings.systemShowTemp]
@@ -20129,6 +20213,20 @@ ShellRoot {
         const tabbed = firstStop(keyList, secondRight).activeFocus
         keyHost.input.keyClick(Qt.Key_Backtab, Qt.ShiftModifier)
         const backtabbed = inList(label("clock"), Accessible.CheckBox).activeFocus
+        // clock is built last, so first on the right its drawn neighbour is not its built one
+        const afterClock = ShellSettings.barWidgetOrderRightKeys.slice(1).find(key => ShellSettings.barWidgetMeta[key].setting.length > 0)
+        keyHost.input.keyClick(Qt.Key_Down)
+        const downDrawn = inList(label(afterClock), Accessible.CheckBox).activeFocus
+        keyHost.input.keyClick(Qt.Key_Up)
+        root._check(downDrawn && inList(label("clock"), Accessible.CheckBox).activeFocus,
+            "arrow keys walk the widget switches in the order drawn, not the order the rows were built")
+        const gripStops = []
+        for (let i = 0, it = firstStop(keyList, ShellSettings.barWidgetOrderLeftKeys[0]); it && i < 40; i++) {
+            gripStops.push(it.ownArrows === true)
+            it = FocusWalk.next(it, Qt.Key_Down, it.mapToItem(null, 0, 0).x)
+        }
+        root._check(gripStops.length > 8 && !gripStops.includes(true),
+            "Down through the widget list never lands on a grip, where the next press would move the widget")
         firstStop(keyList, ShellSettings.barWidgetOrderLeftKeys[0]).forceActiveFocus(Qt.TabFocusReason)
         keyHost.input.keyClick(Qt.Key_Backtab, Qt.ShiftModifier)
         const leftList = keyHost.activeFocusItem !== null && keyList._rowOf(keyHost.activeFocusItem) === null

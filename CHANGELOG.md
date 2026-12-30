@@ -73,6 +73,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Up and Down move a row at a time and keep to their column; Left and Right move along the row. In notification history,
+  Right goes from the app list to the messages.
 - Notifications slide in and out whole, and a swiped one keeps the speed of your hand.
 - Menu pages no longer overlap or leave an empty panel as they change.
 - Home has a new layout: the time, the day and the weather on top, large volume and brightness bars, bigger rows, and a player

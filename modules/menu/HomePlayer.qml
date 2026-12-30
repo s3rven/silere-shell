@@ -174,7 +174,7 @@ SettingsCard {
                 Accessible.name: Media.playing ? "Pause" : "Play"
                 Accessible.focusable: _play._on
                 Accessible.onPressAction: if (_play._on) Media.togglePlay()
-                KeyboardFocus { interactive: _play._on; listNavigation: true; sideways: true; onActivated: Media.togglePlay() }
+                KeyboardFocus { interactive: _play._on; listNavigation: true; onActivated: Media.togglePlay() }
                 HoverHandler { id: _playHover; enabled: _play._on; cursorShape: Qt.PointingHandCursor }
                 TapHandler { id: _playTap; enabled: _play._on; onTapped: Media.togglePlay() }
                 IconWell {

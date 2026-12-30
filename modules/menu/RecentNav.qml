@@ -25,6 +25,8 @@ Item {
         root.railRequested()
         return true
     }
+    // the right arrow goes into the page, as on Settings' list
+    signal pageRequested()
 
     implicitHeight: root._navTop + _rowColumn.implicitHeight + 10
 
@@ -180,6 +182,7 @@ Item {
                     Accessible.onPressAction: root._activate(_row.modelData)
                     KeyboardFocus { listNavigation: true; onActivated: root._activate(_row.modelData) }
                     Keys.onLeftPressed: event => event.accepted = root.backToRail()
+                    Keys.onRightPressed: event => { event.accepted = true; root.pageRequested() }
                     FocusScroll { enabled: root.overlay }
 
                     HoverHandler {

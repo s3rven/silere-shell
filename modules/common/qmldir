@@ -37,3 +37,4 @@ KeyboardFocus 1.0 KeyboardFocus.qml
 FocusScroll 1.0 FocusScroll.qml
 HoverFill 1.0 HoverFill.qml
 EdgeFadeClip 1.0 EdgeFadeClip.qml
+singleton FocusWalk 1.0 FocusWalk.qml

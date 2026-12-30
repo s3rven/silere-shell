@@ -54,7 +54,7 @@ SettingsCard {
         Accessible.description: [cell.reading.sub, cell.openable ? "Opens the details" : ""].filter(s => s.length > 0).join(". ")
         Accessible.focusable: cell._canOpen
         Accessible.onPressAction: if (cell._canOpen) cell.activated()
-        KeyboardFocus { id: _focus; interactive: cell._canOpen; listNavigation: true; sideways: true; onActivated: cell.activated() }
+        KeyboardFocus { id: _focus; interactive: cell._canOpen; listNavigation: true; onActivated: cell.activated() }
         HoverHandler { id: _hover; enabled: cell._canOpen; cursorShape: Qt.PointingHandCursor }
         TapHandler { id: _tap; enabled: cell._canOpen; onTapped: cell.activated() }
         HoverFill {

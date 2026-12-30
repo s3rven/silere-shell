@@ -112,8 +112,8 @@ other keybind can run `silere menu`.
 |---|---|
 | Tab, Shift+Tab | Move between controls |
 | Enter, Space | Activate |
-| Up, Down | Move through rows and lists |
-| Left, Right | Adjust a slider, move along a row of buttons |
+| Up, Down | Go to the next row in the same column |
+| Left, Right | Move along a row; on a slider they change it, and Up, Down or Tab leave it |
 | Home, End, Page Up, Page Down | Jump further in sliders, open choice lists and notification history; in the calendar, turn the month or return to today, and the arrows walk its days |
 | Right, Left on the menu's side rail | Right moves into the page, or into Settings' section list or history's app list; Left from those lists returns to the rail |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next or previous menu page |
@@ -180,11 +180,11 @@ Element and Discord do, still plays it: turn that off in the app.
 
 ## Home
 
-Volume and brightness are across the top and the switches are on the left. The arrow on a row, or its name where it has no
-switch, opens what is behind it on the right: networks, devices, outputs and app volumes, timers, the busiest processes, the
-battery's day. The back button, the same arrow or Escape closes it. At rest that side shows the time, what is left of today
-in your calendar, the weather, what is playing and the system readings. A narrow screen shows one column, without the player
-and the screenshot buttons.
+The time, what is left of today in your calendar and the weather are on top, then volume and brightness, the switches in two
+columns, the screenshot buttons and the system readings, and at the foot whatever is playing. A row's name or its arrow opens
+what is behind it in the other column: networks, devices, outputs and app volumes, timers, the busiest processes, the
+battery's day. Only the switch turns something on or off. The back button, the same arrow or Escape closes a list. A narrow
+screen shows one column, without the screenshot buttons.
 
 Click Disk in Home or the system dropdown to see usage and free space for mounted local filesystems. The list
 also offers Open system monitor when one is available. A USB drive or card has Eject on its row: it writes out what

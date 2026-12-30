@@ -399,6 +399,7 @@ Item {
                     }
                     onDismissRequested: rail.menu.dismissNav()
                     onRailRequested: rail.focusActiveTab()
+                    onPageRequested: rail.menu.focusPage()
                 }
             }
         }

@@ -7,6 +7,7 @@ import Quickshell.Io
 import "config"
 import "services"
 import "modules/bar"
+import "modules/common"
 import "modules/menu"
 import "modules/quickactions"
 import "modules/traymenu"
@@ -84,6 +85,34 @@ ShellRoot {
         for (let i = 0; i < 200 && (ipc.running || ipc.answer === ""); i++) root.wait(50)
         root.wait(300)
         return ipc.answer
+    }
+
+    // Up and Down on a real page, from each of its controls: to the side they name, past no row of the column, and not past
+    // the row they came from on the way back: under a header two columns may start at two heights. A list's own rows and a
+    // widget's grip have keys of their own
+    function checkWalk(card, where: string): void {
+        const stops = [], faults = []
+        for (let it = card.nextItemInFocusChain(true); it && !stops.some(s => s.it === it) && stops.length < 200; it = it.nextItemInFocusChain(true)) {
+            const box = it.mapToItem(null, 0, 0, it.width, it.height)
+            let held = false
+            for (let p = it.parent; p; p = p.parent) held = held || p.activeFocusOnTab
+            stops.push({ it: it, box: box, held: held, name: String(it.Accessible.name) })
+        }
+        const abreast = (a, b) => Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > 4
+        const leads = (s, key) => stops.find(o => o.it === FocusWalk.next(s.it, key, s.box.left + Math.min(24, s.box.width / 2)))
+        for (const from of stops) for (const [key, back, side] of [[Qt.Key_Down, Qt.Key_Up, 1], [Qt.Key_Up, Qt.Key_Down, -1]]) {
+            const to = from.it.ownArrows ? undefined : leads(from, key)
+            if (!to) continue
+            const past = stops.find(o => !o.held && !o.it.ownArrows && !abreast(o, from) && !abreast(o, to)
+                && (o.box.top - from.box.top) * side > 0 && (to.box.top - o.box.top) * side > 0
+                && Math.min(o.box.right, Math.max(from.box.right, to.box.right)) - Math.max(o.box.left, Math.min(from.box.left, to.box.left)) > 1)
+            const home = leads(to, back)
+            if (abreast(from, to) || (to.box.top - from.box.top) * side <= 0) faults.push(from.name + " to " + to.name + " is not that way")
+            else if (past) faults.push(from.name + " to " + to.name + " skips " + past.name)
+            else if (!home || !abreast(home, from) && (from.box.top - home.box.top) * side > 0) faults.push(from.name + " to " + to.name + " does not come back")
+        }
+        root.check(stops.length > 3 && faults.length === 0, "Up and Down go row by row on " + where + " ("
+            + stops.length + " controls" + faults.slice(0, 4).map(f => "; " + f).join("") + ")")
     }
 
     function run(): void {
@@ -284,6 +313,8 @@ ShellRoot {
             MenuState.close()
             return
         }
+        root.wait(600)
+        root.checkWalk(menu.popupCard, "Home")
         const railKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', menu.popupCard)
         const start = railFocus()
         railKeys.keyClick(Qt.Key_Down)
@@ -313,6 +344,11 @@ ShellRoot {
         root.check(gear === "Settings" && MenuState.settingsActive && !MenuState.menuOpen && page.length > 0
                 && listed().length > 0 && listed() !== page,
             "Right on Settings hands the keys to its window, where Down walks the pages (" + [gear, page, listed()].join(" > ") + ")")
+        for (const section of ["surface", "theme", "widgets"]) {
+            MenuState.setSettingsSection(section)
+            root.wait(1200)
+            root.checkWalk(settings.popupCard, "Settings' " + section + " page")
+        }
         MenuState.close()
         root.wait(300)
 
@@ -364,6 +400,7 @@ ShellRoot {
         }
         QuickActionsState.openUnanchored()
         for (let i = 0; i < 60 && quick.popupCard.Window.activeFocusItem !== quick.popupCard; i++) root.wait(50)
+        root.checkWalk(quick.popupCard, "Quick Actions")
         const dndWas = ShellSettings.dnd
         const quickWalk = typed(quick.popupCard, [Qt.Key_K, Qt.Key_D, Qt.Key_P, Qt.Key_X, Qt.Key_K])
         root.check(quickWalk === "Keep Awake > Do Not Disturb > Presentation Mode > Presentation Mode > Keep Awake"

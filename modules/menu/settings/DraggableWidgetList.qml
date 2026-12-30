@@ -410,27 +410,13 @@ Item {
         ShellSettings.setBarWidgetLayout(zones[0], zones[1], zones[2])
     }
 
-    // rows are built in a fixed key order so a drag never rebuilds one, which left arrow keys and Tab walking
-    // that order instead of the one drawn
-    function _toggleAfter(key: string, direction: int): var {
-        const order = root._leftKeys.concat(root._centerKeys, root._rightKeys)
-        for (let i = order.indexOf(key) + direction; i >= 0 && i < order.length; i += direction) {
-            const row = _rows.itemAt(root._allKeys.indexOf(order[i]))
-            if (row && row.toggleControl.activeFocusOnTab) return row.toggleControl
-        }
-        return null
-    }
-    function _focusToggleAfter(key: string, direction: int): void {
-        const next = root._toggleAfter(key, direction)
-        if (next) next.forceActiveFocus(direction > 0 ? Qt.TabFocusReason : Qt.BacktabFocusReason)
-    }
-
     function _rowOf(item): var {
         for (let it = item; it && it !== root; it = it.parent)
             if (it.parent === root && it.toggleControl !== undefined) return it
         return null
     }
-    // each row's stops in reading order, rows as drawn; past either end, the stop the build order would leave to
+    // rows are built in a fixed key order so a drag never rebuilds one, which left Tab walking that order instead of the one
+    // drawn: each row's stops in reading order, rows as drawn; past either end, the stop the build order would leave to
     function _tabTarget(from: Item, forward: bool): var {
         const stops = []
         const order = root._leftKeys.concat(root._centerKeys, root._rightKeys)
@@ -760,6 +746,8 @@ Item {
 
             Item {
                 id: _dragGrip
+                // an arrow here moves the widget and not the keys: FocusWalk leaves the grip to Tab and Right
+                readonly property bool ownArrows: true
                 // _toggleTarget keeps its geometry while hidden, so the grip holds one column on every row
                 anchors.right: _toggleTarget.left
                 anchors.rightMargin: 4
@@ -817,8 +805,6 @@ Item {
                 KeyboardFocus {
                     interactive: control ? control.Accessible.focusable : false
                     listNavigation: true
-                    customNavigation: true
-                    onNavigated: direction => root._focusToggleAfter(_row.key, direction)
                     onActivated: { if (control) control.Accessible.pressAction() }
                 }
                 Keys.onPressed: event => root._tabKey(event, _toggleTarget)

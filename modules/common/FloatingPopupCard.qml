@@ -106,8 +106,7 @@ Item {
         if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
         if (event.key !== Qt.Key_Down && event.key !== Qt.Key_Up) return
         event.accepted = true
-        const next = (root.Window.activeFocusItem ?? root).nextItemInFocusChain(event.key === Qt.Key_Down)
-        if (next && next !== root) next.forceActiveFocus(Qt.TabFocusReason)
+        FocusWalk.step(root.Window.activeFocusItem ?? root, event.key)
     }
     // a control that turns itself off under the focus leaves it on the window root, where no keys are handled
     property bool holdsFocus: true
