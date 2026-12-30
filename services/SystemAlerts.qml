@@ -71,9 +71,10 @@ Singleton {
         return ["reload", "menu", "updates", "signin", "power"].indexOf(click) >= 0 ? click : ""
     }
 
-    function _send(summary: string, body: string, urgency: string, icon: string, click = "", tag = "", answer = false): bool {
+    function _send(summary: string, body: string, urgency: string, icon: string, click = "", tag = "", answer = false,
+            timeout = ShellSettings.sysAlertTimeout): bool {
         if (!SystemTools.ready || !root.canAlert || Quickshell.env("SILERE_SANDBOX") === "1") return false
-        Quickshell.execDetached(root.notificationCommand(summary, body, urgency, icon, ShellSettings.sysAlertTimeout, click, tag, answer))
+        Quickshell.execDetached(root.notificationCommand(summary, body, urgency, icon, timeout, click, tag, answer))
         return true
     }
 
@@ -151,7 +152,8 @@ Singleton {
         return root._send(summary, body, urgency, icon, click, "", true)
     }
 
-    // the way into the menu is the active workspace, and otherwise only the installer's terminal output says so.
+    // the way into the menu is the active workspace, and otherwise only the installer's terminal output says so: it stays
+    // until it is read.
     // The delay keeps it clear of the bar settling in on a first login; with another daemon holding notifications
     // the welcome would land there, be marked seen and never reach Silere, so it waits until Silere holds the name
     Timer {
@@ -160,9 +162,9 @@ Singleton {
             && (!NotifWatch.armed || (NotifWatch.settled && NotifWatch.conflict.length === 0))
         onTriggered: {
             if (root._send("Welcome to Silere",
-                "Click the active workspace for the menu, right-click it for quick actions. "
+                "The lit mark on the bar opens the menu. Right-click it for quick switches. "
                     + "Settings › Widgets › What clicks do lists every widget's clicks.",
-                "normal", "dialog-information", "menu")) ShellSettings.markFirstRunSeen()
+                "normal", "dialog-information", "menu", "", false, 0)) ShellSettings.markFirstRunSeen()
         }
     }
 
