@@ -30,7 +30,7 @@ CardColumns {
             }
             SliderRow {
                 label: "Dismiss after"
-                description: "If the app sets no time of its own; critical ones stay until you close them"
+                description: "Critical ones stay until you close them"
                 displayValue: (ShellSettings.notifDefaultTimeout / 1000) + "s"
                 key: "notifDefaultTimeout"
                 step: 1000

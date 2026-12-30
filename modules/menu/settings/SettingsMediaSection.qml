@@ -111,7 +111,7 @@ CardColumns {
                 key: "mediaVisualizerPreset"
                 chipWidthFloor: root._chipW
                 label: "Quality"
-                description: "Smooth moves best; Eco saves power and is always used on battery"
+                description: "Eco saves power, and is always used on battery"
                 model: [
                     { value: "eco",      label: "Eco" },
                     { value: "balanced", label: "Balanced" },
