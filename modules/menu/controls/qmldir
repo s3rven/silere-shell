@@ -48,6 +48,7 @@ SectionLabel    1.0 SectionLabel.qml
 # control-only implementation types
 internal AccentSwatch AccentSwatch.qml
 internal HiddenNetworkRow HiddenNetworkRow.qml
+internal LatePart LatePart.qml
 internal MenuRow MenuRow.qml
 internal PaintedRail PaintedRail.qml
 internal RowDividers RowDividers.qml

@@ -45,7 +45,7 @@ MenuRow {
     signal expandToggled()
     signal badgeActivated()
 
-    function restorePickerFocus(picker: Item): void { (root.apart ? _rowFocus : _expandFocus).restoreFrom(picker) }
+    function restorePickerFocus(picker: Item): void { (root.apart ? _rowFocus : _chevronPart.item?.keys)?.restoreFrom(picker) }
 
     // a row's name opens its list and only the switch switches: a click meant for the networks cut the connection. With
     // nothing to open, the whole row is the switch, as a row without a list is
@@ -58,7 +58,7 @@ MenuRow {
     function _activate(): void {
         if (!_canTap) return
         // animate the knob only on a real user flip, not section-driven re-checks
-        if (showSwitch) _switch.armFlipAnimation()
+        if (showSwitch) _switch.item?.armFlipAnimation()
         root.activated()
     }
 
@@ -193,64 +193,68 @@ MenuRow {
             source: root.glyphSource
         }
 
-        Rectangle {
+        LatePart {
             id: _badge
-            opacity: root.badgeCount > 0 ? 1.0 : 0.0
-            scale:   root.badgeCount > 0 ? 1.0 : 0.5
-            visible: opacity > 0.01
-            transformOrigin: Item.Center
-            MotionBehavior on opacity {NumberAnimation { duration: Motion.fast } }
-            MotionBehavior on scale   {NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+            wanted: root.badgeCount > 0
             anchors.horizontalCenter: parent.right
             anchors.verticalCenter:   parent.top
             anchors.horizontalCenterOffset: -2
             anchors.verticalCenterOffset:    1
-            // whole device pixels at a snapped position: 15px is 18.75 at 1.25 and blurs one side
-            readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
-            width:  Metrics.devicePx(Math.max(height, _badgeTxt.implicitWidth + 7), _dpr)
-            height: Metrics.devicePx(Math.max(15, Settings.fontTiny + 4), _dpr)
-            radius: height / 2
-            transform: PixelSnap { item: _badge; dpr: _badge._dpr }
-            antialiasing: true
             z: 2
+            sourceComponent: Rectangle {
+                id: _count
+                opacity: root.badgeCount > 0 ? 1.0 : 0.0
+                scale:   root.badgeCount > 0 ? 1.0 : 0.5
+                visible: opacity > 0.01
+                transformOrigin: Item.Center
+                MotionBehavior on opacity {NumberAnimation { duration: Motion.fast } }
+                MotionBehavior on scale   {NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+                // whole device pixels at a snapped position: 15px is 18.75 at 1.25 and blurs one side
+                readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
+                width:  Metrics.devicePx(Math.max(height, _badgeTxt.implicitWidth + 7), _dpr)
+                height: Metrics.devicePx(Math.max(15, Settings.fontTiny + 4), _dpr)
+                radius: height / 2
+                transform: PixelSnap { item: _count; dpr: _count._dpr }
+                antialiasing: true
 
-            readonly property color _fill: root._filled ? _well.ink : root.accentColor
-            color: _badgeMouse.containsMouse ? Theme.mix(_fill, Theme.text, 0.10) : _fill
-            ColorFade on color {}
+                readonly property color _fill: root._filled ? _well.ink : root.accentColor
+                color: _badgeMouse.containsMouse ? Theme.mix(_fill, Theme.text, 0.10) : _fill
+                ColorFade on color {}
 
-            OutlineBorder {
-                visible: !root.tile
-                radius: _badge.radius
-                outlineWidth: 1
-                outlineColor: Theme.blend(Theme.menuCard, root.accentColor, _badgeMouse.containsMouse ? 0.42 : 0.55)
-                ColorFade on outlineColor {}
-            }
+                OutlineBorder {
+                    visible: !root.tile
+                    radius: _count.radius
+                    outlineWidth: 1
+                    outlineColor: Theme.blend(Theme.menuCard, root.accentColor, _badgeMouse.containsMouse ? 0.42 : 0.55)
+                    ColorFade on outlineColor {}
+                }
 
-            ShellText {
-                id: _badgeTxt
-                anchors.centerIn: parent
-                anchors.alignWhenCentered: false
-                text:  root.badgeCount > 99 ? "99+" : root.badgeCount
-                color: root._filled ? _well.color : Theme.background
-                font.pixelSize: Settings.fontTiny
-                font.weight: Font.Bold
-            }
+                ShellText {
+                    id: _badgeTxt
+                    anchors.centerIn: parent
+                    anchors.alignWhenCentered: false
+                    text:  root.badgeCount > 99 ? "99+" : root.badgeCount
+                    color: root._filled ? _well.color : Theme.background
+                    font.pixelSize: Settings.fontTiny
+                    font.weight: Font.Bold
+                }
 
-            MouseArea {
-                id: _badgeMouse
-                enabled: root._canTap && root.badgeCount > 0
-                anchors.fill: parent
-                anchors.margins: -4
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                Accessible.role: Accessible.Button
-                Accessible.name: root.badgeCount === 1
-                    ? "1 missed notification" : root.badgeCount + " missed notifications"
-                Accessible.focusable: enabled
-                Accessible.onPressAction: root._activateBadge()
-                KeyboardFocus { onActivated: root._activateBadge() }
-                onClicked: {
-                    root._activateBadge()
+                MouseArea {
+                    id: _badgeMouse
+                    enabled: root._canTap && root.badgeCount > 0
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    Accessible.role: Accessible.Button
+                    Accessible.name: root.badgeCount === 1
+                        ? "1 missed notification" : root.badgeCount + " missed notifications"
+                    Accessible.focusable: enabled
+                    Accessible.onPressAction: root._activateBadge()
+                    KeyboardFocus { onActivated: root._activateBadge() }
+                    onClicked: {
+                        root._activateBadge()
+                    }
                 }
             }
         }
@@ -306,7 +310,7 @@ MenuRow {
         height: root.height
         readonly property real _chevronW: root.tile ? _chevron.width : !_chevron.visible ? 0 : root._chevronLast ? 16 : _chevron.width + 8
         // the label's own layout, not TextMetrics: distance-field text measures wider than hinted metrics
-        readonly property real _valNatural: root.valueIsAction ? _action.natural : Math.ceil(_valText.implicitWidth)
+        readonly property real _valNatural: root.valueIsAction ? _action.item?.natural ?? 0 : Math.ceil(_valText.implicitWidth)
         // the title names the setting and the value only qualifies it, so a long value
         // gives way first: 42 of label inset + 22 of margins + the same 96 label floor
         // SelectRow reserves. Uncapped, the value took its full width and elided the title
@@ -317,26 +321,30 @@ MenuRow {
             : Math.min(_valNatural, _valMax)
         width: _chevronW + _ctrlW
 
-        ToggleSwitch {
+        LatePart {
             id: _switch
-            visible: root.showSwitch && !root.tile
+            wanted: root.showSwitch && !root.tile
+            visible: !root.tile
             anchors.right:          parent.right
             anchors.verticalCenter: parent.verticalCenter
-            checked:     root.active
-            opacity:     root._explainsUnavailable ? Theme.disabledOpacity : 1.0
-            highlighted: _hover.hovered && root._canTap && (!root._opens || root._insideSwitch(_hover.point.position))
-            pressed: _tap.pressed && (!root._opens || root._insideSwitch(_tap.point.position))
-            accentColor: root.accentColor
-            // the row is the list's, so the switch has a stop and a name of its own
-            Accessible.ignored: !root.apart
-            Accessible.role: Accessible.CheckBox
-            Accessible.name: root.title
-            Accessible.focusable: root.apart && root._canTap
-            Accessible.checkable: true
-            Accessible.checked: root.active
-            Accessible.onPressAction: root._activate()
-            Accessible.onToggleAction: root._activate()
-            KeyboardFocus { interactive: root.apart && root._canTap; radius: Theme.radiusField; onActivated: root._activate() }
+            sourceComponent: ToggleSwitch {
+                visible: root.showSwitch
+                checked:     root.active
+                opacity:     root._explainsUnavailable ? Theme.disabledOpacity : 1.0
+                highlighted: _hover.hovered && root._canTap && (!root._opens || root._insideSwitch(_hover.point.position))
+                pressed: _tap.pressed && (!root._opens || root._insideSwitch(_tap.point.position))
+                accentColor: root.accentColor
+                // the row is the list's, so the switch has a stop and a name of its own
+                Accessible.ignored: !root.apart
+                Accessible.role: Accessible.CheckBox
+                Accessible.name: root.title
+                Accessible.focusable: root.apart && root._canTap
+                Accessible.checkable: true
+                Accessible.checked: root.active
+                Accessible.onPressAction: root._activate()
+                Accessible.onToggleAction: root._activate()
+                KeyboardFocus { interactive: root.apart && root._canTap; radius: Theme.radiusField; onActivated: root._activate() }
+            }
         }
 
         ShellText {
@@ -357,17 +365,21 @@ MenuRow {
             ColorFade on color {}
         }
 
-        ActionChip {
+        LatePart {
             id: _action
+            wanted: root.valueIsAction
             visible: !root.tile && !root.showSwitch && root.valueIsAction && root.valueText.length > 0
             anchors.right: parent.right
             anchors.rightMargin: _rightSlot._chevronW
             anchors.verticalCenter: parent.verticalCenter
-            width: _rightSlot._ctrlW
-            label: root.valueText
-            accentColor: root.accentColor
-            hovered: _hover.hovered && root._canTap
-            pressed: _tap.pressed
+            sourceComponent: ActionChip {
+                width: _rightSlot._ctrlW
+                height: Math.min(Metrics.rowHeightFor(32), _rightSlot.height - 12)
+                label: root.valueText
+                accentColor: root.accentColor
+                hovered: _hover.hovered && root._canTap
+                pressed: _tap.pressed
+            }
         }
 
         // MouseArea (not TapHandler) so it doesn't fire the row body tap too
@@ -379,55 +391,64 @@ MenuRow {
             readonly property int reach: root.tile ? Metrics.wellPad : 4
             x: root.tile ? 0 : root._chevronLast ? parent.width - width + 8 : parent.width - _rightSlot._ctrlW - 8 - width
 
-            // a target of its own beside the switch or on a tile, which shows under the pointer
-            Rectangle {
-                visible: root.tile || root.wells && !root._chevronLast
-                anchors.centerIn: parent
-                width: root.tile ? parent.width : Metrics.rowHeightFor(32)
-                height: root.tile ? _iconSlot.height : width
-                radius: root.tile ? Theme.radiusControl : Theme.capsuleRadius(width)
-                antialiasing: true
-                // on a tile it always shows, as the icon's square does: a button of its own, not the end of the tile
-                readonly property real _rest: !root.tile ? 0 : root._filled ? 0.13 : 0.055
-                color: Theme.withAlpha(root._filled ? _well.ink : Theme.text, _rest + (_chevTap.pressed ? 0.14 : _chevHover.hovered ? 0.085 : 0))
-                ColorFade on color {}
-            }
-            ShellText {
-                anchors.centerIn: parent
-                text: root.expandGlyph || "󰅀"
-                color: root._filled ? _well.ink : _chevHover.hovered ? Theme.text
-                     : root.expanded && root.expandGlyph.length > 0 ? Theme.accentInk
-                     : root.expanded ? Theme.menuTextDetail : Theme.menuTextQuiet
-                font.pixelSize: root.expandGlyph.length > 0 ? Settings.iconSize + 2 : Settings.fontSize + (root.tile ? 1 : 0)
-                rotation: root.tile ? -90 : root.expanded && root.expandGlyph.length === 0 ? 180 : 0
-                transformOrigin: Item.Center
-                MotionBehavior on rotation {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
-                ColorFade on color {}
-            }
-
-            HoverHandler { id: _chevHover; enabled: root._canTap && root.expandable; cursorShape: Qt.PointingHandCursor }
-            MouseArea {
-                id: _chevTap
+            LatePart {
+                id: _chevronPart
+                wanted: root.expandable
                 anchors.fill: parent
-                anchors.leftMargin: -_chevron.reach
-                anchors.rightMargin: -_chevron.reach
-                enabled: root._canTap && root.expandable
-                cursorShape: Qt.PointingHandCursor
-                Accessible.role: Accessible.Button
-                Accessible.name: (root.expanded ? "Hide " : "Show ") + root.title + " options"
-                // the row itself does the same
-                Accessible.ignored: root.apart
-                Accessible.focusable: enabled && !root.apart
-                Accessible.onPressAction: root._toggleExpanded()
-                KeyboardFocus {
-                    id: _expandFocus
-                    interactive: !root.apart
-                    ringSize: Metrics.rowHeightFor(28)
-                    ringColor: root._filled ? _well.ink : Theme.accent
-                    onActivated: root._toggleExpanded()
-                }
-                onClicked: {
-                    root._toggleExpanded()
+                sourceComponent: Item {
+                    readonly property KeyboardFocus keys: _expandFocus
+
+                    // a target of its own beside the switch or on a tile, which shows under the pointer
+                    Rectangle {
+                        visible: root.tile || root.wells && !root._chevronLast
+                        anchors.centerIn: parent
+                        width: root.tile ? parent.width : Metrics.rowHeightFor(32)
+                        height: root.tile ? _iconSlot.height : width
+                        radius: root.tile ? Theme.radiusControl : Theme.capsuleRadius(width)
+                        antialiasing: true
+                        // on a tile it always shows, as the icon's square does: a button of its own, not the end of the tile
+                        readonly property real _rest: !root.tile ? 0 : root._filled ? 0.13 : 0.055
+                        color: Theme.withAlpha(root._filled ? _well.ink : Theme.text, _rest + (_chevTap.pressed ? 0.14 : _chevHover.hovered ? 0.085 : 0))
+                        ColorFade on color {}
+                    }
+                    ShellText {
+                        anchors.centerIn: parent
+                        text: root.expandGlyph || "󰅀"
+                        color: root._filled ? _well.ink : _chevHover.hovered ? Theme.text
+                             : root.expanded && root.expandGlyph.length > 0 ? Theme.accentInk
+                             : root.expanded ? Theme.menuTextDetail : Theme.menuTextQuiet
+                        font.pixelSize: root.expandGlyph.length > 0 ? Settings.iconSize + 2 : Settings.fontSize + (root.tile ? 1 : 0)
+                        rotation: root.tile ? -90 : root.expanded && root.expandGlyph.length === 0 ? 180 : 0
+                        transformOrigin: Item.Center
+                        MotionBehavior on rotation {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
+                        ColorFade on color {}
+                    }
+
+                    HoverHandler { id: _chevHover; enabled: root._canTap && root.expandable; cursorShape: Qt.PointingHandCursor }
+                    MouseArea {
+                        id: _chevTap
+                        anchors.fill: parent
+                        anchors.leftMargin: -_chevron.reach
+                        anchors.rightMargin: -_chevron.reach
+                        enabled: root._canTap && root.expandable
+                        cursorShape: Qt.PointingHandCursor
+                        Accessible.role: Accessible.Button
+                        Accessible.name: (root.expanded ? "Hide " : "Show ") + root.title + " options"
+                        // the row itself does the same
+                        Accessible.ignored: root.apart
+                        Accessible.focusable: enabled && !root.apart
+                        Accessible.onPressAction: root._toggleExpanded()
+                        KeyboardFocus {
+                            id: _expandFocus
+                            interactive: !root.apart
+                            ringSize: Metrics.rowHeightFor(28)
+                            ringColor: root._filled ? _well.ink : Theme.accent
+                            onActivated: root._toggleExpanded()
+                        }
+                        onClicked: {
+                            root._toggleExpanded()
+                        }
+                    }
                 }
             }
         }

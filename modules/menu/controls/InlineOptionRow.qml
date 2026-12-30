@@ -217,16 +217,20 @@ Item {
         ColorFade on color { gate: root.motionReady }
     }
 
-    ActionChip {
+    LatePart {
         id: _action
-        visible: root.action.length > 0
+        wanted: root.action.length > 0
+        visible: wanted
         anchors.right: parent.right
         anchors.rightMargin: root._trail
         anchors.verticalCenter: parent.verticalCenter
-        label: root.action
-        accentColor: root._attentive ? root._attention : root.accentColor
-        hovered: root._hot
-        pressed: _tap.pressed
+        sourceComponent: ActionChip {
+            height: Math.min(Metrics.rowHeightFor(32), root.height - 12)
+            label: root.action
+            accentColor: root._attentive ? root._attention : root.accentColor
+            hovered: root._hot
+            pressed: _tap.pressed
+        }
     }
 
     ShellText {
