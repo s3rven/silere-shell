@@ -62,7 +62,6 @@ CollapsibleSection {
             ? Updates.packages.length + " of " + Updates.count : String(Updates.count)
         visible: root._packagesAvailable
         compact: root.wells
-        chevronLast: root.wells
         expandable: true
         expanded: root.listOpen && root._packagesAvailable
         onExpandToggled: root.listOpen = !root.listOpen

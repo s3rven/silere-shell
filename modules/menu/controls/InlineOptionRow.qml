@@ -142,7 +142,8 @@ Item {
 
     RowGlyph {
         id: _glyph
-        x: root.flush ? parent.width - root._trail - width : root._pad
+        // the ink ends where the other rows' controls do, not the slot it is centred in
+        x: root.flush ? parent.width - root._trail - width + 3 : root._pad
         anchors.verticalCenter: parent.verticalCenter
         visible: root.preview === null
         text: root.glyph

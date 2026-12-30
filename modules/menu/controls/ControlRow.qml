@@ -26,8 +26,8 @@ MenuRow {
     property bool   showSwitch:   false
     // keeps the switch's width with no switch, so this row's chevron lines up with its neighbours'
     property bool   reserveSwitchSlot: false
-    // the chevron behind the value, its slot kept without one, as on the System card's rows
-    property bool   chevronLast:  false
+    // a switch ends its row; with none the chevron does, behind the value, its tip on the line the switches end on
+    readonly property bool _chevronLast: !root.showSwitch && !root.reserveSwitchSlot
     // the value is what the row is for, and reads as loud as its title
     property bool   valueLeads:   false
     property bool   expandable:   false
@@ -273,7 +273,7 @@ MenuRow {
         anchors.rightMargin:    root.wells ? Metrics.wellTrail : Metrics.amplePad
         anchors.verticalCenter: parent.verticalCenter
         height: root.height
-        readonly property real _chevronW: root.chevronLast ? 20 : _chevron.visible ? _chevron.width + 8 : 0
+        readonly property real _chevronW: !_chevron.visible ? 0 : root._chevronLast ? 16 : _chevron.width + 8
         // the label's own layout, not TextMetrics: distance-field text measures wider than hinted metrics
         readonly property real _valNatural: Math.ceil(_valText.implicitWidth)
         // the title names the setting and the value only qualifies it, so a long value
@@ -312,7 +312,7 @@ MenuRow {
             id: _valText
             visible: !root.showSwitch && root.valueText.length > 0
             anchors.right:          parent.right
-            anchors.rightMargin:    root.chevronLast ? 20 : 0
+            anchors.rightMargin:    _rightSlot._chevronW
             anchors.verticalCenter: parent.verticalCenter
             width:          _rightSlot._ctrlW
             horizontalAlignment: Text.AlignRight
@@ -330,17 +330,13 @@ MenuRow {
         Item {
             id: _chevron
             visible: root.expandable
-            width:  !root.expandable ? 0 : root.chevronLast ? 20 : 24
+            width:  root.expandable ? 24 : 0
             height: parent.height
-            readonly property bool _beside: !root.chevronLast && (root.showSwitch || root.reserveSwitchSlot || root.valueText.length > 0)
-            anchors.right: _beside ? undefined : parent.right
-            x: _beside
-                ? parent.width - _rightSlot._ctrlW - 8 - width
-                : 0
+            x: root._chevronLast ? parent.width - width + 8 : parent.width - _rightSlot._ctrlW - 8 - width
 
             // a target of its own beside the switch, which shows under the pointer
             Rectangle {
-                visible: root.wells && !root.opensBeside && !root.chevronLast
+                visible: root.wells && !root.opensBeside && !root._chevronLast
                 anchors.centerIn: parent
                 width: Metrics.rowHeightFor(32)
                 height: width

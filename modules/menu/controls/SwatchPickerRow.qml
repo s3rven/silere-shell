@@ -110,7 +110,8 @@ Item {
         id: _sr
         accessiblePrefix: root.label
         anchors.right: parent.right
-        anchors.rightMargin: root._padRight
+        // the chips end where the other rows' controls do, their ring's room past it
+        anchors.rightMargin: root._padRight - edgePadding
         y: root._stacked
             ? root.height - height - 4
             : Math.round((root.height - height) / 2)

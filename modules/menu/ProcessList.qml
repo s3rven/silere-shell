@@ -69,7 +69,6 @@ WellRows {
                 valueText: !_slot.row ? ""
                     : root._byMemory ? SysInfo.sizeText(_slot.row.memKb) : root.cpuText(_slot.row.cpu)
                 compact: true
-                chevronLast: true
                 expandable: true
                 expanded: _slot.open
                 onActivated: _slot.toggle()

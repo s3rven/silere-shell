@@ -135,7 +135,6 @@ FittedPopupWindow {
                 InlinePicker { id: _vpnAbove; mirror: _vpnPicker }
                 VpnRow {
                     id: _vpn
-                    chevronLast: true
                     expanded: _netCard.vpnOpen
                     onExpandToggled: _netCard.vpnOpen = !_netCard.vpnOpen
                 }
@@ -258,7 +257,6 @@ FittedPopupWindow {
                     title: "Busiest app"
                     status: _top && _top.cpu >= 0 ? _top.name : "Reading processes…"
                     valueText: _top && _top.cpu >= 0 ? _processes.cpuText(_top.cpu) + " CPU" : ""
-                    chevronLast: true
                     expandable: true
                     onActivated: expanded = !expanded
                     onExpandToggled: expanded = !expanded
