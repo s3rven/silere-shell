@@ -733,7 +733,8 @@ PageShell {
 
             SectionLabel { label: "Players" }
             SettingsCard {
-                dividerIndent: 14 + Metrics.glyphSlotWidth + 10
+                ample: true
+                wells: true
 
                 InlineOptionRow {
                     glyph: "󰑐"

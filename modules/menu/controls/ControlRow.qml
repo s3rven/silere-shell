@@ -94,9 +94,9 @@ MenuRow {
     property real extraHeight: 0
     height: root.naturalHeight + root.extraHeight
     // beside a square the words need less air of their own: one line or two, the row is one height
-    readonly property real naturalHeight: root.ample && !root.compact
+    readonly property real naturalHeight: !root.compact
         ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + (root.wells ? 16 : 24)))
-        : Math.max(Metrics.rowHeightFor(root.compact ? (root.wells ? 40 : root.ample ? 44 : 36) : 48), Metrics.snap4Up(_textCol.implicitHeight + 16))
+        : Math.max(Metrics.rowHeightFor(root.wells ? 40 : 44), Metrics.snap4Up(_textCol.implicitHeight + 16))
 
     // visibility gates input, but should not change the resting appearance. A row that says why it cannot be used (the
     // hardware switch) stays readable, as Quick Actions and Settings keep theirs; only its switch dims
@@ -133,7 +133,7 @@ MenuRow {
     Item {
         id: _iconSlot
         anchors.left:           parent.left
-        anchors.leftMargin:     root.wells ? Metrics.wellPad : root.ample ? Metrics.amplePad : 14
+        anchors.leftMargin:     root.wells ? Metrics.wellPad : Metrics.amplePad
         anchors.verticalCenter: parent.verticalCenter
         readonly property bool _used: root.glyph.length > 0 || root.glyphSource.length > 0
         readonly property bool _square: root.wells && !root.compact && _iconSlot._used
@@ -235,17 +235,17 @@ MenuRow {
         anchors.left:           _iconSlot.right
         anchors.leftMargin:     root.wells ? Metrics.wellPad : _iconSlot._used ? 10 : 0
         anchors.right:          _rightSlot.left
-        anchors.rightMargin:    root.ample ? Metrics.ampleGap : 10
+        anchors.rightMargin:    Metrics.ampleGap
         anchors.verticalCenter: parent.verticalCenter
-        spacing: root.ample ? 3 : 1
+        spacing: 3
 
         ShellText {
             width:          parent.width
             text:           root.title
-            color:          root.active || root.ample ? Theme.text : Theme.withAlpha(Theme.text, 0.85)
-            font.pixelSize: root.ample ? Settings.fontAmple : Settings.fontSize
+            color:          Theme.text
+            font.pixelSize: Settings.fontAmple
             // a large row's name is as plain as its neighbours': weight is for titles
-            font.weight:    root.ample ? Font.Normal : Font.DemiBold
+            font.weight:    Font.Normal
             wrapMode:       Text.WrapAtWordBoundaryOrAnywhere
             ColorFade on color {}
         }
@@ -260,8 +260,8 @@ MenuRow {
                 // a filled square has said that it is on
                 : root.active && !root.wells ? Theme.mix(root._ink, Theme.text, 0.12)
                               : Theme.menuTextDetail
-            font.pixelSize: root.ample ? Settings.fontAmpleDetail : Settings.fontCaption
-            font.weight:    root.ample ? Font.Normal : Font.Medium
+            font.pixelSize: Settings.fontAmpleDetail
+            font.weight:    Font.Normal
             wrapMode:       Text.WrapAtWordBoundaryOrAnywhere
             ColorFade on color {}
         }
@@ -270,7 +270,7 @@ MenuRow {
     Item {
         id: _rightSlot
         anchors.right:          parent.right
-        anchors.rightMargin:    root.wells ? Metrics.wellTrail : root.ample ? Metrics.amplePad : 12
+        anchors.rightMargin:    root.wells ? Metrics.wellTrail : Metrics.amplePad
         anchors.verticalCenter: parent.verticalCenter
         height: root.height
         readonly property real _chevronW: root.chevronLast ? 20 : _chevron.visible ? _chevron.width + 8 : 0
@@ -321,7 +321,7 @@ MenuRow {
             color:          (root.active || (root.valueIsAction && root._canTap))
                                 ? Theme.mix(root._ink, Theme.text, 0.18)
                                 : Theme.withAlpha(Theme.text, root.valueLeads ? 0.92 : 0.60)
-            font.pixelSize: root.valueLeads ? Settings.fontSize + 8 : root.ample ? Settings.fontAmpleControl : Settings.fontLabel
+            font.pixelSize: root.valueLeads ? Settings.fontSize + 8 : Settings.fontAmpleControl
             font.weight:    root.valueLeads ? Font.DemiBold : Font.Medium
             ColorFade on color {}
         }

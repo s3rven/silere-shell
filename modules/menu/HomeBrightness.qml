@@ -39,6 +39,7 @@ SettingsCard {
         RowMark { row: _level; active: _level.expanded }
     }
     HintText {
+        wells: true
         visible: Brightness.controllable && Brightness.lastError.length > 0
         text: Brightness.lastError
         textColor: Theme.withAlpha(Theme.error, 0.90)

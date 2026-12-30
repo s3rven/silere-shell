@@ -10,10 +10,7 @@ Item {
     property real   bottomRadius:  0
     property real   cardInset:     1
 
-    // the large row: a 14 px name over a 12 px sentence, more room, the control on one line at the right. A card
-    // hands it down to its rows
-    property bool ample: parent?.ample === true
-    // its icon stands in a square that fills while the row is on; handed down the same way
+    // its icon stands in a square that fills while the row is on; a card hands it down to its rows
     property bool wells: parent?.wells === true
 
     property bool rowHovered:     false

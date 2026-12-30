@@ -209,7 +209,6 @@ Column {
                     || ShellSettings.keyFolded(modelData.section, modelData.key) ? "" : SettingValues.text(modelData.key)
                 valueIsAction: modelData.go.length > 0
                 compact: true
-                ample: true
                 enabled: root._canSearch
                 onActivated: root.choose(index, _results.activeFocus)
             }

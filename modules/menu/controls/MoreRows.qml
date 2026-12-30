@@ -53,7 +53,7 @@ Item {
 
     RowDividers {
         column: _column
-        indent: root.ample ? Metrics.amplePad : 14
+        indent: Metrics.amplePad
         trailing: indent
     }
 }

@@ -2119,9 +2119,9 @@ ShellRoot {
         root._check(slots.length >= 5 && ends[0].length + ends[1].length === slots.length && Math.abs(ends[0].length - ends[1].length) <= 2
                 && packed && strips.every(strip => strip.y + strip.height === home._foot) && level + home.gap === strips.find(s => s.second).y,
             "Home deals its switches into two columns that end on one line, whatever a machine has")
-        root._check(slots.every(slot => slot.row.wells && slot.row.ample) && slots.every(slot => slot.height >= Metrics.ampleRowH)
+        root._check(slots.every(slot => slot.row.wells) && slots.every(slot => slot.height >= Metrics.ampleRowH)
                 && new Set(home._plan.tall).size === 1,
-            "Home's rows take the large size and the icon square from the page, and stand at one height")
+            "Home's rows take the icon square from the page, and stand at one height")
         const wifi = home._placeOf("wifi"), awake = home._placeOf("awake")
         // a click outside the window goes nowhere
         const hostWidth = host.width
@@ -7116,7 +7116,7 @@ ShellRoot {
             "a mixer's level meter on a microphone is not an app listening")
     }
 
-    // Settings is a surface of its own with one column of ample rows; the panel's rows elsewhere stay as they were
+    // Settings is a surface of its own with one column of rows
     function _checkSettingsSurface(): void {
         const tabWas = MenuState.activeTab
         const openWas = MenuState.open
@@ -7139,9 +7139,8 @@ ShellRoot {
             const page = amplePageFactory.createObject(root)
             const plain = toggleRowFactory.createObject(root)
             discoveryClock.wait(20)
-            root._check(page.toggle.ample && page.slider.ample && page.choice.ample && page.rare.ample && !plain.ample
-                    && page.toggle.height >= Metrics.ampleRowH && plain.height < Metrics.ampleRowH,
-                "a row takes the ample layout from the card of a Settings page, and keeps its size anywhere else")
+            root._check([page.toggle, page.slider, page.choice, page.rare, plain].every(row => row.height >= Metrics.ampleRowH),
+                "a row has one size, on a Settings page and anywhere else")
             root._check(page.card._open && page.card.color.a === 0 && page.toggle.topRadius === page.card.radius,
                 "on a Settings page a section's title stands above its card, and the first row takes the card's corners")
             root._check(!page.slider._stacked && page.slider._inlineTrackW === Metrics.ampleSliderW && !page.choice._stacked,
@@ -13152,6 +13151,9 @@ ShellRoot {
             ? mediaPageComponent.createObject(root, { width: 332, active: false, powerOpen: false }) : null
         root._check(mediaPage !== null && mediaPage.implicitHeight > 332,
             "the now playing page builds around a full-width cover")
+        const playerRow = root._findTrayNode(mediaPage, item => item.accessiblePrefix === "Media player")
+        root._check(playerRow !== null && playerRow.ample && playerRow.wells && playerRow.height === Metrics.choiceRowH,
+            "the player list has the size and the icon line of every other list")
         if (mediaPage) {
             // measured on the layout built at full width: a page outside a window never lays out again
             const pageCover = root._findTrayNode(mediaPage, item => item._useA !== undefined && item._shown !== undefined)

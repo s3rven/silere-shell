@@ -234,7 +234,6 @@ PageShell {
         id: _slot
         readonly property ControlRow row: _slot.opener as ControlRow
         // read by the row, as from a card
-        readonly property bool ample: true
         readonly property bool wells: true
         readonly property int at: root._slots.indexOf(_slot)
         readonly property bool _first: _slot.at === (_slot.second ? root._plan.split : 0)

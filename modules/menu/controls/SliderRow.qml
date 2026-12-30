@@ -44,27 +44,20 @@ MenuRow {
     // on the label's own line, so a slider keeps the rhythm of the rows around it; a label that needs the room
     // sends the track below, as a row of choices does
     readonly property real _labelNeed: _label.x + Math.ceil(_labelWidth.advanceWidth) + 2
-    readonly property real _inlineRoom: root.ample
-        ? root.width - Metrics.amplePad - root._labelNeed - Metrics.ampleGap - root._valueSlot - Metrics.amplePad
-        : root.width - 14 - root._labelNeed - 16 - 10 - _valueText.width - 12
-    // ample, every slider is one width and its value has one slot, so the tracks of a page start and end together
-    readonly property int _valueSlot: root.ample ? Metrics.ampleValueW + 12 : 0
+    readonly property real _inlineRoom: root.width - Metrics.amplePad - root._labelNeed - Metrics.ampleGap - root._valueSlot - Metrics.amplePad
+    // every slider is one width and its value has one slot, so the tracks of a page start and end together
+    readonly property int _valueSlot: Metrics.ampleValueW + 12
     readonly property bool _stacked: root.fullWidth
-        || (root.width > 0 && root._inlineRoom < (root.ample ? Metrics.ampleSliderW : 96))
-    readonly property int _inlineTrackW: root.ample ? Metrics.ampleSliderW
-        : Metrics.snap4Down(Math.min(168, Math.max(96, root._inlineRoom)))
-    readonly property int _pad: root.ample ? Metrics.amplePad : 14
-    readonly property bool _described: root.ample && root.description.length > 0
+        || (root.width > 0 && root._inlineRoom < Metrics.ampleSliderW)
+    readonly property int _inlineTrackW: Metrics.ampleSliderW
+    readonly property int _pad: Metrics.amplePad
+    readonly property bool _described: root.description.length > 0
     // the name and its sentence, which stand as one block beside the track or above it
     readonly property real _textH: _head.height + (root._described ? 3 + _desc.implicitHeight : 0)
 
     // 4px multiple so row.y inside SettingsCard lands on whole physical px and every divider renders one thickness
-    height: root.ample
-        ? (root._stacked ? Metrics.snap4Up(12 + root._textH + 8 + _track.height + 12)
-            : Math.max(Metrics.ampleRowH, Metrics.snap4Up(root._textH + 24)))
-        : root._stacked
-        ? Metrics.snap4Up(Math.max(Metrics.rowHeightFor(56), 8 + _head.height + 4 + _track.height + 4))
-        : Math.max(Metrics.rowHeightFor(44), Metrics.snap4Up(_head.height + 12))
+    height: root._stacked ? Metrics.snap4Up(12 + root._textH + 8 + _track.height + 12)
+        : Math.max(Metrics.ampleRowH, Metrics.snap4Up(root._textH + 24))
     opacity: root.enabled || MenuState.powerShown ? 1.0 : Theme.disabledOpacity
     MotionBehavior on opacity {
         NumberAnimation { duration: Motion.medium }
@@ -75,10 +68,8 @@ MenuRow {
     Item {
         id: _head
         x: root._pad
-        y: root.ample ? (root._stacked ? 12 : Math.round((root.height - root._textH) / 2))
-            : root._stacked ? 8 : Math.round((root.height - height) / 2)
-        width: Math.max(1, (root.ample && root._stacked ? root.width - root._pad
-            : root._stacked ? _valueText.x - 10 : _track.x - 16) - x)
+        y: root._stacked ? 12 : Math.round((root.height - root._textH) / 2)
+        width: Math.max(1, (root._stacked ? root.width - root._pad : _track.x - 16) - x)
         height: Math.max(20, _glyph.implicitHeight, _label.implicitHeight, _valueText.implicitHeight)
         clip: true
 
@@ -99,8 +90,8 @@ MenuRow {
             anchors.verticalCenter: parent.verticalCenter
             text:           root.label
             wrapMode:       Text.WrapAtWordBoundaryOrAnywhere
-            color:          root.ample ? Theme.text : Theme.withAlpha(Theme.text, 0.85)
-            font.pixelSize: root.ample ? Settings.fontAmple : Settings.fontSize
+            color:          Theme.text
+            font.pixelSize: Settings.fontAmple
         }
     }
     ShellText {
@@ -121,7 +112,7 @@ MenuRow {
     TextMetrics {
         id: _labelWidth
         font.family: Settings.font
-        font.pixelSize: root.ample ? Settings.fontAmple : Settings.fontSize
+        font.pixelSize: Settings.fontAmple
         text: root.label
     }
     TextMetrics {
@@ -134,25 +125,24 @@ MenuRow {
     ShellText {
         id: _valueText
         anchors.right:          parent.right
-        anchors.rightMargin:    root.ample ? Metrics.amplePad : 12
-        anchors.verticalCenter: root.ample ? _track.verticalCenter : _head.verticalCenter
-        width: root.ample ? Metrics.ampleValueW : Math.max(Math.ceil(_vm.advanceWidth), Math.ceil(implicitWidth))
+        anchors.rightMargin:    Metrics.amplePad
+        anchors.verticalCenter: _track.verticalCenter
+        width: Metrics.ampleValueW
         horizontalAlignment: Text.AlignRight
         text:           root.displayValue
-        color:          _track.dragging ? Theme.accentInk : Theme.withAlpha(Theme.text, root.ample ? 0.72 : 0.58)
+        color:          _track.dragging ? Theme.accentInk : Theme.withAlpha(Theme.text, 0.72)
         ColorFade on color {}
-        font.pixelSize: root.ample ? Settings.fontAmpleControl : Settings.fontLabel
+        font.pixelSize: Settings.fontAmpleControl
         font.weight:    Font.DemiBold
     }
 
     SliderTrack {
         id: _track
         // below its label the track spans the glyph column too, so both ends sit the same distance from the card edge
-        x: root._stacked ? _head.x : _valueText.x - (root.ample ? 12 : 10) - width
-        y: root.ample ? (root._stacked ? root.height - 12 - height : Math.round((root.height - height) / 2))
-            : root._stacked ? root.height - 4 - height : Math.round((root.height - height) / 2)
-        width: root._stacked ? Math.max(1, root.ample ? _valueText.x - 12 - x : root.width - 26) : root._inlineTrackW
-        height: root.ample ? Metrics.ampleSliderH : 20
+        x: root._stacked ? _head.x : _valueText.x - 12 - width
+        y: root._stacked ? root.height - 12 - height : Math.round((root.height - height) / 2)
+        width: root._stacked ? Math.max(1, _valueText.x - 12 - x) : root._inlineTrackW
+        height: Metrics.ampleSliderH
         hitPad: 8
 
         interactive: root.enabled

@@ -11,10 +11,9 @@ Item {
     // one sentence under the name of a large row
     property string description: ""
     property string searchKey: ""
-    property bool ample: parent?.ample === true
-    readonly property int _pad: root.ample ? Metrics.amplePad : 14
-    readonly property int _padRight: root.ample ? Metrics.amplePad : 12
-    readonly property bool _described: root.ample && root.description.length > 0
+    readonly property int _pad: Metrics.amplePad
+    readonly property int _padRight: Metrics.amplePad
+    readonly property bool _described: root.description.length > 0
     readonly property real _descExtra: root._described ? 3 + _desc.implicitHeight : 0
     property real topRadius: 0
     property real bottomRadius: 0
@@ -35,11 +34,7 @@ Item {
         + 10 + _sr.implicitWidth + root._padRight
     readonly property bool _stacked: root.width > 0
         && root._inlineNeededW > root.width
-    readonly property int _headerH: root.ample
-        ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_label.implicitHeight + root._descExtra + 24))
-        : 4 * Math.ceil(Math.max(40,
-        _glyph.implicitHeight + 12, _label.implicitHeight + 12,
-        _readout.visible ? _readout.implicitHeight + 12 : 0) / 4)
+    readonly property int _headerH: Math.max(Metrics.ampleRowH, Metrics.snap4Up(_label.implicitHeight + root._descExtra + 24))
     readonly property int _stackedH: 4 * Math.ceil((root._headerH
         + _sr.implicitHeight) / 4)
 
@@ -75,8 +70,8 @@ Item {
         anchors.rightMargin: 10
         text:           root.label
         elide:          Text.ElideRight
-        color:          root.ample ? Theme.text : Theme.withAlpha(Theme.text, 0.85)
-        font.pixelSize: root.ample ? Settings.fontAmple : Settings.fontSize
+        color:          Theme.text
+        font.pixelSize: Settings.fontAmple
     }
     ShellText {
         id: _desc
@@ -99,7 +94,7 @@ Item {
         visible: root._shownName.length > 0
         anchors.right: root._stacked ? parent.right : _sr.left
         anchors.rightMargin: root._stacked ? root._padRight : 10
-        anchors.verticalCenter: root.ample && !root._stacked ? _sr.verticalCenter : _glyph.verticalCenter
+        anchors.verticalCenter: !root._stacked ? _sr.verticalCenter : _glyph.verticalCenter
         width: Math.min(84, implicitWidth)
         horizontalAlignment: Text.AlignRight
         text:           root._shownName
@@ -107,7 +102,7 @@ Item {
         color:          root.tintedReadout && !ShellSettings.highContrast && root._shownIdx >= 0
             ? Theme.inkFor(Theme.mix(Theme.subtext, _sr.colorAt(root._shownIdx), 0.62))
             : Theme.menuTextDetail
-        font.pixelSize: root.ample ? Settings.fontAmpleDetail : Settings.fontCaption
+        font.pixelSize: Settings.fontAmpleDetail
         ColorFade on color {}
     }
 

@@ -324,7 +324,8 @@ Item {
         }
         ChoiceChipRow {
             id: narrowDate
-            width: 232; label: "Style"; glyph: "󰸗"
+            // under the narrowest panel a choice stands in, notification history at 332
+            width: 300; label: "Style"; glyph: "󰸗"
             model: root.dateChoices; currentValue: "compact"
         }
         ChoiceChipRow {

@@ -14,7 +14,7 @@ Column {
     readonly property bool isRadiusGroup: true
     readonly property Item radiusColumn: root
     readonly property bool ample: parent?.ample === true
-    readonly property int _pad: root.ample ? Metrics.amplePad : 14
+    readonly property int _pad: Metrics.amplePad
     property bool _naming: false
     property string _draft: ""
 
@@ -66,7 +66,7 @@ Column {
 
     Item {
         width: parent.width
-        height: root._naming ? _field.height + (root.ample ? 16 : 10) : 0
+        height: root._naming ? _field.height + 16 : 0
         visible: height > 0.5
         clip: true
         enabled: root._naming

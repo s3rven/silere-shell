@@ -486,6 +486,7 @@ PageShell {
                 SettingsCard {
                     id: _ruleCard
                     y: 8
+                    wells: true
                     ChoiceChipRow {
                         glyph: _ruleNote._rule === "muted" ? "󰪑" : _ruleNote._rule === "always" ? "󰂞" : "󰂜"
                         label: "Popups"

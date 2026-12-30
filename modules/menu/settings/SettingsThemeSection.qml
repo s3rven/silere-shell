@@ -59,7 +59,6 @@ CardColumns {
         }
         LookActions { savedName: root._savedLook }
         HintText {
-            flush: true
             visible: Looks.error.length > 0
             text: Looks.error
             textColor: Theme.menuTextWarning
@@ -91,15 +90,12 @@ CardColumns {
                 property real topRadius: 0
                 property real bottomRadius: 0
                 property real cardInset: 1
-                readonly property bool ample: parent?.ample === true
-                readonly property int _pad: ample ? Metrics.amplePad : 14
+                readonly property int _pad: Metrics.amplePad
                 // derived, not a constant: the swatch row and title grow with uiScale and a fixed box clips them.
                 // same formula as SwatchPickerRow._headerH so this header shares the neighbouring rows' rhythm
-                readonly property int _titleH: ample
-                    ? Metrics.snap4Up(12 + _accentTitle.implicitHeight + 3 + _accentDesc.implicitHeight + 8)
-                    : 4 * Math.ceil(Math.max(40, _accentTitle.implicitHeight + 12) / 4)
+                readonly property int _titleH: Metrics.snap4Up(12 + _accentTitle.implicitHeight + 3 + _accentDesc.implicitHeight + 8)
                 readonly property int _swatchH: Metrics.rowHeightFor(32)
-                height: _titleH + _swatchH + _customStrips.height + (ample ? 16 : 8)
+                height: _titleH + _swatchH + _customStrips.height + 16
 
                 // the palette's working point: presets hold L* 70.8 and use C* 20-36
                 readonly property real _accentL: 70.8
@@ -191,16 +187,15 @@ CardColumns {
                 ShellText {
                     id: _accentTitle
                     anchors.left:           parent.left; anchors.leftMargin: _accentPicker._pad
-                    y: _accentPicker.ample ? 12 : Math.round((_accentPicker._titleH - height) / 2)
+                    y: 12
                     anchors.right:          _accentReadout.left; anchors.rightMargin: 10
                     text:           "Accent"
-                    color:          _accentPicker.ample ? Theme.text : Theme.withAlpha(Theme.text, 0.85)
-                    font.pixelSize: _accentPicker.ample ? Settings.fontAmple : Settings.fontSize
+                    color:          Theme.text
+                    font.pixelSize: Settings.fontAmple
                     elide:          Text.ElideRight
                 }
                 ShellText {
                     id: _accentDesc
-                    visible: _accentPicker.ample
                     anchors.left: _accentTitle.left
                     anchors.right: parent.right; anchors.rightMargin: _accentPicker._pad
                     anchors.top: _accentTitle.bottom; anchors.topMargin: 3
@@ -211,7 +206,7 @@ CardColumns {
                 }
                 ShellText {
                     id: _accentReadout
-                    anchors.right:          parent.right; anchors.rightMargin: _accentPicker.ample ? Metrics.amplePad : 12
+                    anchors.right:          parent.right; anchors.rightMargin: Metrics.amplePad
                     anchors.verticalCenter: _accentTitle.verticalCenter
                     width:                  Math.min(84, implicitWidth)
                     horizontalAlignment:    Text.AlignRight
@@ -220,7 +215,7 @@ CardColumns {
                         ? Theme.menuTextDetail
                         : Theme.inkFor(Theme.mix(Theme.subtext, _accentPicker._shownColor, 0.62))
                     ColorFade on color { rawSource: true }
-                    font.pixelSize: _accentPicker.ample ? Settings.fontAmpleDetail : Settings.fontCaption
+                    font.pixelSize: Settings.fontAmpleDetail
                     elide:          Text.ElideRight
                 }
 
@@ -333,7 +328,7 @@ CardColumns {
                                 text: "Hue " + Math.round(_accentPicker._curHue * 360) % 360 + "°"
                                 color: _mixField.dragging ? Theme.accentInk : Theme.withAlpha(Theme.text, 0.58)
                                 ColorFade on color {}
-                                font.pixelSize: _accentPicker.ample ? Settings.fontAmpleControl : Settings.fontLabel
+                                font.pixelSize: Settings.fontAmpleControl
                                 font.weight: Font.DemiBold
                             }
                             ShellText {
@@ -396,7 +391,6 @@ CardColumns {
             onTriggered: MatugenTheme.reload()
         }
         HintText {
-            flush: true
             visible: root._usesPalette && root._paletteNote.length > 0
             text: root._paletteNote
         }
@@ -467,7 +461,6 @@ CardColumns {
             displayValue: Math.round(Theme.panelOpacity * 100) + "%"
         }
         HintText {
-            flush: true
             visible: Theme.panelOpacity > ShellSettings.barOpacity
             text: "High contrast keeps the bar at least 90% opaque."
         }

@@ -34,18 +34,16 @@ Item {
 
     signal triggered()
 
-    // a large row of its own stands as tall as its neighbours; a dropdown's options (ampleOption) are a step smaller, and
-    // so is a choice in a popup
+    // a row of its own stands as tall as its neighbours; a dropdown's options, which no card hands `ample` to, are a step
+    // smaller, and so is a choice in a popup
     property bool ample: parent?.ample === true
     property bool wells: parent?.wells === true
-    property bool ampleOption: false
-    readonly property bool _wide: root.ample || root.ampleOption
-    readonly property int _pad: root.wells ? Metrics.wellGlyphX : root._wide ? Metrics.amplePad : 14
+    readonly property int _pad: root.wells ? Metrics.wellGlyphX : Metrics.amplePad
     readonly property int _gap: root.wells ? Metrics.wellGlyphGap : 10
-    readonly property int _trail: root.wells ? Metrics.wellTrail : root._wide ? Metrics.amplePad : 12
+    readonly property int _trail: root.wells ? Metrics.wellTrail : Metrics.amplePad
     readonly property bool _described: root.ample && root.description.length > 0
     readonly property int rowHeight: root.wells ? Metrics.choiceRowH : root.ample ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_words.implicitHeight + 24))
-        : Metrics.rowHeightFor(root.ampleOption ? 40 : 32)
+        : Metrics.rowHeightFor(40)
     // a pooled row rebinds holding the previous row's values: gate every animation below
     property bool motionReady: true
     // the gate must already be shut when the row rebinds, which happens before onReused;
@@ -182,7 +180,7 @@ Item {
             color: root.selected || root.highlighted || root.ample ? Theme.text
                 : Theme.withAlpha(Theme.text, root._hot ? 0.92 : 0.76)
             font.family: root.labelFontFamily
-            font.pixelSize: root.ample ? Settings.fontAmple : root.ampleOption ? Settings.fontAmpleControl : Settings.fontSize
+            font.pixelSize: root.ample ? Settings.fontAmple : Settings.fontAmpleControl
             font.weight: root.selected ? Font.DemiBold : Font.Normal
             ColorFade on color { gate: root.motionReady }
         }
@@ -212,7 +210,7 @@ Item {
         color: root._attentive ? root._attention
             : root.selected ? Theme.mix(root._ink, Theme.text, 0.14)
             : root._hot ? Theme.mix(Theme.menuTextDetail, Theme.text, 0.35) : Theme.menuTextDetail
-        font.pixelSize: root._wide ? Settings.fontAmpleDetail : Settings.fontCaption
+        font.pixelSize: Settings.fontAmpleDetail
         font.weight: root._attentive || root.selected ? Font.Medium : Font.Normal
         ColorFade on color { gate: root.motionReady }
     }

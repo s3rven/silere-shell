@@ -111,7 +111,6 @@ Item {
 
     QuickSlider {
         id: _slider
-        ample: true
         wells: true
         visible: root.sliderShown
         width: parent.width

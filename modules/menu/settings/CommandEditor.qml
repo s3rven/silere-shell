@@ -23,8 +23,6 @@ Column {
     readonly property bool _canEdit: root.enabled && root.visible
         && root.editingEnabled
     readonly property string validationMessage: root.validationFor(root.draft)
-    // a settings page's own editor: the hint in here takes the page's larger type with it
-    readonly property bool ample: true
 
     width: parent ? parent.width : 0
 

@@ -52,9 +52,7 @@ MenuRow {
 
     // a description grows the row to fit its wrapping subtitle, still on the shared grid
     readonly property int _descPadV: 11
-    height:         root.ample ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + (root.wells ? 16 : 24)))
-                  : _hasDetail ? 4 * Math.ceil((_descPadV * 2 + _textCol.implicitHeight) / 4)
-                               : Math.max(Metrics.rowHeightFor(44), Metrics.snap4Up(_textCol.implicitHeight + 22))
+    height:         Math.max(Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + (root.wells ? 16 : 24)))
     // a live dependsNote lengthens the detail text mid-interaction (toggling the update
     // timer appends "Working"), which can rewrap and change this height under the cursor
     // armed a tick late, or every row animates its first layout when a page opens
@@ -102,7 +100,7 @@ MenuRow {
     RowGlyph {
         id: _glyph
         anchors.left:           parent.left
-        anchors.leftMargin:     root.wells ? Metrics.wellGlyphX : root.ample ? Metrics.amplePad : 14
+        anchors.leftMargin:     root.wells ? Metrics.wellGlyphX : Metrics.amplePad
         anchors.verticalCenter: parent.verticalCenter
         width: root.glyph.length > 0 ? Metrics.glyphSlotWidth : 0
         text:           root.glyph
@@ -118,19 +116,17 @@ MenuRow {
         anchors.left:           _glyph.right
         anchors.leftMargin:     root.glyph.length === 0 ? 0 : root.wells ? Metrics.wellGlyphGap : 10
         anchors.right:          _rightSlot.left
-        anchors.rightMargin:    root.ample ? Metrics.ampleGap : 10
+        anchors.rightMargin:    Metrics.ampleGap
         anchors.verticalCenter: parent.verticalCenter
-        spacing: root.ample ? 3 : 2
+        spacing: 3
 
         ShellText {
             width: parent.width
             text:           root.label
             opacity: root._showDependsNote ? root._controlOpacity : 1.0
             wrapMode:       Text.WrapAtWordBoundaryOrAnywhere
-            color:          root.checked || root.ample
-                ? Theme.text
-                : Theme.withAlpha(Theme.text, 0.85)
-            font.pixelSize: root.ample ? Settings.fontAmple : Settings.fontSize
+            color:          Theme.text
+            font.pixelSize: Settings.fontAmple
             ColorFade on color {}
         }
 
@@ -139,31 +135,31 @@ MenuRow {
             width:   parent.width
             text:           root._detailText
             wrapMode:       Text.WrapAtWordBoundaryOrAnywhere
-            maximumLineCount: root._showDependsNote ? 2147483647 : root.ample ? 3 : 2
+            maximumLineCount: root._showDependsNote ? 2147483647 : 3
             elide:          Text.ElideRight
             color:          root._showDependsNote
                 ? Theme.menuTextWarning
                 : Theme.menuTextDetail
-            font.pixelSize: root.ample ? Settings.fontAmpleDetail : Settings.fontCaption
-            lineHeight:     root.ample ? 1.15 : 1.1
+            font.pixelSize: Settings.fontAmpleDetail
+            lineHeight:     1.15
         }
     }
 
     Item {
         id: _rightSlot
         anchors.right:          parent.right
-        anchors.rightMargin:    root.wells ? Metrics.wellTrail : root.ample ? Metrics.amplePad : 12
+        anchors.rightMargin:    root.wells ? Metrics.wellTrail : Metrics.amplePad
         anchors.verticalCenter: parent.verticalCenter
         // a large row takes the switch at the size it comes in
-        width: root.ample ? _toggle.implicitWidth : 36
-        height: root.ample ? _toggle.implicitHeight : 20
+        width: _toggle.implicitWidth
+        height: _toggle.implicitHeight
 
         ToggleSwitch {
             id: _toggle
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            width: root.ample ? implicitWidth : 36
-            height: root.ample ? implicitHeight : 20
+            width: implicitWidth
+            height: implicitHeight
             checked: root.checked
             opacity: root._showDependsNote ? root._controlOpacity : 1.0
             highlighted: _hover.hovered && root._canToggle

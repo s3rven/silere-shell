@@ -71,7 +71,7 @@ Item {
 
     RowDividers {
         column: _content
-        indent: root.wells ? Metrics.wellTextX : root.ample ? Metrics.amplePad : 14
+        indent: root.wells ? Metrics.wellTextX : Metrics.amplePad
         trailing: root.wells ? Metrics.wellTrail : indent
     }
 }

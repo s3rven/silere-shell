@@ -141,12 +141,10 @@ CardColumns {
                 dependsNote: "Install inotify-tools first"
             }
             HintText {
-                flush: true
                 visible: SystemTools.hasInotifywait && Screenshot.watcherRetired && !Compositor.caps.screenshotEvents
                 text: "Create ~/Pictures/Screenshots, then press Refresh in Settings › Overview."
             }
             HintText {
-                flush: true
                 // the base glow line is drawn either way; what is missing here is anything to react to
                 visible: !root._hasReactiveSource
                 text: "Nothing is on here, so the line will not light up."

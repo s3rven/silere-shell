@@ -29,11 +29,10 @@ Rectangle {
     property bool secondaryShown: false
     readonly property bool layoutPresent: visible
 
-    readonly property bool ample: parent?.ample === true
     readonly property bool wells: parent?.wells === true
-    readonly property int _lead: root.wells ? Metrics.wellGlyphX : root.ample ? Metrics.amplePad : 14
+    readonly property int _lead: root.wells ? Metrics.wellGlyphX : Metrics.amplePad
     readonly property int _textLeft: root._lead + Metrics.glyphSlotWidth + (root.wells ? Metrics.wellGlyphGap : 10)
-    readonly property int _edge: root.ample && !root.wells ? Metrics.amplePad : 16
+    readonly property int _edge: root.wells ? 16 : Metrics.amplePad
     // leave room for the status to read as a sentence before putting actions beside it
     readonly property bool _stackActions: width - _textLeft - 12 - _edge - _actions.preferredWidth
         < Settings.fontSize * 10

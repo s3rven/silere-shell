@@ -74,6 +74,7 @@ settings file carries its own `__version` and migrates separately.
 ### Changed
 
 - The bar's dropdowns and Quick Actions have Home's larger type, icon squares and switches.
+- The player list on Now Playing and an app's Popups choice in notification history have the larger type too.
 - In Quick Actions, clicking Wi-Fi, Bluetooth, Do Not Disturb or Keep Awake opens its list or its durations; only the switch
   turns it on or off.
 - In the system dropdown each process is one line; click it for its other figure and, where possible, to end it.

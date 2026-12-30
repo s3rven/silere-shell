@@ -1,8 +1,9 @@
 import QtQuick
 
 // a settings page: its sections one under another in a single column, each a titled card, with real space between
-// them. Everything inside reads `ample` off its parent, which is how a card and its rows take the large layout; a
-// plain item put round rows or cards has to hand it on (`readonly property bool ample: parent?.ample === true`)
+// them. A card reads `ample` off its parent, which puts its title outside it, and so does a row that is a
+// choice by itself, which then stands as tall as the others; a plain item put round either has to hand it on
+// (`readonly property bool ample: parent?.ample === true`)
 Item {
     id: root
 

@@ -16,7 +16,6 @@ Column {
     // clearing an edited field breaks a binding, so the saved name is written back by hand
     on_SavedChanged: root._revert()
     // only a settings page holds it: the choices and the hint take the page's larger type with it
-    readonly property bool ample: true
 
     width: parent ? parent.width : 0
 
@@ -106,8 +105,6 @@ Column {
         InlineOptionRow {
             required property int index
             readonly property var place: Weather.found[index] ?? null
-            ample: false
-            ampleOption: true
             flush: true
             label: place?.label ?? ""
             accessiblePrefix: "Place"

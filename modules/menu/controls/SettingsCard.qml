@@ -8,14 +8,13 @@ Rectangle {
     id: root
 
     default property alias rows: col.data
-    // the large mode: the group's name stands above the card in sentence case, and the card holds only its rows, which
-    // take their larger type and room from here
+    // the group's name stands above the card in sentence case, and the card holds only its rows
     property bool ample: parent?.ample === true
-    // each row's icon in a square of its own; handed down as `ample` is
+    // each row's icon in a square of its own; both are handed down to the rows
     property bool wells: parent?.wells === true
     readonly property bool _open: root.ample && !root.flat
     // where row dividers start; a card whose rows all lead with a glyph starts them at the text
-    property real dividerIndent: root.wells ? Metrics.wellTextX : root._open ? Metrics.amplePad : 14
+    property real dividerIndent: root.wells ? Metrics.wellTextX : Metrics.amplePad
     // the one card of a popup: the rows lie on the popup's own surface and take its corners, without a box in a box
     property bool flat: false
     // the group's name, on a strip of the card's own; without one the rows take the whole card
@@ -121,7 +120,7 @@ Rectangle {
         width: parent.width
     }
 
-    RowDividers { id: _dividers; column: col; indent: root.dividerIndent; trailing: root.wells ? Metrics.wellTrail : root._open ? Metrics.amplePad : 14 }
+    RowDividers { id: _dividers; column: col; indent: root.dividerIndent; trailing: root.wells ? Metrics.wellTrail : Metrics.amplePad }
 
     function _edgeEl(container, first): var {
         const ch = container.children
