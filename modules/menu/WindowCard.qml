@@ -3,7 +3,8 @@ import Quickshell
 import "../../services"
 import "controls"
 
-// the window title's menu: what the title bar a tiling window lacks would hold, for the window the title named
+// the window title's menu: what the title bar a tiling window lacks would hold, for the window the title named. A line
+// parts what it is, where it goes, how it shows and the rest
 SettingsCard {
     id: root
 
@@ -67,12 +68,14 @@ SettingsCard {
         visible: Compositor.caps.windowPin && !!root._state.floating
         glyph: "󰐃"
         label: "On every workspace"
+        readonly property bool suppressDividerAbove: true
         selected: !!root._state.pinned
         onTriggered: root.run("pin")
     }
     InlineOptionRow {
         glyph: "󰊓"
         label: "Fullscreen"
+        readonly property bool suppressDividerAbove: true
         onTriggered: root.run("fullscreen")
     }
     InlineOptionRow {
@@ -88,6 +91,7 @@ SettingsCard {
     InlineOptionRow {
         glyph: "󰅖"
         label: "Close window"
+        readonly property bool suppressDividerAbove: true
         onTriggered: root.run("close")
     }
 }
