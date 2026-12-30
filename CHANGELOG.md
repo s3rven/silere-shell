@@ -18,10 +18,11 @@ settings file carries its own `__version` and migrates separately.
   shut down or sound output takes you to where it is.
 - On Hyprland, a key can open the calendar or Quick Actions, switch Do Not Disturb or hide the bar at once, without
   starting a process. Settings › Keybinds offers the lines to paste.
-- Settings opens as its own large window in the middle of the screen, with larger text, one column and a sentence under
-  most settings. It returns to the page and place you left, and rarely used settings sit behind a More options row.
-- Volume and brightness are tall bars with their name and number inside, on Home and in the dropdowns, also for each app
-  and each display. Drag anywhere on one; a click on its icon mutes.
+- Settings opens as its own large window in the middle of the screen: one column of larger rows under plain headings, with a
+  sentence under most settings and no boxes around them. It returns to the page and place you left, and rarely used
+  settings sit behind a More options row.
+- Volume and brightness are large bars with their number inside, upright on Home and with their name in the dropdowns, also
+  for each app and each display. Drag anywhere on one; a click on its icon mutes.
 - Sliders glide to where you click, follow the pointer exactly while you drag and give a little when pulled past an end.
   Switches can be dragged and stretch as they flip.
 - Click the memory ring of the system monitor for what uses the most memory, and right-click any workspace for Quick
@@ -80,12 +81,16 @@ settings file carries its own `__version` and migrates separately.
 - In the system dropdown each process is one line; click it for its other figure and, where possible, to end it.
 - Night Light's temperature is a tall bar like volume and brightness.
 - Up and Down move a row at a time and keep to their column; Left and Right move along the row. In notification history,
-  Right goes from the app list to the messages.
+  Right goes from the app list to the messages. On Home's upright bars Up and Down change the level.
 - Notifications slide in and out whole, and a swiped one keeps the speed of your hand.
 - Menu pages no longer overlap or leave an empty panel as they change.
-- Home has a new layout: the time, the day and the weather on top, large volume and brightness bars, bigger rows, and a player
-  lit by its cover. A list opens in the other column and nothing moves.
-- On Home, clicking a row's name opens its list; only the switch turns it on or off.
+- Home has a new layout, on one screen: the time, the day and the weather on top, a large tile for each switch, two tall bars
+  for volume and brightness, a ring for each system reading, and a player lit by its cover. A narrow screen keeps one
+  column.
+- On Home, a click on a tile turns it on or off. The arrow at its end opens its list in the tiles' place, so nothing else
+  moves, and the back button or Escape brings them back.
+- The menu's cards, open rows and chosen pages are set apart by a lighter fill instead of an outline. High contrast keeps the
+  outlines.
 - The visualizer uses up to two thirds less processor time, and the playing wave and sliding titles cost less to draw.
 - In Settings, Do Not Disturb holds quiet hours, fullscreen, calls and screen sharing together, battery and heat warnings are
   plain switches, Overview starts with what needs attention, and What clicks do lists only what works on your setup.
@@ -110,13 +115,8 @@ settings file carries its own `__version` and migrates separately.
 - Settings is one list of 12 pages instead of 16 in folding groups. Bar holds what Layout, Underline and Spacing did;
   Notifications includes History; OSD and Alerts are one page. Keybinds and scripts that name an old page still open
   the right one. Keep groups open is gone with the groups.
-- Home has a new layout, on one screen. The switches stay a list on the left; beside them are the time with today's events
-  and weather, what is playing, and the system readings. What a row opens, such as the Wi-Fi networks or an app's volume,
-  takes the right side, so nothing moves under the pointer, and the back button or Escape puts it back. A narrow screen
-  keeps one column.
-- Home has Quick Actions' screenshot, recording, color and text buttons.
-- Settings has a new layout. It is wider and lower, each page sets its groups side by side in titled cards, and most
-  pages show whole without scrolling. It stays one size from page to page. A narrow screen keeps one column.
+- Home has Quick Actions' screenshot, recording, color and text buttons. The one that records with sound is called With sound
+  and has a sound wave for its icon; the speaker looked like a volume control.
 - A slider sits on its setting's own line, a row of choices is one joined control, and the icon in front of every setting
   is gone; widgets, shortcuts and system checks keep theirs.
 - Settings search is a field above the page list, and typing a letter anywhere in Settings starts a search. It lists every
