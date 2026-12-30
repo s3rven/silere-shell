@@ -88,7 +88,12 @@ settings file carries its own `__version` and migrates separately.
 - Night Light's temperature is a tall bar like volume and brightness.
 - Up and Down move a row at a time and keep to their column; Left and Right move along the row. In notification history,
   Right goes from the app list to the messages. On Home's upright bars Up and Down change the level.
-- Notifications slide in and out whole, and a swiped one keeps the speed of your hand.
+- Notifications slide in and out whole, and a swiped one keeps the speed of your hand. The ones beside it lean along, and
+  spring back once letting go would dismiss it.
+- With a side bar, the on-screen display and a widget's hover card no longer cover each other. A click that mutes on the bar
+  shows on the bar only.
+- The power list has only what locks, pauses or ends the session, and fits without scrolling. The power mode and the
+  battery have their own tiles on Home.
 - Menu pages no longer overlap or leave an empty panel as they change.
 - Home has a new layout, on one screen: the time, the day and the weather on top, a large tile for each switch, two tall bars
   for volume and brightness, a small tile with a ring for each system reading, and a player lit by its cover. A narrow
