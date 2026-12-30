@@ -331,7 +331,7 @@ PageShell {
                     - (root.rowCount > 0 ? _countChip.width + 9 : 0)))
                 text: root._ruleApp.length > 0 ? Notifications.appLabel(root._ruleApp) : "Notifications"
                 color: Theme.text
-                font.pixelSize: Settings.fontSize + 4
+                font.pixelSize: Settings.fontSize + 6
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
@@ -343,7 +343,7 @@ PageShell {
                 anchors.verticalCenter: _headerTitle.verticalCenter
                 visible: root.rowCount > 0
                 width:  Math.max(height, _countTxt.implicitWidth + 12)
-                height: Math.max(18, Settings.fontMicro + 4)
+                height: Math.max(20, Settings.fontLabel + 8)
                 radius: height / 2
                 antialiasing: true
                 color: Theme.withAlpha(Theme.subtext, 0.12)
@@ -354,7 +354,7 @@ PageShell {
                     anchors.alignWhenCentered: false
                     text: String(root.rowCount)
                     color: Theme.withAlpha(Theme.text, 0.82)
-                    font.pixelSize: Settings.fontMicro
+                    font.pixelSize: Settings.fontLabel
                     font.weight: Font.DemiBold
                 }
             }
@@ -407,7 +407,7 @@ PageShell {
                     y: 8
                     width: parent.width
                     height: Metrics.snap4Up(Math.max(Metrics.rowHeightFor(32), _silenceEnd.height) + 8)
-                    radius: Theme.radiusInline
+                    radius: Theme.radiusControl
                     antialiasing: true
                     color: Theme.withAlpha(Theme.accent, 0.08)
 
@@ -423,7 +423,7 @@ PageShell {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "󰂛"
                         color: Theme.accentInk
-                        font.pixelSize: Settings.fontSize
+                        font.pixelSize: Settings.fontSize + 2
                     }
 
                     ShellText {
@@ -435,7 +435,7 @@ PageShell {
                         text: _silenceNote._shown
                         elide: Text.ElideRight
                         color: Theme.withAlpha(Theme.text, 0.88)
-                        font.pixelSize: Settings.fontLabel
+                        font.pixelSize: Settings.fontSize + 1
                     }
 
                     ShellText {
@@ -449,7 +449,7 @@ PageShell {
                             : "Popups held"
                         elide: Text.ElideRight
                         color: Theme.menuTextDetail
-                        font.pixelSize: Settings.fontCaption
+                        font.pixelSize: Settings.fontSize
                     }
 
                     ActionButton {
@@ -459,6 +459,8 @@ PageShell {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: _silenceNote.endable
                         width: _silenceNote.endable ? implicitWidth : 0
+                        radius: Theme.radiusControl
+                        labelSize: Settings.fontSize + 1
                         label: _silenceNote._shown === "Quiet hours" ? "Pause" : "Turn off"
                         accessibleName: (_silenceNote._shown === "Quiet hours" ? "Pause " : "Turn off ") + _silenceNote._shown
                         onTriggered: _silenceNote.end()
@@ -541,6 +543,7 @@ PageShell {
                 anchors.right: _resetSearch.left
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
+                font.pixelSize: Settings.fontSize + 1
                 maximumLength: 256
                 inputMethodHints: Qt.ImhNoAutoUppercase
                 Accessible.name: "Search notifications"
@@ -574,6 +577,8 @@ PageShell {
             anchors.top: _searchBox.top
             height: _searchBox.height
             visible: root._showAppsButton
+            radius: _searchBox.radius
+            labelSize: Settings.fontSize + 1
             glyph: "󰀻"
             label: parent.width >= 224 ? "Apps" : ""
             accessibleName: "Filter history by app"
@@ -634,7 +639,7 @@ PageShell {
                         : root.filter.length === 0 && Notifications.activeCount > 0 ? "Nothing earlier"
                         : "All caught up"
                     color: Theme.withAlpha(Theme.text, 0.78)
-                    font.pixelSize: Settings.fontSize + 1
+                    font.pixelSize: Settings.fontSize + 2
                     font.weight: Font.Medium
                 }
 
@@ -650,12 +655,14 @@ PageShell {
                         : NotifWatch.conflict.length > 0 ? NotifWatch.conflict + " receives notifications instead; silere doctor shows how to stop it"
                         : "New notifications will appear here"
                     color: Theme.menuTextDetail
-                    font.pixelSize: Settings.fontCaption
+                    font.pixelSize: Settings.fontSize
                 }
 
                 ActionButton {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: root.hasHistory && (root.searching || root.filter.length > 0)
+                    radius: Theme.radiusControl
+                    labelSize: Settings.fontSize + 1
                     label: root.filter.length === 0 ? "Clear search"
                         : root.searching ? "Search all apps" : "Show all notifications"
                     onTriggered: {
@@ -709,8 +716,8 @@ PageShell {
                             modelData.desktopEntry, modelData.appName) : ""
                     }
 
-                    readonly property int _topPad: 11
-                    readonly property int _sidePad: 14
+                    readonly property int _topPad: 12
+                    readonly property int _sidePad: 16
                     // layout reads what the row holds, never effective visibility: the page goes invisible as its fade
                     // ends, and every row relaid itself out then and again on the first frame back (once in a binding loop)
                     readonly property bool _hasBody: _body.text.trim().length > 0
@@ -883,7 +890,7 @@ PageShell {
                             text: { void root._timeTick; return root.sectionLabel(_entry.modelData.time)
                                 + (_entry.index === 0 && root.newCount > 0 ? " · " + root.newCount + " new" : "") }
                             color: Theme.withAlpha(Theme.mix(Theme.subtext, Theme.accentInk, 0.22), 0.88)
-                            font.pixelSize: Settings.fontMicro
+                            font.pixelSize: Settings.fontLabel
                             font.weight: Font.DemiBold
                             font.capitalization: Font.AllUppercase
                             font.letterSpacing: 0.4
@@ -1054,7 +1061,7 @@ PageShell {
                                     text: [Notifications.appLabel(_filtered.identityOf(_entry.modelData.appName)),
                                         _entry.modelData.webOrigin].filter(part => part).join(" · ")
                                     color: _entry._critical ? Theme.error : Theme.menuTextDetail
-                                    font.pixelSize: Settings.fontCaption
+                                    font.pixelSize: Settings.fontSize
                                     font.weight: Font.Medium
                                     elide: Text.ElideRight
                                 }
@@ -1072,7 +1079,7 @@ PageShell {
                                 // body's gutter too, so the two share an edge
                                 rightPadding: !(_entry._hasBody || _entry._chevronInline) ? 16
                                     : _entry._showHeader && _entry._hasBody && horizontalAlignment === Text.AlignRight ? 16 : 0
-                                font.pixelSize: Settings.fontSize
+                                font.pixelSize: Settings.fontSize + 2
                                 font.weight: Font.DemiBold
                                 wrapMode: Text.Wrap
                                 // a line per stored character can never truncate the bounded title
@@ -1088,7 +1095,7 @@ PageShell {
                                 text: _entry._title.length > 0 ? _entry.modelData.body || "" : ""
                                 horizontalAlignment: SafeText.startsRightToLeft(text) ? Text.AlignRight : Text.AlignLeft
                                 color: Theme.withAlpha(Theme.text, 0.78)
-                                font.pixelSize: Settings.fontLabel
+                                font.pixelSize: Settings.fontSize + 1
                                 wrapMode: Text.Wrap
                                 maximumLineCount: _entry._expanded ? Notifications.maxBodyChars : 2
                                 elide: _entry._expanded ? Text.ElideNone : Text.ElideRight
@@ -1102,8 +1109,8 @@ PageShell {
                             anchors.top: parent.top
                             anchors.topMargin: _entry._topPad
                                 + Math.round((_entry._firstLineHeight - height) / 2)
-                            width: Math.max(24, _entryTime.implicitWidth)
-                            height: 24
+                            width: Math.max(_removeButton.width, _entryTime.implicitWidth)
+                            height: _removeButton.height
                             z: 2
 
                             ShellText {
@@ -1112,7 +1119,7 @@ PageShell {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: { void root._timeTick; return root.formatTime(_entry.modelData.time) }
                                 color: Theme.menuTextDetail
-                                font.pixelSize: Settings.fontMicro
+                                font.pixelSize: Settings.fontSize
                                 font.features: ({ "case": 1 })
                                 opacity: _entryHover.hovered || _card.activeFocus || _removeButton.activeFocus ? 0 : 1
                                 MotionBehavior on opacity { gate: _entry._heightReady; NumberAnimation { duration: Motion.fast } }
@@ -1122,14 +1129,16 @@ PageShell {
                                 id: _removeButton
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: 24
-                                height: 24
-                                radius: 12
+                                // its glyph over the end of the time it takes the place of
+                                anchors.rightMargin: -8
+                                width: Metrics.rowHeightFor(28)
+                                height: width
+                                radius: Theme.radiusControl
                                 antialiasing: true
 
                                 color: _removeTap.pressed
                                     ? Theme.withAlpha(Theme.error, 0.24)
-                                    : _removeHover.hovered ? Theme.withAlpha(Theme.error, 0.17) : Theme.withAlpha(Theme.subtext, 0.08)
+                                    : _removeHover.hovered ? Theme.withAlpha(Theme.error, 0.17) : Theme.withAlpha(Theme.error, 0)
                                 opacity: _entryHover.hovered || _card.activeFocus || _removeButton.activeFocus ? 1.0 : 0.0
                                 // keep the tab stop present while focus moves from the card to this button
                                 visible: _entry._canInteract || opacity > 0.001
@@ -1141,7 +1150,7 @@ PageShell {
                                 OutlineBorder {
                                     radius: _removeButton.radius
                                     outlineWidth: 1
-                                    outlineColor: _removeHover.hovered ? Theme.withAlpha(Theme.error, 0.36) : Theme.menuControlLine
+                                    outlineColor: Theme.withAlpha(Theme.error, _removeHover.hovered ? 0.36 : 0)
                                     ColorFade on outlineColor { gate: _entry._heightReady }
                                 }
                                 MotionBehavior on scale { gate: _entry._heightReady; NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
@@ -1164,8 +1173,8 @@ PageShell {
                                 ShellText {
                                     anchors.centerIn: parent
                                     text: "󰅖"
-                                    color: _removeHover.hovered ? Theme.error : Theme.menuTextQuiet
-                                    font.pixelSize: Settings.fontCaption
+                                    color: _removeHover.hovered ? Theme.error : Theme.menuTextDetail
+                                    font.pixelSize: Settings.fontSize + 2
                                 }
                             }
                         }
@@ -1180,7 +1189,7 @@ PageShell {
                             visible: _entry._expanded || _entry._expandable
                             text: "󰅀"
                             color: _entryHover.hovered ? Theme.subtext : Theme.menuTextDetail
-                            font.pixelSize: Settings.fontMicro
+                            font.pixelSize: Settings.fontSize
                             rotation: _entry._expanded ? 180 : 0
                             transformOrigin: Item.Center
                             ColorFade on color { gate: _entry._heightReady }

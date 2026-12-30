@@ -10,7 +10,7 @@ Item {
     id: root
 
     readonly property int _navTop:  _nav.listTop
-    readonly property int _rowH:    Metrics.rowHeightFor(28)
+    readonly property int _rowH:    Metrics.rowHeightFor(36)
     readonly property int _rowGap:   1
     readonly property bool compact: width < 132
     property bool overlay: false
@@ -199,7 +199,7 @@ Item {
                         anchors.left: parent.left
                         anchors.leftMargin: 9
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Metrics.iconCellFor(Settings.fontLabel)
+                        width: Metrics.iconCellFor(Settings.fontSize + 2)
                         height: width
 
                         readonly property color _ink: _row.active ? Theme.mix(Theme.accentInk, Theme.text, 0.10)
@@ -211,7 +211,7 @@ Item {
                             visible: _row.isAll
                             text: "󰂚"
                             color: _iconSlot._ink
-                            font.pixelSize: Settings.fontLabel
+                            font.pixelSize: Settings.fontSize + 2
                             ColorFade on color {}
                         }
 
@@ -242,7 +242,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: String(_row.count)
                         color: _row.active ? Theme.subtext : Theme.menuTextDetail
-                        font.pixelSize: Settings.fontMicro
+                        font.pixelSize: Settings.fontLabel
                         font.weight: Font.DemiBold
                         ColorFade on color {}
                     }
@@ -258,7 +258,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: _rowRule._rule === "always" ? "󰂞" : "󰪑"
                         color: _row.active ? Theme.menuTextDetail : Theme.menuTextQuiet
-                        font.pixelSize: Settings.fontMicro
+                        font.pixelSize: Settings.fontLabel
                         ColorFade on color {}
                     }
 
@@ -273,7 +273,7 @@ Item {
                             ? Theme.withAlpha(Theme.text, 0.96)
                             : Theme.withAlpha(Theme.text,
                                 _rowHover.hovered ? 0.96 : 0.84)
-                        font.pixelSize: Settings.fontLabel
+                        font.pixelSize: Settings.fontSize + 1
                         font.weight: _row.active ? Font.DemiBold : Font.Normal
                         elide: Text.ElideRight
                         ColorFade on color {}
