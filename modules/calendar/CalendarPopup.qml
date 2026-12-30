@@ -365,6 +365,93 @@ FittedPopupWindow {
             width: card.gridW
             spacing: 6
 
+            // the bell beside the clock asks for the click that opens this card, so what was missed comes first, with History behind it
+            Item {
+                id: _missedRow
+                // held as the card closes: History marks everything seen as it opens, and the row went from under the fade.
+                // Delayed, as the two change in one turn
+                property var held: ({ count: 0, apps: "" })
+                Binding {
+                    target: _missedRow
+                    property: "held"
+                    when: CalendarState.open
+                    delayed: true
+                    restoreMode: Binding.RestoreNone
+                    // who it was, not on a shared screen
+                    value: ({ count: Notifications.silencingActive ? 0 : Notifications.missedShown,
+                        apps: Compositor.screenSharing ? "" : Notifications.missedApps })
+                }
+                function openHistory(keyboard: bool): void {
+                    if (!CalendarState.open) return
+                    MenuState.keyboardEntry = keyboard
+                    MenuState.showTabAt(MenuState.recentTab, CalendarState.anchorSource, CalendarState.triggerScreen)
+                }
+                visible: held.count > 0
+                // the fill and the ring hang into the margin, so the bell and not they line up with the grid
+                x: -8
+                width: parent.width + 16
+                height: Metrics.rowHeightFor(32)
+
+                Accessible.role: Accessible.Button
+                Accessible.name: held.count + (held.count === 1 ? " missed notification" : " missed notifications")
+                    + (held.apps.length > 0 ? ": " + held.apps : "")
+                Accessible.description: "Open notification history"
+                Accessible.focusable: visible && CalendarState.open
+                Accessible.onPressAction: _missedRow.openHistory(false)
+                KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: _missedRow.openHistory(true) }
+                HoverHandler { id: _missedH; enabled: CalendarState.open; cursorShape: Qt.PointingHandCursor }
+                TapHandler { id: _missedTap; onTapped: _missedRow.openHistory(false) }
+
+                HoverFill {
+                    anchors.fill: parent
+                    hovered: _missedH.hovered
+                    pressed: _missedTap.pressed
+                }
+                ShellText {
+                    id: _missedGlyph
+                    x: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "󱅫"
+                    color: Theme.accentInk
+                    font.pixelSize: Settings.fontSize + 2
+                }
+                ShellText {
+                    id: _missedCount
+                    anchors.left: _missedGlyph.right
+                    anchors.leftMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: _missedRow.held.count + " missed"
+                    color: Theme.text
+                    font.pixelSize: Settings.fontSize
+                }
+                ShellText {
+                    anchors.left: _missedCount.right
+                    anchors.right: _missedMore.left
+                    anchors.margins: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: _missedRow.held.apps
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    color: Theme.menuTextDetail
+                    font.pixelSize: Settings.fontCaption
+                }
+                ShellText {
+                    id: _missedMore
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "󰅂"
+                    color: _missedH.hovered ? Theme.text : Theme.menuTextDetail
+                    font.pixelSize: Settings.fontSize
+                }
+            }
+
+            Hairline {
+                visible: _missedRow.visible
+                width: parent.width
+                color: Theme.withAlpha(Theme.subtext, Theme.lineAlpha(0.13))
+            }
+
             Item {
                 width: parent.width
                 height: Metrics.rowHeightFor(48)

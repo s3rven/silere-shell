@@ -13,6 +13,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- The calendar's first row says how many notifications you missed and from which apps. Click it for the history.
 - The bar can hide itself. Auto-hide, under Settings › Bar, slides it away and gives windows its room, on any edge; rest
   the pointer on that edge to bring it back.
 - The media widget shows the track's cover, with what a click does over it while the pointer is there. Settings › Media

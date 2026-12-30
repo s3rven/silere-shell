@@ -682,6 +682,63 @@ Item {
         CalendarState.open = wasOpen
     }
 
+    // the bell beside the clock opens the calendar, so its first row says what was missed and leads to History
+    function _checkCalendarMissed(): void {
+        const card = calendar.popupCard, window = card.win
+        const was = [Notifications.missedCount, Notifications.missedRows, ShellSettings.dnd, Compositor.screenSharing, MenuState.activeTab]
+        const shareWas = ShellSettings.notifScreenShareSilence
+        ShellSettings.reduceMotion = true
+        ShellSettings.dnd = false
+        ShellSettings.notifScreenShareSilence = false
+        for (const id of [911, 912]) Notifications._prependHistory({ id: id, appName: "Mail", summary: "Row " + id, time: Date.now(), sessionCurrent: true })
+        Notifications.missedCount = 2
+        Notifications.missedRows = [911, 912]
+        CalendarState.open = true
+        input.wait(30)
+        const row = root._find(card, item => item.openHistory !== undefined)
+        const named = row !== null && row.visible && row.Accessible.name === "2 missed notifications: Mail 2"
+        const stops = root._findAll(card, item => item.activeFocusOnTab === true)
+        root._check(named && row.Accessible.focusable && stops[0] === row,
+            "the calendar's first row, and its first stop for the keys, is what was missed (" + (row ? row.Accessible.name : "none") + ")")
+        Compositor.screenSharing = true
+        input.wait(30)
+        root._check(row !== null && row.visible && row.Accessible.name === "2 missed notifications",
+            "a shared screen shows how many were missed and not from whom")
+        Compositor.screenSharing = false
+        // an unmapped window never polishes, so its column has to be asked
+        const settle = () => { input.wait(30); if (row) row.parent.forceLayout() }
+        settle()
+        const tall = card.naturalHeight
+        ShellSettings.dnd = true
+        settle()
+        root._check(row !== null && !row.visible && card.naturalHeight < tall,
+            "the row leaves, and the card shrinks, while notifications are held back")
+        ShellSettings.dnd = false
+        card.win = { screen: null, width: 1366, height: 768 }
+        settle()
+        root._check(!card._needsScroll && card.y + card.height <= 760, "the calendar with that row fits a 768 px screen without scrolling")
+        card.win = window
+        settle()
+        const held = card.naturalHeight
+        if (row) row.openHistory(true)
+        settle()
+        root._check(!CalendarState.open && MenuState.recentActive && MenuState.keyboardEntry && Notifications.missedShown === 0
+                && row !== null && row.visible && card.naturalHeight === held,
+            "the row opens History in the calendar's place, and stays on the card that is fading")
+        MenuState.close()
+        CalendarState.open = true
+        input.wait(30)
+        root._check(row !== null && !row.visible, "with nothing missed the calendar starts at today")
+        CalendarState.close()
+        Notifications.clearHistory()
+        MenuState.selectTab(was[4])
+        Notifications.missedCount = was[0]
+        Notifications.missedRows = was[1]
+        ShellSettings.dnd = was[2]
+        Compositor.screenSharing = was[3]
+        ShellSettings.notifScreenShareSilence = shareWas
+    }
+
     function _checkActions(): void {
         const row = root._find(actions.popupCard, item => item.label === "Do Not Disturb")
         root._check(row !== null, "quick-action row exists")
@@ -1488,6 +1545,7 @@ Item {
     function _run(): void {
         root._checkCalendar()
         root._checkCalendarFirstOpen()
+        root._checkCalendarMissed()
         root._checkActions()
         root._checkTray()
         root._checkControlDropdown()

@@ -258,6 +258,8 @@ visualizer starts it again once Cava and PipeWire are fixed.
 
 ## Calendar and weather
 
+While you have missed notifications, the first row of the calendar says how many and from which apps, and opens the history.
+
 Scroll, or press Page Up or Page Down, to change the month; Shift with a page key jumps a year. Home or a click
 on the header returns to today, and a date from the next or previous month takes you there. On a short display,
 scrolling moves through the calendar and forecast instead, and the arrow buttons change the month. Week start,
