@@ -86,6 +86,7 @@ ShellRoot {
 
     Component { id: pageShellFactory; PageShell {} }
     Component { id: popupCardFactory; FloatingPopupCard { height: 44 } }
+    Component { id: naturalCardFactory; FloatingPopupCard {} }
     Component { id: drawerContentFactory; Item { implicitHeight: 100 } }
     Component {
         id: flickableFactory
@@ -4387,6 +4388,30 @@ ShellRoot {
         host.destroy()
     }
 
+    // the Wi-Fi list lands some 150 ms into its dropdown's opening, and the card took its new height in one frame
+    function _checkCardGrowsWhileOpening(): void {
+        const host = Qt.createQmlObject("import QtQuick; Item { width: 1536; height: 960 }", root)
+        const motionWas = ShellSettings.reduceMotion, unseenWas = Motion.unseen
+        ShellSettings.reduceMotion = false
+        Motion.unseen = false
+        const card = naturalCardFactory.createObject(root, { win: host, open: false, anchorX: 900, width: 232, naturalHeight: 160 })
+        card._transitionReady = true
+        card.open = true
+        card.naturalHeight = 120
+        const before = card.height
+        card.opacity = 0.5
+        card.naturalHeight = 240
+        const during = card.height
+        card.open = false
+        card.open = true
+        card.naturalHeight = 80
+        root._check(before === 120 && during === 120 && card.height === 80,
+            "a card takes its height at once before it is drawn or as it is reopened, and glides once it shows (" + [before, during, card.height] + ")")
+        ShellSettings.reduceMotion = motionWas
+        Motion.unseen = unseenWas
+        card.destroy(); host.destroy()
+    }
+
     // closing drops the widget's live x for the click's, and a card that had followed the widget jumped mid-fade
     function _checkCardHoldsWhileClosing(): void {
         const host = Qt.createQmlObject("import QtQuick; Item { width: 1536; height: 960 }", root)
@@ -6298,6 +6323,7 @@ ShellRoot {
         root._checkCardCentresOnWidget()
         root._checkSideCardWindow()
         root._checkPagedCardKeepsLeft()
+        root._checkCardGrowsWhileOpening()
         root._checkCardHoldsWhileClosing()
         root._checkCardGrowsFromWidget()
         root._checkAppHandoffs()

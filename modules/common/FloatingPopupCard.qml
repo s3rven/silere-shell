@@ -84,10 +84,14 @@ Item {
     property real naturalHeight: 0
     readonly property int heightLimit: Math.max(1, Metrics.snap4Down(winH - Metrics.snap4Up(_edgeY) - 8))
     height: Math.min(_heightGlide.value, heightLimit)
+    // from the first frame drawn, sooner than the width: the Wi-Fi list lands while its dropdown is still opening, and the
+    // card grew by half in one frame. Not after a reopen mid-fade, which may be another kind of card
+    property bool _opening: false
+    onDrawnChanged: if (root.drawn) root._opening = root.open
     SmoothGlide {
         id: _heightGlide
         target: Math.min(root.heightLimit, root.naturalHeight)
-        gate: root.geometryMotionReady
+        gate: root.geometryMotionReady || (root.open && root._opening)
         duration: Motion.normal
     }
 
@@ -286,6 +290,7 @@ Item {
     // card holds still too: its state lets go of the widget as it closes, and the anchor falls back to the click's x
     onAnchorXChanged: if (open ? !_placementSettled : !_closing) place()
     onOpenChanged: {
+        _opening = false
         if (open) {
             _placementSettled = false
             place()

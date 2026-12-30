@@ -109,6 +109,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- The Wi-Fi dropdown jumped in height while it opened.
 - On a bar on the right, opening Settings from Home cut off the left part of the menu.
 - Dismissing a notification leaves an open panel as it is. It closed both.
 - The card that asks for a restart after an update opens the power list. It opened Silere's release notes.
