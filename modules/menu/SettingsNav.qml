@@ -19,7 +19,11 @@ Item {
     // a list read at a glance: a row the pointer finds, a name as large as a setting's, a clear gap between groups
     readonly property int _rowH:     Metrics.rowHeightFor(40)
     readonly property int _rowGap:   2
-    readonly property int _groupGap: 16
+    readonly property int _captionH: Metrics.rowHeightFor(20)
+    // a group stands under its name; a screen too low for those keeps the gaps alone, and every page in view
+    readonly property bool _captioned: root.height >= root._heightWith(14 + root._captionH + 4, root._captionH + 8)
+    readonly property int _firstGap: root._captioned ? root._captionH + 8 : 0
+    readonly property int _groupGap: root._captioned ? 14 + root._captionH + 4 : 16
     readonly property int _navBottom: 12
     readonly property int _side: 12
     // the Overview page sits at the foot with the version under its name, apart from the pages that change something
@@ -28,15 +32,21 @@ Item {
     readonly property real _footY: Math.max((root._pages[root._footIndex]?.y ?? 0) + root._groupGap,
         root.height - root._navBottom - root._footH - _nav.listTop)
 
-    // every page in the order shown, with the space above it: a group is told by the gap before it
+    function _heightWith(groupGap: int, firstGap: int): int {
+        const groups = MenuState.settingsTree, count = MenuState.flatSections.length
+        return _nav.listTop + firstGap + (count - 1) * root._rowH + (count - groups.length - 1) * root._rowGap
+            + groups.length * groupGap + root._footH + root._navBottom
+    }
+    // every page in the order shown, with the space above it
     readonly property var _pages: {
         const out = []
-        let y = 0
+        let y = root._firstGap
         for (const group of MenuState.settingsTree) {
             const leaves = group.children || [group]
             for (let i = 0; i < leaves.length; i++) {
                 if (out.length > 0) y += i === 0 ? root._groupGap : root._rowGap
-                out.push({ section: leaves[i].section, label: leaves[i].label, glyph: leaves[i].glyph ?? "", y: y })
+                out.push({ section: leaves[i].section, label: leaves[i].label, glyph: leaves[i].glyph ?? "", y: y,
+                    caption: i === 0 ? group.caption ?? group.label : "" })
                 y += root._rowH
             }
         }
@@ -66,6 +76,8 @@ Item {
         _nav.reveal(y, y + root._slotHeight(root._activeIndex))
     }
 
+    // the last thing to choose a page was the pointer: the ring waits until a key moves the focus
+    property bool _clicked: false
     function _pick(section: string): void {
         const retapped = MenuState.settingsSection === section
         MenuState.setSettingsSection(section)
@@ -82,8 +94,11 @@ Item {
     onActiveChanged: root.active ? _settle.restart() : _settle.stop()
     on_ActiveIndexChanged: {
         _settle.restart()
-        // a keybind that names another page takes the ring along
-        if (root._pages.some((page, i) => _rows.itemAt(i)?.activeFocus)) root.focusCurrentSection()
+        // a keybind that names another page takes the ring along; a click takes the focus, and shows no ring
+        if (!root._pages.some((page, i) => _rows.itemAt(i)?.activeFocus)) return
+        const clicked = root._clicked
+        root.focusCurrentSection()
+        root._clicked = clicked
     }
     // the outer panel resizes over several frames: reveal once it rests
     Timer {
@@ -112,11 +127,12 @@ Item {
             color: Theme.menuControl
             readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
             transform: PixelSnap { item: _field; dpr: _field._dpr }
+            // a fill like the rows', and a line only while it is typed in
             OutlineBorder {
                 radius: _field.radius
                 outlineWidth: 1
-                outlineColor: _input.activeFocus
-                    ? Theme.withAlpha(Theme.accent, Theme.focusRingSoftAlpha) : Theme.menuControlLine
+                outlineColor: _input.activeFocus ? Theme.withAlpha(Theme.accent, Theme.focusRingSoftAlpha)
+                    : ShellSettings.highContrast ? Theme.menuControlLine : "transparent"
                 ColorFade on outlineColor {}
             }
             HoverHandler { cursorShape: Qt.IBeamCursor }
@@ -129,18 +145,18 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "󰍉"
                 color: _input.activeFocus ? Theme.accentInk : Theme.menuTextDetail
-                font.pixelSize: Settings.fontSize + 3
+                font.pixelSize: Settings.fontSize + 4
                 ColorFade on color {}
             }
             ShellTextInput {
                 id: _input
                 anchors.left: _fieldGlyph.right
-                anchors.leftMargin: 8
+                anchors.leftMargin: 12
                 anchors.right: text.length > 0 ? _clear.left : parent.right
                 anchors.rightMargin: text.length > 0 ? 0 : 8
                 anchors.verticalCenter: parent.verticalCenter
                 enabled: root.active
-                font.pixelSize: Settings.fontSize + 1
+                font.pixelSize: Settings.fontSize + 2
                 maximumLength: 256
                 inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
                 placeholder: "Search"
@@ -224,6 +240,21 @@ Item {
             }
 
             Repeater {
+                model: root._captioned ? root._pages.filter(page => page.caption.length > 0) : []
+                delegate: ShellText {
+                    required property var modelData
+                    x: 12
+                    y: modelData.y - root._captionH - 4
+                    width: _list.width - 2 * x
+                    height: root._captionH
+                    verticalAlignment: Text.AlignVCenter
+                    text: modelData.caption
+                    elide: Text.ElideRight
+                    color: Theme.menuTextQuiet
+                    font.pixelSize: Settings.fontSize
+                }
+            }
+            Repeater {
                 id: _rows
                 model: root._pages
 
@@ -243,8 +274,8 @@ Item {
                     antialiasing: true
                     // the gliding selection underneath carries the resting fill and outline
                     color: _row.active
-                        ? Theme.withAlpha(Theme.accent, _tap.pressed ? 0.09 : _hover.hovered ? 0.04 : 0)
-                        : _tap.pressed ? Theme.withAlpha(Theme.accent, 0.12)
+                        ? Theme.withAlpha(Theme.text, _tap.pressed ? 0.06 : _hover.hovered ? 0.03 : 0)
+                        : _tap.pressed ? Theme.withAlpha(Theme.text, 0.10)
                         : _hover.hovered ? Theme.withAlpha(Theme.text, 0.042) : "transparent"
                     ColorFade on color {}
 
@@ -254,12 +285,13 @@ Item {
                     Accessible.focusable: true
                     Accessible.selected: _row.active
                     Accessible.onPressAction: root._pick(_row.modelData.section)
-                    KeyboardFocus { listNavigation: true; onActivated: root._pick(_row.modelData.section) }
+                    KeyboardFocus { listNavigation: true; ringShown: !root._clicked; onActivated: root._pick(_row.modelData.section) }
+                    onActiveFocusChanged: if (_row.activeFocus) root._clicked = false
                     Keys.onLeftPressed: event => event.accepted = true
                     Keys.onRightPressed: event => { event.accepted = true; root.pageRequested() }
 
                     HoverHandler { id: _hover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { id: _tap; onTapped: root._pick(_row.modelData.section) }
+                    TapHandler { id: _tap; onTapped: { root._clicked = true; root._pick(_row.modelData.section) } }
 
                     ShellText {
                         id: _glyph

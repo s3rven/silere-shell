@@ -1,38 +1,38 @@
 .pragma library
 
 // order by user impact and frequency: global appearance first, the bar next, then feedback; operational and recovery tools stay last.
-// The list shows the pages alone, with a gap between groups; a group's name still answers search and ipc
+// A group stands under its caption, or its label where it has none; the label answers search and ipc. The icons are all outlines
 var tree = [
     { label: "Appearance", children: [
-        { glyph: "󰉦", label: "Theme",       section: "theme",
+        { glyph: "󰸌", label: "Theme",       section: "theme",
           description: "Colors, transparency, lines and shadows" },
-        { glyph: "󰛖", label: "Interface", section: "interface",
+        { glyph: "󰉿", label: "Interface", section: "interface",
           description: "Text, sizes and easier reading" }
     ]},
-    { label: "Widgets", children: [
-        { glyph: "󰍹", label: "Bar",       section: "surface",
+    { label: "Widgets", caption: "Bar & widgets", children: [
+        { glyph: "󱔓", label: "Bar",       section: "surface",
           description: "Where the bar sits, its size, spacing and line" },
-        { glyph: "󰀻", label: "Widgets", section: "widgets",
+        { glyph: "󱍕", label: "Widgets", section: "widgets",
           description: "What the bar shows, and in which order" },
-        { glyph: "󰕰", label: "Workspaces", section: "workspaces",
+        { glyph: "󱒆", label: "Workspaces", section: "workspaces",
           description: "How the bar shows your workspaces" },
         { glyph: "󰅐", label: "Clock",      section: "clock",
           description: "The clock, the calendar and the weather" },
-        { glyph: "󰝚", label: "Media",      section: "media",
+        { glyph: "󰽴", label: "Media",      section: "media",
           description: "What the bar shows while something plays" }
     ]},
-    { label: "Feedback", children: [
-        { glyph: "󰂚", label: "Notifications", section: "popups",
+    { label: "Feedback", caption: "Alerts", children: [
+        { glyph: "󰂜", label: "Notifications", section: "popups",
           description: "Popups, quiet times, history and rules for single apps" },
-        { glyph: "󱀅", label: "OSD & alerts",    section: "warnings",
+        { glyph: "󰨄", label: "OSD & alerts",    section: "warnings",
           description: "The volume and brightness display, and battery and heat warnings" }
     ]},
     { label: "System", children: [
-        { glyph: "󰦉", label: "Devices", section: "devices",
+        { glyph: "󰌢", label: "Devices", section: "devices",
           description: "Displays, screen lock, Night Light and default apps" },
-        { glyph: "󰌌", label: "Keybinds", section: "keybinds",
+        { glyph: "󰥻", label: "Keybinds", section: "keybinds",
           description: "Your keyboard shortcuts, and new ones for Silere" },
-        { glyph: "󰋼", label: "Overview", section: "updates",
+        { glyph: "󰋽", label: "Overview", section: "updates",
           description: "Updates, checks and reset" }
     ]}
 ]

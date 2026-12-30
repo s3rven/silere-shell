@@ -39,7 +39,8 @@ Item {
         height: Metrics.devicePx(root.height, root._dpr)
         radius: Theme.radiusInline
         antialiasing: true
-        color: Theme.withAlpha(Theme.accent, 0.18)
+        // as the menu's own rail marks its tab: a lighter patch, and the accent in the icon on it
+        color: Theme.withAlpha(Theme.text, 0.10)
 
         OutlineBorder {
             visible: ShellSettings.highContrast

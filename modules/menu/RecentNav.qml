@@ -165,10 +165,10 @@ Item {
                     antialiasing: true
                     // the gliding selection underneath carries the resting fill
                     color: _row.active
-                        ? Theme.withAlpha(Theme.accent,
-                            _rowTap.pressed ? 0.09 : _rowHover.hovered ? 0.04 : 0)
+                        ? Theme.withAlpha(Theme.text,
+                            _rowTap.pressed ? 0.06 : _rowHover.hovered ? 0.03 : 0)
                         : _rowTap.pressed
-                            ? Theme.withAlpha(Theme.accent, 0.12)
+                            ? Theme.withAlpha(Theme.text, 0.10)
                         : _rowHover.hovered
                             ? Theme.withAlpha(Theme.text, 0.042)
                             : "transparent"

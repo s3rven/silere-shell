@@ -2381,6 +2381,14 @@ LogicProbe {
             root._check(pages[pages.length - 1].section === "updates"
                     && settingsNav._footY >= pages[pages.length - 1].y + settingsNav._groupGap + 80,
                 "Overview keeps to the foot of a taller settings list")
+            const low = !settingsNav._captioned && settingsNav._firstGap === 0
+            settingsNav.height = settingsNav.implicitHeight + 160
+            const captions = settingsNav._pages.map(page => page.caption).filter(caption => caption.length > 0)
+            const above = settingsNav._pages.filter(page => page.caption.length > 0)
+                .every((page, i) => page.y >= settingsNav._captionH + 4 + (i === 0 ? 0 : settingsNav._rowH))
+            root._check(low && settingsNav._captioned && captions.length === MenuState.settingsTree.length && above
+                    && settingsNav._footY + settingsNav._footH + settingsNav._navBottom <= settingsNav.height,
+                "a settings list with the room names its groups, and a low one keeps every page in view instead: " + captions)
             settingsNav.destroy()
         }
         settingsNavComponent.destroy()
