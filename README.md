@@ -84,7 +84,7 @@ playing track, system readings, the tray, network, volume, brightness, battery a
 another workspace to see its windows, or on a side bar's widget for its details.
 
 <p align="center">
-  <img src="assets/shot-sidebar.webp" alt="The bar down the left edge with Now Playing open, and down the right edge with the calendar open" width="100%"/>
+  <img src="assets/shot-sidebar.webp" alt="The bar down the left edge with the playing track's card, and down the right edge with the calendar open" width="100%"/>
 </p>
 
 ### Change how it looks
@@ -93,6 +93,13 @@ Each change in Settings shows as you make it, and there is no config file to wri
 Switch the bar and menus between four looks, or [save your own](docs/usage.md#looks). Pick an accent for the neutral
 dark theme, or let [Matugen](docs/companions.md#wallpaper-and-colours) colour Silere and your other apps from your
 wallpaper.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/shot-settings.webp"/>
+    <img src="assets/film-settings.webp" alt="Typing position in Settings, then moving the bar to the bottom, the left and the right edge" width="100%"/>
+  </picture>
+</p>
 
 <p align="center">
   <img src="assets/shot-themes.webp" alt="One desktop on four wallpapers, with the accent or the whole theme taken from each" width="100%"/>
@@ -104,10 +111,6 @@ Home keeps volume, brightness, Wi-Fi, Bluetooth, VPN, Night Light, Keep Awake, p
 readings on one page. The arrow on a row opens its networks, devices, outputs, app volumes or busiest programs. A USB
 drive you plug in gets a card with Open and Eject. Some controls need
 [a tool of their own](docs/install.md#optional-tools), such as `ddcutil` for an external monitor.
-
-<p align="center">
-  <img src="assets/shot-controls.webp" alt="Quick actions, the volume dropdown and the Theme page of Settings" width="100%"/>
-</p>
 
 ### Keep up with notifications
 
@@ -122,7 +125,7 @@ The calendar shows your [khal events](docs/companions.md#calendar-events) and, o
 [Now Playing](docs/usage.md#now-playing) seeks, skips and sets the player's own volume.
 
 <p align="center">
-  <img src="assets/shot-surfaces.webp" alt="Now Playing, the calendar and notification cards with actions" width="100%"/>
+  <img src="assets/shot-surfaces.webp" alt="Quick actions, the volume dropdown, two notifications and Now Playing" width="100%"/>
 </p>
 
 ### Capture the screen
