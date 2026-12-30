@@ -15,17 +15,27 @@ Column {
     property alias query: _input.text
     readonly property bool searching: root.expanded && root.query.trim().length > 0
     readonly property bool _canSearch: root.shown && root.enabled && root.visible
-    readonly property var results: root.searching && root._canSearch
-        ? MenuState.searchSettings(root.query) : []
+    // every setting that matches, each page's best first and its others under it
+    readonly property var results: {
+        const rows = []
+        if (root.searching && root._canSearch)
+            for (const page of MenuState.searchSettings(root.query))
+                for (const hit of [page].concat(page.more ?? []))
+                    rows.push({ section: page.section, glyph: page.glyph, label: page.label, description: page.description,
+                        key: hit.key, keyLabel: hit.keyLabel })
+        return rows
+    }
+    // how tall the page can let the list be; four rows without a page around it
+    property real roomForResults: 0
     readonly property int fieldHeight: Metrics.rowHeightFor(36)
     readonly property int toggleHeight: Metrics.rowHeightFor(28)
     // a narrow panel keeps the glyph alone, beside its Sections button
     property bool labelled: true
     readonly property int toggleWidth: root.labelled ? _toggle.implicitWidth : root.toggleHeight
     readonly property string resultSummary: root.results.length === 0 ? "No matching settings"
-        : root.results.length === 1 ? "1 page · Enter to open"
-        : root.results.length + " pages · Enter opens " + (root.results[0].keyLabel || root.results[0].label)
-            + (root.results.length > 4 ? " · Scroll for more" : "")
+        : root.results.length === 1 ? "1 result · Enter to open"
+        : root.results.length + " results · Enter opens " + (root.results[0].keyLabel || root.results[0].label)
+            + (_results.interactive ? " · Scroll for more" : "")
     property bool _hintReady: false
     signal expanding()
     signal sectionChosen(string section, string key, bool keyed)
@@ -66,12 +76,12 @@ Column {
         return true
     }
     // keyed: Enter or a focused result, so the keys follow to the row found; a click leaves them where they were
-    function choose(section: string, keyed: bool): void {
-        const row = root._canSearch ? root.results.find(r => r.section === section) : undefined
+    function choose(index: int, keyed: bool): void {
+        const row = root._canSearch ? root.results[index] : undefined
         if (!row) return
         const key = row.key || ""
         root.closeSearch()
-        root.sectionChosen(section, key, keyed === true)
+        root.sectionChosen(row.section, key, keyed === true)
     }
     // the Down key in the field lands on the first result; Up from the first result comes back
     function _focusResult(index: int): bool {
@@ -84,7 +94,7 @@ Column {
         return row !== null
     }
     function submit(): void {
-        if (root._canSearch && root.results.length > 0) root.choose(root.results[0].section, true)
+        if (root._canSearch && root.results.length > 0) root.choose(0, true)
     }
     onShownChanged: if (!shown) root.closeSearch()
     onEnabledChanged: if (!enabled) root.closeSearch()
@@ -312,8 +322,9 @@ Column {
 
     Rectangle {
         width: parent.width
-        // four rows as drawn: a result's caption line grows with the type, which the 48px grid step does not count
-        height: (_results.count > 0 ? Math.min(_results.contentHeight, 4 * _results.contentHeight / _results.count) : 0) + 8
+        // whole rows as drawn: a result's caption line grows with the type, which the 48px grid step does not count
+        readonly property real _rowH: _results.count > 0 ? _results.contentHeight / _results.count : 0
+        height: Math.min(_results.count, Math.max(4, Math.floor((root.roomForResults - 8) / Math.max(1, _rowH)))) * _rowH + 8
         visible: root.searching && _results.count > 0
         radius: Theme.radiusCard
         color: Theme.menuCard
@@ -343,11 +354,8 @@ Column {
                 // the setting looked for leads, and the page it is on follows
                 title: modelData.keyLabel.length > 0 ? modelData.keyLabel : modelData.label
                 status: modelData.keyLabel.length > 0 ? modelData.label : modelData.description
-                active: modelData.section === MenuState.settingsSection
-                valueText: active ? "Current" : ""
-                Accessible.description: status + (active ? " · Current page" : "")
                 enabled: root._canSearch
-                onActivated: root.choose(modelData.section, _results.activeFocus)
+                onActivated: root.choose(index, _results.activeFocus)
             }
         }
         ListEdgeLines { x: 14; y: _results.y; width: Math.max(0, parent.width - 28); height: _results.height; list: _results }

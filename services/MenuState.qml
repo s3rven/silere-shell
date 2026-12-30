@@ -323,8 +323,12 @@ AnchoredPopupState {
             : within(row.featureWords) ? 5 : 6
         return root._settingsSearchEntries.filter(row => terms.every(term => row.words.indexOf(term) >= 0))
             .map(row => {
-                const hit = root._matchedKey(shown(row), phrase, terms) ?? root._matchedKey(row.keys, phrase, terms)
-                return Object.assign({}, row, { key: hit ? hit.key : "", keyLabel: hit ? hit.label : "" })
+                const titled = shown(row).filter(k => k.label.length > 0 && within(k.labelWords))
+                // a page asked for by its own name leads as the page, with the settings that share the word after it
+                const hit = within(row.labelWords) && !titled.some(k => k.labelWords === phrase) ? null
+                    : root._matchedKey(shown(row), phrase, terms) ?? root._matchedKey(row.keys, phrase, terms)
+                return Object.assign({}, row, { key: hit ? hit.key : "", keyLabel: hit ? hit.label : "",
+                    more: titled.filter(k => k !== hit).map(k => ({ key: k.key, keyLabel: k.label })) })
             })
             .sort((a, b) => rank(a) - rank(b) || a.order - b.order)
     }

@@ -11,10 +11,7 @@ import "../controls"
 PageShell {
     id: root
 
-    implicitHeight: _search.expanded ? Math.max(root._searchHeldHeight, _search.height,
-        _search.searching ? 0 : _detail.height)
-        : _detail.height
-    property real _searchHeldHeight: 0
+    implicitHeight: _search.searching ? _search.height : _detail.height
     readonly property bool compactNavigation: root._pageLoader?.compactNavigation ?? false
     signal sectionsRequested()
 
@@ -72,6 +69,8 @@ PageShell {
         readonly property bool pinnedToViewport: true
         width: root.width
         labelled: !root.compactNavigation
+        // what is left of the viewport under the field and the line that counts the results
+        roomForResults: root.scroller ? root.scroller.height - (root._pageLoader?.y ?? 0) - fieldHeight - 56 : 0
         y: root._pin + (expanded ? 0 : Math.max(0, (_detailHeader._mainH - toggleHeight) / 2))
         // centred on the title, so its outline lands wherever the title's line height puts it
         readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
@@ -79,12 +78,8 @@ PageShell {
         transform: PixelSnap { item: _search.expanded ? _search : null; dpr: _search._dpr }
         z: 10
         shown: root.active && root.enabled && MenuState.settingsActive && !root.powerOpen
-        onExpanding: {
-            root._searchHeldHeight = _detail.height
-            MenuState.closeSettingsSelect()
-        }
+        onExpanding: MenuState.closeSettingsSelect()
         onSearchingChanged: if (searching) {
-            root._searchHeldHeight = Math.max(root._searchHeldHeight, _detail.height)
             MenuState.closeSettingsSelect()
             if (root.scroller) {
                 root.scroller.cancelFlick()

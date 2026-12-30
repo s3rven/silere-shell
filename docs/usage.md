@@ -289,7 +289,8 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 | Overview | Updates, diagnostics and recovery |
 
 Start typing, press Ctrl+F, or click Search beside the page title. It finds a setting by its name, an everyday word (`zoom`,
-`night light`) or its config key (`notifHistoryDays`), and copes with common typos. Enter opens the top result and puts the keyboard on it.
+`night light`) or its config key (`notifHistoryDays`), and copes with common typos. Every match is
+listed with the page it is on; Enter opens the top one and puts the keyboard on it.
 On a narrow display, Sections in the header opens the page list.
 
 ### Looks

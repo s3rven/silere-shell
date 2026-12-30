@@ -20192,9 +20192,9 @@ ShellRoot {
                     "a broad settings query retains matches beyond the visible result cap")
                 root._check(search.resultSummary.indexOf("Scroll for more") >= 0,
                     "a capped settings result list explicitly announces additional matches")
-                search.choose("workspaces")
+                search.choose(search.results.length)
                 root._check(search.searching && MenuState.settingsSection === "interface",
-                    "a section outside the current results cannot be selected through search")
+                    "a row outside the current results cannot be selected through search")
                 f.input.wait(Motion.fast + 20)
                 if (clear) f.input.mouseClick(clear)
                 root._check(clear && search.expanded && search.query.length === 0
@@ -20208,7 +20208,7 @@ ShellRoot {
                     "a letter typed with no field focused opens settings search with that letter in it")
                 search.query = "calendarWeekStart"
                 search.focusSearch()
-                root._check(search.resultSummary === "1 page · Enter to open",
+                root._check(search.resultSummary === "1 result · Enter to open",
                     "a unique settings match advertises its Enter action")
                 f.input.keyClick(Qt.Key_Return)
                 root._check(MenuState.settingsSection === "clock" && !search.expanded && !input.activeFocus,
@@ -20229,9 +20229,16 @@ ShellRoot {
                 f.input.wait(40)
                 f.input.keyClick(Qt.Key_Up)
                 f.input.wait(40)
-                root._check(search.results.length === 2 && downOne && downTwo && input.activeFocus && search.expanded,
+                root._check(downOne && downTwo && input.activeFocus && search.expanded,
                     "arrow keys walk from the settings search field through its results and back")
+                root._check(search.results.map(row => row.section + ":" + row.keyLabel).join()
+                        === "popups:Dismiss after,warnings:Dismiss after,warnings:Dismiss alerts after",
+                    "search lists every setting that matches, a page's best first")
+                search.choose(2)
+                root._check(MenuState.settingsSection === "warnings" && !search.expanded,
+                    "a page's second match opens like its first")
                 search.query = "bar"
+                search.focusSearch()
                 const lead = search.results[0]
                 root._check(lead && search.resultSummary.indexOf("Enter opens " + (lead.keyLabel || lead.label)) >= 0,
                     "a broad settings query names what Enter will open, as the first result does")
@@ -20258,7 +20265,7 @@ ShellRoot {
                     "the search close button pressed from the keyboard returns focus to the compact icon")
                 search.query = "font"
                 search.shown = false
-                search.choose("interface")
+                search.choose(0)
                 search.submit()
                 root._check(!search.searching && search.results.length === 0 && !input.activeFocus,
                     "leaving settings clears its query, results and input focus")
@@ -20266,7 +20273,7 @@ ShellRoot {
                 search.query = "font"
                 const beforeHiddenChoice = MenuState.settingsSection
                 search.visible = false
-                search.choose("interface")
+                search.choose(0)
                 root._check(!search.searching && MenuState.settingsSection === beforeHiddenChoice,
                     "hidden settings search rejects navigation through an old result")
                 search.visible = true
@@ -20330,10 +20337,9 @@ ShellRoot {
                     insetView.destroy()
                     scroller.contentY = 200
                     scroller.flick(0, -1000)
-                    const previousHeight = page.implicitHeight
                     pageSearch.query = "font"
-                    root._check(!detail.visible && !detail.enabled && page.implicitHeight >= previousHeight,
-                        "search results replace section controls without shrinking the panel under the pointer")
+                    root._check(!detail.visible && !detail.enabled && page.implicitHeight === pageSearch.height,
+                        "search results replace the section's controls and leave none of its height to scroll through")
                     root._check(!scroller.interactive && !scroller.flicking && scroller.contentY === scroller.originY,
                         "search results stop outer scroll momentum and keep the field out of blank held-height space")
                     scroller.height = 160
