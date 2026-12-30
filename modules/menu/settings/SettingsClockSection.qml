@@ -36,8 +36,6 @@ CardColumns {
         ToggleRow {
             label: "Date"
             key: "clockShowDate"
-            blocked: Metrics.barVertical
-            dependsNote: "Top or bottom bar"
         }
         CollapsibleSection {
             expanded: ShellSettings.clockShowDate && !Metrics.barVertical

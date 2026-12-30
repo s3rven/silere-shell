@@ -92,15 +92,14 @@ other keybind can run `silere menu`.
 - The media widget starts with the track's cover. Settings › Media › Cover on the bar turns that off. Covers from the
   web need Cover art from the web, as everywhere in Silere.
 - The bar can also run down the left or right edge (Settings › Bar › Position). The clock stacks hours over
-  minutes, with seconds and AM or PM under them when those are on; middle-click it for seconds. Short readings appear
-  under their icons. Hover a widget for the rest, beside the bar: a tray icon's app, a script indicator's text, a
-  submap's name, the date and whatever the clock's one mark leaves out. The system monitor's icon takes the colour of
-  its highest reading. The widget groups are Top, Center and Bottom, and popups open beside the bar. Thickness sets
-  how wide it is. Length sets how much of the screen's height a floating bar covers. Reactive glow and the Underline
-  visualizer follow the edge facing your windows, and the Media and Center visualizers run down the bar's middle.
-  Dividers lie across the bar between its groups. The media widget shows as a play mark. Hover over it to see the
-  track title beside the bar. Window titles stay on top and bottom bars; Settings says so on each row that needs
-  one.
+  minutes, with seconds, AM or PM and the day under them when those are on; middle-click goes through them. The system
+  monitor shows each reading in a ring of its own, the media widget is the track's cover or a play mark, and the window
+  title is its app's icon. Short readings appear under their icons, without a percent sign. Hover over a widget for the
+  rest, on a card beside the bar: what plays, the window's title, the output's name, a tray icon's app, or the date with
+  whatever the clock's one mark leaves out. The widget groups are Top, Center and Bottom, and popups open beside the
+  bar. Thickness sets how wide it is. Length sets how much of the screen's height a floating bar covers. Reactive glow
+  and the Underline visualizer follow the edge facing your windows, and the Media and Center visualizers run down the
+  bar's middle. Dividers lie across the bar between its groups.
 
 ## Keyboard
 

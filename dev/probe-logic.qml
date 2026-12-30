@@ -4612,8 +4612,9 @@ ShellRoot {
             ShellSettings.barPosition = "left"
             const date = root._findTrayNode(page, item => item.key === "clockShowDate")
             if (date) date.Accessible.pressAction()
-            root._check(date && date.blocked && date.dependsNote === "Top or bottom bar" && ShellSettings.clockShowDate,
-                "the side clock leaves the date set for a horizontal bar")
+            root._check(date && !date.blocked && !ShellSettings.clockShowDate,
+                "the date can be switched on a side bar too")
+            ShellSettings.clockShowDate = true
             ShellSettings.barPosition = positionWas
             page.destroy()
         }
@@ -21453,8 +21454,12 @@ ShellRoot {
             const seconds = digits.length === 3 && digits[2].text === DateTime.cachedSeconds.slice(1)
             f.input.mouseClick(clock, clock.width - Metrics.barWidgetReach - 1, 8, Qt.MiddleButton)
             root._check(seconds && !digits[2].visible && !ShellSettings.showSeconds && DateTime.cachedSeconds === ""
-                    && ShellSettings.clockShowDate,
-                "the stacked clock adds seconds above AM or PM and middle clicks at either edge leave the date set")
+                    && !ShellSettings.clockShowDate,
+                "the stacked clock adds seconds above AM or PM, and its middle clicks go through the date as a top bar's do")
+            ShellSettings.clockShowDate = true
+            f.input.wait(20)
+            root._check(root._findTrayNode(clock, item => item.text === DateTime.formatDate(DateTime.minuteSample, "ddd")) !== null,
+                "the stacked clock has the day under its digits with Date on")
         }
         if (zone) zone.destroy()
         Indicators.items = previous

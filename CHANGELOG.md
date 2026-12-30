@@ -17,6 +17,8 @@ settings file carries its own `__version` and migrates separately.
   the pointer on that edge to bring it back.
 - The media widget shows the track's cover, with what a click does over it while the pointer is there. Settings › Media
   has the switch.
+- A bar on the left or right shows more. The system monitor has a ring for each reading, music is the cover inside its
+  progress ring, the window title is its app's icon with the same menu, and the clock can show the day.
 - Resting the pointer on a widget of a side bar opens a card with its name and details: the track with its cover, each
   system reading on a line, the output that plays, the network you are on.
 - Level rings, under Settings › Bar, draws volume, brightness, battery and the microphone as rings round their icons.
@@ -67,6 +69,7 @@ settings file carries its own `__version` and migrates separately.
 - A reading on the bar brightens under the pointer, with Hover highlight off too.
 - On a side bar readings have no percent sign, so 100 no longer runs into the edges, and one that waits for a hover no
   longer pushes the widgets under it down.
+- Middle-clicking a side bar's clock goes through seconds and the date, as on a top bar.
 - Low battery and high temperature warnings are plain switches; the choice of Alert, Glow or Both shows only while the
   bar's line is Reactive.
 - In the widget list an arrow marks a widget whose options are on another page; a chevron opens them in place.

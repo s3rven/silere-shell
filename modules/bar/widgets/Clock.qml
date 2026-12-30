@@ -66,7 +66,7 @@ Item {
     readonly property bool show: ShellSettings.barShowClock
     property real _showProgress: show ? 1.0 : 0.0
     readonly property bool layoutVisible: show || _showProgress > 0.001
-    // a side bar stacks the hour over the minute, under one mark for what is on: no room there for the date
+    // a side bar stacks the hour over the minute, under one mark for what is on and over the day
     readonly property bool _stacked: Metrics.barVertical
     implicitWidth: root._stacked ? Metrics.barRowHeight
         : (_content.implicitWidth + root._horizontalPadding * 2) * _showProgress
@@ -199,6 +199,18 @@ Item {
             font.pixelSize: Settings.fontCaption
             color: root._cFaint
         }
+        Item { width: 1; height: 4; visible: _stackDay.count > 0 }
+        Repeater {
+            id: _stackDay
+            model: root._stacked && ShellSettings.clockShowDate ? ["ddd", "d"] : []
+            ShellText {
+                required property string modelData
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: DateTime.formatDate(DateTime.minuteSample, modelData)
+                font.pixelSize: Settings.fontCaption
+                color: root._cSub
+            }
+        }
     }
 
     Row {
@@ -325,8 +337,7 @@ Item {
     readonly property string sideName: Capture.recording ? "Recording " + Capture.elapsedText
         : DateTime.cachedWeekday + ", " + DateTime.cachedMonthDay
     readonly property string sideDetail: {
-        const parts = [Capture.recording ? "Recording " + Capture.elapsedText + " · Click the red dot to stop"
-            : DateTime.cachedWeekday + " " + DateTime.cachedMonthDay]
+        const parts = Capture.recording ? ["Click the red dot to stop"] : []
         if (Compositor.screenSharing && Capture.recording) parts.push("Sharing screen")
         if (Notifications.presentationMode && _stack._mark !== "󰐨") parts.push("Presentation Mode")
         if (Idle.keepAwake && _stack._mark !== "󰅶") parts.push("Keep Awake")
@@ -384,10 +395,6 @@ Item {
                 } else {
                     root._openCalendar()
                 }
-                return
-            }
-            if (root._stacked) {
-                ShellSettings.showSeconds = !ShellSettings.showSeconds
                 return
             }
             // a peeked date would hide the step that turns the date off
