@@ -205,6 +205,7 @@ settings file carries its own `__version` and migrates separately.
 - The CPU and memory lists name a game under Proton by its window's title. Every Unity game was "Unity Main Thre".
 - Two apps on the same system Electron or Java, such as Obsidian and Signal, are two rows in the process list. They were
   one row under one app's name, and End closed them both.
+- The disk list leaves out an AppImage that is running. It stood there as a disk that is full.
 - The memory list no longer counts the pages a program's processes share once for each of them. A browser or Steam read
   about twice what it held.
 - A power mode that could not change says why on screen, as the other quick action keys do.

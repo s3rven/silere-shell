@@ -434,7 +434,8 @@ Singleton {
     // gnome's rule: under 5% and under 2 GB free. A big disk at 5% still has room for an upgrade, a small one at 2 GB does not
     readonly property real diskLowKb: 2 * 1024 * 1024
     // a row per device, read around the capacity column so device and mount names can contain spaces
-    // the headline reading and warnings skip tiny filesystems like Fedora Atomic's read-only composefs root
+    // the headline reading and warnings skip tiny filesystems like Fedora Atomic's read-only composefs root. An AppImage
+    // that runs mounts itself, always full, and is nobody's disk
     function dfRows(raw: string, minimumKb = 1048576): var {
         const rows = [], seen = {}
         for (const line of String(raw || "").trim().split(/\r?\n/)) {
@@ -444,10 +445,11 @@ Singleton {
             if (k < 4 || k === fields.length - 1) continue
             const values = fields.slice(k - 3, k)
             const device = fields.slice(0, k - 3).join(" ")
-            if (device in seen || !values.every(value => /^[0-9]+$/.test(value)) || Number(values[0]) < minimumKb) continue
+            const mount = fields.slice(k + 1).join(" ")
+            if (device in seen || /\/\.mount_[^/]+$/.test(mount)
+                    || !values.every(value => /^[0-9]+$/.test(value)) || Number(values[0]) < minimumKb) continue
             seen[device] = true
-            rows.push({ device: device, total: Number(values[0]), used: Number(values[1]), avail: Number(values[2]),
-                mount: fields.slice(k + 1).join(" ") })
+            rows.push({ device: device, total: Number(values[0]), used: Number(values[1]), avail: Number(values[2]), mount: mount })
         }
         return rows
     }
