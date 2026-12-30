@@ -529,6 +529,8 @@ Item {
 
     // reading one card holds the whole stack: cards expiring out from under the pointer reflow what is being read
     property bool stackHovered: false
+    // scrolled out of a stack taller than its room, where nobody can read it
+    property bool outOfView: false
     readonly property bool _keyboardFocused: {
         const window = card.Window.window
         if (!card.enabled || !card.visible || !window || !window.active) return false
@@ -540,7 +542,7 @@ Item {
     // the stack stands clear of it, and a card with no room beside it is folded away (NotificationPopups._tight).
     // A browser's video is not quiet, whatever the idle monitors say (see _browserPlaying)
     readonly property bool _paused: _cardHover.hovered || card.stackHovered || card._keyboardFocused
-        || (Idle.isQuiet && !card._browserPlaying) || card._handsOff
+        || (Idle.isQuiet && !card._browserPlaying) || card._handsOff || card.outOfView
         || (card._replyOpen && (_replyInput.activeFocus || _replyInput.text.length > 0))
 
     property real _hoverPausedMs: 0

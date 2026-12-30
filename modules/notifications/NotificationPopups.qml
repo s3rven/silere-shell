@@ -780,6 +780,8 @@ PanelWindow {
                                     quietPaint: win._quietPaint
                                     countdownClock: _countdownClock
                                     stackHovered: _stackHover.hovered
+                                    outOfView: _slot.y + 24 > _cardScroll.contentY + _cardScroll.height
+                                        || _slot.y + _slot.height - 24 < _cardScroll.contentY
 
                                     onLeaving: {
                                         _slot.exitHeld = true
