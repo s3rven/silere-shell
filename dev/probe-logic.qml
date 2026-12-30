@@ -320,6 +320,19 @@ ShellRoot {
     Component { id: controlRowFactory; ControlRow { width: 320; title: "Probe control" } }
     Component { id: inlineOptionFactory; InlineOptionRow { width: 320; label: "Probe option" } }
     Component {
+        id: popupRowsFactory
+        WellRows {
+            width: 360
+            ControlRow { glyph: "󰤨"; title: "State"; showSwitch: true; apart: true; expandable: true }
+            InlineOptionRow { glyph: "󰤨"; label: "Choice" }
+            ToggleRow { glyph: "󰤨"; label: "Toggle" }
+            ChoiceChipRow { glyph: "󰤨"; label: "Chips"; model: [{ value: 1, label: "One" }, { value: 2, label: "Two" }] }
+            SelectRow { glyph: "󰤨"; label: "Select"; model: [{ value: 1, label: "One" }] }
+            HintText { text: "Hint" }
+            ControlRow { glyph: "󰤨"; title: "Plain"; compact: true }
+        }
+    }
+    Component {
         id: edgeColumnFactory
         Column {
             id: _edgeColumn
@@ -4690,6 +4703,55 @@ ShellRoot {
         SysInfo.processesByMemory = was[1]
     }
 
+    // one line for every word in a dropdown and in Home's lists, a square only where a row can be on, and a name that opens
+    // its list without switching
+    function _checkPopupRows(): void {
+        const rows = popupRowsFactory.createObject(root)
+        const [state, choice, toggle, chips, select, hint, plain] = rows.children
+        const wordsX = (row, text) => root._findTrayNode(row, item => item.text === text && item.contentWidth !== undefined && item.visible)?.mapToItem(row, 0, 0).x ?? -1
+        const starts = [wordsX(state, "State"), wordsX(choice, "Choice"), wordsX(toggle, "Toggle"), wordsX(chips, "Chips"),
+            wordsX(select, "Select"), wordsX(hint, "Hint"), wordsX(plain, "Plain")]
+        root._check(starts.every(x => Math.abs(x - Metrics.wellTextX) < 0.5),
+            "every word of a popup's rows starts on one line (" + starts + ")")
+        const squares = [state, choice, toggle, chips, select, plain].map(row =>
+            root._findTrayNode(row, item => item.lit !== undefined && item.visible) !== null)
+        root._check(state.height === Metrics.ampleRowH && choice.height === Metrics.choiceRowH && plain.height === Metrics.choiceRowH
+                && toggle.height === Metrics.ampleRowH && squares.join() === "true,false,true,false,false,false",
+            "a popup's row with a state has a square and 56 px, a choice or a name neither (" + squares + ")")
+        const heard = []
+        state.activated.connect(() => heard.push("switch"))
+        state.expandToggled.connect(() => heard.push("list"))
+        state.Accessible.pressAction()
+        state.Accessible.toggleAction()
+        state.expandable = false
+        state.Accessible.pressAction()
+        state.live = false
+        state.Accessible.pressAction()
+        state.Accessible.toggleAction()
+        root._check(heard.join() === "list,switch,switch",
+            "a row's name opens its list and leaves the switch alone, switches with no list to open, and does nothing while its popup closes")
+        rows.destroy()
+    }
+
+    // a process keeps to one line; its other figure, and the choice to end it where there is one, unfold
+    function _checkProcessUnfolds(): void {
+        const was = SysInfo.processesByCpu
+        const row = (name, endable) => ({ key: name, name: name, owner: "", cpu: 0.1, memKb: 2048, count: 2, pids: [1], endable: endable, appId: "" })
+        SysInfo.processesByCpu = [row("mine", true), row("system", false)]
+        const list = Qt.createComponent("modules/menu/ProcessList.qml").createObject(root, { width: 360, active: false })
+        const slots = Array.prototype.filter.call(list.children, item => item.row !== undefined)
+        const shown = (slot, text) => root._findTrayNode(slot, item => item.text === text && item.visible) !== null
+        const figures = SysInfo.sizeText(2048) + " memory · 2 processes"
+        const folded = slots.map(slot => slot.children[0].height === Metrics.choiceRowH && !shown(slot, figures))
+        slots[0].toggle()
+        const mine = shown(slots[0], figures) && shown(slots[0], "End mine")
+        slots[1].toggle()
+        root._check(folded.join() === "true,true" && mine && !slots[0].open && shown(slots[1], figures) && !shown(slots[1], "End system"),
+            "a process is one line of 40 px, and unfolds its other figure and, where it may be ended, that choice")
+        list.destroy()
+        SysInfo.processesByCpu = was
+    }
+
     // W1.3: a card opened from a widget grows out of a strip under it with the content hidden, a keybind open keeps
     // the scale and slide, and a close reverses into the widget, still drawn while the content has gone
     function _checkCardGrowsFromWidget(): void {
@@ -6805,6 +6867,8 @@ ShellRoot {
         root._checkCardMovesBetweenWidgets()
         root._checkCardFollowsFold()
         root._checkProcessOrderWaits()
+        root._checkPopupRows()
+        root._checkProcessUnfolds()
         root._checkAppHandoffs()
         root._checkBluetoothPairing()
         root._checkConnectivityConfirmations()

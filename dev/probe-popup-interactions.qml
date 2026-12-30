@@ -720,55 +720,54 @@ Item {
         ShellSettings.dndSchedule = true
         ShellSettings.dndFrom = DateTime.hour24
         ShellSettings.dndTo = (DateTime.hour24 + 1) % 24
-        root._check(Notifications.silencingActive && row.highlighted
+        root._check(Notifications.silencingActive && row.status.startsWith("Quiet hours until")
             && !row.active && !row.Accessible.checked,
-            "quiet hours are highlighted without announcing manual DND as checked")
+            "quiet hours are named without announcing manual DND as checked")
         ShellSettings.dndSchedule = false
         const wasDnd = Notifications.dnd
+        const rest = row.height
         let triggered = false
-        row.triggered.connect(() => { triggered = true })
-        row.enabled = false
-        row.warning = true
-        row.detailText = "Blocked by the hardware switch"
-        root._check(row.opacity === 1 && row.height > row._mainHeight,
-            "disabled warnings remain readable and reserve space for their explanation")
+        row.activated.connect(() => { triggered = true })
+        const label = root._find(row, item => item.text === row.title)
+        const said = () => root._find(row, item => item.text === row.status)
+        row.available = false
+        row.statusColor = Theme.warning
+        row.status = "Blocked by the hardware switch"
+        root._check(row.opacity === 1 && said()?.visible,
+            "a blocked row stays readable beside its explanation")
         row._activate()
-        root._check(!triggered && Notifications.dnd === wasDnd,
-            "a disabled row cannot invoke its action")
-        root._check(row.Accessible.description.indexOf(row.detailText) >= 0,
+        row._press()
+        root._check(!triggered && Notifications.dnd === wasDnd && actions.popupCard.unfolded === "",
+            "a blocked row cannot invoke its action or open its list")
+        root._check(row.Accessible.description.indexOf(row.status) >= 0,
             "assistive readers receive the explanation")
+        row.available = true
 
-        row.enabled = true
-        row.warning = false
-        row.detailText = ""
-        root._check(row.height === row._mainHeight,
-            "clearing a message restores the compact row")
-
-        row.error = true
-        row.detailText = "Could not change the power mode: " + "x".repeat(160)
-        const detail = root._find(row, item => item.text === row.detailText)
-        root._check(detail !== null && detail.wrapMode === Text.Wrap
-            && detail.width < row.width && row.height >= detail.y + detail.implicitHeight,
+        row.status = "Could not change the power mode: " + "x".repeat(160)
+        const detail = said()
+        // the words lay themselves out with the next frame, and the row stands by them
+        detail?.parent.forceLayout()
+        root._check(detail !== null && detail.lineCount > 2 && detail.width < row.width
+            && row.height >= detail.mapToItem(row, 0, 0).y + detail.implicitHeight,
             "long error messages wrap inside the row's bounds")
-        row.error = false
-        row.detailText = ""
+        row.status = ""
+        label?.parent.forceLayout()
+        root._check(row.height === rest, "clearing a message restores the row's height")
+        row.statusColor = "transparent"
 
-        // the state pill's width glides, so this reads the room the settled layout leaves
-        const label = root._find(row, item => item.text === row.label)
-        for (const state of ["Sharing screen", "Presenting", "Until 12:30 PM"]) {
-            row.stateText = state
-            const pill = root._find(row, item => item.text === state)
-            const room = row.width - 10 - Metrics.glyphSlotWidth - 8 - 8 - (pill ? pill.implicitWidth + 12 : row.width) - 10
-            root._check(label !== null && label.implicitWidth <= room,
-                "Do Not Disturb stays whole beside the long state " + state)
+        for (const state of ["Sharing screen", "Presentation Mode", "Quiet hours until 12 AM"]) {
+            row.status = state
+            label?.parent.forceLayout()
+            root._check(label !== null && label.lineCount === 1 && said()?.lineCount === 1 && row.height === rest,
+                "Do Not Disturb and its state keep a line each, in a row of the same height: " + state)
         }
 
         ShellSettings.uiScale = ShellSettings.schemaFor("uiScale").max
         const glyph = root._find(row, item => item.text === row.glyph && item !== row)
-        root._check(glyph !== null && label !== null && glyph.width === Metrics.glyphSlotWidth
-                && glyph.width > 18 && glyph.implicitWidth <= glyph.width
-                && label.x >= glyph.x + glyph.width + 8,
-            "a quick action's glyph keeps its own slot beside the label at the largest scale")
+        root._check(glyph !== null && label !== null && glyph.implicitWidth <= Metrics.wellSide
+                && Math.abs(glyph.mapToItem(row, glyph.width / 2, 0).x - Metrics.wellPad - Metrics.wellSide / 2) <= 1
+                && Math.abs(label.mapToItem(row, 0, 0).x - Metrics.wellTextX) < 0.5,
+            "a quick action's glyph keeps to its square and its name to the words' line at the largest scale")
         ShellSettings.uiScale = 1
 
         // a group with nothing showing takes its break with it, so no rule leads, trails or doubles up
@@ -844,10 +843,10 @@ Item {
         if (pause) pause.Accessible.pressAction()
         root._check(pause?.visible && pause.label === "Resume quiet hours" && !Notifications.effectiveDnd,
             "pausing the schedule from Quick Actions lets popups through")
-        row.Accessible.pressAction()
+        row.Accessible.toggleAction()
         root._check(Notifications.dnd && Notifications.effectiveDnd && Notifications.quietHoursPaused,
             "the manual toggle still holds popups while the schedule is paused")
-        row.Accessible.pressAction()
+        row.Accessible.toggleAction()
         if (pause) pause.Accessible.pressAction()
         root._check(pause?.label === "Pause quiet hours" && Notifications.effectiveDnd,
             "resuming quiet hours restores the current schedule immediately")
@@ -887,13 +886,15 @@ Item {
         ShellSettings.dndSchedule = false
 
         const awake = named("Keep Awake")
-        const timer = awake && root._find(awake, item => item.accessibleName === "Keep Awake duration")
-        root._check(timer !== null, "Keep Awake offers its duration button")
-        if (!timer) return
+        const awakeSwitch = awake && root._find(awake, item => item !== awake && item.Accessible.name === "Keep Awake")
+        root._check(awakeSwitch !== null, "Keep Awake has a switch of its own")
+        if (!awakeSwitch) return
         const awakeWas = Idle.keepAwake, untilWas = Idle.keepAwakeUntil
         Idle.setKeepAwake(false, 0)
         QuickActionsState.open = true
-        timer.Accessible.pressAction()
+        root._check(awake.Accessible.role === Accessible.Button && awakeSwitch.Accessible.role === Accessible.CheckBox
+                && awakeSwitch.Accessible.focusable, "a row with a list is a button, and its switch the check box")
+        awake.Accessible.pressAction()
         const oneHour = root._find(column, item => item.Accessible.name === "Keep awake for 1 hour")
         const twoHours = root._find(column, item => item.Accessible.name === "Keep awake for 2 hours")
         root._check(oneHour?.Accessible.focusable && twoHours?.Accessible.focusable && !Idle.keepAwake,
@@ -901,21 +902,20 @@ Item {
         if (oneHour) oneHour.Accessible.pressAction()
         root._check(Idle.keepAwake && Idle.keepAwakeUntil >= Date.now() + 3599000 && !oneHour?.Accessible.focusable,
             "choosing one hour starts a timed hold and closes the choices")
-        timer.Accessible.pressAction()
+        awake.Accessible.pressAction()
         if (twoHours) twoHours.Accessible.pressAction()
         root._check(Idle.keepAwakeUntil >= Date.now() + 7199000 && !twoHours?.Accessible.focusable,
             "choosing two hours replaces the deadline")
-        timer.Accessible.pressAction()
-        actions.escapePressed()
-        root._check(QuickActionsState.open && !oneHour?.Accessible.focusable && Idle.keepAwake,
-            "Escape closes just the duration choices and keeps the hold")
         awake.Accessible.pressAction()
-        root._check(!Idle.keepAwake && Idle.keepAwakeUntil === 0, "the main row ends a timed hold")
+        actions.escapePressed()
+        root._check(QuickActionsState.open && !oneHour?.Accessible.focusable && Idle.keepAwake && awake.focus,
+            "Escape closes just the duration choices, keeps the hold and leaves the keyboard on the row")
+        awakeSwitch.Accessible.pressAction()
+        root._check(!Idle.keepAwake && Idle.keepAwakeUntil === 0, "the switch ends a timed hold")
 
         const dndWas = Notifications.dnd, dndUntilWas = Notifications.dndUntil
-        const dndTimer = root._find(column, item => item.accessibleName === "Do Not Disturb duration")
-        timer.Accessible.pressAction()
-        if (dndTimer) dndTimer.Accessible.pressAction()
+        awake.Accessible.pressAction()
+        row.Accessible.pressAction()
         const dndHour = root._find(column, item => item.Accessible.name === "Do Not Disturb: For 1 hour")
             ?? root._find(column, item => item.label === "For 1 hour" && item.accessiblePrefix === "Do Not Disturb")
         root._check(dndHour?.Accessible.focusable && !oneHour?.Accessible.focusable && !Notifications.dnd,
