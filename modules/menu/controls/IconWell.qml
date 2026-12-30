@@ -1,0 +1,36 @@
+import QtQuick
+import Quickshell
+import "../../../config"
+import "../../../services"
+import "../../common"
+
+// the square a row's icon stands in: quiet while its control is off, filled with the tint while it is on
+Rectangle {
+    id: root
+
+    property bool lit: false
+    property color tint: Theme.accent
+    property bool hovered: false
+    property bool pressed: false
+
+    // what stands on the fill: the base colour where it reads there, or as much of it as does
+    readonly property color ink: Theme.readableText(Theme.background, Theme.mix(Theme.menuControlSolid, root.tint, root._depth), 4.5)
+    // the tall sliders' fill, a step under the pure tint; deeper on a light palette, where the ink on it is the light one
+    readonly property real _depth: ShellSettings.highContrast || Theme.luminance(Theme.background) > 0.4 ? 0.90 : 0.78
+
+    implicitWidth: Metrics.wellSide
+    implicitHeight: Metrics.wellSide
+    radius: Theme.radiusControl
+    antialiasing: true
+    // centred in a 56 px row it starts on an even px, half a device pixel at 1.25
+    transform: PixelSnap { item: root; dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1 }
+    color: root.lit ? Theme.blend(Theme.menuControl, root.tint, Math.min(1, root._depth + (root.pressed ? 0.10 : root.hovered ? 0.05 : 0)))
+        : Theme.blend(Theme.menuControl, Theme.text, root.pressed ? 0.14 : root.hovered ? 0.085 : 0.035)
+    ColorFade on color {}
+
+    OutlineBorder {
+        radius: root.radius
+        outlineColor: root.lit ? "transparent" : Theme.menuControlLine
+        ColorFade on outlineColor {}
+    }
+}

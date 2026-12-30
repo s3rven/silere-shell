@@ -11,9 +11,9 @@ internal ControlPopup ControlPopup.qml
 internal EthernetRow EthernetRow.qml
 internal FilteredHistory FilteredHistory.qml
 internal HomePage HomePage.qml
+internal HomeBrightness HomeBrightness.qml
 internal HomeHeader HomeHeader.qml
-internal HomeLevels HomeLevels.qml
-internal HomeToday HomeToday.qml
+internal HomeReadings HomeReadings.qml
 internal HomePlayer HomePlayer.qml
 internal HomeDetail HomeDetail.qml
 internal LightRows LightRows.qml
@@ -35,6 +35,8 @@ internal RecentPage RecentPage.qml
 internal SettingsNav SettingsNav.qml
 internal SignInRow SignInRow.qml
 internal SunArc SunArc.qml
+internal PlayGlyph PlayGlyph.qml
+internal VitalReadings VitalReadings.qml
 internal VitalsStrip VitalsStrip.qml
 internal VolumeList VolumeList.qml
 internal VolumeRow VolumeRow.qml

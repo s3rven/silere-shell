@@ -77,7 +77,7 @@ SettingsCard {
             text: root.heading
             elide: Text.ElideRight
             color: Theme.withAlpha(Theme.text, 0.92)
-            font.pixelSize: Settings.fontSize
+            font.pixelSize: Settings.fontAmple
             font.weight: Font.DemiBold
         }
         ShellText {
@@ -90,7 +90,7 @@ SettingsCard {
             text: root.note
             elide: Text.ElideRight
             color: Theme.menuTextDetail
-            font.pixelSize: Settings.fontCaption
+            font.pixelSize: Settings.fontAmpleDetail
         }
         Rectangle {
             x: 1

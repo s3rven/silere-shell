@@ -79,8 +79,8 @@ FittedPopupWindow {
 
         // every panel width stays on the 4px grid, or the outline's right edge lands on a half output px at fractional scale and rasterizes wider than its left
         readonly property int _compactW: 400 + Metrics.menuContentGrowth
-        // two columns, each with a whole row's room; a screen too narrow for both gets the one-column page
-        readonly property int _homeDeckW: 724 + 2 * Metrics.menuContentGrowth
+        // two columns, each with room for a whole row or a list; a screen too narrow for both gets the one-column page
+        readonly property int _homeDeckW: 760 + 2 * Metrics.menuContentGrowth
         readonly property int _homeW: _homeDeckW <= _availablePanelW ? _homeDeckW : _compactW
         readonly property int _settingsWideW: 896 + _typeGain + 2 * Metrics.menuContentGrowth
         readonly property bool _settingsWide: _settingsWideW <= _availablePanelW

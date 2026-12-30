@@ -27,6 +27,10 @@ Singleton {
         13 * 0.6 * Math.max(0, Settings.fontSize - Settings.fontSizeBase))
     readonly property int menuContentGrowth: root.snap4Up(
         388 * Math.max(0, ShellSettings.uiScale / 1.15 - 1))
+    // a row whose icon stands in a square: the square, the room round it, and where the row ends
+    readonly property int wellSide: snap4(36 * typeGain)
+    readonly property int wellPad: 12
+    readonly property int wellTrail: 16
 
     function widgetGapFor(compact: bool): int {
         return compact ? Math.max(3, Math.round(ShellSettings.barSpacing * 0.5))

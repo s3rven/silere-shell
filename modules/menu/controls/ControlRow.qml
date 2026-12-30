@@ -42,7 +42,12 @@ MenuRow {
     signal expandToggled()
     signal badgeActivated()
 
-    function restorePickerFocus(picker: Item): void { _expandFocus.restoreFrom(picker) }
+    function restorePickerFocus(picker: Item): void { (root._apart ? _rowFocus : _expandFocus).restoreFrom(picker) }
+
+    // beside its list, a row's name opens it and only the switch switches: a click meant for the networks cut the
+    // connection. With nothing to open, the whole row is the switch, as a row without a list is
+    readonly property bool _apart: root.opensBeside && root.showSwitch
+    readonly property bool _opens: root._apart && root.expandable
 
     readonly property bool _canTap: !root.passive && root.enabled && root.visible && root.available
     function _activate(): void {
@@ -51,6 +56,8 @@ MenuRow {
         if (showSwitch) _switch.armFlipAnimation()
         root.activated()
     }
+
+    function _press(): void { if (root._opens) root._toggleExpanded(); else root._activate() }
 
     function _activateBadge(): void {
         if (root._canTap && root.badgeCount > 0) root.badgeActivated()
@@ -67,6 +74,8 @@ MenuRow {
         return pos.x >= x0 && pos.x <= x1
     }
 
+    function _insideSwitch(pos): bool { return pos.x >= _rightSlot.x + _switch.x - 8 }
+
     function _insideBadge(pos): bool {
         if (root.badgeCount <= 0 || !_badge.visible) return false
         const mapped = _badge.mapFromItem(root, pos.x, pos.y)
@@ -76,7 +85,12 @@ MenuRow {
 
     // a list of names, such as search results, wants more of them on screen than a page of controls does
     property bool compact: false
-    height: root.ample && !root.compact ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + 24))
+    // a column of these shares out what room it has left over
+    property real extraHeight: 0
+    height: root.naturalHeight + root.extraHeight
+    // beside a square the words need less air of their own: one line or two, the row is one height
+    readonly property real naturalHeight: root.ample && !root.compact
+        ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + (root.wells ? 16 : 24)))
         : Math.max(Metrics.rowHeightFor(root.compact ? (root.ample ? 44 : 36) : 48), Metrics.snap4Up(_textCol.implicitHeight + 16))
 
     // visibility gates input, but should not change the resting appearance. A row that says why it cannot be used (the
@@ -86,18 +100,18 @@ MenuRow {
         ? 1.0 : Theme.disabledOpacity
     MotionBehavior on opacity {NumberAnimation { duration: Motion.medium } }
 
-    Accessible.role: root.showSwitch ? Accessible.CheckBox
+    Accessible.role: root.showSwitch && !root._apart ? Accessible.CheckBox
         : root._canTap ? Accessible.Button : Accessible.StaticText
     Accessible.name: root.title
     Accessible.description: root.status.length > 0 && root.valueText.length > 0
         ? root.status + " · " + root.valueText
         : root.status.length > 0 ? root.status : root.valueText
     Accessible.focusable: root._canTap
-    Accessible.checkable: root.showSwitch
+    Accessible.checkable: root.showSwitch && !root._apart
     Accessible.checked: root.showSwitch && root.active
-    Accessible.onPressAction: root._activate()
+    Accessible.onPressAction: root._press()
     Accessible.onToggleAction: if (root.showSwitch) root._activate()
-    KeyboardFocus { interactive: root._canTap; onActivated: root._activate() }
+    KeyboardFocus { id: _rowFocus; interactive: root._canTap; onActivated: root._press() }
 
     HoverHandler { id: _hover; cursorShape: root._canTap ? Qt.PointingHandCursor : Qt.ArrowCursor }
     TapHandler {
@@ -105,7 +119,8 @@ MenuRow {
         enabled: root._canTap
         onTapped: (eventPoint) => {
             if (!root._insideChevron(eventPoint.position) && !root._insideBadge(eventPoint.position)) {
-                root._activate()
+                if (root._insideSwitch(eventPoint.position)) root._activate()
+                else root._press()
             }
         }
     }
@@ -113,18 +128,26 @@ MenuRow {
     Item {
         id: _iconSlot
         anchors.left:           parent.left
-        anchors.leftMargin:     root.ample ? Metrics.amplePad : 14
+        anchors.leftMargin:     root.wells ? Metrics.wellPad : root.ample ? Metrics.amplePad : 14
         anchors.verticalCenter: parent.verticalCenter
         readonly property bool _used: root.glyph.length > 0 || root.glyphSource.length > 0
-        width: _iconSlot._used ? Metrics.glyphSlotWidth : 0; height: 18
+        width: !_iconSlot._used ? 0 : root.wells ? Metrics.wellSide : Metrics.glyphSlotWidth
+        height: root.wells ? Metrics.wellSide : 18
+
+        IconWell {
+            id: _well
+            visible: root.wells && _iconSlot._used
+            lit: root.active
+            tint: root.accentColor
+        }
 
         ShellText {
             anchors.centerIn: parent
             visible: !_appIcon.visible
             text:           root.glyph
-            color:          root.active ? Theme.withAlpha(root._ink, 0.95)
+            color:          root.active ? (root.wells ? _well.ink : Theme.withAlpha(root._ink, 0.95))
                                         : Theme.withAlpha(Theme.subtext, 0.85)
-            font.pixelSize: Settings.iconSize + 2
+            font.pixelSize: Settings.iconSize + (root.wells ? 6 : 2)
             ColorFade on color {}
         }
         ShellIcon {
@@ -203,7 +226,7 @@ MenuRow {
     Column {
         id: _textCol
         anchors.left:           _iconSlot.right
-        anchors.leftMargin:     _iconSlot._used ? 10 : 0
+        anchors.leftMargin:     !_iconSlot._used ? 0 : root.wells ? Metrics.wellPad : 10
         anchors.right:          _rightSlot.left
         anchors.rightMargin:    root.ample ? Metrics.ampleGap : 10
         anchors.verticalCenter: parent.verticalCenter
@@ -227,7 +250,8 @@ MenuRow {
             color:          root.statusColor.a > 0
                 ? Theme.withAlpha(Theme.mix(root.statusColor, Theme.text,
                     ShellSettings.highContrast ? 0.22 : 0.10), 0.94)
-                : root.active ? Theme.mix(root._ink, Theme.text, 0.12)
+                // a filled square has said that it is on
+                : root.active && !root.wells ? Theme.mix(root._ink, Theme.text, 0.12)
                               : Theme.menuTextDetail
             font.pixelSize: root.ample ? Settings.fontAmpleDetail : Settings.fontCaption
             font.weight:    root.ample ? Font.Normal : Font.Medium
@@ -239,7 +263,7 @@ MenuRow {
     Item {
         id: _rightSlot
         anchors.right:          parent.right
-        anchors.rightMargin:    root.ample ? Metrics.amplePad : 12
+        anchors.rightMargin:    root.wells ? Metrics.wellTrail : root.ample ? Metrics.amplePad : 12
         anchors.verticalCenter: parent.verticalCenter
         height: root.height
         readonly property real _chevronW: root.chevronLast ? 20 : _chevron.visible ? _chevron.width + 8 : 0
@@ -262,9 +286,19 @@ MenuRow {
             anchors.verticalCenter: parent.verticalCenter
             checked:     root.active
             opacity:     root._explainsUnavailable ? Theme.disabledOpacity : 1.0
-            highlighted: _hover.hovered && root._canTap
-            pressed: _tap.pressed
+            highlighted: _hover.hovered && root._canTap && (!root._opens || root._insideSwitch(_hover.point.position))
+            pressed: _tap.pressed && (!root._opens || root._insideSwitch(_tap.point.position))
             accentColor: root.accentColor
+            // the row is the list's, so the switch has a stop and a name of its own
+            Accessible.ignored: !root._apart
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: root.title
+            Accessible.focusable: root._apart && root._canTap
+            Accessible.checkable: true
+            Accessible.checked: root.active
+            Accessible.onPressAction: root._activate()
+            Accessible.onToggleAction: root._activate()
+            KeyboardFocus { interactive: root._apart && root._canTap; radius: Theme.radiusField; onActivated: root._activate() }
         }
 
         ShellText {
@@ -319,9 +353,11 @@ MenuRow {
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
                 Accessible.name: (root.expanded ? "Hide " : "Show ") + root.title + " options"
-                Accessible.focusable: enabled
+                // the row itself does the same
+                Accessible.ignored: root._apart
+                Accessible.focusable: enabled && !root._apart
                 Accessible.onPressAction: root._toggleExpanded()
-                KeyboardFocus { id: _expandFocus; ringSize: Metrics.rowHeightFor(28); onActivated: root._toggleExpanded() }
+                KeyboardFocus { id: _expandFocus; interactive: !root._apart; ringSize: Metrics.rowHeightFor(28); onActivated: root._toggleExpanded() }
                 onClicked: {
                     root._toggleExpanded()
                 }

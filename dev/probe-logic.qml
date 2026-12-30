@@ -2076,6 +2076,194 @@ ShellRoot {
         host.destroy()
     }
 
+    // with room for two columns a list takes the one its opener is not in: the opener's side stays as it was, and one
+    // list follows another without the page's own cards coming back between
+    function _checkWideHome(host, homeComponent): void {
+        const soundWas = Audio._profilePresentation
+        Audio._profilePresentation = { ready: true, micReady: true, volume: 0.5, effectiveVolume: 0.5, muted: false,
+            name: "Probe output", micVolume: 0.5, micEffectiveVolume: 0.5, micMuted: false, sourceName: "Probe input" }
+        const home = homeComponent.createObject(host.contentItem, { width: 692, active: true })
+        home._wiredShown = home._wifiAvailable = home._btAvailable = true
+        host.input.wait(20)
+        const pane = root._findTrayNode(home, item => item.which !== undefined && item.heading !== undefined)
+        const slots = home._slots
+        const spots = () => slots.map(slot => slot.x + ":" + slot.y + ":" + slot.height).join() + "|" + home.implicitHeight
+        const placed = spots()
+        // the same line at the foot of both columns, no row lost between them, and none over its neighbour
+        const ends = [false, true].map(second => slots.filter(slot => slot.second === second))
+        const packed = ends.every(column => column.every((slot, i) => i === 0 || slot.y === column[i - 1].y + column[i - 1].height))
+        const strips = root._homeParts(home, item => item.strip === true && item.wanted)
+        const level = ends[1].length === 0 ? NaN : ends[1][ends[1].length - 1].y + ends[1][ends[1].length - 1].height
+        root._check(slots.length >= 5 && ends[0].length + ends[1].length === slots.length && Math.abs(ends[0].length - ends[1].length) <= 2
+                && packed && strips.every(strip => strip.y + strip.height === home._foot) && level + home.gap === strips.find(s => s.second).y,
+            "Home deals its switches into two columns that end on one line, whatever a machine has")
+        root._check(slots.every(slot => slot.row.wells && slot.row.ample) && slots.every(slot => slot.height >= Metrics.ampleRowH)
+                && new Set(home._plan.tall).size === 1,
+            "Home's rows take the large size and the icon square from the page, and stand at one height")
+        const wifi = home._placeOf("wifi"), awake = home._placeOf("awake")
+        // a click outside the window goes nowhere
+        const hostWidth = host.width
+        host.width = 720
+        host.input.wait(20)
+        root._checkRowClicks(host, home)
+        host.width = hostWidth
+        home._togglePicker("dnd")
+        host.input.wait(Motion.slow + 60)
+        const dnd = home._placeOf("dnd")
+        const covered = slots.filter(slot => slot.second !== dnd.second)
+        root._check(pane.visible && pane.opacity === 1 && pane.heading === "Do Not Disturb" && dnd.row.expanded && dnd.visible
+                && pane.x === (dnd.second ? 0 : home._rightX) && covered.length > 0 && covered.every(slot => !slot.visible && !slot.enabled)
+                && root._findTrayNode(pane, item => item.label === "For 1 hour") !== null && spots() === placed,
+            "a Home row opens its list in the column it is not in and moves nothing")
+        home._togglePicker("awake")
+        let cardStayed = true
+        for (let i = 0; pane.shown !== "awake" && i < 50; i++) {
+            host.input.wait(10)
+            cardStayed = cardStayed && pane.opacity === 1
+        }
+        root._check(cardStayed && pane.shown === "awake" && awake.row.expanded && !dnd.row.expanded
+                && root._findTrayNode(pane, item => item.label === "For 2 hours") !== null && spots() === placed,
+            "another row's list takes the place of the one that is out, with the card never leaving")
+        home._closePicker()
+        host.input.wait(Motion.slow + 60)
+        home._togglePicker("volume")
+        host.input.wait(Motion.slow + 60)
+        const readings = home._placeOf("cpu")
+        root._check(pane.x === home._rightX && !home._tall && readings.visible && readings.enabled && readings.opacity === 1
+                && pane.height > 0 && pane.y + pane.height + home.gap === readings.y && home.levelsBottom === 0,
+            "a list that fits over the system readings leaves them on show and in use, and a level it covers answers its keys with the OSD")
+        const backed = home.dismissInline()
+        host.input.wait(Motion.slow + 60)
+        root._check(backed && home._picker === "" && pane.shown === "" && !pane.visible && wifi.visible && awake.visible
+                && home.levelsBottom > 0 && spots() === placed && !home.dismissInline(),
+            "Escape brings the covered column back and unloads the list, and the next one is the menu's")
+        root._check(!Media.available && root._homeParts(home, item => item.glowStrength !== undefined).length === 0
+                && home.implicitHeight === home._foot,
+            "Home builds no player while nothing plays, and keeps no room for one")
+        // the opener can be a column away from its list, and takes the keyboard back all the same
+        const cpu = root._findTrayNode(home, item => item.label === "CPU" && item.openable)
+        cpu.forceActiveFocus(Qt.TabFocusReason)
+        home._togglePicker("cpu")
+        host.input.wait(30)
+        const wentIn = host.activeFocusItem && host.activeFocusItem.Accessible.name === "Back"
+        home.dismissInline()
+        root._check(wentIn && cpu.activeFocus, "a list opened from the keyboard takes the keys along and gives them back")
+        const cells = root._homeParts(home, item => item.needed !== undefined && item.visible)
+        root._check(cells.length >= 3 && cells.every(cell => cell.width >= cell.needed)
+                && cells.reduce((all, cell) => all + cell.width, 0) <= home.width - home._rightX,
+            "the readings' names stand whole in their strip")
+        // the fault of a monitor beside the only backlight is behind the chevron, so there is one
+        const was = { on: ShellSettings.ddcBrightnessEnabled, error: DisplayBrightness._writeError }
+        const light = root._findTrayNode(home, item => item.brightnessOpenable !== undefined)
+        ShellSettings.ddcBrightnessEnabled = true
+        DisplayBrightness._writeError = "Could not set the display"
+        const offered = light.brightnessOpenable
+        ShellSettings.ddcBrightnessEnabled = false
+        DisplayBrightness._writeError = ""
+        root._check(offered, "brightness opens for a display whose control failed, which is where the reason stands")
+        ShellSettings.ddcBrightnessEnabled = was.on
+        DisplayBrightness._writeError = was.error
+        home.destroy()
+        Audio._profilePresentation = soundWas
+    }
+    // the name opens the list and only the switch switches, for a pointer and for the keyboard
+    function _checkRowClicks(host, home): void {
+        const row = home._placeOf("awake").row
+        const toggle = root._homeParts(row, item => item.armFlipAnimation !== undefined)[0]
+        const name = root._homeParts(row, item => item.text === "Keep Awake")[0]
+        const was = Idle.keepAwake
+        let opened = 0, switched = 0
+        const onOpened = () => opened++, onSwitched = () => switched++
+        row.expandToggled.connect(onOpened)
+        row.activated.connect(onSwitched)
+        host.input.mouseClick(name, 4, name.height / 2)
+        host.input.wait(Motion.slow + 60)
+        const byName = opened === 1 && switched === 0 && Idle.keepAwake === was && home._picker === "awake"
+        host.input.mouseClick(toggle, toggle.width / 2, toggle.height / 2)
+        const bySwitch = opened === 1 && switched === 1 && Idle.keepAwake !== was && home._picker === "awake"
+        host.input.mouseClick(name, 4, name.height / 2)
+        host.input.wait(Motion.slow + 60)
+        const back = opened === 2 && switched === 1 && home._picker === ""
+        toggle.forceActiveFocus(Qt.TabFocusReason)
+        host.input.keyClick(Qt.Key_Space)
+        const byKey = switched === 2 && opened === 2 && Idle.keepAwake === was
+        root._check(byName && bySwitch && back && byKey,
+            "a click on a Home row's name opens its list and leaves the switch alone, which has a click and a key of its own")
+        // nothing to open: the whole row switches, as a row with no list does
+        row.expandable = false
+        host.input.mouseClick(name, 4, name.height / 2)
+        root._check(switched === 3 && opened === 2 && Idle.keepAwake !== was, "a Home row with no list to open switches on a click anywhere")
+        Idle.toggleKeepAwake()
+        row.expandable = true
+        const middle = item => item.mapToItem(row, 0, item.height / 2).y
+        const arrow = root._homeParts(row, item => item.Accessible.name === "Show Keep Awake options")[0]
+        root._check(Math.abs(middle(toggle) - row.height / 2) < 1 && Math.abs(middle(arrow) - row.height / 2) < 1,
+            "a Home row's controls stand on its middle line")
+        row.expandToggled.disconnect(onOpened)
+        row.activated.disconnect(onSwitched)
+        host.input.wait(20)
+    }
+    function _homeParts(item, wanted): var {
+        return (wanted(item) ? [item] : []).concat(...Array.from(item.children || []).map(child => root._homeParts(child, wanted)))
+    }
+
+    function _checkHomeHead(host): void {
+        const daysWas = CalendarEvents.byDay
+        const dayTools = SystemTools._tools
+        const daySample = DateTime.minuteSample
+        SystemTools._tools = Object.assign({}, dayTools, { khal: true })
+        DateTime.minuteSample = new Date(2026, 4, 12, 10, 30)
+        const fair = { time: "All day", title: "Fair", allDay: true, end: -1 }
+        CalendarEvents.byDay = { "2026-05-12": [fair, { time: "09:00-10:00", title: "Over", end: 600 },
+            { time: "10:00-11:00", title: "Running", end: 660 }, { time: "12:00", title: "Lunch", end: 720 }] }
+        const head = Qt.createComponent("modules/menu/HomeHeader.qml").createObject(host.contentItem, { width: 692 })
+        const running = head.detailText
+        CalendarEvents.byDay = { "2026-05-12": [fair] }
+        const allDay = head.detailText
+        CalendarEvents.byDay = {}
+        root._check(running === "10:00-11:00 · Running" && allDay === "All day · Fair" && head.detailText.indexOf("Fair") < 0,
+            "Home's head names the day's next event with its hour first, an all-day one only when no other is left")
+        // the sky gives way before the day does
+        head.skyText = "12°"
+        head.skyDetail = "Partly cloudy"
+        const words = root._findTrayNode(head, item => item.text === head.dateText).parent
+        const sky = root._findTrayNode(head, item => item.text === "12°").parent
+        let clear = sky.visible && words.mapToItem(head, words.width, 0).x < sky.x
+        head.width = 240
+        clear = clear && !sky.visible && words.mapToItem(head, words.width, 0).x <= head.width
+        root._check(clear, "Home's head keeps its words apart, and drops the weather where the day needs the room")
+        head.destroy()
+        CalendarEvents.byDay = daysWas
+        DateTime.minuteSample = daySample
+        SystemTools._tools = dayTools
+    }
+
+    // the player's card is lit by the cover: whatever the cover, its words read, and at either width it holds them all
+    function _checkHomePlayer(host): void {
+        const player = Qt.createComponent("modules/menu/HomePlayer.qml").createObject(host.contentItem, { width: 692, live: true })
+        root._check(["white", "black", "red", "yellow"].every(cover => {
+            const card = Theme.mix(Theme.menuCardSolid, Qt.color(cover), player.glowStrength)
+            return Theme.contrastRatio(player.captionInk, card) >= 4.5 && Theme.contrastRatio(Theme.text, card) >= 4.5
+        }), "a caption reads over the light of a white, a black, a red and a yellow cover")
+        const play = root._findTrayNode(player, item => item.Accessible.name === "Play")
+        const bars = root._findTrayNode(player, item => item.playing !== undefined && item.side !== undefined)
+        const wideHeight = player.implicitHeight
+        const inside = () => { const at = play.mapToItem(player, 0, 0); return at.x >= 0 && at.y >= 0
+            && at.x + play.width <= player.width && at.y + play.height <= player.implicitHeight }
+        const fitsLong = inside()
+        player.width = 376
+        root._check(play && fitsLong && inside() && player.implicitHeight >= wideHeight,
+            "the player's buttons stand at the end of a wide card and under the title in a narrow one")
+        const motionWas = ShellSettings.reduceMotion
+        ShellSettings.reduceMotion = true
+        bars.playing = true
+        const parted = bars._bars === 1
+        bars.playing = false
+        root._check(parted && bars._bars === 0, "play turns into pause at once with reduced motion")
+        ShellSettings.reduceMotion = motionWas
+        player.destroy()
+    }
+
     function _checkPanelFocus(): void {
         const was = { motion: ShellSettings.reduceMotion, position: ShellSettings.barPosition }
         ShellSettings.reduceMotion = true
@@ -2098,7 +2286,8 @@ ShellRoot {
             home.dismissInline()
             host.input.wait(mode.motion ? 10 : Motion.medium + 60)
             root._check(option !== null && host.activeFocusItem
-                    && host.activeFocusItem.Accessible.name === "Show Do Not Disturb options",
+                    && host.activeFocusItem.Accessible.name === "Do Not Disturb"
+                    && host.activeFocusItem.Accessible.role === Accessible.Button,
                 "closing Home's " + position + " inline picker returns focus to its opener with reduced motion " + mode.motion)
             home._togglePicker("dnd")
             host.outside.forceActiveFocus(Qt.TabFocusReason)
@@ -2108,68 +2297,10 @@ ShellRoot {
             home.destroy()
             host.input.wait(10)
         }
-        // with room for two columns a list takes the second one: the rows stay where they are, and one list follows
-        // another without the column's own cards coming back between
         ShellSettings.barPosition = "top"
-        const wideHome = homeComponent.createObject(host.contentItem, { width: 656, active: true })
-        const pane = root._findTrayNode(wideHome, item => item.which !== undefined && item.heading !== undefined)
-        const today = root._findTrayNode(wideHome, item => item.roomy !== undefined)
-        const rows = ["Do Not Disturb", "Keep Awake"].map(title => root._findTrayNode(wideHome, item => item.title === title))
-        host.input.wait(20)
-        const places = () => rows.map(row => row.mapToItem(wideHome, 0, 0).y).join() + ":" + wideHome.implicitHeight
-        const placed = places()
-        const restShown = today.visible && !pane.visible
-        wideHome._togglePicker("dnd")
-        host.input.wait(Motion.slow + 60)
-        root._check(restShown && pane.visible && pane.opacity === 1 && pane.heading === "Do Not Disturb" && !today.visible
-                && rows[0].expanded && root._findTrayNode(pane, item => item.label === "For 1 hour") !== null
-                && pane.x >= rows[0].width && places() === placed,
-            "in two columns a Home row opens its list in the second one and moves nothing in the first")
-        wideHome._togglePicker("awake")
-        let cardStayed = true
-        for (let i = 0; pane.shown !== "awake" && i < 50; i++) {
-            host.input.wait(10)
-            cardStayed = cardStayed && pane.opacity === 1 && !today.visible
-        }
-        root._check(cardStayed && pane.shown === "awake" && rows[1].expanded && !rows[0].expanded
-                && root._findTrayNode(pane, item => item.label === "For 2 hours") !== null && places() === placed,
-            "another row's list takes the place of the one that is out, with the card never leaving")
-        const readings = root._findTrayNode(wideHome, item => item.batteryOpenable !== undefined)
-        root._check(!wideHome._tall && readings.visible && readings.parent.opacity === 1 && readings.enabled
-                && pane.height > 0 && pane.height + wideHome.gap === readings.y,
-            "a list that fits over the system readings leaves them on show and in use")
-        const backed = wideHome.dismissInline()
-        host.input.wait(Motion.slow + 60)
-        root._check(backed && wideHome._picker === "" && pane.shown === "" && !pane.visible && today.visible
-                && places() === placed && !wideHome.dismissInline(),
-            "Escape brings the second column's own cards back and unloads the list, and the next one is the menu's")
-        // the readings' own rows are under their list, and take the keyboard back all the same
-        const cpu = root._findTrayNode(wideHome, item => item.label === "CPU" && item.openable)
-        cpu.forceActiveFocus(Qt.TabFocusReason)
-        wideHome._togglePicker("cpu")
-        host.input.wait(30)
-        const wentIn = host.activeFocusItem && host.activeFocusItem.Accessible.name === "Back"
-        wideHome.dismissInline()
-        root._check(wentIn && cpu.activeFocus, "a list opened from the keyboard takes the keys along and gives them back")
-        wideHome.destroy()
-        // the day's card: what is over is gone, and no more lines than its height holds
-        const daysWas = CalendarEvents.byDay
-        const dayTools = SystemTools._tools
-        const daySample = DateTime.minuteSample
-        SystemTools._tools = Object.assign({}, dayTools, { khal: true })
-        DateTime.minuteSample = new Date(2026, 4, 12, 10, 30)
-        CalendarEvents.byDay = { "2026-05-12": [{ time: "All day", title: "Fair", end: -1 },
-            { time: "09:00-10:00", title: "Over", end: 600 }, { time: "10:00-11:00", title: "Running", end: 660 },
-            { time: "12:00", title: "Lunch", end: 720 }, { time: "13:00", title: "Call", end: 780 }] }
-        const day = Qt.createComponent("modules/menu/HomeToday.qml").createObject(host.contentItem, { width: 324, height: 400 })
-        const listed = day.lines.map(line => line.text).join()
-        day.height = day.minHeight
-        root._check(listed === "Fair,Running,Lunch" && day.lines.length === 1,
-            "Home's day lists three events that are not over, or one where the cards under it leave no more room")
-        day.destroy()
-        CalendarEvents.byDay = daysWas
-        DateTime.minuteSample = daySample
-        SystemTools._tools = dayTools
+        root._checkWideHome(host, homeComponent)
+        root._checkHomeHead(host)
+        root._checkHomePlayer(host)
         homeComponent.destroy()
         ShellSettings.reduceMotion = true
         const networks = Array.from({ length: 14 }, (_, i) => ({ ssid: "__panel_network_" + i,
@@ -3008,7 +3139,8 @@ ShellRoot {
         const levels = ["Volume", "Brightness"].map(name => root._findTrayNode(home, item => item.accessibleName === name
             && item.expandToggled !== undefined))
         const tracks = levels.map(level => root._findTrayNode(level, item => item.Accessible.role === Accessible.Slider))
-        root._check(tracks.every(track => track !== null) && levels[0].expandable && levels[1].y === levels[0].height
+        root._check(tracks.every(track => track !== null) && levels[0].expandable
+                && levels[1].mapToItem(home, 0, 0).y > levels[0].mapToItem(home, 0, levels[0].height).y
                 && tracks[0].width > 0 && tracks[0].width === tracks[1].width,
             "the brightness track is as long as the volume one over it, with a list of its own to open or not")
         Audio._profilePresentation = presentationWas
@@ -13125,24 +13257,24 @@ ShellRoot {
             home._btAvailable = false
             home._btServiceOff = true
             const btRow = root._findTrayNode(home, item => item.title === "Bluetooth" && item.expandable !== undefined)
-            root._check(home._connShown && btRow && btRow.visible && btRow.status === "Bluetooth service off" && !btRow.available,
+            root._check(btRow && btRow.visible && btRow.status === "Bluetooth service off" && !btRow.available,
                 "an adapter with bluetooth.service stopped keeps Home's Bluetooth row, saying why its switch is off")
             home._btServiceOff = false
             Vpn.profiles = []
             Vpn._listError = ""
             Vpn._actionError = ""
             home._wiredShown = true
-            const wiredOnlyShown = home._connShown && home._wiredShown
+            const links = () => home._slots.map(slot => slot.row.title).filter(title => ["Ethernet", "Wi-Fi", "VPN", "Bluetooth"].includes(title)).join()
+            const wiredOnlyShown = links().startsWith("Ethernet") && !links().includes("Wi-Fi") && !links().includes("Bluetooth")
             home._wiredShown = false
-            const cardHasRow = Network.hasVpn || home._signInShown
-            const emptyHidden = home._connShown === cardHasRow && home._vpnShown === Network.hasVpn
+            const emptyHidden = links() === (Network.hasVpn ? "VPN" : "")
             Vpn.profiles = [{ uuid: "probe-uuid", name: "Probe VPN", active: false }]
-            const savedShown = home._connShown === (cardHasRow || Vpn.available) && home._vpnShown === home._connShown
+            const savedShown = links() === (Network.hasVpn || Vpn.available ? "VPN" : "")
             Vpn.profiles = vpnWas.profiles
             Vpn._listError = vpnWas.list
             Vpn._actionError = vpnWas.action
             root._check(wiredOnlyShown && emptyHidden && savedShown,
-                "Home keeps Connectivity for Ethernet alone and hides it when there are no links, radios or VPNs")
+                "Home shows a link's row for Ethernet alone, and none when there are no links, radios or VPNs")
             home._btServiceOff = Qt.binding(() => Bluetooth.serviceOff)
             home._wifiAvailable = true
             home._togglePicker("wifi")
@@ -17175,11 +17307,11 @@ ShellRoot {
         }
         const vitals = Qt.createComponent("modules/menu/VitalsStrip.qml").createObject(root, { active: false })
         root._check(vitals !== null
-                && vitals.sizeText(5 * 1048576) === "5.0G"
-                && vitals.sizeText(5.6 * 1048576) === "5.6G"
-                && vitals.sizeText(786 * 1048576) === "786G"
-                && vitals.sizeText(1.2 * 1073741824) === "1.2T"
-                && vitals.sizeText(0) === "" && vitals.sizeText(NaN) === "",
+                && SysInfo.sizeText(5 * 1048576) === "5.0G"
+                && SysInfo.sizeText(5.6 * 1048576) === "5.6G"
+                && SysInfo.sizeText(786 * 1048576) === "786G"
+                && SysInfo.sizeText(1.2 * 1073741824) === "1.2T"
+                && SysInfo.sizeText(0) === "" && SysInfo.sizeText(NaN) === "",
             "the vitals strip writes sizes in binary units with one decimal below ten")
         if (vitals) {
             const diskRow = root._findTrayNode(vitals, item => item.label === "Disk" && item.sub !== undefined)

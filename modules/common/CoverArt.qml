@@ -14,16 +14,22 @@ ClippingRectangle {
     // over the cover, dimmed under it: what a click does, or "" for the cover alone
     property string overlayGlyph: ""
     property int glyphSize: Settings.iconSize + 8
+    // where the next cover comes from: 1 the right, -1 the left, 0 in place
+    property int from: 0
+    // the cover as light on what is behind it: a handful of pixels stretched over the whole, which is blur enough
+    property bool glow: false
     readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
 
     implicitWidth: root.side
     implicitHeight: root.side
     radius: Theme.radiusInline
-    color: Theme.menuControl
+    color: root.glow ? "transparent" : Theme.menuControl
+    readonly property int _decode: root.glow ? 16 : Math.ceil(root.width * root._dpr)
 
+    readonly property real _empty: 1 - Math.max(_one.opacity, _two.opacity)
     ShellText {
         anchors.centerIn: parent
-        opacity: _app.shown ? 0 : 1 - _art.opacity
+        opacity: _app.shown || root.glow ? 0 : root._empty
         visible: opacity > 0.01
         text: Media.metadataPrivacyProtected ? "󰌾" : "󰝚"
         color: Theme.withAlpha(Theme.subtext, 0.55)
@@ -35,34 +41,68 @@ ClippingRectangle {
         anchors.centerIn: parent
         anchors.alignWhenCentered: false
         side: Math.round(root.width / 2)
-        opacity: 1 - _art.opacity
+        opacity: root._empty
         visible: opacity > 0.01
-        asyncSource: !root.live || Media.metadataPrivacyProtected ? ""
+        asyncSource: root.glow || !root.live || Media.metadataPrivacyProtected ? ""
             : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
     }
-    Image {
-        id: _art
-        // the last cover stays up while the next one decodes, instead of blinking to the glyph
-        property bool _shown: false
-        anchors.fill: parent
-        source: root.live ? Media.stableArtUrl : ""
-        onSourceChanged: if (String(source).length === 0) _shown = false
-        // a cover that fails to decode moves Media to the next candidate, as Now Playing does
-        onStatusChanged: {
-            if (status === Image.Ready) _shown = true
-            else if (status === Image.Error) { _shown = false; Media.artFailed(Media.stableArtUrl) }
-        }
-        retainWhileLoading: true
-        fillMode: Image.PreserveAspectCrop
+    // two of them: the last cover stays up while the next one decodes, and the next fades in over it from the side the
+    // listener skipped to
+    component Picture: Image {
+        id: _picture
+        property real slide: 0
+        x: _picture.slide
+        width: root.width
+        height: root.height
+        fillMode: root.glow ? Image.Stretch : Image.PreserveAspectCrop
         asynchronous: true
         cache: false
-        sourceSize.width: Math.ceil(root.width * root._dpr)
-        sourceSize.height: Math.ceil(root.width * root._dpr)
-        opacity: _shown ? 1 : 0
+        sourceSize.width: root._decode
+        sourceSize.height: root._decode
+        opacity: 0
         visible: opacity > 0.01
-        MotionBehavior on opacity { NumberAnimation { duration: Motion.fast } }
+        onStatusChanged: root._loaded(_picture)
+    }
+    Picture { id: _one }
+    Picture { id: _two }
+    property Image _art: _one
+    readonly property string _wanted: root.live ? Media.stableArtUrl : ""
+    on_WantedChanged: root._show()
+    Component.onCompleted: root._show()
+    function _show(): void {
+        _arrive.complete()
+        const next = root._art === _one ? _two : _one
+        next.opacity = 0
+        next.source = ""
+        if (root._wanted.length > 0) next.source = root._wanted
+        else { root._art.opacity = 0; root._art.source = "" }
+    }
+    function _loaded(picture: Image): void {
+        if (picture === root._art || String(picture.source).length === 0) return
+        // a cover that fails to decode moves Media to the next candidate, as Now Playing does
+        if (picture.status === Image.Error) { root._art.opacity = 0; Media.artFailed(root._wanted) }
+        if (picture.status !== Image.Ready) return
+        _arrive.old = root._art
+        root._art = picture
+        picture.z = 1
+        _arrive.old.z = 0
+        picture.slide = root.glow ? 0 : 10 * root.from
+        if (Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion) && root.visible) _arrive.restart()
+        else { picture.opacity = 1; picture.slide = 0; _arrive.settle() }
+    }
+    ParallelAnimation {
+        id: _arrive
+        property Image old: null
+        function settle(): void {
+            if (_arrive.old && _arrive.old !== root._art) { _arrive.old.opacity = 0; _arrive.old.source = "" }
+            _arrive.old = null
+        }
+        onFinished: _arrive.settle()
+        NumberAnimation { target: root._art; property: "opacity"; to: 1; duration: Motion.width; easing.type: Easing.OutCubic }
+        NumberAnimation { target: root._art; property: "slide"; to: 0; duration: Motion.width; easing.type: Easing.OutCubic }
     }
     Rectangle {
+        z: 2
         anchors.fill: parent
         opacity: root.overlayGlyph.length > 0 ? 1 : 0
         visible: opacity > 0.01
@@ -81,7 +121,8 @@ ClippingRectangle {
         }
     }
     OutlineBorder {
-        z: 2
+        z: 3
+        visible: !root.glow
         radius: root.radius
         outlineWidth: 1
         outlineColor: Theme.menuControlLine

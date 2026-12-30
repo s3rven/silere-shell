@@ -128,23 +128,17 @@ Item {
         const wide = wideHeader.item
         if (!narrow || !wide) failures.push("home header fixture did not load")
         else {
-            const narrowDateText = narrow.children.find(item => item.text === narrow.dateText)
-            const narrowUptime = narrow.children.find(item => item.text === narrow.uptimeText)
-            if (narrowUptime.y < narrowDateText.y + narrowDateText.height)
-                failures.push("narrow home metadata keeps competing for one line")
             for (const header of [narrow, wide]) {
-                const day = header.children.find(item => item.text === header.weekday)
-                const weather = header.children.find(item => item.text === header.weatherText)
-                if (weather.visible && day.x + day.width > weather.x - 0.5)
-                    failures.push("the weekday runs into the weather beside it")
+                const day = root.descendants(header, item => item.text === header.dateText || item.text === header.shortDateText)[0].parent
+                const sky = root.descendants(header, item => item.text === header.skyText)[0].parent
+                const end = day.mapToItem(header, day.width, 0).x
+                if (end > (sky.visible ? sky.x : header.width) + 0.5)
+                    failures.push("the day runs into the weather beside it, or out of the head, at " + header.width + "px")
             }
-            if (!wide.children.find(item => item.text === wide.weatherText).visible)
-                failures.push("a wide home header hides the weather it has room for")
-            const wideDateText = wide.children.find(item => item.text === wide.dateText)
-            const wideUptime = wide.children.find(item => item.text === wide.uptimeText)
-            if (Math.abs(wideDateText.y - wideUptime.y) > 0.5)
-                failures.push("wide home metadata unnecessarily takes two lines")
         }
+        const cells = root.descendants(homeReadings.item, item => item.needed !== undefined && item.visible)
+        if (cells.length < 3 || cells.reduce((all, cell) => all + cell.needed, 0) > homeReadings.width - 8)
+            failures.push("Home's readings need more room than their strip has")
         if (!narrowHistory.item) failures.push("narrow history fixture did not load")
         else {
             const messages = root.descendants(narrowHistory.item,
@@ -364,23 +358,33 @@ Item {
         Loader { id: narrowUpdate; width: 232; sourceComponent: updateCard }
         Loader { id: wideUpdate; width: 456; sourceComponent: updateCard }
         Loader {
+            id: homeReadings
+            // one of Home's two columns
+            width: 340 + Config.Metrics.menuContentGrowth
+            source: "../modules/menu/HomeReadings.qml"
+            onLoaded: { item.active = false; item.batteryShown = true }
+        }
+        Loader {
             id: narrowHeader
-            width: 188; source: "../modules/menu/HomeHeader.qml"
+            // inside Home at one column, and at two
+            width: 324 + Config.Metrics.menuContentGrowth; source: "../modules/menu/HomeHeader.qml"
             onLoaded: {
-                item.weekday = "Wednesday"
-                item.dateText = "September 30 · Week 40"
-                item.uptimeText = "up 999d 23h"
-                item.weatherText = "󰖙 -12°"
+                item.dateText = "Wednesday, September 30"
+                item.shortDateText = "Wednesday, Sep 30"
+                item.detailText = "Week 40 · up 999d 23h"
+                item.skyText = "󰖙 -12°"
+                item.skyDetail = "Partly cloudy"
             }
         }
         Loader {
             id: wideHeader
-            width: 388; source: "../modules/menu/HomeHeader.qml"
+            width: 684 + 2 * Config.Metrics.menuContentGrowth; source: "../modules/menu/HomeHeader.qml"
             onLoaded: {
-                item.weekday = "Wednesday"
-                item.dateText = "September 30 · Week 40"
-                item.uptimeText = "up 999d 23h"
-                item.weatherText = "󰖙 -12°"
+                item.dateText = "Wednesday, September 30"
+                item.shortDateText = "Wednesday, Sep 30"
+                item.detailText = "Week 40 · up 999d 23h"
+                item.skyText = "󰖙 -12°"
+                item.skyDetail = "Partly cloudy"
             }
         }
     }

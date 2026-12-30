@@ -9,6 +9,8 @@ Item {
     property color  color: Theme.text
     property bool   animate: true
     property bool   tabularDigits: false
+    property int    pixelSize: Settings.fontSize
+    property int    weight: Font.Normal
     property string reserveText: ""
     property int horizontalAlignment: Text.AlignLeft
 
@@ -75,7 +77,8 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text:           root._shown
         color:          root.color
-        font.pixelSize: Settings.fontSize
+        font.pixelSize: root.pixelSize
+        font.weight: root.weight
         font.features: root.tabularDigits ? ({ "tnum": 1, "case": 1 }) : ({})
         width: root.width
         horizontalAlignment: root.horizontalAlignment
@@ -90,7 +93,8 @@ Item {
         opacity: 0
         visible: opacity > 0.001
         color:          root.color
-        font.pixelSize: Settings.fontSize
+        font.pixelSize: root.pixelSize
+        font.weight: root.weight
         font.features: root.tabularDigits ? ({ "tnum": 1, "case": 1 }) : ({})
         width: root.width
         horizontalAlignment: root.horizontalAlignment

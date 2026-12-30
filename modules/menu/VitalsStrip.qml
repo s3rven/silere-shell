@@ -13,8 +13,6 @@ SettingsCard {
     property bool active: true
     // the tile whose fold is open, chosen by the page that holds the strip
     property string openFold: ""
-    // off, the page shows what a tile opens in a place of its own
-    property bool unfolds: true
     signal foldToggled(string which)
     readonly property bool _motionAllowed: root.active
         && Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)
@@ -22,19 +20,8 @@ SettingsCard {
         for (const row of [_cpu, _memory, _disk, _battery]) row.settleIntro()
     }
     // only as the menu opens: any running animation redraws the whole window at the display rate, so a replay on every tab switch doubled what the switch cost
-    Component.onCompleted: {
-        if (root.active) root._introRows()
-        SysInfo.requestTopProcess(root, root.active)
-        SysInfo.requestReadings(root, root.active)
-    }
-    onActiveChanged: {
-        SysInfo.requestTopProcess(root, root.active)
-        SysInfo.requestReadings(root, root.active)
-    }
-    Component.onDestruction: {
-        SysInfo.requestTopProcess(root, false)
-        SysInfo.requestReadings(root, false)
-    }
+    Component.onCompleted: if (root.active) root._introRows()
+    VitalReadings { id: _data; active: root.active }
     Connections {
         target: MenuState
         function onOpenChanged() {
@@ -53,25 +40,19 @@ SettingsCard {
     readonly property real _barW: Math.min(_cpu.barFit, _memory.barFit, _disk.barFit,
         root.batteryShown ? _battery.barFit : Infinity)
 
-    function sizeText(kb: real): string { return SysInfo.sizeText(kb) }
-
-    function batteryDetail(): string {
-        const status = Battery.statusLabel
-        return Battery.estimateLabel || status.charAt(0).toUpperCase() + status.slice(1)
-    }
-
     component Vital: Item {
         id: tile
 
-        property string glyph: ""
-        property string label: ""
-        property string value: ""
-        property string sub: ""
+        required property QtObject reading
+        property string glyph: tile.reading.glyph
+        property string label: tile.reading.label
+        property string value: tile.reading.value
+        property string sub: tile.reading.sub
         // size the row for a typical caption so live readings and process names cannot move the controls below it
         property string captionReserve: ""
-        property real   progress: 0
-        property int    status: 0
-        property real   pulse: 0
+        property real   progress: tile.reading.progress
+        property int    status: tile.reading.status
+        property real   pulse: tile.reading.pulse
         // 0, 0.5 or 1: the wave rests calm and stirs with load; coarse steps, as each change eases the whole path
         property real   activity: 0
         property bool   live: true
@@ -281,7 +262,7 @@ SettingsCard {
             text: "󰅀"
             color: _tileHover.hovered ? Theme.text : tile.expanded ? Theme.menuTextDetail : Theme.menuTextQuiet
             font.pixelSize: Settings.fontSize
-            rotation: !root.unfolds ? -90 : tile.expanded ? 180 : 0
+            rotation: tile.expanded ? 180 : 0
             MotionBehavior on rotation {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
             ColorFade on color {}
         }
@@ -299,94 +280,60 @@ SettingsCard {
         }
     }
 
-    function openMonitor(): void {
-        if (Settings.systemMonitorCommand.length === 0) return
-        SystemAlerts.runOrNotify(Settings.systemMonitorCommand, "System monitor failed to start")
-        MenuState.close()
-        ControlPopupState.close()
-    }
-
     InlinePicker { id: _cpuAbove; mirror: _cpuPicker }
     Vital {
         id: _cpu
+        reading: _data.cpu
         live: root.active
         openable: true
         expandable: true
         expanded: root.openFold === "cpu"
         foldName: "the busiest processes"
         onActivated: root.foldToggled("cpu")
-        // the bar's CPU glyph; the temperature it alerts on rides in the caption and tint
-        glyph: "󰍛"
-        label: "CPU"
         captionReserve: "100° · Web Browser"
-        value: SysInfo.cpuReady ? Math.round(SysInfo.cpuPct * 100) + "%" : "—"
-        sub: {
-            const temp = CpuTemp.available ? Math.round(CpuTemp.reading) + "°" : ""
-            const busiest = SysInfo.topShown ? SysInfo.topName : ""
-            return temp.length > 0 && busiest.length > 0 ? temp + " · " + busiest : temp + busiest
-        }
-        progress: SysInfo.cpuReady ? SysInfo.cpuPct : 0
         activity: !SysInfo.cpuReady ? 0 : SysInfo.cpuPct >= 0.7 ? 1 : SysInfo.cpuPct >= 0.3 ? 0.5 : 0
-        status: CpuTemp.critical ? 2 : (CpuTemp.hot || (SysInfo.cpuReady && SysInfo.cpuHigh) ? 1 : 0)
-        pulse: CpuTemp.alertPulse
     }
     InlinePicker {
         id: _cpuPicker
-        open: root.unfolds && root.openFold === "cpu"
+        open: root.openFold === "cpu"
         content: Component { ProcessList { sortBy: "cpu"; active: root.active } }
     }
 
     InlinePicker { id: _memoryAbove; mirror: _memoryPicker }
     Vital {
         id: _memory
+        reading: _data.memory
         live: root.active
         openable: true
         expandable: true
         expanded: root.openFold === "memory"
         foldName: "what uses the most memory"
         onActivated: root.foldToggled("memory")
-        glyph: "󰘚"
-        label: "Memory"
         // room for swap only while it shows: reserved at rest, it put Memory alone on two lines
         captionReserve: SysInfo.swapActive ? "999G used · 9.9G swap" : "999G used"
-        value: SysInfo.memTotalKb > 0 ? Math.round(SysInfo.memPct * 100) + "%" : "—"
-        // swap only joins the line while memory is actually stalling work, so a healthy machine stays quiet
-        sub: SysInfo.memTotalKb > 0
-            ? root.sizeText(SysInfo.memTotalKb - SysInfo.memAvailKb) + " used"
-                + (SysInfo.swapActive ? " · " + root.sizeText(SysInfo.swapUsedKb) + " swap" : "")
-            : ""
-        progress: SysInfo.memPct
-        status: SysInfo.memLevel
     }
     InlinePicker {
         id: _memoryPicker
-        open: root.unfolds && root.openFold === "memory"
+        open: root.openFold === "memory"
         content: Component { ProcessList { sortBy: "memory"; active: root.active } }
     }
 
     InlinePicker { id: _diskAbove; mirror: _diskPicker }
     Vital {
         id: _disk
+        reading: _data.disk
         live: root.active
         openable: true
         expandable: true
         expanded: root.openFold === "disk"
         foldName: "mounted filesystems"
         onActivated: root.foldToggled("disk")
-        glyph: "󰋊"
-        label: "Disk"
         captionReserve: "999G free"
-        value: SysInfo.diskTotalKb > 0 ? Math.round(SysInfo.diskPct * 100) + "%" : "—"
-        // a full disk is when the caption matters most, so it says so rather than going blank
-        sub: SysInfo.diskTotalKb <= 0 ? "" : (SysInfo.diskAvailKb > 0 ? root.sizeText(SysInfo.diskAvailKb) + " free" : "Full")
-            + (SysInfo.diskMount !== "/" ? " · " + SysInfo.diskMount : "")
-        progress: SysInfo.diskPct
-        status: SysInfo.diskLevel
     }
     InlinePicker {
         id: _diskPicker
-        open: root.unfolds && root.active && root.openFold === "disk"
-        content: Component { VolumeList { onMonitorRequested: root.openMonitor() } }
+        open: root.active && root.openFold === "disk"
+        content: Component { VolumeList { onMonitorRequested: _data.openMonitor() } }
     }
 
     InlinePicker { id: _batteryAbove; mirror: _batteryPicker }
@@ -395,16 +342,14 @@ SettingsCard {
         ({ cpu: _cpu, memory: _memory, disk: _disk, battery: _battery })[root.openFold]?.restoreFocusFrom(picker)
     }
 
-    // a desktop has no battery, but a mouse or keyboard on its own receiver does: the tile shows the lowest of those,
-    // and its fold lists them all, where the bar shows one only once it runs low
-    readonly property var _device: Battery.available ? null : Battery.lowPeripheralOf(Battery.peripherals, 100)
-    property bool batteryShown: Battery.available || root._device !== null
+    property bool batteryShown: _data.batteryShown
     // a battery with no reading to add still opens for its charge limit switch; a battery UPower lost does not
     readonly property bool batteryOpenable: batteryShown
         && (Battery.hasDetails || BatteryLimit.devices.length > 0 || Battery.peripherals.length > 0)
 
     Vital {
         id: _battery
+        reading: _data.battery
         live: root.active
         visible: root.batteryShown
         openable: root.batteryOpenable
@@ -412,20 +357,12 @@ SettingsCard {
         expanded: root.openFold === "battery"
         foldName: "battery details"
         onActivated: root.foldToggled("battery")
-        glyph: root._device ? root._device.glyph : Battery.icon
-        label: root._device ? "Devices" : "Battery"
         captionReserve: "Full in 12h 59m"
-        value: Battery.available ? Battery.label : root._device ? root._device.pct + "%" : "—"
-        sub: root._device ? root._device.name : root.batteryDetail()
-        progress: Battery.available ? Math.min(Battery.pct / 100, 1.0) : root._device ? root._device.pct / 100 : 0
-        status: root._device ? (root._device.pct <= SystemAlerts.btLowPct ? 1 : 0)
-            : Battery.critical ? 2 : (Battery.low ? 1 : 0)
-        pulse: Battery.alertPulse
     }
 
     InlinePicker {
         id: _batteryPicker
-        open: root.unfolds && root.openFold === "battery" && root.batteryOpenable
+        open: root.openFold === "battery" && root.batteryOpenable
         content: Component { BatteryDetails {} }
     }
 }

@@ -11,6 +11,8 @@ Rectangle {
     // the large mode: the group's name stands above the card in sentence case, and the card holds only its rows, which
     // take their larger type and room from here
     property bool ample: parent?.ample === true
+    // each row's icon in a square of its own; handed down as `ample` is
+    property bool wells: parent?.wells === true
     readonly property bool _open: root.ample && !root.flat
     // where row dividers start; a card whose rows all lead with a glyph starts them at the text
     property real dividerIndent: root._open ? Metrics.amplePad : 14
@@ -114,6 +116,7 @@ Rectangle {
     Column {
         id: col
         readonly property bool ample: root.ample
+        readonly property bool wells: root.wells
         y: root.titleHeight
         width: parent.width
     }
