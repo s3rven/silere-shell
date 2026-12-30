@@ -133,7 +133,7 @@ SettingsCard {
                 interactive: root.live && Media.canSeek
                 showThumb: interactive
                 railHeight: 4
-                thumbWidth: 12; thumbHeight: 12
+                thumbHeight: 16
                 // the wave says that it plays; it flows on Now Playing only, or Home would redraw for as long as it is open
                 wavy: true
                 waveAmplitude: Media.playing ? 2 : 0
