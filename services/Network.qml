@@ -639,7 +639,8 @@ Singleton {
         interval: 6000
         repeat: true
         triggeredOnStart: true
-        running: root._scannerWanted && root.wifiEnabled && SystemTools.hasNmcli
+        running: root._scannerWanted && root.wifiEnabled && !Iwd.running && SystemTools.hasNmcli
+        onRunningChanged: if (!running && Iwd.running) root.hiddenNearby = false
         onTriggered: if (!_hiddenLook.running) _hiddenLook.running = true
     }
 
