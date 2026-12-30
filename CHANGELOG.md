@@ -23,7 +23,8 @@ settings file carries its own `__version` and migrates separately.
   settings sit behind a More options row.
 - Volume and brightness are large bars with their number inside, upright on Home and with their name in the dropdowns, also
   for each app and each display. Drag anywhere on one; a click on its icon mutes.
-- The level in those bars is water: it leans toward your hand, sloshes when you let go, and comes to rest within a second or so.
+- The level in those bars is water: it leans toward your hand, sloshes when you let go, stirs a little as
+  Home opens, and comes to rest within a second or so.
 - The on-screen display for volume and brightness is such a bar too, with its name and number in it, instead of a thin line.
 - Now Playing has Home's large play button. Home's tiles, the screenshot buttons and the player's buttons give a little under a
   press and spring back.

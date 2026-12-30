@@ -325,6 +325,16 @@ PageShell {
         }
     }
 
+    // the panel lands, and what is in the tanks takes a moment longer
+    Timer {
+        running: root.active
+        interval: Motion.normal / 2
+        onTriggered: {
+            _volume.stir(-10)
+            _light.stir(-8)
+        }
+    }
+
     // at the foot: music that starts or ends while Home is open moves nothing over it. Built only once something plays
     Loader {
         id: _player

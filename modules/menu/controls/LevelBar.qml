@@ -80,6 +80,8 @@ SliderCore {
 
     // the level as it is seen, spring and all, moves the water. A bar that changes length moves it too, and stirs nothing
     readonly property Slosh _water: Slosh { breadth: root._barH; depth: root.at - root._start; gate: root.animate && root.visible }
+    // the bar itself was moved, and its water has yet to hear of it
+    function stir(by: real): void { root._water.push(by, 0.9) }
     property real _lastAt: 0
     property real _lastLength: -1
     onAtChanged: {
