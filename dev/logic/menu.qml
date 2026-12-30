@@ -715,6 +715,9 @@ LogicProbe {
             "a tile's arrow stands on its middle line and reaches its edge")
         tile.expandToggled.disconnect(onOpened)
         tile.activated.disconnect(onSwitched)
+        const button = arrow.mapToItem(tile, 0, 0, arrow.width, arrow.height), margin = Metrics.wellPad
+        root._check(button.right === tile.width && button.width === Metrics.snap4(28 * Metrics.typeGain) + 2 * margin,
+            "a tile's arrow keeps the icon's distance from the edge, and takes clicks up to it")
         host.input.wait(20)
     }
 

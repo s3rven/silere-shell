@@ -62,6 +62,9 @@ MenuRow {
         root.activated()
     }
 
+    // the switch over this tile's list, while the list stands in the tile's place
+    function flip(): void { if (root.live && root.available && !root.passive) root.activated() }
+
     function _press(): void { if (root._opens) root._toggleExpanded(); else root._activate() }
 
     function _activateBadge(): void {
@@ -258,7 +261,7 @@ MenuRow {
         anchors.left:           _iconSlot.right
         anchors.leftMargin:     root.wells || root.tile ? Metrics.wellPad : _iconSlot._used ? 10 : 0
         anchors.right:          _rightSlot.left
-        anchors.rightMargin:    root.tile ? 4 : Metrics.ampleGap
+        anchors.rightMargin:    root.tile ? 8 : Metrics.ampleGap
         anchors.verticalCenter: parent.verticalCenter
         spacing: root.tile ? 1 : 3
 
@@ -297,10 +300,11 @@ MenuRow {
     Item {
         id: _rightSlot
         anchors.right:          parent.right
-        anchors.rightMargin:    root.tile ? 0 : root.wells ? Metrics.wellTrail : Metrics.amplePad
+        // a tile's arrow keeps the icon's distance from the edges
+        anchors.rightMargin:    root.tile ? Metrics.wellPad : root.wells ? Metrics.wellTrail : Metrics.amplePad
         anchors.verticalCenter: parent.verticalCenter
         height: root.height
-        readonly property real _chevronW: root.tile ? Math.max(_chevron.width, 8) : !_chevron.visible ? 0 : root._chevronLast ? 16 : _chevron.width + 8
+        readonly property real _chevronW: root.tile ? _chevron.width : !_chevron.visible ? 0 : root._chevronLast ? 16 : _chevron.width + 8
         // the label's own layout, not TextMetrics: distance-field text measures wider than hinted metrics
         readonly property real _valNatural: root.valueIsAction ? _action.natural : Math.ceil(_valText.implicitWidth)
         // the title names the setting and the value only qualifies it, so a long value
@@ -370,28 +374,23 @@ MenuRow {
         Item {
             id: _chevron
             visible: root.expandable
-            width:  !root.expandable ? 0 : root.tile ? Metrics.rowHeightFor(40) : 24
+            width:  !root.expandable ? 0 : root.tile ? Metrics.snap4(28 * Metrics.typeGain) : 24
             height: parent.height
-            readonly property int reach: root.tile ? 0 : 4
+            readonly property int reach: root.tile ? Metrics.wellPad : 4
             x: root.tile ? 0 : root._chevronLast ? parent.width - width + 8 : parent.width - _rightSlot._ctrlW - 8 - width
 
             // a target of its own beside the switch or on a tile, which shows under the pointer
             Rectangle {
                 visible: root.tile || root.wells && !root._chevronLast
                 anchors.centerIn: parent
-                width: Metrics.rowHeightFor(32)
-                height: width
-                radius: Theme.capsuleRadius(width)
+                width: root.tile ? parent.width : Metrics.rowHeightFor(32)
+                height: root.tile ? _iconSlot.height : width
+                radius: root.tile ? Theme.radiusControl : Theme.capsuleRadius(width)
                 antialiasing: true
-                color: Theme.withAlpha(root._filled ? _well.ink : Theme.text, _chevTap.pressed ? 0.14 : _chevHover.hovered ? 0.085 : 0)
+                // on a tile it always shows, as the icon's square does: a button of its own, not the end of the tile
+                readonly property real _rest: !root.tile ? 0 : root._filled ? 0.13 : 0.055
+                color: Theme.withAlpha(root._filled ? _well.ink : Theme.text, _rest + (_chevTap.pressed ? 0.14 : _chevHover.hovered ? 0.085 : 0))
                 ColorFade on color {}
-            }
-            Rectangle {
-                visible: root.tile
-                anchors.verticalCenter: parent.verticalCenter
-                width: 1
-                height: parent.height - 32
-                color: Theme.withAlpha(root._filled ? _well.ink : Theme.text, 0.14)
             }
             ShellText {
                 anchors.centerIn: parent
