@@ -94,7 +94,7 @@ opens your busiest programs.
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/film-home-still.webp"/>
-    <img src="assets/film-home.webp" alt="Three notifications arrive and Home opens. The volume is dragged up and down, then one notification is dragged away and the others close the gap" width="100%"/>
+    <img src="assets/film-home.webp" alt="Three notifications arrive and Home opens. The picture moves in on Home while the volume is dragged up and down, and back out; one notification is dragged away and the others close the gap" width="100%"/>
   </picture>
 </p>
 
