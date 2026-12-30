@@ -610,6 +610,9 @@ Item {
         ShellSettings.reduceMotion = true
         ShellSettings.calendarWeekStart = "monday"
         card._locale = Qt.locale("en_US")
+        // the second calendar of the check before took this one's grab, and a busy compositor says so only later: without
+        // a grab nothing can close the card under the reading
+        if (calendar._grab) calendar._grab._retaking = true
         CalendarState.open = true
         DateTime.minuteSample = new Date(2026, 11, 30, 12, 0)
         card._readToday(DateTime.minuteSample)
@@ -635,16 +638,7 @@ Item {
 
         // an unmapped window hands out no focus, so where the keys are is said here
         const cells = root._findAll(card, item => item.dayNum !== undefined)
-        // a busy compositor can take the grab away and close the card meanwhile, and a closed one has no stops
-        const stops = () => {
-            let found = ""
-            for (let i = 0; i < 10 && found === ""; i++) {
-                CalendarState.open = true
-                input.wait(20)
-                found = cells.filter(item => item.activeFocusOnTab).map(item => item.index).join()
-            }
-            return found
-        }
+        const stops = () => { input.wait(20); return cells.filter(item => item.activeFocusOnTab).map(item => item.index).join() }
         const atToday = stops()
         card._keyCell = card._todayCell - 7
         const weekUp = stops()
@@ -655,6 +649,7 @@ Item {
         root._check(card._focusDay(0) && card._focusDay(41) && !card._focusDay(-1) && !card._focusDay(42),
             "the arrows end at the first and the last day of the six weeks")
         CalendarState.close()
+        if (calendar._grab) calendar._grab._retaking = false
         card._locale = localeWas
         DateTime.minuteSample = minuteWas
         card._snapToday()
