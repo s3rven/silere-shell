@@ -376,8 +376,9 @@ Item {
         return hot ? Theme.mix(rest, Theme.barAccentMark, 0.20) : rest
     }
     readonly property color _hoverGlyphColor: _glyphTint(glyphColor, _contentHot)
-    readonly property color _hoverTextColor: _contentHot
-        ? Theme.mix(textColor, Theme.barAccent, 0.16) : textColor
+    // with the highlight off a reading still answers the pointer, by coming forward
+    readonly property color _hoverTextColor: _contentHot ? Theme.mix(textColor, Theme.barAccent, 0.16)
+        : root.hovered && root.interactive && Qt.colorEqual(textColor, Theme.barSubtext) ? Theme.barText : textColor
 
     // full height, so glyph and text each centre once on the bar like the clock; centring a glyph-tall row
     // first rounds twice and drops the text a pixel below every other label on the bar
