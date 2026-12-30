@@ -108,7 +108,7 @@ Item {
             id: _recordTile
             offered: Capture.canRecord
             recording: Capture.recording
-            glyph: Capture.recording ? "󰙦" : "󰑋"
+            glyph: Capture.recording ? "󰙦" : "󰻃"
             // until a recording runs: then it stops that one, its length in the caption's place
             label: Capture.recording ? "Stop Recording" : "Record Screen"
             caption: Capture.recording ? Capture.elapsedText : "Record"
@@ -118,9 +118,9 @@ Item {
             id: _soundTile
             // while a recording runs, the tile before it stops it
             offered: Capture.canRecord && !Capture.recording
-            glyph: "󰕾"
+            glyph: "󱑽"
             label: "Record with Sound"
-            caption: "+ Sound"
+            caption: "With sound"
             onTriggered: Capture.toggleRecordingWithSound()
         }
         CaptureTile {
