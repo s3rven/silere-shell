@@ -7,50 +7,7 @@ body:
       value: |
         Include enough detail to reproduce the problem. Remove user names, window titles, network names and other private information from logs.
 
-        `silere doctor` checks your setup, and `silere version` prints the installed version.
-
-  - type: textarea
-    id: report
-    attributes:
-      label: Diagnostic report
-      description: The output of `silere doctor --json`, or Copy diagnostic report in Settings › Overview. It holds versions, tools and device states, without names, paths or addresses, and works while the shell is stopped.
-      render: json
-
-  - type: input
-    id: silere
-    attributes:
-      label: Silere version
-      description: The output of `silere version`, or the package version.
-      placeholder: Silere Shell v1.10.0 (#92c33530)
-    validations:
-      required: true
-
-  - type: input
-    id: distro
-    attributes:
-      label: Distribution
-      description: Distribution name and version, including whether it is Arch-based.
-      placeholder: Arch Linux, Debian sid, Fedora 45...
-    validations:
-      required: true
-
-  - type: input
-    id: quickshell
-    attributes:
-      label: Quickshell version
-      description: Output from `qs --version` and how Quickshell was installed.
-      placeholder: 0.3.2 from distro package
-    validations:
-      required: true
-
-  - type: input
-    id: compositor
-    attributes:
-      label: Compositor version
-      description: Which compositor, its version, and how it was installed.
-      placeholder: Hyprland 0.57.2 or niri 26.04
-    validations:
-      required: true
+        `silere doctor` checks your setup and often names the cause.
 
   - type: textarea
     id: behavior
@@ -72,10 +29,21 @@ body:
       required: true
 
   - type: textarea
+    id: report
+    attributes:
+      label: Diagnostic report
+      description: |
+        The output of `silere doctor --json`, or Copy diagnostic report in Settings › Overview. It holds versions, tools and device states, without names, paths or addresses, and works while the shell is stopped.
+        If `silere` does not run at all, write your distribution, your compositor and the output of `qs --version` instead.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
     id: environment
     attributes:
       label: Additional environment details
-      description: GPU, multi-monitor layout, session setup, or anything else relevant to the problem.
+      description: Distribution version, GPU, multi-monitor layout, how you installed Quickshell, or anything else relevant to the problem.
       placeholder: |
         GPU: Intel Iris Xe
         Outputs: laptop at 1.5x plus an external display
