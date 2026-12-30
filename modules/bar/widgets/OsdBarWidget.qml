@@ -167,8 +167,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: root._trackWidth > 0
             width: root._trackWidth
-            height: 3
-            radius: 1.5
+            height: 6
+            radius: 3
             color:  Theme.withAlpha(Theme.barText, 0.22)
 
             Rectangle {
@@ -201,7 +201,7 @@ Item {
             elide: OsdBarState.hasBar ? Text.ElideMiddle : Text.ElideRight
             horizontalAlignment: OsdBarState.hasBar ? Text.AlignRight : Text.AlignLeft
             color:          OsdBarState.muted
-                                ? Theme.withAlpha(Theme.barSubtext, 0.7)
+                                ? Theme.barSubtext
                                 : (OsdBarState.hasBar ? Theme.barText : Theme.barInk(OsdBarState.fillColor, true))
             font: _fit.font
             ColorFade on color { duration: Motion.medium }

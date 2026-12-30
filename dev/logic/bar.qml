@@ -4132,8 +4132,8 @@ LogicProbe {
                 root._check(loader && loader.x >= bar.titleFreeLeft
                         && loader.x + loader.width <= bar.titleFreeRight + 0.5,
                     "a screen-centred OSD shifts into the available gap when crowded")
-                const track = root._findTrayNode(osd, item => item.radius === 1.5
-                    && item.height === 3)
+                const track = root._findTrayNode(osd, item => item.radius === 3
+                    && item.height === 6)
                 root._check(track && track.width > 0 && track.width < 80,
                     "a crowded integrated volume track contracts while retaining its reading"
                         + " (track " + (track ? track.width : "missing") + ", room " + room

@@ -744,7 +744,7 @@ LogicProbe {
             measure.destroy()
             OsdBarState._upsertEntry("volume", "V", 0.45, "45%", false, Theme.accent)
             widget.width = 200
-            const track = root._findTrayNode(widget, item => item.radius === 1.5 && item.height === 3)
+            const track = root._findTrayNode(widget, item => item.radius === 3 && item.height === 6)
             root._check(OsdBarState.rapid && widget._labelWidth < 60 && track && track.width > 0,
                 "an expired device name releases room for the level track even during a held volume key")
             OsdBarState._clearEntries()
