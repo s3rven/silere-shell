@@ -6,8 +6,8 @@ source "$ROOT/dev/probe-lib.sh"
 _probe_private_bus "$@"
 _probe_require_qs
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/silere-daily-qml.XXXXXX")"
-probe_pid=""
-trap '_probe_stop "$probe_pid"; rm -rf -- "$scratch"' EXIT
+probe_pids=()
+trap 'for pid in "${probe_pids[@]}"; do _probe_stop "$pid"; done; rm -rf -- "$scratch"' EXIT
 trap 'exit 130' INT TERM
 mkdir -p "$scratch/fixtures" "$scratch/services" "$scratch/config" "$scratch/bin" "$scratch/scripts" "$scratch/run"
 chmod 0700 "$scratch/run"
@@ -18,6 +18,11 @@ cp "$ROOT/services/Vpn.qml" "$ROOT/services/DisplayBrightness.qml" "$ROOT/servic
     "$ROOT/services/PowerProfiles.qml" "$ROOT/services/KeyboardBrightness.qml" "$ROOT/services/BatteryLimit.qml" \
     "$ROOT/services/SafeText.qml" "$ROOT/services/Grapheme.js" \
     "$scratch/services/"
+# the waits these are about, a second instead of five and half a one instead of three
+sed -i 's/^        interval: 5000$/        interval: 1000/' "$scratch/services/Vpn.qml"
+sed -i 's/id: _settleRetry; interval: 3000;/id: _settleRetry; interval: 500;/' "$scratch/services/DisplayBrightness.qml"
+grep -qx '        interval: 1000' "$scratch/services/Vpn.qml"
+grep -qF 'id: _settleRetry; interval: 500;' "$scratch/services/DisplayBrightness.qml"
 # launches record into the SystemTools stub instead of reaching the session
 sed 's/^    function runOrNotify(command, failTitle: string, session = false): void {$/&\n        SystemTools.commands = SystemTools.commands.concat([command]); return/' \
     "$ROOT/services/SystemAlerts.qml" > "$scratch/services/SystemAlerts.qml"
@@ -430,17 +435,30 @@ timeout 2 powerprofilesctl get > "$scratch/fixtures/power-live" 2>/dev/null \
 
 # This project loads only the copied services and their mocks. Every action
 # resolves to a private helper; lock and suspend requests are recorded without execution.
-SILERE_SANDBOX=0 SILERE_DAILY_FIXTURES="$scratch/fixtures" PATH="$scratch/bin:$PATH" \
-    XDG_CONFIG_HOME="$scratch/config" XDG_STATE_HOME="$scratch/state" \
-    XDG_CACHE_HOME="$scratch/cache" XDG_RUNTIME_DIR="$scratch/run" \
-    QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \
-    qs -p "$scratch/probe.qml" --no-color > "$scratch/probe.log" 2>&1 &
-probe_pid=$!
-# 75 s: three checks sit through the brightness service's 3 s second read after a failed one
-_probe_wait "$scratch/probe.log" "$probe_pid" 'PROBE-DAILY' 300 0.25 || true
-if ! grep -q 'PROBE-DAILY passed' "$scratch/probe.log" || grep -q 'PROBE-FAIL' "$scratch/probe.log" \
-    || [ -n "$(_probe_errors "$scratch/probe.log")" ]; then
-    cat "$scratch/probe.log" >&2
-    exit 1
-fi
-grep -oE 'PROBE-DAILY passed [0-9]+ checks' "$scratch/probe.log" | tail -1
+# Nearly all of it is waiting for those helpers, so the parts run beside each other, each with a copy of its own;
+# session looks at the alerts the part before it sent
+parts=("vpn power" "brightness font" "bluetooth alert session" "audioMode keyboard limit")
+[ "$(tr ' ' '\n' <<< "${parts[*]}" | sort)" = "$(sed -n 's/^    function \([A-Za-z]*\)Checks(): void {$/\1/p' "$scratch/probe.qml" \
+    | grep -vx bluetoothDiscovery | sort)" ] || { echo "FAIL: a part of the daily-driver probe is not run" >&2; exit 1; }
+for i in "${!parts[@]}"; do
+    own="$scratch/$i"
+    mkdir "$own"
+    cp -R "$scratch"/{fixtures,services,config,bin,scripts,run,probe.qml} "$own/"
+    SILERE_SANDBOX=0 SILERE_DAILY_FIXTURES="$own/fixtures" SILERE_DAILY_PARTS="${parts[i]}" PATH="$own/bin:$PATH" \
+        XDG_CONFIG_HOME="$own/config" XDG_STATE_HOME="$own/state" \
+        XDG_CACHE_HOME="$own/cache" XDG_RUNTIME_DIR="$own/run" \
+        QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \
+        qs -p "$own/probe.qml" --no-color > "$own/probe.log" 2>&1 &
+    probe_pids+=("$!")
+done
+checks=0
+for i in "${!parts[@]}"; do
+    log="$scratch/$i/probe.log"
+    _probe_wait "$log" "${probe_pids[i]}" 'PROBE-DAILY' 240 0.25 || true
+    if ! grep -q 'PROBE-DAILY passed' "$log" || grep -q 'PROBE-FAIL' "$log" || [ -n "$(_probe_errors "$log")" ]; then
+        cat "$log" >&2
+        exit 1
+    fi
+    checks=$((checks + $(grep -oE 'PROBE-DAILY passed [0-9]+' "$log" | tail -1 | grep -oE '[0-9]+$')))
+done
+echo "PROBE-DAILY passed $checks checks"

@@ -16,7 +16,8 @@ set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT" || exit 1
 source "$ROOT/scripts/lib/qml-modules.sh"
-trap 'kill ${portability_pid:-} ${update_pid:-} 2>/dev/null; rm -f "${aur_srcinfo:-}" "${portability_log:-}" "${update_log:-}"; [ -z "${aur_srcdir:-}" ] || rm -rf -- "$aur_srcdir"' EXIT
+beside="$(mktemp -d "${TMPDIR:-/tmp}/silere-lint.XXXXXX")"
+trap 'kill $(jobs -p) 2>/dev/null; rm -rf -- "$beside"; rm -f "${aur_srcinfo:-}"; [ -z "${aur_srcdir:-}" ] || rm -rf -- "$aur_srcdir"' EXIT
 status=0
 seen_section=0
 section() {
@@ -48,14 +49,29 @@ structural_skip() {
 fail() { printf 'fail %s\n' "$*" >&2; status=1; }
 script_files=(scripts/*.sh dev/*.sh scripts/silere scripts/lib/*.sh scripts/completions/silere.bash)
 
-# the two regression suites are over half of this lint's time and touch only their own
-# temp dirs, so they run beside every check below and report at the end
-portability_log="$(mktemp "${TMPDIR:-/tmp}/silere-portability.XXXXXX.log")"
-update_log="$(mktemp "${TMPDIR:-/tmp}/silere-update-test.XXXXXX.log")"
-bash dev/test-portability.sh >"$portability_log" 2>&1 &
-portability_pid=$!
-bash dev/test-update.sh >"$update_log" 2>&1 &
-update_pid=$!
+# the slow parts touch only folders of their own, so they run beside every check below and report at the end
+declare -A beside_pid=()
+run_beside() { # name command...
+  local name="$1"
+  shift
+  "$@" >"$beside/$name" 2>&1 &
+  beside_pid["$name"]=$!
+}
+# prints what it said; its exit status is the command's
+join_beside() { # name
+  local code=0
+  wait "${beside_pid[$1]}" || code=$?
+  cat "$beside/$1"
+  return "$code"
+}
+run_shellcheck() {
+  # per-file needs -x, or a sourced library's variables read as unassigned
+  printf '%s\0' "${script_files[@]}" | xargs -0 -n1 -P2 shellcheck -x --severity=warning
+}
+run_beside portability bash dev/test-portability.sh
+run_beside update bash dev/test-update.sh
+run_beside daily-driver bash dev/test-daily-driver.sh
+! command -v shellcheck >/dev/null 2>&1 || run_beside shellcheck run_shellcheck
 
 section "merge conflict markers"
 # grep, not git grep: this lint is also meant to work from a release archive or
@@ -612,7 +628,7 @@ done
 compositor_caps="$(for adapter in $compositor_adapters; do
   perl -0ne 'print "$1\n" while /property var caps: \(\{(.*?)\}\)/sg' "$adapter"; done \
   | grep -oE '[A-Za-z]+:' | tr -d ':' | sort -u)"
-for key in $(grep -rhoE 'Compositor\.caps\.[A-Za-z]+' services config modules shell.qml dev/*.qml | sed 's/.*\.//' | sort -u) \
+for key in $(grep -rhoE 'Compositor\.caps\.[A-Za-z]+' services config modules shell.qml dev/*.qml dev/*/*.qml | sed 's/.*\.//' | sort -u) \
            $(grep -oE '!!caps\.[A-Za-z]+' services/Compositor.qml | sed 's/.*\.//'); do
   grep -xF "$key" <<< "$compositor_caps" > /dev/null \
     || compositor_contract_missing="$compositor_contract_missing caps.$key"
@@ -1279,19 +1295,6 @@ else
   ok "tty" "terminal checks open /dev/tty instead of stat-ing it"
 fi
 
-section "shellcheck"
-if command -v shellcheck >/dev/null 2>&1; then
-  # per-file needs -x, or a sourced library's variables read as unassigned
-  if printf '%s\0' "${script_files[@]}" \
-      | xargs -0 -n1 -P"$(nproc 2>/dev/null || echo 4)" shellcheck -x --severity=warning; then
-    ok "shellcheck"
-  else
-    fail "shellcheck reported warnings"
-  fi
-else
-  structural_skip "shellcheck" "not installed"
-fi
-
 section "workflow lint"
 # A workflow file with a bad key or a broken reusable-workflow reference never
 # reaches the CI run it configures, so nothing inside CI can report it.
@@ -1481,16 +1484,16 @@ fi
 # The other direction, which only fails at runtime as "X is not a type": a component
 # that exists but is not packaged. Tracked files only — Matugen's legacy generated
 # theme still sits untracked in config/ on upgraded checkouts.
+packaged=" $(find . -path './.*' -prune -o -name qmldir -exec awk '
+  FNR == 1 { dir = FILENAME; sub(/^\.\//, "", dir); sub(/qmldir$/, "", dir) } $NF ~ /\.qml$/ { printf "%s%s ", dir, $NF }' {} +)"
 unpackaged=""
 while IFS= read -r f; do
   # the index still lists a file deleted in the worktree, and a component that is gone
   # cannot fail to resolve; the qmldir-references-missing-files check above owns that case
   [ -f "$f" ] || continue
-  dir="$(dirname "$f")"
-  case "$dir" in .|./dev|dev) continue ;; esac
-  [ -f "$dir/qmldir" ] || { unpackaged="$unpackaged $f(no-qmldir)"; continue; }
-  awk -v n="$(basename "$f")" 'NF>=2 && $NF == n { found=1 } END { exit !found }' \
-    "$dir/qmldir" || unpackaged="$unpackaged $f"
+  # a probe is run by its path, from a copy
+  case "$f" in dev/logic/*) continue ;; dev/*/*) ;; dev/*) continue ;; */*) ;; *) continue ;; esac
+  case "$packaged" in *" $f "*) ;; *) unpackaged="$unpackaged $f" ;; esac
 done < <(git ls-files '*.qml' 2>/dev/null)
 if [ -n "$unpackaged" ]; then
   fail "these components are not packaged in their qmldir, so they resolve only at runtime:"
@@ -2987,27 +2990,28 @@ else
   ok "device writes" "sandboxed shells change no brightness, Wi-Fi, Bluetooth or power mode"
 fi
 
-section "portability regressions"
-portability_code=0
-wait "$portability_pid" || portability_code=$?
-update_code=0
-wait "$update_pid" || update_code=$?
-portability_pid=""
-update_pid=""
-cat "$portability_log" "$update_log"
-if [ "$portability_code" -eq 0 ] && [ "$update_code" -eq 0 ]; then
-  if grep -q '^SKIP' "$portability_log" "$update_log"; then
-    skip "portability" "$(sed -n 's/^SKIP: //p' "$portability_log" "$update_log" | head -1)"
-  else
-    ok "portability"
-  fi
+section "shellcheck"
+if [ -z "${beside_pid[shellcheck]:-}" ]; then
+  structural_skip "shellcheck" "not installed"
+elif join_beside shellcheck; then
+  ok "shellcheck"
 else
-  fail "portability regression tests failed"
+  fail "shellcheck reported warnings"
 fi
-rm -f "$portability_log" "$update_log"
+
+section "portability regressions"
+regressions_ok=1
+for suite in portability update; do join_beside "$suite" || regressions_ok=0; done
+if [ "$regressions_ok" -ne 1 ]; then
+  fail "portability regression tests failed"
+elif grep -q '^SKIP' "$beside/portability" "$beside/update"; then
+  skip "portability" "$(sed -n 's/^SKIP: //p' "$beside/portability" "$beside/update" | head -1)"
+else
+  ok "portability"
+fi
 
 section "daily-driver helper fixtures"
-if bash dev/test-daily-driver.sh; then
+if join_beside daily-driver; then
   ok "daily driver" "lock confirmation, DDC identity, and service ownership passed"
 else
   fail "daily-driver helper fixtures failed"

@@ -5,10 +5,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/silere-portability-test.XXXXXX")"
-# a test that set -e stops prints nothing of its own, and ci-lint then shows a bare failure; this names the test
-current_test=""
-trap 'case "$BASH_COMMAND" in test_*) current_test="${BASH_COMMAND%% *}" ;; esac' DEBUG
-trap 'rc=$?; rm -rf "$TMP"; [ "$rc" -eq 0 ] || printf "FAIL: the suite stopped (status %s) in %s\n" "$rc" "${current_test:-its setup}" >&2' EXIT
+trap 'kill $(jobs -p) 2>/dev/null || true; rm -rf "$TMP"' EXIT
 # the launcher keeps what it learns about the qs binary in the cache; a stub's answer must never reach the real one
 export XDG_CACHE_HOME="$TMP/xdg-cache"
 
@@ -27,6 +24,30 @@ export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
 fail() {
     printf 'FAIL: %s\n' "$*" >&2
     exit 1
+}
+
+# each test is a subshell with folders of its own under $TMP, so three run at once. One that set -e stops says nothing
+# itself, so the name and the status are printed here
+run_tests() { # test names
+    local name status=0 running=0
+    local -A started=()
+    _join_test() {
+        local pid code=0
+        wait -n -p pid "${!started[@]}" || code=$?
+        cat "$TMP/out-${started[$pid]}"
+        [ "$code" -eq 0 ] || { status=1; printf 'FAIL: %s stopped with status %s\n' "${started[$pid]}" "$code" >&2; }
+        unset "started[$pid]"
+        running=$((running - 1))
+    }
+    for name in "$@"; do
+        [ "$running" -lt 3 ] || _join_test
+        # not in a condition: there set -e would let a failing line pass
+        "$name" > "$TMP/out-$name" 2>&1 &
+        started[$!]="$name"
+        running=$((running + 1))
+    done
+    while [ "$running" -gt 0 ]; do _join_test; done
+    return "$status"
 }
 
 assert_eq() {
@@ -5348,78 +5369,78 @@ if [ "${SILERE_TEST_LIB_ONLY:-0}" = 1 ]; then
     return 0 2>/dev/null || exit 0
 fi
 
-test_xdg_paths_and_timer_default
-test_doctor_json
-test_last_crash
-test_doctor_menu_bind
-test_quickshell_install_hint
-test_refuse_sudo
-test_script_options
-test_install_round_trip
-test_keyboard_brightness_helper
-test_battery_limit_helper
-test_iwd_helper
-test_fresh_install_permissions
-test_existing_checkout_installer_update
-test_lua_exec_return_guard
-test_marker_removal
-test_uninstall_targets_and_backups
-test_uninstall_empty_optional_paths
-test_qml_module_lookup
-test_qtpaths_must_be_qt6
-test_quickshell_version_after_qt_warning
-test_quickshell_qt_drift
-test_qml_type_floor
-test_headless_qml_import_roots
-test_font_archive_selection
-test_assume_yes_prompts
-test_piped_installer_bootstraps
-test_install_path_safety
-test_install_transaction_and_receipt
-test_dry_run_writes_nothing
-test_supervised_autostart_is_current
-test_matugen_repair
-test_installer_options
-test_reinstall_and_uninstall_round_trip
-test_autostart_line_runs
-test_menu_keybind_plan
-test_plain_copy_is_not_package_managed
-test_aur_removal_notes
-test_unit_identity
-test_hypr_discovery
-test_niri_config_discovery
-test_manifest_compositor_list
-test_compositor_order_matches_shell
-test_service_start_hands_compositor_sockets
-test_atomic_units
-test_shared_launcher
-test_reset_workflow
-test_try_config_quotes_paths
-test_lua_block_is_checked
-test_starter_configs_read_as_wired
-test_starter_terminal_is_installed
-test_install_starter
-test_niri_block_is_checked
-test_layer_rule_detection
-test_motion_block
-test_cpu_sensor_choice
-test_other_bars_are_named
-test_autostart_lines_are_found
-test_notification_autostarters_are_named
-test_config_autostarts_are_named
-test_launcher_uses_real_name
-test_startup_failure_report
-test_startup_waits_for_wayland
-test_fish_completion_scope
-test_bash_service_completion
-test_cli_restart_and_log
-test_cli_ipc_resolution
-test_cli_short_verbs
-test_cli_status_readings
-test_cli_use_switches_checkout
-test_pooled_motion_scope
-test_benchmark_json
-test_hook_timeout_contains_tree
-test_repair_workflow
+run_tests test_xdg_paths_and_timer_default \
+    test_doctor_json \
+    test_last_crash \
+    test_doctor_menu_bind \
+    test_quickshell_install_hint \
+    test_refuse_sudo \
+    test_script_options \
+    test_install_round_trip \
+    test_keyboard_brightness_helper \
+    test_battery_limit_helper \
+    test_iwd_helper \
+    test_fresh_install_permissions \
+    test_existing_checkout_installer_update \
+    test_lua_exec_return_guard \
+    test_marker_removal \
+    test_uninstall_targets_and_backups \
+    test_uninstall_empty_optional_paths \
+    test_qml_module_lookup \
+    test_qtpaths_must_be_qt6 \
+    test_quickshell_version_after_qt_warning \
+    test_quickshell_qt_drift \
+    test_qml_type_floor \
+    test_headless_qml_import_roots \
+    test_font_archive_selection \
+    test_assume_yes_prompts \
+    test_piped_installer_bootstraps \
+    test_install_path_safety \
+    test_install_transaction_and_receipt \
+    test_dry_run_writes_nothing \
+    test_supervised_autostart_is_current \
+    test_matugen_repair \
+    test_installer_options \
+    test_reinstall_and_uninstall_round_trip \
+    test_autostart_line_runs \
+    test_menu_keybind_plan \
+    test_plain_copy_is_not_package_managed \
+    test_aur_removal_notes \
+    test_unit_identity \
+    test_hypr_discovery \
+    test_niri_config_discovery \
+    test_manifest_compositor_list \
+    test_compositor_order_matches_shell \
+    test_service_start_hands_compositor_sockets \
+    test_atomic_units \
+    test_shared_launcher \
+    test_reset_workflow \
+    test_try_config_quotes_paths \
+    test_lua_block_is_checked \
+    test_starter_configs_read_as_wired \
+    test_starter_terminal_is_installed \
+    test_install_starter \
+    test_niri_block_is_checked \
+    test_layer_rule_detection \
+    test_motion_block \
+    test_cpu_sensor_choice \
+    test_other_bars_are_named \
+    test_autostart_lines_are_found \
+    test_notification_autostarters_are_named \
+    test_config_autostarts_are_named \
+    test_launcher_uses_real_name \
+    test_startup_failure_report \
+    test_startup_waits_for_wayland \
+    test_fish_completion_scope \
+    test_bash_service_completion \
+    test_cli_restart_and_log \
+    test_cli_ipc_resolution \
+    test_cli_short_verbs \
+    test_cli_status_readings \
+    test_cli_use_switches_checkout \
+    test_pooled_motion_scope \
+    test_benchmark_json \
+    test_hook_timeout_contains_tree \
+    test_repair_workflow
 
 printf 'portability regression tests passed\n'

@@ -137,11 +137,12 @@ Scope {
 
         root.write("vpn-profiles", root.profile(false))
         root.waitFor(() => Vpn.profiles.length === 1 && !Vpn.profiles[0].active && !Vpn.refreshing,
-            "foreground polling catches external VPN changes without a bar state change", 7000)
+            "foreground polling catches external VPN changes without a bar state change")
         Vpn.requestList(root, false)
         root.check(!Vpn._wanted && !Vpn._refreshPending, "the closed VPN picker stops foreground refresh demand")
         root.write("vpn-calls", "")
-        input.wait(5200)
+        // past the poll, which the script made a second long
+        input.wait(1200)
         root.check(root.read("vpn-calls").length === 0, "the closed VPN picker launches no recurring helper")
         Idle.isIdle = true
         Vpn.requestList(root, true)
@@ -1305,16 +1306,8 @@ Scope {
     }
 
     Component.onCompleted: Qt.callLater(function() {
-        root.vpnChecks()
-        root.powerChecks()
-        root.brightnessChecks()
-        root.bluetoothChecks()
-        root.audioModeChecks()
-        root.keyboardChecks()
-        root.limitChecks()
-        root.fontChecks()
-        root.alertChecks()
-        root.sessionChecks()
+        // the parts share nothing, so the script runs some of them beside each other
+        for (const part of Quickshell.env("SILERE_DAILY_PARTS").split(" ")) root[part + "Checks"]()
         if (root.failures === 0) console.info("PROBE-DAILY passed", root.checks, "checks")
         else console.error("PROBE-DAILY failed", root.failures, "of", root.checks, "checks")
     })
