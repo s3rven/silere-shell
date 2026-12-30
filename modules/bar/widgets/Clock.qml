@@ -38,7 +38,10 @@ Item {
         target: CalendarState
         // mapToItem sees no ancestor geometry, so the cached x is a stale layout pass by now
         function onOpenChanged() {
-            if (CalendarState.open && CalendarState.anchorSource === null) root._syncMenuAnchor()
+            if (!CalendarState.open || CalendarState.anchorSource !== null) return
+            root._syncMenuAnchor()
+            // a keybind's calendar is the clock's too, and so is the History opened from it
+            root._reclaimCalendarAnchor()
         }
         function onAnchorSourceChanged() { root._reclaimCalendarAnchor() }
     }
