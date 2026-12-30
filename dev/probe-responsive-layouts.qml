@@ -134,8 +134,9 @@ Item {
                     failures.push("the day runs into the weather beside it, or out of the head, at " + header.width + "px")
             }
         }
-        const cells = root.descendants(homeReadings.item, item => item.needed !== undefined && item.visible)
-        if (cells.length < 3 || cells.reduce((all, cell) => all + cell.needed, 0) > homeReadings.width - 8)
+        const cells = root.descendants(homeReadings.item, item => item.reading !== undefined && item.openable !== undefined && item.visible)
+        if (cells.length !== 4 || !cells.every(cell => root.descendants(cell, item => typeof item.text === "string")
+                .every(words => words.implicitWidth <= cell.width)))
             failures.push("Home's readings need more room than their strip has")
         if (!narrowHistory.item) failures.push("narrow history fixture did not load")
         else {
@@ -357,10 +358,10 @@ Item {
         Loader { id: wideUpdate; width: 456; sourceComponent: updateCard }
         Loader {
             id: homeReadings
-            // one of Home's two columns
-            width: 340 + Config.Metrics.menuContentGrowth
+            // the width of Home's two tall bars, which it stands under
+            width: 2 * Config.Metrics.snap4(100 * Config.Metrics.typeGain) + 12
             source: "../modules/menu/HomeReadings.qml"
-            onLoaded: { item.active = false; item.batteryShown = true }
+            onLoaded: { item.active = false; item.batteryShown = true; item.height = Config.Metrics.snap4(76 * Config.Metrics.typeGain) }
         }
         Loader {
             id: narrowHeader

@@ -6,12 +6,14 @@ import "../../services"
 import "../common"
 import "controls"
 
-// how the machine is, in one calm strip: a ring and a number each, and a click opens the reading's list. One that needs a
-// look says what is wrong, in its own colour
+// how the machine is: a ring with its number in it for each reading, and a click opens the reading's list. One that needs a
+// look takes the colour of its trouble
 SettingsCard {
     id: root
 
     property bool active: true
+    // one under another beside a lone bar, or abreast under two
+    property bool stacked: false
     property string openFold: ""
     signal foldToggled(string which)
 
@@ -21,10 +23,8 @@ SettingsCard {
     // a battery with no reading to add still opens for its charge limit switch; a battery UPower lost does not
     readonly property bool batteryOpenable: batteryShown
         && (Battery.hasDetails || BatteryLimit.devices.length > 0 || Battery.peripherals.length > 0)
-
-    readonly property var _cells: root.batteryShown ? [_cpu, _memory, _disk, _battery] : [_cpu, _memory, _disk]
-    // each takes what its words need and an equal share of the rest: four equal cells cut "Battery" short of room "CPU" had over
-    readonly property real _spare: Math.max(0, root.width - 8 - root._cells.reduce((sum, c) => sum + c.needed, 0)) / root._cells.length
+    readonly property int _count: root.batteryShown ? 4 : 3
+    readonly property int ringSide: Metrics.snap4(40 * Metrics.typeGain)
 
     // closing a list hands the keyboard back to the cell that opened it
     function restorePickerFocus(picker: Item): void {
@@ -41,13 +41,14 @@ SettingsCard {
         readonly property bool _worried: cell.reading.status > 0
         readonly property bool _canOpen: root.active && cell.enabled && cell.visible && cell.openable
         readonly property color _tint: cell.reading.status === 2 ? Theme.error : Theme.warning
-        readonly property real needed: _ring.width + 6 + Math.max(Math.ceil(_valueSize.advanceWidth), Math.ceil(_caption.implicitWidth))
+        // what is wrong, where it is a word: a temperature says more than the name under an orange ring
+        readonly property string _fault: cell._worried ? cell.reading.sub.split(" · ")[0] : ""
         signal activated()
         onActivated: root.foldToggled(cell.which)
         function restoreFocusFrom(container: Item): bool { return _focus.restoreFrom(container) }
 
-        width: cell.needed + root._spare
-        height: Metrics.rowHeightFor(56)
+        width: Math.floor(_cells.width / (root.stacked ? 1 : root._count))
+        height: Math.floor(_cells.height / (root.stacked ? root._count : 1))
 
         Accessible.role: cell.openable ? Accessible.Button : Accessible.StaticText
         Accessible.name: cell.label + " " + cell.reading.value
@@ -59,47 +60,34 @@ SettingsCard {
         TapHandler { id: _tap; enabled: cell._canOpen; onTapped: cell.activated() }
         HoverFill {
             anchors.fill: parent
-            anchors.topMargin: 4
-            anchors.bottomMargin: 4
             hovered: _hover.hovered || root.openFold === cell.which
             pressed: _tap.pressed
         }
 
-        RingGauge {
-            id: _ring
-            x: Metrics.snap4Down(root._spare / 2)
-            anchors.verticalCenter: parent.verticalCenter
-            // round its glyph, which grows less than the words: at 130% they need the room
-            width: Metrics.snap4(Metrics.glyphSlotWidth + 14)
-            height: width
-            value: cell.reading.progress
-            strokeWidth: 3
-            trackColor: Theme.menuTrack
-            arcColor: cell._worried ? cell._tint : Theme.withAlpha(Theme.accent, 0.60)
-            ShellText {
-                anchors.centerIn: parent
-                text: cell.reading.glyph
-                color: cell._worried ? cell._tint : Theme.withAlpha(Theme.subtext, 0.85)
-                font.pixelSize: Settings.iconSize + 1
-                // an alert's pulse, as the bar shows it
-                opacity: 1 - 0.4 * cell.reading.pulse
-            }
-        }
         Column {
-            x: _ring.x + _ring.width + 6
-            anchors.verticalCenter: parent.verticalCenter
-            ShellText {
-                id: _value
-                text: cell.reading.value
-                color: Theme.withAlpha(Theme.text, 0.92)
-                font.pixelSize: Settings.fontAmpleControl
-                font.weight: Font.DemiBold
-                TextMetrics { id: _valueSize; font: _value.font; text: "100%" }
+            anchors.centerIn: parent
+            spacing: 4
+            RingGauge {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: root.ringSide
+                height: width
+                value: cell.reading.progress
+                strokeWidth: 3
+                trackColor: Theme.menuTrack
+                arcColor: cell._worried ? cell._tint : Theme.accent
+                ShellText {
+                    anchors.centerIn: parent
+                    text: cell.reading.value
+                    color: cell._worried ? cell._tint : Theme.text
+                    font.pixelSize: Settings.fontLabel
+                    font.weight: Font.DemiBold
+                    // an alert's pulse, as the bar shows it
+                    opacity: 1 - 0.4 * cell.reading.pulse
+                }
             }
             ShellText {
-                id: _caption
-                // the glyph names the reading as well, so its name gives way to what is wrong
-                text: cell._worried && cell.reading.sub.length > 0 ? cell.reading.sub : cell.label
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: cell._fault.length > 0 && cell._fault.length < 8 ? cell._fault : cell.label
                 color: cell._worried ? Theme.mix(Theme.menuTextDetail, cell._tint, 0.6) : Theme.menuTextDetail
                 font.pixelSize: Settings.fontLabel
             }
@@ -108,10 +96,14 @@ SettingsCard {
 
     Item {
         width: root.width
-        height: _row.height
-        Row {
-            id: _row
+        height: root.height
+        Grid {
+            id: _cells
             x: 4
+            y: 4
+            width: parent.width - 8
+            height: parent.height - 8
+            columns: root.stacked ? 1 : root._count
             Cell { id: _cpu; which: "cpu"; reading: _data.cpu }
             Cell { id: _memory; which: "memory"; reading: _data.memory }
             Cell { id: _disk; which: "disk"; reading: _data.disk }

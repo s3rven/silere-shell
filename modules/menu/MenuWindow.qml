@@ -76,8 +76,9 @@ FittedPopupWindow {
 
         // every panel width stays on the 4px grid, or the outline's right edge lands on a half output px at fractional scale and rasterizes wider than its left
         readonly property int _compactW: 400 + Metrics.menuContentGrowth
-        // two columns, each with room for a whole row or a list; a screen too narrow for both gets the one-column page
-        readonly property int _homeDeckW: 760 + 2 * Metrics.menuContentGrowth
+        // two tiles abreast, each with room for "Do Not Disturb" beside its arrow at any type size, and the two bars; a
+        // screen too narrow for all that gets the one-column page
+        readonly property int _homeDeckW: 760 + Metrics.snap4Up(520 * (Metrics.typeGain - 1))
         readonly property int _homeW: _homeDeckW <= _availablePanelW ? _homeDeckW : _compactW
         // what the power column adds to a page with no column of its own out (44 + 2 * 12 against 204 + 2 * 20): the page
         // keeps its exact width beside it, or every right-aligned value stepped back before the glide

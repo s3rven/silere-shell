@@ -44,7 +44,8 @@ Item {
         Accessible.description: root.detailText + ". Opens the calendar"
         Accessible.focusable: _day._on
         Accessible.onPressAction: _day._open()
-        KeyboardFocus { interactive: _day._on; onActivated: _day._open() }
+        // the words start and end where the button does: the ring stands clear of them
+        KeyboardFocus { interactive: _day._on; anchors.leftMargin: -8; anchors.rightMargin: -8; onActivated: _day._open() }
         function _open(): void { if (_day._on) CalendarState.openUnanchored() }
         HoverHandler { id: _hover; enabled: _day._on; cursorShape: Qt.PointingHandCursor }
         TapHandler { enabled: _day._on; onTapped: _day._open() }

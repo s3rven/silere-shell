@@ -3,7 +3,8 @@ import Quickshell
 import "../../services"
 import "controls"
 
-// the VPN's state, shared by Home and the network dropdown: a click copies its address, or asks for its profile list
+// the VPN's state, shared by Home and the network dropdown: a click copies its address, or asks for its profile list. A
+// tile shows no address, so its click is the list's
 ControlRow {
     id: root
 
@@ -14,12 +15,12 @@ ControlRow {
     active: Network.hasVpn
     glyph: "󰦝"
     title: "VPN"
-    status: copied ? "Address copied" : Network.vpnName
+    status: copied ? "Address copied" : Network.hasVpn ? Network.vpnName : "Not connected"
     valueText: Network.vpnAddress
     passive: !expandable && Network.vpnAddress.length === 0
     expandable: Vpn.available
     onActivated: {
-        if (Network.vpnAddress.length === 0) {
+        if (root.tile ? root.expandable : Network.vpnAddress.length === 0) {
             root.expandToggled()
             return
         }

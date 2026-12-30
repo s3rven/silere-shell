@@ -10,8 +10,10 @@ MenuRow {
     property string title:       ""
     property string status:      ""
     property string valueText:   ""
-    // its list opens in a place of its own, not under it: the chevron points across
-    property bool opensBeside: false
+    // on Home it is a tile: filled while it is on, a click anywhere switches it, and its list opens in the tiles' place
+    // from an arrow at its end. The page hands this down, with the tile's size
+    readonly property bool tile: parent?.tile === true
+    readonly property bool _filled: root.tile && root.active
     // what the list is of, where a chevron says too little: a clock for durations
     property string expandGlyph: ""
     // an app's own icon in place of the glyph, which stays up while it loads or if it cannot
@@ -24,10 +26,8 @@ MenuRow {
     property bool   active:       false
     property bool   available:    true
     property bool   showSwitch:   false
-    // keeps the switch's width with no switch, so this row's chevron lines up with its neighbours'
-    property bool   reserveSwitchSlot: false
     // a switch ends its row; with none the chevron does, behind the value, its tip on the line the switches end on
-    readonly property bool _chevronLast: !root.showSwitch && !root.reserveSwitchSlot
+    readonly property bool _chevronLast: !root.showSwitch
     // the value is what the row is for, and reads as loud as its title
     property bool   valueLeads:   false
     property bool   expandable:   false
@@ -36,8 +36,8 @@ MenuRow {
     property bool   valueIsAction: false
     property int    badgeCount:   0
 
-    rowHovered:     _hover.hovered
-    rowPressed:     _tap.pressed
+    rowHovered:     _hover.hovered && !root.tile
+    rowPressed:     _tap.pressed && !root.tile
     rowInteractive: root._canTap
 
     signal activated()
@@ -48,7 +48,7 @@ MenuRow {
 
     // a row's name opens its list and only the switch switches: a click meant for the networks cut the connection. With
     // nothing to open, the whole row is the switch, as a row without a list is
-    property bool apart: root.opensBeside && root.showSwitch
+    property bool apart: false
     readonly property bool _opens: root.apart && root.expandable
 
     // off while its popup closes: it looks as it did and takes nothing more
@@ -73,8 +73,8 @@ MenuRow {
 
     function _insideChevron(pos): bool {
         if (!root.expandable || !_chevron.visible) return false
-        const x0 = _rightSlot.x + _chevron.x - 4
-        const x1 = _rightSlot.x + _chevron.x + _chevron.width + 4
+        const x0 = _rightSlot.x + _chevron.x - _chevron.reach
+        const x1 = _rightSlot.x + _chevron.x + _chevron.width + _chevron.reach
         return pos.x >= x0 && pos.x <= x1
     }
 
@@ -90,13 +90,13 @@ MenuRow {
     // a list of names, such as search results, wants more of them on screen than a page of controls does. In a popup it
     // is a row that only names something: one line, and no square for its icon
     property bool compact: false
-    // a column of these shares out what room it has left over
+    // a card with many of them, as Quick Actions, takes a little off each
     property real extraHeight: 0
-    height: root.naturalHeight + root.extraHeight
+    width: !parent ? 0 : root.tile ? parent.tileWidth(root) : parent.width
     // beside a square the words need less air of their own: one line or two, the row is one height
-    readonly property real naturalHeight: !root.compact
+    height: root.tile ? parent.tileHeight : root.extraHeight + (!root.compact
         ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + (root.wells ? 16 : 24)))
-        : Math.max(Metrics.rowHeightFor(root.wells ? 40 : 44), Metrics.snap4Up(_textCol.implicitHeight + 16))
+        : Math.max(Metrics.rowHeightFor(root.wells ? 40 : 44), Metrics.snap4Up(_textCol.implicitHeight + 16)))
 
     // visibility gates input, but should not change the resting appearance. A row that says why it cannot be used (the
     // hardware switch) stays readable, as Quick Actions and Settings keep theirs; only its switch dims
@@ -116,7 +116,13 @@ MenuRow {
     Accessible.checked: root.showSwitch && root.active
     Accessible.onPressAction: root._press()
     Accessible.onToggleAction: if (root.showSwitch) root._activate()
-    KeyboardFocus { id: _rowFocus; interactive: root._canTap; onActivated: root._press() }
+    KeyboardFocus {
+        id: _rowFocus
+        interactive: root._canTap
+        radius: root.tile ? Theme.radiusCard : Theme.radiusControl
+        ringColor: root._filled ? _well.ink : Theme.accent
+        onActivated: root._press()
+    }
 
     HoverHandler { id: _hover; cursorShape: root._canTap ? Qt.PointingHandCursor : Qt.ArrowCursor }
     TapHandler {
@@ -130,31 +136,49 @@ MenuRow {
         }
     }
 
+    // behind the icon of a row on Home's icon line, or the whole of a tile
+    IconWell {
+        id: _well
+        visible: root.tile || _iconSlot._square
+        x: root.tile ? 0 : _iconSlot.x
+        anchors.verticalCenter: parent.verticalCenter
+        width: root.tile ? root.width : Metrics.wellSide
+        height: root.tile ? root.height : Metrics.wellSide
+        radius: root.tile ? Theme.radiusCard : Theme.radiusControl
+        lit: root.active
+        tint: root.tile ? Theme.accent : root.accentColor
+        base: root.tile ? Theme.menuCard : Theme.menuControl
+        hovered: root.tile && root._canTap && _hover.hovered && !root._insideChevron(_hover.point.position)
+        pressed: root.tile && _tap.pressed
+    }
+
     Item {
         id: _iconSlot
         anchors.left:           parent.left
-        anchors.leftMargin:     root.wells ? Metrics.wellPad : Metrics.amplePad
+        anchors.leftMargin:     root.wells || root.tile ? Metrics.wellPad : Metrics.amplePad
         anchors.verticalCenter: parent.verticalCenter
         readonly property bool _used: root.glyph.length > 0 || root.glyphSource.length > 0
         readonly property bool _square: root.wells && !root.compact && _iconSlot._used
         // beside squares the words keep their line, icon or not
-        width: root.wells ? Metrics.wellSide : _iconSlot._used ? Metrics.glyphSlotWidth : 0
-        height: root.wells ? Metrics.wellSide : 18
+        width: root.tile ? Metrics.snap4(40 * Metrics.typeGain) : root.wells ? Metrics.wellSide : _iconSlot._used ? Metrics.glyphSlotWidth : 0
+        height: root.tile ? width : root.wells ? Metrics.wellSide : 18
 
-        IconWell {
-            id: _well
-            visible: _iconSlot._square
-            lit: root.active
-            tint: root.accentColor
+        Rectangle {
+            visible: root.tile
+            anchors.fill: parent
+            radius: Theme.radiusControl
+            antialiasing: true
+            color: Theme.withAlpha(root._filled ? _well.ink : Theme.text, root._filled ? 0.13 : 0.055)
+            ColorFade on color {}
         }
 
         ShellText {
             anchors.centerIn: parent
             visible: !_appIcon.visible
             text:           root.glyph
-            color:          root.active ? (_iconSlot._square ? _well.ink : Theme.withAlpha(root._ink, 0.95))
+            color:          root.active ? (root.tile || _iconSlot._square ? _well.ink : Theme.withAlpha(root._ink, 0.95))
                                         : Theme.withAlpha(Theme.subtext, 0.85)
-            font.pixelSize: Settings.iconSize + (_iconSlot._square ? 6 : root.wells ? 3 : 2)
+            font.pixelSize: Settings.iconSize + (root.tile ? 7 : _iconSlot._square ? 6 : root.wells ? 3 : 2)
             ColorFade on color {}
         }
         ShellIcon {
@@ -188,12 +212,12 @@ MenuRow {
             antialiasing: true
             z: 2
 
-            color: (_badgeMouse.containsMouse)
-                ? Theme.mix(root.accentColor, Theme.text, 0.10)
-                : root.accentColor
+            readonly property color _fill: root._filled ? _well.ink : root.accentColor
+            color: _badgeMouse.containsMouse ? Theme.mix(_fill, Theme.text, 0.10) : _fill
             ColorFade on color {}
 
             OutlineBorder {
+                visible: !root.tile
                 radius: _badge.radius
                 outlineWidth: 1
                 outlineColor: Theme.blend(Theme.menuCard, root.accentColor, _badgeMouse.containsMouse ? 0.42 : 0.55)
@@ -205,7 +229,7 @@ MenuRow {
                 anchors.centerIn: parent
                 anchors.alignWhenCentered: false
                 text:  root.badgeCount > 99 ? "99+" : root.badgeCount
-                color: Theme.background
+                color: root._filled ? _well.color : Theme.background
                 font.pixelSize: Settings.fontTiny
                 font.weight: Font.Bold
             }
@@ -233,28 +257,32 @@ MenuRow {
     Column {
         id: _textCol
         anchors.left:           _iconSlot.right
-        anchors.leftMargin:     root.wells ? Metrics.wellPad : _iconSlot._used ? 10 : 0
+        anchors.leftMargin:     root.wells || root.tile ? Metrics.wellPad : _iconSlot._used ? 10 : 0
         anchors.right:          _rightSlot.left
-        anchors.rightMargin:    Metrics.ampleGap
+        anchors.rightMargin:    root.tile ? 4 : Metrics.ampleGap
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 3
+        spacing: root.tile ? 1 : 3
 
         ShellText {
             width:          parent.width
             text:           root.title
-            color:          Theme.text
+            color:          root._filled ? _well.ink : Theme.text
             font.pixelSize: Settings.fontAmple
-            // a large row's name is as plain as its neighbours': weight is for titles
-            font.weight:    Font.Normal
-            wrapMode:       Text.WrapAtWordBoundaryOrAnywhere
+            // a large row's name is as plain as its neighbours': weight is for titles, and a tile's name is one
+            font.weight:    root.tile ? Font.DemiBold : Font.Normal
+            wrapMode:       root.tile ? Text.NoWrap : Text.WrapAtWordBoundaryOrAnywhere
+            elide:          root.tile ? Text.ElideRight : Text.ElideNone
             ColorFade on color {}
         }
 
         ShellText {
-            visible:        root.status.length > 0
+            visible:        text.length > 0
             width:          parent.width
-            text:           root.status
-            color:          root.statusColor.a > 0
+            // a tile shows no switch, so it says how that stands
+            text:           root.status || (root.tile && root.showSwitch ? (root.active ? "On" : "Off") : "")
+            maximumLineCount: root.tile ? 2 : 100
+            elide:          root.tile ? Text.ElideRight : Text.ElideNone
+            color:          root._filled ? Theme.withAlpha(_well.ink, 0.86) : root.statusColor.a > 0
                 ? Theme.withAlpha(Theme.mix(root.statusColor, Theme.text,
                     ShellSettings.highContrast ? 0.22 : 0.10), 0.94)
                 // a filled square has said that it is on
@@ -270,17 +298,17 @@ MenuRow {
     Item {
         id: _rightSlot
         anchors.right:          parent.right
-        anchors.rightMargin:    root.wells ? Metrics.wellTrail : Metrics.amplePad
+        anchors.rightMargin:    root.tile ? 0 : root.wells ? Metrics.wellTrail : Metrics.amplePad
         anchors.verticalCenter: parent.verticalCenter
         height: root.height
-        readonly property real _chevronW: !_chevron.visible ? 0 : root._chevronLast ? 16 : _chevron.width + 8
+        readonly property real _chevronW: root.tile ? Math.max(_chevron.width, 8) : !_chevron.visible ? 0 : root._chevronLast ? 16 : _chevron.width + 8
         // the label's own layout, not TextMetrics: distance-field text measures wider than hinted metrics
         readonly property real _valNatural: Math.ceil(_valText.implicitWidth)
         // the title names the setting and the value only qualifies it, so a long value
         // gives way first: 42 of label inset + 22 of margins + the same 96 label floor
         // SelectRow reserves. Uncapped, the value took its full width and elided the title
         readonly property real _valMax: Math.max(0, root.width - (root.wells ? Metrics.wellTextX + 128 : 160) - _chevronW)
-        readonly property real _ctrlW: root.showSwitch || root.reserveSwitchSlot ? 36
+        readonly property real _ctrlW: root.tile ? 0 : root.showSwitch ? 36
             : root.valueText.length === 0 ? 0
             : root.width <= 0 ? _valNatural
             : Math.min(_valNatural, _valMax)
@@ -288,7 +316,7 @@ MenuRow {
 
         ToggleSwitch {
             id: _switch
-            visible: root.showSwitch
+            visible: root.showSwitch && !root.tile
             anchors.right:          parent.right
             anchors.verticalCenter: parent.verticalCenter
             checked:     root.active
@@ -310,7 +338,7 @@ MenuRow {
 
         ShellText {
             id: _valText
-            visible: !root.showSwitch && root.valueText.length > 0
+            visible: !root.tile && !root.showSwitch && root.valueText.length > 0
             anchors.right:          parent.right
             anchors.rightMargin:    _rightSlot._chevronW
             anchors.verticalCenter: parent.verticalCenter
@@ -330,29 +358,37 @@ MenuRow {
         Item {
             id: _chevron
             visible: root.expandable
-            width:  root.expandable ? 24 : 0
+            width:  !root.expandable ? 0 : root.tile ? Metrics.rowHeightFor(40) : 24
             height: parent.height
-            x: root._chevronLast ? parent.width - width + 8 : parent.width - _rightSlot._ctrlW - 8 - width
+            readonly property int reach: root.tile ? 0 : 4
+            x: root.tile ? 0 : root._chevronLast ? parent.width - width + 8 : parent.width - _rightSlot._ctrlW - 8 - width
 
-            // a target of its own beside the switch, which shows under the pointer
+            // a target of its own beside the switch or on a tile, which shows under the pointer
             Rectangle {
-                visible: root.wells && !root.opensBeside && !root._chevronLast
+                visible: root.tile || root.wells && !root._chevronLast
                 anchors.centerIn: parent
                 width: Metrics.rowHeightFor(32)
                 height: width
                 radius: Theme.capsuleRadius(width)
                 antialiasing: true
-                color: Theme.withAlpha(Theme.text, _chevTap.pressed ? 0.14 : _chevHover.hovered ? 0.085 : 0)
+                color: Theme.withAlpha(root._filled ? _well.ink : Theme.text, _chevTap.pressed ? 0.14 : _chevHover.hovered ? 0.085 : 0)
                 ColorFade on color {}
+            }
+            Rectangle {
+                visible: root.tile
+                anchors.verticalCenter: parent.verticalCenter
+                width: 1
+                height: parent.height - 32
+                color: Theme.withAlpha(root._filled ? _well.ink : Theme.text, 0.14)
             }
             ShellText {
                 anchors.centerIn: parent
                 text: root.expandGlyph || "󰅀"
-                color: (_chevHover.hovered) ? Theme.text
-                     : root.expanded && (root.opensBeside || root.expandGlyph.length > 0) ? Theme.accentInk
+                color: root._filled ? _well.ink : _chevHover.hovered ? Theme.text
+                     : root.expanded && root.expandGlyph.length > 0 ? Theme.accentInk
                      : root.expanded ? Theme.menuTextDetail : Theme.menuTextQuiet
-                font.pixelSize: root.expandGlyph.length > 0 ? Settings.iconSize + 2 : Settings.fontSize
-                rotation: root.opensBeside ? -90 : root.expanded && root.expandGlyph.length === 0 ? 180 : 0
+                font.pixelSize: root.expandGlyph.length > 0 ? Settings.iconSize + 2 : Settings.fontSize + (root.tile ? 1 : 0)
+                rotation: root.tile ? -90 : root.expanded && root.expandGlyph.length === 0 ? 180 : 0
                 transformOrigin: Item.Center
                 MotionBehavior on rotation {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
                 ColorFade on color {}
@@ -362,8 +398,8 @@ MenuRow {
             MouseArea {
                 id: _chevTap
                 anchors.fill: parent
-                anchors.leftMargin: -4
-                anchors.rightMargin: -4
+                anchors.leftMargin: -_chevron.reach
+                anchors.rightMargin: -_chevron.reach
                 enabled: root._canTap && root.expandable
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
@@ -372,7 +408,13 @@ MenuRow {
                 Accessible.ignored: root.apart
                 Accessible.focusable: enabled && !root.apart
                 Accessible.onPressAction: root._toggleExpanded()
-                KeyboardFocus { id: _expandFocus; interactive: !root.apart; ringSize: Metrics.rowHeightFor(28); onActivated: root._toggleExpanded() }
+                KeyboardFocus {
+                    id: _expandFocus
+                    interactive: !root.apart
+                    ringSize: Metrics.rowHeightFor(28)
+                    ringColor: root._filled ? _well.ink : Theme.accent
+                    onActivated: root._toggleExpanded()
+                }
                 onClicked: {
                     root._toggleExpanded()
                 }

@@ -593,8 +593,7 @@ LogicProbe {
         host.destroy()
     }
 
-    // with room for two columns a list takes the one its opener is not in: the opener's side stays as it was, and one
-    // list follows another without the page's own cards coming back between
+    // the switches stand as tiles beside two tall bars; a list takes the tiles' side, and the bars and readings stay in use
     function _checkWideHome(host, homeComponent): void {
         const soundWas = Audio._profilePresentation
         Audio._profilePresentation = { ready: true, micReady: true, volume: 0.5, effectiveVolume: 0.5, muted: false,
@@ -603,61 +602,55 @@ LogicProbe {
         home._wiredShown = home._wifiAvailable = home._btAvailable = true
         host.input.wait(20)
         const pane = root._findTrayNode(home, item => item.which !== undefined && item.heading !== undefined)
-        const slots = home._slots
-        const spots = () => slots.map(slot => slot.x + ":" + slot.y + ":" + slot.height).join() + "|" + home.implicitHeight
+        const tiles = home._tiles, grid = tiles[0].parent
+        const volume = home._openerOf("volume"), light = home._openerOf("brightness"), readings = home._openerOf("cpu")
+        const at = item => item.mapToItem(home, 0, 0, item.width, item.height)
+        const spots = () => tiles.map(tile => tile.x + ":" + tile.y + ":" + tile.width).join() + "|" + home.implicitHeight
         const placed = spots()
-        // the same line at the foot of both columns, no row lost between them, and none over its neighbour
-        const ends = [false, true].map(second => slots.filter(slot => slot.second === second))
-        const packed = ends.every(column => column.every((slot, i) => i === 0 || slot.y === column[i - 1].y + column[i - 1].height))
-        const strips = root._homeParts(home, item => item.strip === true && item.wanted)
-        const level = ends[1].length === 0 ? NaN : ends[1][ends[1].length - 1].y + ends[1][ends[1].length - 1].height
-        root._check(slots.length >= 5 && ends[0].length + ends[1].length === slots.length && Math.abs(ends[0].length - ends[1].length) <= 2
-                && packed && strips.every(strip => strip.y + strip.height === home._foot) && level + home.gap === strips.find(s => s.second).y,
-            "Home deals its switches into two columns that end on one line, whatever a machine has")
-        root._check(slots.every(slot => slot.row.wells) && slots.every(slot => slot.height >= Metrics.ampleRowH)
-                && new Set(home._plan.tall).size === 1,
-            "Home's rows take the icon square from the page, and stand at one height")
-        const wifi = home._placeOf("wifi"), awake = home._placeOf("awake")
+        const shown = Array.from(grid.children).filter(item => item.visible && item.tile)
+        const lines = [...new Set(tiles.map(tile => tile.y))].map(y => tiles.filter(tile => tile.y === y))
+        root._check(tiles.length >= 5 && shown.length === tiles.length && shown.every((tile, i) => tile === tiles[i])
+                && lines.length === Math.ceil(tiles.length / 2) && lines.every(line => line[0].x === 0
+                    && line[line.length - 1].x + line[line.length - 1].width === home._mainW)
+                && tiles.every(tile => tile.height === home._tileH) && home._tileH >= 64,
+            "Home's tiles fill their side to one edge, two to a line, and an odd one has a line to itself")
+        root._check(at(volume).top === home._top && Math.round(at(readings).bottom) === home._foot
+                && home._mainY + home._mainH === home._foot && at(readings).right === 692 && at(volume).left === home._mainW + home.gap,
+            "the bars and the readings stand beside the tiles, from the same line to the same line")
         // a click outside the window goes nowhere
         const hostWidth = host.width
         host.width = 720
         host.input.wait(20)
-        root._checkRowClicks(host, home)
+        root._checkTileClicks(host, home)
+        root._checkUprightBar(host, home, volume)
         host.width = hostWidth
         home._togglePicker("dnd")
         host.input.wait(Motion.slow + 60)
-        const dnd = home._placeOf("dnd")
-        const covered = slots.filter(slot => slot.second !== dnd.second)
-        root._check(pane.visible && pane.opacity === 1 && pane.heading === "Do Not Disturb" && dnd.row.expanded && dnd.visible
-                && pane.x === (dnd.second ? 0 : home._rightX) && covered.length > 0 && covered.every(slot => !slot.visible && !slot.enabled)
+        const dnd = home._openerOf("dnd"), awake = home._openerOf("awake")
+        const beside = () => volume.visible && volume.enabled && readings.visible && readings.enabled && home.levelsBottom > 0
+        root._check(pane.visible && pane.opacity === 1 && pane.heading === "Do Not Disturb" && dnd.expanded
+                && pane.x === 0 && pane.width === home._mainW && pane.y === home._mainY && pane.height === home._mainH
+                && tiles.every(tile => !tile.visible && !tile.enabled) && beside()
                 && root._findTrayNode(pane, item => item.label === "For 1 hour") !== null && spots() === placed,
-            "a Home row opens its list in the column it is not in and moves nothing")
+            "a tile's list takes the tiles' place, and leaves the bars and the readings where they are, in use")
         home._togglePicker("awake")
         let cardStayed = true
         for (let i = 0; pane.shown !== "awake" && i < 50; i++) {
             host.input.wait(10)
             cardStayed = cardStayed && pane.opacity === 1
         }
-        root._check(cardStayed && pane.shown === "awake" && awake.row.expanded && !dnd.row.expanded
+        root._check(cardStayed && pane.shown === "awake" && awake.expanded && !dnd.expanded
                 && root._findTrayNode(pane, item => item.label === "For 2 hours") !== null && spots() === placed,
-            "another row's list takes the place of the one that is out, with the card never leaving")
-        home._closePicker()
-        host.input.wait(Motion.slow + 60)
-        home._togglePicker("volume")
-        host.input.wait(Motion.slow + 60)
-        const readings = home._placeOf("cpu")
-        root._check(pane.x === home._rightX && !home._tall && readings.visible && readings.enabled && readings.opacity === 1
-                && pane.height > 0 && pane.y + pane.height + home.gap === readings.y && home.levelsBottom === 0,
-            "a list that fits over the system readings leaves them on show and in use, and a level it covers answers its keys with the OSD")
+            "another list takes the place of the one that is out, with the card never leaving")
         const backed = home.dismissInline()
         host.input.wait(Motion.slow + 60)
-        root._check(backed && home._picker === "" && pane.shown === "" && !pane.visible && wifi.visible && awake.visible
-                && home.levelsBottom > 0 && spots() === placed && !home.dismissInline(),
-            "Escape brings the covered column back and unloads the list, and the next one is the menu's")
+        root._check(backed && home._picker === "" && pane.shown === "" && !pane.visible && tiles.every(tile => tile.visible && tile.enabled)
+                && beside() && spots() === placed && !home.dismissInline(),
+            "Escape brings the tiles back and unloads the list, and the next one is the menu's")
         root._check(!Media.available && root._homeParts(home, item => item.glowStrength !== undefined).length === 0
                 && home.implicitHeight === home._foot,
             "Home builds no player while nothing plays, and keeps no room for one")
-        // the opener can be a column away from its list, and takes the keyboard back all the same
+        // the opener can be across the page from its list, and takes the keyboard back all the same
         const cpu = root._findTrayNode(home, item => item.label === "CPU" && item.openable)
         cpu.forceActiveFocus(Qt.TabFocusReason)
         home._togglePicker("cpu")
@@ -665,16 +658,15 @@ LogicProbe {
         const wentIn = host.activeFocusItem && host.activeFocusItem.Accessible.name === "Back"
         home.dismissInline()
         root._check(wentIn && cpu.activeFocus, "a list opened from the keyboard takes the keys along and gives them back")
-        const cells = root._homeParts(home, item => item.needed !== undefined && item.visible)
-        root._check(cells.length >= 3 && cells.every(cell => cell.width >= cell.needed)
-                && cells.reduce((all, cell) => all + cell.width, 0) <= home.width - home._rightX,
-            "the readings' names stand whole in their strip")
-        // the fault of a monitor beside the only backlight is behind the chevron, so there is one
+        const cells = root._homeParts(home, item => item.reading !== undefined && item.openable !== undefined && item.visible)
+        const wide = cell => root._homeParts(cell, item => item.text !== undefined && item.implicitWidth > 0).every(text => text.implicitWidth <= cell.width)
+        root._check(cells.length >= 3 && cells.every(wide) && new Set(cells.map(cell => cell.width + ":" + cell.height)).size === 1,
+            "the readings' names stand whole in cells of one size")
+        // the fault of a monitor beside the only backlight is behind the arrow, so there is one
         const was = { on: ShellSettings.ddcBrightnessEnabled, error: DisplayBrightness._writeError }
-        const light = root._findTrayNode(home, item => item.brightnessOpenable !== undefined)
         ShellSettings.ddcBrightnessEnabled = true
         DisplayBrightness._writeError = "Could not set the display"
-        const offered = light.brightnessOpenable
+        const offered = light.wanted && light.opens
         ShellSettings.ddcBrightnessEnabled = false
         DisplayBrightness._writeError = ""
         root._check(offered, "brightness opens for a display whose control failed, which is where the reason stands")
@@ -684,42 +676,84 @@ LogicProbe {
         Audio._profilePresentation = soundWas
     }
 
-    // the name opens the list and only the switch switches, for a pointer and for the keyboard
-    function _checkRowClicks(host, home): void {
-        const row = home._placeOf("awake").row
-        const toggle = root._homeParts(row, item => item.armFlipAnimation !== undefined)[0]
-        const name = root._homeParts(row, item => item.text === "Keep Awake")[0]
+    // a click anywhere on a tile switches it and its arrow opens its list, for a pointer and for the keyboard
+    function _checkTileClicks(host, home): void {
+        const tile = home._openerOf("awake")
+        const arrow = root._homeParts(tile, item => item.Accessible.name === "Show Keep Awake options")[0]
         const was = Idle.keepAwake
         let opened = 0, switched = 0
         const onOpened = () => opened++, onSwitched = () => switched++
-        row.expandToggled.connect(onOpened)
-        row.activated.connect(onSwitched)
-        host.input.mouseClick(name, 4, name.height / 2)
+        tile.expandToggled.connect(onOpened)
+        tile.activated.connect(onSwitched)
+        const place = arrow.mapToItem(tile, arrow.width / 2, arrow.height / 2)
+        host.input.mouseClick(tile, 60, 12)
+        const byTile = switched === 1 && opened === 0 && Idle.keepAwake !== was && home._picker === ""
+        host.input.mouseClick(tile, place.x, place.y)
         host.input.wait(Motion.slow + 60)
-        const byName = opened === 1 && switched === 0 && Idle.keepAwake === was && home._picker === "awake"
-        host.input.mouseClick(toggle, toggle.width / 2, toggle.height / 2)
-        const bySwitch = opened === 1 && switched === 1 && Idle.keepAwake !== was && home._picker === "awake"
-        host.input.mouseClick(name, 4, name.height / 2)
+        const byArrow = switched === 1 && opened === 1 && home._picker === "awake"
+        home._closePicker()
         host.input.wait(Motion.slow + 60)
-        const back = opened === 2 && switched === 1 && home._picker === ""
-        toggle.forceActiveFocus(Qt.TabFocusReason)
+        tile.forceActiveFocus(Qt.TabFocusReason)
         host.input.keyClick(Qt.Key_Space)
-        const byKey = switched === 2 && opened === 2 && Idle.keepAwake === was
-        root._check(byName && bySwitch && back && byKey,
-            "a click on a Home row's name opens its list and leaves the switch alone, which has a click and a key of its own")
-        // nothing to open: the whole row switches, as a row with no list does
-        row.expandable = false
-        host.input.mouseClick(name, 4, name.height / 2)
-        root._check(switched === 3 && opened === 2 && Idle.keepAwake !== was, "a Home row with no list to open switches on a click anywhere")
-        Idle.toggleKeepAwake()
-        row.expandable = true
-        const middle = item => item.mapToItem(row, 0, item.height / 2).y
-        const arrow = root._homeParts(row, item => item.Accessible.name === "Show Keep Awake options")[0]
-        root._check(Math.abs(middle(toggle) - row.height / 2) < 1 && Math.abs(middle(arrow) - row.height / 2) < 1,
-            "a Home row's controls stand on its middle line")
-        row.expandToggled.disconnect(onOpened)
-        row.activated.disconnect(onSwitched)
+        const byKey = switched === 2 && opened === 1 && Idle.keepAwake === was
+        root._check(byTile && byArrow && byKey && tile.Accessible.role === Accessible.CheckBox && arrow.Accessible.focusable,
+            "a click on a Home tile switches it and leaves its list alone, which has an arrow and a stop of its own")
+        root._check(Math.abs(place.y - tile.height / 2) < 1 && Math.abs(arrow.mapToItem(tile, arrow.width, 0).x - tile.width) < 1,
+            "a tile's arrow stands on its middle line and reaches its edge")
+        tile.expandToggled.disconnect(onOpened)
+        tile.activated.disconnect(onSwitched)
         host.input.wait(20)
+    }
+
+    // a bar on its end: up is more, its foot is a button or two, and the number is never cut by the level
+    function _checkUprightBar(host, home, bar): void {
+        let set = NaN, muted = 0, opened = 0
+        const onChanged = value => set = value, onMuted = () => muted++, onOpened = () => opened++
+        bar.changed.connect(onChanged)
+        bar.glyphClicked.connect(onMuted)
+        bar.opened.connect(onOpened)
+        const side = bar.parent
+        host.input.mouseClick(side, side.width / 2, side.height * 0.25)
+        const clicked = Math.abs(set - 0.75) <= 0.03
+        host.input.mouseClick(side, side.width / 4, side.height - 24)
+        const byGlyph = muted === 1 && opened === 0
+        host.input.mouseClick(side, side.width * 3 / 4, side.height - 24)
+        const byArrow = muted === 1 && opened === 1 && home._picker === "volume"
+        home._closePicker()
+        host.input.wait(Motion.slow + 60)
+        root._check(clicked && byGlyph && byArrow, "a tall bar takes a level where it is clicked; at its foot the glyph mutes and the arrow opens its list")
+        bar.forceActiveFocus(Qt.TabFocusReason)
+        const from = bar.shownValue
+        set = NaN
+        host.input.keyClick(Qt.Key_Up)
+        const up = set > from
+        set = NaN
+        host.input.keyClick(Qt.Key_Left)
+        root._check(up && isNaN(set) && !bar.activeFocus, "Up raises a tall bar and Left goes on to what stands beside it")
+        const cell = root._findTrayNode(home, item => item.label === "CPU" && item.openable)
+        cell.forceActiveFocus(Qt.TabFocusReason)
+        FocusWalk.step(cell, Qt.Key_Up)
+        const over = host.activeFocusItem.Accessible.name
+        FocusWalk.step(host.activeFocusItem, Qt.Key_Down)
+        root._check(over === "Mute volume" && cell.activeFocus && isNaN(set),
+            "Up from a reading goes to the foot of the bar over it, where the next press moves no level, and Down comes back")
+        root._check(home._tiles.every(tile => {
+            const arrow = root._homeParts(tile, item => item.Accessible.name === "Show " + tile.title + " options")[0]
+            const x = tile.mapToItem(null, 24, 0).x
+            return !arrow || [Qt.Key_Up, Qt.Key_Down].every(key => FocusWalk.next(arrow, key, x) === FocusWalk.next(tile, key, x))
+        }), "Up and Down lead the same way from a tile and from its arrow")
+        bar.changed.disconnect(onChanged)
+        bar.glyphClicked.disconnect(onMuted)
+        bar.opened.disconnect(onOpened)
+        const probe = Qt.createComponent("modules/menu/controls/LevelBar.qml").createObject(side, { upright: true, animate: false, valueText: "40%" })
+        const cut = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.5, 1].filter(level => {
+            probe.value = level
+            const number = root._homeParts(probe, item => item.text === "40%")[0]
+            const start = number.x + (number.width - number.height) / 2
+            return probe.at > start && probe.at < start + number.height
+        })
+        root._check(cut.length === 0, "the level's edge never runs through a tall bar's number: " + cut)
+        probe.destroy()
     }
 
     function _homeParts(item, wanted): var {
@@ -805,7 +839,7 @@ LogicProbe {
             home.dismissInline()
             host.input.wait(mode.motion ? 10 : Motion.medium + 60)
             root._check(option !== null && host.activeFocusItem
-                    && host.activeFocusItem.Accessible.name === "Do Not Disturb"
+                    && host.activeFocusItem.Accessible.name === "Show Do Not Disturb options"
                     && host.activeFocusItem.Accessible.role === Accessible.Button,
                 "closing Home's " + position + " inline picker returns focus to its opener with reduced motion " + mode.motion)
             home._togglePicker("dnd")
@@ -1019,13 +1053,11 @@ LogicProbe {
         const presentationWas = Audio._profilePresentation
         Audio._profilePresentation = { ready: true, micReady: true, volume: 0.5, effectiveVolume: 0.5, muted: false,
             name: "Probe output", micVolume: 0.5, micEffectiveVolume: 0.5, micMuted: false, sourceName: "Probe input" }
-        const levels = ["Volume", "Brightness"].map(name => root._findTrayNode(home, item => item.accessibleName === name
-            && item.expandToggled !== undefined))
-        const tracks = levels.map(level => root._findTrayNode(level, item => item.Accessible.role === Accessible.Slider))
-        root._check(tracks.every(track => track !== null) && levels[0].expandable
-                && levels[1].mapToItem(home, 0, 0).y > levels[0].mapToItem(home, 0, levels[0].height).y
-                && tracks[0].width > 0 && tracks[0].width === tracks[1].width,
-            "the brightness track is as long as the volume one over it, with a list of its own to open or not")
+        const bars = ["volume", "brightness"].map(home._openerOf)
+        const [left, right] = bars.map(bar => bar.mapToItem(home, 0, 0, bar.width, bar.height))
+        root._check(bars.every(bar => bar.upright && bar.visible && bar.Accessible.role === Accessible.Slider) && bars[0].opens
+                && left.top === right.top && left.bottom === right.bottom && left.left === 0 && right.right === home.width && left.right < right.left,
+            "the volume and brightness bars stand side by side, as tall as each other and as wide as the page")
         Audio._profilePresentation = presentationWas
 
         home._closePicker()
@@ -2678,11 +2710,14 @@ LogicProbe {
             root._check(displayHidden && ddcShown && ddcOffHidden,
                 "Home's display group counts an external display only while its slider shows")
             KeyboardBrightness._readError = "Could not read keyboard lighting. Check UPower."
+            const failedLight = home._openerOf("brightness")
+            const stands = home._displayShown && failedLight.opens && !failedLight.interactive
+            home._togglePicker("brightness")
             const keyboardHint = root._findTrayNode(home, item => item.text === KeyboardBrightness._readError
                 && item.textColor !== undefined)
-            root._check(displayHidden && !KeyboardBrightness.ready && home._displayShown
-                    && keyboardHint !== null && keyboardHint.visible,
-                "a keyboard light that cannot be read keeps Home's display group and shows its error there")
+            root._check(displayHidden && !KeyboardBrightness.ready && stands && keyboardHint !== null,
+                "a keyboard light that cannot be read keeps Home's light bar, and its list says why")
+            home._closePicker()
             KeyboardBrightness._readError = keyboardErrorWas
             ShellSettings.ddcBrightnessEnabled = externalEnabledWas
             SystemTools._tools = toolsWas
@@ -2701,7 +2736,7 @@ LogicProbe {
             Vpn._listError = ""
             Vpn._actionError = ""
             home._wiredShown = true
-            const links = () => home._slots.map(slot => slot.row.title).filter(title => ["Ethernet", "Wi-Fi", "VPN", "Bluetooth"].includes(title)).join()
+            const links = () => home._tiles.map(tile => tile.title).filter(title => ["Ethernet", "Wi-Fi", "VPN", "Bluetooth"].includes(title)).join()
             const wiredOnlyShown = links().startsWith("Ethernet") && !links().includes("Wi-Fi") && !links().includes("Bluetooth")
             home._wiredShown = false
             const emptyHidden = links() === (Network.hasVpn ? "VPN" : "")
@@ -2711,7 +2746,7 @@ LogicProbe {
             Vpn._listError = vpnWas.list
             Vpn._actionError = vpnWas.action
             root._check(wiredOnlyShown && emptyHidden && savedShown,
-                "Home shows a link's row for Ethernet alone, and none when there are no links, radios or VPNs")
+                "Home shows a link's tile for Ethernet alone, and none when there are no links, radios or VPNs")
             home._btServiceOff = Qt.binding(() => Bluetooth.serviceOff)
             home._wifiAvailable = true
             home._togglePicker("wifi")

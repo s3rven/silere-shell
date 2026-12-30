@@ -1,48 +1,40 @@
 import QtQuick
-import "../../config"
 import "../../services"
 import "controls"
 
-// the backlight's level on Home. What its chevron holds opens where the page shows every other list; without a
-// backlight the external displays and the keyboard light stand here instead
-SettingsCard {
+// the light people look at, as a tall bar on Home: the backlight, without one the first external display, and without
+// that the keyboard's. The others are in the list behind its arrow, with whatever went wrong
+LevelBar {
     id: root
 
-    property bool expanded: false
-    // under a volume that has a chevron, a chevron's room here too: two stacked bars are one length
-    property alias reserveExpandSlot: _level.reserveExpandSlot
-    // room to spare: a level is what people reach for most
-    property real levelHeight: Metrics.rowHeightFor(56)
-    // an error counts too: behind the chevron is the one place that says it
-    readonly property bool brightnessOpenable: Brightness.devices.length > 1 || DisplayBrightness.besideBacklight(Brightness.deviceName).length > 0
-        || KeyboardBrightness.ready || KeyboardBrightness.lastError.length > 0
-        || ShellSettings.ddcBrightnessEnabled && DisplayBrightness.lastError.length > 0
-    signal expandToggled()
+    readonly property bool _backlight: Brightness.controllable
+    readonly property var _displays: root._backlight ? DisplayBrightness.besideBacklight(Brightness.deviceName) : DisplayBrightness.controllableDisplays
+    readonly property var _display: root._backlight ? null : root._displays[0] ?? null
+    readonly property string _displayKey: root._display ? root._display.key : ""
+    readonly property bool _keyboard: !root._backlight && !root._display && KeyboardBrightness.ready
+    readonly property int _levels: Math.max(1, KeyboardBrightness.maximum)
+    readonly property string _error: (root._backlight ? Brightness.lastError : "") || KeyboardBrightness.lastError
+        || (ShellSettings.ddcBrightnessEnabled ? DisplayBrightness.lastError : "")
+    // a light or display that stopped answering keeps its place, or its error has nowhere to show
+    readonly property bool wanted: root.interactive || root._error.length > 0
 
-    function restorePickerFocus(picker: Item): void { _level.restorePickerFocus(picker) }
-
-    QuickSlider {
-        id: _level
-        visible: Brightness.controllable
-        height: root.levelHeight
-        glyph: Brightness.icon
-        accessibleName: "Brightness"
-        wheelKey: "brightness"
-        interactionKey: Brightness.deviceName
-        value: Brightness.pendingPercent / 100
-        valueText: Brightness.pendingPercent + "%"
-        opensBeside: true
-        expandable: root.brightnessOpenable
-        expanded: root.expanded
-        onExpandToggled: root.expandToggled()
-        onMoved: value => Brightness.setPercent(Math.round(value * 100))
-        RowMark { row: _level; active: _level.expanded }
+    upright: true
+    interactive: root._backlight || root._display !== null || root._keyboard
+    opens: Brightness.devices.length > 1 || root._error.length > 0
+        || (root._backlight ? 1 : 0) + root._displays.length + (KeyboardBrightness.ready ? 1 : 0) > 1
+    glyph: root._error.length > 0 ? "󰀦" : root._keyboard ? "󰌌" : Brightness.iconFor(root.value)
+    accessibleName: root._display ? root._display.label + " brightness" : root._keyboard ? "Keyboard light" : "Brightness"
+    wheelKey: "home:brightness:" + root.interactionKey
+    interactionKey: root._backlight ? Brightness.deviceName : root._keyboard ? KeyboardBrightness.key : root._displayKey
+    step: root._keyboard ? 1 / root._levels : 0.05
+    // a monitor takes its time over each write
+    commitOnRelease: root._display !== null
+    value: root._backlight ? Brightness.pendingPercent / 100 : root._display ? DisplayBrightness.levelFor(root._displayKey) / 100
+        : root._keyboard ? KeyboardBrightness.currentLevel / root._levels : 0
+    valueText: !root.interactive ? "" : root._keyboard && root.shownValue <= 0 ? "Off" : Math.round(root.shownValue * 100) + "%"
+    onChanged: value => {
+        if (root._backlight) Brightness.setPercent(Math.round(value * 100))
+        else if (root._display) DisplayBrightness.setPercent(root._displayKey, Math.max(1, Math.round(value * 100)))
+        else KeyboardBrightness.setLevel(Math.round(value * root._levels))
     }
-    HintText {
-        wells: true
-        visible: Brightness.controllable && Brightness.lastError.length > 0
-        text: Brightness.lastError
-        textColor: Theme.withAlpha(Theme.error, 0.90)
-    }
-    LightRows { expanded: !Brightness.controllable }
 }

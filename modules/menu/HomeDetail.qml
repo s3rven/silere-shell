@@ -15,8 +15,6 @@ SettingsCard {
     property string heading: ""
     property string note: ""
     property Component content: null
-    // what the card would take to show its list whole
-    readonly property real wanted: _strip.height + (_content.item ? _content.height + 4 : 0)
     signal back()
 
     enabled: root.which.length > 0

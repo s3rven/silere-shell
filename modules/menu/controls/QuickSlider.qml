@@ -19,7 +19,6 @@ MenuRow {
     property bool   muted: false
     property bool   expandable: false
     property bool   expanded:   false
-    property bool   opensBeside: false
     property bool   adjustable: true
     // hold the chevron gutter open on a non-expandable row so stacked sliders keep one track length
     property bool   reserveExpandSlot: false
@@ -99,7 +98,7 @@ MenuRow {
             text: "󰅀"
             color: root.expanded ? Theme.accentInk : Theme.withAlpha(Theme.subtext, 0.85)
             font.pixelSize: Settings.fontSize
-            rotation: root.opensBeside ? -90 : root.expanded ? 180 : 0
+            rotation: root.expanded ? 180 : 0
             transformOrigin: Item.Center
             MotionBehavior on rotation {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
             ColorFade on color {}

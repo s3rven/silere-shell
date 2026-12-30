@@ -113,7 +113,7 @@ other keybind can run `silere menu`.
 | Tab, Shift+Tab | Move between controls |
 | Enter, Space | Activate |
 | Up, Down | Go to the next row in the same column |
-| Left, Right | Move along a row; on a slider they change it, and Up, Down or Tab leave it |
+| Left, Right | Move along a row; on a slider they change it, and Up, Down or Tab leave it. Home's two tall bars take Up and Down instead |
 | Home, End, Page Up, Page Down | Jump further in sliders, open choice lists and notification history; in the calendar, turn the month or return to today, and the arrows walk its days |
 | Right, Left on the menu's side rail | Right moves into the page, or into Settings' section list or history's app list; Left from those lists returns to the rail |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next or previous menu page |
@@ -180,10 +180,13 @@ Element and Discord do, still plays it: turn that off in the app.
 
 ## Home
 
-The time, what is left of today in your calendar and the weather are on top, then volume and brightness, the switches in two
-columns, the screenshot buttons and the system readings, and at the foot whatever is playing. A row's name or its arrow opens
-what is behind it in the other column: networks, devices, outputs and app volumes, timers, the busiest processes, the
-battery's day. Only the switch turns something on or off. The back button, the same arrow or Escape closes a list. A narrow
+The time, what is left of today in your calendar and the weather are on top. Under them is a tile for each switch, with the
+screenshot buttons below, and beside the tiles are two tall bars for volume and brightness over the system readings.
+Whatever plays is at the foot.
+
+Click a tile to turn it on or off; it is filled while it is on. The arrow at its end opens what is behind it in the tiles'
+place: networks, devices, timers. On the volume bar the speaker mutes and the arrow opens outputs and app volumes. A reading
+opens the busiest processes, your disks or the battery's day. The back button or Escape brings the tiles back. A narrow
 screen shows one column, without the screenshot buttons.
 
 Click Disk in Home or the system dropdown to see usage and free space for mounted local filesystems. The list
@@ -203,7 +206,7 @@ where needed, and Eject once it is mounted.
 | Bluetooth device | Click to pair or connect; click a connected one twice to disconnect |
 | Paired Bluetooth device | Right-click, middle-click or press Delete twice to forget |
 | Wi-Fi or Bluetooth in Quick actions | Click the name for the same list in place, the switch to turn it on or off |
-| Active VPN | Click its address to copy it |
+| Active VPN | Open VPN in Home, or the network widget's dropdown, and click the address to copy it |
 | IP address, in the network widget's dropdown | This computer's address on the network in use, with the interface's name; click to copy it |
 
 A confirmation expires after three seconds. Disconnect a network or device before you forget it. Expand VPN to
@@ -221,12 +224,12 @@ stays on another output send one too, with a button that switches to them.
 | Volume | Expand it for Output, Input and per-app volume. With two or more outputs, the arrow beside an app's slider sends that app to another one (needs `pw-metadata`, part of PipeWire). A Bluetooth headset gets Listening and Calls modes (needs `wpctl` and `pw-dump`). |
 | Test microphone | Under Volume › Input, start the level meter and speak into the selected microphone. It stops when you leave Input, mute the microphone, or select a different one. |
 | Brightness | Expand it to pick one of several backlights, or set Brightness display under Settings › Devices. |
-| External monitors | Turn on External brightness under Settings › Devices; it needs `ddcutil` and DDC/CI switched on in the monitor's menu. The bar's brightness widget then steps every enabled display from its own level, and Home has a slider for each. |
+| External monitors | Turn on External brightness under Settings › Devices; it needs `ddcutil` and DDC/CI switched on in the monitor's menu. The bar's brightness widget then steps every enabled display from its own level, and Home has a slider for each behind the arrow on its brightness bar. |
 | Keyboard light | Appears when UPower exposes one. |
 | CPU, memory and disk | The CPU row names the busiest process while the CPU is busy. Click CPU or memory to list what uses the most, refreshed every two seconds, with your system monitor a row below; click disk to list your filesystems. Click a process for End, which asks every process under that name to quit; one still listed after that offers Force quit. The list keeps its order while a row is open. Silere and the compositor have no End. |
 | Battery | Click it for the last 24 hours of charge (plugged-in time shaded, from UPower's history; needs `busctl`), health, stored energy and power draw, per battery or UPS. In the bar's battery dropdown, on battery, Busiest app names what keeps the processor busy; click it for the list, where a click on a program offers End. |
 | Charge limit | In the battery details when UPower supports it; Charge to full once, offered while plugged in, turns it off until you unplug. Needs `busctl`; Lenovo's conservation mode needs UPower 1.90.10 or newer. |
-| Keep Awake | Click Keep Awake in Quick actions to hold the screen awake for one or two hours. The switch turns the hold on or off. In Home the row also names an app that keeps the computer awake by itself, such as a video player (windows on Hyprland, and any program that asks logind). |
+| Keep Awake | Click Keep Awake in Quick actions to hold the screen awake for one or two hours. The switch turns the hold on or off. In Home the tile also names an app that keeps the computer awake by itself, such as a video player (windows on Hyprland, and any program that asks logind). |
 
 None of these ask for administrator rights.
 

@@ -108,7 +108,8 @@ wallpaper.
 ### Switch networks, sound and light
 
 Home keeps volume, brightness, Wi-Fi, Bluetooth, VPN, Night Light, Keep Awake, power mode, the player and system
-readings on one page. The arrow on a row opens its networks, devices, outputs, app volumes or busiest programs. A USB
+readings on one page. Click a tile to switch it; its arrow opens the networks, devices or timers behind it. The volume
+bar's arrow has your outputs and app volumes, and a reading opens your busiest programs. A USB
 drive you plug in gets a card with Open and Eject. Some controls need
 [a tool of their own](docs/install.md#optional-tools), such as `ddcutil` for an external monitor.
 
