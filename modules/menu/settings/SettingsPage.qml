@@ -604,9 +604,40 @@ PageShell {
 
                 // the bar shows no hints of its own, so what each widget's clicks do is listed here
                 SettingsCard {
+                    id: _clicks
                     title: "What clicks do"
+                    summary: _widgetsPage.wide ? ShellSettings.barWidgetMeta[_widgetList.pointedKey].label : ""
                     column: 1
-                    // beside the list there is room for all of it; under the list it waits for a click
+                    // beside the list: the widget pointed at, kept in view. Under it: all of them, behind a click
+                    transform: Translate {
+                        y: _widgetsPage.wide ? Math.min(root._pin, Math.max(0, _widgetsPage.height - _clicks.height)) : 0
+                    }
+                    Repeater {
+                        model: _widgetsPage.wide ? BarControls.parts(_widgetList.pointedKey) : []
+                        Item {
+                            id: _part
+                            required property var modelData
+                            width: parent ? parent.width : 0
+                            height: Metrics.snap4Up(Math.max(Metrics.rowHeightFor(36), _does.implicitHeight + 16))
+                            ShellText {
+                                x: 14
+                                anchors.top: _does.top
+                                text: _part.modelData.verb
+                                color: Theme.menuTextDetail
+                                font.pixelSize: Settings.fontLabel
+                            }
+                            ShellText {
+                                id: _does
+                                x: 116
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - x - 14
+                                text: _part.modelData.does
+                                wrapMode: Text.WordWrap
+                                color: Theme.withAlpha(Theme.text, 0.88)
+                                font.pixelSize: Settings.fontLabel
+                            }
+                        }
+                    }
                     ControlRow {
                         id: _controlsRow
                         visible: !_widgetsPage.wide
@@ -621,7 +652,7 @@ PageShell {
                     }
                     CollapsibleSection {
                         id: _controlsFold
-                        expanded: _widgetsPage.wide || _controlsRow.open
+                        expanded: !_widgetsPage.wide && _controlsRow.open
                         Repeater {
                             model: _controlsFold.expanded || _controlsFold.layoutPresent ? BarControls.shown() : []
                             ControlRow {

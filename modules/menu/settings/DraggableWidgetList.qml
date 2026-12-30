@@ -10,6 +10,9 @@ import "../controls"
 Item {
     id: root
 
+    // the last row the pointer or the keyboard was on
+    property string pointedKey: "workspaces"
+
     // the page's scroll container, so a drag can reach lanes past the viewport edge
     property Flickable scroller: null
     property var trayItems: SystemTray.items.values
@@ -555,6 +558,8 @@ Item {
             readonly property bool unfolded: root._panelKey === key
             readonly property real panelHeight: _panelLoader.item ? _panelLoader.item.implicitHeight + root._panelPadBottom : 0
             readonly property Item toggleControl: _toggleTarget
+            readonly property bool pointed: _rowHover.hovered || _chevron.activeFocus || _dragGrip.activeFocus || _toggleTarget.activeFocus
+            onPointedChanged: if (_row.pointed) root.pointedKey = _row.key
             function tabStops(): var {
                 const stops = [_chevron, _dragGrip, _toggleTarget]
                 const panel = _panelLoader.item

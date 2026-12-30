@@ -29,6 +29,13 @@ function lines(row) {
     return parts.join("\n")
 }
 
+// the same as pairs, for the one widget pointed at
+function parts(key) {
+    var row = rows.find(function (row) { return row[0] === key })
+    return !row ? [] : verbs.map(function (verb, i) { return { verb: verb, does: row[i + 1] } })
+        .filter(function (part) { return part.does.length > 0 })
+}
+
 function shown() {
     return rows.filter(function (row) { return lines(row).length > 0 })
 }

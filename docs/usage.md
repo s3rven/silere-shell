@@ -42,7 +42,7 @@ other keybind can run `silere menu`.
 | Tray | The app's menu or window | Its menu, with Hide from bar | The app's secondary action | Passed to the app | App name, unless widgets are compact |
 
 - Settings › Widgets picks the widgets and their order; click a widget's row for its options. What
-  clicks do, at the foot of that page, has this table's first four columns. The
+  clicks do, beside the list or at the foot of that page on a narrow screen, has this table's first four columns. The
   window title, Bluetooth, keyboard layout and package update widgets start off. The microphone appears while an app is listening. On a laptop the battery hides while
   plugged in (Hide while plugged in, under its row); on a desktop it shows only while a wireless mouse or keyboard
   runs low, and names it.
