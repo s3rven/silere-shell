@@ -290,7 +290,7 @@ SliderCore {
         x: _glyphSlot.x
         y: _glyphSlot.y + _glyphSlot.height
         width: _glyphSlot.width
-        height: root.height - y
+        height: Math.max(0, root.height - y)
 
         HoverHandler { id: _openHover; enabled: root.enabled && root.opens }
         Accessible.role: Accessible.Button
