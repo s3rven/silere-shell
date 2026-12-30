@@ -340,6 +340,7 @@ FittedPopupWindow {
                         : DisplayBrightness.controllableDisplays.map(d => ({ key: d.key, label: d.label }))
                     SliderRow {
                         required property var modelData
+                        fullWidth: true
                         glyph: "󰍹"
                         label: modelData.label + " brightness"
                         min: 1; max: 100; step: 1
@@ -355,6 +356,7 @@ FittedPopupWindow {
                     text: DisplayBrightness.lastError
                 }
                 SliderRow {
+                    fullWidth: true
                     visible: KeyboardBrightness.ready
                     glyph: "󰌌"
                     label: "Keyboard light"

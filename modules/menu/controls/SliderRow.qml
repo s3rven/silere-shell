@@ -21,6 +21,8 @@ MenuRow {
     property real   step:         root._schema && root._schema.t === "int" ? 1 : 0.05
     property bool   commitOnRelease: false
     property string interactionKey: ""
+    // a level people reach for, such as a display's brightness, keeps the whole width for its track
+    property bool   fullWidth: false
     readonly property real shownValue: _track.shownValue
     property color  glyphColor:   Theme.withAlpha(Theme.subtext, 0.85)
 
@@ -37,9 +39,17 @@ MenuRow {
         }
     }
 
+    // on the label's own line, so a slider keeps the rhythm of the rows around it; a label that needs the room
+    // sends the track below, as a row of choices does
+    readonly property real _labelNeed: _label.x + Math.ceil(_labelWidth.advanceWidth) + 2
+    readonly property real _inlineRoom: root.width - 14 - root._labelNeed - 16 - 10 - _valueText.width - 12
+    readonly property bool _stacked: root.fullWidth || (root.width > 0 && root._inlineRoom < 120)
+    readonly property int _inlineTrackW: Metrics.snap4Down(Math.min(168, Math.max(120, root._inlineRoom)))
+
     // 4px multiple so row.y inside SettingsCard lands on whole physical px and every divider renders one thickness
-    height: Metrics.snap4Up(Math.max(Metrics.rowHeightFor(56),
-        _head.y + _head.height + 4 + _track.height + 4))
+    height: root._stacked
+        ? Metrics.snap4Up(Math.max(Metrics.rowHeightFor(56), 8 + _head.height + 4 + _track.height + 4))
+        : Math.max(Metrics.rowHeightFor(44), Metrics.snap4Up(_head.height + 12))
     opacity: root.enabled || MenuState.powerShown ? 1.0 : Theme.disabledOpacity
     MotionBehavior on opacity {
         NumberAnimation { duration: Motion.medium }
@@ -49,12 +59,9 @@ MenuRow {
 
     Item {
         id: _head
-        anchors.left:       parent.left
-        anchors.leftMargin: 14
-        anchors.right:      _valueText.left
-        anchors.rightMargin: 10
-        anchors.top:        parent.top
-        anchors.topMargin:  8
+        x: 14
+        y: root._stacked ? 8 : Math.round((root.height - height) / 2)
+        width: Math.max(1, (root._stacked ? _valueText.x - 10 : _track.x - 16) - x)
         height: Math.max(20, _glyph.implicitHeight, _label.implicitHeight, _valueText.implicitHeight)
         clip: true
 
@@ -81,6 +88,12 @@ MenuRow {
     }
 
     TextMetrics {
+        id: _labelWidth
+        font.family: Settings.font
+        font.pixelSize: Settings.fontSize
+        text: root.label
+    }
+    TextMetrics {
         id: _vm
         font.family: Settings.font
         font.pixelSize: Settings.fontLabel
@@ -103,13 +116,10 @@ MenuRow {
 
     SliderTrack {
         id: _track
-        anchors.left:         parent.left
-        anchors.right:        parent.right
-        // spans the glyph column too, so both ends sit the same distance from the card edge
-        anchors.leftMargin:   _head.x
-        anchors.rightMargin:  12
-        anchors.bottom:       parent.bottom
-        anchors.bottomMargin: 4
+        // below its label the track spans the glyph column too, so both ends sit the same distance from the card edge
+        x: root._stacked ? _head.x : _valueText.x - 10 - width
+        y: root._stacked ? root.height - 4 - height : Math.round((root.height - height) / 2)
+        width: root._stacked ? Math.max(1, root.width - 26) : root._inlineTrackW
         height: 20
         hitPad: 8
 

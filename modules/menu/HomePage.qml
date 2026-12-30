@@ -232,6 +232,7 @@ PageShell {
                     textColor: Theme.withAlpha(Theme.error, 0.90)
                 }
                 SliderRow {
+                    fullWidth: true
                     visible: KeyboardBrightness.ready
                     glyph: "󰌌"
                     label: "Keyboard light"
@@ -253,6 +254,7 @@ PageShell {
                         : DisplayBrightness.controllableDisplays.map(d => ({ key: d.key, label: d.label }))
                     SliderRow {
                         required property var modelData
+                        fullWidth: true
                         glyph: "󰍹"
                         label: modelData.label + " brightness"
                         min: 1; max: 100; step: 1
