@@ -28,6 +28,7 @@ settings file carries its own `__version` and migrates separately.
 - The on-screen display for volume and brightness is such a bar too, with its name and number in it, instead of a thin line.
 - Now Playing has Home's large play button. Home's tiles, the screenshot buttons and the player's buttons give a little under a
   press and spring back.
+- Everything in Settings that does something, such as Save, Reload, Repair or Copy, is now a button at the end of its row.
 - Sliders glide to where you click, follow the pointer exactly while you drag and give a little when pulled past an end.
   Switches can be dragged and stretch as they flip.
 - Click the memory ring of the system monitor for what uses the most memory, and right-click any workspace for Quick

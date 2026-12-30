@@ -33,6 +33,7 @@ MenuRow {
     property bool   expandable:   false
     property bool   expanded:     false
     property bool   passive:      false
+    // the value says what a click does, and stands in a button
     property bool   valueIsAction: false
     property int    badgeCount:   0
 
@@ -94,7 +95,7 @@ MenuRow {
     // beside a square the words need less air of their own: one line or two, the row is one height
     height: root.tile ? parent.tileHeight : !root.compact
         ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + (root.wells ? 16 : 24)))
-        : Math.max(Metrics.rowHeightFor(root.wells ? 40 : 44), Metrics.snap4Up(_textCol.implicitHeight + 16)))
+        : Math.max(Metrics.rowHeightFor(root.wells ? 40 : 44), Metrics.snap4Up(_textCol.implicitHeight + 16))
 
     // visibility gates input, but should not change the resting appearance. A row that says why it cannot be used (the
     // hardware switch) stays readable, as Quick Actions and Settings keep theirs; only its switch dims
@@ -301,7 +302,7 @@ MenuRow {
         height: root.height
         readonly property real _chevronW: root.tile ? Math.max(_chevron.width, 8) : !_chevron.visible ? 0 : root._chevronLast ? 16 : _chevron.width + 8
         // the label's own layout, not TextMetrics: distance-field text measures wider than hinted metrics
-        readonly property real _valNatural: Math.ceil(_valText.implicitWidth)
+        readonly property real _valNatural: root.valueIsAction ? _action.natural : Math.ceil(_valText.implicitWidth)
         // the title names the setting and the value only qualifies it, so a long value
         // gives way first: 42 of label inset + 22 of margins + the same 96 label floor
         // SelectRow reserves. Uncapped, the value took its full width and elided the title
@@ -336,7 +337,7 @@ MenuRow {
 
         ShellText {
             id: _valText
-            visible: !root.tile && !root.showSwitch && root.valueText.length > 0
+            visible: !root.tile && !root.showSwitch && !root.valueIsAction && root.valueText.length > 0
             anchors.right:          parent.right
             anchors.rightMargin:    _rightSlot._chevronW
             anchors.verticalCenter: parent.verticalCenter
@@ -344,12 +345,25 @@ MenuRow {
             horizontalAlignment: Text.AlignRight
             elide:          Text.ElideRight
             text:           root.valueText
-            color:          (root.active || (root.valueIsAction && root._canTap))
+            color:          root.active
                                 ? Theme.mix(root._ink, Theme.text, 0.18)
                                 : Theme.withAlpha(Theme.text, root.valueLeads ? 0.92 : 0.60)
             font.pixelSize: root.valueLeads ? Settings.fontSize + 8 : Settings.fontAmpleControl
             font.weight:    root.valueLeads ? Font.DemiBold : Font.Medium
             ColorFade on color {}
+        }
+
+        ActionChip {
+            id: _action
+            visible: !root.tile && !root.showSwitch && root.valueIsAction && root.valueText.length > 0
+            anchors.right: parent.right
+            anchors.rightMargin: _rightSlot._chevronW
+            anchors.verticalCenter: parent.verticalCenter
+            width: _rightSlot._ctrlW
+            label: root.valueText
+            accentColor: root.accentColor
+            hovered: _hover.hovered && root._canTap
+            pressed: _tap.pressed
         }
 
         // MouseArea (not TapHandler) so it doesn't fire the row body tap too

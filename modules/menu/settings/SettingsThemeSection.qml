@@ -384,8 +384,8 @@ CardColumns {
         InlineOptionRow {
             visible: root._usesPalette && MatugenTheme.palettePath.length > 0 && root._paletteStatus.length > 0
             flush: true
-            glyph: "󰑓"
             label: "Reload palette"
+            action: "Reload"
             status: root._paletteStatus
             warning: MatugenTheme.loadState === "invalid" || MatugenTheme.loadState === "unreadable"
             onTriggered: MatugenTheme.reload()

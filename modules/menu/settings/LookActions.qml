@@ -40,10 +40,10 @@ Column {
         id: _saveRow
         visible: root.savedName.length === 0
         flush: true
-        glyph: "󰐕"
         label: "Save this look"
+        action: root._naming ? "Cancel" : "Save"
         description: "Keeps the colors and shape you have now under a name"
-        status: Looks.full ? "Full, remove one first" : root._naming ? "Name it" : ""
+        status: Looks.full ? "Full, remove one first" : ""
         interactive: !Looks.full
         highlighted: root._naming
         onTriggered: {
@@ -57,8 +57,8 @@ Column {
         readonly property bool _armed: _arm.key === root.savedName && root.savedName.length > 0
         visible: root.savedName.length > 0
         flush: true
-        glyph: "󰆴"
         label: "Remove " + root.savedName
+        action: "Remove"
         status: _armed ? "Press again" : ""
         warning: _armed
         onTriggered: if (_arm.press(root.savedName)) Looks.remove(root.savedName)

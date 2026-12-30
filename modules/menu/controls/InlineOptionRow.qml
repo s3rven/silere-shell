@@ -26,8 +26,10 @@ Item {
     property real topRadius: 0
     property real bottomRadius: 0
     property real cardInset: 1
-    // an action among settings: its words start where theirs do, and its icon ends the row, where their controls sit
+    // an action among settings: its words start where theirs do, and what it does ends the row in a button, where their
+    // controls sit
     property bool flush: false
+    property string action: ""
     property string labelFontFamily: Settings.font
     property Component preview: null
     property var previewValue
@@ -142,10 +144,9 @@ Item {
 
     RowGlyph {
         id: _glyph
-        // the ink ends where the other rows' controls do, not the slot it is centred in
-        x: root.flush ? parent.width - root._trail - width + 3 : root._pad
+        x: root._pad
         anchors.verticalCenter: parent.verticalCenter
-        visible: root.preview === null
+        visible: root.preview === null && !root.flush
         text: root.glyph
         color: root._attentive ? root._attention
             : root.selected || root.highlighted ? root._ink
@@ -216,10 +217,22 @@ Item {
         ColorFade on color { gate: root.motionReady }
     }
 
+    ActionChip {
+        id: _action
+        visible: root.action.length > 0
+        anchors.right: parent.right
+        anchors.rightMargin: root._trail
+        anchors.verticalCenter: parent.verticalCenter
+        label: root.action
+        accentColor: root._attentive ? root._attention : root.accentColor
+        hovered: root._hot
+        pressed: _tap.pressed
+    }
+
     ShellText {
         id: _check
-        anchors.right: root.flush ? _glyph.left : parent.right
-        anchors.rightMargin: root.flush ? 8 : root._trail
+        anchors.right: root.action.length > 0 ? _action.left : parent.right
+        anchors.rightMargin: root.action.length > 0 ? 12 : root._trail
         anchors.verticalCenter: parent.verticalCenter
         width: root.selected ? Metrics.glyphSlotWidth : 0
         horizontalAlignment: Text.AlignHCenter

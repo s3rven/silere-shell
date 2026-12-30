@@ -327,7 +327,8 @@ CardColumns {
                 ? ShellSettings.modifiedTotal + (ShellSettings.modifiedTotal === 1
                     ? " setting will be reset" : " settings will be reset")
                 : "No changed settings to restore"
-            valueText: root._armed ? "Press again" : ""
+            valueText: root._armed ? "Press again" : "Restore"
+            valueIsAction: true
             accentColor: root._armed ? Theme.error : Theme.accent
             statusColor: root._armed ? Theme.error : "transparent"
             active: root._armed
@@ -355,6 +356,8 @@ CardColumns {
                 glyph: "󰕌"
                 title: "Undo restore"
                 status: "Puts back the settings you had"
+                valueText: "Undo"
+                valueIsAction: true
                 onActivated: ShellSettings.undoReset()
             }
         }

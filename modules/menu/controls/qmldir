@@ -1,4 +1,5 @@
 # containers and layout
+ActionChip         1.0 ActionChip.qml
 BluetoothList      1.0 BluetoothList.qml
 CaptureStrip       1.0 CaptureStrip.qml
 CollapsibleSection 1.0 CollapsibleSection.qml
