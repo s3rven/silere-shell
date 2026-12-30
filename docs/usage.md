@@ -9,7 +9,7 @@
 | Menu | Click the active workspace |
 | Quick actions | Right-click the workspaces |
 | Lock, sleep and power off | The power button in the menu, or `silere menu power` on a key |
-| Settings | Open the menu and choose Settings |
+| Settings | Open the menu and choose Settings, or `silere menu settings` on a key |
 | The bar's own settings | Right-click an empty part of the bar |
 | Notification history | Right-click the clock, or open the menu and choose Notifications |
 | Calendar | Click the clock |
@@ -41,9 +41,9 @@ other keybind can run `silere menu`.
 | Shell update | Settings › Overview | | | | |
 | Tray | The app's menu or window | Its menu, with Hide from bar | The app's secondary action | Passed to the app | App name, unless widgets are compact |
 
-- Settings › Widgets picks the widgets and their order; click a widget's row for its options. What
-  clicks do, beside the list or at the foot of that page on a narrow screen, has this table's first four columns. The
-  window title, Bluetooth, keyboard layout and package update widgets start off. The microphone appears while an app is listening. On a laptop the battery hides while
+- Settings › Widgets picks the widgets and their order; click a widget's row for its options. What clicks do, at the
+  foot of that page, has this table's first four columns. The window title, Bluetooth, keyboard layout and package
+  update widgets start off. The microphone appears while an app is listening. On a laptop the battery hides while
   plugged in (Hide while plugged in, under its row); on a desktop it shows only while a wireless mouse or keyboard
   runs low, and names it.
 - When only Flatpaks are pending, Update runs Flatpak.
@@ -51,7 +51,7 @@ other keybind can run `silere menu`.
 - With Collapse tray on (the System tray row in Settings › Widgets), the tray is an arrow until you rest the pointer on it; its icons
   stay out while the pointer is on that part of the bar or one of their menus is open. Pin to bar, in an app's tray
   menu, keeps that app's icon beside the arrow.
-- Hover a widget for the detail in the table's last column. With Reveal values on hover (Settings › Bar,
+- Hover a widget for the detail in the table's last column. With Show values only on hover (Settings › Bar,
   on by default), plain readings such as the volume and battery percentages also wait for the pointer; turn it
   off to show them all the time, and the clock's date, the tray's app names and the workspace numbers no longer
   peek out on hover. A battery that runs low, or a Bluetooth device at 20% or less, always shows its number, and a
@@ -84,8 +84,8 @@ other keybind can run `silere menu`.
     a permission prompt.
 - `silere toggle bar`, on a key from Settings › Keybinds, hides the bar on every screen until you press it again or
   Silere restarts. Volume changes and notifications still show.
-- A crowded bar shortens window and media titles first. Compact widgets and Auto tighten under
-  Settings › Bar set the density.
+- A crowded bar shortens window and media titles first. Compact widgets and Compact when full, under
+  Settings › Bar, set the density.
 - Auto-hide, under Settings › Bar, slides the bar away and gives windows its room. Rest the pointer on the screen edge
   it came from, or tap there, to bring it back; it stays while the pointer is on it or something it opened is on screen,
   and while the workspace has no windows. It comes out by itself for a moment when a window wants you, an app starts
@@ -102,9 +102,8 @@ other keybind can run `silere menu`.
   title is its app's icon. Short readings appear under their icons, without a percent sign. Hover over a widget for the
   rest, on a card beside the bar: what plays, the window's title, the output's name, a tray icon's app, or the date with
   whatever the clock's one mark leaves out. The widget groups are Top, Center and Bottom, and popups open beside the
-  bar. Thickness sets how wide it is. Length sets how much of the screen's height a floating bar covers. Reactive glow
-  and the Underline visualizer follow the edge facing your windows, and the Media and Center visualizers run down the
-  bar's middle. Dividers lie across the bar between its groups.
+  bar. Thickness sets how wide it is. Length sets how much of the screen's height a floating bar covers.
+  Dividers lie across the bar between its groups.
 
 ## Keyboard
 
@@ -115,7 +114,7 @@ other keybind can run `silere menu`.
 | Up, Down | Go to the next row in the same column |
 | Left, Right | Move along a row; on a slider they change it, and Up, Down or Tab leave it. Home's two tall bars take Up and Down instead |
 | Home, End, Page Up, Page Down | Jump further in sliders, open choice lists and notification history; in the calendar, turn the month or return to today, and the arrows walk its days |
-| Right, Left on the menu's side rail | Right moves into the page, or into Settings' section list or history's app list; Left from those lists returns to the rail |
+| Right, Left on a list at the side | Right moves from the menu's rail, or from Settings' page list, into the page. In notification history it goes to the app list first, and Left from there returns to the rail |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next or previous menu page |
 | Ctrl+F | Search notification history or Settings |
 | Escape, or the mouse back button | Step back out of a picker or search, then close |
@@ -167,7 +166,7 @@ oldest one first.
 |---|---|
 | Hold back one app | Popups › Muted on its history page. Its popups go straight to history. Undo it there or under App rules in Settings › Notifications. |
 | Let one app through | Popups › Always on its history page. Its popups show through Do Not Disturb, quiet hours, fullscreen windows and calls, but never on a shared screen or in Presentation Mode. |
-| Hold back everything | Do Not Disturb in Home or Quick actions, or `silere toggle dnd`. It can end after an hour or when quiet hours end, and Quiet hours in Settings › Notifications sets a time for every day. Let critical through decides whether critical ones still show. The answer to something you just did, such as a saved screenshot, still shows. |
+| Hold back everything | Do Not Disturb in Home or Quick actions, or `silere toggle dnd`. It can end after an hour, after two (in Home) or when quiet hours end, and Quiet hours in Settings › Notifications sets a time for every day. Let critical through decides whether critical ones still show. The answer to something you just did, such as a saved screenshot, still shows. |
 | Let popups through during this quiet period | Pause quiet hours, in Quick actions, Do Not Disturb's options in Home, or the band at the top of notification history. The pause ends with the current quiet period; Resume quiet hours ends it early. |
 | Dismiss the popups at once | Dismiss all, shown with two or more popups, or `silere dismiss all`. History keeps them. |
 | Hide content while presenting | Presentation Mode, in Quick actions or Do Not Disturb's options. It hides every notification's content, critical ones included, and keeps the screen awake until you turn it off. |
@@ -184,7 +183,7 @@ The time, what is left of today in your calendar and the weather are on top. Und
 system readings below, and beside the tiles are two tall bars for volume and brightness. Whatever plays is at the foot.
 
 Click a tile to turn it on or off; it is filled while it is on. The arrow at its end opens what is behind it in the tiles'
-place: networks, devices, timers. On the volume bar the speaker mutes and the arrow opens outputs and app volumes. A reading
+place: networks, devices, timers, with the tile's switch on top. On the volume bar the speaker mutes and the arrow opens outputs and app volumes. A reading
 opens the busiest processes, your disks or the battery's day. The back button or Escape brings the tiles back. A narrow
 screen shows one column. Screenshots, recording and the color picker are in Quick actions.
 
@@ -220,15 +219,15 @@ stays on another output send one too, with a button that switches to them.
 
 | Control | How it works |
 |---|---|
-| Volume | Expand it for Output, Input and per-app volume. With two or more outputs, the arrow beside an app's slider sends that app to another one (needs `pw-metadata`, part of PipeWire). A Bluetooth headset gets Listening and Calls modes (needs `wpctl` and `pw-dump`). |
+| Volume | Its arrow opens Output, Input and Apps, with a level for each app. With two or more outputs, the arrow beside an app's slider sends that app to another one (needs `pw-metadata`, part of PipeWire). A Bluetooth headset gets Listening and Calls modes (needs `wpctl` and `pw-dump`). |
 | Test microphone | Under Volume › Input, start the level meter and speak into the selected microphone. It stops when you leave Input, mute the microphone, or select a different one. |
-| Brightness | Expand it to pick one of several backlights, or set Brightness display under Settings › Devices. |
+| Brightness | Its arrow opens a level for each external monitor and the keyboard light. With several backlights, pick the one it moves there or with Brightness display under Settings › Devices. |
 | External monitors | Turn on External brightness under Settings › Devices; it needs `ddcutil` and DDC/CI switched on in the monitor's menu. The bar's brightness widget then steps every enabled display from its own level, and Home has a slider for each behind the arrow on its brightness bar. |
 | Keyboard light | Appears when UPower exposes one. |
 | CPU, memory and disk | The CPU row names the busiest process while the CPU is busy. Click CPU or memory to list what uses the most, refreshed every two seconds, with your system monitor a row below; click disk to list your filesystems. Click a process for End, which asks every process under that name to quit; one still listed after that offers Force quit. The list keeps its order while a row is open. Silere and the compositor have no End. |
 | Battery | Click it for the last 24 hours of charge (plugged-in time shaded, from UPower's history; needs `busctl`), health, stored energy and power draw, per battery or UPS. In the bar's battery dropdown, on battery, Busiest app names what keeps the processor busy; click it for the list, where a click on a program offers End. |
 | Charge limit | In the battery details when UPower supports it; Charge to full once, offered while plugged in, turns it off until you unplug. Needs `busctl`; Lenovo's conservation mode needs UPower 1.90.10 or newer. |
-| Keep Awake | Click Keep Awake in Quick actions to hold the screen awake for one or two hours. The switch turns the hold on or off. In Home the tile also names an app that keeps the computer awake by itself, such as a video player (windows on Hyprland, and any program that asks logind). |
+| Keep Awake | Its switch holds the screen awake until you turn it off. For a set time, click its name in Quick actions (one or two hours) or its arrow in Home (30 minutes to 4 hours). In Home the tile also names an app that keeps the computer awake by itself, such as a video player (windows on Hyprland, and any program that asks logind). |
 
 None of these ask for administrator rights.
 
@@ -288,8 +287,9 @@ it to retry.
 
 ## Settings
 
+Settings opens as a window of its own, with the page list on the left, and returns to the page and place you left.
 Most changes apply at once. Only values that differ from the defaults are saved, in
-`~/.config/silere-shell/settings.json`, and a dot beside a page marks one you changed. Edits to the file apply
+`~/.config/silere-shell/settings.json`, and `silere settings --changed` lists them. Edits to the file apply
 when you save it. A value Silere can't use, or a key it doesn't know, stays at its default and is named in
 `silere log`; Silere's next save drops it. A file you write from scratch needs `"__version": 10` in it, or Silere takes it
 for one from an old release and keeps that release's bar.
@@ -316,8 +316,7 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 
 Start typing, press Ctrl+F, or click the search field above the page list. It finds a setting by its name, an everyday word
 (`zoom`, `night light`) or its config key (`notifHistoryDays`), and copes with common typos. Every match is listed with
-the page it is on; Enter opens the top one and puts the keyboard on it. On a narrow display the page shows one column, and
-on the narrowest Sections and a search button in the header stand in for the page list.
+the page it is on and what it is set to; Enter opens the top one and puts the keyboard on it.
 
 ### Looks
 
@@ -333,10 +332,10 @@ terminal or a keybind.
 
 ### Colours
 
-Under Settings › Theme, the source is Neutral, a dark theme with an accent you pick, or Wallpaper,
+Under Settings › Theme, Color source is Neutral, a dark theme with an accent you pick, or Wallpaper,
 the palette Matugen writes from your wallpaper ([setup](install.md#matugen)). The first three dots of the
 accent row take the accent alone from that palette, and the last one mixes your own. `silere theme <image>` sets the
-neutral accent from a picture instead.
+neutral accent from a picture instead. Background sets how dark the bar and menus are: Black, Charcoal or Graphite.
 
 ### Displays
 
