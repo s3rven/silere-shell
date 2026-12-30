@@ -522,14 +522,13 @@ PanelWindow {
         // while the pointer rests on the stack, a new message in a thread gets its own card rather than taking the
         // place of the one about to be clicked
         Binding { target: Notifications; property: "stackHeld"; value: _stackHover.hovered }
+        // by y, not by an anchor for each edge: as the bar changed edge both held for a moment, which left the column, and
+        // the mask over it, the window's full height
+        // a multiple of 4, as StackLayout's gap: at 6 every card's top and bottom line blurred at 1.25
+        y: win._barBottom ? parent.height - height - 8 - win._shift : 8 + win._shift
         anchors {
-            top:    win._barBottom ? undefined : parent.top
-            bottom: win._barBottom ? parent.bottom : undefined
             right:  parent.right
             left:   parent.left
-            // a multiple of 4, as StackLayout's gap: at 6 every card's top and bottom line blurred at 1.25
-            topMargin:    win._barBottom ? 0 : 8 + win._shift
-            bottomMargin: win._barBottom ? 8 + win._shift : 0
             rightMargin: win._left ? 0 : win._outPad
             leftMargin:  win._left ? win._outPad : 0
         }
