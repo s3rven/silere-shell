@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Settings search shows what each setting is set to and keeps your words while you look at a result. Searching for sleep,
+  shut down or sound output takes you to where it is.
 - On Hyprland, a key can open the calendar or Quick Actions, switch Do Not Disturb or hide the bar at once, without
   starting a process. Settings › Keybinds offers the lines to paste.
 - Settings opens as its own large window in the middle of the screen, with larger text, one column and a sentence under
@@ -70,6 +72,10 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- In Settings, Do Not Disturb holds quiet hours, fullscreen, calls and screen sharing together, battery and heat warnings are
+  plain switches, Overview starts with what needs attention, and What clicks do lists only what works on your setup.
+- Clicking another bar widget moves the open dropdown there, and dropdowns no longer cover the widget you clicked.
+- The workspace marker stretches the way you switch, and the System list no longer reorders as it opens.
 - Notifications are larger and calmer: the app and the time on top, a bigger icon and buttons, and a fainter countdown
   line, so a critical one stands out.
 - The calendar, notification history, power list, Now Playing, tray menus and the updates list have larger text and rows.
@@ -136,6 +142,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- The power menu key works while Settings is open.
 - The Wi-Fi dropdown jumped in height while it opened.
 - On a bar on the right, opening Settings from Home cut off the left part of the menu.
 - Dismissing a notification leaves an open panel as it is. It closed both.
