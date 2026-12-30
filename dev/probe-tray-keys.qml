@@ -88,22 +88,26 @@ ShellRoot {
     }
 
     // Up and Down on a real page, from each of its controls: to the side they name, past no row of the column, and not past
-    // the row they came from on the way back: under a header two columns may start at two heights. A list's own rows and a
-    // widget's grip have keys of their own
+    // the row they came from on the way back: under a header two columns may start at two heights. A list's own rows, a
+    // widget's grip and a tall bar have keys of their own, and the way up from a bar's foot is over the bar, past
+    // whatever stands beside it
     function checkWalk(card, where: string): void {
         const stops = [], faults = []
         for (let it = card.nextItemInFocusChain(true); it && !stops.some(s => s.it === it) && stops.length < 200; it = it.nextItemInFocusChain(true)) {
             const box = it.mapToItem(null, 0, 0, it.width, it.height)
-            let held = false
-            for (let p = it.parent; p; p = p.parent) held = held || p.activeFocusOnTab
-            stops.push({ it: it, box: box, held: held, name: String(it.Accessible.name) })
+            let held = false, tall = false
+            for (let p = it.parent; p; p = p.parent) {
+                held = held || p.activeFocusOnTab
+                tall = tall || p.ownArrows === true
+            }
+            stops.push({ it: it, box: box, held: held, tall: tall, name: String(it.Accessible.name) })
         }
         const abreast = (a, b) => Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > 4
         const leads = (s, key) => stops.find(o => o.it === FocusWalk.next(s.it, key, s.box.left + Math.min(24, s.box.width / 2)))
         for (const from of stops) for (const [key, back, side] of [[Qt.Key_Down, Qt.Key_Up, 1], [Qt.Key_Up, Qt.Key_Down, -1]]) {
             const to = from.it.ownArrows ? undefined : leads(from, key)
             if (!to) continue
-            const past = stops.find(o => !o.held && !o.it.ownArrows && !abreast(o, from) && !abreast(o, to)
+            const past = from.tall && side < 0 ? undefined : stops.find(o => !o.held && !o.it.ownArrows && !abreast(o, from) && !abreast(o, to)
                 && (o.box.top - from.box.top) * side > 0 && (to.box.top - o.box.top) * side > 0
                 && Math.min(o.box.right, Math.max(from.box.right, to.box.right)) - Math.max(o.box.left, Math.min(from.box.left, to.box.left)) > 1)
             const home = leads(to, back)

@@ -8,6 +8,8 @@ Item {
     property Item control: parent
     property bool interactive: true
     property bool adjustable: false
+    // a slider that stands on its end moves with Up and Down, and Left and Right go on from it
+    property bool upright: false
     property bool listNavigation: false
     property bool customNavigation: false
     // while a list is taking typed text, Space is part of it rather than a press
@@ -15,6 +17,8 @@ Item {
     property bool ringShown: true
     property int _navigationToken: 0
     property real radius: Theme.radiusControl
+    // on a control filled with the accent its own ring would vanish
+    property color ringColor: Theme.accent
     property real ringY: 0
     property real ringHeight: height
     // a small button in a hit area as tall as its row, as a row's chevron, rings a circle this wide at its centre the
@@ -70,10 +74,11 @@ Item {
         if (!root.canInteract || !root.control.activeFocus
                 || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) return
         const key = event.key
-        if (root.adjustable && [Qt.Key_Left, Qt.Key_Right, Qt.Key_PageDown, Qt.Key_PageUp, Qt.Key_Home, Qt.Key_End].indexOf(key) >= 0) {
+        const less = root.upright ? Qt.Key_Down : Qt.Key_Left, more = root.upright ? Qt.Key_Up : Qt.Key_Right
+        if (root.adjustable && [less, more, Qt.Key_PageDown, Qt.Key_PageUp, Qt.Key_Home, Qt.Key_End].indexOf(key) >= 0) {
             event.accepted = true
             if (key === Qt.Key_Home || key === Qt.Key_End) root.bounded(key === Qt.Key_End)
-            else root.stepped(key === Qt.Key_Left || key === Qt.Key_PageDown ? -1 : 1,
+            else root.stepped(key === less || key === Qt.Key_PageDown ? -1 : 1,
                 key === Qt.Key_PageDown || key === Qt.Key_PageUp || (event.modifiers & Qt.ShiftModifier) ? 10 : 1)
         } else if (key === Qt.Key_Return || key === Qt.Key_Enter
                 || (key === Qt.Key_Space && !root.spaceIsText)) {
@@ -173,7 +178,7 @@ Item {
         sourceComponent: OutlineBorder {
             radius: root.ringSize > 0 ? Theme.capsuleRadius(root.ringSize) : root.radius
             outlineWidth: 2
-            outlineColor: Theme.withAlpha(Theme.accent, Theme.focusRingAlpha)
+            outlineColor: Theme.withAlpha(root.ringColor, Theme.focusRingAlpha)
         }
     }
 }

@@ -20,16 +20,31 @@ SliderCore {
     // where its icon and words start: on the line of the rows around it
     property int lead: 10
     property int gap: 10
+    // upright, the number and the glyph stand at its foot, and beside the glyph an arrow to a list of its own
+    property bool opens: false
+    property bool expanded: false
+    signal opened()
 
     function _requestGlyph(): void {
         if (root.enabled && root.visible && root.glyphClickable) root.glyphClicked()
     }
+    function _requestOpen(): void {
+        if (root.enabled && root.visible && root.opens) root.opened()
+    }
+    function restorePickerFocus(picker: Item): void { _openFocus.restoreFrom(picker) }
 
+    // upright it fills the item it stands in, turned with its start to the foot
+    rotation: root.upright ? -90 : 0
+    transformOrigin: Item.TopLeft
+    y: root.upright && parent ? parent.height : 0
+    width: root.upright && parent ? parent.height : 0
+    height: root.upright && parent ? parent.width : root.implicitHeight
+    corner: root.upright ? Theme.radiusCard : Theme.radiusControl
     implicitHeight: Metrics.rowHeightFor(40)
     hitPad: 4
     hitSide: 0
-    tapZone: root.glyphClickable ? _glyphSlot.x + _glyphSlot.width + 4 : 0
-    onZoneTapped: root._requestGlyph()
+    tapZone: root.glyphClickable || root.opens ? _glyphSlot.x + _glyphSlot.width + 4 : 0
+    onZoneTapped: if (root.opens && (!root.glyphClickable || root._pressY > root.height / 2)) root._requestOpen(); else root._requestGlyph()
     accessibleName: root.label
     accessibleValueText: root.valueText
 
@@ -37,7 +52,8 @@ SliderCore {
     readonly property color _fillColor: root.muted
         ? Theme.blend(Theme.menuControl, Theme.text, root._touched ? 0.26 : 0.20)
         : Theme.blend(Theme.menuControl, Theme.accent, Math.min(1, root._depth + (root.dragging ? 0.10 : root.hovered ? 0.05 : 0)))
-    readonly property color _restColor: Theme.blend(Theme.menuControl, Theme.text, root._touched ? 0.075 : 0.045)
+    // upright it stands on the pane itself, as a card does
+    readonly property color _restColor: Theme.blend(root.upright ? Theme.menuCard : Theme.menuControl, Theme.text, root._touched ? 0.045 : 0)
     // deeper on a light palette, where the ink on the fill is the light one
     readonly property real _depth: ShellSettings.highContrast || Theme.luminance(Theme.background) > 0.4 ? 0.90 : 0.78
     readonly property color _fillInk: root.muted ? Theme.text
@@ -66,11 +82,12 @@ SliderCore {
         required property color ink
         width: root.width
         height: root.height
-        // the keyboard's ring on the glyph, in the same ink: the accent's own vanished on the fill
+        // the keyboard's ring on the glyph or the arrow, in the same ink: the accent's own vanished on the fill
         Loader {
-            active: _glyphSlot.activeFocus
-            x: _glyphSlot.x + Math.round((_glyphSlot.width - width) / 2)
-            y: Math.round((parent.height - height) / 2)
+            readonly property Item slot: _openSlot.activeFocus ? _openSlot : _glyphSlot
+            active: slot.activeFocus
+            x: slot.x + Math.round((slot.width - width) / 2)
+            y: slot.y + Math.round((slot.height - height) / 2)
             width: Metrics.rowHeightFor(28)
             height: width
             sourceComponent: OutlineBorder {
@@ -82,12 +99,25 @@ SliderCore {
         ShellText {
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: _glyphSlot.x + _glyphSlot.width / 2 - parent.width / 2
+            anchors.verticalCenterOffset: _glyphSlot.y + _glyphSlot.height / 2 - parent.height / 2
+            rotation: root.upright ? 90 : 0
             visible: _icon.status === Image.Null || _icon.status === Image.Error
             text: root.glyph
             color: Theme.withAlpha(_words.ink, _glyphHover.hovered ? 1 : 0.88)
-            font.pixelSize: Settings.iconSize + 4
+            font.pixelSize: Settings.iconSize + (root.upright ? 8 : 4)
         }
         ShellText {
+            anchors.centerIn: parent
+            anchors.horizontalCenterOffset: _openSlot.x + _openSlot.width / 2 - parent.width / 2
+            anchors.verticalCenterOffset: _openSlot.y + _openSlot.height / 2 - parent.height / 2
+            visible: root.opens
+            // the turned bar turns it to point along the page
+            text: "󰅀"
+            color: Theme.withAlpha(_words.ink, _openHover.hovered || root.expanded ? 1 : 0.7)
+            font.pixelSize: Settings.fontSize + 1
+        }
+        ShellText {
+            visible: !root.upright
             x: _glyphSlot.x + _glyphSlot.width + root.gap
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(0, _number.x - 10 - x)
@@ -99,12 +129,16 @@ SliderCore {
         }
         ShellText {
             id: _number
-            anchors.right: parent.right
-            anchors.rightMargin: 12
+            // upright, the level's edge lies along it and would cut every digit in half: it steps over the edge
+            readonly property real _foot: _glyphSlot.x + _glyphSlot.width + 2
+            property real _over: root.at > _foot && root.at < _foot + height ? height : 0
+            MotionBehavior on _over { gate: root.animate; NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+            x: root.upright ? _foot + _over + (height - width) / 2 : parent.width - 12 - width
             anchors.verticalCenter: parent.verticalCenter
+            rotation: root.upright ? 90 : 0
             text: root.valueText
             color: _words.ink
-            font.pixelSize: Settings.fontAmpleControl
+            font.pixelSize: root.upright ? Settings.fontSize + 6 : Settings.fontAmpleControl
             font.weight: Font.DemiBold
         }
     }
@@ -127,7 +161,7 @@ SliderCore {
             y: root._barY
             width: root._end - root._start
             height: root._barH
-            radius: Math.min(Theme.radiusControl, height / 2)
+            radius: Math.min(root.corner, height / 2)
             antialiasing: true
             color: _side.fill
             ColorFade on color { gate: root.animate }
@@ -152,9 +186,11 @@ SliderCore {
 
     Item {
         id: _glyphSlot
-        x: root.lead
-        width: Metrics.glyphSlotWidth
-        height: root.height
+        x: root.upright ? 12 : root.lead
+        // half the foot when the arrow has the other half
+        y: root.upright && root.opens ? root.height / 2 - height : (root.height - height) / 2
+        width: root.upright ? Metrics.rowHeightFor(28) : Metrics.glyphSlotWidth
+        height: root.upright ? width : root.height
 
         ShellIcon {
             id: _icon
@@ -172,5 +208,21 @@ SliderCore {
         Accessible.focusable: root.enabled && root.visible && root.glyphClickable
         Accessible.onPressAction: root._requestGlyph()
         KeyboardFocus { interactive: root.enabled && root.visible && root.glyphClickable; ringShown: false; onActivated: root._requestGlyph() }
+    }
+
+    Item {
+        id: _openSlot
+        visible: root.opens
+        x: _glyphSlot.x
+        y: root.height / 2
+        width: _glyphSlot.width
+        height: _glyphSlot.height
+
+        HoverHandler { id: _openHover; enabled: root.enabled && root.opens }
+        Accessible.role: Accessible.Button
+        Accessible.name: root.opens ? (root.expanded ? "Hide " : "Show ") + root.accessibleName.toLowerCase() + " options" : ""
+        Accessible.focusable: root.enabled && root.visible && root.opens
+        Accessible.onPressAction: root._requestOpen()
+        KeyboardFocus { id: _openFocus; interactive: root.enabled && root.visible && root.opens; ringShown: false; onActivated: root._requestOpen() }
     }
 }

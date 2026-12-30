@@ -61,24 +61,27 @@ QtObject {
             let side = it, frame = null, held = false, spare = root._spare(it)
             while (above.indexOf(side.parent) < 0) {
                 side = side.parent
-                held = held || side.activeFocusOnTab
+                // what stands on a tall bar is the way to its column: the bar itself keeps Up and Down
+                held = held || side.activeFocusOnTab && side.ownArrows !== true
                 spare = spare || root._spare(side)
                 if (side.flicking !== undefined) frame = side
             }
             const out = above.indexOf(side.parent), mine = scrolls.filter(i => i < out)
             if (!spare) ahead.push({ item: it, left: at.left, right: at.right, top: at.top, bottom: at.bottom, held: held, out: out,
-                leaves: mine.length, sibling: out === 0 && side === it, side: frame ?? side, mine: above[mine.pop() ?? out - 1] ?? from })
+                leaves: mine.length, sibling: side === it && (out === 0 || above[out - 1].activeFocusOnTab),
+                side: frame ?? side, mine: above[mine.pop() ?? out - 1] ?? from })
         }
         if (!upright) {
-            // never onto a slider, which the same key pressed again would move, nor out of what scrolls: the menu's rail
-            // and Settings' page list have a Left and Right of their own
-            const row = ahead.filter(c => c.item.Accessible.role !== Accessible.Slider && !(c.out > scrolls[scrolls.length - 1]))
+            // never onto a slider, which the same key pressed again would move, unless it stands upright; nor out of what
+            // scrolls: the menu's rail and Settings' page list have a Left and Right of their own
+            const row = ahead.filter(c => (c.item.Accessible.role !== Accessible.Slider || c.item.ownArrows === true)
+                && !(c.out > scrolls[scrolls.length - 1]))
             const near = least(row, c => forward ? c.left : -c.left)
             return least(row.filter(c => Math.abs(c.left - near.left) < 4),
                 c => Math.abs(c.top + c.bottom - here.top - here.bottom))?.item ?? null
         }
-        // one column: those boxes stand over each other. A control inside another is Left and Right's, and one with an Up
-        // and Down of its own is Tab's
+        // one column: those boxes stand over each other, or are tiles of one grid. A control inside another is Left and
+        // Right's, and one with an Up and Down of its own is Tab's
         const column = ahead.filter(c => {
             const a = box(c.mine), b = box(c.side)
             return !c.held && c.item.ownArrows !== true

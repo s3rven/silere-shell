@@ -41,6 +41,10 @@ Item {
     property real tapZone: 0
     // half of what is drawn at the level, so that at an end it stays inside the track
     property real endInset: 0
+    property real corner: Theme.radiusControl
+    // it stands on its end, turned there by what draws it: 100% is up, and Up and Down are its own
+    property bool upright: false
+    readonly property bool ownArrows: root.upright
 
     readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
     readonly property real dpr: root._dpr
@@ -128,6 +132,8 @@ Item {
     Accessible.onDecreaseAction: root.nudge(-1, 1)
     KeyboardFocus {
         interactive: root._canInteract
+        radius: root.corner
+        upright: root.upright
         adjustable: true
         // on the way down a page, Down once lowered the volume it had only come to pass
         listNavigation: true
@@ -215,6 +221,8 @@ Item {
     // grabbing the handle only picks it up: the value moves once the pointer does. A reading off the step grid,
     // such as a volume another app set to 67%, otherwise snapped to 65% on a plain click of the handle
     property real _pressX: 0
+    // where across the track, for a tap zone with two things in it
+    property real _pressY: 0
     property bool _heldStill: false
     function _press(px: real): void {
         if (!root._canInteract) return
@@ -289,7 +297,7 @@ Item {
         cursorShape: Qt.PointingHandCursor
         // hold the grab or the Flickable steals a quick press and snaps the value to the edge
         preventStealing: true
-        onPressed: (mouse) => root._press(mouse.x + x)
+        onPressed: (mouse) => { root._pressY = mouse.y + y; root._press(mouse.x + x) }
         onPositionChanged: (mouse) => { if (pressed) root._drag(mouse.x + x) }
         onReleased:        root._release()
         onCanceled:        root.cancelInteraction()
