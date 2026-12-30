@@ -8677,7 +8677,7 @@ ShellRoot {
             "with under 120 px left on either side the stack has no room, and critical cards get the side with more")
     }
 
-    // a card says who and when before what
+    // a card says who and when before what, a capped list ends on a whole row, and Update stands out beside Check
     function _checkPanelLayouts(): void {
         const note = notificationCardFactory.createObject(root, { width: 420, notification: ({
             actions: [], hints: ({}), appIcon: "", image: "", appName: "Probe", desktopEntry: "", summary: "Title",
@@ -8686,6 +8686,22 @@ ShellRoot {
         const top = text => { const item = line(text); return item ? item.parent.y + item.y : -1 }
         root._check(line("Probe") !== null && top("Probe") < top("Title"), "a notification names its app over its title, as History does")
         note.destroy()
+
+        const listType = Qt.createComponent("modules/menu/controls/EntryList.qml")
+        const rows = Array.from({ length: 40 }, (_, i) => ({ name: "Entry " + i }))
+        const list = listType.createObject(barFixtureHost, { width: 300, textRole: "name", model: rows })
+        const capped = list.height
+        list.maxHeight = 200
+        root._check(capped <= 256 && capped > 200 && capped % list._entryH === 0 && list.height <= 200 && list.height % list._entryH === 0,
+            "a list too long for its card ends on a whole row: " + capped + " and " + list.height + " in rows of " + list._entryH)
+        list.destroy()
+
+        const card = updateStatusFactory.createObject(barFixtureHost, { primaryLabel: "Check", secondaryText: "Update", secondaryShown: true })
+        const button = label => root._findTrayNode(card, item => item.label === label && item.emphasis !== undefined)
+        const update = button("Update").emphasis && !button("Check").emphasis
+        card.primaryEmphasis = true
+        root._check(update && button("Check").emphasis && !button("Update").emphasis, "an update card fills one button: Update beside Check, or Install")
+        card.destroy()
     }
 
     function _checksSurfaceGatingAndDropdowns(): void {

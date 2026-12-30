@@ -30,8 +30,9 @@ Rectangle {
     readonly property bool layoutPresent: visible
 
     readonly property int _textLeft: 14 + Metrics.glyphSlotWidth + 10
+    readonly property int _edge: 16
     // leave room for the status to read as a sentence before putting actions beside it
-    readonly property bool _stackActions: width - _textLeft - 24 - _actions.preferredWidth
+    readonly property bool _stackActions: width - _textLeft - 12 - _edge - _actions.preferredWidth
         < Settings.fontSize * 10
 
     signal primaryTriggered()
@@ -105,8 +106,8 @@ Rectangle {
                         text: root.title
                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                         color: Theme.text
-                        font.pixelSize: Settings.fontSize
-                        font.weight: Font.Medium
+                        font.pixelSize: Settings.fontSize + 2
+                        font.weight: Font.DemiBold
                     }
                     ShellText {
                         id: _sub
@@ -117,7 +118,7 @@ Rectangle {
                         text: root.meta
                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                         color: Theme.menuTextQuiet
-                        font.pixelSize: Settings.fontCaption
+                        font.pixelSize: Settings.fontSize
                     }
                 }
 
@@ -126,7 +127,7 @@ Rectangle {
                     text: root.status
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                     color: Theme.withAlpha(root._statusInk, 0.9)
-                    font.pixelSize: Settings.fontCaption
+                    font.pixelSize: Settings.fontSize
                     ColorFade on color { duration: Motion.medium }
                 }
             }
@@ -137,25 +138,31 @@ Rectangle {
                     + (root.secondaryShown ? _refresh.width + spacing : 0)
 
                 anchors.right: parent.right
-                anchors.rightMargin: 12
+                anchors.rightMargin: root._edge
                 y: root._stackActions ? _main.summaryHeight : (_main.summaryHeight - height) / 2
-                width: Math.max(0, Math.min(preferredWidth, _main.width - 24))
+                width: Math.max(0, Math.min(preferredWidth, _main.width - 2 * root._edge))
                 spacing: 8
 
                 ActionButton {
                     id: _refresh
                     visible: root.secondaryShown
-                    height: Metrics.rowHeightFor(28)
+                    height: Metrics.rowHeightFor(32)
+                    radius: Theme.radiusControl
+                    labelSize: Settings.fontSize + 1
                     label: root.secondaryText
                     glyph: root.secondaryGlyph
                     accessibleName: root.secondaryLabel
                     enabled: root.secondaryEnabled
+                    // with a word of its own, as Update has beside Check, it is what one came to press
+                    emphasis: root.secondaryText.length > 0 && !root.primaryEmphasis
                     onTriggered: root.secondaryTriggered()
                 }
 
                 ActionButton {
                     id: _primary
-                    height: Metrics.rowHeightFor(28)
+                    height: Metrics.rowHeightFor(32)
+                    radius: Theme.radiusControl
+                    labelSize: Settings.fontSize + 1
                     label: root.primaryLabel
                     accessibleName: root.primaryLabel
                     glyph: root.primaryGlyph
@@ -181,14 +188,14 @@ Rectangle {
                 id: _detailText
                 x: root._textLeft
                 y: 3
-                width: parent.width - x - 12
+                width: parent.width - x - root._edge
                 text: root.detail
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 opacity: root.detail.length > 0 ? 1 : 0
                 color: root.detailError
                     ? Theme.withAlpha(Theme.warning, 0.85)
                     : Theme.menuTextDetail
-                font.pixelSize: Settings.fontCaption
+                font.pixelSize: Settings.fontSize
                 lineHeight: 1.15
                 MotionBehavior on opacity {NumberAnimation { duration: Motion.fast } }
             }

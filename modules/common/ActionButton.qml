@@ -13,6 +13,7 @@ Item {
     // the tint as a word or a glyph: fills and rings keep accentColor
     readonly property color _ink: Theme.inkFor(root.accentColor)
     property real radius: Theme.radiusField
+    property int labelSize: Settings.fontLabel
 
     signal triggered()
 
@@ -100,7 +101,7 @@ Item {
                     : _hover.hovered
                         ? Theme.mix(Theme.subtext, root._ink, 0.22)
                         : Theme.withAlpha(Theme.subtext, 0.82)
-                font.pixelSize: Settings.fontSize
+                font.pixelSize: root.labelSize + 1
                 ColorFade on color {}
             }
             ShellText {
@@ -111,7 +112,7 @@ Item {
                     : _hover.hovered
                         ? Theme.mix(Theme.text, root._ink, 0.07)
                         : Theme.withAlpha(Theme.text, 0.80)
-                font.pixelSize: Settings.fontLabel
+                font.pixelSize: root.labelSize
                 font.weight: root.emphasis ? Font.DemiBold : Font.Normal
                 ColorFade on color {}
             }

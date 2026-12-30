@@ -13,15 +13,16 @@ Item {
     // rows flagged by this role take the brighter trailing colour and the suffix
     property string emphasisRole: ""
     property string trailingSuffix: ""
-    property int maxHeight: 240
+    property int maxHeight: 256
     // a sentence (a release note) wraps to its end; a commit subject stays one line
     property bool wrap: false
 
-    // entries scroll inside a capped list with no dividers, so they track the text rather than the row grid every other settings row snaps to
-    readonly property int _entryH: Math.max(22, Settings.capHeight + 8)
+    readonly property int _entryH: Metrics.rowHeightFor(28)
 
     width: parent ? parent.width : 0
-    height: Math.min(Metrics.snap4Up(_list.contentHeight), root.maxHeight)
+    // a capped list ends on a whole row; one of wrapped notes has rows of every height and ends where it does
+    height: Math.min(Metrics.snap4Up(_list.contentHeight), root.wrap ? root.maxHeight
+        : Math.max(1, Math.floor(root.maxHeight / root._entryH)) * root._entryH)
 
     ShellListView {
         id: _list
@@ -37,7 +38,7 @@ Item {
                 && _entry.modelData[root.emphasisRole] === true
 
             width: _list.width
-            height: root.wrap ? Math.max(root._entryH, Math.ceil(_text.implicitHeight) + 8) : root._entryH
+            height: root.wrap ? Math.max(root._entryH, Math.ceil(_text.implicitHeight) + 10) : root._entryH
 
             ShellText {
                 id: _text
@@ -50,13 +51,13 @@ Item {
                 wrapMode: root.wrap ? Text.Wrap : Text.NoWrap
                 elide: root.wrap ? Text.ElideNone : Text.ElideRight
                 color: Theme.withAlpha(Theme.text, 0.80)
-                font.pixelSize: Settings.fontLabel
+                font.pixelSize: Settings.fontSize + 1
             }
 
             ShellText {
                 id: _trailing
                 anchors.right: parent.right
-                anchors.rightMargin: 12
+                anchors.rightMargin: 16
                 // beside a wrapped note's first line, not the middle of the block
                 anchors.verticalCenter: root.wrap ? undefined : parent.verticalCenter
                 anchors.baseline: root.wrap ? _text.baseline : undefined
@@ -66,7 +67,7 @@ Item {
                 text: String(_entry.modelData[root.trailingRole] ?? "")
                     + (_entry.emphasised ? "  " + root.trailingSuffix : "")
                 color: _entry.emphasised ? Theme.menuTextDetail : Theme.menuTextQuiet
-                font.pixelSize: Settings.fontCaption
+                font.pixelSize: Settings.fontSize
             }
         }
     }
