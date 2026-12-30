@@ -129,7 +129,7 @@ Singleton {
         if (!idle) return
         root._retireActive(e => {
             const n = e ? e.notification : null
-            return !n || (root.urgencyOf(n) === NotificationUrgency.Critical ? !(n.expireTimeout > 0) : n.expireTimeout === 0)
+            return !n || (root.urgencyOf(n) === NotificationUrgency.Critical ? !(SystemAlerts.timeoutOf(n) > 0) : SystemAlerts.timeoutOf(n) === 0)
         }, e => Date.now() - (root._times[e.id] ?? e.time ?? 0) < Idle.idleSeconds * 1000)
     }
 
@@ -662,7 +662,7 @@ Singleton {
             waiting.map(e => root._normalizeEntry(root._historyEntry(e))).filter(row => row)
                 .map(NotificationHistory.savedRow))
     }
-    function _staysUp(n): bool { return !!n && (n.expireTimeout === 0 || root.urgencyOf(n) === NotificationUrgency.Critical) }
+    function _staysUp(n): bool { return !!n && (SystemAlerts.timeoutOf(n) === 0 || root.urgencyOf(n) === NotificationUrgency.Critical) }
 
     function _restoreFromDisk(raw: string): void {
         const trimmed = String(raw || "").trim()

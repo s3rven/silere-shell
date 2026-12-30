@@ -86,11 +86,18 @@ Singleton {
         }
         if (!SystemTools.ready || Quickshell.env("SILERE_SANDBOX") === "1") return
         _offer.createObject(root, { command: root.offerCommand(
-            root.alertCommand(summary, body, "normal", icon, ShellSettings.sysAlertTimeout, "", tag), buttons),
+            root.alertCommand(summary, body, "normal", icon, 0, "", tag), buttons, ShellSettings.sysAlertTimeout),
             first: buttons[0][0], answered: answered }).running = true
     }
-    function offerCommand(alert, buttons): var {
-        return alert.slice(0, 1).concat([["default", buttons[0][1]]].concat(buttons).map(b => "--action=" + b[0] + "=" + b[1]), alert.slice(1))
+    function offerCommand(alert, buttons, timeout: int): var {
+        return alert.slice(0, 1).concat([["default", buttons[0][1]]].concat(buttons).map(b => "--action=" + b[0] + "=" + b[1]),
+            "--hint=int:x-silere-timeout:" + timeout, alert.slice(1))
+    }
+    // notify-send stops listening when its own timeout is up, while a card under the pointer stays: its buttons went dead.
+    // So an offer asks for none there and names it here
+    function timeoutOf(notification): int {
+        const own = notification?.appName === "Silere Shell" ? Number(notification.hints?.["x-silere-timeout"]) : NaN
+        return own >= 0 ? own : notification?.expireTimeout ?? -1
     }
     readonly property Component _offerProcess: Component {
         id: _offer

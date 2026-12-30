@@ -15347,11 +15347,13 @@ ShellRoot {
                 && offers(second[0], true, true) === "open,eject" && offers(second[0], true, false) === "open"
                 && offers(locked, true, true) === "",
             "a USB drive offers Eject once mounted, and Open where something can mount it")
-        const offer = SystemAlerts.offerCommand(SystemAlerts.alertCommand("-x connected", "b", "normal", "i", 5000, "", "t"),
-            [["open", "Open"], ["eject", "Eject"]])
+        const offer = SystemAlerts.offerCommand(SystemAlerts.alertCommand("-x connected", "b", "normal", "i", 0, "", "t"),
+            [["open", "Open"], ["eject", "Eject"]], 5000)
         root._check(offer.slice(0, 4).join(" ") === "notify-send --action=default=Open --action=open=Open --action=eject=Eject"
-                && offer.indexOf("--") === offer.length - 3,
-            "a card with buttons takes its first one for a click on the card")
+                && offer.indexOf("--") === offer.length - 3 && offer.indexOf("--expire-time=0") > 0
+                && SystemAlerts.timeoutOf({ appName: "Silere Shell", expireTimeout: 0, hints: { "x-silere-timeout": 5000 } }) === 5000
+                && SystemAlerts.timeoutOf({ appName: "Other", expireTimeout: 0, hints: { "x-silere-timeout": 5000 } }) === 0,
+            "a card with buttons takes its first one for a click on the card, and listens for as long as the card is up")
 
         const sink = name => ({ name: name })
         const usb = sink("alsa_output.usb-Probe-00.analog-stereo")

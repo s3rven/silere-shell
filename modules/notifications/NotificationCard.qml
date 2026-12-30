@@ -577,10 +577,10 @@ Item {
     Timer {
         id: _autoClose
         readonly property bool shouldRun: card.isCritical
-            ? card.notification.expireTimeout > 0
-            : (card.notification.expireTimeout !== 0)
+            ? SystemAlerts.timeoutOf(card.notification) > 0
+            : SystemAlerts.timeoutOf(card.notification) !== 0
         readonly property real fullInterval: {
-            const t = card.notification.expireTimeout
+            const t = SystemAlerts.timeoutOf(card.notification)
             // a sender's own request is capped at 30 s, not discarded
             return t > 0 ? Math.min(t, 30000) : ShellSettings.notifDefaultTimeout
         }
