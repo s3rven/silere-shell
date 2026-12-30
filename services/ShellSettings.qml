@@ -15,6 +15,7 @@ Singleton {
     property bool   mediaProgress:       false
     property bool   mediaRemoteArt:      false
     property bool   mediaWidgetHelper:   false
+    property bool   mediaWidgetCover:    true
     property bool   mediaPauseOnDisconnect: true
     property string mediaVisualizerPreset: "balanced"
     property string mediaVisualizerStyle:  "wave"
@@ -416,6 +417,7 @@ Singleton {
     readonly property var schema: [
         { k: "mediaProgress",       t: "bool", sec: "media", l: "Audio visualizer" },
         { k: "mediaWidgetHelper",   t: "bool", sec: "media", l: "Playback status" },
+        { k: "mediaWidgetCover",    t: "bool", sec: "media", l: "Cover on the bar" },
         { k: "mediaRemoteArt",      t: "bool", sec: "media", l: "Cover art from the web" },
         { k: "mediaPauseOnDisconnect", t: "bool", sec: "media", l: "Pause when headphones disconnect" },
         { k: "mediaVisualizerPreset", t: "enum", vals: ["eco", "balanced", "smooth"], sec: "media", l: "Preset" },

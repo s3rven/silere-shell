@@ -15,6 +15,8 @@ settings file carries its own `__version` and migrates separately.
 
 - The bar can hide itself. Auto-hide, under Settings › Bar, slides it away and gives windows its room, on any edge; rest
   the pointer on that edge to bring it back.
+- The media widget shows the track's cover, with what a click does over it while the pointer is there. Settings › Media
+  has the switch.
 - Level rings, under Settings › Bar, draws volume, brightness, battery and the microphone as rings round their icons.
 - Umbriel has support of its own: workspace app icons, the window title and its menu, sending a window to another
   workspace, submaps, the keyboard layout, and a bar that hides in the overview. The installer prints the lines for its

@@ -21,8 +21,12 @@ CardColumns {
         }
         ToggleRow {
             label: "Playback status"
-            description: Metrics.barVertical ? "A progress ring round the play mark" : "A play icon and a progress line"
+            description: Metrics.barVertical ? "A progress ring round the cover or mark" : "A progress line under the title"
             key: "mediaWidgetHelper"
+        }
+        ToggleRow {
+            label: "Cover on the bar"
+            key: "mediaWidgetCover"
         }
         ToggleRow {
             label: "Cover art from the web"

@@ -46,8 +46,11 @@ Item {
     property real layoutWidthLimit: -1
     readonly property int _helperWidth: Metrics.iconCellFor(Settings.iconSize + 1)
     readonly property int _helperGap: Metrics.pillGapFor(root.compact)
-    readonly property real _contentOverhead: root._pillPad * 2
-        + (root._helperEnabled ? root._helperWidth + root._helperGap : 0)
+    readonly property bool _cover: ShellSettings.mediaWidgetCover && Media.stableArtUrl.length > 0
+    readonly property int _leadWidth: root._cover ? Math.min(Metrics.barHeight - 8, Metrics.barRowHeight - 4)
+        : root._helperEnabled ? root._helperWidth : 0
+    readonly property int _leadGap: root._leadWidth > 0 ? root._helperGap + (root._cover ? 2 : 0) : 0
+    readonly property real _contentOverhead: root._pillPad * 2 + root._leadWidth + root._leadGap
     readonly property real preferredWidth: root.show
         ? Math.ceil(Math.min(trackText.implicitWidth, textClip.preferredMaxW)) + root._contentOverhead : 0
     readonly property int _pillPad: Metrics.pillPadFor(compact)
@@ -137,17 +140,28 @@ Item {
         id: _content
         x: root._pillPad
         anchors.verticalCenter: parent.verticalCenter
-        spacing: root._helperEnabled ? root._helperGap : 0
-        height: Math.max(_playIcon.implicitHeight, textClip.height)
+        spacing: root._leadGap
+        height: Math.max(_playIcon.implicitHeight, textClip.height, root._cover ? root._leadWidth : 0)
 
         Item {
             anchors.verticalCenter: parent.verticalCenter
-            visible: root._helperEnabled
-            width: root._helperEnabled ? root._helperWidth : 0
-            height: _playIcon.implicitHeight
+            visible: root._leadWidth > 0
+            width: root._leadWidth
+            height: root._cover ? root._leadWidth : _playIcon.implicitHeight
 
+            Loader {
+                anchors.fill: parent
+                active: root._cover
+                sourceComponent: CoverArt {
+                    radius: 5
+                    live: root.show
+                    glyphSize: Settings.iconSize
+                    overlayGlyph: root._canInteract && _rootHover.hovered || !Media.playing ? root._playGlyph : ""
+                }
+            }
             ShellText {
                 id: _playIcon
+                visible: !root._cover
                 anchors.centerIn: parent
                 text: root._playGlyph
                 color: Media.playing

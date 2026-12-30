@@ -456,9 +456,10 @@ Singleton {
             menuOpen: bool, quiet: bool): bool {
         return available && !quiet && menuOpen && (railVisible || pageShown)
     }
+    readonly property bool _onBar: ShellSettings.mediaWidgetCover && ShellSettings.barShowMedia && root.shown
     readonly property bool _artWanted: root.artDemand(root.available,
         root.shown, MenuState.mediaActive,
-        MenuState.open, Idle.isQuiet)
+        MenuState.open || root._onBar, Idle.isQuiet)
     on_ArtWantedChanged: if (root._artWanted) {
         root._fetchNextArt()
         // a cover a player wrote after naming it, or a mount that came back, gets another look at each opening
