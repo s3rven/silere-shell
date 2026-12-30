@@ -23,6 +23,7 @@ settings file carries its own `__version` and migrates separately.
   settings sit behind a More options row.
 - Volume and brightness are large bars with their number inside, upright on Home and with their name in the dropdowns, also
   for each app and each display. Drag anywhere on one; a click on its icon mutes.
+- The level in those bars is water: it leans toward your hand, sloshes when you let go, and comes to rest within a second or so.
 - Sliders glide to where you click, follow the pointer exactly while you drag and give a little when pulled past an end.
   Switches can be dragged and stretch as they flip.
 - Click the memory ring of the system monitor for what uses the most memory, and right-click any workspace for Quick

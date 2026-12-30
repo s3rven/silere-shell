@@ -223,6 +223,9 @@ Item {
     property real _pressX: 0
     // where across the track, for a tap zone with two things in it
     property real _pressY: 0
+    // where across it the hand is, from 0 to 1; the middle for a key, or a change from elsewhere
+    readonly property real across: _ma.containsMouse || root.dragging
+        ? Math.max(0, Math.min(1, (_ma.mouseY + _ma.y) / Math.max(1, root.height))) : 0.5
     property bool _heldStill: false
     function _press(px: real): void {
         if (!root._canInteract) return

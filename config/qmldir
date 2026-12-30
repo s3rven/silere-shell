@@ -16,6 +16,7 @@ PersistedFile 1.0 PersistedFile.qml
 PixelScale 1.0 PixelScale.qml
 PixelSnap 1.0 PixelSnap.qml
 PulseLoop 1.0 PulseLoop.qml
+Slosh 1.0 Slosh.qml
 SpringGlide 1.0 SpringGlide.qml
 SmoothGlide 1.0 SmoothGlide.qml
 SnapHold 1.0 SnapHold.qml

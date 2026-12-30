@@ -66,16 +66,30 @@ SliderCore {
     readonly property real _start: Metrics.devicePx(root.trackStart, root.dpr)
     readonly property real _end: Metrics.devicePx(root.trackEnd, root.dpr)
 
-    // at rest the level is one clean edge; under the hand it opens, and the handle stands in the gap
+    // the bright line along the water is the handle: faint at rest, and full under the hand
     property real _open: root._touched || root.activeFocus ? 1 : 0
     MotionBehavior on _open {
         id: _opening
         gate: root.animate
         NumberAnimation { duration: _opening.targetValue > 0.5 ? Motion.hoverIn : Motion.hoverOut; easing.type: Easing.OutCubic }
     }
-    readonly property real _reach: (5 - root.held) * root._open
-    readonly property real _fillEnd: Metrics.devicePx(Math.max(root._start, root.at - root._reach), root.dpr)
-    readonly property real _restStart: Metrics.devicePx(Math.min(root._end, root.at + root._reach), root.dpr)
+    readonly property real _edge: Metrics.devicePx(Math.max(root._start, Math.min(root._end, root.at)), root.dpr)
+
+    // the level as it is seen, spring and all, moves the water. A bar that changes length moves it too, and stirs nothing
+    readonly property Slosh _water: Slosh { breadth: root._barH; depth: root.at - root._start; gate: root.animate && root.visible }
+    property real _lastAt: 0
+    property real _lastLength: -1
+    onAtChanged: {
+        const by = root.at - root._lastAt
+        root._lastAt = root.at
+        if (root._lastLength === root.width) root._water.push(by, root.across)
+        root._lastLength = root.width
+    }
+    property real _lastAcross: 0.5
+    onAcrossChanged: {
+        if (root.dragging) root._water.sway((root.across - root._lastAcross) * root.height)
+        root._lastAcross = root.across
+    }
 
     component Words: Item {
         id: _words
@@ -122,6 +136,7 @@ SliderCore {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(0, _number.x - 10 - x)
             text: root.label
+            onImplicitWidthChanged: root._labelW = implicitWidth
             color: Theme.withAlpha(_words.ink, 0.95)
             font.pixelSize: Settings.fontAmple
             font.weight: Font.Medium
@@ -129,35 +144,72 @@ SliderCore {
         }
         ShellText {
             id: _number
-            // upright, the level's edge lies along it and would cut every digit in half: it steps over the edge
+            // upright, the water's surface lies along it and would cut every digit in half: it steps over it, waves and all
             readonly property real _foot: _glyphSlot.x + _glyphSlot.width + 2
-            property real _over: root.at > _foot && root.at < _foot + height ? height : 0
+            property real _over: root.at > _foot - 8 && root.at < _foot + height + 8 ? height + 16 : 0
             MotionBehavior on _over { gate: root.animate; NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
             x: root.upright ? _foot + _over + (height - width) / 2 : parent.width - 12 - width
             anchors.verticalCenter: parent.verticalCenter
             rotation: root.upright ? 90 : 0
             text: root.valueText
+            onImplicitWidthChanged: root._numberW = implicitWidth
             color: _words.ink
             font.pixelSize: root.upright ? Settings.fontSize + 6 : Settings.fontAmpleControl
             font.weight: Font.DemiBold
         }
     }
 
-    // one side of the level: the whole bar in its colour with the words on it, and only its own part showing. Cut
-    // from the full shape, a level of 2% or 98% follows the round corners it stands in
+    // Qt's software renderer runs no shaders: there the level is a straight edge
+    readonly property bool _plain: GraphicsInfo.api === GraphicsInfo.Software
+
+    ShaderEffect {
+        id: _tank
+        visible: !root._plain
+        x: root._start
+        width: root._end - root._start
+        height: Metrics.devicePx(root.height, root.dpr)
+        readonly property real pixel: 1 / root.dpr
+        readonly property size extent: Qt.size(_tank.width, _tank.height)
+        property color water: root._fillColor
+        property color empty: root._restColor
+        property color crest: root.muted ? Theme.mix(Theme.subtext, Theme.text, 0.6)
+            : Theme.sliderKnobFill(Theme.accent, root.hovered, root.dragging)
+        ColorFade on water { gate: root.animate }
+        ColorFade on empty { gate: root.animate }
+        ColorFade on crest { gate: root.animate }
+        readonly property vector3d waves: root._water.waves
+        readonly property real inset: root._inset
+        readonly property real corner: Math.min(root.corner, root._barH / 2)
+        readonly property real level: root.at - root._start
+        readonly property real line: 1.5 + (2.5 - root.held) * root._open
+        // an empty bar nobody touches has no surface to show
+        readonly property real shine: Math.max(root._open, 0.45 * Math.min(1, _tank.level / 12))
+        fragmentShader: Qt.resolvedUrl("../../common/shaders/water.frag.qsb")
+    }
+
+    // while waves pass over the words, their two inks part along the water; still, or clear of them, along a straight cut
+    readonly property bool _washed: !root._plain && root._water.running && (root.upright
+        ? root.at < _glyphSlot.x + _glyphSlot.width + 12
+        : root.at < _glyphSlot.x + _glyphSlot.width + root.gap + root._labelW + 12 || root.at > root.width - 24 - root._numberW)
+    property real _labelW: 0
+    property real _numberW: 0
+
+    // one side of the level: the words in the ink that reads on it, and only its own part showing
     component Side: Item {
         id: _side
+        property bool sunk: false
         required property real from
         required property real to
         required property color fill
         required property color ink
-        x: from
-        width: Math.max(0, to - from)
+        x: root._washed ? 0 : from
+        width: root._washed ? root.width : Math.max(0, to - from)
         height: root.height
         visible: width > 0
-        clip: true
+        clip: !root._washed
         Rectangle {
-            x: root._start - _side.from
+            visible: root._plain
+            x: root._start - _side.x
             y: root._barY
             width: root._end - root._start
             height: root._barH
@@ -166,23 +218,25 @@ SliderCore {
             color: _side.fill
             ColorFade on color { gate: root.animate }
         }
-        Words { x: -_side.from; ink: _side.ink }
+        Words {
+            x: -_side.x
+            ink: _side.ink
+            layer.enabled: root._washed
+            // text drawn once and shown again goes soft between device pixels
+            layer.textureSize: Qt.size(Math.ceil(width * root.dpr * 2), Math.ceil(height * root.dpr * 2))
+            layer.effect: ShaderEffect {
+                readonly property real pixel: 1 / root.dpr
+                readonly property size extent: Qt.size(root.width, root.height)
+                readonly property vector3d waves: root._water.waves
+                readonly property real inset: root._inset
+                readonly property real level: root.at
+                readonly property real sunk: _side.sunk ? 1 : 0
+                fragmentShader: Qt.resolvedUrl("../../common/shaders/ink.frag.qsb")
+            }
+        }
     }
-    Side { from: root._restStart; to: root._end; fill: root._restColor; ink: Theme.withAlpha(Theme.text, 0.92) }
-    Side { from: root._start; to: root._fillEnd; fill: root._fillColor; ink: root._fillInk }
-
-    Rectangle {
-        visible: root._open > 0.001
-        opacity: root._open
-        width: Metrics.devicePx(4 - 1.6 * root.held, root.dpr)
-        height: root._barH
-        x: Metrics.devicePx(Math.max(root._start, Math.min(root._end - width, root.at - width / 2)), root.dpr)
-        y: root._barY
-        radius: Theme.capsuleRadius(width)
-        antialiasing: true
-        color: root.muted ? Theme.mix(Theme.subtext, Theme.text, 0.6) : Theme.sliderKnobFill(Theme.accent, root.hovered, root.dragging)
-        ColorFade on color { gate: root.animate }
-    }
+    Side { from: root._edge; to: root._end; fill: root._restColor; ink: Theme.withAlpha(Theme.text, 0.92) }
+    Side { sunk: true; from: root._start; to: root._edge; fill: root._fillColor; ink: root._fillInk }
 
     Item {
         id: _glyphSlot

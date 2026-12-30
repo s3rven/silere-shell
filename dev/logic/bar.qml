@@ -1426,6 +1426,35 @@ LogicProbe {
             bar._release()
             root._check(tapped && taps === 1 && near(bar.value, 0.6),
                 "a click on a level bar's glyph is the glyph's, and a drag begun there moves the level from where it is")
+            const water = bar._water
+            // the surface at a wall, 0 or 1: three waves, each highest there
+            const wall = side => side === 0 ? water.waves.x + water.waves.y + water.waves.z : -water.waves.x + water.waves.y - water.waves.z
+            const run = seconds => { for (let t = 0; t < seconds && water.running; t += 1 / 240) water._advance(1 / 240) }
+            water._still()
+            water.push(40, 0.95)
+            run(0.06)
+            const leans = wall(1) > 1 && wall(1) > wall(0) + 1
+            run(3)
+            root._check(leans && !water.running && water.waves.x === 0 && water.waves.y === 0,
+                "a level bar's water rises where the hand pulls it, swings, and comes to rest by itself")
+            let highest = 0
+            for (let i = 0; i < 60; i++) {
+                water.push(i % 2 ? 90 : -90, i % 3 / 2)
+                water._advance(1 / 60)
+                highest = Math.max(highest, Math.abs(wall(0)), Math.abs(wall(1)))
+            }
+            root._check(highest > 1 && highest < bar.height * 0.35, "a wild hand stirs no storm (" + highest.toFixed(1) + " px)")
+            water._still()
+            bar.width = 240
+            const calm = !water.running
+            bar.width = 200
+            bar.value = 0.3
+            const stirred = water.running
+            ShellSettings.reduceMotion = true
+            bar.value = 0.6
+            root._check(calm && stirred && !water.running && water.waves.x === 0,
+                "a bar that changes length stirs no water, a level that changes does, and reduce motion leaves it flat")
+            ShellSettings.reduceMotion = false
             const words = []
             root._findTrayNode(bar, item => { if (item.text === "Probe level") words.push(item.parent.parent); return false })
             root._check(words.length === 2 && near(words[0].width + words[1].width, 200) && !Qt.colorEqual(words[0].ink, words[1].ink)
