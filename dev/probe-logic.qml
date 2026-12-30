@@ -4516,6 +4516,33 @@ ShellRoot {
         card.destroy(); host.destroy()
     }
 
+    // the CPU list stood by memory until its second read, and its rows changed places 300 ms after they showed
+    function _checkProcessOrderWaits(): void {
+        const was = [SysInfo.processesByCpu, SysInfo.processesByMemory]
+        const row = (name, cpu) => ({ key: name, name: name, owner: "", cpu: cpu, memKb: 1000, count: 1, pids: [1], endable: true, appId: "" })
+        const list = Qt.createComponent("modules/menu/ProcessList.qml")
+            .createObject(root, { width: 320, active: false })
+        const slots = () => Array.prototype.filter.call(list.children, item => item.row !== undefined)
+        const reads = cpu => { SysInfo.processesByCpu = ["a", "b", "c", "d", "e"].map(name => row(name, cpu)) }
+        SysInfo.processesByCpu = []
+        const empty = slots().length
+        reads(-1)
+        const waiting = slots(), hidden = waiting.length === 5 && waiting.every(slot => !slot.enabled)
+        reads(0.1)
+        const shown = slots()
+        root._check(empty === 5 && hidden && shown.length === 5 && shown.every((slot, i) => slot === waiting[i] && slot.enabled),
+            "the processes by CPU keep their room and show once there is an order to show")
+        reads(-1)
+        list.sortBy = "memory"
+        SysInfo.processesByMemory = []
+        const held = slots().length === 5 && !slots()[0].enabled
+        SysInfo.processesByMemory = [row("a", -1)]
+        root._check(held && slots().length === 1 && slots()[0].enabled, "the processes by memory show with the first read")
+        list.destroy()
+        SysInfo.processesByCpu = was[0]
+        SysInfo.processesByMemory = was[1]
+    }
+
     // W1.3: a card opened from a widget grows out of a strip under it with the content hidden, a keybind open keeps
     // the scale and slide, and a close reverses into the widget, still drawn while the content has gone
     function _checkCardGrowsFromWidget(): void {
@@ -6547,6 +6574,7 @@ ShellRoot {
         root._checkCardGrowsFromWidget()
         root._checkCardMovesBetweenWidgets()
         root._checkCardFollowsFold()
+        root._checkProcessOrderWaits()
         root._checkAppHandoffs()
         root._checkBluetoothPairing()
         root._checkConnectivityConfirmations()

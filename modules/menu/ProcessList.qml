@@ -15,6 +15,9 @@ Column {
     property bool active: true
     readonly property bool _byMemory: root.sortBy === "memory"
     readonly property var _rows: root._byMemory ? SysInfo.processesByMemory : SysInfo.processesByCpu
+    // five rows of room until there is an order to show. By CPU that is the second read: rows shown before it stood by
+    // memory and changed places under the eye
+    readonly property bool _waiting: root._rows.length === 0 || (!root._byMemory && root._rows[0].cpu < 0)
     // the row unfolded, by the name its processes share
     property string _openKey: ""
 
@@ -42,7 +45,7 @@ Column {
     Repeater {
         // a slot per row, not the rows themselves: every read is a new list, and a row rebuilt under the pointer would
         // drop its hover and the keyboard
-        model: root._rows.length
+        model: root._waiting ? 5 : root._rows.length
         Column {
             id: _slot
             required property int index
@@ -54,6 +57,9 @@ Column {
             function toggle(): void { root._openKey = _slot.open ? "" : _slot.row.key }
 
             width: root.width
+            enabled: !root._waiting
+            opacity: root._waiting ? 0 : 1
+            MotionBehavior on opacity { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
 
             ControlRow {
                 id: _process
@@ -96,10 +102,6 @@ Column {
                 }
             }
         }
-    }
-    HintText {
-        visible: root._rows.length === 0
-        text: "Reading processes…"
     }
     ControlRow {
         visible: Settings.systemMonitorCommand.length > 0
