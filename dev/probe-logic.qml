@@ -21971,11 +21971,7 @@ ShellRoot {
             let quickActions = 0
             f.cell.quickActionsRequested.connect(() => { quickActions++ })
             f.input.mouseClick(f.cell, 12, 12, Qt.RightButton)
-            f.cell.markerHere = true
-            f.input.mouseClick(f.cell, 12, 12, Qt.RightButton)
-            root._check(quickActions === 1 && !f.cell.active,
-                "right-click opens Quick Actions from the named workspace marker even though its numbered cell is inactive")
-            f.cell.markerHere = false
+            root._check(quickActions === 1 && !f.cell.active, "right-click opens Quick Actions from any workspace")
             f.input.mouseMove(f.pill, 12, 12)
             f.input.wait(100)
             const passing = f.pill.expanded

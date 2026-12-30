@@ -7,7 +7,7 @@
 | Panel | How |
 |---|---|
 | Menu | Click the active workspace |
-| Quick actions | Right-click the active workspace |
+| Quick actions | Right-click the workspaces |
 | Lock, sleep and power off | The power button in the menu, or `silere menu power` on a key |
 | Settings | Open the menu and choose Settings |
 | The bar's own settings | Right-click an empty part of the bar |

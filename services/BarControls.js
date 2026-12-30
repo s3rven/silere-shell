@@ -3,7 +3,7 @@
 // what a click, a right-click, a middle-click and a scroll do on each bar widget, in the words and the order of the
 // table in docs/usage.md; ci-lint keeps the two the same
 var rows = [
-    ["workspaces", "Switch; on the active one, open the menu", "Quick actions, on the marked workspace", "Send the focused window there", "Switch, once Scroll to switch is on"],
+    ["workspaces", "Switch; on the active one, open the menu", "Quick actions", "Send the focused window there", "Switch, once Scroll to switch is on"],
     ["clock", "Calendar", "Notification history", "Add seconds, the date, or both", ""],
     ["windowTitle", "Float, fullscreen, move or close the window", "The same menu", "", ""],
     ["system", "CPU, memory and disk, with the busiest processes", "Your system monitor app", "", ""],

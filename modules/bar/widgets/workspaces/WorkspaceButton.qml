@@ -185,10 +185,8 @@ Item {
                     return
                 }
                 if (button === Qt.RightButton) {
-                    if (root.markerHere) {
-                        root.markerPulseRequested()
-                        root.quickActionsRequested()
-                    }
+                    if (root.markerHere) root.markerPulseRequested()
+                    root.quickActionsRequested()
                     return
                 }
                 // a double click's first tap switches here, so its second found this cell active and opened the menu
