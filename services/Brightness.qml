@@ -305,10 +305,14 @@ Singleton {
         return !isNaN(value) && value >= 0 ? value : -1
     }
 
-    function _applyBrightnessRead(value: real): void {
+    // a key bound to brightnessctl, pressed on at an end of the range, writes the level already there
+    signal pressedOn()
+    property bool _written: false
+    function _applyBrightnessRead(value: real, written = false): void {
         // a refresh started before a drag or scroll can finish after it. Ignore
         // that old read until the write completes and refreshes the actual level
         if (_applyDebounce.running || _setProc.running) return
+        if (written && root.ready && value === root.currentBrightness && (root.percent >= 100 || root.percent <= root.stepPct)) root.pressedOn()
         root._currentValid = value >= 0
         if (root._currentValid) root.currentBrightness = value
         else {
@@ -325,10 +329,18 @@ Singleton {
         path: root._device.length > 0 ? "/sys/class/backlight/" + root._device + "/brightness" : ""
         watchChanges: root._device.length > 0
         printErrors: false
-        onLoaded: root._applyBrightnessRead(root._readValue(_brightnessFile))
+        onLoaded: {
+            const written = root._written
+            root._written = false
+            root._applyBrightnessRead(root._readValue(_brightnessFile), written)
+        }
         onLoadFailed: root._applyBrightnessRead(-1)
         // stale readback during a pending write would discard queued scroll steps
-        onFileChanged: if (!_applyDebounce.running && !_setProc.running) reload()
+        onFileChanged: {
+            if (_applyDebounce.running || _setProc.running) return
+            root._written = true
+            reload()
+        }
     }
 
     FileView {

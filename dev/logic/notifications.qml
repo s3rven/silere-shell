@@ -546,6 +546,15 @@ LogicProbe {
         Idle._returned.stop()
         root._check(attended && firstKey && !restored && shown(40),
             "a backlight restored as the user comes back shows no OSD, the first brightness key after a pause does")
+        const read = (level, written) => {
+            OsdBarState._clearEntries()
+            Brightness._applyBrightnessRead(level, written)
+            return OsdBarState._entryIndex("brightness") >= 0
+        }
+        Brightness._currentValid = Brightness._maxValid = true
+        const full = read(100, true)
+        root._check(full && read(100, true) && !read(100, false) && read(50, true) && !read(50, true),
+            "a brightness key pressed on at the end of the range answers, a level read back or written again midway does not")
         OsdBarState._clearEntries()
         Brightness._device = was.device
         Brightness.maxBrightness = was.max

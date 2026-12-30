@@ -433,6 +433,10 @@ Singleton {
             if (Brightness.ready && !Brightness.panelOff && !root._movedAway)
                 root.show("brightness", Brightness.icon, Brightness.pct, Brightness.label, false)
         }
+        function onPressedOn() {
+            if (!Brightness.panelOff && !(root._movedAway && Idle.unattended))
+                root.show("brightness", Brightness.icon, Brightness.pct, Brightness.label, false)
+        }
     }
 
     // the watchers below sit on a null target while the session is idle, so a threshold
