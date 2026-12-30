@@ -117,7 +117,6 @@ Rectangle {
                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                         color: Theme.text
                         font.pixelSize: Settings.fontSize + 2
-                        font.weight: Font.DemiBold
                     }
                     ShellText {
                         id: _sub

@@ -1,16 +1,13 @@
 import QtQuick
 
-// a settings page: its sections one under another in a single column, each a titled card, with real space between
-// them. A card reads `ample` off its parent, which puts its title outside it, and so does a row that is a
-// choice by itself, which then stands as tall as the others; a plain item put round either has to hand it on
-// (`readonly property bool ample: parent?.ample === true`)
+// a settings page: its groups one under another, each a name and its rows with nothing drawn round them. A group reads
+// `ample` off its parent, and so does a row that is a choice by itself, which then stands as tall as the others; a
+// plain item put round either has to hand it on (`readonly property bool ample: parent?.ample === true`)
 Item {
     id: root
 
     default property alias cards: _column.data
-    readonly property int gap: 28
-    // pages still ask; there is one column at every width now
-    readonly property bool wide: false
+    readonly property int gap: 20
 
     width: parent ? parent.width : 0
     implicitHeight: _column.implicitHeight

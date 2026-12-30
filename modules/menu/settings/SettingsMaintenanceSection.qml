@@ -359,6 +359,7 @@ CardColumns {
             }
         }
         HintText {
+            underIcon: true
             text: "Your saved looks, the wallpaper colors and the newest 20 notifications stay, and the look you have now becomes Previous. In a terminal, silere reset also repairs Silere's files."
         }
     }

@@ -14,13 +14,12 @@ Item {
     property Flickable scroller: null
     property var trayItems: SystemTray.items.values
 
-    // how to use the list stands above it, the card opens on its first zone, and Reset closes it once there is something
-    // to reset; every part is on the 4px grid, or at 1.25 its outline falls between device pixels
-    readonly property int _hintH: Metrics.rowHeightFor(28)
-    readonly property int _topPad: _hintH + 8
+    // how to use the list stands above it, then its three zones, and Reset closes it once there is something to reset
+    readonly property int _topPad: Metrics.rowHeightFor(24)
     readonly property int _footerGap: 4
     readonly property int _footerH: ShellSettings.barWidgetsModified ? Metrics.rowHeightFor(44) : 4
-    readonly property int _zoneHeaderH: Metrics.rowHeightFor(32)
+    // a page's group name, with the air one group has from the last
+    readonly property int _zoneHeaderH: Metrics.rowHeightFor(52)
     // a widget's name and what it is for, at a Settings row's height
     readonly property int _rowH: Metrics.ampleRowH
     readonly property int _emptyH: Metrics.rowHeightFor(40)
@@ -455,30 +454,14 @@ Item {
     }
 
     ShellText {
-        x: 4
-        width: parent.width - 8
-        height: root._hintH - 8
-        verticalAlignment: Text.AlignVCenter
+        x: Metrics.amplePad
+        width: parent.width - 2 * x
+        height: root._topPad
         // pointer words: the grip's arrow keys are in its accessible description and the usage guide
         text: "Drag a row to move it · click a row for its options"
         elide: Text.ElideRight
         color: Theme.menuTextDetail
-        font.pixelSize: Settings.fontAmpleDetail + 1
-    }
-
-    Rectangle {
-        id: _surface
-        y: root._hintH
-        width: parent.width
-        height: parent.height - y
-        radius: Theme.radiusCard
-        antialiasing: true
-        color: Theme.menuCard
-
-        OutlineBorder {
-            radius: _surface.radius
-            outlineColor: Theme.menuCardBorder
-        }
+        font.pixelSize: Settings.fontAmpleDetail
     }
 
     Repeater {
@@ -503,20 +486,27 @@ Item {
             ShellText {
                 anchors.left: parent.left
                 anchors.leftMargin: Metrics.amplePad
-                anchors.right: parent.right
-                anchors.rightMargin: Metrics.amplePad
+                anchors.right: _count.left
+                anchors.rightMargin: 10
                 elide: Text.ElideRight
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 2
-                text: (_zoneHeader.zone === "center" ? "Center"
+                anchors.verticalCenter: _count.verticalCenter
+                text: _zoneHeader.zone === "center" ? "Center"
                     : _zoneHeader.zone === "left" ? (Metrics.barVertical ? "Top" : "Left")
-                    : (Metrics.barVertical ? "Bottom" : "Right"))
-                    + " · " + _zoneHeader.enabledCount + " on"
-                color: _zoneHeader.hot
-                    ? Theme.accentInk : Theme.menuTextDetail
-                font.pixelSize: Settings.fontAmpleDetail
+                    : (Metrics.barVertical ? "Bottom" : "Right")
+                color: _zoneHeader.hot ? Theme.accentInk : Theme.text
+                font.pixelSize: Settings.fontAmple + 2
                 font.weight: Font.DemiBold
                 ColorFade on color {}
+            }
+            ShellText {
+                id: _count
+                anchors.right: parent.right
+                anchors.rightMargin: Metrics.amplePad
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: Metrics.snap4(8 * Metrics.typeGain)
+                text: _zoneHeader.enabledCount + " on"
+                color: Theme.menuTextDetail
+                font.pixelSize: Settings.fontAmpleDetail
             }
 
             MotionBehavior on y {

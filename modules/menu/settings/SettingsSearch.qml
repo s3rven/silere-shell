@@ -34,7 +34,7 @@ Column {
     // how tall the page can let the list be; four rows without a page around it
     property real roomForResults: 0
     readonly property int fieldHeight: Metrics.rowHeightFor(36)
-    readonly property string resultSummary: root.results.length === 0 ? "No matching settings"
+    readonly property string resultSummary: root.results.length === 0 ? "No matching settings. Try a feature name."
         : root.results.every(row => row.go.length > 0) ? "Not a setting, but it is here · Enter to open"
         : root.results.length === 1 ? "1 result · Enter to open"
         : root.results.length + " results · Enter opens " + (root.results[0].keyLabel || root.results[0].label)
@@ -127,64 +127,42 @@ Column {
         function onSettingsResultsReturned() { if (root._canSearch && root.query.trim().length > 0) root._expand() }
     }
 
-    // with the field elsewhere the page needs a heading of its own, on the line its title had
-    ShellText {
+    // with the field elsewhere the page needs a heading of its own, on the lines a page's name and description have
+    Column {
         visible: root.searching
-        x: 4
-        width: root.width - 8
-        height: Metrics.rowHeightFor(32)
-        verticalAlignment: Text.AlignVCenter
-        text: "Results for “" + root.query.trim() + "”"
-        elide: Text.ElideRight
-        color: Theme.text
-        // the size of the page title it stands in for
-        font.pixelSize: Settings.fontSize + 12
-        font.weight: Font.DemiBold
-    }
+        x: Metrics.amplePad
+        width: root.width - 2 * x
+        bottomPadding: 8
+        spacing: 2
 
-    ShellText {
-        visible: root.searching && root.results.length > 0
-        x: 4
-        width: parent.width - x
-        text: root.resultSummary
-        color: Theme.menuTextDetail
-        font.pixelSize: Settings.fontSize + 1
-        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-    }
-
-    Rectangle {
-        visible: root.searching && root.results.length === 0
-        width: parent.width
-        height: _emptyHint.implicitHeight + 28
-        radius: Theme.radiusCard
-        color: Theme.menuCard
-        OutlineBorder { radius: parent.radius; outlineColor: Theme.menuCardBorder }
         ShellText {
-            id: _emptyHint
-            x: 14; y: 14
-            width: Math.max(0, parent.width - 28)
-            text: "No matching settings. Try a feature name."
-            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            width: parent.width
+            height: Metrics.rowHeightFor(32)
+            verticalAlignment: Text.AlignVCenter
+            text: "Results for “" + root.query.trim() + "”"
+            elide: Text.ElideRight
+            color: Theme.text
+            font.pixelSize: Settings.fontSize + 12
+            font.weight: Font.DemiBold
+        }
+        ShellText {
+            width: parent.width
+            text: root.resultSummary
             color: Theme.menuTextDetail
             font.pixelSize: Settings.fontSize + 1
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         }
     }
 
-    Rectangle {
+    Item {
         width: parent.width
         // whole rows as drawn: a result's caption line grows with the type, which the 48px grid step does not count
         readonly property real _rowH: _results.count > 0 ? _results.contentHeight / _results.count : 0
-        height: Math.min(_results.count, Math.max(4, Math.floor((root.roomForResults - 8) / Math.max(1, _rowH)))) * _rowH + 8
+        height: Math.min(_results.count, Math.max(4, Math.floor(root.roomForResults / Math.max(1, _rowH)))) * _rowH
         visible: root.searching && _results.count > 0
-        radius: Theme.radiusCard
-        color: Theme.menuCard
-        OutlineBorder { radius: parent.radius; outlineColor: Theme.menuCardBorder; z: 2 }
-        // inset by the gap between card and row radius so each hover pill sits concentric in the card
         ShellListView {
             id: _results
-            x: 4; y: 4
-            width: Math.max(0, parent.width - 8)
-            height: Math.max(0, parent.height - 8)
+            anchors.fill: parent
             model: root.results
             interactive: contentHeight > height
             // follows interactive by default, which would leave a short list without arrow keys
@@ -197,8 +175,8 @@ Column {
                     if (event.accepted) root.focusSearch()
                 }
                 width: _results.width
-                topRadius: Theme.radiusInline
-                bottomRadius: Theme.radiusInline
+                topRadius: Theme.radiusCard
+                bottomRadius: Theme.radiusCard
                 cardInset: 0
                 glyph: modelData.glyph
                 // the setting looked for leads, the page it is on follows, and what it stands at now is where the page
@@ -213,6 +191,6 @@ Column {
                 onActivated: root.choose(index, _results.activeFocus)
             }
         }
-        ListEdgeLines { x: 14; y: _results.y; width: Math.max(0, parent.width - 28); height: _results.height; list: _results }
+        ListEdgeLines { x: Metrics.amplePad; width: Math.max(0, parent.width - 2 * x); height: parent.height; list: _results }
     }
 }

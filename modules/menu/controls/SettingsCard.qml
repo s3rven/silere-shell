@@ -8,7 +8,7 @@ Rectangle {
     id: root
 
     default property alias rows: col.data
-    // the group's name stands above the card in sentence case, and the card holds only its rows
+    // on a settings page: a name and its rows, straight on the page. A box here stood in the window's own
     property bool ample: parent?.ample === true
     // each row's icon in a square of its own; both are handed down to the rows
     property bool wells: parent?.wells === true
@@ -17,15 +17,13 @@ Rectangle {
     property real dividerIndent: root.wells ? Metrics.wellTextX : Metrics.amplePad
     // the one card of a popup: the rows lie on the popup's own surface and take its corners, without a box in a box
     property bool flat: false
-    // the group's name, on a strip of the card's own; without one the rows take the whole card
+    // the group's name, on a strip over its rows
     property string title: ""
     // what the group amounts to, at the strip's right end
     property string summary: ""
     property color summaryColor: Theme.menuTextDetail
     readonly property bool titled: root.title.length > 0
-    readonly property int titleHeight: !root.titled ? 0 : Metrics.rowHeightFor(root._open ? 28 : 32)
-    // a column of cards reads this to place them: 0 left, 1 right, -1 across both
-    property int column: 0
+    readonly property int titleHeight: !root.titled ? 0 : Metrics.rowHeightFor(36)
 
     width:  parent ? parent.width : 0
     implicitHeight: root.titleHeight + col.implicitHeight
@@ -41,74 +39,35 @@ Rectangle {
         outlineColor: Theme.menuCardBorder
     }
 
-    // the card under a title that stands outside it
-    Rectangle {
-        visible: root._open
-        y: root.titleHeight
-        width: parent.width
-        height: parent.height - y
-        radius: root.radius
-        antialiasing: true
-        color: Theme.menuCard
-
-        OutlineBorder {
-            radius: root.radius
-            outlineColor: Theme.menuCardBorder
-        }
-    }
-
     Item {
         id: _titleStrip
         visible: root.titled
         width: parent.width
         height: root.titleHeight
 
-        Rectangle {
-            id: _tick
-            visible: !root._open
-            x: 14
-            anchors.verticalCenter: parent.verticalCenter
-            width: 2
-            height: 10
-            color: Theme.withAlpha(Theme.accent, 0.80)
-        }
         ShellText {
-            anchors.left: root._open ? parent.left : _tick.right
-            anchors.leftMargin: root._open ? 4 : 8
+            anchors.left: parent.left
+            anchors.leftMargin: Metrics.amplePad
             anchors.right: root.summary.length > 0 ? _summary.left : parent.right
-            anchors.rightMargin: root.summary.length > 0 ? 10 : root._open ? 4 : 14
+            anchors.rightMargin: root.summary.length > 0 ? 10 : Metrics.amplePad
             anchors.verticalCenter: parent.verticalCenter
-            // the title keeps to the top of its strip, which leaves the clear step down to the card
-            anchors.verticalCenterOffset: root._open ? -4 : 0
             text: root.title
             elide: Text.ElideRight
-            color: root._open ? Theme.withAlpha(Theme.text, 0.94)
-                : Theme.withAlpha(Theme.mix(Theme.menuTextMuted, Theme.text, 0.35), 0.92)
-            font.pixelSize: root._open ? Settings.fontAmple : Settings.fontCaption
-            font.letterSpacing: root._open ? 0 : 0.65
+            color: Theme.text
+            font.pixelSize: Settings.fontAmple + 2
             font.weight: Font.DemiBold
-            font.capitalization: root._open ? Font.MixedCase : Font.AllUppercase
         }
         ShellText {
             id: _summary
             visible: root.summary.length > 0
             anchors.right: parent.right
-            anchors.rightMargin: root._open ? 4 : 14
+            anchors.rightMargin: Metrics.amplePad
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: root._open ? -4 : 0
             width: Math.min(implicitWidth, parent.width * 0.55)
             text: root.summary
             elide: Text.ElideRight
             color: root.summaryColor
-            font.pixelSize: root._open ? Settings.fontAmpleDetail : Settings.fontCaption
-        }
-        Rectangle {
-            visible: !root._open
-            x: 1
-            anchors.bottom: parent.bottom
-            width: parent.width - 2
-            height: 1
-            color: Theme.menuCardBorder
+            font.pixelSize: Settings.fontAmpleDetail
         }
     }
 
@@ -153,8 +112,9 @@ Rectangle {
             }
             if (c.topRadius === undefined || c.bottomRadius === undefined) continue
 
-            const top = c === first && (!root.titled || root._open) ? root.radius : 0
-            const bottom = c === last ? root.radius : 0
+            // with no card round them each row's fill is a shape of its own
+            const top = c === first || root._open ? root.radius : 0
+            const bottom = c === last || root._open ? root.radius : 0
             if (c.topRadius !== top) c.topRadius = top
             if (c.bottomRadius !== bottom) c.bottomRadius = bottom
         }

@@ -13,10 +13,10 @@ trap 'exit 130' INT TERM
 # only proves the section instantiates. This builds each one at the width the
 # detail pane actually ships at and fails if Qt marks any text truncated.
 #
-# 704 is Settings' own column (SettingsWindow's contentMaxW) and 232 its page list, both there from a
+# 864 is Settings' own column (SettingsWindow's contentMaxW) and 232 its page list, both there from a
 # 1200 px wide screen up. They grow with the type above 100%, so each larger type is measured
 # in less room here than the shell gives it.
-CONTENT_WIDTH="${FIT_W:-704}"
+CONTENT_WIDTH="${FIT_W:-864}"
 PROBE="dev/probe-fit.qml"
 
 _probe_require_qs

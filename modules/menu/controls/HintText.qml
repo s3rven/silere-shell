@@ -6,15 +6,15 @@ Item {
     id: root
 
     property string text: ""
-    // where CardColumns places it
-    property int column: 0
     property color textColor: Theme.menuTextDetail
     readonly property bool suppressDividerAbove: true
     // the first thing in a large card, over the rows it is about: no row above gives it its room
     property bool leads: false
+    // under a row that starts with an icon: on the line of that row's words
+    property bool underIcon: false
     property bool wells: parent?.wells === true
     readonly property int _side: root.wells ? Metrics.wellTrail : Metrics.amplePad
-    readonly property int _leftPad: root.wells ? Metrics.wellTextX : root._side
+    readonly property int _leftPad: root.wells ? Metrics.wellTextX : root._side + (root.underIcon ? Metrics.glyphSlotWidth + 10 : 0)
     readonly property int _rightPad: root._side
     readonly property int _topPad: root.leads ? 16 : 0
     readonly property int _bottomPad: root.leads ? 4 : 14

@@ -453,8 +453,9 @@ PageShell {
                 id: _hdrText
                 visible: !_search.expanded
                 anchors.left: parent.left
-                anchors.leftMargin: 4
-                width: Math.max(1, Math.min(_hdrTitle.implicitWidth, parent.width - anchors.leftMargin))
+                // the line every group and row on the page starts on
+                anchors.leftMargin: Metrics.amplePad
+                width: Math.max(1, Math.min(_hdrTitle.implicitWidth, parent.width - 2 * anchors.leftMargin))
                 y: Math.round((_detailHeader._mainH - implicitHeight) / 2)
                 height: implicitHeight
                 spacing: 1
@@ -477,6 +478,7 @@ PageShell {
                 // the one line that says what the page is for, under its name
                 anchors.left: _hdrText.left
                 anchors.right: parent.right
+                anchors.rightMargin: Metrics.amplePad
                 y: _detailHeader._mainH + 2
                 opacity: _detail._fade
                 text: _detailHeader._meta.description
@@ -488,9 +490,9 @@ PageShell {
             Rectangle {
                 id: _hdrError
                 visible: ShellSettings.settingsError.length > 0
-                x: 0
+                x: Metrics.amplePad
                 y: Metrics.snap4(_detailHeader._textBottom + 8)
-                width: parent.width
+                width: parent.width - 2 * x
                 height: Metrics.snap4Up(_errorText.implicitHeight + 16)
                 radius: Theme.radiusInline
                 color: Theme.withAlpha(Theme.warning, 0.08)

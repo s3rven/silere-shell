@@ -60,9 +60,10 @@ FittedPopupWindow {
 
         readonly property int navW: Metrics.snap4(Math.min(232 * _grow, width * 0.3))
         readonly property real paneW: Math.max(1, width - navW)
-        // a line from a label to its switch is only so long before the eye loses the row
-        readonly property int contentMaxW: Metrics.snap4(704 * _grow)
-        readonly property int _sidePad: paneW >= 560 ? 32 : 16
+        // a line from a label to its switch is only so long before the eye loses the row; the words start
+        // amplePad inside it, and so does everything else on a page
+        readonly property int contentMaxW: Metrics.snap4(864 * _grow)
+        readonly property int _sidePad: paneW >= 560 ? 28 : 0
         readonly property int contentW: Math.max(1, Metrics.snap4Down(Math.min(contentMaxW, paneW - _sidePad * 2)))
         readonly property int contentX: Metrics.snap4((paneW - contentW) / 2)
         readonly property int pageTopInset: 24

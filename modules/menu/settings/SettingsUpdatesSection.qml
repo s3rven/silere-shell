@@ -181,6 +181,7 @@ CardColumns {
             passive: true
         }
         HintText {
+            underIcon: true
             visible: ShellUpdate.packaged
             text: ShellUpdate.plainCopy
                 ? "Nothing updates this copy. scripts/install.sh sets up one that can update itself."

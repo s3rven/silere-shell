@@ -89,7 +89,7 @@ LogicProbe {
     Component {
         id: amplePageFactory
         CardColumns {
-            width: 704
+            width: 864
             property alias card: _ampleCard
             property alias toggle: _ampleToggle
             property alias slider: _ampleSlider
@@ -1547,19 +1547,20 @@ LogicProbe {
             discoveryClock.wait(20)
             root._check([page.toggle, page.slider, page.choice, page.rare, plain].every(row => row.height >= Metrics.ampleRowH),
                 "a row has one size, on a Settings page and anywhere else")
-            root._check(page.card._open && page.card.color.a === 0 && page.toggle.topRadius === page.card.radius,
-                "on a Settings page a section's title stands above its card, and the first row takes the card's corners")
+            root._check(page.card._open && page.card.color.a === 0
+                    && [page.toggle, page.slider].every(row => row.topRadius === page.card.radius && row.bottomRadius === page.card.radius),
+                "on a Settings page a section is its title and its rows with no card round them, and each row's fill is a shape of its own")
             root._check(!page.slider._stacked && page.slider._inlineTrackW === Metrics.ampleSliderW && !page.choice._stacked,
                 "a slider is one fixed width beside its name, and a short choice stays on the name's line")
             page.width = 300
             discoveryClock.wait(20)
             root._check(page.slider._stacked && page.choice._stacked,
                 "a slider and a choice take a line of their own where the name would be squeezed")
-            page.width = 704
+            page.width = 864
             const closed = !page.more.open && page.more.unfoldForSearch() && page.more.open && !page.more.unfoldForSearch()
             discoveryClock.wait(20)
             root._check(closed && page.rare.bottomRadius === page.card.radius,
-                "rarely used rows open from their named row, once for a search, and the card rounds the last of them")
+                "rarely used rows open from their named row, once for a search, and the last of them is rounded too")
             plain.destroy()
             page.destroy()
         } finally {
@@ -4440,10 +4441,10 @@ LogicProbe {
             item.Accessible.role === Accessible.CheckBox && item.Accessible.name === ShellSettings.barWidgetMeta[key].label))
         const sideLabels = mediaToggle?.Accessible.checked && mediaToggle.Accessible.description === "After playback starts"
             && titleToggle?.Accessible.checked && titleToggle.Accessible.description === ""
-        const sideCount = root._findTrayNode(settings, item => item.text === "Center · 2 on") !== null
+        const sideCount = root._findTrayNode(settings, item => item.zone === "center" && item.enabledCount === 2) !== null
         ShellSettings.barPosition = "top"
         root._check(sideLabels && sideCount
-                && root._findTrayNode(settings, item => item.text === "Center · 2 on") !== null
+                && root._findTrayNode(settings, item => item.zone === "center" && item.enabledCount === 2) !== null
                 && mediaToggle.Accessible.checked && titleToggle.Accessible.checked && titleToggle.Accessible.description === "",
             "widget settings count media and the focused window on every edge")
         ShellSettings.barPosition = barWas.position
