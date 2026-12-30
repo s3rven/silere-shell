@@ -192,6 +192,7 @@ FittedPopupWindow {
                     _toggleReveal.stop()
                     _toggleReveal.row = null
                     _selectReveal.stop()
+                    _revealGlide.stop()
                 }
 
                 function clampToContent(): void {
@@ -205,7 +206,12 @@ FittedPopupWindow {
                         && !MenuState.settingsSearching)
                     MenuState.settingsPlaces[flick._section] = contentY
 
-                function revealControl(row, choices): void {
+                NumberAnimation {
+                    id: _revealGlide
+                    target: flick; property: "contentY"
+                    duration: Motion.normal; easing.type: Easing.OutCubic
+                }
+                function revealControl(row, choices, glide = false): void {
                     if (!row) return
                     flick.cancelFlick()
                     // a list taller than the viewport keeps its header in view, not its end
@@ -223,7 +229,12 @@ FittedPopupWindow {
                         target = top - margin - inset
                     else if (bottom + margin > target + height)
                         target = bottom + margin - height
-                    contentY = Math.max(0, Math.min(Math.max(0, contentHeight - height), target))
+                    target = Math.max(0, Math.min(Math.max(0, contentHeight - height), target))
+                    _revealGlide.stop()
+                    if (glide && Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)) {
+                        _revealGlide.to = target
+                        _revealGlide.start()
+                    } else contentY = target
                 }
 
                 // the rows a switch opens sit right under it, in the same card
@@ -243,13 +254,13 @@ FittedPopupWindow {
                         const flipped = row
                         row = null
                         if (flipped && flipped.enabled && flipped.visible && flick._section)
-                            flick.revealControl(flipped, flick.sectionAfter(flipped))
+                            flick.revealControl(flipped, flick.sectionAfter(flipped), true)
                     }
                 }
                 Timer {
                     id: _selectReveal
                     interval: Motion.medium + 24
-                    onTriggered: if (flick._section) flick.revealControl(MenuState.settingsSelectOwner, null)
+                    onTriggered: if (flick._section) flick.revealControl(MenuState.settingsSelectOwner, null, true)
                 }
                 Connections {
                     target: MenuState

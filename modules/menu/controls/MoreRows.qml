@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../../../config"
+import "../../../services"
 
 // a list to look things up in, behind one row that says what it is: a setting never goes in here, however rarely it is
 // changed. It ends its section
@@ -22,6 +23,12 @@ Item {
     // for rows that are costly to build: wanted while open, and until the fold has closed over them
     readonly property bool rowsWanted: root.open || _fold.layoutPresent
 
+    function _toggle(): void {
+        root.open = !root.open
+        // often the last row of its page, which then opened out of sight
+        if (root.open) MenuState.settingsRevealRequested(_head)
+    }
+
     width: parent ? parent.width : 0
     implicitHeight: _column.implicitHeight
     height: implicitHeight
@@ -32,12 +39,13 @@ Item {
         width: parent.width
 
         ControlRow {
+            id: _head
             title: root.title
             status: root.description
             expandable: true
             expanded: root.open
-            onActivated: root.open = !root.open
-            onExpandToggled: root.open = !root.open
+            onActivated: root._toggle()
+            onExpandToggled: root._toggle()
         }
         CollapsibleSection {
             id: _fold

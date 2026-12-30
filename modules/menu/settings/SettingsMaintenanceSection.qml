@@ -26,6 +26,7 @@ CardColumns {
     function _toggleDevices(): void {
         root._devicesTouched = true
         root._devicesExpanded = !root._devicesExpanded
+        if (root._devicesExpanded) MenuState.settingsRevealRequested(_devices)
     }
 
     function _disarm(): void {
@@ -248,6 +249,7 @@ CardColumns {
             }
         }
         ControlRow {
+            id: _devices
             glyph: "󰦉"
             title: "Device checks"
             status: root._deviceWarnings > 0

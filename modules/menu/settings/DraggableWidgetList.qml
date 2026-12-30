@@ -273,6 +273,13 @@ Item {
         _panelRevealAnim.start()
     }
 
+    // options that unfold under the page's lower edge bring the page along
+    on_PanelRevealChanged: if (_panelRevealAnim.running) root._followPanel()
+    function _followPanel(): void {
+        const row = root._panelOpen ? _rows.itemAt(root._allKeys.indexOf(root._panelKey)) : null
+        if (row && typeof root.scroller?.revealControl === "function") root.scroller.revealControl(row, row.optionsItem)
+    }
+
     function revealOptions(setting: string): void {
         for (const key in root._panels)
             if (root._panels[key].keys.indexOf(setting) >= 0) root._showPanel(key, true)
@@ -306,7 +313,10 @@ Item {
         target: root
         property: "_panelReveal"
         easing.type: Easing.BezierSpline
-        onFinished: if (root._panelNext.length > 0) root._showPanel(root._panelNext, false)
+        onFinished: {
+            if (root._panelNext.length > 0) root._showPanel(root._panelNext, false)
+            else Qt.callLater(root._followPanel)
+        }
     }
 
     function _beginDrag(key: string): void {
@@ -569,6 +579,7 @@ Item {
             readonly property bool unfolded: root._panelKey === key
             readonly property real panelHeight: _panelLoader.item ? _panelLoader.item.implicitHeight + root._panelPadBottom : 0
             readonly property Item toggleControl: _toggleTarget
+            readonly property Item optionsItem: _panelLoader
             function tabStops(): var {
                 const stops = [_chevron, _dragGrip, _toggleTarget]
                 const panel = _panelLoader.item
