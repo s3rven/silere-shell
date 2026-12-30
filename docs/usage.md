@@ -24,7 +24,7 @@ other keybind can run `silere menu`.
 
 | Widget | Click | Right-click | Middle-click | Scroll | Hover |
 |---|---|---|---|---|---|
-| Workspaces | Switch; on the active one, open the menu | Quick actions, on the marked workspace | Send the focused window there | Switch, once Scroll to switch is on | Its number, while numbers are off, and on Hyprland its windows |
+| Workspaces | Switch; on the active one, open the menu | Quick actions | Send the focused window there | Switch, once Scroll to switch is on | Its number, while numbers are off, and on Hyprland its windows |
 | Clock | Calendar | Notification history | Add seconds, the date, or both | | The date, while it is off, what its first mark means, and who you missed |
 | Window title | Float, fullscreen, move or close the window | The same menu | | | Scroll a title that is cut short |
 | System monitor | CPU, memory and disk, with the busiest processes | Your system monitor app | | | Busiest process, while the CPU is busy |
