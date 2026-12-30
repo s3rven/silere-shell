@@ -26,6 +26,9 @@ Item {
         return false
     }
 
+    // it has been open: rows that may never show wait for it, `model: _fold.used ? ... : []`
+    property bool used: false
+
     width:   parent ? parent.width : 0
     height:  expanded ? _content.implicitHeight : 0
     clip:    true
@@ -35,8 +38,8 @@ Item {
     // built open, its rows can still arrive frames later (a Repeater in a page built asynchronously): they land with the
     // page instead of unfolding into it. A toggle, or the page settling, gives the fold back its motion
     property bool _bornOpen: false
-    Component.onCompleted: if (root.expanded) { root._bornOpen = true; _bornSettle.start() }
-    onExpandedChanged: { _bornSettle.stop(); root._bornOpen = false }
+    Component.onCompleted: if (root.expanded) { root.used = true; root._bornOpen = true; _bornSettle.start() }
+    onExpandedChanged: { if (root.expanded) root.used = true; _bornSettle.stop(); root._bornOpen = false }
     Timer {
         id: _bornSettle
         interval: 500

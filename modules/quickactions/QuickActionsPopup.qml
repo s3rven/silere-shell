@@ -147,9 +147,10 @@ FittedPopupWindow {
                 onActivated: Notifications.toggleDnd()
             }
             CollapsibleSection {
+                id: _dndFold
                 expanded: card.open && card.unfolded === "dnd"
                 Repeater {
-                    model: [{ glyph: "󰔛", label: "For 1 hour", hour: false },
+                    model: !_dndFold.used ? [] : [{ glyph: "󰔛", label: "For 1 hour", hour: false },
                         { glyph: "󰖔", label: "Until " + DateTime.hourText(ShellSettings.dndTo), hour: true }]
                     InlineOptionRow {
                         required property var modelData
@@ -194,9 +195,10 @@ FittedPopupWindow {
                 onActivated: Idle.toggleKeepAwake()
             }
             CollapsibleSection {
+                id: _awakeFold
                 expanded: card.open && card.unfolded === "awake"
                 Repeater {
-                    model: [1, 2]
+                    model: _awakeFold.used ? [1, 2] : []
                     InlineOptionRow {
                         required property int modelData
                         glyph: "󰔛"
@@ -238,8 +240,9 @@ FittedPopupWindow {
                 onActivated: _powerRow.expandToggled()
             }
             CollapsibleSection {
+                id: _powerFold
                 expanded: card.open && card.unfolded === "power"
-                PowerModes {}
+                PowerModes { model: _powerFold.used ? PowerProfiles.choices : [] }
             }
             GroupBreak { visible: _wifiRow.visible || _btRow.visible || _airRow.visible }
             QuickActionRow {
