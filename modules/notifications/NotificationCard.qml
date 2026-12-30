@@ -1118,6 +1118,8 @@ Item {
                 }
             }
 
+            // the buttons' gap over the field that takes their place: the column's 4 on each side of it, and this
+            Item { visible: _replyField.visible; width: 1; height: 4 }
             Rectangle {
                 id: _replyField
                 visible: card.hasInlineReply && card._replyOpen
