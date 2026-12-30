@@ -24,7 +24,7 @@ Item {
     readonly property int _rowH: Metrics.ampleRowH
     readonly property int _emptyH: Metrics.rowHeightFor(40)
     // where a row's words start, which its options line up with
-    readonly property int _textX: 16 + 22 + 12
+    readonly property int _textX: 12 + 22 + 12
     readonly property var _does: ({
         workspaces: "Click one to go there; click the current one for the menu",
         media: "The track that plays; click to pause",
@@ -1100,7 +1100,8 @@ Item {
     // a card under the row it belongs to: its glyphs line up with the row's label, its switches with the list's
     component OptionsCard: SettingsCard {
         x: root._textX - Metrics.amplePad
-        width: parent ? parent.width - x - 8 : 0
+        // out to the list's edge: the row it stands under ends 4 px short of it
+        width: parent ? parent.width - x + 4 : 0
         ample: true
     }
     // an options panel greys out with its widget, as the tray's apps do
