@@ -380,6 +380,14 @@ Item {
         root._check(card.monthLabel === card.monthName + " 2024"
                 && card.dispMonth === 5,
             "fast month scrolling names the month it is heading to before the grid catches up")
+        card._snapToday()
+        const todayCell = root._find(card, item => item.dayNum !== undefined && item.today === true)
+        const todayMark = todayCell ? Array.prototype.find.call(todayCell.children, item => item.border !== undefined) : null
+        const marked = todayMark?.color.a === 1
+        card._step(1)
+        card._drawMonth()
+        root._check(marked && !todayCell.today && todayMark.color.a === 0,
+            "a month change leaves no mark under the day that takes today's place")
         ShellSettings.reduceMotion = true
 
         card._go(2026, 0, 1)

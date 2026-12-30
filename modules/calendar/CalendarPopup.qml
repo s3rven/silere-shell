@@ -791,7 +791,8 @@ FittedPopupWindow {
                                     : (_dayH.hovered
                                         ? Theme.withAlpha(Theme.subtext, 0.10)
                                         : "transparent")
-                                ColorFade on color {}
+                                // not while the month changes: today's place kept its mark for a moment under another month's day
+                                ColorFade on color { gate: _dayCell._live }
 
                                 ShellText {
                                     anchors.centerIn: parent
