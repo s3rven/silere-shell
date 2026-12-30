@@ -1426,6 +1426,15 @@ LogicProbe {
             bar._release()
             root._check(tapped && taps === 1 && near(bar.value, 0.6),
                 "a click on a level bar's glyph is the glyph's, and a drag begun there moves the level from where it is")
+            // the number and the surface never stand on each other, at either end of the number
+            const number = root._findTrayNode(bar, item => item.text === "40%")
+            const clear = [0, 0.3, 0.6, 0.8, 0.84, 0.88, 0.92, 0.96, 1].filter(level => {
+                bar.animate = false
+                bar.value = level
+                return Math.min(bar.at - number.x, number.x + number.width - bar.at) > 0
+            })
+            bar.animate = true
+            root._check(number !== null && clear.length === 0, "a level bar's number stays clear of its level (" + clear.join(", ") + ")")
             const water = bar._water
             // the surface at a wall, 0 or 1: three waves, each highest there
             const wall = side => side === 0 ? water.waves.x + water.waves.y + water.waves.z : -water.waves.x + water.waves.y - water.waves.z

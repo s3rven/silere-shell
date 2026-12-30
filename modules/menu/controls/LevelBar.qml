@@ -149,9 +149,12 @@ SliderCore {
             id: _number
             // upright, the water's surface lies along it and would cut every digit in half: it steps over it, waves and all
             readonly property real _foot: _glyphSlot.x + _glyphSlot.width + 2
-            property real _over: root.at > _foot - 8 && root.at < _foot + height + 8 ? height + 16 : 0
+            readonly property real _end: parent.width - 12 - width
+            // lying, it ends the bar, and gives way to the start side
+            property real _over: root.upright ? root.at > _foot - 8 && root.at < _foot + height + 8 ? height + 16 : 0
+                : root.at > _end - 6 && root.at < _end + width + 6 ? -width - 18 : 0
             MotionBehavior on _over { gate: root.animate; NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
-            x: root.upright ? _foot + _over + (height - width) / 2 : parent.width - 12 - width
+            x: root.upright ? _foot + _over + (height - width) / 2 : _end + _over
             anchors.verticalCenter: parent.verticalCenter
             rotation: root.upright ? 90 : 0
             text: root.valueText
@@ -196,6 +199,17 @@ SliderCore {
         : root.at < _glyphSlot.x + _glyphSlot.width + root.gap + root._labelW + 12 || root.at > root.width - 24 - root._numberW)
     property real _labelW: 0
     property real _numberW: 0
+
+    Item {
+        y: root._barY
+        width: root.width
+        height: root._barH
+        OutlineBorder {
+            visible: ShellSettings.highContrast && root.ground.a > 0
+            radius: Math.min(root.corner, root._barH / 2)
+            outlineColor: Theme.menuControlLine
+        }
+    }
 
     // one side of the level: the words in the ink that reads on it, and only its own part showing
     component Side: Item {
