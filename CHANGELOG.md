@@ -90,8 +90,8 @@ settings file carries its own `__version` and migrates separately.
 - Notifications slide in and out whole, and a swiped one keeps the speed of your hand.
 - Menu pages no longer overlap or leave an empty panel as they change.
 - Home has a new layout, on one screen: the time, the day and the weather on top, a large tile for each switch, two tall bars
-  for volume and brightness, a ring for each system reading, and a player lit by its cover. A narrow screen keeps one
-  column.
+  for volume and brightness, a small tile with a ring for each system reading, and a player lit by its cover. A narrow
+  screen keeps one column.
 - On Home, a click on a tile turns it on or off. The arrow at its end opens its list in the tiles' place, so nothing else
   moves, and the back button or Escape brings them back.
 - The menu's cards, open rows and chosen pages are set apart by a lighter fill instead of an outline. High contrast keeps the

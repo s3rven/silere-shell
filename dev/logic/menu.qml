@@ -620,6 +620,15 @@ LogicProbe {
                 && [volume, last].every(bar => at(bar).top === home._mainY && Math.round(at(bar).bottom) === home._foot)
                 && at(readings).bottom === home._foot,
             "the readings stand under the tiles, and the bars beside both, from the same line to the same line")
+        readings.batteryShown = true
+        host.input.wait(20)
+        const gauges = Array.from(root._findTrayNode(readings, item => item.which === "cpu").parent.children).filter(item => item.which)
+        const edges = gauges.map(cell => at(cell).left + "-" + at(cell).right).join()
+        const half = (home._tileW - home.gap) / 2, second = home._tileW + home.gap
+        root._check(edges === [[0, half], [half + home.gap, home._tileW], [second, second + half], [second + half + home.gap, home._mainW]]
+                .map(e => e.join("-")).join(),
+            "two readings stand under each column of tiles, edge to edge with it: " + edges)
+        readings.batteryShown = Qt.binding(() => readings.readings.batteryShown)
         // a click outside the window goes nowhere
         const hostWidth = host.width
         host.width = 720

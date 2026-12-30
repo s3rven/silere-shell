@@ -6,9 +6,9 @@ import "../../services"
 import "../common"
 import "controls"
 
-// how the machine is: a ring with its number in it for each reading, and a click opens the reading's list. One that needs a
-// look takes the colour of its trouble
-SettingsCard {
+// how the machine is, on tiles half as wide as the switches over them: a ring round the reading's icon where a switch has
+// its own, the number and the name beside it. A click opens the reading's list; one that needs a look takes its colour
+Item {
     id: root
 
     property bool active: true
@@ -21,7 +21,16 @@ SettingsCard {
     // a battery with no reading to add still opens for its charge limit switch; a battery UPower lost does not
     readonly property bool batteryOpenable: batteryShown
         && (Battery.hasDetails || BatteryLimit.devices.length > 0 || Battery.peripherals.length > 0)
+    // on a narrow page they stand two to a line, where four abreast had no room for words
+    property bool wide: true
+    property int gap: 12
+    property int tileHeight: Metrics.snap4(64 * Metrics.typeGain)
     readonly property int _count: root.batteryShown ? 4 : 3
+    readonly property int _columns: root.wide ? root._count : 2
+    readonly property int _lines: Math.ceil(root._count / root._columns)
+    readonly property int _tileW: Math.max(0, Math.floor((root.width - (root._columns - 1) * root.gap) / root._columns))
+    implicitHeight: root._lines * (root.tileHeight + root.gap) - root.gap
+    height: implicitHeight
 
     // closing a list hands the keyboard back to the cell that opened it
     function restorePickerFocus(picker: Item): void {
@@ -44,8 +53,9 @@ SettingsCard {
         onActivated: root.foldToggled(cell.which)
         function restoreFocusFrom(container: Item): bool { return _focus.restoreFrom(container) }
 
-        width: Math.floor(_cells.width / root._count)
-        height: _cells.height
+        // one too many for even lines: the first has a line to itself
+        width: cell === _cpu && root._count % root._columns ? root.width : root._tileW
+        height: root.tileHeight
 
         Accessible.role: cell.openable ? Accessible.Button : Accessible.StaticText
         Accessible.name: cell.label + " " + cell.reading.value
@@ -55,55 +65,64 @@ SettingsCard {
         KeyboardFocus { id: _focus; interactive: cell._canOpen; listNavigation: true; onActivated: cell.activated() }
         HoverHandler { id: _hover; enabled: cell._canOpen; cursorShape: Qt.PointingHandCursor }
         TapHandler { id: _tap; enabled: cell._canOpen; onTapped: cell.activated() }
-        HoverFill {
+        IconWell {
             anchors.fill: parent
+            radius: Theme.radiusCard
+            base: Theme.menuCard
             hovered: _hover.hovered
             pressed: _tap.pressed
         }
 
+        RingGauge {
+            id: _ring
+            x: Metrics.wellPad
+            anchors.verticalCenter: parent.verticalCenter
+            width: Metrics.snap4(40 * Metrics.typeGain)
+            height: width
+            value: cell.reading.progress
+            strokeWidth: 3
+            trackColor: Theme.menuTrack
+            arcColor: cell._worried ? cell._tint : Theme.accent
+            ShellText {
+                anchors.centerIn: parent
+                text: cell.reading.glyph
+                color: cell._worried ? cell._tint : Theme.withAlpha(Theme.subtext, 0.85)
+                font.pixelSize: Settings.iconSize + 3
+                // an alert's pulse, as the bar shows it
+                opacity: 1 - 0.4 * cell.reading.pulse
+            }
+        }
         Column {
-            anchors.centerIn: parent
-            spacing: 4
-            RingGauge {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Metrics.snap4(40 * Metrics.typeGain)
-                height: width
-                value: cell.reading.progress
-                strokeWidth: 3
-                trackColor: Theme.menuTrack
-                arcColor: cell._worried ? cell._tint : Theme.accent
-                ShellText {
-                    anchors.centerIn: parent
-                    text: cell.reading.value
-                    color: cell._worried ? cell._tint : Theme.text
-                    font.pixelSize: Settings.fontLabel
-                    font.weight: Font.DemiBold
-                    // an alert's pulse, as the bar shows it
-                    opacity: 1 - 0.4 * cell.reading.pulse
-                }
+            anchors.left: _ring.right
+            anchors.leftMargin: Metrics.wellPad
+            anchors.right: parent.right
+            anchors.rightMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 1
+            ShellText {
+                width: parent.width
+                text: cell.reading.value
+                color: cell._worried ? cell._tint : Theme.text
+                font.pixelSize: Settings.fontAmple
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
             }
             ShellText {
-                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width
                 text: cell._fault.length > 0 && cell._fault.length < 8 ? cell._fault : cell.label
                 color: cell._worried ? Theme.mix(Theme.menuTextDetail, cell._tint, 0.6) : Theme.menuTextDetail
                 font.pixelSize: Settings.fontLabel
+                elide: Text.ElideRight
             }
         }
     }
 
-    Item {
+    Flow {
         width: root.width
-        height: root.height
-        Row {
-            id: _cells
-            x: 4
-            y: 4
-            width: parent.width - 8
-            height: Math.max(0, parent.height - 8)
-            Cell { id: _cpu; which: "cpu"; reading: _data.cpu }
-            Cell { id: _memory; which: "memory"; reading: _data.memory }
-            Cell { id: _disk; which: "disk"; reading: _data.disk }
-            Cell { id: _battery; which: "battery"; reading: _data.battery; visible: root.batteryShown; openable: root.batteryOpenable }
-        }
+        spacing: root.gap
+        Cell { id: _cpu; which: "cpu"; reading: _data.cpu }
+        Cell { id: _memory; which: "memory"; reading: _data.memory }
+        Cell { id: _disk; which: "disk"; reading: _data.disk }
+        Cell { id: _battery; which: "battery"; reading: _data.battery; visible: root.batteryShown; openable: root.batteryOpenable }
     }
 }

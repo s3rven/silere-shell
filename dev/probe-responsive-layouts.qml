@@ -358,7 +358,7 @@ Item {
             // inside Home at one column, the narrowest it stands in
             width: 324 + Config.Metrics.menuContentGrowth
             source: "../modules/menu/HomeReadings.qml"
-            onLoaded: { item.active = false; item.batteryShown = true; item.height = Config.Metrics.snap4(76 * Config.Metrics.typeGain) }
+            onLoaded: { item.active = false; item.batteryShown = true; item.wide = false }
         }
         Loader {
             id: narrowHeader

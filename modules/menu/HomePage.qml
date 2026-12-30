@@ -27,7 +27,6 @@ PageShell {
     readonly property int _sideX: root.wide ? root._mainW + root.gap : 0
     // the page has no width yet while it is being built
     readonly property int _barW: Math.max(0, Metrics.snap4Down((root.width - root._sideX - (root._bars - 1) * root.gap) / root._bars))
-    readonly property int _stripH: Metrics.snap4(76 * Metrics.typeGain)
 
     // the list that is out: a tile's, a level's or a reading's, or none
     property string _picker: ""
@@ -161,8 +160,8 @@ PageShell {
     readonly property int _lines: root.wide ? Math.ceil(root._tiles.length / 2) : root._tiles.length
     // however few switches a machine has, a bar is worth reaching for and a list has room: the tiles grow into it
     readonly property int _tileH: Math.max(Metrics.snap4(64 * Metrics.typeGain), !root.wide ? 0
-        : Metrics.snap4Up((Metrics.snap4(264 * Metrics.typeGain) - root._stripH) / root._lines - root.gap))
-    readonly property int _mainH: root._lines * (root._tileH + root.gap) + root._stripH
+        : Metrics.snap4Up((Metrics.snap4(264 * Metrics.typeGain) - _vitals.height) / root._lines - root.gap))
+    readonly property int _mainH: root._lines * (root._tileH + root.gap) + _vitals.height
     readonly property real _mainY: root.wide ? root._top : root.levelsBottom + root.gap
     readonly property real _foot: root._mainY + root._mainH
 
@@ -277,7 +276,8 @@ PageShell {
             id: _vitals
             y: parent.height - height
             width: parent.width
-            height: root._stripH
+            wide: root.wide
+            gap: root.gap
             active: root.active
             openFold: root._openerOf(root._picker) === _vitals ? root._picker : ""
             onFoldToggled: which => root._togglePicker(which)
