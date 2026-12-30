@@ -54,6 +54,16 @@ Item {
     property var    segments: []
     // the same down a side bar, each under the one before it
     property var    sideSegments: []
+    // which reading a point in the pill is on: 0 for the first, then the segments in order
+    function segmentAt(at: point): int {
+        const all = Metrics.barVertical ? _sideMore.item?.places : _segments
+        for (let i = (all?.count ?? 0) - 1; i >= 0; i--) {
+            const it = all.itemAt(i)
+            const from = it ? it.mapToItem(root, 0, 0) : null
+            if (from && (Metrics.barVertical ? at.y >= from.y : at.x >= from.x)) return i + 1
+        }
+        return 0
+    }
     property bool   contentScanEnabled: false
     property color  contentScanColor: Theme.barText
     property real   contentScanProgress: 0.0
@@ -715,7 +725,9 @@ Item {
         width: parent.width
         height: item ? item.implicitHeight : 0
         sourceComponent: Column {
+            readonly property alias places: _sideCells
             Repeater {
+                id: _sideCells
                 // indexed, as the row's are
                 model: root.sideSegments.length
                 Item {

@@ -166,13 +166,19 @@ Pill {
 
     interactive: root.show
     pressed: _tap.pressed
-    onActivated: if (root.canActivate) ControlPopupState.toggleAt("system", root, root.screen)
+    property int _tapped: 0
+    onActivated: if (root.canActivate) ControlPopupState.toggleAt("system", root, root.screen,
+        root._parts[root._tapped]?.name === "Memory" ? "memory" : "cpu")
     hasSecondary: Settings.systemMonitorCommand.length > 0
     onSecondaryActivated: SystemAlerts.runOrNotify(Settings.systemMonitorCommand, "System monitor failed to start")
     TapHandler {
         id: _tap
         enabled: root.canActivate
         gesturePolicy: TapHandler.ReleaseWithinBounds
-        onTapped: root.activated()
+        onTapped: point => {
+            root._tapped = root.segmentAt(point.position)
+            root.activated()
+            root._tapped = 0
+        }
     }
 }

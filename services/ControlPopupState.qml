@@ -12,10 +12,12 @@ AnchoredPopupState {
     controlSurface: true
     // kept after a close so the card keeps its rows while it fades
     property string kind: ""
+    // the reading the click was on, for a widget with several
+    property string part: ""
     // the window the title's menu was opened for: focus can move on while it is up
     property var window: null
 
-    function toggleAt(which: string, source, screen): void {
+    function toggleAt(which: string, source, screen, part = ""): void {
         if (root.open && root.kind === which) {
             root.close()
             return
@@ -25,6 +27,7 @@ AnchoredPopupState {
         OverlayCoordinator.swap(() => {
             if (root.open) root.close()
             root.kind = which
+            root.part = part
             root.openAt(isFinite(along) ? along : 10, screen, source)
         })
     }

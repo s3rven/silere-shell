@@ -272,7 +272,7 @@ FittedPopupWindow {
             }
         }
 
-        // the System card as Home has it, CPU's busiest processes open from the start: what the monitor's click was for
+        // the System card as Home has it, the busiest processes open from the start, by what the reading under the click measures
         Component {
             id: _system
             VitalsStrip {
@@ -281,8 +281,12 @@ FittedPopupWindow {
                 dividerIndent: win._rowTextX
                 active: ControlPopupState.open
                 batteryShown: false
-                property string fold: "cpu"
+                property string fold: ControlPopupState.part || "cpu"
                 openFold: _sysCard.fold
+                Connections {
+                    target: ControlPopupState
+                    function onOpenChanged() { if (ControlPopupState.open) _sysCard.fold = ControlPopupState.part || "cpu" }
+                }
                 onFoldToggled: which => _sysCard.fold = _sysCard.fold === which ? "" : which
             }
         }
