@@ -30,14 +30,10 @@ CardColumns {
             }
             CollapsibleSection {
                 expanded: Metrics.barVertical || !ShellSettings.osdBarIntegrated
-                MoreRows {
-                    title: "More panel options"
-                    description: "How the panel looks"
-                    ToggleRow {
-                        label: "Match bar shape"
-                        description: "The panel is as thick and as round as the bar"
-                        key: "osdMatchBar"
-                    }
+                ToggleRow {
+                    label: "Match bar shape"
+                    description: "The panel is as thick and as round as the bar"
+                    key: "osdMatchBar"
                 }
             }
         }

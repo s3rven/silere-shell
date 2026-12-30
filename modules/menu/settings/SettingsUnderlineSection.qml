@@ -87,19 +87,15 @@ CardColumns {
             }
             CollapsibleSection {
                 expanded: ShellSettings.underlineGlow
-                MoreRows {
-                    title: "More line options"
-                    description: "How far the glow reaches, and a glow at rest"
-                    ToggleRow {
-                        label: "Light the whole line"
-                        description: "The glow fills the line from end to end instead of one part"
-                        key: "underlineFullWidth"
-                    }
-                    ToggleRow {
-                        label: "Always glow a little"
-                        description: "Keeps a faint glow while nothing happens"
-                        key: "underlineIdleGlow"
-                    }
+                ToggleRow {
+                    label: "Light the whole line"
+                    description: "The glow fills the line from end to end instead of one part"
+                    key: "underlineFullWidth"
+                }
+                ToggleRow {
+                    label: "Always glow a little"
+                    description: "Keeps a faint glow while nothing happens"
+                    key: "underlineIdleGlow"
                 }
             }
         }

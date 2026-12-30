@@ -73,19 +73,15 @@ CardColumns {
                 ]
             }
         }
-        MoreRows {
-            title: "More spacing options"
-            description: "Where the middle widgets sit"
-            ToggleRow {
-                label: "Center in the free space"
-                description: "Middle widgets sit halfway between left and right ones, not mid-screen"
-                key: "barCenterInGap"
-                // with nothing in the centre it only places the OSD shown in the bar
-                available: ShellSettings.barWidgetOrderCenterKeys.some(k => ShellSettings.barWidgetConfiguredVisible(k))
-                    || ShellSettings.osdEnabled && ShellSettings.osdBarIntegrated
-                blocked: Metrics.barVertical
-                dependsNote: Metrics.barVertical ? "Only on a top or bottom bar" : "No widget in the middle now"
-            }
+        ToggleRow {
+            label: "Center in the free space"
+            description: "Middle widgets sit halfway between left and right ones, not mid-screen"
+            key: "barCenterInGap"
+            // with nothing in the centre it only places the OSD shown in the bar
+            available: ShellSettings.barWidgetOrderCenterKeys.some(k => ShellSettings.barWidgetConfiguredVisible(k))
+                || ShellSettings.osdEnabled && ShellSettings.osdBarIntegrated
+            blocked: Metrics.barVertical
+            dependsNote: Metrics.barVertical ? "Only on a top or bottom bar" : "No widget in the middle now"
         }
     }
 }

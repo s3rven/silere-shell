@@ -1282,8 +1282,6 @@ LogicProbe {
             const row = (page, key) => root._findTrayNode(page, item => item.key === key)
             const unavailable = item => item && item.blocked
                 && item.dependsNote === "Only on a top or bottom bar"
-            const panelRows = root._findTrayNode(osd, item => typeof item.unfoldForSearch === "function")
-            if (panelRows) panelRows.unfoldForSearch()
             root._check(unavailable(centre) && unavailable(row(spacing, "barAutoCompact"))
                     && row(spacing, "dotStyle").enabled && row(spacing, "barSeparatorMode").enabled
                     && unavailable(row(osd, "osdBarIntegrated")) && row(osd, "osdMatchBar").enabled
@@ -1595,10 +1593,11 @@ LogicProbe {
             root._check(page.slider._stacked && page.choice._stacked,
                 "a slider and a choice take a line of their own where the name would be squeezed")
             page.width = 864
-            const closed = !page.more.open && page.more.unfoldForSearch() && page.more.open && !page.more.unfoldForSearch()
+            const closed = !page.more.open && !page.more.rowsWanted
+            page.more.open = true
             discoveryClock.wait(20)
             root._check(closed && page.rare.bottomRadius === page.card.radius,
-                "rarely used rows open from their named row, once for a search, and the last of them is rounded too")
+                "a list folded behind its name opens from it, and its last row is rounded too")
             plain.destroy()
             page.destroy()
         } finally {

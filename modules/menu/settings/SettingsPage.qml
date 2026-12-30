@@ -142,23 +142,6 @@ PageShell {
         return gate ? gate.master ?? gate.any[0].master : ""
     }
 
-    // a row behind a fold that names its rows: open the fold, and say so, since the row is not laid out yet
-    function _unfoldFor(top, key: string): bool {
-        const stack = [top]
-        while (stack.length > 0) {
-            const it = stack.pop()
-            if (it !== top && (it.key === key || it.searchKey === key) && it.topRadius !== undefined) {
-                let opened = false
-                for (let p = it.parent; p && p !== top; p = p.parent)
-                    if (typeof p.unfoldForSearch === "function" && p.unfoldForSearch()) opened = true
-                return opened
-            }
-            const kids = it.children || []
-            for (let i = kids.length - 1; i >= 0; i--) stack.push(kids[i])
-        }
-        return false
-    }
-
     // a revealed row sits a third of the way down, and never under the header pinned over the viewport's top:
     // the settings-file error banner can make that header taller than a third at the smallest panel
     function revealOffset(viewHeight: real, topInset: real): real {
@@ -188,12 +171,6 @@ PageShell {
         root._dropReveal()
         // a page found by a word none of its rows has
         if (key === "") { root._focusFirst(top); return }
-        if (root._unfoldFor(top, key)) {
-            root._revealKey = key
-            root._revealKeyed = keyed
-            _revealDelay.restart()
-            return
-        }
         // an option inside a widget's row in Widgets unfolds that row first
         if (typeof top.revealOptions === "function") top.revealOptions(key)
         let row = root._keyRow(top, key)

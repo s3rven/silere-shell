@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../../../config"
 
-// the rows of a section that few people change, behind one row that says what they are. It ends its section, and a
-// search that lands on one of its rows opens it
+// a list to look things up in, behind one row that says what it is: a setting never goes in here, however rarely it is
+// changed. It ends its section
 Item {
     id: root
 
@@ -21,12 +21,6 @@ Item {
 
     // for rows that are costly to build: wanted while open, and until the fold has closed over them
     readonly property bool rowsWanted: root.open || _fold.layoutPresent
-
-    function unfoldForSearch(): bool {
-        if (root.open) return false
-        root.open = true
-        return true
-    }
 
     width: parent ? parent.width : 0
     implicitHeight: _column.implicitHeight
