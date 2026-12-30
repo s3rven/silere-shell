@@ -154,11 +154,12 @@ Item {
     readonly property real _cardRadius: Theme.surfaceRadius
     readonly property real _borderWidth: card.isCritical ? 2.5 : 1.5
 
-    function dismiss(expired): void {
+    // speed: px a second, of the hand that let it go
+    function dismiss(expired, speed = 0): void {
         if (!card.enabled) return
         card.cancelReply()
         card._expired = expired === true
-        card._sweptOut = card._swiping
+        const swept = card._swiping
         const inPlace = card._swiping && Math.sign(cardRect.x) !== card.slideDir
         card._swiping = false
         card._leaving = true
@@ -170,7 +171,8 @@ Item {
         card._collapseBasis = cardRect.height
         _autoClose.stop()
         cardRect.opacity = 0
-        if (!inPlace) cardRect.x = card._hiddenX
+        if (swept && !inPlace) card._fling(card._hiddenX, speed)
+        else if (!inPlace) cardRect.x = card._hiddenX
         card.enabled = false
         if (!Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)
                 || !card.visible) {
@@ -220,7 +222,6 @@ Item {
     }
 
     property bool _swiping: false
-    property bool _sweptOut: false
     property real _swipeOrigin: 0
     property real _swipeDx: 0
     property real _swipeVelocity: 0
@@ -241,6 +242,7 @@ Item {
 
     function _beginSwipe(x: real): void {
         if (!card._canInteract) return
+        card._flung = false
         card._swiping = true
         card._swipeOrigin = x
         card._swipeDx = 0
@@ -267,13 +269,36 @@ Item {
     function _endSwipe(release: bool): void {
         if (!card._swiping) return
         const velocity = Date.now() - card._swipeStamp > 80 ? 0 : card._swipeVelocity
+        // the card kept up with the hand only on its way out; inwards it gave a few pixels
+        const speed = Math.sign(card._swipeDx) === card.slideDir ? velocity * 1000 : 0
         if (release && card.swipeDismisses(card._swipeDx, velocity, card.width)) {
-            card.dismiss()
+            card.dismiss(false, speed)
             return
         }
         card._swiping = false
-        cardRect.x = 0
+        card._fling(0, release ? speed : 0)
         cardRect.opacity = 1
+    }
+
+    // let go, a card goes on with the speed it had, out of the screen or back to its place
+    property bool _flung: false
+    function _fling(to: real, speed: real): void {
+        if (!card.visible || !Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)) { cardRect.x = to; return }
+        card._flung = true
+        _flight.target = to
+        _flight.displace(cardRect.x - _flight.value, speed)
+    }
+    SpringGlide {
+        id: _flight
+        target: 0
+        spring: Motion.springRecoil.spring
+        damping: Motion.springRecoil.damping
+        precision: 0.2
+        onValueChanged: if (card._flung) cardRect.x = value
+        onRunningChanged: if (!running && card._flung) {
+            cardRect.x = target
+            card._flung = false
+        }
     }
 
     // two fingers sideways on a touchpad dismiss the card as a drag does; a mouse wheel, or a gesture that starts
@@ -441,20 +466,22 @@ Item {
         target: card; property: "collapseRatio"
         to: 1; duration: Motion.ms(200); easing.type: Easing.OutCubic
     }
-    NumberAnimation {
+    // once the card is on its way out: closed at once, the cards below ran over it while it still stood there
+    SequentialAnimation {
         id: _collapseAnim
-        target: card; property: "collapseRatio"
-        to: 0; duration: Motion.ms(190); easing.type: Easing.InOutCubic
+        PauseAnimation { duration: Motion.ms(90) }
+        NumberAnimation { target: card; property: "collapseRatio"; to: 0; duration: Motion.ms(190); easing.type: Easing.OutCubic }
     }
     // an arrival opens its slot the way a dismissal closes one: taking it whole in one frame dropped every card
-    // below it a card's height before the new one had faded in
+    // below it a card's height before the new one had faded in. Alone it pushes nothing, and is not cut by its slot
+    property bool alone: false
     NumberAnimation {
         id: _openAnim
         target: card; property: "collapseRatio"
-        from: 0; to: 1; duration: Motion.ms(200); easing.type: Easing.OutCubic
+        from: 0; to: 1; duration: Motion.ms(card.slideDir === 0 ? 200 : 160); easing.type: Easing.OutCubic
     }
 
-    Timer { id: _exitTimer; interval: Motion.ms(210) + 10; onTriggered: card._completeDismiss() }
+    Timer { id: _exitTimer; interval: Motion.ms(card.collapseOnDismiss ? 280 : 210) + 10; onTriggered: card._completeDismiss() }
 
     readonly property var   _rawProgress: notification.hints ? notification.hints["value"] : undefined
     readonly property real  _progressNumber: Number(_rawProgress)
@@ -519,14 +546,14 @@ Item {
 
     implicitWidth:  320
     property real collapseRatio: 1
-    // the opening slot shows the arrival unfolding rather than drawing it, faint, over the card it pushes down
-    clip: _openAnim.running || _unfoldAnim.running || card._folding
+    // an opening slot shows a card that arrives in place unfolding, rather than drawing it, faint, over the one it pushes
+    // down; one that slides in is still outside by then
+    clip: (_openAnim.running && slideDir === 0) || _unfoldAnim.running || card._folding
 
     property real _collapseBasis: cardRect.height
     implicitHeight: _collapseBasis * collapseRatio
     property int slideDir: 1
-    // arrival is flung to cross a full card width in reasonable time; the exit still travels the whole way
-    readonly property real _enterX:  slideDir * 44
+    // out of the screen, where it comes from and where it goes
     readonly property real _hiddenX: slideDir * (width + 16)
 
     // reading one card holds the whole stack: cards expiring out from under the pointer reflow what is being read
@@ -736,7 +763,7 @@ Item {
         antialiasing: true
 
         opacity: 0
-        x:       card._enterX
+        x:       card._hiddenX
 
         property bool _behaviorEnabled: false
         // abs: a top-left stack slides to negative x, and a layer toggling off mid-slide flashes the card
@@ -745,7 +772,7 @@ Item {
             && (Math.abs(x) > 0.5 || opacity < 0.999)
 
         function enter(): void {
-            if (card.visible && Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)) _openAnim.start()
+            if (!card.alone && card.visible && Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)) _openAnim.start()
             _behaviorEnabled = true
             opacity = 1.0
             x = 0
@@ -766,7 +793,7 @@ Item {
             }
         }
 
-        MotionBehavior on x       { gate: card.visible && cardRect._behaviorEnabled && !card._swiping; NumberAnimation { duration: card._leaving ? Motion.ms(200) : Motion.ms(280); easing.type: card._leaving && !card._sweptOut ? Easing.InCubic : Easing.OutCubic } }
+        MotionBehavior on x       { gate: card.visible && cardRect._behaviorEnabled && !card._swiping && !card._flung; NumberAnimation { duration: card._leaving ? Motion.ms(220) : Motion.ms(300); easing.type: card._leaving ? Easing.BezierSpline : Easing.OutCubic; easing.bezierCurve: Motion.standard } }
         // the fade must outlast the slide both ways: a 140ms fade against the 200ms exit is spent a third of the way out
         MotionBehavior on opacity { gate: card.visible && cardRect._behaviorEnabled && !card._swiping; NumberAnimation { duration: Motion.ms(200); easing.type: card._leaving ? Easing.InCubic : Easing.OutCubic } }
         MotionBehavior on height  { gate: card.visible && cardRect._behaviorEnabled; NumberAnimation { duration: Motion.ms(160); easing.type: Easing.OutCubic } }

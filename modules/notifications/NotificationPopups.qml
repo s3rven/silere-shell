@@ -70,9 +70,9 @@ PanelWindow {
 
     // the stack makes room for a card open on its screen by moving inside this window, which stays as it is
     readonly property real _columnX: !targetScreen ? 0
-        : _left ? margins.left + _shadowPad
+        : _left ? margins.left + _outPad
         : _center ? Math.round((targetScreen.width - _cardW) / 2)
-        : targetScreen.width - margins.right - _shadowPad - _cardW
+        : targetScreen.width - margins.right - _outPad - _cardW
     readonly property real _columnStart: (_barBottom ? margins.bottom : margins.top) + 8
     readonly property var _beside: StackLayout.besideCard(
         targetScreen && OverlayCoordinator.cardScreen === targetScreen ? OverlayCoordinator.cardRect : null,
@@ -98,7 +98,9 @@ PanelWindow {
             ? (targetScreen ? targetScreen.height : 0) - _columnStart - _shift - outerCol.height : _columnStart + _shift,
         _cardW, visible ? outerCol.height : 0)
 
-    implicitWidth:  _cardW + 24 + _shadowPad
+    // the strip out to the screen's edge is part of the window, or a card leaving was sliced off before it got there
+    readonly property real _outPad: _center ? 0 : Math.max(_shadowPad, Math.min(_edgeMargin, _cardW + 16))
+    implicitWidth:  _cardW + 24 + Math.max(_shadowPad, _outPad)
     // constant: every implicitHeight change reconfigures the layer surface and drops the pointer mid-hover; the mask keeps input on the column
     implicitHeight: _availableH
 
@@ -240,9 +242,9 @@ PanelWindow {
     margins {
         top:    win._barBottom ? 6 : Metrics.popupClearanceOn(win.targetScreen, 2)
         bottom: win._barBottom ? Metrics.popupClearanceOn(win.targetScreen, 2) : 0
-        right: win._pos === "top-right" ? Math.max(0, win._edgeMargin - win._shadowPad)
+        right: win._pos === "top-right" ? Math.max(0, win._edgeMargin - win._outPad)
             + Metrics.barSideClearanceOn(win.targetScreen, true, 0) : 0
-        left:  win._left              ? Math.max(0, win._edgeMargin - win._shadowPad)
+        left:  win._left              ? Math.max(0, win._edgeMargin - win._outPad)
             + Metrics.barSideClearanceOn(win.targetScreen, false, 0) : 0
     }
     mask: Region { item: outerCol }
@@ -251,7 +253,7 @@ PanelWindow {
     BackgroundEffect.blurRegion: Region {
         regions: [_cardsBlur, _clearBlur, _moreBlur]
     }
-    Region { id: _cardsBlur; regions: win._blurShapes.concat([_scrollClip, _viewportClip, _columnClip]) }
+    Region { id: _cardsBlur; regions: win._blurShapes.concat([_movesClip, _viewportClip]) }
     // a region only re-reads its own item's geometry, so each chip nests in its moving slot and the column
     Region {
         id: _clearBlur
@@ -266,10 +268,13 @@ PanelWindow {
         Region { item: outerCol; intersection: Intersection.Intersect }
     }
     property var _blurShapes: []
-    // an item region only follows its own geometry; these clips re-place the cards when the stack scrolls, shifts or resizes
-    Region { id: _scrollClip; item: _cardScroll.contentItem; intersection: Intersection.Intersect }
-    Region { id: _viewportClip; item: _cardViewport; intersection: Intersection.Intersect }
-    Region { id: _columnClip; item: outerCol; intersection: Intersection.Intersect }
+    // an item region only follows its own geometry: this one, of no width, re-places the cards when the stack scrolls,
+    // shifts or resizes
+    Item { id: _stackMoves; x: _cardScroll.contentItem.y; y: outerCol.y; height: _cardViewport.y + outerCol.height + _cardScroll.contentItem.height }
+    Region { id: _movesClip; item: _stackMoves }
+    // only a stack that scrolls cuts its cards
+    Item { id: _wholeWindow; anchors.fill: parent }
+    Region { id: _viewportClip; item: _cardScroll.clip ? _cardScroll : _wholeWindow; intersection: Intersection.Intersect }
 
     property var _pendingDismissItems: []
     readonly property int _pendingDismissAll: _pendingDismissItems.length
@@ -324,7 +329,7 @@ PanelWindow {
 
     Timer {
         id: _quietPaintHold
-        interval: Motion.ms(210) + 90
+        interval: Motion.ms(290) + 90
         onTriggered: win._quietPaint = false
     }
 
@@ -525,8 +530,8 @@ PanelWindow {
             // a multiple of 4, as StackLayout's gap: at 6 every card's top and bottom line blurred at 1.25
             topMargin:    win._barBottom ? 0 : 8 + win._shift
             bottomMargin: win._barBottom ? 8 + win._shift : 0
-            rightMargin: (win._left || win._center) ? 0 : win._shadowPad
-            leftMargin:  win._left ? win._shadowPad : 0
+            rightMargin: win._left ? 0 : win._outPad
+            leftMargin:  win._left ? win._outPad : 0
         }
         readonly property int spacing: StackLayout.columnSpacing
         // the stack reads outward from the bar, so clear-all stays nearest it and the more chip farthest
@@ -622,6 +627,9 @@ PanelWindow {
             ShellFlickable {
                 id: _cardScroll
                 anchors.fill: parent
+                anchors.rightMargin: win._left ? 0 : -win._outPad
+                anchors.leftMargin: win._left ? -win._outPad : 0
+                clip: interactive
                 contentWidth: width
                 contentHeight: cardCol.implicitHeight
                 interactive: contentHeight > height + 1
@@ -633,7 +641,8 @@ PanelWindow {
 
                 Item {
                     id: cardCol
-                    width: _cardScroll.width
+                    x: win._left ? win._outPad : 0
+                    width: _cardViewport.width
                     implicitHeight: win._stackHeight
                     height: implicitHeight
 
@@ -688,12 +697,13 @@ PanelWindow {
                                 function onFoldFinished() { _slot._foldHold = false }
                             }
                             readonly property var cardItem: _cardLoader.item
-                            // a swiped card leaves its slot sideways; the slot only bounds the blur vertically
+                            // a card leaves its slot sideways, and stands past its closing end: the slot bounds the blur
+                            // only while it cuts the card too
                             Item {
                                 id: _blurBounds
                                 x: -win.width
                                 width: _slot.width + 2 * win.width
-                                height: _slot.height
+                                height: _slot.height + (_slot.cardItem && !_slot.cardItem.clip ? win.height : 0)
                             }
                             readonly property Region blurShape: Region {
                                 item: _blurBounds
@@ -776,6 +786,7 @@ PanelWindow {
                                     createdAt: _slot.contentAt
                                     timeoutStartedAt: _slot.timeoutStartedAt
                                     slideDir: win._slideDir
+                                    alone: stack.count === 1
                                     windowPresented: win.presented
                                     quietPaint: win._quietPaint
                                     countdownClock: _countdownClock
@@ -806,7 +817,7 @@ PanelWindow {
             }
 
             ListEdgeLines {
-                anchors.fill: _cardScroll
+                anchors.fill: parent
                 visible: _cardScroll.interactive
                 list: _cardScroll
             }

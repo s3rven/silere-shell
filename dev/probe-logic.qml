@@ -8813,6 +8813,45 @@ ShellRoot {
                 + "takes none of that gesture")
         movedCard.destroy()
         slidUnder.destroy()
+        // let go, a card starts from where the hand left it and with the hand's speed, gone or back to its place
+        const flingUnseenWas = Motion.unseen
+        ShellSettings.reduceMotion = false
+        Motion.unseen = false
+        const letGo = (dx, speed, steps) => {
+            const flung = notificationCardFactory.createObject(root, {
+                width: 300, slideDir: 1, notification: Object.assign({}, notificationCard.notification, { expireTimeout: 0 })
+            })
+            const flight = Array.prototype.find.call(flung.resources, item => item.displace !== undefined)
+            flung._beginSwipe(0)
+            flung._moveSwipe(dx)
+            flung._swipeVelocity = speed
+            flung._swipeStamp = Date.now()
+            flung._endSwipe(true)
+            const seen = [flung.enabled, flight.value, flight._velocity, flight.target]
+            const body = root._findTrayNode(flung, item => item.enter !== undefined)
+            for (let i = 0; i < steps; i++) flight._advance(1 / 240)
+            seen.push(body.x)
+            flung.destroy()
+            return seen
+        }
+        const thrown = letGo(40, 1.5, 4), released = letGo(20, 0.2, 240)
+        root._check(!thrown[0] && thrown[1] === 40 && thrown[2] === 1500 && thrown[3] === 316 && thrown[4] > 60
+                && released[0] && released[1] === 20 && released[2] === 200 && released[3] === 0 && released[4] === 0,
+            "a card let go keeps the hand's place and speed, out of the screen or back to its own (" + [thrown, released].join(" | ") + ")")
+        // the slot opens only to push others down: a card arriving by itself was cut by it from below
+        const arrive = (alone, slideDir) => {
+            const arriving = notificationCardFactory.createObject(root, {
+                width: 300, slideDir: slideDir, alone: alone, collapseRatio: 1, notification: notificationCard.notification
+            })
+            root._findTrayNode(arriving, item => item.enter !== undefined).enter()
+            const seen = [arriving.collapseRatio, arriving.clip]
+            arriving.destroy()
+            return seen.join()
+        }
+        const arrivals = [arrive(true, 0), arrive(true, 1), arrive(false, 1), arrive(false, 0)]
+        root._check(arrivals.join(" ") === "1,false 1,false 0,false 0,true",
+            "a card arriving alone takes its whole room at once, and only one unfolding in place is cut (" + arrivals.join(" ") + ")")
+        Motion.unseen = flingUnseenWas
         ShellSettings.reduceMotion = swipeMotionWas
 
         const idleMotionWas = ShellSettings.reduceMotion
