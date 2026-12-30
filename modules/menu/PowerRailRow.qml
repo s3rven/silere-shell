@@ -30,16 +30,16 @@ Rectangle {
     readonly property bool _showValue: root.value.length > 0 && !root.armed
     // a clipped "Mod…" loses the row's identity where a clipped value still reads, so the value
     // yields first. No fixed cap: the rail widens with the type, and "Power Saver" outgrew one.
-    // 62 = the label's left offset plus the gap before it
+    // 32 = what the label's left offset has beside the glyph, and what the value keeps clear at its end
     TextMetrics {
         id: _labelInk
         font.family:    Settings.font
-        font.pixelSize: Settings.fontLabel
+        font.pixelSize: Settings.fontSize + 2
         font.weight:    root.armed ? Font.DemiBold : Font.Normal
         text:           root.armed ? root.confirmLabel : root.label
     }
     readonly property int _valueMaxW: Math.max(42, Math.min(Math.round(root.width * 0.52),
-        root.width - 62 - Math.ceil(_labelInk.advanceWidth) - 1))
+        root.width - 32 - Metrics.glyphSlotWidth - Math.ceil(_labelInk.advanceWidth) - 1))
     property real _shift: root._hot || root.armed ? 0.5 : 0.0
     readonly property color _fg: root.armed
         ? Theme.text
@@ -56,8 +56,8 @@ Rectangle {
                 : root._hot ? Theme.menuTextDetail : Theme.menuTextQuiet
 
     width: parent ? parent.width : implicitWidth
-    height: Metrics.rowHeightFor(30)
-    radius: Theme.radiusInline
+    height: Metrics.rowHeightFor(40)
+    radius: Theme.radiusControl
     antialiasing: true
     opacity: root.enabled ? 1.0 : Theme.disabledOpacity
     MotionBehavior on opacity {NumberAnimation { duration: Motion.medium } }
@@ -118,13 +118,13 @@ Rectangle {
     ShellText {
         id: _glyph
         anchors.left: parent.left
-        anchors.leftMargin: 14
+        anchors.leftMargin: 8
         anchors.verticalCenter: parent.verticalCenter
-        width: 18
+        width: Metrics.glyphSlotWidth
         horizontalAlignment: Text.AlignHCenter
         text: root.glyph
         color: root._glyphFg
-        font.pixelSize: Settings.fontSize
+        font.pixelSize: Settings.fontSize + 4
         transform: Translate { x: root._shift }
         ColorFade on color {}
     }
@@ -133,28 +133,28 @@ Rectangle {
         id: _value
         visible: root._showValue
         anchors.right: parent.right
-        anchors.rightMargin: 12
+        anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
         width: Math.min(implicitWidth, root._valueMaxW)
         text: root.value
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignRight
         color: root._hot ? Theme.menuTextMuted : Theme.menuTextDetail
-        font.pixelSize: Settings.fontCaption
+        font.pixelSize: Settings.fontSize
         font.weight: Font.Medium
         ColorFade on color {}
     }
 
     ShellText {
         anchors.left: _glyph.right
-        anchors.leftMargin: 10
+        anchors.leftMargin: 8
         anchors.right: parent.right
-        anchors.rightMargin: root._showValue ? Math.round(_value.width + 20) : 12
+        anchors.rightMargin: root._showValue ? Math.round(_value.width + 16) : 4
         anchors.verticalCenter: parent.verticalCenter
         text: root.armed ? root.confirmLabel : root.label
         elide: Text.ElideRight
         color: root._fg
-        font.pixelSize: Settings.fontLabel
+        font.pixelSize: Settings.fontSize + 2
         font.weight: root.armed ? Font.DemiBold : Font.Normal
         transform: Translate { x: root._shift }
         ColorFade on color {}

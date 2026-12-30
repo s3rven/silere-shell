@@ -54,7 +54,6 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 2
             visible: root._statusVisible
 
             PowerRailRow {
@@ -85,11 +84,10 @@ Item {
         Column {
             id: _actions
             width: parent.width
-            spacing: 2
 
             Item {
                 width: parent.width
-                height: 20
+                height: 24
 
                 ShellText {
                     id: _actionsHdr
@@ -99,7 +97,7 @@ Item {
                     anchors.bottomMargin: 4
                     text: "Power"
                     color: Theme.withAlpha(Theme.menuTextMuted, 0.90)
-                    font.pixelSize: Settings.fontMicro
+                    font.pixelSize: Settings.fontLabel
                     font.letterSpacing: 0.5
                     font.weight: Font.DemiBold
                     font.capitalization: Font.AllUppercase
