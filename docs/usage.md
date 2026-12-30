@@ -85,6 +85,8 @@ other keybind can run `silere menu`.
   Silere restarts. Volume changes and notifications still show.
 - A crowded bar shortens window and media titles first. Compact widgets and Auto tighten under
   Settings › Bar set the density.
+- Auto-hide, under Settings › Bar, slides the bar away and gives windows its room. Rest the pointer on the screen edge
+  it came from to bring it back; it stays while the pointer is on it or something it opened is on screen.
 - The bar can also run down the left or right edge (Settings › Bar › Position). The clock stacks hours over
   minutes, with seconds and AM or PM under them when those are on; middle-click it for seconds. Short readings appear
   under their icons. Hover a widget for the rest, beside the bar: a tray icon's app, a script indicator's text, a

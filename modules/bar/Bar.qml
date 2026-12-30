@@ -81,7 +81,7 @@ PanelWindow {
     // the surface sits barGap from the edge, so the window budgets the gap at both ends or it clips the bar
     readonly property int insetPad: Math.max(8, Metrics.barEdgeInset * 2)
 
-    readonly property bool concealed: OverviewState.active || Monitors.barsHidden
+    readonly property bool concealed: OverviewState.active || Monitors.barsHidden || _autoHide.hidden
 
     readonly property real lineAlpha: Math.min(0.9, (ShellSettings.neutralTheme ? 0.22 : 0.28) * ShellSettings.barLineStrength)
 
@@ -94,7 +94,7 @@ PanelWindow {
         NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic }
     }
     // niri's overview is live: giving its strip back resized every column into it and back again on close
-    exclusiveZone: bar.concealed && (!Compositor.overviewIsLive || Monitors.barsHidden) ? 0 : bar._targetCoreHeight
+    exclusiveZone: ShellSettings.barAutoHide || bar.concealed && (!Compositor.overviewIsLive || Monitors.barsHidden) ? 0 : bar._targetCoreHeight
     implicitHeight: 4 * Math.ceil((bar.surfaceHeight
         + bar.insetPad * bar.floatingProgress + bar.effectPad) / 4)
 
@@ -111,6 +111,13 @@ PanelWindow {
             y: bar.atBottom ? Math.floor(surface.y + surface.height) : 0
             width: bar.concealed ? 0 : surface.width
             height: bar.atBottom ? bar.height - Math.floor(surface.y + surface.height) : Math.ceil(surface.y)
+        }
+        // hidden until the pointer comes for it: the edge alone listens
+        Region {
+            x: surface.x
+            y: bar.atBottom ? bar.height - _autoHide.strip : 0
+            width: surface.width
+            height: _autoHide.hidden && !Monitors.barsHidden ? _autoHide.strip : 0
         }
     }
     // at full width the bar's origin is the corner of the screen
@@ -197,7 +204,7 @@ PanelWindow {
             anchors.fill: _backdrop
             radius: surface.radius
             antialiasing: surface.radius > 0
-            color: Theme.panel
+            color: _autoHide.surfaceColor
             opacity: contents.opacity
         }
 
@@ -378,6 +385,9 @@ PanelWindow {
             }
         }
     }
+
+    BarAutoHide { id: _autoHide; hovered: _windowHover.hovered }
+    HoverHandler { id: _windowHover; enabled: ShellSettings.barAutoHide }
 
     // above every widget, and passive: it sees each press on the bar without taking it from the widget under it
     Item {

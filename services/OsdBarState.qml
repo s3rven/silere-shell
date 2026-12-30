@@ -18,7 +18,7 @@ Singleton {
     property color  fillColor: Theme.accent
     readonly property bool hasBar: _hasBarKind(kind)
     readonly property real clamped: Math.max(0, Math.min(1, value))
-    readonly property bool barConcealed: OverviewState.active || FullscreenState.active || Monitors.barsHidden
+    readonly property bool barConcealed: OverviewState.active || FullscreenState.active || Monitors.barsHidden || ShellSettings.barAutoHide
     readonly property alias entries: _entries
     readonly property int activeCount: _entries.count
 

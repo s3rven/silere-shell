@@ -20,7 +20,7 @@ PanelWindow {
     color: "transparent"
 
     readonly property bool onRight: Metrics.barOnRight
-    readonly property bool concealed: OverviewState.active || Monitors.barsHidden
+    readonly property bool concealed: OverviewState.active || Monitors.barsHidden || _autoHide.hidden
     readonly property bool floating: ShellSettings.barFloating
     readonly property int inset: Metrics.barEdgeInset
     readonly property int thickness: Metrics.barHeight
@@ -45,7 +45,7 @@ PanelWindow {
     Component.onDestruction: OverlayCoordinator.removeBar(bar)
 
     anchors { top: true; bottom: true; left: !bar.onRight; right: bar.onRight }
-    exclusiveZone: bar.concealed && (!Compositor.overviewIsLive || Monitors.barsHidden) ? 0 : bar.thickness + bar.inset
+    exclusiveZone: ShellSettings.barAutoHide || bar.concealed && (!Compositor.overviewIsLive || Monitors.barsHidden) ? 0 : bar.thickness + bar.inset
     implicitWidth: 4 * Math.ceil((bar.thickness + bar.inset + Math.max(bar.effectPad, bar.detailRoom)) / 4)
 
     // where the bar takes clicks, in screen coordinates: the surface and the gap between it and the screen's edge
@@ -63,6 +63,13 @@ PanelWindow {
             width: bar.concealed ? 0 : bar.onRight ? bar.width - surface.x - surface.width : surface.x
             height: surface.height
         }
+        // hidden until the pointer comes for it: the edge alone listens
+        Region {
+            x: bar.onRight ? bar.width - _autoHide.strip : 0
+            y: surface.y
+            width: _autoHide.hidden && !Monitors.barsHidden ? _autoHide.strip : 0
+            height: surface.height
+        }
     }
     ContextMenuGuard {}
     BackgroundEffect.blurRegion: Region {
@@ -75,13 +82,17 @@ PanelWindow {
 
     Item {
         id: surface
-        x: bar.onRight ? bar.width - bar.inset - width : bar.inset
+        x: bar.onRight ? bar.width - bar.inset - width + _slide : bar.inset - _slide
         y: Metrics.snap4((bar.height - height) / 2)
         width: bar.thickness
         height: bar.surfaceLength
         opacity: bar.concealed ? 0 : 1
         visible: opacity > 0.001
         MotionBehavior on opacity { NumberAnimation { duration: Motion.ms(170); easing.type: Easing.OutCubic } }
+        // out from its edge, as a top bar comes down from its own. By x, not a transform: the input region follows
+        // the item's place, and kept the one it had in the first frame of a transform
+        property real _slide: bar.concealed ? 14 : 0
+        MotionBehavior on _slide { NumberAnimation { duration: Motion.ms(220); easing.type: Easing.OutQuart } }
 
         // what draws the surface reaches past an edge it touches, so its rounded corners never notch the screen edge
         Item {
@@ -108,7 +119,7 @@ PanelWindow {
             anchors.fill: _backdrop
             radius: bar.radius
             antialiasing: bar.radius > 0
-            color: Theme.panel
+            color: _autoHide.surfaceColor
         }
 
         Loader {
@@ -341,6 +352,9 @@ PanelWindow {
         system: _cSystem, keyboard: _cKeyboard, volume: _cVolume, microphone: _cMic,
         brightness: _cBrightness, battery: _cBattery, media: _cMedia
     })
+
+    BarAutoHide { id: _autoHide; hovered: _windowHover.hovered }
+    HoverHandler { id: _windowHover; enabled: ShellSettings.barAutoHide }
 
     // above every widget, and passive: it sees each press on the bar without taking it from the widget under it
     Item {

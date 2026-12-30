@@ -11631,6 +11631,33 @@ ShellRoot {
         }
     }
 
+    // out for the pointer or a panel, in once neither is there, and never while the setting is off
+    function _checkAutoHide(input): void {
+        const was = ShellSettings.barAutoHide
+        ShellSettings.barAutoHide = false
+        const hide = Qt.createComponent("modules/bar/BarAutoHide.qml").createObject(root)
+        const off = !hide.hidden
+        ShellSettings.barAutoHide = true
+        const lingers = !hide.hidden
+        input.wait(800)
+        const gone = hide.hidden
+        hide.hovered = true
+        input.wait(60)
+        const passing = hide.hidden
+        input.wait(160)
+        const out = !hide.hidden
+        hide.hovered = false
+        input.wait(300)
+        const stays = !hide.hidden
+        hide.hovered = true
+        hide.hovered = false
+        ShellSettings.barAutoHide = false
+        root._check(off && lingers && gone && passing && out && stays && !hide.hidden,
+            "an auto-hidden bar comes out for a pointer that rests on its edge, and waits before it leaves")
+        hide.destroy()
+        ShellSettings.barAutoHide = was
+    }
+
     function _checkSideMediaMark(): void {
         const keys = ["barPosition", "barHeight", "barCompact", "uiScale", "reduceMotion", "barShowMedia", "mediaWidgetHelper"]
         const saved = keys.map(key => ShellSettings[key])
@@ -21362,6 +21389,7 @@ ShellRoot {
         root._check(chip && strip.sideDetailItem === chip && strip.sideDetail === "resize",
             "the side workspace strip names the submap at its keyboard mark")
         strip.destroy()
+        root._checkAutoHide(f.input)
         const previous = Indicators.items
         Indicators.items = []
         Indicators.set("vpn", "󰦝", "Work VPN")

@@ -139,6 +139,7 @@ Singleton {
     property int    barHeight:           28
     property int    barIconSize:         12
     property bool   barFloating:         true
+    property bool   barAutoHide:         false
     property int    barGap:              0
     property real   barWidth:            0.66
     property int    barRadius:           10
@@ -528,6 +529,7 @@ Singleton {
         { k: "barHeight",           t: "int",  min: 24,   max: 60, step: 4, sec: "surface", l: "Thickness" },
         { k: "barIconSize",        t: "int",  min: 10,   max: 20, sec: "interface", l: "Icon size" },
         { k: "barFloating",         t: "bool", sec: "surface", l: "Floating bar" },
+        { k: "barAutoHide",         t: "bool", sec: "surface", l: "Auto-hide" },
         { k: "barGap",              t: "int",  min: 0,    max: 24, step: 4, sec: "surface", l: "Edge gap" },
         { k: "barWidth",            t: "real", min: 0.5,  max: 1.0, sec: "surface", l: "Length" },
         { k: "barRadius",           t: "int",  min: 0,    max: 22, sec: "surface", l: "Roundness" },

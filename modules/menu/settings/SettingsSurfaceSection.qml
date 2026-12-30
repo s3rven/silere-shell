@@ -51,6 +51,11 @@ CardColumns {
                 : ShellSettings.barRadius + "px"
         }
         ToggleRow {
+            label: "Auto-hide"
+            description: "Shows when the pointer touches its edge"
+            key: "barAutoHide"
+        }
+        ToggleRow {
             label: "Floating bar"
             key: "barFloating"
         }

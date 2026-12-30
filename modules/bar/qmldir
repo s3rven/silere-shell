@@ -3,6 +3,7 @@ SideBar      1.0 SideBar.qml
 BarUnderline 1.0 BarUnderline.qml
 
 # bar-only implementation types
+internal BarAutoHide BarAutoHide.qml
 internal BarContent BarContent.qml
 internal BarEdgeEffects BarEdgeEffects.qml
 internal BarSpectrum BarSpectrum.qml

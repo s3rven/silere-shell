@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- The bar can hide itself. Auto-hide, under Settings › Bar, slides it away and gives windows its room, on any edge; rest
+  the pointer on that edge to bring it back.
 - Umbriel has support of its own: workspace app icons, the window title and its menu, sending a window to another
   workspace, submaps, the keyboard layout, and a bar that hides in the overview. The installer prints the lines for its
   config, Settings › Keybinds offers yours, and `silere doctor` knows it. Lock & sleep stays off, as Umbriel 1.1 does not
