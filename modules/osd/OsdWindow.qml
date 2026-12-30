@@ -37,7 +37,7 @@ PanelWindow {
     readonly property bool _bottom: osd._place === "bottom"
     readonly property real _edgeY: Metrics.popupClearanceOn(osd.targetScreen, 2)
     readonly property int _sidePad: 16
-    readonly property int _pillRoom: Metrics.rowHeightFor(36) + 8
+    readonly property int _pillRoom: Metrics.rowHeightFor(40) + 8
 
     // the middle of that widget down the screen, NaN with none
     readonly property real _along: {
@@ -136,7 +136,7 @@ PanelWindow {
                 readonly property int glyphW: Math.max(20, Metrics.iconCellFor(Settings.fontSize + 4))
                 readonly property int _preferredTrackW: Metrics.snap4(136 * Metrics.typeGain)
                 readonly property int _labelW: Metrics.snap4Up(_readout.wanted)
-                readonly property int pillH: ShellSettings.osdMatchBar ? Math.max(28, Metrics.barHeight) : Metrics.rowHeightFor(36)
+                readonly property int pillH: ShellSettings.osdMatchBar ? Math.max(28, Metrics.barHeight) : Metrics.rowHeightFor(40)
                 readonly property int _preferredChromeW: glyphW + (hasBar ? _preferredTrackW + 20 : 10) + 40
                 readonly property int pillW: Math.min(osd._pillLimit, 2 * Metrics.snap4(
                     Math.max(Math.round(268 * Metrics.typeGain), Math.min(520, _preferredChromeW + _labelW)) / 2))
@@ -196,7 +196,8 @@ PanelWindow {
                     label: card.label
                     level: card.hasBar
                     font.family:    Settings.font
-                    font.pixelSize: Settings.fontSize
+                    font.pixelSize: Settings.fontSize + 2
+                    font.weight:    Font.DemiBold
                     room: card._labelFit
                 }
 
@@ -363,7 +364,8 @@ PanelWindow {
                                 color:          card.muted
                                     ? Theme.withAlpha(Theme.subtext, 0.82)
                                     : Theme.text
-                                font.pixelSize: Settings.fontSize
+                                font.pixelSize: Settings.fontSize + 2
+                                font.weight:    Font.DemiBold
 
                                 ColorFade on color { duration: Motion.medium }
                             }

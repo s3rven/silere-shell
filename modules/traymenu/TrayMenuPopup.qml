@@ -16,7 +16,7 @@ FittedPopupWindow {
     onDismissed: TrayMenuState.close()
     onEscapePressed: win._escape()
 
-    readonly property int menuWidth: Metrics.snap4Up(220
+    readonly property int menuWidth: Metrics.snap4Up(240
         + Math.max(0, Settings.capHeight - Settings.capHeightBase) * 6)
     // a menu widens to its longest label, up to half again the base; the monospace type fit about 25 characters in the base
     readonly property int menuMaxWidth: Metrics.snap4Up(win.menuWidth * 1.5)
@@ -195,7 +195,7 @@ FittedPopupWindow {
                     + 8 + (_entry.sub ? Math.ceil(_arrow.implicitWidth) : 0)
 
             width: _entry.levelWidth
-            height: sep ? 11 : Metrics.rowHeightFor(32)
+            height: sep ? 11 : Metrics.rowHeightFor(36)
             visible: !_entry.sep || !_entry.siblings
                 || !TrayMenuState.strayRule(_entry.siblings.values ?? [], _entry.index)
 
@@ -371,7 +371,7 @@ FittedPopupWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: _entry.label
                     color: Theme.text
-                    font.pixelSize: Settings.fontSize
+                    font.pixelSize: Settings.fontSize + 2
                     elide: Text.ElideRight
                 }
 
@@ -383,7 +383,7 @@ FittedPopupWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "󰅂"
                     color: Theme.menuTextDetail
-                    font.pixelSize: Settings.fontSize
+                    font.pixelSize: Settings.fontSize + 2
                 }
             }
 
@@ -630,7 +630,7 @@ FittedPopupWindow {
                     }
                     visible: trayId.length > 0
                     width: card.rowWidth
-                    height: Metrics.rowHeightFor(32)
+                    height: Metrics.rowHeightFor(36)
                     enabled: TrayMenuState.open
                     readonly property bool keyboardStop: _hideRow.visible && _hideRow.enabled
 
@@ -672,7 +672,7 @@ FittedPopupWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Hide from bar"
                         color: _hideHover.hovered ? Theme.text : Theme.menuTextDetail
-                        font.pixelSize: Settings.fontSize
+                        font.pixelSize: Settings.fontSize + 2
                         elide: Text.ElideRight
                         ColorFade on color {}
                     }
@@ -685,7 +685,7 @@ FittedPopupWindow {
                     readonly property bool pinned: ShellSettings.trayItemPinned(_hideRow.trayId)
                     visible: ShellSettings.trayCollapsed && _hideRow.visible
                     width: card.rowWidth
-                    height: Metrics.rowHeightFor(32)
+                    height: Metrics.rowHeightFor(36)
                     enabled: TrayMenuState.open
                     readonly property bool keyboardStop: _pinRow.visible && _pinRow.enabled
                     readonly property string label: _pinRow.pinned ? "Unpin from bar" : "Pin to bar"
@@ -727,7 +727,7 @@ FittedPopupWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         text: _pinRow.label
                         color: _pinHover.hovered ? Theme.text : Theme.menuTextDetail
-                        font.pixelSize: Settings.fontSize
+                        font.pixelSize: Settings.fontSize + 2
                         elide: Text.ElideRight
                         ColorFade on color {}
                     }

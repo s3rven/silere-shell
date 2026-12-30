@@ -273,7 +273,7 @@ PanelWindow {
             elide: Text.ElideRight
             text: win._caption
             color: Theme.menuTextDetail
-            font.pixelSize: Settings.fontCaption
+            font.pixelSize: Settings.fontSize
         }
     }
 }
