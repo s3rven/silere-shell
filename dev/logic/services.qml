@@ -5294,10 +5294,8 @@ LogicProbe {
             const cpuRow = root._findTrayNode(vitals, item => item.label === "CPU" && item.sub !== undefined)
             const memoryRow = root._findTrayNode(vitals, item => item.label === "Memory" && item.sub !== undefined)
             vitals._applyRadii()
-            const lastVital = vitals.batteryShown ? root._findTrayNode(vitals, item => item.label === "Battery"
-                && item.sub !== undefined) : diskRow
-            root._check(cpuRow && memoryRow && lastVital && cpuRow.topRadius === vitals.radius
-                    && lastVital.bottomRadius === vitals.radius && memoryRow.topRadius === 0
+            root._check(cpuRow && memoryRow && diskRow && cpuRow.topRadius === vitals.radius
+                    && diskRow.bottomRadius === vitals.radius && memoryRow.topRadius === 0
                     && memoryRow.bottomRadius === 0 && cpuRow.bottomRadius === 0,
                 "the vitals card gives its first and last tile its corners, so a hover fill cannot square them")
             root._check(diskRow && cpuRow && memoryRow && cpuRow.expandable && memoryRow.expandable
@@ -5383,10 +5381,10 @@ LogicProbe {
             vitals._introRows()
             const row = root._findTrayNode(vitals, item => typeof item.settleIntro === "function")
             root._check(row !== null && row._grow === 0,
-                "the home vitals intro starts while its page is active")
+                "the readings' bars grow in while their card is active")
             vitals.active = false
             root._check(row !== null && row._grow === 1,
-                "leaving home settles its intro instead of animating a cached page")
+                "a card that closes settles them instead of animating unseen")
             vitals.active = true
             vitals._introRows()
             ShellSettings.reduceMotion = true

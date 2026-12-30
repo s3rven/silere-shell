@@ -270,7 +270,7 @@ FittedPopupWindow {
             }
         }
 
-        // the System card as Home has it, the busiest processes open from the start, by what the reading under the click measures
+        // the machine's readings, the busiest processes open from the start, by what the reading under the click measures
         Component {
             id: _system
             VitalsStrip {
@@ -278,7 +278,6 @@ FittedPopupWindow {
                 flat: true
                 wells: true
                 active: ControlPopupState.open
-                batteryShown: false
                 property string fold: ControlPopupState.part || "cpu"
                 openFold: _sysCard.fold
                 Connections {

@@ -17,23 +17,11 @@ SettingsCard {
     readonly property bool _motionAllowed: root.active
         && Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)
     on_MotionAllowedChanged: if (!root._motionAllowed) {
-        for (const row of [_cpu, _memory, _disk, _battery]) row.settleIntro()
+        for (const row of [_cpu, _memory, _disk]) row.settleIntro()
     }
-    // only as the menu opens: any running animation redraws the whole window at the display rate, so a replay on every tab switch doubled what the switch cost
     Component.onCompleted: if (root.active) root._introRows()
     VitalReadings { id: _data; active: root.active }
-    Connections {
-        target: MenuState
-        function onOpenChanged() {
-            if (MenuState.open && MenuState.activeTab === MenuState.homeTab) root._introRows()
-        }
-    }
-    function _introRows(): void {
-        // the page is still faded out when it turns active, so effective visibility cannot pick the rows
-        const rows = root.batteryShown ? [_cpu, _memory, _disk, _battery] : [_cpu, _memory, _disk]
-        for (let i = 0; i < rows.length; i++) rows[i].intro(Motion.ms(40 + 35 * i))
-    }
-    readonly property int _chevronSlot: 20
+    function _introRows(): void { [_cpu, _memory, _disk].forEach((row, i) => row.intro(Motion.ms(40 + 35 * i))) }
     // one width for every bar, or the column cannot be read as one scale
     readonly property real _barW: Metrics.snap4Down(Math.max(40, Math.min(136, root.width * 0.2)))
 
@@ -209,14 +197,14 @@ SettingsCard {
         // reserved at "100%" so 99 -> 100 never shifts the bar; measured as text, not TextMetrics,
         // since distance-field glyphs lay out a fraction wider than their advance
         ShellText { id: _valReserve; visible: false; text: "100%"; font: _val.font }
-        // a chevron where a fold opens, as on Home's other rows; every tile keeps its slot so the values line up
+        // a chevron where a fold opens; every tile keeps its slot so the values line up
         ShellText {
             id: _chevron
             visible: tile.expandable
             anchors.right: parent.right
             anchors.rightMargin: Metrics.wellTrail
             anchors.verticalCenter: parent.verticalCenter
-            width: root._chevronSlot
+            width: 20
             horizontalAlignment: Text.AlignHCenter
             text: "󰅀"
             color: _tileHover.hovered ? Theme.text : tile.expanded ? Theme.menuTextDetail : Theme.menuTextQuiet
@@ -228,7 +216,7 @@ SettingsCard {
         ShellText {
             id: _val
             anchors.right: parent.right
-            anchors.rightMargin: Metrics.wellTrail + root._chevronSlot
+            anchors.rightMargin: Metrics.wellTrail + 20
             anchors.verticalCenter: parent.verticalCenter
             width: Math.ceil(_valReserve.implicitWidth)
             horizontalAlignment: Text.AlignRight
@@ -291,32 +279,8 @@ SettingsCard {
         content: Component { VolumeList { onMonitorRequested: _data.openMonitor() } }
     }
 
-    InlinePicker { id: _batteryAbove; mirror: _batteryPicker }
     // closing a tile's list hands the keyboard back to it, as Home's other lists do
     function restorePickerFocus(picker: Item): void {
-        ({ cpu: _cpu, memory: _memory, disk: _disk, battery: _battery })[root.openFold]?.restoreFocusFrom(picker)
-    }
-
-    property bool batteryShown: _data.batteryShown
-    // a battery with no reading to add still opens for its charge limit switch; a battery UPower lost does not
-    readonly property bool batteryOpenable: batteryShown
-        && (Battery.hasDetails || BatteryLimit.devices.length > 0 || Battery.peripherals.length > 0)
-
-    Vital {
-        id: _battery
-        reading: _data.battery
-        live: root.active
-        visible: root.batteryShown
-        openable: root.batteryOpenable
-        expandable: root.batteryOpenable
-        expanded: root.openFold === "battery"
-        foldName: "battery details"
-        onActivated: root.foldToggled("battery")
-    }
-
-    InlinePicker {
-        id: _batteryPicker
-        open: root.openFold === "battery" && root.batteryOpenable
-        content: Component { BatteryDetails {} }
+        ({ cpu: _cpu, memory: _memory, disk: _disk })[root.openFold]?.restoreFocusFrom(picker)
     }
 }

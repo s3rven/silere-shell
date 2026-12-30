@@ -27,15 +27,12 @@ Item {
 
     function fillVitals(item): void {
         item.active = false
-        // no battery here, as in CI; a long battery time caption is measured all the same, by the bars beside it too
-        item.batteryShown = true
         for (const row of item.rows) {
             if (row.value === undefined) continue
             row.value = "100%"
             if (row.label === "CPU") row.sub = "125°"
             if (row.label === "Memory") row.sub = "999G used"
             if (row.label === "Disk") row.sub = "999G free"
-            if (row.label === "Battery") row.sub = "Full in 12h 59m"
         }
     }
 
@@ -63,7 +60,7 @@ Item {
             if (!loader.item) { failures.push("vitals fixture did not load"); continue }
             const wordsOf = row => row.children.find(child => child.spacing !== undefined)
             const rows = loader.item.rows.filter(child => child.value !== undefined && child.visible)
-            if (rows.length !== 4) failures.push("vitals fixture must measure all four readings")
+            if (rows.length !== 3) failures.push("vitals fixture must measure all three readings")
             const cut = rows.filter(row => wordsOf(row)?.children.some(text => text.truncated))
             if (cut.length > 0)
                 failures.push(cut.map(row => row.label).join(", ") + " loses part of a caption at " + loader.width + "px")
