@@ -323,11 +323,9 @@ PageShell {
 
             ShellText {
                 id: _headerTitle
-                // where Home and Now Playing start theirs, and the day names under it
-                x: 4
                 y: (_header.lineHeight - height) / 2
                 width: Math.max(1, Math.min(implicitWidth,
-                    (_clearButton.revealed ? _clearButton.x - 10 : _header.width) - x
+                    (_clearButton.revealed ? _clearButton.x - 10 : _header.width)
                     - (root.rowCount > 0 ? _countChip.width + 9 : 0)))
                 text: root._ruleApp.length > 0 ? Notifications.appLabel(root._ruleApp) : "Notifications"
                 color: Theme.text
@@ -884,25 +882,12 @@ PageShell {
                         height: _entry._sectionHeight
 
                         ShellText {
-                            id: _secText
-                            anchors.left:           parent.left
-                            anchors.leftMargin:     4
                             anchors.verticalCenter: parent.verticalCenter
                             text: { void root._timeTick; return root.sectionLabel(_entry.modelData.time)
                                 + (_entry.index === 0 && root.newCount > 0 ? " · " + root.newCount + " new" : "") }
-                            color: Theme.withAlpha(Theme.mix(Theme.subtext, Theme.accentInk, 0.22), 0.88)
-                            font.pixelSize: Settings.fontLabel
+                            color: Theme.menuTextDetail
+                            font.pixelSize: Settings.fontSize
                             font.weight: Font.DemiBold
-                            font.capitalization: Font.AllUppercase
-                            font.letterSpacing: 0.4
-                        }
-
-                        Hairline {
-                            anchors.left:           _secText.right
-                            anchors.leftMargin:     10
-                            anchors.right:          parent.right
-                            anchors.verticalCenter: _secText.verticalCenter
-                            color:  Theme.withAlpha(Theme.subtext, 0.10)
                         }
                     }
 

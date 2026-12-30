@@ -140,8 +140,7 @@ PageShell {
 
         Item {
             id: _header
-            x: 4
-            width: parent.width - 8
+            width: parent.width
             height: Metrics.rowHeightFor(28)
 
             // whose page it is, on one line with its state; the track under the cover is what reads first
@@ -380,8 +379,7 @@ PageShell {
 
             EdgeFadeClip {
                 id: _titleClip
-                x: 4
-                width: parent.width - 8
+                width: parent.width
                 height: _titleText.implicitHeight
                 clip: _titleText.x < 0 || _titleScroll.running
                 // its cut edges fade while it scrolls, as the bar's titles do
@@ -440,8 +438,7 @@ PageShell {
             // the line stays when a track names no artist: hiding it moved the seek bar and the buttons 25 px each time a
             // playlist mixed the two, and a second press on Next landed beside the button
             ShellText {
-                x: 4
-                width: parent.width - 8
+                width: parent.width
                 topPadding: 3
                 text: root._shownSub
                 color: Theme.menuTextDetail
@@ -457,8 +454,7 @@ PageShell {
         Item {
             id: _seek
             visible: Media.hasPosition
-            x: 4
-            width: parent.width - 8
+            width: parent.width
             height: 22
             readonly property real _position: _seekTrack.previewing ? _seekTrack.shownValue : Media.positionNow
             // the minus sign of a time left is reserved either way, so the track does not shift when the label swaps
@@ -631,8 +627,7 @@ PageShell {
             on_LiveChanged: if (_volume._live) _volume._seenFor = _volume._app
             visible: _volume._live || (_volume._seenFor.length > 0 && _volume._seenFor === _volume._app)
             enabled: _volume._live
-            x: 4
-            width: parent.width - 8
+            width: parent.width
             height: 28
             function _set(v: real): void {
                 if (_volCtl.muted && v > 0) _volume._toggleMute()

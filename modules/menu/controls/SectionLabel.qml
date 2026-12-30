@@ -27,18 +27,13 @@ Item {
         ShellText {
             id: _text
             anchors.left: parent.left
-            anchors.leftMargin: 4
             anchors.right: parent.right
-            anchors.rightMargin: 4
             anchors.verticalCenter: parent.verticalCenter
             text: root.label
             elide: Text.ElideRight
-            color: Theme.withAlpha(
-                Theme.mix(Theme.menuTextMuted, Theme.accentInk, 0.10), 0.84)
-            font.pixelSize: Settings.fontCaption
-            font.letterSpacing: 0.65
+            color: Theme.menuTextDetail
+            font.pixelSize: Settings.fontSize
             font.weight: Font.DemiBold
-            font.capitalization: Font.AllUppercase
         }
     }
 }
