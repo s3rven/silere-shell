@@ -2588,21 +2588,6 @@ else
   ok "monitor lifetime" "every long-running monitor is exec'd and ends with the shell"
 fi
 
-section "settings row glyphs"
-# A card gives a toggle and the value it governs the same glyph on purpose, so an adjacent
-# repeat is deliberate pairing. A repeat with unrelated rows between them is two settings
-# wearing one icon, which is how "Date" and "Week starts" ended up identical.
-if command -v python3 >/dev/null 2>&1 && [ -f dev/check-row-glyphs.py ]; then
-  if shared_glyphs="$(python3 dev/check-row-glyphs.py)"; then
-    ok "row glyphs" "no two unrelated settings rows share an icon"
-  else
-    fail "these settings rows share an icon without being a pair:"
-    printf '%s\n' "$shared_glyphs"
-  fi
-else
-  structural_skip "row glyphs" "python3 or the row glyph check is unavailable"
-fi
-
 section "touch taps"
 # a finger has no button, so a TapHandler for the right or middle one alone takes its taps too, over the left one's
 touch_taps="$(git ls-files 'modules/*.qml' | xargs awk '

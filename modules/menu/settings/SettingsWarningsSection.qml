@@ -1,5 +1,4 @@
 import QtQuick
-import "../../../config"
 import "../../../services"
 import "../controls"
 
@@ -50,12 +49,12 @@ Column {
         visible: Battery.available
         ToggleRow {
             visible: !ShellSettings.underlineGlow
-            glyph: "󱃍"; label: "Low battery warning"
+            label: "Low battery warning"
             key: "osdBatteryWarn"
         }
         ChoiceChipRow {
             visible: ShellSettings.underlineGlow
-            glyph: "󱃍"; label: "Low battery warning"
+            label: "Low battery warning"
             searchKey: "osdBatteryWarn"
             currentValue: root._battAlertMode
             model: root._alertChipModel
@@ -63,16 +62,15 @@ Column {
         }
         // ungated: the power rail label, the vitals strip and the battery colour read this threshold whether or not either warning is switched on
         SliderRow {
-            glyph: "󱃍"; label: "Low below"
+            label: "Low below"
             key: "batteryLowThreshold"
             step: 5
             displayValue: ShellSettings.batteryLowThreshold + "%"
-            glyphColor: Battery.critical ? Theme.error : (Battery.low ? Theme.warning : Theme.withAlpha(Theme.subtext, 0.85))
         }
         CollapsibleSection {
             expanded: ShellSettings.osdEnabled
             ToggleRow {
-                glyph: "󰂄"; label: "Fully charged alert"
+                label: "Fully charged alert"
                 key: "osdChargedNotify"
             }
         }
@@ -82,7 +80,7 @@ Column {
     SettingsCard {
         visible: root._devicesOnly
         ToggleRow {
-            glyph: "󰥉"; label: "Low battery warning"
+            label: "Low battery warning"
             description: "Wireless devices at " + SystemAlerts.btLowPct + "% or less"
             key: "osdBatteryWarn"
         }
@@ -97,23 +95,22 @@ Column {
         visible: !CpuTemp.sensorMissing
         ToggleRow {
             visible: !ShellSettings.underlineGlow
-            glyph: "󰔏"; label: "High temperature warning"
+            label: "High temperature warning"
             key: "osdTempWarn"
         }
         ChoiceChipRow {
             visible: ShellSettings.underlineGlow
-            glyph: "󰔏"; label: "High temperature warning"
+            label: "High temperature warning"
             searchKey: "osdTempWarn"
             currentValue: root._tempAlertMode
             model: root._alertChipModel
             onChosen: (v) => root._setAlertMode(v, "osdTempWarn", "underlineTempGlow")
         }
         SliderRow {
-            glyph: "󰔏"; label: "Hot above"
+            label: "Hot above"
             key: "tempHotThreshold"
             step: 5
             displayValue: ShellSettings.tempHotThreshold + "°"
-            glyphColor: CpuTemp.critical ? Theme.error : (CpuTemp.hot ? Theme.warning : Theme.withAlpha(Theme.subtext, 0.85))
         }
     }
 
@@ -125,7 +122,6 @@ Column {
     SettingsCard {
         visible: root._hardwareStatusVisible
         ControlRow {
-            glyph: "󰋼"
             title: "No alert hardware found"
             status: "Battery and temperature alerts stay hidden"
             passive: true
@@ -146,7 +142,7 @@ Column {
                     SettingsCard {
                         SelectRow {
                             key: "sysAlertTimeout"
-                            glyph: "󰔛"; label: "Dismiss alerts after"
+                            label: "Dismiss alerts after"
                             enabled: SystemAlerts.canAlert
                             fallbackLabel: ShellSettings.sysAlertTimeout === 0
                                 ? "Stay" : (ShellSettings.sysAlertTimeout / 1000) + "s"
@@ -158,6 +154,7 @@ Column {
                             ]
                         }
                         HintText {
+                            flush: true
                             visible: SystemTools.ready && !SystemAlerts.canAlert
                             text: "Desktop notifications need libnotify."
                         }

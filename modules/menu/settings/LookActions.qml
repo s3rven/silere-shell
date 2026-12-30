@@ -37,6 +37,7 @@ Column {
     InlineOptionRow {
         id: _saveRow
         visible: root.savedName.length === 0
+        flush: true
         glyph: "󰐕"
         label: "Save this look"
         status: Looks.full ? "Full, remove one first" : root._naming ? "Name it" : ""
@@ -52,6 +53,7 @@ Column {
         id: _removeRow
         readonly property bool _armed: _arm.key === root.savedName && root.savedName.length > 0
         visible: root.savedName.length > 0
+        flush: true
         glyph: "󰆴"
         label: "Remove " + root.savedName
         status: _armed ? "Press again" : ""

@@ -52,7 +52,6 @@ Column {
     SettingsCard {
         ToggleRow {
             // on a floating bar the line runs all the way round it
-            glyph: "󰍴"
             label: ShellSettings.barFloating ? "Outline" : Metrics.barVertical ? "Edge line" : "Underline"
             searchKey: "barBorderVisible"
             checked: root._enabled
@@ -61,7 +60,7 @@ Column {
         CollapsibleSection {
             expanded: root._enabled
             ChoiceChipRow {
-                glyph: "󰗈"; label: "Line mode"
+                label: "Line mode"
                 searchKey: "underlineGlow"
                 currentValue: root._style
                 model: [
@@ -71,7 +70,6 @@ Column {
                 onChosen: (v) => root._setStyle(v)
             }
             SliderRow {
-                glyph: "󰃠"
                 label: ShellSettings.underlineGlow ? "Glow strength" : "Line strength"
                 // the row swaps its key with the mode, so search lands here rather than on the Mode chip
                 searchKey: ShellSettings.underlineGlow ? "glowStrength" : "barLineStrength"
@@ -92,11 +90,11 @@ Column {
             CollapsibleSection {
                 expanded: ShellSettings.underlineGlow
                 ToggleRow {
-                    glyph: "󱝊"; label: "Full length"
+                    label: "Full length"
                     key: "underlineFullWidth"
                 }
                 ToggleRow {
-                    glyph: "󰊠"; label: "Ambient glow"
+                    label: "Ambient glow"
                     key: "underlineIdleGlow"
                 }
             }
@@ -116,35 +114,37 @@ Column {
                     SectionLabel { label: "LINE LIGHTS UP FOR" }
                     SettingsCard {
                         ToggleRow {
-                            glyph: "󰂚"; label: "Notifications"
+                            label: "Notifications"
                             key: "underlineNotifGlow"
                         }
                         ToggleRow {
-                            glyph: "󰤭"; label: "Network disconnect"
+                            label: "Network disconnect"
                             key: "underlineNetGlow"
                         }
                         ToggleRow {
-                            glyph: "󱃍"; label: "Battery low"
+                            label: "Battery low"
                             key: "underlineBattGlow"
                             visible: Battery.available
                         }
                         ToggleRow {
-                            glyph: "󰔏"; label: "Temperature"
+                            label: "Temperature"
                             key: "underlineTempGlow"
                             visible: !CpuTemp.sensorMissing
                         }
                         ToggleRow {
-                            glyph: "󰄀"; label: "Screenshots"
+                            label: "Screenshots"
                             key: "underlineScreenshotGlow"
                             // niri reports its own screenshots; elsewhere a folder watcher sees them land
                             available: !SystemTools.ready || SystemTools.hasInotifywait || Compositor.caps.screenshotEvents
                             dependsNote: "No inotify-tools"
                         }
                         HintText {
+                            flush: true
                             visible: SystemTools.hasInotifywait && Screenshot.watcherRetired && !Compositor.caps.screenshotEvents
                             text: "Create ~/Pictures/Screenshots, then press Refresh in Settings › Overview."
                         }
                         HintText {
+                            flush: true
                             // the base glow line is drawn either way; what is missing here is anything to react to
                             visible: !root._hasReactiveSource
                             text: "No event will light the underline."

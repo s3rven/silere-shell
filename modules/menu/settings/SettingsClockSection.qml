@@ -13,7 +13,7 @@ Column {
     SectionLabel { label: "TIME & DATE"; first: true }
     SettingsCard {
         ChoiceChipRow {
-            glyph: "󰔟"; label: "Format"
+            label: "Format"
             searchKey: "clock12h"
             currentValue: ShellSettings.clock12h ? "12h" : "24h"
             // keep the focused chip alive as its preview changes
@@ -31,11 +31,11 @@ Column {
             onChosen: (v) => ShellSettings.clock12h = v === "12h"
         }
         ToggleRow {
-            glyph: "󱑂"; label: "Seconds"
+            label: "Seconds"
             key: "showSeconds"
         }
         ToggleRow {
-            glyph: "󰃭"; label: "Date"
+            label: "Date"
             key: "clockShowDate"
             blocked: Metrics.barVertical
             dependsNote: "Top or bottom bar"
@@ -43,7 +43,7 @@ Column {
         CollapsibleSection {
             expanded: ShellSettings.clockShowDate && !Metrics.barVertical
             ChoiceChipRow {
-                glyph: "󰸗"; label: "Style"
+                label: "Style"
                 searchKey: "compactDate"
                 currentValue: ShellSettings.compactDate ? "compact" : "normal"
                 model: [_dateNormal, _dateCompact]
@@ -62,6 +62,7 @@ Column {
             }
         }
         HintText {
+            flush: true
             visible: !ShellSettings.barShowClock
             text: "Seconds and the date show on the bar clock, which is hidden in Widgets."
         }
@@ -73,7 +74,7 @@ Column {
             id: _weekStart
             key: "calendarWeekStart"
             chipWidthFloor: root._calendarChipW
-            glyph: "󰨴"; label: "Week starts"
+            label: "Week starts"
             model: [
                 { value: "monday", label: "Mon" },
                 { value: "sunday", label: "Sun" },
@@ -81,18 +82,18 @@ Column {
             ]
         }
         ToggleRow {
-            glyph: "󰨲"; label: "Week numbers"
+            label: "Week numbers"
             key: "calendarWeekNumbers"
         }
         // where the calendar's events come from: told, not chosen, since khal and its calendars are set up outside
         ControlRow {
             passive: true
-            glyph: "󰃵"; title: "Events"
+            title: "Events"
             valueText: SystemTools.hasKhal ? "khal" : "Off"
             status: SystemTools.hasKhal ? "Pick a day to see its events" : "Install khal to see your events"
         }
         ToggleRow {
-            glyph: "󰖕"; label: "Weather"
+            label: "Weather"
             // off leaves the Weather service uncreated, so only read it when on
             description: "Open-Meteo, for " + (ShellSettings.weatherEnabled && Weather.place.length > 0
                 ? Weather.place : "your time zone")
@@ -108,7 +109,7 @@ Column {
                 sourceComponent: PlacePicker {}
             }
             ToggleRow {
-                glyph: "󰖕"; label: "Show on bar"
+                label: "Show on bar"
                 description: "Beside the clock, refreshed every 30 min"
                 key: "clockShowWeather"
                 available: ShellSettings.barShowClock
@@ -118,7 +119,7 @@ Column {
                 id: _units
                 key: "weatherUnit"
                 chipWidthFloor: root._calendarChipW
-                glyph: "󰔐"; label: "Units"
+                label: "Units"
                 model: [
                     { value: "auto", label: "Auto" },
                     { value: "c", label: "°C" },

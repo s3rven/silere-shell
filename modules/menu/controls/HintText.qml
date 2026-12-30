@@ -8,8 +8,9 @@ Item {
     property string text: ""
     property color textColor: Theme.menuTextDetail
     readonly property bool suppressDividerAbove: true
-    // the row text spine: 14 card pad + glyph slot + 10 gap; dividers keep the bare 14
-    readonly property int _leftPad: 14 + Metrics.glyphSlotWidth + 10
+    // under a row with no icon; the default follows the text of a row that has one
+    property bool flush: false
+    readonly property int _leftPad: root.flush ? 14 : 14 + Metrics.glyphSlotWidth + 10
     readonly property int _rightPad: 14
     readonly property int _topPad: 4
     readonly property int _bottomPad: 8

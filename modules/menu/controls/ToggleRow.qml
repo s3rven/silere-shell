@@ -95,6 +95,7 @@ MenuRow {
         anchors.left:           parent.left
         anchors.leftMargin:     14
         anchors.verticalCenter: parent.verticalCenter
+        width: root.glyph.length > 0 ? Metrics.glyphSlotWidth : 0
         text:           root.glyph
         opacity: root._showDependsNote ? root._controlOpacity : 1.0
         color:          root.checked
@@ -106,7 +107,7 @@ MenuRow {
     Column {
         id: _textCol
         anchors.left:           _glyph.right
-        anchors.leftMargin:     10
+        anchors.leftMargin:     root.glyph.length > 0 ? 10 : 0
         anchors.right:          _rightSlot.left
         anchors.rightMargin:    10
         anchors.verticalCenter: parent.verticalCenter

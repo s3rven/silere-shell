@@ -13,7 +13,7 @@ Column {
     SectionLabel { label: "NOW PLAYING"; first: true }
     SettingsCard {
         ToggleRow {
-            glyph: "󰎇"; label: "Artist"
+            label: "Artist"
             description: "Before the title on the bar"
             searchKey: "mediaWidgetFormat"
             checked: ShellSettings.mediaWidgetFormat === "artist-title"
@@ -21,23 +21,24 @@ Column {
                 nextChecked ? "artist-title" : "title"
         }
         ToggleRow {
-            glyph: "󰐊"; label: "Playback status"
+            label: "Playback status"
             description: Metrics.barVertical ? "A progress ring round the play mark" : "A play icon and a progress line"
             key: "mediaWidgetHelper"
         }
         ToggleRow {
-            glyph: "󰥶"; label: "Cover art from the web"
+            label: "Cover art from the web"
             description: "Image hosts can see what you play"
             key: "mediaRemoteArt"
             available: !SystemTools.ready || Media.remoteArtAvailable
             dependsNote: "No curl"
         }
         ToggleRow {
-            glyph: "󰟎"; label: "Pause when headphones disconnect"
+            label: "Pause when headphones disconnect"
             description: "Bluetooth and USB, not the headphone jack"
             key: "mediaPauseOnDisconnect"
         }
         HintText {
+            flush: true
             visible: !ShellSettings.barShowMedia
             text: "Artist and playback status show on the bar's media widget, which is hidden in Widgets."
         }
@@ -47,7 +48,7 @@ Column {
     SettingsCard {
         ToggleRow {
             id: _visualizerToggle
-            glyph: "󰱐"; label: "Audio visualizer"
+            label: "Audio visualizer"
             description: Media.visualizerStatus
             key: "mediaProgress"
             available: !SystemTools.ready || Media.cavaAvailable
@@ -56,7 +57,8 @@ Column {
         }
         ControlRow {
             visible: Media.visualizerError.length > 0
-            glyph: "󰑐"; title: "Retry visualizer"
+            title: "Retry visualizer"
+            valueText: "Retry"; valueIsAction: true
             onActivated: {
                 if (activeFocus) _visualizerToggle.forceActiveFocus(Qt.TabFocusReason)
                 Media.retryVisualizer()
@@ -68,7 +70,7 @@ Column {
                 id: _position
                 key: "mediaVisualizerPosition"
                 chipWidthFloor: root._chipW
-                glyph: "󰍹"; label: "Position"
+                label: "Position"
                 // a side bar draws Media and Center alike, down its middle: one chip keeps whichever was chosen
                 model: Metrics.barVertical ? [
                     { value: ShellSettings.mediaVisualizerPosition === "center" ? "center" : "media", label: "Middle" },
@@ -83,7 +85,7 @@ Column {
                 id: _shape
                 key: "mediaVisualizerStyle"
                 chipWidthFloor: root._chipW
-                glyph: "󰀁"; label: "Shape"
+                label: "Shape"
                 model: [
                     { value: "wave",  label: "Wave" },
                     { value: "bars",  label: "Bars" },
@@ -94,7 +96,7 @@ Column {
                 id: _preset
                 key: "mediaVisualizerPreset"
                 chipWidthFloor: root._chipW
-                glyph: "󰓅"; label: "Preset"
+                label: "Preset"
                 model: [
                     { value: "eco",      label: "Eco" },
                     { value: "balanced", label: "Balanced" },

@@ -62,7 +62,7 @@ Column {
         height: Math.max(Metrics.rowHeightFor(32), _label.implicitHeight + 12)
         ShellText {
             id: _label
-            x: 14 + Metrics.glyphSlotWidth + 10
+            x: 14
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(0, parent.width - x - 14)
             text: root.label

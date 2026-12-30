@@ -41,16 +41,9 @@ Column {
         width: parent.width
         height: Metrics.snap4Up(Metrics.rowHeightFor(44))
 
-        RowGlyph {
-            id: _glyph
-            x: 14
-            anchors.verticalCenter: parent.verticalCenter
-            text: "󰍎"
-            color: Theme.withAlpha(Theme.subtext, 0.82)
-        }
         ShellText {
             id: _label
-            anchors { left: _glyph.right; leftMargin: 10; verticalCenter: parent.verticalCenter }
+            anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
             text: "Place"
             color: Theme.withAlpha(Theme.text, 0.88)
             font.pixelSize: Settings.fontSize
@@ -94,7 +87,6 @@ Column {
         InlineOptionRow {
             required property int index
             readonly property var place: Weather.found[index] ?? null
-            glyph: "󰍎"
             label: place?.label ?? ""
             accessiblePrefix: "Place"
             onTriggered: {
@@ -105,6 +97,7 @@ Column {
     }
     HintText {
         id: _hint
+        flush: true
         text: Weather.searching ? "Searching…"
             : Weather.searchNote.length > 0 ? Weather.searchNote
             : Weather.found.length > 0 ? "Pick the one you mean."

@@ -24,6 +24,8 @@ Item {
     property real topRadius: 0
     property real bottomRadius: 0
     property real cardInset: 1
+    // an action among settings: its words start where theirs do, and its icon ends the row, where their controls sit
+    property bool flush: false
     property string labelFontFamily: Settings.font
     property Component preview: null
     property var previewValue
@@ -129,8 +131,7 @@ Item {
 
     RowGlyph {
         id: _glyph
-        anchors.left: parent.left
-        anchors.leftMargin: 14
+        x: root.flush ? parent.width - 12 - width : 14
         anchors.verticalCenter: parent.verticalCenter
         visible: root.preview === null
         text: root.glyph
@@ -153,8 +154,8 @@ Item {
     }
 
     ShellText {
-        anchors.left: _glyph.right
-        anchors.leftMargin: 10
+        anchors.left: parent.left
+        anchors.leftMargin: root.flush ? 14 : 14 + Metrics.glyphSlotWidth + 10
         anchors.right: _status.left
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
@@ -188,8 +189,8 @@ Item {
 
     ShellText {
         id: _check
-        anchors.right: parent.right
-        anchors.rightMargin: 12
+        anchors.right: root.flush ? _glyph.left : parent.right
+        anchors.rightMargin: root.flush ? 8 : 12
         anchors.verticalCenter: parent.verticalCenter
         width: root.selected ? Metrics.glyphSlotWidth : 0
         horizontalAlignment: Text.AlignHCenter

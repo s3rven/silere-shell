@@ -25,7 +25,7 @@ Column {
         // a divider spans twice the gap, so anything past 12 left whole widgets of empty bar
         ChoiceChipRow {
             key: "barSpacing"
-            glyph: "󰤼"; label: "Widget gap"
+            label: "Widget gap"
             model: [
                 { value: 4,  label: "Tight"  },
                 { value: 8,  label: "Normal" },
@@ -33,13 +33,13 @@ Column {
             ]
         }
         ToggleRow {
-            glyph: "󰡍"; label: "Compact widgets"
+            label: "Compact widgets"
             key: "barCompact"
         }
         CollapsibleSection {
             expanded: !ShellSettings.barCompact
             ToggleRow {
-                glyph: "󰡌"; label: "Auto tighten"
+                label: "Auto tighten"
                 description: "Compact widgets only when the bar is full"
                 key: "barAutoCompact"
                 blocked: Metrics.barVertical
@@ -47,7 +47,7 @@ Column {
             }
         }
         ToggleRow {
-            glyph: "󰉠"; label: "Center between widgets"
+            label: "Center between widgets"
             key: "barCenterInGap"
             // with nothing in the centre it only places the OSD shown in the bar
             available: ShellSettings.barWidgetOrderCenterKeys.some(k => ShellSettings.barWidgetConfiguredVisible(k))
@@ -73,7 +73,7 @@ Column {
             expanded: ShellSettings.dotStyle !== "none"
             ChoiceChipRow {
                 key: "barSeparatorMode"
-                glyph: "󰕯"; label: "Divider placement"
+                label: "Divider placement"
                 model: [
                     { value: "groups",  label: "Groups" },
                     { value: "widgets", label: "Every"  }

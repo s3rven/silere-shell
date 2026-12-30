@@ -17,7 +17,7 @@ Column {
     SettingsCard {
         SelectRow {
             key: "fontFamily"
-            glyph: "󰛖"; label: "Font"
+            label: "Font"
             model: {
                 const m = [{
                     value: "",
@@ -48,6 +48,7 @@ Column {
             expanded: FontScan.lastError.length > 0
                 || (FontScan.scanned && FontScan.iconFamilies.length === 0)
             HintText {
+                flush: true
                 text: FontScan.lastError.length > 0 ? FontScan.lastError
                     : "No Nerd Font found; shell icons render as boxes until one is installed."
                 textColor: FontScan.lastError.length > 0 ? Theme.menuTextWarning : Theme.menuTextDetail
@@ -55,7 +56,7 @@ Column {
         }
         SelectRow {
             key: "uiScale"
-            glyph: "󰍉"; label: "UI scale"
+            label: "UI scale"
             fallbackLabel: Math.round(ShellSettings.uiScale * 100) + "%"
             model: [
                 { value: 0.8,  label: "80%"  },
@@ -69,7 +70,7 @@ Column {
         }
         SelectRow {
             key: "barIconSize"
-            glyph: "󰀻"; label: "Icon size"
+            label: "Icon size"
             description: "Tray and workspace app icons"
             fallbackLabel: ShellSettings.barIconSize + "px"
             model: [
@@ -79,11 +80,11 @@ Column {
             ]
         }
         ToggleRow {
-            glyph: "󰆖"; label: "High contrast"
+            label: "High contrast"
             key: "highContrast"
         }
         ToggleRow {
-            glyph: "󱖳"; label: "Reduce motion"
+            label: "Reduce motion"
             key: "reduceMotion"
         }
     }

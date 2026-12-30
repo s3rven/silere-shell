@@ -16,13 +16,13 @@ Column {
     SectionLabel { label: "HISTORY"; first: root.firstSection }
     SettingsCard {
         ToggleRow {
-            glyph: "󰋚"; label: "Keep after restart"
+            label: "Keep after restart"
             description: "Off also clears text saved earlier"
             key: "notifHistoryPersistent"
         }
         SliderRow {
             id: _historyLimit
-            glyph: "󰆙"; label: "History limit"
+            label: "History limit"
             displayValue: Math.round(_historyLimit.shownValue)
             key: "notifHistoryLimit"
             step: 5
@@ -32,7 +32,7 @@ Column {
         SelectRow {
             id: _keepFor
             key: "notifHistoryDays"
-            glyph: "󰥔"; label: "Keep history for"
+            label: "Keep history for"
             fallbackLabel: ShellSettings.notifHistoryDays === 0 ? "Until cleared"
                 : ShellSettings.notifHistoryDays + " days"
             model: [
@@ -43,6 +43,7 @@ Column {
             ]
         }
         HintText {
+            flush: true
             text: "A shorter time deletes older history now."
         }
     }
@@ -54,7 +55,6 @@ Column {
             searchKey: "notifMutedApps"
             // with no rule at all, a search for either kind lands here
             readonly property string key: "notifPriorityApps"
-            glyph: "󰂜"
             title: "No app rules"
             status: "Pick an app in the Notifications tab"
             passive: true
@@ -69,7 +69,6 @@ Column {
                 required property int index
                 readonly property bool _muted: modelData.rule === "muted"
                 searchKey: _muted ? "notifMutedApps" : "notifPriorityApps"
-                glyph: _muted ? "󰪑" : "󰂞"
                 label: Notifications.appLabel(modelData.name)
                 description: _muted ? "Muted" : "Always shown"
                 checked: true

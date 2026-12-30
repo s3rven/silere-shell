@@ -876,7 +876,7 @@ Item {
             OptionsCard {
                 id: _trayOptions
                 ToggleRow {
-                    glyph: "󰇘"; label: "Collapse tray"
+                    label: "Collapse tray"
                     key: "trayCollapsed"
                 }
             }
@@ -1073,11 +1073,11 @@ Item {
         OptionsPanel {
             widget: "windowTitle"
             ToggleRow {
-                glyph: "󰀻"; label: "App name"
+                label: "App name"
                 key: "showWindowTitleApp"
             }
             ToggleRow {
-                glyph: "󰋩"; label: "App icon"
+                label: "App icon"
                 key: "showWindowTitleIcon"
             }
         }
@@ -1088,21 +1088,21 @@ Item {
         OptionsPanel {
             widget: "system"
             ToggleRow {
-                glyph: "󰍛"; label: "CPU usage"
+                label: "CPU usage"
                 key: "systemShowCpu"
             }
             ToggleRow {
-                glyph: "󰘚"; label: "Memory in use"
+                label: "Memory in use"
                 key: "systemShowMemory"
             }
             ToggleRow {
-                glyph: "󰔏"; label: "CPU temperature"
+                label: "CPU temperature"
                 key: "systemShowTemp"
                 available: !CpuTemp.sensorMissing
                 dependsNote: "No sensor"
             }
             ChoiceChipRow {
-                glyph: "󰞯"; label: "Style"
+                label: "Style"
                 searchKey: "systemRings"
                 currentValue: ShellSettings.systemRings ? "rings" : "plain"
                 model: [
@@ -1120,14 +1120,14 @@ Item {
             widget: "network"
             ToggleRow {
                 key: "networkTrafficStats"
-                glyph: "󰓅"; label: "Network speed"
+                label: "Network speed"
                 available: Network.toolAvailable
                 dependsNote: "No network service"
             }
             CollapsibleSection {
                 expanded: ShellSettings.networkTrafficStats && Network.toolAvailable
                 ToggleRow {
-                    glyph: "󰐃"; label: "Always show speed"
+                    label: "Always show speed"
                     key: "networkSpeedInline"
                     blocked: Metrics.barVertical
                     dependsNote: "Top or bottom bar"
@@ -1135,7 +1135,7 @@ Item {
             }
             ToggleRow {
                 key: "netVpnShowLink"
-                glyph: "󰦝"; label: "Connection beside VPN"
+                label: "Connection beside VPN"
                 available: Network.toolAvailable
                 dependsNote: "No network service"
             }
@@ -1147,7 +1147,7 @@ Item {
         OptionsPanel {
             widget: "battery"
             ToggleRow {
-                glyph: "󱟢"; label: "Hide while plugged in"
+                label: "Hide while plugged in"
                 key: "batteryAutoHide"
                 available: Battery.available
                 dependsNote: "No battery"

@@ -15,7 +15,7 @@ Column {
             id: _position
             key: "barPosition"
             chipWidthFloor: root._chipW
-            glyph: "󰍹"; label: "Position"
+            label: "Position"
             model: [
                 { value: "top",    label: "Top"    },
                 { value: "bottom", label: "Bottom" },
@@ -27,7 +27,7 @@ Column {
             id: _height
             key: "barHeight"
             chipWidthFloor: root._chipW
-            glyph: "󰲏"; label: "Thickness"
+            label: "Thickness"
             // at a large interface size the widget row needs the Normal height anyway, and Compact drew the same bar
             readonly property bool _compactFits: Metrics.barRowHeight + 4 < 36
             currentValue: _compactFits ? ShellSettings.barHeight : Math.max(36, ShellSettings.barHeight)
@@ -43,7 +43,6 @@ Column {
         // docked pins the bar's own corners to zero; the hover capsule and OSD pill still take
         // this radius, and they round at half a row rather than half the bar
         SliderRow {
-            glyph: "󱓻"
             label: ShellSettings.barFloating ? "Roundness"
                 : ShellSettings.osdMatchBar && !ShellSettings.osdBarIntegrated ? "OSD & highlight corners" : "Highlight corners"
             key: "barRadius"
@@ -53,21 +52,21 @@ Column {
                 : ShellSettings.barRadius + "px"
         }
         ToggleRow {
-            glyph: "󰖲"; label: "Floating bar"
+            label: "Floating bar"
             key: "barFloating"
         }
         // one disclosure for one toggle: two gated on the same flag played two reveals
         CollapsibleSection {
             expanded: ShellSettings.barFloating
             SliderRow {
-                glyph: "󰡎"; label: "Length"
+                label: "Length"
                 key: "barWidth"
                 step: 0.02
                 displayValue: Math.round(ShellSettings.barWidth * 100) + "%"
             }
             // stepped in 4s: the bar edge has to stay on the 4px grid or hairlines straddle a physical pixel
             SliderRow {
-                glyph: "󰡏"; label: "Edge gap"
+                label: "Edge gap"
                 key: "barGap"
                 step: 4
                 displayValue: ShellSettings.barGap === 0 ? "None" : ShellSettings.barGap + "px"
@@ -78,18 +77,18 @@ Column {
     SectionLabel { label: "HOVER" }
     SettingsCard {
         ToggleRow {
-            glyph: "󰍽"; label: "Hover highlight"
+            label: "Hover highlight"
             key: "barHoverHighlight"
         }
         ToggleRow {
-            glyph: "󰈈"; label: "Reveal values on hover"
+            label: "Reveal values on hover"
             key: "valuesOnHover"
         }
         CollapsibleSection {
             expanded: ShellSettings.valuesOnHover
             ToggleRow {
                 key: "hoverLevelBar"
-                glyph: "󰡵"; label: "Level bars"
+                label: "Level bars"
                 description: "A thin line shows each level until hover"
             }
         }

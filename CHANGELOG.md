@@ -43,7 +43,11 @@ settings file carries its own `__version` and migrates separately.
 - Settings is one list of 12 pages instead of 16 in folding groups. Bar holds what Layout, Underline and Spacing did;
   Notifications includes History; OSD and Alerts are one page. Keybinds and scripts that name an old page still open
   the right one. Keep groups open is gone with the groups.
-- Settings search is a labelled button, and typing a letter anywhere in Settings starts a search.
+- Settings is easier to scan. A slider sits on its setting's own line, a row of choices is one joined control, and the
+  icon in front of every setting is gone; widgets, shortcuts and system checks keep theirs.
+- Settings stays one height while you go through its pages, instead of resizing on every click.
+- Settings search is a labelled button, and typing a letter anywhere in Settings starts a search. It lists every setting
+  that matches instead of one for each page, in as many rows as the panel has room for.
 - Low battery and high temperature warnings are plain switches; the choice of Alert, Glow or Both shows only while the
   bar's line is Reactive.
 - In the widget list an arrow marks a widget whose options are on another page; a chevron opens them in place.

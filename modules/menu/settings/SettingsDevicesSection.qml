@@ -65,7 +65,7 @@ Column {
             expanded: root._hasBrightnessChoice
             SelectRow {
                 key: "brightnessDevice"
-                glyph: "󰃟"; label: "Brightness display"
+                label: "Brightness display"
                 fallbackLabel: ShellSettings.brightnessDevice + " (unavailable)"
                 model: Brightness.deviceChoices
             }
@@ -75,7 +75,7 @@ Column {
             expanded: root._hasOverlayChoice
             SelectRow {
                 key: "overlayMonitor"
-                glyph: "󰍹"; label: "Overlay display"
+                label: "Overlay display"
                 description: "Where popups and the OSD appear"
                 onChosen: value => Monitors.selectOverlay(String(value))
                 fallbackLabel: ShellSettings.overlayMonitor.length > 0
@@ -93,7 +93,6 @@ Column {
                 model: root._hasMultiScreen ? Quickshell.screens : []
                 delegate: ToggleRow {
                     required property var modelData
-                    glyph: "󰍺"
                     label: "Bar on " + Monitors.label(modelData).replace(/^Built-in/, "built-in")
                     checked: Monitors.barEnabled(modelData)
                     // turning off the last one is refused, and a switch that springs back with no reason reads as a broken toggle
@@ -106,12 +105,13 @@ Column {
         }
 
         ToggleRow {
-            glyph: "󰹑"; label: "External brightness"
+            label: "External brightness"
             key: "ddcBrightnessEnabled"
             available: DisplayBrightness.supported
             dependsNote: SystemTools.preview ? "Not in the preview" : !SystemTools.ready ? "Checking" : "Needs ddcutil and timeout"
         }
         HintText {
+            flush: true
             visible: ShellSettings.ddcBrightnessEnabled && text.length > 0
             text: DisplayBrightness.scanning ? "Checking external displays…"
                 : DisplayBrightness.lastError.length > 0 ? DisplayBrightness.lastError
@@ -124,7 +124,6 @@ Column {
                 ? DisplayBrightness.displays.map(d => ({ key: d.key, label: d.label })) : []
             ToggleRow {
                 required property var modelData
-                glyph: "󰹑"
                 label: "Control " + modelData.label
                 checked: !DisplayBrightness.disabled(modelData.key)
                 onToggled: nextChecked => DisplayBrightness.setEnabled(modelData.key, nextChecked)
@@ -137,7 +136,6 @@ Column {
         SectionLabel { label: "KEYBOARD LIGHTING" }
         SettingsCard {
             SelectRow {
-                glyph: "󰌌"
                 label: "Keyboard light"
                 description: "Applies to this session"
                 model: KeyboardBrightness.choices
@@ -152,7 +150,6 @@ Column {
         SectionLabel { label: "BLUETOOTH" }
         SettingsCard {
             SelectRow {
-                glyph: "󰂯"
                 label: "Controller"
                 description: "Applies to this session"
                 model: Bluetooth.adapterChoices
@@ -166,7 +163,7 @@ Column {
     SettingsCard {
         SelectRow {
             key: "lockProvider"
-            glyph: "󰌾"; label: "Screen lock"
+            label: "Screen lock"
             model: root._lockChoices
         }
         CollapsibleSection {
@@ -176,11 +173,13 @@ Column {
         // one hint at a time, and none while the tools are still being looked for: with no locker the readiness line
         // only repeated the one below
         HintText {
+            flush: true
             visible: text.length > 0
             text: Session.lastError.length > 0 ? Session.lastError
                 : Session.canLockSleep || !SystemTools.ready || Settings.lockCommand.length === 0 ? "" : Session.readiness
         }
         HintText {
+            flush: true
             visible: SystemTools.ready && ShellSettings.lockProvider !== "custom"
                 && Settings.lockCommand.length === 0
             text: ShellSettings.lockProvider === "auto"
@@ -189,10 +188,11 @@ Column {
         }
         SelectRow {
             key: "nightLightProvider"
-            glyph: "󰖙"; label: "Night Light"
+            label: "Night Light"
             model: root._nightLightChoices
         }
         HintText {
+            flush: true
             visible: SystemTools.ready && Settings.nightLightTool.length === 0
             text: ShellSettings.nightLightProvider !== "auto"
                 ? "The chosen program is unavailable. Choose Automatic or install a compatible program."
@@ -204,7 +204,7 @@ Column {
         ControlRow {
             visible: PolkitPrompt.allowed
             passive: true
-            glyph: "󰟵"; title: "Password prompts"
+            title: "Password prompts"
             valueText: !PolkitPrompt.looked ? "Checking…"
                 : PolkitPrompt.otherAgent.length > 0 ? PolkitPrompt.otherAgent
                 : PolkitPrompt.registered ? "Silere"
@@ -229,7 +229,7 @@ Column {
                 SelectRow {
                     required property var modelData
                     visible: _defaults.shown.indexOf(modelData.id) >= 0
-                    glyph: modelData.glyph; label: modelData.label
+                    label: modelData.label
                     model: DefaultApps.choicesFor(modelData)
                     currentValue: DefaultApps.currentOf(modelData)
                     fallbackLabel: "Not set"
@@ -237,6 +237,7 @@ Column {
                 }
             }
             HintText {
+                flush: true
                 visible: DefaultApps.failedKind.length > 0
                 text: "That choice did not stick. Check that ~/.config/mimeapps.list can be written."
             }

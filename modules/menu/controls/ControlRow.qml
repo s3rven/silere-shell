@@ -110,7 +110,8 @@ MenuRow {
         anchors.left:           parent.left
         anchors.leftMargin:     14
         anchors.verticalCenter: parent.verticalCenter
-        width: Metrics.glyphSlotWidth; height: 18
+        readonly property bool _used: root.glyph.length > 0 || root.glyphSource.length > 0
+        width: _iconSlot._used ? Metrics.glyphSlotWidth : 0; height: 18
 
         ShellText {
             anchors.centerIn: parent
@@ -197,7 +198,7 @@ MenuRow {
     Column {
         id: _textCol
         anchors.left:           _iconSlot.right
-        anchors.leftMargin:     10
+        anchors.leftMargin:     _iconSlot._used ? 10 : 0
         anchors.right:          _rightSlot.left
         anchors.rightMargin:    10
         anchors.verticalCenter: parent.verticalCenter

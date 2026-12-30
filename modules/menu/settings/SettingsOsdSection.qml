@@ -10,13 +10,13 @@ Column {
 
     SettingsCard {
         ToggleRow {
-            glyph: "󱀅"; label: "On-screen display"
+            label: "On-screen display"
             key: "osdEnabled"
         }
         CollapsibleSection {
             expanded: ShellSettings.osdEnabled
             ToggleRow {
-                glyph: "󰀱"; label: "Show in bar"
+                label: "Show in bar"
                 key: "osdBarIntegrated"
                 blocked: Metrics.barVertical
                 dependsNote: "Top or bottom bar"
@@ -24,12 +24,12 @@ Column {
             CollapsibleSection {
                 expanded: Metrics.barVertical || !ShellSettings.osdBarIntegrated
                 ToggleRow {
-                    glyph: "󰖲"; label: "Match bar shape"
+                    label: "Match bar shape"
                     key: "osdMatchBar"
                 }
             }
             SliderRow {
-                glyph: "󰔛"; label: "Dismiss after"
+                label: "Dismiss after"
                 displayValue: (ShellSettings.osdTimeout / 1000) + "s"
                 key: "osdTimeout"
                 step: 500

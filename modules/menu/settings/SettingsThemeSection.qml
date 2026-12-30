@@ -49,7 +49,7 @@ Column {
     SectionLabel { label: "LOOKS"; first: true }
     SettingsCard {
         SelectRow {
-            glyph: "󰸌"; label: "Current look"
+            label: "Current look"
             model: Looks.shipped.concat(Looks.saved)
                 .concat(Looks.previous && !Looks.holds(root._look, Looks.previous) ? [{ name: "Previous", note: "Your last unsaved look" }] : [])
                 .map(l => ({ value: l.name, label: l.name, note: l.note ?? "Yours" }))
@@ -60,6 +60,7 @@ Column {
         }
         LookActions { savedName: root._savedLook }
         HintText {
+            flush: true
             visible: Looks.error.length > 0
             text: Looks.error
             textColor: Theme.menuTextWarning
@@ -69,7 +70,7 @@ Column {
     SectionLabel { label: "COLORS" }
     SettingsCard {
         ChoiceChipRow {
-            glyph: "󰉦"; label: "Source"
+            label: "Source"
             searchKey: "neutralTheme"
             currentValue: ShellSettings.neutralTheme ? "neutral" : "wallpaper"
             model: [
@@ -92,8 +93,7 @@ Column {
                 property real cardInset: 1
                 // derived, not a constant: the swatch row and title grow with uiScale and a fixed box clips them.
                 // same formula as SwatchPickerRow._headerH so this header shares the neighbouring rows' rhythm
-                readonly property int _titleH: 4 * Math.ceil(Math.max(40,
-                    _accentGlyph.implicitHeight + 12, _accentTitle.implicitHeight + 12) / 4)
+                readonly property int _titleH: 4 * Math.ceil(Math.max(40, _accentTitle.implicitHeight + 12) / 4)
                 readonly property int _swatchH: Metrics.rowHeightFor(32)
                 height: _titleH + _swatchH + _customStrips.height + 8
 
@@ -184,17 +184,10 @@ Column {
                     && _swatchRow.hoveredIndex < _swColors.length
                     ? _swColors[_swatchRow.hoveredIndex] : _curColor
 
-                // glyph cell and margins mirror SwatchPickerRow's header, or this stacked block sits 26px off the label column every neighbouring row shares
-                RowGlyph {
-                    id: _accentGlyph
-                    anchors.left:   parent.left; anchors.leftMargin: 14
-                    y: Math.round((_accentPicker._titleH - height) / 2)
-                    text:           "󰔎"
-                }
                 ShellText {
                     id: _accentTitle
-                    anchors.left:           _accentGlyph.right; anchors.leftMargin: 10
-                    anchors.verticalCenter: _accentGlyph.verticalCenter
+                    anchors.left:           parent.left; anchors.leftMargin: 14
+                    y: Math.round((_accentPicker._titleH - height) / 2)
                     anchors.right:          _accentReadout.left; anchors.rightMargin: 10
                     text:           "Accent"
                     color:          Theme.withAlpha(Theme.text, 0.85)
@@ -204,7 +197,7 @@ Column {
                 ShellText {
                     id: _accentReadout
                     anchors.right:          parent.right; anchors.rightMargin: 12
-                    anchors.verticalCenter: _accentGlyph.verticalCenter
+                    anchors.verticalCenter: _accentTitle.verticalCenter
                     width:                  Math.min(84, implicitWidth)
                     horizontalAlignment:    Text.AlignRight
                     text:           _accentPicker._shownName
@@ -360,7 +353,7 @@ Column {
             symmetric: true
 
             SwatchPickerRow {
-                glyph: "󰢵"; label: "Accent role"
+                label: "Accent role"
                 searchKey: "matugenAccentRole"
                 options: [
                     { value: "primary",   name: "Primary"   },
@@ -379,6 +372,7 @@ Column {
         // only when it has something to say: a loaded palette is watched live, so reloading it did nothing
         InlineOptionRow {
             visible: root._usesPalette && MatugenTheme.palettePath.length > 0 && root._paletteStatus.length > 0
+            flush: true
             glyph: "󰑓"
             label: "Reload palette"
             status: root._paletteStatus
@@ -386,6 +380,7 @@ Column {
             onTriggered: MatugenTheme.reload()
         }
         HintText {
+            flush: true
             visible: root._usesPalette && root._paletteNote.length > 0
             text: root._paletteNote
         }
@@ -395,7 +390,7 @@ Column {
             symmetric: true
 
             ToggleRow {
-                glyph: "󰆖"; label: "Balance accent"
+                label: "Balance accent"
                 key: "matugenAccentBalance"
                 description: "Keeps its hue at the presets' brightness"
             }
@@ -410,7 +405,7 @@ Column {
             SwatchPickerRow {
                 readonly property bool _neutral: ShellSettings.neutralTheme
                 searchKey: _neutral ? "baseTone" : "matugenDepth"
-                glyph: "󰏘"; label: "Base"
+                label: "Base"
                 options: _neutral
                     ? [{ value: "black",  name: "Black" },
                        { value: "charcoal", name: "Charcoal" },
@@ -438,7 +433,7 @@ Column {
         }
 
         ToggleRow {
-            glyph: "󰃣"; label: "Accent widget icons"
+            label: "Accent widget icons"
             key: "barAccentPills"
             description: "Bar icons take the accent, except warnings"
         }
@@ -447,25 +442,26 @@ Column {
     SectionLabel { label: "SURFACES" }
     SettingsCard {
         SliderRow {
-            glyph: "󰗌"; label: "Bar opacity"
+            label: "Bar opacity"
             key: "barOpacity"
             step: 0.02
             displayValue: Math.round(Theme.panelOpacity * 100) + "%"
         }
         HintText {
+            flush: true
             visible: Theme.panelOpacity > ShellSettings.barOpacity
             text: "High contrast keeps the bar at least 90% opaque."
         }
         CollapsibleSection {
             expanded: Theme.panelOpacity < 1
             ToggleRow {
-                glyph: "󰂵"; label: "Background blur"
+                label: "Background blur"
                 key: "surfaceBlur"
                 available: Compositor.blurBlocker.length === 0
                 dependsNote: Compositor.blurBlocker
             }
             ToggleRow {
-                glyph: "󱡓"; label: "Popups match bar opacity"
+                label: "Popups match bar opacity"
                 // the note alone: appended to the list it wraps the row to two lines
                 description: !Theme.frosted ? ""
                     : ShellSettings.popupMatchBarOpacity && Theme.panelOpacity < Theme.glassFloor
@@ -477,20 +473,20 @@ Column {
             }
         }
         SliderRow {
-            glyph: "󰃇"; label: "Outline strength"
+            label: "Outline strength"
             key: "outlineStrength"
             displayValue: Math.round(ShellSettings.outlineStrength * 100) + "%"
         }
 
         // shell-wide, not a bar setting: every floating card casts one whether the bar is docked or not, and only the bar's own shadow needs the floating gate
         ToggleRow {
-            glyph: "󰘷"; label: "Shell shadows"
+            label: "Shell shadows"
             key: "barShadow"
         }
         CollapsibleSection {
             expanded: ShellSettings.barShadow
             SliderRow {
-                glyph: "󰘷"; label: "Depth"
+                label: "Depth"
                 key: "barShadowStrength"
                 step: 0.1
                 displayValue: Math.round(ShellSettings.barShadowStrength * 100) + "%"

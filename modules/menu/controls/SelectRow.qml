@@ -18,7 +18,7 @@ Item {
     property color  accentColor: Theme.accent
     // the tint as a word or a glyph: fills and rings keep accentColor
     readonly property color _ink: Theme.inkFor(root.accentColor)
-    // one component serves the header and every option; each reads its subject off its own Loader
+    // drawn at the head of every option, which it reads off its own Loader
     property Component optionPreview: null
     property string fallbackLabel: currentValue === undefined || currentValue === null
         ? "" : String(currentValue)
@@ -26,14 +26,14 @@ Item {
     property real   bottomRadius: 0
     property real   cardInset:    1
     readonly property bool _hasDesc: description.length > 0
-    readonly property bool _hasLead: glyph.length > 0 || optionPreview !== null
+    readonly property bool _hasLead: glyph.length > 0
     readonly property int _controlH: Metrics.rowHeightFor(28)
     readonly property int _optionH: Metrics.rowHeightFor(32)
     // seven rows and half of the next: a cut row says there is more without any other chrome
     readonly property int _optionsCapH: Metrics.snap4Up(root._optionH * 7.5)
     // 44/56 are the shared single-line and two-line row heights; a select row that sits between toggles must not be the one that breaks the rhythm
     readonly property int _headerH: 4 * Math.ceil(Math.max(
-        root._hasDesc ? 56 : 44,
+        Metrics.rowHeightFor(root._hasDesc ? 56 : 44),
         _headerText.implicitHeight + 12,
         _glyph.implicitHeight + 12,
         root._controlH + 12) / 4)
@@ -271,19 +271,9 @@ Item {
         anchors.left:           parent.left; anchors.leftMargin: 14
         anchors.verticalCenter: _header.verticalCenter
         width: root._hasLead ? Metrics.glyphSlotWidth : 0
-        visible: root.optionPreview === null
         text:           root.glyph
     }
 
-    Loader {
-        anchors.left: _glyph.left
-        anchors.verticalCenter: _glyph.verticalCenter
-        width: _glyph.width
-        height: root._controlH
-        active: root.optionPreview !== null
-        sourceComponent: root.optionPreview
-        readonly property var optionValue: root.currentValue
-    }
     Item {
         id: _header
         anchors.top:    parent.top; anchors.topMargin: root._headerY
