@@ -14,6 +14,9 @@ SliderCore {
     property string label: ""
     property string valueText: ""
     property bool muted: false
+    // the water's color, and what the empty part stands on
+    property color tint: Theme.accent
+    property color ground: root.upright ? Theme.menuCard : Theme.menuControl
     // a click on the glyph mutes, or whatever the caller does with it
     property bool glyphClickable: false
     signal glyphClicked()
@@ -51,13 +54,13 @@ SliderCore {
     readonly property bool _touched: root.hovered || root.dragging
     readonly property color _fillColor: root.muted
         ? Theme.blend(Theme.menuControl, Theme.text, root._touched ? 0.26 : 0.20)
-        : Theme.blend(Theme.menuControl, Theme.accent, Math.min(1, root._depth + (root.dragging ? 0.10 : root.hovered ? 0.05 : 0)))
+        : Theme.blend(Theme.menuControl, root.tint, Math.min(1, root._depth + (root.dragging ? 0.10 : root.hovered ? 0.05 : 0)))
     // upright it stands on the pane itself, as a card does
-    readonly property color _restColor: Theme.blend(root.upright ? Theme.menuCard : Theme.menuControl, Theme.text, root._touched ? 0.045 : 0)
+    readonly property color _restColor: Theme.blend(root.ground, Theme.text, root._touched ? 0.045 : 0)
     // deeper on a light palette, where the ink on the fill is the light one
     readonly property real _depth: ShellSettings.highContrast || Theme.luminance(Theme.background) > 0.4 ? 0.90 : 0.78
     readonly property color _fillInk: root.muted ? Theme.text
-        : Theme.readableText(Theme.background, Theme.mix(Theme.menuControlSolid, Theme.accent, root._depth), 4.5)
+        : Theme.readableText(Theme.background, Theme.mix(Theme.menuControlSolid, root.tint, root._depth), 4.5)
 
     // pressed in by a pixel under the hand, and thinner while it is pulled long
     readonly property real _inset: root.thinned + Metrics.devicePx(root.held, root.dpr)
@@ -173,7 +176,7 @@ SliderCore {
         property color water: root._fillColor
         property color empty: root._restColor
         property color crest: root.muted ? Theme.mix(Theme.subtext, Theme.text, 0.6)
-            : Theme.sliderKnobFill(Theme.accent, root.hovered, root.dragging)
+            : Theme.sliderKnobFill(root.tint, root.hovered, root.dragging)
         ColorFade on water { gate: root.animate }
         ColorFade on empty { gate: root.animate }
         ColorFade on crest { gate: root.animate }

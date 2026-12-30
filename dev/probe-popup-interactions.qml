@@ -31,7 +31,6 @@ Item {
     OsdWindow { id: osd; targetScreen: root.targetScreen; visible: false }
     Bar { id: bar; targetScreen: root.targetScreen; visible: false }
     TestCase { id: input; when: false }
-    TextMetrics { id: osdLabelMetrics; elide: Text.ElideMiddle }
     // the shell builds the calendar on its first open, after the open edge its focus handler waits for
     Component { id: lateCalendar; CalendarPopup { targetScreen: root.targetScreen; visible: false } }
     Component { id: sideBarFactory; SideBar { targetScreen: root.targetScreen; visible: false } }
@@ -1375,36 +1374,25 @@ Item {
         const entry = root._find(osd.contentItem, item => item.kind === "volume" && item.pillW !== undefined)
         root._check(entry !== null, "the volume OSD is available to the scale probe")
         if (!entry) return
-        const base = { pill: entry.pillW, track: entry.trackW, glyph: entry.glyphW }
-        root._check(base.track === 136 && base.glyph === 20 && base.pill % 8 === 0,
-            "the OSD keeps its 1.0 frame at UI scale 1")
+        const base = entry.pillW
+        root._check(base % 8 === 0 && entry.wantedW <= base, "the OSD keeps its 1.0 frame at UI scale 1")
         ShellSettings.uiScale = ShellSettings.schemaFor("uiScale").max
-        const icon = root._find(entry, item => item.text === entry.icon && item.horizontalAlignment === Text.AlignHCenter)
-        const level = root._find(entry, item => item.text === entry.label && item.elide === Text.ElideMiddle)
-        root._check(entry.trackW > base.track && entry.pillW > base.pill && entry.pillW % 8 === 0
-                && icon !== null && icon.width === entry.glyphW && icon.implicitWidth <= entry.glyphW
-                && level !== null && entry.chromeW + level.implicitWidth <= entry.pillW,
-            "the OSD pill, its track and its glyph slot grow with the type")
+        root._check(entry.pillW > base && entry.pillW % 8 === 0 && entry.wantedW <= entry.pillW,
+            "the OSD pill grows with the type")
         ShellSettings.uiScale = 1
-        root._check(entry.pillW === base.pill && entry.trackW === base.track,
-            "the OSD returns to its 1.0 frame")
-        // the row is centred, so equal parts keep the glyph and track still when the level becomes Muted
+        root._check(entry.pillW === base, "the OSD returns to its 1.0 frame")
         const unmutedLabel = entry.label
-        OsdBarState._setEntryProperty("volume", "label", "48%")
-        const unmuted = [entry.pillW, entry.trackW, entry._labelFit]
-        OsdBarState._setEntryProperty("volume", "muted", true)
-        OsdBarState._setEntryProperty("volume", "label", "Muted")
-        root._check(entry.pillW === unmuted[0] && entry.trackW === unmuted[1] && entry._labelFit === unmuted[2],
-            "muting keeps the OSD's glyph and track in place")
-        OsdBarState._setEntryProperty("volume", "muted", false)
-        OsdBarState._setEntryProperty("volume", "label", "Speakers · 48%")
-        const named = [entry.pillW, entry.trackW, entry._labelFit]
-        OsdBarState._setEntryProperty("volume", "muted", true)
-        OsdBarState._setEntryProperty("volume", "label", "Speakers · Muted")
-        root._check(entry.pillW === named[0] && entry.trackW === named[1] && entry._labelFit === named[2]
-                && entry._labelW % 4 === 0,
-            "muting a named output keeps the OSD's glyph and track in place")
-        OsdBarState._setEntryProperty("volume", "muted", false)
+        const bar = root._find(entry, item => item.valueText !== undefined && item.tint !== undefined)
+        for (const [name, shown] of [["", "Volume"], ["Speakers · ", "Speakers"]]) {
+            OsdBarState._setEntryProperty("volume", "label", name + "48%")
+            const unmuted = entry.pillW
+            const said = bar !== null && bar.label === shown && bar.valueText === "48%"
+            OsdBarState._setEntryProperty("volume", "muted", true)
+            OsdBarState._setEntryProperty("volume", "label", name + "Muted")
+            root._check(said && entry.pillW === unmuted && bar.muted && bar.label === shown && bar.valueText === "Muted",
+                "the OSD names " + shown + " beside its level, and muting it moves nothing")
+            OsdBarState._setEntryProperty("volume", "muted", false)
+        }
         OsdBarState._setEntryProperty("volume", "label", unmutedLabel)
 
         // a longer device label widens the pill on the card's glide, not in one frame
@@ -1426,20 +1414,15 @@ Item {
         const savedLabel = entry.label
         osd.implicitWidth = 288
         ShellSettings.uiScale = ShellSettings.schemaFor("uiScale").max
-        const narrowLevel = root._find(entry, item => item.elide === Text.ElideMiddle)
         for (const muted of [false, true]) {
             const levelText = muted ? "Muted" : "48%"
             OsdBarState._setEntryProperty("volume", "muted", muted)
             OsdBarState._setEntryProperty("volume", "label", "USB headset with a long device name · " + levelText)
-            if (narrowLevel) {
-                osdLabelMetrics.font = narrowLevel.font
-                osdLabelMetrics.text = narrowLevel.text
-                osdLabelMetrics.elideWidth = narrowLevel.width
-            }
-            root._check(narrowLevel !== null && entry.pillW <= osd.implicitWidth - 32
-                    && entry.trackW > 0 && entry.trackW < entry._preferredTrackW
-                    && entry.chromeW + narrowLevel.width <= entry.pillW
-                    && osdLabelMetrics.elidedText.endsWith(levelText) && entry.Accessible.name === entry.label,
+            const name = root._find(bar, item => item.text === "USB headset with a long device name")
+            const number = root._find(bar, item => item.text === levelText)
+            root._check(entry.pillW <= osd.implicitWidth - 32 && name !== null && number !== null && name.truncated
+                    && !number.truncated && name.x + name.width <= number.x && number.x + number.width <= bar.width
+                    && entry.Accessible.name === entry.label,
                 "a floating volume OSD fits a narrow output and keeps " + levelText + " and the full accessible label")
         }
         OsdBarState._setEntryProperty("volume", "muted", false)

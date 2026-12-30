@@ -143,6 +143,14 @@ Singleton {
         return at >= 0 && /^(Muted|[0-9]+%)$/.test(label.slice(at + 3)) ? label.slice(0, at + 3) : ""
     }
 
+    // a level's words, for a bar that shows them apart: what it is the level of, and how much
+    readonly property var _titles: ({ volume: "Volume", brightness: "Brightness", charge: "Charging" })
+    function levelWords(kind: string, label: string): var {
+        const name = root.levelPrefix(label).slice(0, -3)
+        if (name.length > 0) return { name: name, level: label.slice(name.length + 3) }
+        return /^(Muted|[0-9]+%)$/.test(label) ? { name: root._titles[kind] ?? "", level: label } : { name: label, level: "" }
+    }
+
     function _setExpiry(kind: string): void {
         // a device's name is read, and its charge can still be on the way
         _expiresAt[kind] = Date.now() + Math.max(root.holdFor(kind, ShellSettings.osdTimeout),

@@ -103,7 +103,7 @@ Item {
     // a step that has nowhere left to go is felt once, not on every notch of the wheel
     property bool _endFelt: false
     on_ShownValueChanged: root._endFelt = false
-    function _feelEnd(direction: int): void {
+    function feelEnd(direction: int): void {
         if (root._endFelt) return
         root._endFelt = true
         root._pulledEnd = direction
@@ -276,7 +276,7 @@ Item {
         if (!root._canInteract || root.dragging) return
         const steps = dir * mult
         if (steps === 0) return
-        if (steps > 0 ? root._shownValue >= root.max : root._shownValue <= root.min) { root._feelEnd(steps > 0 ? 1 : -1); return }
+        if (steps > 0 ? root._shownValue >= root.max : root._shownValue <= root.min) { root.feelEnd(steps > 0 ? 1 : -1); return }
         let next = _shownValue + steps * root.stepSize
         if (root.step > 0) {
             // an uneven endpoint is one stop beyond the grid, not a full step

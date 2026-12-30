@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import "../../config"
 import "../../services"
 import "../common"
+import "../menu/controls"
 
 PanelWindow {
     id: osd
@@ -133,21 +134,16 @@ PanelWindow {
                 required property int serial
                 required property var fillColor
 
-                readonly property int glyphW: Math.max(20, Metrics.iconCellFor(Settings.fontSize + 4))
-                readonly property int _preferredTrackW: Metrics.snap4(136 * Metrics.typeGain)
-                readonly property int _labelW: Metrics.snap4Up(_readout.wanted)
+                // a level is a bar of water with its words in it; anything else is a line of text
+                readonly property var words: card.hasBar ? OsdBarState.levelWords(card.kind, card.label) : null
+                readonly property int glyphW: card.hasBar ? Metrics.glyphSlotWidth : Math.max(20, Metrics.iconCellFor(Settings.fontSize + 4))
                 readonly property int pillH: ShellSettings.osdMatchBar ? Math.max(28, Metrics.barHeight) : Metrics.rowHeightFor(40)
-                readonly property int _preferredChromeW: glyphW + (hasBar ? _preferredTrackW + 20 : 10) + 40
+                readonly property int _pad: 14
+                // the number's room is the same for every level, or the pill changed size as it was muted
+                readonly property int wantedW: Math.ceil(2 * card._pad + card.glyphW + 10 + _nameText.advanceWidth
+                    + (card.hasBar ? 24 + Math.max(_fullText.advanceWidth, _mutedText.advanceWidth) : 2))
                 readonly property int pillW: Math.min(osd._pillLimit, 2 * Metrics.snap4(
-                    Math.max(Math.round(268 * Metrics.typeGain), Math.min(520, _preferredChromeW + _labelW)) / 2))
-                readonly property int _sideSpace: Math.min(40, Math.floor(pillW / 5))
-                readonly property int _levelRoom: Math.max(0, pillW - _sideSpace - glyphW - 20)
-                // give the readout most of the remaining room when its full device label cannot fit
-                readonly property int _labelShare: Math.max(Math.ceil(_readout.levelWidth) + 2, Math.floor(_levelRoom * 0.6))
-                readonly property int trackW: hasBar ? Math.min(_preferredTrackW,
-                    Math.max(0, Metrics.snap4Down(_levelRoom - Math.min(_labelW, _labelShare)))) : 0
-                readonly property int chromeW: glyphW + (trackW > 0 ? trackW + 20 : 10) + _sideSpace
-                readonly property int _labelFit: Math.min(_labelW, Math.max(0, pillW - chromeW))
+                    Math.max(Math.round(268 * Metrics.typeGain), Math.min(520, card.wantedW)) / 2))
                 readonly property real pillRadius: ShellSettings.osdMatchBar
                     ? Math.min(ShellSettings.barRadius, pillH / 2)
                     : Math.min(Theme.surfaceRadius, pillH / 2)
@@ -174,6 +170,7 @@ PanelWindow {
                 property real _op: 0
                 property real _slide: _hiddenSlide
                 property real _bump: 1.0
+                property real _lastLevel: -1
 
                 onClosingChanged: {
                     if (!closing) return
@@ -191,20 +188,24 @@ PanelWindow {
 
                 Component.onCompleted: _built = true
 
-                OsdReadout {
-                    id: _readout
-                    label: card.label
-                    level: card.hasBar
-                    font.family:    Settings.font
-                    font.pixelSize: Settings.fontSize + 2
-                    font.weight:    Font.DemiBold
-                    room: card._labelFit
+                component Measure: TextMetrics {
+                    font.family: Settings.font
+                    font.pixelSize: Settings.fontAmple
+                    font.weight: Font.DemiBold
                 }
+                Measure { id: _nameText; text: card.words ? card.words.name : card.label }
+                Measure { id: _fullText; text: "100%" }
+                Measure { id: _mutedText; text: "Muted" }
 
                 Connections {
                     target: OsdBarState
                     function onEntryBumped(kind) {
-                        if (kind === card.kind && !_bumpAnim.running) _bumpAnim.restart()
+                        if (kind !== card.kind) return
+                        // the water answers for a level; pressed on past an end, the bar gives
+                        const end = card.clamped >= 1 ? 1 : card.clamped <= 0 && !card.muted ? -1 : 0
+                        if (!card.hasBar) { if (!_bumpAnim.running) _bumpAnim.restart() }
+                        else if (end !== 0 && card._lastLevel === card.clamped) _level.item?.feelEnd(end)
+                        card._lastLevel = card.clamped
                     }
                 }
 
@@ -291,6 +292,27 @@ PanelWindow {
                             ? Theme.withAlpha(card.fillColor, 0.55)
                             : Theme.outline
 
+                        Loader {
+                            id: _level
+                            active: card.hasBar
+                            anchors.fill: parent
+                            sourceComponent: LevelBar {
+                                // a charger's charge flows in once the pill is there
+                                value: card.kind === "charge" && !card._ready ? 0 : card.clamped
+                                interactive: false
+                                animate: !card.closing
+                                lead: card._pad
+                                corner: card.pillRadius
+                                ground: "transparent"
+                                tint: card.fillColor
+                                muted: card.muted
+                                glyph: card.icon
+                                label: card.words?.name ?? ""
+                                valueText: card.words?.level ?? ""
+                                Accessible.ignored: true
+                            }
+                        }
+
                         OutlineBorder {
                             radius: _osdPillFill.radius
                             // two device pixels at 1.25: one reads as a broken hairline over whatever is behind a floating card
@@ -301,6 +323,7 @@ PanelWindow {
 
                         Row {
                             id: _content
+                            visible: !card.hasBar
                             anchors.centerIn: parent
                             spacing: 10
                             // the bump rides the content: a scaled frame takes its outline off the pixel grid and past its blur region
@@ -316,58 +339,20 @@ PanelWindow {
                                 width:               card.glyphW
                                 horizontalAlignment: Text.AlignHCenter
                                 text:           card.icon
-                                color:          card.hasBar ? Theme.text : card.fillColor
+                                color:          card.fillColor
                                 font.pixelSize: Settings.fontSize + 4
                                 ColorFade on color { duration: Motion.medium }
                             }
 
-                            Rectangle {
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: card.trackW > 0
-                                width:  card.trackW
-                                height: 6
-                                radius: Theme.capsuleRadius(height)
-                                color:  Theme.menuTrack
-
-                                Rectangle {
-                                    id: _fill
-                                    readonly property real _target: {
-                                        // a charger's charge flows in once the pill is there
-                                        const v = card.kind === "charge" && !card._ready ? 0 : card.clamped
-                                        return v <= 0 ? 0 : Math.min(parent.width,
-                                            Math.max(parent.radius * 2, parent.width * v))
-                                    }
-                                    // a glide follows held keys smoothly; a restarted ease kicked on every step
-                                    width: Math.min(parent.width, _fillGlide.value)
-                                    readonly property SmoothGlide _fillGlide: SmoothGlide {
-                                        target: _fill._target; gate: !card.closing
-                                        duration: card.kind === "charge" ? Motion.palette : Motion.normal
-                                    }
-                                    height: parent.height
-                                    radius: parent.radius
-                                    color: card.muted
-                                        ? Theme.withAlpha(Theme.subtext, 0.58)
-                                        : Theme.withAlpha(card.fillColor, 0.88)
-                                    // muting greys the level with its glyph and label, which fade
-                                    ColorFade on color { duration: Motion.medium }
-                                }
-                            }
-
                             ShellText {
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: card._labelFit
-                                horizontalAlignment: Text.AlignRight
-                                // an output switch reads "name · 45%": a long device name cut the level off its end
+                                width: Math.min(Math.ceil(implicitWidth), card.pillW - card.glyphW - 10 - 2 * card._pad)
                                 elide:          Text.ElideMiddle
-                                text:           _readout.fitted
+                                text:           card.label
                                 // the glyph and rim carry the alert; a coloured readout only costs contrast
-                                color:          card.muted
-                                    ? Theme.withAlpha(Theme.subtext, 0.82)
-                                    : Theme.text
-                                font.pixelSize: Settings.fontSize + 2
+                                color:          Theme.text
+                                font.pixelSize: Settings.fontAmple
                                 font.weight:    Font.DemiBold
-
-                                ColorFade on color { duration: Motion.medium }
                             }
                         }
                     }
