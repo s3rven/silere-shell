@@ -79,12 +79,14 @@ FittedPopupWindow {
         // leave room for both card insets on portrait outputs and at large interface sizes
         readonly property int  cell: Math.max(4, Math.min(_preferredCell,
             Metrics.snap4Down((winW - 2 * (_minX + pad) - weekCol) / 7)))
+        // on a small laptop's screen lower rows leave a notification room under the card
+        readonly property bool _shortScreen: win.screen !== null && win.screen.height < 800
         // tighten the rows first, then scroll if the text and day targets still need more room
         readonly property real _gridRoom: heightLimit - pad * 2 - _gridWrap.y
             - (_events.visible ? _col.spacing + _events.height : 0)
             - (_weather.visible ? _col.spacing + _weather.height : 0)
         readonly property int  rowH:     Math.max(Metrics.snap4Up((Settings.fontSize + 2) * 1.5),
-            Math.min(_preferredCell, Metrics.snap4Down(_gridRoom / _rowCount)))
+            Math.min(_shortScreen ? Metrics.rowHeightFor(32) : _preferredCell, Metrics.snap4Down(_gridRoom / _rowCount)))
         readonly property int  pad:      16
         // a multiple of 4: each day square sits 2 px into its cell, and off that grid every one lands half an output pixel
         // out at 1.25. It widens with the header's type, which grew to 3 px from the rule above 115%
