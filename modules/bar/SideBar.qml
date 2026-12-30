@@ -265,8 +265,9 @@ PanelWindow {
             bar._dwelled = true
         }
     }
+    // the OSD stands in the same place, beside the widget it speaks for
     readonly property bool _detailShown: bar._dwelled && _flyout.filled && !bar.concealed
-        && !OverlayCoordinator.anyOpen
+        && !OverlayCoordinator.anyOpen && OsdBarState.entries.count === 0
 
     SideFlyout {
         id: _flyout

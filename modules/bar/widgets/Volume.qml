@@ -63,6 +63,7 @@ Pill {
 
     // every click toggles once, a quick second one included
     function leftTap(): void {
+        Scroll.noteTurned("audio")
         Audio.toggleMute()
     }
 

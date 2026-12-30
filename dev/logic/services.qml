@@ -4530,9 +4530,12 @@ LogicProbe {
         OsdBarState.show("volume", "", 0.6, "60%", false)
         const follows = OsdBarState.entries.get(OsdBarState._entryIndex("volume")).label === "60%"
         OsdBarState._clearEntries()
+        Scroll._turned.at = 0
+        Scroll.noteTurned("audio")
+        const clicked = !shown("volume")
         Scroll.processLevelWheel(notch, "osd:volume")
-        root._check(quiet && later && follows && shown("volume"),
-            "a wheel on a bar pill raises no OSD over its own number, and one that is up goes on with it")
+        root._check(quiet && later && follows && clicked && shown("volume"),
+            "a wheel or a mute click on a bar pill raises no OSD over its own number, and one that is up goes on with it")
         OsdBarState._clearEntries()
         Object.assign(Scroll._turned, was.turned)
         OsdBarState._armed = was.armed

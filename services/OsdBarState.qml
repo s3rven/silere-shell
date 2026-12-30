@@ -246,8 +246,8 @@ Singleton {
         // only Home and a pill's dropdown carry the volume and brightness sliders; elsewhere the menu replaces nothing.
         // The microphone sits behind folded input options there, so a mute key still needs its answer
         if (ControlSurfaces.showsLevel(kind)) return
-        // a wheel turned on the bar's own pill has its number under the pointer, also with values on hover and beside a
-        // side bar. An OSD that is up already goes on with it
+        // a wheel turned or a click on the bar's own pill has its answer under the pointer, also with values on hover and
+        // beside a side bar, where the OSD covered it. An OSD that is up already goes on with it
         const up = _entryIndex(kind)
         if (Scroll.justTurned(kind === "volume" ? "audio" : kind) && (up < 0 || _entries.get(up).closing)) return
 

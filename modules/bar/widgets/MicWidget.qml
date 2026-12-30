@@ -70,7 +70,10 @@ Pill {
         enabled: root.canActivate
         gesturePolicy: TapHandler.ReleaseWithinBounds
         acceptedButtons: Qt.LeftButton
-        onTapped: root.activated()
+        onTapped: {
+            Scroll.noteTurned("microphone")
+            root.activated()
+        }
     }
 
     TapHandler {
