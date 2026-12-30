@@ -98,7 +98,7 @@ CardColumns {
     }
 
     SettingsCard {
-        title: "Weather"
+        title: "Forecast"
         ToggleRow {
             label: "Weather"
             // off leaves the Weather service uncreated, so only read it when on

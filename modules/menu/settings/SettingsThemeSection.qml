@@ -486,7 +486,7 @@ CardColumns {
     }
 
     SettingsCard {
-        title: "Lines and shadows"
+        title: "Lines & shadows"
         SliderRow {
             label: "Outline strength"
             description: "How clear the thin lines around menus, cards and buttons are"

@@ -1993,7 +1993,7 @@ LogicProbe {
             if (item.titleHeight !== undefined && item.title) cards.push(item.title)
             return false
         })
-        root._check(cards.join(", ") === "Needs attention, Silere Shell, System packages, Health, Reset",
+        root._check(cards.join(", ") === "Needs attention, Version, System packages, Health, Reset",
             "Overview starts with what needs attention and ends with the reset: " + cards.join(", "))
         page.destroy()
         settings.destroy()

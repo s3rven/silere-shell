@@ -86,7 +86,7 @@ CardColumns {
     }
 
     SettingsCard {
-        title: "Values and levels"
+        title: "Values & levels"
         ToggleRow {
             label: "Show values only on hover"
             description: "Volume, battery and other numbers wait until you point at them"

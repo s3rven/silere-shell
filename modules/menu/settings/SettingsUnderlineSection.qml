@@ -44,7 +44,7 @@ CardColumns {
     }
 
     SettingsCard {
-        title: "Bar line"
+        title: "Edge"
         ToggleRow {
             label: "Bar line"
             // on a floating bar the line runs all the way round it

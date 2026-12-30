@@ -6,7 +6,7 @@ import "../controls"
 CardColumns {
 
     SettingsCard {
-        title: "On-screen display"
+        title: "Volume & brightness"
         ToggleRow {
             label: "On-screen display"
             description: "A small panel that shows the level when you change volume or brightness"

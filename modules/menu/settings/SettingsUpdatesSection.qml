@@ -107,7 +107,7 @@ CardColumns {
     }
 
     SettingsCard {
-        title: "Silere Shell"
+        title: "Version"
         UpdateStatusCard {
             visible: !ShellUpdate.packaged
             animationActive: root.animationActive
