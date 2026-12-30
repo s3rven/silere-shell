@@ -113,12 +113,14 @@ Settings is a window with its pages listed down the side. Start typing to find a
   <img src="assets/shot-settings.webp" alt="The Settings window on its Theme page, with the page list and the search field on the left" width="100%"/>
 </p>
 
-Switch the bar and menus between four looks, or [save your own](docs/usage.md#looks). The neutral dark theme takes an
+Switch the bar and menus between four looks, or [save your own](docs/usage.md#looks). Glass is see-through, and
+[the compositor blurs](docs/troubleshooting.md#no-blur-behind-the-bar) what lies behind it. The neutral dark theme takes an
 accent you pick or mix, and its greys lean a little toward it. With
-[Matugen](docs/companions.md#wallpaper-and-colours), the accent or the whole theme comes from your wallpaper.
+[Matugen](docs/companions.md#wallpaper-and-colours), the accent or the whole theme comes from your wallpaper, dark or
+light.
 
 <p align="center">
-  <img src="assets/shot-themes.webp" alt="One desktop on four wallpapers. In the top two the accent follows the picture, in the bottom two the whole theme does" width="100%"/>
+  <img src="assets/shot-themes.webp" alt="Glass over a city at dusk, with the picture blurred behind the bar, Home and a notification. Below it Docked, Sharp and a light palette, each with its colours from the wallpaper" width="100%"/>
 </p>
 
 ### Arrange the bar
