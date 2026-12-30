@@ -4491,6 +4491,31 @@ ShellRoot {
         card.destroy(); host.destroy()
     }
 
+    // a card followed a fold in it with a glide of its own, cutting the last row, and in steps of four pixels
+    function _checkCardFollowsFold(): void {
+        const host = Qt.createQmlObject("import QtQuick; Item { width: 1536; height: 960 }", root)
+        const motionWas = ShellSettings.reduceMotion, unseenWas = Motion.unseen, foldsWas = Motion.folds
+        ShellSettings.reduceMotion = false
+        Motion.unseen = false
+        const fold = foldDisclosureFactory.createObject(root)
+        fold.disclosure._geometryReady = true
+        fold.h = 100
+        const counted = Motion.folds === foldsWas + 1 && Motion.folding
+        const card = naturalCardFactory.createObject(root, { win: host, open: true, anchorX: 900, width: 232, naturalHeight: 160 })
+        card._transitionReady = true
+        card._placementSettled = true
+        card.naturalHeight = 173.4
+        const follows = card.height === 173.4
+        fold.destroy()
+        discoveryClock.wait(1)
+        root._check(counted && follows && Motion.folds === foldsWas,
+            "a card keeps to the height of a fold moving in it on every frame, and a fold torn down on its way is not counted on ("
+                + [counted, card.height, Motion.folds - foldsWas] + ")")
+        ShellSettings.reduceMotion = motionWas
+        Motion.unseen = unseenWas
+        card.destroy(); host.destroy()
+    }
+
     // W1.3: a card opened from a widget grows out of a strip under it with the content hidden, a keybind open keeps
     // the scale and slide, and a close reverses into the widget, still drawn while the content has gone
     function _checkCardGrowsFromWidget(): void {
@@ -6521,6 +6546,7 @@ ShellRoot {
         root._checkCardHoldsWhileClosing()
         root._checkCardGrowsFromWidget()
         root._checkCardMovesBetweenWidgets()
+        root._checkCardFollowsFold()
         root._checkAppHandoffs()
         root._checkBluetoothPairing()
         root._checkConnectivityConfirmations()

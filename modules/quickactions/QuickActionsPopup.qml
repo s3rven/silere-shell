@@ -230,7 +230,7 @@ FittedPopupWindow {
         readonly property int contentW: Math.max(300,
             Metrics.snap4(300 * Settings.fontSize / 12))
         width: Math.max(1, Math.min(contentW + pad * 2, Metrics.snap4Down(winW - 2 * _minX)))
-        naturalHeight: Metrics.snap4Up(_rows.implicitHeight + card.pad * 2)
+        naturalHeight: _rows.implicitHeight + card.pad * 2
 
         Component.onCompleted: if (open) takeFocus()
         function takeFocus(): void {

@@ -21,6 +21,10 @@ Singleton {
     property int layoutGlides: 0
     readonly property bool layoutGliding: layoutGlides > 0
 
+    // folds in flight: what stands around one follows it frame by frame instead of gliding after it
+    property int folds: 0
+    readonly property bool folding: folds > 0
+
     // idle and reduce motion both mean "no visible motion"; taking both as arguments keeps it testable without a live idle state
     function allowsMotion(idle: bool, reduceMotion: bool): bool { return !idle && !reduceMotion && !root.unseen }
 

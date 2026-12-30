@@ -22,10 +22,20 @@ MotionBehavior {
     // a fresh Column/Loader reports 0 before its first implicitHeight; arm a pass later or first use plays a fake reveal
     gate: root._geometryReady
     Component.onCompleted: root._geometrySettle?.start()
-    Component.onDestruction: root._geometrySettle?.stop()
+    Component.onDestruction: {
+        root._geometrySettle?.stop()
+        if (!root._counted) return
+        root._counted = false
+        Motion.folds--
+    }
+    property bool _counted: false
 
     NumberAnimation {
         id: _animation
+        onRunningChanged: if (running !== root._counted) {
+            root._counted = running
+            Motion.folds += running ? 1 : -1
+        }
         duration: root._enter ? Motion.medium : Motion.fast
         easing.type: root._enter ? root.enterEasing : root.exitEasing
         easing.bezierCurve: root._enter ? (root.enterCurve ?? []) : (root.exitCurve ?? [])

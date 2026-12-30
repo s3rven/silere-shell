@@ -93,8 +93,10 @@ Item {
     onDrawnChanged: if (root.drawn) root._opening = root.open
     SmoothGlide {
         id: _heightGlide
-        target: Math.min(root.heightLimit, root.naturalHeight)
-        gate: root.geometryMotionReady || (root.open && root._opening)
+        // a fold moves the content every frame already: a glide after it trailed behind and cut the last row, and stepped
+        // by fours it shook. On the grid again once the fold rests
+        target: Math.min(root.heightLimit, Motion.folding ? root.naturalHeight : Metrics.snap4Up(root.naturalHeight))
+        gate: (root.geometryMotionReady || (root.open && root._opening)) && !Motion.folding
         duration: Motion.normal
     }
 
