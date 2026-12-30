@@ -365,7 +365,7 @@ Item {
             height: parent.height
             radius: rail.menu.radius
             antialiasing: true
-            color: Theme.menuPane
+            color: Theme.menuPaneTint
         }
 
         Rectangle {
@@ -373,7 +373,7 @@ Item {
             width: Math.max(0, parent.width - x)
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            color: Theme.blend(Theme.menuPane, Theme.menuControl, 0.14)
+            color: Theme.menuNavTint
             visible: parent.width > rail.menu.railCollapsedW + 0.5
             opacity: rail._overlayDrawn ? rail._overlayOpacity : 1
         }

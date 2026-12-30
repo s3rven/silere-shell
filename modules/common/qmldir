@@ -17,6 +17,7 @@ FloatingPopupCard 1.0 FloatingPopupCard.qml
 PopupShadow 1.0 PopupShadow.qml
 IconButton 1.0 IconButton.qml
 OutlineBorder 1.0 OutlineBorder.qml
+PanelLight 1.0 PanelLight.qml
 FadingRim 1.0 FadingRim.qml
 PerimeterProgress 1.0 PerimeterProgress.qml
 RingGauge 1.0 RingGauge.qml

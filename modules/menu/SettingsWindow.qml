@@ -145,7 +145,7 @@ FittedPopupWindow {
             topLeftRadius: card.radius
             bottomLeftRadius: card.radius
             antialiasing: true
-            color: Theme.blend(Theme.menuPane, Theme.menuControl, 0.14)
+            color: Theme.menuNavTint
         }
         Rectangle {
             x: card.navW
@@ -154,7 +154,7 @@ FittedPopupWindow {
             topRightRadius: card.radius
             bottomRightRadius: card.radius
             antialiasing: true
-            color: Theme.menuPane
+            color: Theme.menuPaneTint
         }
 
         Hairline {

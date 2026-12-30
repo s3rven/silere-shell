@@ -342,8 +342,10 @@ Singleton {
     readonly property real _controlMix: _n ? 0.125 : 0.130
     readonly property real _controlK: _elevK * _controlMix
 
-    readonly property color menuPane:        glass
-        ? (_n || _hc ? withAlpha(text, _paneK) : withAlpha(surface, _elevK * 0.18))
+    // what a pane is drawn with: a tint over its card in either case, so the light on the card shows through it
+    readonly property color menuPaneTint:    _n || _hc ? withAlpha(text, _paneK) : withAlpha(surface, _elevK * 0.18)
+    readonly property color menuNavTint:     blend(menuPaneTint, withAlpha(text, _controlK), 0.14)
+    readonly property color menuPane:        glass ? menuPaneTint
         : _n ? mix(background, text, _elevK * (_hc ? 0.050 : 0.030))
              : mix(background, _hc ? text : surface, _elevK * (_hc ? 0.055 : 0.18))
     readonly property color menuCard:        glass ? withAlpha(text, _over(_cardK, _paneK)) : menuCardSolid

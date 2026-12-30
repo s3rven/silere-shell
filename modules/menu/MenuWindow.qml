@@ -562,7 +562,7 @@ FittedPopupWindow {
                 height: parent.height
                 radius: panel.radius
                 antialiasing: true
-                color: Theme.menuPane
+                color: Theme.menuPaneTint
             }
 
             readonly property real _fitH: Math.max(panel.minRailFitH, panel.idealMinH,

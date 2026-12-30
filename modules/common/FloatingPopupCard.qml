@@ -406,6 +406,11 @@ Item {
             }
         ]
 
+        PanelLight {
+            anchors.fill: parent
+            radius: _surface.radius
+            from: root.centered ? Qt.point(width / 2, 0) : Qt.point(root._originX, root._originY)
+        }
         OutlineBorder {
             radius: _surface.radius
             outlineColor: Theme.outline
