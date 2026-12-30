@@ -52,7 +52,7 @@ Item {
         }
         return out
     }
-    readonly property bool _searching: MenuState.settingsQuery.trim().length > 0
+    readonly property bool _searching: MenuState.settingsSearching
     readonly property int _activeIndex: root._pages.findIndex(page => page.section === MenuState.settingsSection)
 
     implicitHeight: _nav.listTop + (root._pages[root._footIndex]?.y ?? 0) + root._groupGap + root._footH + root._navBottom
@@ -91,7 +91,11 @@ Item {
 
     Component.onCompleted: _settle.restart()
     onActiveChanged: root.active ? _settle.restart() : _settle.stop()
-    on_ActiveIndexChanged: _settle.restart()
+    on_ActiveIndexChanged: {
+        _settle.restart()
+        // a keybind that names another page takes the ring along
+        if (root._pages.some((page, i) => _rows.itemAt(i)?.activeFocus)) root.focusCurrentSection()
+    }
     // the outer panel resizes over several frames: reveal once it rests
     Timer {
         id: _settle
@@ -130,7 +134,7 @@ Item {
                 ColorFade on outlineColor {}
             }
             HoverHandler { cursorShape: Qt.IBeamCursor }
-            TapHandler { onTapped: _input.forceActiveFocus() }
+            TapHandler { onTapped: { _input.forceActiveFocus(); MenuState.settingsResultsReturned() } }
             ShellText {
                 id: _fieldGlyph
                 x: 12
@@ -158,10 +162,20 @@ Item {
                 Accessible.name: "Search settings"
                 Accessible.description: "By name or an everyday word (Ctrl+F)"
                 onTextChanged: MenuState.settingsQuery = text
-                onAccepted: MenuState.settingsResultsRequested(true)
+                // a click in the text: the words left there from a result bring the others back
+                PointHandler { onActiveChanged: if (active) MenuState.settingsResultsReturned() }
+                // dim while they are not what the page shows
+                color: activeFocus || root._searching ? Theme.text : Theme.menuTextDetail
+                onAccepted: {
+                    if (root._searching) MenuState.settingsResultsRequested(true)
+                    else MenuState.settingsResultsReturned()
+                }
                 Keys.onDownPressed: event => {
                     event.accepted = true
-                    if (text.trim().length > 0) MenuState.settingsResultsRequested(false)
+                    if (text.trim().length > 0) {
+                        MenuState.settingsResultsReturned()
+                        MenuState.settingsResultsRequested(false)
+                    }
                     else root.focusCurrentSection()
                 }
                 Keys.onEscapePressed: event => {
@@ -194,6 +208,7 @@ Item {
                     } else {
                         _input.selectAll()
                     }
+                    MenuState.settingsResultsReturned()
                 }
             }
         }

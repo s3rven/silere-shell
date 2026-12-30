@@ -17,22 +17,30 @@ Column {
     property alias query: _input.text
     readonly property bool searching: root.expanded && root.query.trim().length > 0
     readonly property bool _canSearch: root.shown && root.enabled && root.visible
-    // every setting that matches, each page's best first and its others under it
+    // every setting that matches, each page's best first and its others under it, and what is not a setting but is
+    // looked for here. That one leads only when it is asked for by name and no setting is
     readonly property var results: {
         const rows = []
-        if (root.searching && root._canSearch)
-            for (const page of MenuState.searchSettings(root.query))
-                for (const hit of [page].concat(page.more ?? []))
-                    rows.push({ section: page.section, glyph: page.glyph, label: page.label, description: page.description,
-                        key: hit.key, keyLabel: hit.keyLabel })
-        return rows
+        if (!root.searching || !root._canSearch) return rows
+        for (const page of MenuState.searchSettings(root.query))
+            for (const hit of [page].concat(page.more ?? []))
+                rows.push({ section: page.section, glyph: page.glyph, label: page.label, description: page.description,
+                    key: hit.key, keyLabel: hit.keyLabel, go: "" })
+        const places = MenuState.searchPlaces(root.query)
+        const lead = places.some(place => place.named) && !(rows.length > 0 && MenuState.searchNames(rows[0], root.query))
+        const elsewhere = places.map(place => ({ section: "", glyph: place.glyph, label: place.label,
+            description: place.where, key: "", keyLabel: "", go: place.go }))
+        return lead ? elsewhere.concat(rows) : rows.concat(elsewhere)
     }
+    // the result last opened, which the next look at the same words starts from
+    property int _opened: 0
     // how tall the page can let the list be; four rows without a page around it
     property real roomForResults: 0
     readonly property int fieldHeight: Metrics.rowHeightFor(36)
     readonly property int toggleHeight: Metrics.rowHeightFor(28)
     readonly property int toggleWidth: root.docked ? 0 : root.toggleHeight
     readonly property string resultSummary: root.results.length === 0 ? "No matching settings"
+        : root.results.every(row => row.go.length > 0) ? "Not a setting, but it is here · Enter to open"
         : root.results.length === 1 ? "1 result · Enter to open"
         : root.results.length + " results · Enter opens " + (root.results[0].keyLabel || root.results[0].label)
             + (_results.interactive ? " · Scroll for more" : "")
@@ -68,11 +76,18 @@ Column {
     function _expand(): void {
         if (root.expanded) return
         root.expanding()
+        // before the page gives way, so its place is not lost to the shorter list
+        if (root.docked) MenuState.settingsSearching = true
         root.expanded = true
     }
     function closeSearch(): void {
         root.expanded = false
         root.clearQuery()
+    }
+    // off the results to a page. The words stay in a field that stays in view, so there is a way back to them
+    function _leaveResults(): void {
+        if (root.docked) root.expanded = false
+        else root.closeSearch()
     }
     function dismissInline(): bool {
         if (!root.expanded) return false
@@ -86,8 +101,10 @@ Column {
         const row = root._canSearch ? root.results[index] : undefined
         if (!row) return
         const key = row.key || ""
-        root.closeSearch()
-        root.sectionChosen(row.section, key, keyed === true)
+        root._leaveResults()
+        root._opened = index
+        if (row.go.length > 0) MenuState.openPlace(row.go)
+        else root.sectionChosen(row.section, key, keyed === true)
     }
     // the Down key in the field lands on the first result; Up from the first result comes back
     function _focusResult(index: int): bool {
@@ -105,15 +122,23 @@ Column {
     onShownChanged: if (!shown) root.closeSearch()
     onEnabledChanged: if (!enabled) root.closeSearch()
     onVisibleChanged: if (!visible) root.closeSearch()
-    onExpandedChanged: if (!expanded) root.clearQuery()
+    onExpandedChanged: if (!expanded && !root.docked) root.clearQuery()
+    onSearchingChanged: {
+        if (root.docked && !root.searching) MenuState.settingsSearching = false
+        if (root.searching && root._opened > 0) Qt.callLater(root._showOpened)
+    }
+    function _showOpened(): void {
+        if (root._opened < _results.count) _results.positionViewAtIndex(root._opened, ListView.Center)
+    }
     onQueryChanged: {
+        root._opened = 0
         _results.cancelFlick()
         if (root.docked) MenuState.settingsQuery = root.query
         if (root.query.trim().length > 0 && root._canSearch) root._expand()
     }
     Connections {
         target: MenuState
-        function onSettingsSectionRequested() { root.closeSearch() }
+        function onSettingsSectionRequested() { root._leaveResults() }
     }
     Connections {
         target: MenuState
@@ -125,8 +150,9 @@ Column {
         }
         function onSettingsResultsRequested(open) {
             if (open) root.submit()
-            else root._focusResult(0)
+            else root._focusResult(Math.min(root._opened, _results.count - 1))
         }
+        function onSettingsResultsReturned() { if (root._canSearch && root.query.trim().length > 0) root._expand() }
     }
 
     Item {
@@ -349,10 +375,7 @@ Column {
             id: _emptyHint
             x: 14; y: 14
             width: Math.max(0, parent.width - 28)
-            // switches that live outside Settings, which people look for here by name
-            readonly property bool _elsewhere: /keep awake|caffeine|idle inhibit|airplane|power (profile|saver|mode)|charge limit|shut ?down|log ?out|output device|app volume|quick (settings|actions)|(control|action) cent/i.test(root.query)
-            text: _elsewhere ? "Not a setting: look in Home, Quick Actions or the power menu."
-                : "No matching settings. Try a feature name."
+            text: "No matching settings. Try a feature name."
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             color: Theme.menuTextDetail
             font.pixelSize: root.docked ? Settings.fontSize + 1 : Settings.fontCaption
@@ -391,12 +414,13 @@ Column {
                 bottomRadius: Theme.radiusInline
                 cardInset: 0
                 glyph: modelData.glyph
-                // the setting looked for leads, and the page it is on follows
+                // the setting looked for leads, the page it is on follows, and what it stands at now is where the page
+                // has its control. A row folded away behind its switch has nothing to say yet
                 title: modelData.keyLabel.length > 0 ? modelData.keyLabel : modelData.label
-                // on its own line where the panel is narrow, at the row's end where there is width for it
-                readonly property string _where: modelData.keyLabel.length > 0 ? modelData.label : modelData.description
-                status: root.docked ? "" : _where
-                valueText: root.docked ? _where : ""
+                status: modelData.keyLabel.length > 0 ? modelData.label : modelData.description
+                valueText: modelData.go.length > 0 ? "Open" : modelData.key.length === 0
+                    || ShellSettings.keyFolded(modelData.section, modelData.key) ? "" : SettingValues.text(modelData.key)
+                valueIsAction: modelData.go.length > 0
                 compact: root.docked
                 ample: root.docked
                 enabled: root._canSearch

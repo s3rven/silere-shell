@@ -98,6 +98,17 @@ FittedPopupWindow {
             card._placedSection = section
         }
 
+        // back from the results to the same page: it stands where it was left
+        Connections {
+            target: MenuState
+            function onSettingsSearchingChanged() { if (!MenuState.settingsSearching) Qt.callLater(card._returnToPlace) }
+        }
+        function _returnToPlace(): void {
+            if (pageLoader.item?._shownSection !== MenuState.settingsSection) return
+            card._placedSection = ""
+            card._restorePlace()
+        }
+
         Keys.onPressed: (event) => {
             // a letter nothing else took starts a search: a field and an open dropdown's list keep theirs
             if (/^[a-z0-9]$/i.test(event.text)
@@ -189,7 +200,8 @@ FittedPopupWindow {
                 }
                 onContentHeightChanged: clampToContent()
                 onHeightChanged: clampToContent()
-                onContentYChanged: if (card._placedSection === flick._section && flick._section.length > 0)
+                onContentYChanged: if (card._placedSection === flick._section && flick._section.length > 0
+                        && !MenuState.settingsSearching)
                     MenuState.settingsPlaces[flick._section] = contentY
 
                 function revealControl(row, choices): void {

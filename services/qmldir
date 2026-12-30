@@ -66,6 +66,7 @@ singleton PolkitPrompt  1.0 PolkitPrompt.qml
 singleton PowerProfiles 1.0 PowerProfiles.qml
 singleton QuickActionsState 1.0 QuickActionsState.qml
 singleton Scroll        1.0 Scroll.qml
+singleton SettingValues 1.0 SettingValues.qml
 singleton ShellSettings 1.0 ShellSettings.qml
 singleton ShellUpdate   1.0 ShellUpdate.qml
 singleton SystemAlerts  1.0 SystemAlerts.qml

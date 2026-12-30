@@ -139,9 +139,9 @@ AnchoredPopupState {
     // A real word the index lacks is otherwise "corrected" to a near one: wave found History, charging found screen sharing
     readonly property var _settingsKeyAliases: ({
         mediaVisualizerStyle: "wave bars pulse",
-        mediaVisualizerPreset: "eco balanced smooth",
+        mediaVisualizerPreset: "preset eco balanced smooth fps",
         clock12h: "clock time 12 hour 24 hour twelve twenty four 12h 24h am pm",
-        reduceMotion: "disable animations",
+        reduceMotion: "disable animations animation speed transitions effects",
         surfaceBlur: "turn off blur acrylic vibrancy frosted",
         barPosition: "bar top bottom left right side sidebar vertical edge",
         barBorderVisible: "outline underline border frame edge",
@@ -160,7 +160,7 @@ AnchoredPopupState {
         notifFullscreenSilence: "focus game games mode meeting",
         notifMaxVisible: "max shown stack",
         notifDefaultTimeout: "notification popup timeout duration",
-        calendarWeekStart: "first day",
+        calendarWeekStart: "first day region locale",
         weatherEnabled: "forecast rain snow sunny",
         weatherPlace: "location city town weather",
         networkTrafficStats: "upload download traffic bandwidth",
@@ -178,7 +178,7 @@ AnchoredPopupState {
         valuesOnHover: "reveal battery percentage percent",
         batteryAutoHide: "charging plugged",
         osdChargedNotify: "charging",
-        uiScale: "interface display scaling font size bigger text",
+        uiScale: "ui scale interface display scaling dpi hidpi font size bigger text",
         trayWidget: "systray notification area menu bar icons background apps",
         barIconSize: "tray",
         barGap: "margin margins",
@@ -189,7 +189,7 @@ AnchoredPopupState {
         underlineGlow: "reactive line mode",
         underlineFullWidth: "full width length",
         systemRings: "style rings circles gauges",
-        weatherUnit: "celsius fahrenheit",
+        weatherUnit: "units celsius fahrenheit",
         neutralTheme: "source palette color scheme",
         matugenAccentBalance: "balance accent",
         baseTone: "base black oled amoled gray grey dark",
@@ -206,8 +206,42 @@ AnchoredPopupState {
         showWindowTitle: "active window",
         trayHidden: "overflow hidden icons",
         barShowKeyboard: "input source language xkb keymap",
-        barShowSystem: "load usage resources"
+        barShowSystem: "load usage resources",
+        wsMinVisible: "workspaces shown persistent workspaces number count",
+        compactDate: "style",
+        clockShowWeather: "show on bar",
+        mediaWidgetHelper: "playback status progress position time",
+        mediaPauseOnDisconnect: "earbuds headset",
+        mediaRemoteArt: "album artwork privacy"
     })
+
+    // what people look for here that is not a setting: the result says where it is, and goes there
+    readonly property var _places: [
+        { go: "power", glyph: "󰐥", label: "Sleep, restart and shut down", where: "The power button in the menu",
+          words: "sleep suspend hibernate shutdown power button off poweroff reboot log out logout sign lock" },
+        { go: "home", glyph: "󰕾", label: "Sound output and app volumes", where: "Home, under Volume",
+          words: "audio output input device speakers headphones microphone mixer app volume" },
+        { go: "home", glyph: "󰁹", label: "Charge limit", where: "Home, under Battery", words: "battery charging" },
+        { go: "quick", glyph: "󰒓", label: "Keep Awake, power mode and airplane mode", where: "Quick actions",
+          words: "caffeine idle inhibitor inhibit flight profile saver performance quick settings action control center centre" }
+    ]
+    // named: the words typed are in what it is called, not only in what it answers to
+    function searchPlaces(query: string): var {
+        const terms = root._searchWords(query.slice(0, 256)).split(" ").filter(term => term.length > 0)
+        const within = text => terms.every(term => (" " + root._searchWords(text)).indexOf(" " + term) >= 0)
+        return terms.length === 0 ? [] : root._places.filter(place => within(place.label + " " + place.words))
+            .map(place => Object.assign({ named: within(place.label) }, place))
+    }
+    // whether a result is called what was typed, rather than found by another word for it
+    function searchNames(row, query: string): bool {
+        const name = " " + root._searchWords(row.keyLabel || row.label)
+        return root._searchWords(query).split(" ").every(term => name.indexOf(" " + term) >= 0)
+    }
+    function openPlace(go: string): void {
+        if (go === "quick") QuickActionsState.openUnanchored()
+        else if (go === "power") root.showPower()
+        else root.showTab(root.homeTab)
+    }
 
     function _searchWords(text: string): string {
         return text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([a-z])([0-9])/g, "$1 $2").toLowerCase()
@@ -355,17 +389,19 @@ AnchoredPopupState {
         // a page, its group, a row titled exactly this ("App icon" is not "App icons"), the page's own summary, any row title
         const rank = row => within(row.labelWords) ? 0
             : within(row.groupWords) ? 1
-            : ShellSettings.keyFolded(row.section, row.key) ? 7
+            : ShellSettings.keyFolded(row.section, row.key) ? 8
             : shown(row).some(k => k.labelWords === phrase) ? 2
             : within(row.descriptionWords) ? 3
-            : shown(row).some(k => within(k.labelWords)) ? 4
-            : within(row.featureWords) ? 5 : 6
+            // "notification position": the page's name and one of its rows'
+            : shown(row).some(k => within(k.labelWords) || within(row.labelWords + k.labelWords)) ? 4
+            : row.featureWords.indexOf(phrase) >= 0 ? 5 : within(row.featureWords) ? 6 : 7
         return root._settingsSearchEntries.filter(row => terms.every(term => row.words.indexOf(term) >= 0))
             .map(row => {
                 const titled = shown(row).filter(k => k.label.length > 0 && within(k.labelWords))
                 // a page asked for by its own name leads as the page, with the settings that share the word after it
                 const hit = within(row.labelWords) && !titled.some(k => k.labelWords === phrase) ? null
-                    : root._matchedKey(shown(row), phrase, terms) ?? root._matchedKey(here(row), phrase, terms)
+                    : root._matchedKey(shown(row), phrase, terms, row.labelWords)
+                        ?? root._matchedKey(here(row), phrase, terms, row.labelWords)
                 return Object.assign({}, row, { key: hit ? hit.key : "", keyLabel: hit ? hit.label : "",
                     more: titled.filter(k => k !== hit).map(k => ({ key: k.key, keyLabel: k.label })) })
             })
@@ -377,15 +413,21 @@ AnchoredPopupState {
         return key === "overlayMonitor" && Quickshell.screens.length < 2 && ShellSettings.overlayMonitor.length === 0
     }
 
-    function _matchedKey(keys, phrase: string, terms): var {
-        return keys.find(k => k.labelWords === phrase) ?? keys.find(k => terms.every(term => k.words.indexOf(term) >= 0)) ?? null
+    function _matchedKey(keys, phrase: string, terms, page: string): var {
+        return keys.find(k => k.labelWords === phrase) ?? keys.find(k => terms.every(term => k.labelWords.indexOf(term) >= 0))
+            ?? keys.find(k => terms.every(term => k.words.indexOf(term) >= 0))
+            ?? keys.find(k => terms.every(term => (page + k.labelWords).indexOf(term) >= 0)) ?? null
     }
 
     signal settingsSectionRequested()
-    // the query typed above the page list, and what that field and the results on the page ask of each other
+    // the words typed above the page list, and what that field and the results on the page ask of each other. The words
+    // stay while a result is open, so the way back to the others is one click on the field, or Ctrl+F
     property string settingsQuery: ""
+    // the results are up, in place of a page
+    property bool settingsSearching: false
     signal settingsFieldRequested(string typed)
     signal settingsResultsRequested(bool open)
+    signal settingsResultsReturned()
     function setSettingsSection(s: string): void {
         // keep callers of the former diagnostics page on the combined overview
         const requested = s === "maintenance" ? "updates" : s
@@ -571,7 +613,9 @@ AnchoredPopupState {
     }
     function showPower(): string {
         root._powerWanted = true
-        if (root.open) root.powerRequested()
+        if (root.menuOpen) root.powerRequested()
+        // Settings is up: the panel takes its place, with the list open
+        else if (root.open) root.selectTab(root.homeTab)
         else {
             root.selectTab(root.homeTab)
             root.openUnanchored()
