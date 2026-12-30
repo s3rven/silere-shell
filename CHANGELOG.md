@@ -14,6 +14,12 @@ settings file carries its own `__version` and migrates separately.
 ### Added
 
 - On Now Playing the cover casts a soft light of its own colors.
+- The neutral theme's greys lean a little toward your accent: warm beside orange, cool beside blue. With a grey accent
+  they stay plain. The bar throws a faint light of the accent on the menus that open from it.
+- Settings › Theme shows Black, Charcoal and Graphite in their own color, by name, instead of three dark dots.
+- A list on Home has its tile's switch at the top, so Wi-Fi, Bluetooth, Night Light, Do Not Disturb and Keep Awake can be
+  switched without going back. Keep Awake can run for 30 minutes to 4 hours, and each length of time says when it ends.
+- Home's Wi-Fi list shows your IP address, a click copies it, and says so when no other network is near.
 - Settings search shows what each setting is set to and keeps your words while you look at a result. Searching for sleep,
   shut down or sound output takes you to where it is.
 - On Hyprland, a key can open the calendar or Quick Actions, switch Do Not Disturb or hide the bar at once, without
@@ -80,6 +86,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- The arrow on Home's tiles is a button of its own, as far from the edge as the icon.
+- With see-through menus, Settings lets less through, so what is behind it no longer shows between its words.
 - The bar's dropdowns and Quick Actions have Home's larger type, icon squares and switches.
 - The player list on Now Playing and an app's Popups choice in notification history have the larger type too.
 - In Quick Actions, clicking Wi-Fi, Bluetooth, Do Not Disturb or Keep Awake opens its list or its durations; only the switch
