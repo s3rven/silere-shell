@@ -12,21 +12,16 @@ Rectangle {
     property string glyph: ""
     property string label: ""
     property string value: ""
-    property bool interactive: true
     property bool dangerous: false
     // the list's one armed action, shared by the rows that ask twice
     property ArmConfirm confirm: null
     readonly property bool armed: root.confirm !== null && root.confirm.key === root.label
-    property bool tintedGlyph: false
     property string confirmLabel: "Press again"
-    property color accentColor: Theme.accent
-    // the tint as a word or a glyph: fills and rings keep accentColor
-    readonly property color _ink: Theme.inkFor(root.accentColor)
 
     signal triggered()
 
-    readonly property bool _canActivate: root.enabled && root.visible && root.interactive
-    readonly property bool _hot: root.enabled && root.interactive && (_hover.hovered)
+    readonly property bool _canActivate: root.enabled && root.visible
+    readonly property bool _hot: root.enabled && _hover.hovered
     readonly property bool _showValue: root.value.length > 0 && !root.armed
     // a clipped "Mod…" loses the row's identity where a clipped value still reads, so the value
     // yields first. No fixed cap: the rail widens with the type, and "Power Saver" outgrew one.
@@ -49,11 +44,9 @@ Rectangle {
             : Theme.withAlpha(Theme.mix(Theme.subtext, Theme.text, 0.18), root._hot ? 0.94 : 0.78)
     readonly property color _glyphFg: root.armed
         ? Theme.error
-        : root.tintedGlyph
-            ? Theme.withAlpha(root._ink, root.interactive ? (root._hot ? 0.90 : 0.72) : 0.86)
-            : root.dangerous
-                ? Theme.withAlpha(Theme.error, root._hot ? 0.86 : 0.60)
-                : root._hot ? Theme.menuTextDetail : Theme.menuTextQuiet
+        : root.dangerous
+            ? Theme.withAlpha(Theme.error, root._hot ? 0.86 : 0.60)
+            : root._hot ? Theme.menuTextDetail : Theme.menuTextQuiet
 
     width: parent ? parent.width : implicitWidth
     height: Metrics.rowHeightFor(40)
@@ -64,10 +57,10 @@ Rectangle {
     color: root.armed
         ? Theme.withAlpha(Theme.error, 0.105)
         : _tap.pressed
-            ? Theme.withAlpha(root.dangerous ? Theme.error : root.accentColor, 0.13)
+            ? Theme.withAlpha(root.dangerous ? Theme.error : Theme.accent, 0.13)
         : root._hot ? Theme.withAlpha(Theme.text, 0.045) : "transparent"
 
-    Accessible.role: root.interactive ? Accessible.Button : Accessible.StaticText
+    Accessible.role: Accessible.Button
     Accessible.name: root.armed ? root.confirmLabel + " to " + root.label.toLowerCase() : root.label
     Accessible.description: root.value
     Accessible.focusable: root._canActivate
@@ -102,13 +95,13 @@ Rectangle {
 
     HoverHandler {
         id: _hover
-        enabled: root.enabled && root.interactive
-        cursorShape: root.enabled && root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
+        enabled: root.enabled
+        cursorShape: Qt.PointingHandCursor
     }
 
     TapHandler {
         id: _tap
-        enabled: root.enabled && root.interactive
+        enabled: root.enabled
         onTapped: root.activate()
     }
 

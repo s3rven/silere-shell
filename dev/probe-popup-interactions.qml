@@ -108,18 +108,17 @@ Item {
         input.wait(100)
         SystemTools._tools = Object.assign({}, SystemTools._tools, { busctl: true, "@powerprofiles": true })
         Session.canHibernate = true
-        const profile = root._find(panel, item => item.label === PowerProfiles.controlLabel && item.confirm !== undefined)
+        const lock = root._find(panel, item => item.label === "Lock" && item.confirm !== undefined)
         const off = root._find(panel, item => item.label === "Power off" && !!item.confirm)
-        let viewport = profile?.parent
+        let viewport = lock?.parent
         while (viewport && viewport.followFocusOnLayout !== true) viewport = viewport.parent
-        // a machine without a battery or a power-profile daemon has fewer rows, and the list may then fit: it has to
-        // scroll only when it does not
+        // it has to scroll only when it does not fit
         const overflows = viewport ? viewport.contentHeight > viewport.height + 0.5 : false
-        const top = profile && viewport ? profile.mapToItem(viewport, 0, 0).y : -1
-        root._check(profile && off && viewport && viewport.interactive === overflows
-                && viewport.y >= 10 && top >= 0 && top + profile.height <= viewport.height + 0.5,
-            "the power rail starts with Power Mode in reach on a 360px-tall display (button y = "
-                + (profile?.mapToItem(panel, 0, 0).y ?? "missing") + ", list y " + viewport?.y + " height "
+        const top = lock && viewport ? lock.mapToItem(viewport, 0, 0).y : -1
+        root._check(lock && off && viewport && viewport.interactive === overflows
+                && viewport.y >= 10 && top >= 0 && top + lock.height <= viewport.height + 0.5,
+            "the power rail starts with Lock in reach on a 360px-tall display (button y = "
+                + (lock?.mapToItem(panel, 0, 0).y ?? "missing") + ", list y " + viewport?.y + " height "
                 + viewport?.height + " of " + viewport?.contentHeight + ", scrolls " + viewport?.interactive
                 + ", Power off " + (off ? "found" : "missing") + ")")
         if (viewport && off) {
