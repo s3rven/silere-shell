@@ -439,6 +439,24 @@ Singleton {
         }
     }
 
+    // the firmware turns the light under the keys itself and tells in this one file, which is read only then
+    FileView {
+        id: _keyLight
+        path: SystemTools.keyboardLight && ShellSettings.osdEnabled
+            ? "/sys/class/leds/" + SystemTools.keyboardLight.name + "/brightness_hw_changed" : ""
+        watchChanges: true
+        printErrors: false
+        property bool pressed: false
+        onFileChanged: { pressed = true; reload() }
+        // the level it holds from an earlier press is no news
+        onLoaded: if (pressed) root._showKeyLight(_keyLight.text(), SystemTools.keyboardLight?.max ?? 0)
+    }
+    function _showKeyLight(raw: string, max: int): void {
+        const level = /^[0-9]+$/.test(raw.trim()) && max > 0 ? Number(raw) / max : -1
+        if (level < 0 || level > 1) return
+        root.show("keyboardlight", "󰌌", level, "Keyboard light · " + Math.round(level * 100) + "%", false)
+    }
+
     // the watchers below sit on a null target while the session is idle, so a threshold
     // crossed during idle is never delivered; the wake replay re-runs these, and each
     // guard re-reads its own state so only what is still true is shown

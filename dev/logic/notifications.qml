@@ -520,6 +520,15 @@ LogicProbe {
         said.push(OsdBarState.scriptOsd("F", "Fan", 100))
         root._check(said.join() === "ok,ok" && up("script"), "a script's key pressed again as its display fades brings it back")
         OsdBarState._clearEntries()
+        const light = SystemTools.keyboardLightFrom("2 lab::kbd_backlight")
+        OsdBarState._showKeyLight("1\n", light.max)
+        const label = up("keyboardlight") ? OsdBarState.label : ""
+        OsdBarState._clearEntries()
+        OsdBarState._showKeyLight("", light.max)
+        root._check(label === "Keyboard light · 50%" && !up("keyboardlight") && SystemTools.keyboardLightFrom("0 lab::x") === null
+                && OsdBarState.levelWords("keyboardlight", label).name === "Keyboard light",
+            "the keyboard's own light key shows its level (" + label + ")")
+        OsdBarState._clearEntries()
         Object.assign(Scroll._turned, was.turned)
         OsdBarState._armed = was.armed
     }

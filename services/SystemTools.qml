@@ -16,6 +16,8 @@ Singleton {
     readonly property bool writesDevices: Quickshell.env("SILERE_SANDBOX") !== "1" || root.preview
     property var _tools: ({})
     property string packageFamily: ""
+    // the light under the keys, where a key of its own turns it: its name in /sys/class/leds and its top level
+    property var keyboardLight: null
     // ready stays true during a refresh so controls do not disappear; consumers that need to redo work after a coherent scan use this completion edge
     property int _scanRevision: 0
     readonly property int scanRevision: _scanRevision
@@ -68,6 +70,10 @@ Singleton {
     readonly property bool hasIwctl: _tools.iwctl ?? false
     readonly property bool hasXdgTerminalExec: _tools["xdg-terminal-exec"] ?? false
     readonly property bool hasDdcutil: _tools.ddcutil ?? false
+    function keyboardLightFrom(line: string): var {
+        const m = /^([1-9][0-9]{0,5}) ([A-Za-z0-9_.:-]+)$/.exec(line)
+        return m ? { name: m[2], max: Number(m[1]) } : null
+    }
     // the rest of the scan, for the app handoffs that pick from several candidates
     function has(name: string): bool { return root._tools[name] ?? false }
 
@@ -192,6 +198,8 @@ Singleton {
             ">/dev/null 2>&1 && echo @powerprofiles; " +
             "for h in /sys/class/bluetooth/hci*; do [ -e \"$h\" ] && echo @btradio; break; done; " +
             "for b in /sys/class/backlight/*; do [ -e \"$b\" ] && echo @backlight; break; done; " +
+            "for k in /sys/class/leds/*::kbd_backlight; do [ -e \"$k/brightness_hw_changed\" ] && read -r m < \"$k/max_brightness\" " +
+            "&& echo \"@kbdlight=$m ${k##*/}\" && break; done; " +
             "for t in brightnessctl inotifywait nmcli cava matugen hyprsunset wlsunset hyprlock swaylock gtklock systemctl loginctl hyprctl pgrep notify-send " +
             "busctl checkupdates paru yay timeout apt dnf zypper xbps-install powerprofilesctl fc-list pwvucontrol pavucontrol wpctl pw-dump pw-metadata tesseract curl khal xdg-open " +
             "blueman-manager nm-connection-editor nmtui iwctl impala xdg-terminal-exec ddcutil grim slurp wf-recorder hyprpicker satty wl-copy udisksctl " +
@@ -220,15 +228,17 @@ Singleton {
             root._retryDelayMs = 0
             _retryTimer.stop()
             const found = {}
-            let family = ""
+            let family = "", light = null
             const lines = (_checkOut.text || "").split(/\r?\n/)
             for (let i = 0; i < lines.length; i++) {
                 const name = lines[i].trim()
                 if (name.startsWith("@family=")) family = name.slice(8)
+                else if (name.startsWith("@kbdlight=")) light = root.keyboardLightFrom(name.slice(10))
                 else if (name.length > 0) found[name] = true
             }
             root._tools = found
             root.packageFamily = family
+            if (JSON.stringify(light) !== JSON.stringify(root.keyboardLight)) root.keyboardLight = light
             root.lastError = ""
             root.ready = true
             root.checking = false

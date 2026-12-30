@@ -25,7 +25,7 @@ Singleton {
     // an open panel already showing this level's slider, Home's or that pill's dropdown, so the OSD need not repeat it;
     // the microphone is a click away in both
     function showsLevel(kind: string): bool {
-        if (kind === "microphone") return false
+        if (kind !== "volume" && kind !== "brightness") return false
         return (MenuState.homeActive && MenuState.homeLevelsShown) || (ControlPopupState.open && ControlPopupState.kind === kind)
     }
 
