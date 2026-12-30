@@ -34,6 +34,7 @@ internal RecentPage RecentPage.qml
 internal SettingsNav SettingsNav.qml
 internal SignInRow SignInRow.qml
 internal SunArc SunArc.qml
+internal PlayButton PlayButton.qml
 internal PlayGlyph PlayGlyph.qml
 internal VitalReadings VitalReadings.qml
 internal VitalsStrip VitalsStrip.qml

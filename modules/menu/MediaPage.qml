@@ -80,9 +80,6 @@ PageShell {
         if (_fadeIn.running) _fadeIn.complete()
         _textSwap.stop()
         root._settleText()
-        _playStamp.stop()
-        _playGlyph.shown = _playGlyph.target
-        _playGlyph.scale = 1
     }
 
     SequentialAnimation {
@@ -585,48 +582,12 @@ PageShell {
                     onTriggered: Media.previous()
                 }
 
-                Item {
+                PlayButton {
                     id: _playBtn
-                    readonly property bool _on: _playBtn.enabled && _playBtn.visible && Media.canTogglePlaying
-                    width: 52; height: 52
+                    live: root._motionOk
+                    height: Metrics.snap4(48 * Metrics.typeGain)
+                    width: Metrics.snap4(76 * Metrics.typeGain)
                     anchors.verticalCenter: parent.verticalCenter
-                    opacity: _playBtn._on ? 1.0 : Theme.disabledOpacity
-                    Accessible.role: Accessible.Button
-                    Accessible.name: Media.playing ? "Pause" : "Play"
-                    Accessible.focusable: _playBtn._on
-                    Accessible.onPressAction: if (_playBtn._on) Media.togglePlay()
-                    KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
-                    MotionBehavior on opacity {
-                        NumberAnimation { duration: Motion.fast }
-                    }
-
-                    HoverHandler { id: _playH; enabled: _playBtn._on; cursorShape: Qt.PointingHandCursor }
-                    TapHandler   { id: _playT; enabled: _playBtn._on; onTapped: Media.togglePlay() }
-
-                    ShellText {
-                        id: _playGlyph
-                        anchors.centerIn: parent
-                        property string shown: ""
-                        readonly property string target: Media.playing ? "󰏤" : "󰐊"
-                        property bool _ready: false
-                        text: shown
-                        color: _playH.hovered || _playT.pressed
-                            ? Theme.mix(Theme.accentInk, Theme.text, 0.35) : Theme.accentInk
-                        font.pixelSize: Settings.fontSize + 15
-                        ColorFade on color {}
-
-                        Component.onCompleted: { shown = target; _ready = true }
-                        onTargetChanged: {
-                            if (!_ready || !root._motionOk) { shown = target; return }
-                            _playStamp.restart()
-                        }
-                        SequentialAnimation {
-                            id: _playStamp
-                            NumberAnimation { target: _playGlyph; property: "scale"; to: 0.72; duration: Motion.instant; easing.type: Easing.InCubic }
-                            ScriptAction    { script: _playGlyph.shown = _playGlyph.target }
-                            NumberAnimation { target: _playGlyph; property: "scale"; from: 0.72; to: 1.0; duration: Motion.fast; easing.type: Easing.OutQuart }
-                        }
-                    }
                 }
 
                 MediaButton {

@@ -164,35 +164,7 @@ SettingsCard {
                 available: Media.canGoPrevious
                 onTriggered: root._skip(-1)
             }
-            Item {
-                id: _play
-                readonly property bool _on: root.live && _play.visible && Media.canTogglePlaying
-                width: Metrics.snap4(64 * Metrics.typeGain)
-                height: Metrics.snap4(40 * Metrics.typeGain)
-                opacity: _play._on ? 1 : Theme.disabledOpacity
-                MotionBehavior on opacity { NumberAnimation { duration: Motion.fast } }
-                Accessible.role: Accessible.Button
-                Accessible.name: Media.playing ? "Pause" : "Play"
-                Accessible.focusable: _play._on
-                Accessible.onPressAction: if (_play._on) Media.togglePlay()
-                KeyboardFocus { interactive: _play._on; listNavigation: true; onActivated: Media.togglePlay() }
-                HoverHandler { id: _playHover; enabled: _play._on; cursorShape: Qt.PointingHandCursor }
-                TapHandler { id: _playTap; enabled: _play._on; onTapped: Media.togglePlay() }
-                IconWell {
-                    id: _face
-                    anchors.fill: parent
-                    lit: true
-                    hovered: _playHover.hovered
-                    pressed: _playTap.pressed
-                }
-                PlayGlyph {
-                    anchors.centerIn: parent
-                    side: Metrics.snap4(16 * Metrics.typeGain)
-                    playing: Media.playing
-                    color: _face.ink
-                    animate: root.live
-                }
-            }
+            PlayButton { id: _play; live: root.live }
             MediaButton {
                 height: _play.height
                 glyphSize: Settings.fontSize + 10

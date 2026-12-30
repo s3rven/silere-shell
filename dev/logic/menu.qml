@@ -2526,11 +2526,9 @@ LogicProbe {
             MenuState.open = true
             mediaPage.active = true
             const textSwap = mediaPage.data.find(item => item.animations?.length === 3)
-            const playGlyph = root._findTrayNode(mediaPage, item => item.target !== undefined
-                && item.shown !== undefined && item._ready !== undefined)
-            const playStamp = playGlyph?.data.find(item => item.animations?.length === 3)
-            root._check(mediaPage._coverWanted && textSwap && playStamp,
-                "an active now playing page requests its cover and exposes its playback animations")
+            const playGlyph = root._findTrayNode(mediaPage, item => item._bars !== undefined)
+            root._check(mediaPage._coverWanted && textSwap && playGlyph !== null,
+                "an active now playing page requests its cover and has its play button")
             const cover = root._findTrayNode(mediaPage, item => item._useA !== undefined && item._shown !== undefined)
             const coverFile = Qt.createQmlObject("import Quickshell.Io; FileView { blockWrites: true; printErrors: false }", root)
             coverFile.path = ConfigStore.directory + "/media-probe-cover.svg"
@@ -2558,15 +2556,14 @@ LogicProbe {
             root._check(plainTile && appMark.shown && noteGlyph.opacity === 0 && !Qt.colorEqual(cover.color, Theme.menuControl),
                 "without a cover the now playing tile shows the player's icon on a tinted tile, and the music glyph for a player that has none")
             coverFile.destroy()
-            if (textSwap && playStamp) {
+            if (textSwap && playGlyph) {
                 textSwap.restart()
-                playStamp.restart()
-                root._check(textSwap.running && playStamp.running,
+                root._check(textSwap.running,
                     "the media motion probe begins with active animation work")
                 mediaPage.active = false
-                root._check(!textSwap.running && !playStamp.running
+                root._check(!textSwap.running && !playGlyph.animate
                         && mediaPage._textOpacity === 1 && mediaPage._textSlide === 0
-                        && playGlyph.scale === 1 && playGlyph.shown === playGlyph.target,
+                        && playGlyph._bars === (Media.playing ? 1 : 0),
                     "leaving now playing stops ongoing animations and settles the current playback icon")
                 root._check(!mediaPage._coverWanted,
                     "a departing media page stops cover decoding and retries")
