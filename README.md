@@ -121,9 +121,9 @@ Settings is a window with its pages listed down the side. Start typing to find a
   <img src="assets/shot-settings.webp" alt="The Settings window on its Theme page, with the page list and the search field on the left" width="100%"/>
 </p>
 
-Switch the bar and menus between four looks, or [save your own](docs/usage.md#looks). For the accent of the neutral
-dark theme, pick one of your wallpaper's colours, a built-in one, or mix your own; the greys lean a little toward it.
-Or let [Matugen](docs/companions.md#wallpaper-and-colours) colour Silere and your other apps from your wallpaper.
+Switch the bar and menus between four looks, or [save your own](docs/usage.md#looks). The neutral dark theme takes an
+accent you pick or mix, and its greys lean a little toward it. With
+[Matugen](docs/companions.md#wallpaper-and-colours), the accent or the whole theme comes from your wallpaper.
 
 <p align="center">
   <img src="assets/shot-themes.webp" alt="One desktop on four wallpapers. In the top two the accent follows the picture, in the bottom two the whole theme does" width="100%"/>
