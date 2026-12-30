@@ -1,5 +1,6 @@
 # containers and layout
 BluetoothList      1.0 BluetoothList.qml
+CaptureStrip       1.0 CaptureStrip.qml
 CollapsibleSection 1.0 CollapsibleSection.qml
 EntryList          1.0 EntryList.qml
 InlinePicker       1.0 InlinePicker.qml
