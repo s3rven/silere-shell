@@ -27,7 +27,7 @@ Item {
 
     implicitHeight: Metrics.rowHeightFor(32)
     implicitWidth: edgePadding * 2 + options.length * 26
-        + Math.max(0, options.length - 1) * 6
+        + Math.max(0, options.length - 1) * (root.spread ? 2 : 6)
 
     function colorAt(i: int): color {
         return (colors && i >= 0 && i < colors.length) ? colors[i] : Theme.accent
@@ -53,7 +53,7 @@ Item {
         width: Math.max(0, parent.width - root.edgePadding * 2)
         height: parent.height
         spacing: root.spread
-            ? Math.max(4, (width - root.options.length * 26) / Math.max(1, root.options.length - 1))
+            ? Math.max(2, (width - root.options.length * 26) / Math.max(1, root.options.length - 1))
             : 6
 
         Repeater {

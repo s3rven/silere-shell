@@ -3,14 +3,13 @@ import "../../../config"
 import "../../../services"
 import "../controls"
 
-Column {
+CardColumns {
     id: root
-    width: parent ? parent.width : 0
 
     readonly property int _chipW: Math.max(_position.naturalChipWidth, _height.naturalChipWidth)
 
-    SectionLabel { label: "POSITION & SHAPE"; first: true }
     SettingsCard {
+        title: "Position & shape"
         ChoiceChipRow {
             id: _position
             key: "barPosition"
@@ -74,8 +73,8 @@ Column {
         }
     }
 
-    SectionLabel { label: "HOVER" }
     SettingsCard {
+        title: "Hover"
         ToggleRow {
             label: "Hover highlight"
             key: "barHoverHighlight"

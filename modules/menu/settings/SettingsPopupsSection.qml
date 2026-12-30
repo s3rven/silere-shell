@@ -2,14 +2,13 @@ import QtQuick
 import "../../../services"
 import "../controls"
 
-Column {
+CardColumns {
     id: root
-    width: parent ? parent.width : 0
 
     readonly property int _chipW: Math.max(_position.naturalChipWidth, _maxShown.naturalChipWidth)
 
-    SectionLabel { label: "POPUPS"; first: true }
     SettingsCard {
+        title: "Popups"
         ToggleRow {
             label: "Popup notifications"
             key: "notifPopupEnabled"
@@ -61,8 +60,9 @@ Column {
         }
     }
 
-    SectionLabel { label: "QUIET HOURS" }
     SettingsCard {
+        title: "Quiet hours"
+        column: 1
         ToggleRow {
             label: "Scheduled Do Not Disturb"
             key: "dndSchedule"
@@ -87,7 +87,7 @@ Column {
         }
         ToggleRow {
             label: "Let critical through"
-            description: "Past Do Not Disturb, fullscreen and muted apps"
+            description: "Past Do Not Disturb, fullscreen and mutes"
             key: "notifCriticalBypass"
             available: ShellSettings.notifPopupEnabled
             dependsNote: "Popups are off"

@@ -43,9 +43,10 @@ settings file carries its own `__version` and migrates separately.
 - Settings is one list of 12 pages instead of 16 in folding groups. Bar holds what Layout, Underline and Spacing did;
   Notifications includes History; OSD and Alerts are one page. Keybinds and scripts that name an old page still open
   the right one. Keep groups open is gone with the groups.
-- Settings is easier to scan. A slider sits on its setting's own line, a row of choices is one joined control, and the
-  icon in front of every setting is gone; widgets, shortcuts and system checks keep theirs.
-- Settings stays one height while you go through its pages, instead of resizing on every click.
+- Settings has a new layout. It is wider and lower, each page sets its groups side by side in titled cards, and most
+  pages show whole without scrolling. It stays one size from page to page. A narrow screen keeps one column.
+- A slider sits on its setting's own line, a row of choices is one joined control, and the icon in front of every setting
+  is gone; widgets, shortcuts and system checks keep theirs.
 - Settings search is a labelled button, and typing a letter anywhere in Settings starts a search. It lists every setting
   that matches instead of one for each page, in as many rows as the panel has room for.
 - The power list opens beside the page you are on instead of narrowing it.

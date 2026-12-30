@@ -6,7 +6,7 @@ import "../../../services"
 import "../../common"
 import "../controls"
 
-Column {
+CardColumns {
     id: root
 
     property bool animationActive: true
@@ -106,10 +106,9 @@ Column {
         function onApplyingChanged() { if (ShellUpdate.applying) root._disarmInstall() }
     }
 
-    width: parent ? parent.width : 0
 
-    SectionLabel { label: "SILERE SHELL"; first: true }
     SettingsCard {
+        title: "Silere Shell"
         UpdateStatusCard {
             visible: !ShellUpdate.packaged
             animationActive: root.animationActive
@@ -291,8 +290,8 @@ Column {
         }
     }
 
-    SectionLabel { label: "SYSTEM PACKAGES" }
     SettingsCard {
+        title: "System packages"
         PackageRows {
             expanded: ShellSettings.updatesWidget
             animationActive: root.animationActive

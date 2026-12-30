@@ -6,6 +6,8 @@ Item {
     id: root
 
     property string text: ""
+    // where CardColumns places it
+    property int column: 0
     property color textColor: Theme.menuTextDetail
     readonly property bool suppressDividerAbove: true
     // under a row with no icon; the default follows the text of a row that has one

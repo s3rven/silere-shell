@@ -145,11 +145,12 @@ MenuRow {
     Item {
         id: _choiceGroup
 
-        x: root.width - 12 - width
+        x: root._stacked ? 14 : root.width - 12 - width
         y: root._stacked
             ? root.height - 6 - height
             : (root.height - height) / 2
-        width: Math.min(root._preferredControlW, Math.max(1, root.width - 28))
+        // under its label the choice has the line to itself, and takes it whole
+        width: root._stacked ? Math.max(1, root.width - 28) : Math.min(root._preferredControlW, Math.max(1, root.width - 28))
         readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
         transform: PixelSnap { item: _choiceGroup; dpr: _choiceGroup._dpr }
         height: rows * root._controlH

@@ -2,10 +2,8 @@ import QtQuick
 import "../../../services"
 import "../controls"
 
-Column {
+CardColumns {
     id: root
-    property bool firstSection: true
-    width: parent ? parent.width : 0
 
     // switching a rule off removes its row, and a list model rebuilds every row: the keys go on from the row now in its place
     function _refocus(index: int): void {
@@ -13,8 +11,9 @@ Column {
         if (row) row.forceActiveFocus(Qt.TabFocusReason)
     }
 
-    SectionLabel { label: "HISTORY"; first: root.firstSection }
     SettingsCard {
+        title: "History"
+        column: 1
         ToggleRow {
             label: "Keep after restart"
             description: "Off also clears text saved earlier"
@@ -48,8 +47,9 @@ Column {
         }
     }
 
-    SectionLabel { label: "APP RULES" }
     SettingsCard {
+        title: "App rules"
+        column: 1
         ControlRow {
             visible: _ruleRows.count === 0
             searchKey: "notifMutedApps"

@@ -589,11 +589,10 @@ PageShell {
 
         Component {
             id: _secSurface
-            Column {
-                width: _detailBody.width
+            CardColumns {
                 SettingsSurfaceSection {}
-                SettingsSeparatorsSection { firstSection: false }
-                SettingsUnderlineSection { firstSection: false }
+                SettingsSeparatorsSection {}
+                SettingsUnderlineSection {}
             }
         }
 
@@ -614,17 +613,20 @@ PageShell {
 
         Component {
             id: _secWidgets
-            Column {
-                width: _detailBody.width
+            CardColumns {
+                id: _widgetsPage
                 function revealOptions(key: string): void { _widgetList.revealOptions(key) }
 
                 DraggableWidgetList { id: _widgetList; width: parent.width; scroller: root.scroller }
 
                 // the bar shows no hints of its own, so what each widget's clicks do is listed here
-                SectionLabel { label: "CONTROLS" }
                 SettingsCard {
+                    title: "What clicks do"
+                    column: 1
+                    // beside the list there is room for all of it; under the list it waits for a click
                     ControlRow {
                         id: _controlsRow
+                        visible: !_widgetsPage.wide
                         property bool open: false
                         glyph: "󰍽"
                         title: "What clicks do"
@@ -636,7 +638,7 @@ PageShell {
                     }
                     CollapsibleSection {
                         id: _controlsFold
-                        expanded: _controlsRow.open
+                        expanded: _widgetsPage.wide || _controlsRow.open
                         Repeater {
                             model: _controlsFold.expanded || _controlsFold.layoutPresent ? BarControls.shown() : []
                             ControlRow {
@@ -654,19 +656,17 @@ PageShell {
 
         Component {
             id: _secPopups
-            Column {
-                width: _detailBody.width
+            CardColumns {
                 SettingsPopupsSection {}
-                SettingsHistorySection { firstSection: false }
+                SettingsHistorySection {}
             }
         }
 
         Component {
             id: _secWarnings
-            Column {
-                width: _detailBody.width
+            CardColumns {
                 SettingsOsdSection {}
-                SettingsWarningsSection { firstSection: false }
+                SettingsWarningsSection {}
             }
         }
 
@@ -687,14 +687,12 @@ PageShell {
 
         Component {
             id: _secUpdates
-            Column {
-                width: _detailBody.width
+            CardColumns {
                 SettingsUpdatesSection {
                     animationActive: root.active && root._shownSection === "updates"
                         && !root.powerOpen && !Idle.isIdle
                 }
                 SettingsMaintenanceSection {
-                    firstSection: false
                     animationActive: root.active && root._shownSection === "updates"
                         && !root.powerOpen && !Idle.isIdle
                 }

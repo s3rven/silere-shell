@@ -12,9 +12,18 @@ Rectangle {
     property real dividerIndent: 14
     // the one card of a popup: the rows lie on the popup's own surface and take its corners, without a box in a box
     property bool flat: false
+    // the group's name, on a strip of the card's own; without one the rows take the whole card
+    property string title: ""
+    // what the group amounts to, at the strip's right end
+    property string summary: ""
+    property color summaryColor: Theme.menuTextDetail
+    readonly property bool titled: root.title.length > 0
+    readonly property int titleHeight: root.titled ? Metrics.rowHeightFor(32) : 0
+    // a column of cards reads this to place them: 0 left, 1 right, -1 across both
+    property int column: 0
 
     width:  parent ? parent.width : 0
-    implicitHeight: col.implicitHeight
+    implicitHeight: root.titleHeight + col.implicitHeight
     height: implicitHeight
     radius: root.flat ? Theme.surfaceRadius : Theme.radiusCard
     antialiasing: true
@@ -27,8 +36,58 @@ Rectangle {
         outlineColor: Theme.menuCardBorder
     }
 
+    Item {
+        id: _titleStrip
+        visible: root.titled
+        width: parent.width
+        height: root.titleHeight
+
+        Rectangle {
+            id: _tick
+            x: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: 2
+            height: 10
+            color: Theme.withAlpha(Theme.accent, 0.80)
+        }
+        ShellText {
+            anchors.left: _tick.right
+            anchors.leftMargin: 8
+            anchors.right: root.summary.length > 0 ? _summary.left : parent.right
+            anchors.rightMargin: root.summary.length > 0 ? 10 : 14
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.title
+            elide: Text.ElideRight
+            color: Theme.withAlpha(Theme.mix(Theme.menuTextMuted, Theme.text, 0.35), 0.92)
+            font.pixelSize: Settings.fontCaption
+            font.letterSpacing: 0.65
+            font.weight: Font.DemiBold
+            font.capitalization: Font.AllUppercase
+        }
+        ShellText {
+            id: _summary
+            visible: root.summary.length > 0
+            anchors.right: parent.right
+            anchors.rightMargin: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, parent.width * 0.55)
+            text: root.summary
+            elide: Text.ElideRight
+            color: root.summaryColor
+            font.pixelSize: Settings.fontCaption
+        }
+        Rectangle {
+            x: 1
+            anchors.bottom: parent.bottom
+            width: parent.width - 2
+            height: 1
+            color: Theme.menuCardBorder
+        }
+    }
+
     Column {
         id: col
+        y: root.titleHeight
         width: parent.width
     }
 
@@ -65,7 +124,7 @@ Rectangle {
             }
             if (c.topRadius === undefined || c.bottomRadius === undefined) continue
 
-            const top = c === first ? root.radius : 0
+            const top = c === first && !root.titled ? root.radius : 0
             const bottom = c === last ? root.radius : 0
             if (c.topRadius !== top) c.topRadius = top
             if (c.bottomRadius !== bottom) c.bottomRadius = bottom

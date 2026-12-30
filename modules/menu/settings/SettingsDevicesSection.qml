@@ -7,10 +7,9 @@ import "../../../services"
 import "../controls"
 
 // the machine side of the settings: which display, light and radio Silere drives, and the programs it runs
-Column {
+CardColumns {
     id: root
 
-    width: parent ? parent.width : 0
 
     readonly property bool _hasBrightnessChoice: Brightness.devices.length > 1
         || ShellSettings.brightnessDevice.length > 0
@@ -59,8 +58,8 @@ Column {
         DefaultApps.refresh()
     }
 
-    SectionLabel { label: "DISPLAYS"; first: true }
     SettingsCard {
+        title: "Displays"
         CollapsibleSection {
             expanded: root._hasBrightnessChoice
             SelectRow {
@@ -132,9 +131,10 @@ Column {
     }
 
     CollapsibleSection {
+        column: 1
         expanded: KeyboardBrightness.devices.length > 1
-        SectionLabel { label: "KEYBOARD LIGHTING" }
         SettingsCard {
+            title: "Keyboard lighting"
             SelectRow {
                 label: "Keyboard light"
                 description: "Applies to this session"
@@ -146,9 +146,10 @@ Column {
     }
 
     CollapsibleSection {
+        column: 1
         expanded: Bluetooth.adapterCount > 1
-        SectionLabel { label: "BLUETOOTH" }
         SettingsCard {
+            title: "Bluetooth"
             SelectRow {
                 label: "Controller"
                 description: "Applies to this session"
@@ -159,8 +160,8 @@ Column {
         }
     }
 
-    SectionLabel { label: "PROGRAMS" }
     SettingsCard {
+        title: "Programs"
         SelectRow {
             key: "lockProvider"
             label: "Screen lock"
@@ -218,9 +219,10 @@ Column {
     }
 
     CollapsibleSection {
+        column: 1
         expanded: _defaults.shown.length > 0
-        SectionLabel { label: "DEFAULT APPS" }
         SettingsCard {
+            title: "Default apps"
             id: _defaults
             // a kind only one app opens leaves nothing to choose
             readonly property var shown: DefaultApps.kinds.filter(kind => DefaultApps.choicesFor(kind).length > 1).map(kind => kind.id)

@@ -43,8 +43,8 @@ MenuRow {
     // sends the track below, as a row of choices does
     readonly property real _labelNeed: _label.x + Math.ceil(_labelWidth.advanceWidth) + 2
     readonly property real _inlineRoom: root.width - 14 - root._labelNeed - 16 - 10 - _valueText.width - 12
-    readonly property bool _stacked: root.fullWidth || (root.width > 0 && root._inlineRoom < 120)
-    readonly property int _inlineTrackW: Metrics.snap4Down(Math.min(168, Math.max(120, root._inlineRoom)))
+    readonly property bool _stacked: root.fullWidth || (root.width > 0 && root._inlineRoom < 96)
+    readonly property int _inlineTrackW: Metrics.snap4Down(Math.min(168, Math.max(96, root._inlineRoom)))
 
     // 4px multiple so row.y inside SettingsCard lands on whole physical px and every divider renders one thickness
     height: root._stacked

@@ -6,10 +6,9 @@ Item {
     id: root
 
     property string label: ""
-    property bool   first: false
     readonly property bool suppressDividerAbove: true
 
-    readonly property int _topGap: first ? 4 : Theme.gapSection
+    readonly property int _topGap: Theme.gapSection
     readonly property int _botGap: 8
     readonly property int _contentH: Math.max(16, _text.implicitHeight)
 

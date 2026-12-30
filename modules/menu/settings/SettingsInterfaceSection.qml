@@ -5,16 +5,15 @@ import "../../../config"
 import "../../../services"
 import "../controls"
 
-Column {
+CardColumns {
     id: root
 
-    width: parent ? parent.width : 0
 
     // opening the page is the refresh: fonts installed since the last visit show up here
     Component.onCompleted: FontScan.refreshIfStale(60000)
 
-    SectionLabel { label: "TEXT & ACCESSIBILITY"; first: true }
     SettingsCard {
+        title: "Text & icons"
         SelectRow {
             key: "fontFamily"
             label: "Font"
@@ -79,6 +78,11 @@ Column {
                 { value: 18, label: "XL"     }
             ]
         }
+    }
+
+    SettingsCard {
+        title: "Accessibility"
+        column: 1
         ToggleRow {
             label: "High contrast"
             key: "highContrast"

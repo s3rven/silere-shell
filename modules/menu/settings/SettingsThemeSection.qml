@@ -4,10 +4,9 @@ import "../../../services"
 import "../../common"
 import "../controls"
 
-Column {
+CardColumns {
     id: root
 
-    width: parent ? parent.width : 0
 
     readonly property bool _usesPalette: !ShellSettings.neutralTheme || ShellSettings.neutralAccentAuto
     readonly property string _paletteStatus: ({ missing: "Missing", invalid: "Invalid", unreadable: "Unreadable" })[MatugenTheme.loadState] ?? ""
@@ -46,8 +45,9 @@ Column {
     readonly property var _look: Looks.current()
     readonly property string _savedLook: Looks.saved.find(l => Looks.holds(root._look, l.values))?.name ?? ""
 
-    SectionLabel { label: "LOOKS"; first: true }
     SettingsCard {
+        title: "Look"
+        column: 1
         SelectRow {
             label: "Current look"
             model: Looks.shipped.concat(Looks.saved)
@@ -67,8 +67,8 @@ Column {
         }
     }
 
-    SectionLabel { label: "COLORS" }
     SettingsCard {
+        title: "Colors"
         ChoiceChipRow {
             label: "Source"
             searchKey: "neutralTheme"
@@ -435,12 +435,13 @@ Column {
         ToggleRow {
             label: "Accent widget icons"
             key: "barAccentPills"
-            description: "Bar icons take the accent, except warnings"
+            description: "Bar icons take the accent, not warnings"
         }
     }
 
-    SectionLabel { label: "SURFACES" }
     SettingsCard {
+        title: "Surfaces"
+        column: 1
         SliderRow {
             label: "Bar opacity"
             key: "barOpacity"

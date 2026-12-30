@@ -3,15 +3,14 @@ import "../../../config"
 import "../../../services"
 import "../controls"
 
-Column {
+CardColumns {
     id: root
-    width: parent ? parent.width : 0
 
     readonly property int _chipW: Math.max(_position.naturalChipWidth,
         _shape.naturalChipWidth, _preset.naturalChipWidth)
 
-    SectionLabel { label: "NOW PLAYING"; first: true }
     SettingsCard {
+        title: "Now playing"
         ToggleRow {
             label: "Artist"
             description: "Before the title on the bar"
@@ -44,8 +43,9 @@ Column {
         }
     }
 
-    SectionLabel { label: "VISUALIZER" }
     SettingsCard {
+        title: "Visualizer"
+        column: 1
         ToggleRow {
             id: _visualizerToggle
             label: "Audio visualizer"

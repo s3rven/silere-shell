@@ -5,11 +5,9 @@ import "../../../config"
 import "../../../services"
 import "../controls"
 
-Column {
+CardColumns {
     id: root
 
-    property bool firstSection: true
-    width: parent ? parent.width : 0
 
     readonly property bool _enabled: ShellSettings.barBorderVisible || ShellSettings.underlineGlow
     readonly property string _style: ShellSettings.underlineGlow ? "glow" : "static"
@@ -47,9 +45,9 @@ Column {
         })
     }
 
-    SectionLabel { label: "LINE"; first: root.firstSection }
-
     SettingsCard {
+        title: "Line"
+        column: 1
         ToggleRow {
             // on a floating bar the line runs all the way round it
             label: ShellSettings.barFloating ? "Outline" : Metrics.barVertical ? "Edge line" : "Underline"
@@ -103,6 +101,7 @@ Column {
 
     CollapsibleSection {
         id: _glowSection
+        column: 1
         expanded: ShellSettings.underlineGlow
         Loader {
             width: parent.width
@@ -111,8 +110,8 @@ Column {
             sourceComponent: Component {
                 Column {
                     width: parent.width
-                    SectionLabel { label: "LINE LIGHTS UP FOR" }
                     SettingsCard {
+                        title: "Line lights up for"
                         ToggleRow {
                             label: "Notifications"
                             key: "underlineNotifGlow"

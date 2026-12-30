@@ -719,7 +719,7 @@ Item {
                 // a screen reader names it a button, so pressing it does what its name says
                 Accessible.role: Accessible.Button
                 Accessible.name: "Move " + _row.meta.label
-                Accessible.description: "Enter or Down moves it along the bar, Up back"
+                Accessible.description: "Enter or Down moves it along, Up back"
                 Accessible.focusable: root._draggingKey.length === 0
                 Accessible.onPressAction: if (Accessible.focusable) root._moveBy(_row.key, 1)
                 KeyboardFocus {

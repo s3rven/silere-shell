@@ -9,9 +9,8 @@ import "../../../services/KeybindList.js" as KeybindList
 
 // the compositor's shortcuts and what each does, read from Hyprland when the page opens or the config is saved;
 // nothing polls. Then Silere's own calls worth a key, each a line to paste into that config
-Column {
+CardColumns {
     id: root
-    width: parent ? parent.width : 0
 
     property var rows: []
     property bool loaded: false
@@ -73,13 +72,15 @@ Column {
         }
     }
 
-    SectionLabel { label: "KEYBINDS"; first: true }
     HintText {
+        flush: true
         visible: !Compositor.caps.readsBinds
         text: Compositor.caps.bindsHint || "Read from Hyprland only; your compositor's config holds them."
     }
 
     SettingsCard {
+        title: "Keybinds"
+        summary: root.loaded && root.failure.length === 0 ? String(root.rows.length) : ""
         visible: Compositor.caps.readsBinds
 
         Item {
@@ -182,6 +183,7 @@ Column {
     }
 
     HintText {
+        flush: true
         visible: Compositor.caps.readsBinds && root.loaded
         text: root.failure.length > 0 ? root.failure
             : root.rows.length === 0 ? "Hyprland reports no keybinds."
@@ -191,6 +193,7 @@ Column {
         textColor: root.failure.length > 0 ? Theme.menuTextWarning : Theme.menuTextDetail
     }
     HintText {
+        flush: true
         visible: Compositor.caps.readsBinds && root.loaded && root.failure.length === 0 && root.unnamed > 0
             && root.query.trim().length === 0
         text: (root.unnamed === root.rows.length ? "No bind has a description, so each is named by what it does."
@@ -200,11 +203,9 @@ Column {
                 : " To name one, write it as bindd = SUPER, Q, Terminal, exec, kitty.")
     }
 
-    SectionLabel {
-        visible: root.offered || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
-        label: "SILERE SHORTCUTS"
-    }
     SettingsCard {
+        title: "Silere shortcuts"
+        column: 1
         visible: root.offered || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
 
         Repeater {
@@ -230,6 +231,8 @@ Column {
         }
     }
     HintText {
+        flush: true
+        column: 1
         visible: root.offered || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0
         text: root.syntax === "kdl" ? "Paste a copied line inside the binds block of config.kdl. niri refuses a key bound twice, so check it is free first."
             : root.offered ? "Paste a copied line under [keybinds] in config.toml. Umbriel refuses a key bound twice, so check it is free first."

@@ -3,12 +3,10 @@ import "../../../config"
 import "../../../services"
 import "../controls"
 
-Column {
-    width: parent ? parent.width : 0
-
-    SectionLabel { label: "ON-SCREEN DISPLAY"; first: true }
+CardColumns {
 
     SettingsCard {
+        title: "On-screen display"
         ToggleRow {
             label: "On-screen display"
             key: "osdEnabled"

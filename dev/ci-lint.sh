@@ -109,9 +109,9 @@ fi
 
 section "settings row description width"
 # A row description gets 286px next to its control, not the 358px a HintText spans, and
-# the UI font is monospace: past 47 characters it wraps and silently doubles the row's
+# the UI font is monospace: past 41 characters it wraps in a two-column page and silently doubles the row's
 # height. No probe catches that, and both offenders found this way were shipped defaults.
-# 47 is the budget at 100%; raising uiScale shrinks it to ~39 and some descriptions do
+# 41 is the budget at 100%; raising uiScale shrinks it and some descriptions do
 # reflow there. That is the accepted cost of larger type, not a second budget to enforce.
 # Every branch of the binding counts, so this scans literals, not just `description: "…"`.
 # A binding continues onto the next line only when that line opens with an operator;
@@ -131,11 +131,11 @@ desc_over="$(find modules -name '*.qml' -exec awk '
   collecting && $0 ~ /^[[:space:]]*[+?:]/ { buf = buf $0; next }
   collecting { flush(); collecting = 0 }
   /(^|[^A-Za-z])[A-Z][A-Za-z]*Row[[:space:]]*\{/ { select = ($0 ~ /SelectRow[[:space:]]*\{/) }
-  /description:/ { collecting = 1; buf = $0; line = FNR; file = FILENAME; budget = select ? 31 : 47 }
+  /description:/ { collecting = 1; buf = $0; line = FNR; file = FILENAME; budget = select ? 31 : 41 }
   END { if (collecting) flush() }
 ' {} + || true)"
 if [ -n "$desc_over" ]; then
-  fail "these row descriptions exceed their budget (47, or 31 beside a dropdown) and will wrap:"
+  fail "these row descriptions exceed their budget (41, or 31 beside a dropdown) and will wrap:"
   printf '%s\n' "$desc_over"
 else
   ok "row descriptions" "every settings row description fits on one line"

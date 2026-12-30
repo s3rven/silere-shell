@@ -5,11 +5,9 @@ import "../../../config"
 import "../../../services"
 import "../controls"
 
-Column {
+CardColumns {
     id: root
-    width: parent ? parent.width : 0
 
-    property bool firstSection: true
     property bool animationActive: true
     property bool _optionalExpanded: false
     property bool _devicesExpanded: false
@@ -192,8 +190,9 @@ Column {
         return "All checked tools and integrations are available."
     }
 
-    SectionLabel { label: "HEALTH"; first: root.firstSection }
     SettingsCard {
+        title: "Health"
+        column: 1
         UpdateStatusCard {
             glyph: root._healthBusy ? "󰑐"
                 : SystemTools.probeFailed ? "󰀦"
@@ -248,7 +247,7 @@ Column {
             glyph: "󰆏"
             title: "Copy diagnostic report"
             status: DeviceDiagnostics.copyError.length > 0 ? DeviceDiagnostics.copyError
-                : "Versions and device status, no identifiers"
+                : "Versions and status, no identifiers"
             valueText: DeviceDiagnostics.copyState === "working" ? "Collecting…"
                 : DeviceDiagnostics.copyState === "done" ? "Copied" : "Copy"
             available: DeviceDiagnostics.copyState !== "working"
@@ -257,12 +256,9 @@ Column {
         }
     }
 
-    SectionLabel {
-        visible: SystemTools.ready && !SystemTools.probeFailed
-            && root._attentionIssues.length > 0
-        label: "NEEDS ATTENTION"
-    }
     SettingsCard {
+        title: "Needs attention"
+        column: 1
         visible: SystemTools.ready && !SystemTools.probeFailed
             && root._attentionIssues.length > 0
         Repeater {
@@ -285,8 +281,9 @@ Column {
         }
     }
 
-    SectionLabel { label: "RECOVERY" }
     SettingsCard {
+        title: "Recovery"
+        column: 1
         ControlRow {
             glyph: "󰦛"
             // a file that will not load blocks every save, and its values never arrived to count as changed
@@ -332,12 +329,9 @@ Column {
             text: "Wallpaper colors, the newest 20 notifications and your looks are kept, this one as Previous. In a terminal, silere reset also repairs edited files and clears caches."
         }
     }
-    SectionLabel {
-        visible: SystemTools.ready && !SystemTools.probeFailed
-            && root._optionalIssues.length > 0
-        label: "OPTIONAL FEATURES"
-    }
     SettingsCard {
+        title: "Optional features"
+        column: 1
         visible: SystemTools.ready && !SystemTools.probeFailed
             && root._optionalIssues.length > 0
         ControlRow {

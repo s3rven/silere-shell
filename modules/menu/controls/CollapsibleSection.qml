@@ -5,6 +5,8 @@ Item {
     id: root
 
     property bool expanded: true
+    // where CardColumns places it
+    property int column: 0
     // set on both halves of a mode swap so the card height stays monotonic
     property bool symmetric: false
     default property alias rows: _content.data

@@ -2,11 +2,10 @@ import QtQuick
 import "../../../services"
 import "../controls"
 
-Column {
-    width: parent ? parent.width : 0
+CardColumns {
 
-    SectionLabel { label: "APPEARANCE"; first: true }
     SettingsCard {
+        title: "Appearance"
         SliderRow {
             label: "Workspaces per page"
             key: "wsMinVisible"
@@ -27,17 +26,18 @@ Column {
         }
     }
 
-    SectionLabel { label: "APP ICONS" }
     SettingsCard {
+        title: "App icons"
         ToggleRow {
             label: "Show app icons"
             key: "wsShowAppIcons"
-            description: "The active marker covers them, except Line"
+            description: "Hidden by the active marker, except Line"
         }
     }
 
-    SectionLabel { label: "BEHAVIOR" }
     SettingsCard {
+        title: "Behavior"
+        column: 1
         ToggleRow {
             label: "Scroll to switch"
             key: "wsScrollSwitch"
@@ -45,7 +45,7 @@ Column {
         ToggleRow {
             label: "Preview on hover"
             key: "wsPreview"
-            description: Compositor.capturePrompts ? "Outlines only: Hyprland asks before captures"
+            description: Compositor.capturePrompts ? "Outlines: Hyprland asks before captures"
                 : "Rest on a workspace to see its windows"
             available: WorkspacePreview.supported
             dependsNote: "Hyprland, niri and Umbriel only"

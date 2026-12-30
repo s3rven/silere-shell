@@ -4,10 +4,8 @@ import "../../../services"
 import "../../common"
 import "../controls"
 
-Column {
+CardColumns {
     id: root
-    property bool firstSection: true
-    width: parent ? parent.width : 0
 
     Component {
         id: _dividerPreview
@@ -20,8 +18,9 @@ Column {
         }
     }
 
-    SectionLabel { label: "SPACING"; first: root.firstSection }
     SettingsCard {
+        title: "Spacing"
+        column: 1
         // a divider spans twice the gap, so anything past 12 left whole widgets of empty bar
         ChoiceChipRow {
             key: "barSpacing"

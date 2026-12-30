@@ -3,15 +3,14 @@ import "../../../config"
 import "../../../services"
 import "../controls"
 
-Column {
+CardColumns {
     id: root
 
-    width: parent ? parent.width : 0
 
     readonly property int _calendarChipW: Math.max(_weekStart.naturalChipWidth, _units.naturalChipWidth)
 
-    SectionLabel { label: "TIME & DATE"; first: true }
     SettingsCard {
+        title: "Time & date"
         ChoiceChipRow {
             label: "Format"
             searchKey: "clock12h"
@@ -68,8 +67,8 @@ Column {
         }
     }
 
-    SectionLabel { label: "CALENDAR" }
     SettingsCard {
+        title: "Calendar"
         ChoiceChipRow {
             id: _weekStart
             key: "calendarWeekStart"
@@ -92,6 +91,11 @@ Column {
             valueText: SystemTools.hasKhal ? "khal" : "Off"
             status: SystemTools.hasKhal ? "Pick a day to see its events" : "Install khal to see your events"
         }
+    }
+
+    SettingsCard {
+        title: "Weather"
+        column: 1
         ToggleRow {
             label: "Weather"
             // off leaves the Weather service uncreated, so only read it when on

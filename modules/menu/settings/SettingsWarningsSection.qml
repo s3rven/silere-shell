@@ -2,11 +2,9 @@ import QtQuick
 import "../../../services"
 import "../controls"
 
-Column {
+CardColumns {
     id: root
 
-    property bool firstSection: true
-    width: parent ? parent.width : 0
 
     function _alertMode(osdEnabled, glowEnabled): string {
         const o = osdEnabled === true
@@ -44,8 +42,9 @@ Column {
         { value: "both", label: "Both" }
     ]
 
-    SectionLabel { label: "BATTERY"; first: root.firstSection; visible: Battery.available }
     SettingsCard {
+        title: "Battery"
+        column: 1
         visible: Battery.available
         ToggleRow {
             visible: !ShellSettings.underlineGlow
@@ -76,8 +75,9 @@ Column {
         }
     }
 
-    SectionLabel { label: "BATTERY"; first: root.firstSection; visible: root._devicesOnly }
     SettingsCard {
+        title: "Battery"
+        column: 1
         visible: root._devicesOnly
         ToggleRow {
             label: "Low battery warning"
@@ -86,12 +86,9 @@ Column {
         }
     }
 
-    SectionLabel {
-        label: "CPU TEMPERATURE"
-        first: root.firstSection && !Battery.available && !root._devicesOnly
-        visible: !CpuTemp.sensorMissing
-    }
     SettingsCard {
+        title: "CPU temperature"
+        column: 1
         visible: !CpuTemp.sensorMissing
         ToggleRow {
             visible: !ShellSettings.underlineGlow
@@ -114,12 +111,9 @@ Column {
         }
     }
 
-    SectionLabel {
-        label: "HARDWARE"
-        first: root.firstSection
-        visible: root._hardwareStatusVisible
-    }
     SettingsCard {
+        title: "Hardware"
+        column: 1
         visible: root._hardwareStatusVisible
         ControlRow {
             title: "No alert hardware found"
@@ -138,8 +132,8 @@ Column {
             sourceComponent: Component {
                 Column {
                     width: parent.width
-                    SectionLabel { label: "ALERT NOTIFICATIONS" }
                     SettingsCard {
+                        title: "Alert notifications"
                         SelectRow {
                             key: "sysAlertTimeout"
                             label: "Dismiss alerts after"
