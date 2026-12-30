@@ -13,6 +13,12 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Volume and brightness are tall bars with their name and number inside, on Home and in the dropdowns, also for each app
+  and each display. Drag anywhere on one; a click on its icon mutes.
+- Sliders glide to where you click, follow the pointer exactly while you drag and give a little when pulled past an end.
+  Switches can be dragged and stretch as they flip.
+- Click the memory ring of the system monitor for what uses the most memory, and right-click any workspace for Quick
+  Actions.
 - The calendar's first row says how many notifications you missed and from which apps. Click it for the history.
 - The bar can hide itself. Auto-hide, under Settings › Bar, slides it away and gives windows its room, on any edge; rest
   the pointer on that edge to bring it back. It comes out by itself when a window wants you, an app
@@ -59,6 +65,9 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- A bar widget unfolds once the pointer rests on it, not while it passes, so the one you aim at no longer moves away.
+- While you choose what to screenshot, the rest of the screen dims and the choice stays clear, under an accent edge.
+- The welcome stays until you close it.
 - On a bar on the left or right, the OSD shows beside the widget it speaks for. On every edge it goes to the other end of the
   screen while an open card or a notification is in its place, and no longer covers it.
 - Nothing on the bar moves from under the pointer. A widget that appears or leaves waits until the pointer has gone, and on a
