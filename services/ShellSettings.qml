@@ -577,6 +577,7 @@ Singleton {
     }
 
     // a settings row binds by key: the schema already states type and range, so a row that restates them is duplication the two can drift apart on
+    function defaultFor(key: string): var { return root._defaults[key] }
     function schemaFor(key: string): var {
         return root._schemaByKey[key] ?? null
     }

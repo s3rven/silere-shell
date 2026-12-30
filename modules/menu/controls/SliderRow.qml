@@ -155,6 +155,8 @@ MenuRow {
         commitOnRelease: root.commitOnRelease
         interactionKey: root.interactionKey
         wheelKey: "slider:" + root.label
+        // a drag catches at the setting's default, so the way back is easy to find
+        detent: root.key.length > 0 ? Number(ShellSettings.defaultFor(root.key)) : NaN
         wheelNeedsRest: true
         onChanged: value => root.changed(value)
     }
