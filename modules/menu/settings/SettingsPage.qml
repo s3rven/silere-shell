@@ -12,7 +12,8 @@ PageShell {
     id: root
 
     implicitHeight: _search.searching ? _search.height : _detail.height
-    readonly property bool compactNavigation: root._pageLoader?.compactNavigation ?? false
+    // a page on its own has no page list beside it either
+    readonly property bool compactNavigation: root._pageLoader?.compactNavigation ?? true
     signal sectionsRequested()
 
     function focusSectionsButton(): void {
@@ -68,7 +69,7 @@ PageShell {
         id: _search
         readonly property bool pinnedToViewport: true
         width: root.width
-        labelled: !root.compactNavigation
+        docked: !root.compactNavigation
         // what is left of the viewport under the field and the line that counts the results
         roomForResults: root.scroller ? root.scroller.height - (root._pageLoader?.y ?? 0) - fieldHeight - 56 : 0
         y: root._pin + (expanded ? 0 : Math.max(0, (_detailHeader._mainH - toggleHeight) / 2))
@@ -431,8 +432,8 @@ PageShell {
             readonly property bool _sectionsShown: root.compactNavigation && !_search.expanded
             readonly property real _mainH: _search.expanded ? _search.fieldHeight
                 : Math.max(Metrics.rowHeightFor(32), _hdrText.implicitHeight, _search.toggleHeight)
-            // the description hangs below the row, so the row still shares the nav title's line
-            readonly property real _textBottom: _hdrDesc.visible ? _hdrDesc.y + _hdrDesc.height : _mainH
+            readonly property real _textBottom: _hdrDesc.visible && root.compactNavigation
+                ? _hdrDesc.y + _hdrDesc.height : _mainH
             readonly property real _contentBottom: _hdrError.visible
                 ? _hdrError.y + _hdrError.height
                 : _textBottom
@@ -440,42 +441,21 @@ PageShell {
             readonly property var _meta: root._sectionMeta[root._shownSection]
                 ?? ({ glyph: "", label: "", description: "" })
 
-            // a tinted tile: the page's mark, quieter than the selection outline beside it
-            Rectangle {
-                id: _hdrIconSlot
-                visible: !_search.expanded && !root.compactNavigation
-                anchors.left: parent.left
-                y: Math.round((_detailHeader._mainH - height) / 2)
-                width: Metrics.rowHeightFor(28)
-                height: width
-                radius: Theme.radiusInline
-                antialiasing: true
-                color: Theme.blend(Theme.menuControl, Theme.accent,
-                    ShellSettings.highContrast ? 0.24 : 0.14)
-
-                ShellText {
-                    anchors.centerIn: parent
-                    opacity: _detail._fade
-                    text: _detailHeader._meta.glyph
-                    color: Theme.mix(Theme.accentInk, Theme.text, 0.10)
-                    font.pixelSize: Settings.fontSize + 2
-                }
-            }
-
             Column {
                 id: _hdrText
                 visible: !_search.expanded
-                anchors.left: root.compactNavigation ? parent.left : _hdrIconSlot.right
-                anchors.leftMargin: root.compactNavigation ? 0 : 10
-                anchors.right: parent.right
-                anchors.rightMargin: _search.toggleWidth + 8
-                    + (_detailHeader._sectionsShown ? _sectionsButton.width + 8 : 0)
+                anchors.left: parent.left
+                anchors.leftMargin: root.compactNavigation ? 0 : 4
+                width: Math.max(1, Math.min(_hdrTitle.implicitWidth, parent.width - anchors.leftMargin
+                    - (root.compactNavigation ? _search.toggleWidth + 8 : 0)
+                    - (_detailHeader._sectionsShown ? _sectionsButton.width + 8 : 0)))
                 y: Math.round((_detailHeader._mainH - implicitHeight) / 2)
                 height: implicitHeight
                 spacing: 1
                 opacity: _detail._fade
 
                 ShellText {
+                    id: _hdrTitle
                     width: parent.width
                     text: _detailHeader._meta.label
                     color: Theme.text
@@ -500,9 +480,12 @@ PageShell {
             ShellText {
                 id: _hdrDesc
                 visible: !_search.expanded && text.length > 0
-                anchors.left: _hdrText.left
-                anchors.right: root.compactNavigation ? parent.right : _hdrText.right
-                y: root.compactNavigation ? _detailHeader._mainH : Math.round(_hdrText.y + _hdrText.height)
+                // after the title on its line; a narrow panel has buttons there, so it hangs below
+                anchors.left: root.compactNavigation ? _hdrText.left : _hdrText.right
+                anchors.leftMargin: root.compactNavigation ? 0 : 12
+                anchors.right: parent.right
+                y: root.compactNavigation ? _detailHeader._mainH
+                    : Math.round(_hdrText.y + _hdrTitle.baselineOffset - baselineOffset)
                 opacity: _detail._fade
                 text: _detailHeader._meta.description
                 color: Theme.menuTextDetail

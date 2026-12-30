@@ -12,6 +12,8 @@ Column {
 
     property bool shown: true
     property bool expanded: false
+    // the field sits above the page list instead, and types into MenuState.settingsQuery
+    property bool docked: false
     property alias query: _input.text
     readonly property bool searching: root.expanded && root.query.trim().length > 0
     readonly property bool _canSearch: root.shown && root.enabled && root.visible
@@ -29,9 +31,7 @@ Column {
     property real roomForResults: 0
     readonly property int fieldHeight: Metrics.rowHeightFor(36)
     readonly property int toggleHeight: Metrics.rowHeightFor(28)
-    // a narrow panel keeps the glyph alone, beside its Sections button
-    property bool labelled: true
-    readonly property int toggleWidth: root.labelled ? _toggle.implicitWidth : root.toggleHeight
+    readonly property int toggleWidth: root.docked ? 0 : root.toggleHeight
     readonly property string resultSummary: root.results.length === 0 ? "No matching settings"
         : root.results.length === 1 ? "1 result · Enter to open"
         : root.results.length + " results · Enter opens " + (root.results[0].keyLabel || root.results[0].label)
@@ -49,12 +49,17 @@ Column {
     }
     function focusSearch(): void {
         if (!root._canSearch) return
+        if (root.docked) { MenuState.settingsFieldRequested(""); return }
         root._expand()
         _input.forceActiveFocus()
         _input.selectAll()
     }
     // a letter typed with no field focused starts the query
     function typeAhead(text: string): void {
+        if (root.docked) {
+            if (root._canSearch) MenuState.settingsFieldRequested(text)
+            return
+        }
         root.focusSearch()
         if (!_input.activeFocus) return
         root.query = text
@@ -72,7 +77,8 @@ Column {
     function dismissInline(): bool {
         if (!root.expanded) return false
         root.closeSearch()
-        if (root._canSearch) _toggle.forceActiveFocus(Qt.BacktabFocusReason)
+        if (root._canSearch && root.docked) root.focusSearch()
+        else if (root._canSearch) _toggle.forceActiveFocus(Qt.BacktabFocusReason)
         return true
     }
     // keyed: Enter or a focused result, so the keys follow to the row found; a click leaves them where they were
@@ -102,14 +108,29 @@ Column {
     onExpandedChanged: if (!expanded) root.clearQuery()
     onQueryChanged: {
         _results.cancelFlick()
+        if (root.docked) MenuState.settingsQuery = root.query
         if (root.query.trim().length > 0 && root._canSearch) root._expand()
     }
     Connections {
         target: MenuState
         function onSettingsSectionRequested() { root.closeSearch() }
     }
+    Connections {
+        target: MenuState
+        enabled: root.docked
+        function onSettingsQueryChanged() {
+            if (root.query === MenuState.settingsQuery) return
+            root.query = MenuState.settingsQuery
+            if (root.query.trim().length === 0) root.expanded = false
+        }
+        function onSettingsResultsRequested(open) {
+            if (open) root.submit()
+            else root._focusResult(0)
+        }
+    }
 
     Item {
+        visible: !root.docked
         width: root.width
         height: root.expanded ? root.fieldHeight : root.toggleHeight
         ActionButton {
@@ -121,7 +142,6 @@ Column {
             width: root.toggleWidth
             height: root.toggleHeight
             glyph: "󰍉"
-            label: root.labelled ? "Search" : ""
             accessibleName: "Search settings"
             Accessible.description: "Open settings search (Ctrl+F)"
             onTriggered: root.focusSearch()
@@ -293,9 +313,24 @@ Column {
         }
     }
 
+    // with the field elsewhere the page needs a heading of its own, on the line its title had
+    ShellText {
+        visible: root.docked && root.searching
+        x: 4
+        width: root.width - 8
+        height: Metrics.rowHeightFor(32)
+        verticalAlignment: Text.AlignVCenter
+        text: "Results for “" + root.query.trim() + "”"
+        elide: Text.ElideRight
+        color: Theme.text
+        font.pixelSize: Settings.fontSize + 4
+        font.weight: Font.DemiBold
+    }
+
     ShellText {
         visible: root.searching && root.results.length > 0
-        width: parent.width
+        x: root.docked ? 4 : 0
+        width: parent.width - x
         text: root.resultSummary
         color: Theme.menuTextDetail
         font.pixelSize: Settings.fontCaption
@@ -344,7 +379,8 @@ Column {
                 required property int index
                 Keys.onUpPressed: event => {
                     event.accepted = index === 0
-                    if (event.accepted) _input.forceActiveFocus(Qt.BacktabFocusReason)
+                    if (event.accepted && root.docked) root.focusSearch()
+                    else if (event.accepted) _input.forceActiveFocus(Qt.BacktabFocusReason)
                 }
                 width: _results.width
                 topRadius: Theme.radiusInline
@@ -353,7 +389,11 @@ Column {
                 glyph: modelData.glyph
                 // the setting looked for leads, and the page it is on follows
                 title: modelData.keyLabel.length > 0 ? modelData.keyLabel : modelData.label
-                status: modelData.keyLabel.length > 0 ? modelData.label : modelData.description
+                // on its own line where the panel is narrow, at the row's end where there is width for it
+                readonly property string _where: modelData.keyLabel.length > 0 ? modelData.label : modelData.description
+                status: root.docked ? "" : _where
+                valueText: root.docked ? _where : ""
+                compact: root.docked
                 enabled: root._canSearch
                 onActivated: root.choose(index, _results.activeFocus)
             }

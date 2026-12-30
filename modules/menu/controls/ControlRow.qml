@@ -72,7 +72,9 @@ MenuRow {
             && mapped.y >= -4 && mapped.y <= _badge.height + 4
     }
 
-    height: Math.max(Metrics.rowHeightFor(48), Metrics.snap4Up(_textCol.implicitHeight + 16))
+    // a list of names, such as search results, wants more of them on screen than a page of controls does
+    property bool compact: false
+    height: Math.max(Metrics.rowHeightFor(root.compact ? 36 : 48), Metrics.snap4Up(_textCol.implicitHeight + 16))
 
     // visibility gates input, but should not change the resting appearance. A row that says why it cannot be used (the
     // hardware switch) stays readable, as Quick Actions and Settings keep theirs; only its switch dims

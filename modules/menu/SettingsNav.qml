@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import "../../config"
 import "../../services"
 import "../common"
@@ -27,6 +28,11 @@ Item {
     readonly property int _rowGap:   2
     readonly property int _groupGap: 10
     readonly property int _navBottom: 8
+    // the Overview page sits at the foot with the version under its name, apart from the pages that change something
+    readonly property int _footH: Metrics.rowHeightFor(44)
+    readonly property int _footIndex: root._pages.length - 1
+    readonly property real _footY: Math.max((root._pages[root._footIndex]?.y ?? 0) + root._groupGap,
+        root.height - root._navBottom - root._footH - _nav.listTop)
 
     // every page in the order shown, with the space above it: a group is told by the gap before it
     readonly property var _pages: {
@@ -42,21 +48,28 @@ Item {
         }
         return out
     }
+    readonly property bool _searching: MenuState.settingsQuery.trim().length > 0
     readonly property int _activeIndex: root._pages.findIndex(page => page.section === MenuState.settingsSection)
 
-    implicitHeight: _nav.listTop + (root._pages[root._pages.length - 1]?.y ?? 0) + root._rowH + root._navBottom
+    implicitHeight: _nav.listTop + (root._pages[root._footIndex]?.y ?? 0) + root._groupGap + root._footH + root._navBottom
 
     // between two rows while the selection glides from one to the other
     function _slotTop(slot: real): real {
-        const s = Math.max(0, Math.min(root._pages.length - 1, slot))
-        const a = root._pages[Math.floor(s)].y
-        return a + (root._pages[Math.ceil(s)].y - a) * (s - Math.floor(s))
+        const s = Math.max(0, Math.min(root._footIndex, slot))
+        const a = root._rowTop(Math.floor(s))
+        return a + (root._rowTop(Math.ceil(s)) - a) * (s - Math.floor(s))
+    }
+    function _rowTop(index: int): real {
+        return index === root._footIndex ? root._footY : root._pages[index].y
+    }
+    function _slotHeight(slot: real): real {
+        return root._rowH + (root._footH - root._rowH) * Math.max(0, Math.min(1, slot - root._footIndex + 1))
     }
 
     function _revealSelection(): void {
         if (!root.active || root._activeIndex < 0) return
-        const y = _nav.listTop + root._pages[root._activeIndex].y
-        _nav.reveal(y, y + root._rowH)
+        const y = _nav.listTop + root._rowTop(root._activeIndex)
+        _nav.reveal(y, y + root._slotHeight(root._activeIndex))
     }
 
     function _pick(section: string): void {
@@ -85,11 +98,107 @@ Item {
     NavDrawerScroll {
         id: _nav
         anchors.fill: parent
-        title: "Settings"
+        title: root.overlay ? "Settings" : ""
         closeLabel: root.overlay ? "Close settings sections" : ""
         onCloseRequested: root.dismissRequested()
-        contentHeight: root.implicitHeight
+        contentHeight: Math.max(root.implicitHeight, root.height)
         onViewportResized: if (root.active) _settle.restart()
+
+        Rectangle {
+            id: _field
+            visible: !root.overlay
+            x: 6
+            y: 12
+            width: parent.width - 12
+            height: Metrics.rowHeightFor(32)
+            radius: Theme.radiusInline
+            antialiasing: true
+            color: Theme.menuControl
+            readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
+            transform: PixelSnap { item: _field; dpr: _field._dpr }
+            OutlineBorder {
+                radius: _field.radius
+                outlineWidth: 1
+                outlineColor: _input.activeFocus
+                    ? Theme.withAlpha(Theme.accent, Theme.focusRingSoftAlpha) : Theme.menuControlLine
+                ColorFade on outlineColor {}
+            }
+            HoverHandler { cursorShape: Qt.IBeamCursor }
+            TapHandler { onTapped: _input.forceActiveFocus() }
+            ShellText {
+                id: _fieldGlyph
+                x: 10
+                width: Metrics.iconCellFor(font.pixelSize)
+                horizontalAlignment: Text.AlignHCenter
+                anchors.verticalCenter: parent.verticalCenter
+                text: "󰍉"
+                color: _input.activeFocus ? Theme.accentInk : Theme.menuTextDetail
+                font.pixelSize: Settings.fontSize + 1
+                ColorFade on color {}
+            }
+            ShellTextInput {
+                id: _input
+                anchors.left: _fieldGlyph.right
+                anchors.leftMargin: 8
+                anchors.right: text.length > 0 ? _clear.left : parent.right
+                anchors.rightMargin: text.length > 0 ? 0 : 8
+                anchors.verticalCenter: parent.verticalCenter
+                enabled: root.active && !root.overlay
+                font.pixelSize: Settings.fontLabel
+                maximumLength: 256
+                inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                placeholder: "Search"
+                revealTarget: _field
+                Accessible.name: "Search settings"
+                Accessible.description: "By name or an everyday word (Ctrl+F)"
+                onTextChanged: MenuState.settingsQuery = text
+                onAccepted: MenuState.settingsResultsRequested(true)
+                Keys.onDownPressed: event => {
+                    event.accepted = true
+                    if (text.trim().length > 0) MenuState.settingsResultsRequested(false)
+                    else root.focusCurrentSection()
+                }
+                Keys.onEscapePressed: event => {
+                    event.accepted = text.length > 0
+                    text = ""
+                }
+            }
+            IconButton {
+                id: _clear
+                anchors.right: parent.right
+                anchors.rightMargin: 2
+                anchors.verticalCenter: parent.verticalCenter
+                visible: _input.text.length > 0
+                buttonSize: Metrics.rowHeightFor(28)
+                glyph: "󰅖"
+                accessibleName: "Clear settings query"
+                onTriggered: { _input.text = ""; _input.forceActiveFocus() }
+            }
+            Connections {
+                target: MenuState
+                enabled: root.active && !root.overlay
+                function onSettingsQueryChanged() {
+                    if (_input.text !== MenuState.settingsQuery) _input.text = MenuState.settingsQuery
+                }
+                function onSettingsFieldRequested(typed) {
+                    _input.forceActiveFocus(Qt.TabFocusReason)
+                    if (typed.length > 0) {
+                        _input.text = typed
+                        _input.cursorPosition = typed.length
+                    } else {
+                        _input.selectAll()
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            x: 14
+            y: _nav.listTop + root._footY - 5
+            width: parent.width - 28
+            height: 1
+            color: Theme.menuDivider
+        }
 
         Item {
             id: _list
@@ -101,9 +210,10 @@ Item {
                 id: _selection
                 width: _list.width
                 index: root._activeIndex
-                rowHeight: root._rowH
+                rowHeight: root._slotHeight(_selection.slot)
                 rowTop: root._slotTop(_selection.slot)
-                shown: root.active
+                // the results on the page are from every page
+                shown: root.active && !root._searching
             }
 
             Repeater {
@@ -114,12 +224,14 @@ Item {
                     id: _row
 
                     required property var modelData
+                    required property int index
                     objectName: "settings-section"
-                    readonly property bool active: MenuState.settingsSection === modelData.section
+                    readonly property bool foot: index === root._footIndex
+                    readonly property bool active: MenuState.settingsSection === modelData.section && !root._searching
                     readonly property bool showDot: ShellSettings.modifiedSections[modelData.section] === true
-                    y: modelData.y
+                    y: root._rowTop(index)
                     width: _list.width
-                    height: root._rowH
+                    height: _row.foot ? root._footH : root._rowH
                     enabled: root.active
                     radius: Theme.radiusInline
                     antialiasing: true
@@ -132,7 +244,7 @@ Item {
 
                     Accessible.role: Accessible.PageTab
                     Accessible.name: _row.modelData.label
-                    Accessible.description: _row.showDot ? "Changed from its defaults" : ""
+                    Accessible.description: _row.showDot ? "Changed from its defaults" : _version.visible ? _version.text : ""
                     Accessible.focusable: true
                     Accessible.selected: _row.active
                     Accessible.onPressAction: root._pick(_row.modelData.section)
@@ -174,11 +286,26 @@ Item {
                     }
 
                     ShellText {
+                        id: _version
+                        visible: _row.foot && text.length > 0
+                        anchors.left: _label.left
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
+                        anchors.top: _label.bottom
+                        text: ShellUpdate.pending ? "Update ready" : ShellUpdate.versionLabel
+                        elide: Text.ElideRight
+                        color: ShellUpdate.pending ? Theme.accentInk : Theme.menuTextDetail
+                        font.pixelSize: Settings.fontCaption
+                    }
+
+                    ShellText {
+                        id: _label
                         anchors.left: !root.compact ? _glyph.right : parent.left
                         anchors.leftMargin: !root.compact ? 8 : 18
                         anchors.right: _row.showDot ? _dot.left : parent.right
                         anchors.rightMargin: _row.showDot ? 5 : 6
                         anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: _version.visible ? -Math.round(_version.height / 2) : 0
                         text: _row.modelData.label
                         elide: Text.ElideRight
                         color: _row.active ? Theme.text

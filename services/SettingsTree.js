@@ -32,7 +32,7 @@ var tree = [
           description: "Displays, lock, Night Light, and default apps" },
         { glyph: "󰌌", label: "Keybinds", section: "keybinds",
           description: "Shortcuts and what each does" },
-        { glyph: "󰒓", label: "Overview", section: "updates",
+        { glyph: "󰋼", label: "Overview", section: "updates",
           description: "Updates, diagnostics, and recovery" }
     ]}
 ]

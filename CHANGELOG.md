@@ -47,8 +47,9 @@ settings file carries its own `__version` and migrates separately.
   pages show whole without scrolling. It stays one size from page to page. A narrow screen keeps one column.
 - A slider sits on its setting's own line, a row of choices is one joined control, and the icon in front of every setting
   is gone; widgets, shortcuts and system checks keep theirs.
-- Settings search is a labelled button, and typing a letter anywhere in Settings starts a search. It lists every setting
-  that matches instead of one for each page, in as many rows as the panel has room for.
+- Settings search is a field above the page list, and typing a letter anywhere in Settings starts a search. It lists every
+  setting that matches, with the page it is on, instead of one for each page.
+- Overview sits at the foot of the page list with the version under it, or Update ready.
 - The power list opens beside the page you are on instead of narrowing it.
 - Low battery and high temperature warnings are plain switches; the choice of Alert, Glow or Both shows only while the
   bar's line is Reactive.

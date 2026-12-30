@@ -646,7 +646,12 @@ Singleton {
         refreshTimer()
     }
     function _probeIfVisible(): void {
-        if (!MenuState.settingsActive || MenuState.settingsSection !== "updates") return
+        if (!MenuState.settingsActive) return
+        if (MenuState.settingsSection !== "updates") {
+            // the page list names the version under Overview: read once, the rest waits for the page itself
+            if (!root.versionReady && root.versionError.length === 0) root._refreshVersion()
+            return
+        }
         const age = Date.now() - root._lastProbeMs
         if (root._lastProbeMs > 0 && age >= 0 && age < 60000) return
         _probe()

@@ -338,6 +338,10 @@ AnchoredPopupState {
     }
 
     signal settingsSectionRequested()
+    // the query typed above the page list, and what that field and the results on the page ask of each other
+    property string settingsQuery: ""
+    signal settingsFieldRequested(string typed)
+    signal settingsResultsRequested(bool open)
     function setSettingsSection(s: string): void {
         // keep callers of the former diagnostics page on the combined overview
         const requested = s === "maintenance" ? "updates" : s

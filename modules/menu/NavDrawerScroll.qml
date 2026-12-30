@@ -57,6 +57,7 @@ Item {
 
             Item {
                 id: _title
+                visible: root.title.length > 0
                 x: 8
                 y: 12
                 width: Math.max(1, parent.width - 16)

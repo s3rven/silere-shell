@@ -8384,8 +8384,13 @@ ShellRoot {
                 "a wider gap in the settings list marks where a group starts")
             root._check(settingsNav._slotTop(1) === pages[1].y
                     && settingsNav._slotTop(0.5) === (pages[0].y + pages[1].y) / 2
-                    && settingsNav._slotTop(-1) === 0 && settingsNav._slotTop(99) === pages[pages.length - 1].y,
+                    && settingsNav._slotTop(-1) === 0 && settingsNav._slotTop(99) === settingsNav._footY
+                    && settingsNav._slotHeight(1) === settingsNav._rowH && settingsNav._slotHeight(99) === settingsNav._footH,
                 "the settings list's selection glides between rows and stops at both ends")
+            settingsNav.height = settingsNav.implicitHeight + 80
+            root._check(pages[pages.length - 1].section === "updates"
+                    && settingsNav._footY >= pages[pages.length - 1].y + settingsNav._groupGap + 80,
+                "Overview keeps to the foot of a taller settings list")
             settingsNav.destroy()
         }
         settingsNavComponent.destroy()
@@ -20295,6 +20300,30 @@ ShellRoot {
                         && row.x + row.width <= search.width + 0.5
                         && input.width > 100,
                     "settings results and their input remain readable in a narrow pane at the largest scale")
+                search.docked = true
+                ShellSettings.uiScale = 1
+                f.width = 700
+                MenuState.settingsQuery = "font"
+                const asked = []
+                const listen = typed => asked.push(typed)
+                MenuState.settingsFieldRequested.connect(listen)
+                const found = search.searching && search.results.length > 0 && !toggle.visible && !input.visible
+                search.typeAhead("b")
+                search.focusSearch()
+                MenuState.settingsResultsRequested(false)
+                f.input.wait(30)
+                const onResult = root._findTrayNode(search, item => item.activeFocus && item.title !== undefined)
+                MenuState.settingsQuery = ""
+                root._check(found && asked.join() === "b," && onResult && !search.searching && !search.expanded,
+                    "with its field above the page list, search lists the matches for it, hands typing back and takes Down")
+                MenuState.settingsQuery = "font"
+                MenuState.settingsResultsRequested(true)
+                root._check(MenuState.settingsQuery === "" && MenuState.settingsSection === "interface",
+                    "Enter in the field above the page list opens the first match and empties the field")
+                MenuState.settingsFieldRequested.disconnect(listen)
+                search.docked = false
+                ShellSettings.uiScale = 1.5
+                f.width = 232
                 search.visible = false
                 const page = settingsPageFactory.createObject(f.contentItem, {
                     width: 232, active: true, powerOpen: false
