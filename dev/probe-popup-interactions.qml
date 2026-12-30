@@ -34,6 +34,7 @@ Item {
     // the shell builds the calendar on its first open, after the open edge its focus handler waits for
     Component { id: lateCalendar; CalendarPopup { targetScreen: root.targetScreen; visible: false } }
     Component { id: sideBarFactory; SideBar { targetScreen: root.targetScreen; visible: false } }
+    QtObject { id: shortScreenCard; property var targetScreen: root.targetScreen; property rect cardBox }
     QtObject { id: traySource; property string id: "popup-probe-tray" }
     QtObject { id: anonymousTraySource; property string id: "" }
 
@@ -1390,6 +1391,17 @@ Item {
             "the OSD pill grows with the type")
         ShellSettings.uiScale = 1
         root._check(entry.pillW === base, "the OSD returns to its 1.0 frame")
+        // a tall panel on a short screen, starting a little under the pill, then under it
+        const cardWas = OverlayCoordinator.cardOwner
+        const placeUnder = air => {
+            const y = osd._edgeY + 8 + entry.pillH + air
+            shortScreenCard.cardBox = Qt.rect(0, y, osd.targetScreen.width, osd.targetScreen.height - y)
+            OverlayCoordinator.cardOwner = shortScreenCard
+            return osd._freePlace
+        }
+        root._check(placeUnder(6) === "top" && placeUnder(-6) === "bottom",
+            "the OSD keeps its place over a panel that leaves the pill itself room")
+        OverlayCoordinator.cardOwner = cardWas
         const unmutedLabel = entry.label
         const bar = root._find(entry, item => item.valueText !== undefined && item.tint !== undefined)
         for (const [name, shown] of [["", "Volume"], ["Speakers · ", "Speakers"]]) {

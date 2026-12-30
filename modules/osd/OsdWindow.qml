@@ -38,7 +38,7 @@ PanelWindow {
     readonly property bool _bottom: osd._place === "bottom"
     readonly property real _edgeY: Metrics.popupClearanceOn(osd.targetScreen, 2)
     readonly property int _sidePad: 16
-    readonly property int _pillRoom: Metrics.rowHeightFor(40) + 8
+    readonly property int _pillH: ShellSettings.osdMatchBar ? Math.max(28, Metrics.barHeight) : Metrics.rowHeightFor(40)
 
     // the middle of that widget down the screen, NaN with none
     readonly property real _along: {
@@ -48,14 +48,15 @@ PanelWindow {
         return bar?.alongOf && !OsdBarState.barConcealed ? bar.alongOf(key) : NaN
     }
     readonly property real _sideTop: Metrics.snap4(Math.max(8, Math.min((osd.targetScreen?.height ?? 0) - osd.implicitHeight,
-        osd._along - osd._pillRoom / 2 - 4)))
+        osd._along - osd._pillH / 2 - 8)))
     function _clear(place: string): bool {
         const screen = osd.targetScreen
         if (!screen) return true
-        const w = Math.round(300 * Metrics.typeGain), h = osd._pillRoom + 8
+        // the pill stands 8 in from its window's edge; with a little air around it, so it touches nothing either
+        const w = Math.round(300 * Metrics.typeGain), h = osd._pillH + 8
         const x = place !== "side" ? (screen.width - w) / 2
             : Metrics.barOnRight ? screen.width - osd._sideMargin - osd._sidePad - w : osd._sideMargin + osd._sidePad
-        const y = place === "side" ? osd._sideTop : place === "top" ? osd._edgeY : screen.height - osd._edgeY - h
+        const y = place === "side" ? osd._sideTop + 4 : place === "top" ? osd._edgeY + 4 : screen.height - osd._edgeY - 4 - h
         const meets = box => !!box && box.width > 0 && box.height > 0
             && box.x < x + w && box.x + box.width > x && box.y < y + h && box.y + box.height > y
         const notices = NotificationKeys.surface
@@ -137,7 +138,7 @@ PanelWindow {
                 // a level is a bar of water with its words in it; anything else is a line of text
                 readonly property var words: card.hasBar ? OsdBarState.levelWords(card.kind, card.label) : null
                 readonly property int glyphW: card.hasBar ? Metrics.glyphSlotWidth : Math.max(20, Metrics.iconCellFor(Settings.fontSize + 4))
-                readonly property int pillH: ShellSettings.osdMatchBar ? Math.max(28, Metrics.barHeight) : Metrics.rowHeightFor(40)
+                readonly property int pillH: osd._pillH
                 readonly property int _pad: 14
                 // the number's room is the same for every level, or the pill changed size as it was muted
                 readonly property int wantedW: Math.ceil(2 * card._pad + card.glyphW + 10 + _nameText.advanceWidth
