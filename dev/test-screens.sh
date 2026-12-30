@@ -133,7 +133,7 @@ EOF
 awk -v probe="$TMP/probe.qml" '
     { print }
     /^import Quickshell$/ && !io { print "import Quickshell.Io"; io = 1 }
-    /^    id: root$/ && !hooked { while ((getline line < probe) > 0) print line; hooked = 1 }
+    /^    \/\/@ if / && !hooked { while ((getline line < probe) > 0) print line; hooked = 1 }
 ' "$ROOT/shell.qml" >"$TMP/copy/shell.qml" </dev/null
 if [ "$(grep -c 'target: "screenprobe"\|^import Quickshell.Io$' "$TMP/copy/shell.qml")" -lt 2 ]; then
     echo "FAIL: the screen probe could not be hooked into shell.qml" >&2

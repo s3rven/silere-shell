@@ -1341,7 +1341,7 @@ test_shared_launcher() (
         'for arg do [ "$arg" = "${SILERE_STUB_REJECT-}" ] && exit 109; done' \
         'for arg do [ "$arg" = --version ] && echo probe >> "$SILERE_LAUNCH_CAPTURE.probes"; done' \
         ': > "$SILERE_LAUNCH_CAPTURE"' \
-        'printf "malloc=%s\nimages=%s\negl=%s\nlocale=%s\numask=%s\nwatch=%s\npipewire=%s\nshortcuts=%s\nlogrules=%s\n" "${MALLOC_CONF-}" "${QSG_TRANSIENT_IMAGES-}" "${__EGL_VENDOR_LIBRARY_FILENAMES-}" "${LC_ALL-<unset>}" "$(umask)" "${SILERE_WATCH_FILES-}" "${QS_PIPEWIRE_IMMEDIATE_RECONNECT-}" "${SILERE_GLOBAL_SHORTCUTS-}" "${QT_LOGGING_RULES-<unset>}" >> "$SILERE_LAUNCH_CAPTURE"' \
+        'printf "malloc=%s\nimages=%s\negl=%s\nlocale=%s\numask=%s\nwatch=%s\npipewire=%s\nshortcuts=%s\nlogrules=%s\ncompiled=%s\n" "${MALLOC_CONF-}" "${QSG_TRANSIENT_IMAGES-}" "${__EGL_VENDOR_LIBRARY_FILENAMES-}" "${LC_ALL-<unset>}" "$(umask)" "${SILERE_WATCH_FILES-}" "${QS_PIPEWIRE_IMMEDIATE_RECONNECT-}" "${SILERE_GLOBAL_SHORTCUTS-}" "${QT_LOGGING_RULES-<unset>}" "${QML_DISK_CACHE_PATH-<unset>}" >> "$SILERE_LAUNCH_CAPTURE"' \
         'for arg do printf "arg=%s\n" "$arg" >> "$SILERE_LAUNCH_CAPTURE"; done' \
         > "$stub_dir/qs"
     chmod +x "$stub_dir/qs"
@@ -1380,6 +1380,28 @@ test_shared_launcher() (
     touch -d '2001-01-01' "$stub_dir/qs"
     env PATH="$stub_dir:$PATH" SILERE_LAUNCH_CAPTURE="$capture" bash "$ROOT/scripts/silere" run --verbose
     assert_eq 2 "$(grep -c probe "$capture.probes")" "an upgraded qs is asked again"
+    # compiled code stays between starts, and is dropped after a crash: one damaged file would crash every start from then on
+    local compiled_home="$TMP/launcher-compiled-cache" compiled_dir="$TMP/launcher-compiled-cache/silere-shell/qml"
+    _launch_compiled() {
+        env -u QML_DISK_CACHE_PATH "$@" XDG_CACHE_HOME="$compiled_home" PATH="$stub_dir:$PATH" SILERE_LAUNCH_CAPTURE="$capture" \
+            bash "$ROOT/scripts/silere" run
+    }
+    _launch_compiled
+    grep -qFx "compiled=$compiled_dir" "$capture" || fail "shared launcher gave the compiled code no folder of its own"
+    : > "$compiled_dir/kept.qmlc"
+    _launch_compiled
+    [ -e "$compiled_dir/kept.qmlc" ] || fail "a plain start dropped the compiled code"
+    mkdir -p "$compiled_home/quickshell/crashes"
+    touch -d '+1 minute' "$compiled_home/quickshell/crashes"
+    _launch_compiled
+    [ ! -e "$compiled_dir/kept.qmlc" ] || fail "the start after a crash kept the compiled code"
+    touch -d '2001-01-01' "$compiled_home/quickshell/crashes"
+    : > "$compiled_dir/kept.qmlc"
+    printf '/elsewhere\n' > "$compiled_dir/from"
+    _launch_compiled
+    [ ! -e "$compiled_dir/kept.qmlc" ] || fail "compiled code from another folder was kept"
+    _launch_compiled QML_DISK_CACHE_PATH=/chosen
+    grep -qFx 'compiled=/chosen' "$capture" || fail "shared launcher replaced the user's own compiled code folder"
     # a quickshell without the hidden flag must still start (another binary: this stub only acts like one)
     env PATH="$stub_dir:$PATH" SILERE_LAUNCH_CAPTURE="$capture" SILERE_STUB_REJECT=--no-detailed-logs \
         XDG_CACHE_HOME="$TMP/launcher-reject-cache" bash "$ROOT/scripts/silere" run --verbose

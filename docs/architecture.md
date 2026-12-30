@@ -22,6 +22,12 @@ the click-away catchers on other monitors):
   the first second (notifications, audio, hooks, the OSD state...). Quickshell builds a singleton the first time
   anything reads it, so a service nobody reads costs nothing.
 
+Quickshell loads a config over `qs:` URLs, for which Qt keeps no compiled code. So with hot reload off, as `silere run`
+starts it, the `//@ if` lines in `shell.qml` leave Quickshell only a small loader, which opens the same file by its file
+URL; Qt then keeps the compiled code in `~/.cache/silere-shell/qml`. Import and load by relative path only: a file reached
+over a `qs:` or `root:` URL brings a second copy of every singleton it names, and ci-lint refuses it. The launcher drops
+the kept code after a crash.
+
 `dev/startup-set.py` prints what compiles before the bar shows, following type names from `shell.qml`, and
 ci-lint reports how much it grew since the last release. A type named directly in a file compiles with that file,
 opened or not, so load anything large or rare from a file when it is first wanted.

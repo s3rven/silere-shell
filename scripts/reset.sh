@@ -93,11 +93,11 @@ _has_history_to_clear() {
 }
 
 # the lock stays: another update run may hold it, and removing it would let two run at once. qs-flags is the
-# launcher's note about the Quickshell binary, rewritten at every start, so counting it made a reset never find
-# nothing to do; it follows the binary on its own
+# launcher's note about the Quickshell binary and qml the shell's compiled code, both written at every start, so counting
+# them made a reset never find nothing to do; they follow the binary and the files on their own
 _caches() {
     [ -d "$CACHE_DIR" ] || return 0
-    find "$CACHE_DIR" -mindepth 1 -maxdepth 1 ! -name update.lock ! -name qs-flags -printf '%f\n' 2>/dev/null | sort
+    find "$CACHE_DIR" -mindepth 1 -maxdepth 1 ! -name update.lock ! -name qs-flags ! -name qml -printf '%f\n' 2>/dev/null | sort
 }
 
 _is_checkout() {

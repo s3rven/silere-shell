@@ -15,6 +15,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+//@ if env("SILERE_WATCH_FILES") !== "0"
 import "modules/bar"
 import "modules/osd"
 import "modules/notifications" // qmllint disable unused-imports
@@ -27,14 +28,38 @@ import "modules/polkit" // qmllint disable unused-imports
 import "modules/common"
 import "services"
 import "config"
+//@ endif
 
 ShellRoot {
     id: root
 
     readonly property bool smokeTest: Quickshell.env("SILERE_SMOKE_TEST") === "1"
+    settings.watchFiles: !smokeTest && Quickshell.env("SILERE_WATCH_FILES") !== "0"
+
+    // Quickshell loads a config over qs: URLs, for which Qt never keeps compiled code, so every start compiled the whole
+    // shell again. With hot reload off, the `//@ if` lines leave Quickshell only this loader, which opens the same file
+    // by its file URL. They are plain comments there, and Qt compiles a file once per change. Everything has to come
+    // over the one kind of URL: a singleton reached over both exists twice
+    readonly property bool _entry: Quickshell.env("SILERE_WATCH_FILES") === "0"
+        && Qt.resolvedUrl("shell.qml").toString().startsWith("qs:")
+    function _compiledShell(): Component {
+        const shell = Qt.createComponent(Qt.resolvedUrl(".") + "/shell.qml", Component.PreferSynchronous, root)
+        if (shell.status === Component.Ready) return shell
+        // the wording is what scripts/update.sh rejects a candidate on
+        console.error("Failed to load configuration: " + shell.errorString())
+        // and Quickshell's own exit: a shell without a bar would pass for a running one, to the unit, the updater and
+        // the notice of a failed start
+        Qt.callLater(() => Qt.exit(255))
+        return null
+    }
+    LazyLoader {
+        active: root._entry
+        component: root._entry ? root._compiledShell() : null
+    }
+
+    //@ if env("SILERE_WATCH_FILES") !== "0"
     // check.sh's smoke shells share the live display; a mapped bar would reserve its exclusive zone on the user's screen
     readonly property bool unmappedBars: Quickshell.env("SILERE_UNMAPPED_BARS") === "1"
-    settings.watchFiles: !smokeTest && Quickshell.env("SILERE_WATCH_FILES") !== "0"
     readonly property ShellScreen activeOverlayScreen: smokeTest ? null : Monitors.overlayScreen
     // bar-anchored popups open with no trigger screen over IPC, and the overlay screen
     // is whichever one has focus — including one the user turned the bar off on
@@ -486,4 +511,5 @@ ShellRoot {
             }
         }
     }
+    //@ endif
 }

@@ -218,6 +218,7 @@ run_shell() {
     # player, a closing browser tab), and Qt one each time a text field closes: 183 of 187 lines in 95 minutes here,
     # none Silere can act on, so silere log showed nothing else. Rules of your own, even an empty value, win
     export QT_LOGGING_RULES="${QT_LOGGING_RULES-quickshell.dbus.properties.warning=false;qt.qpa.wayland.textinput.warning=false}"
+    own_compiled_cache
     # Hyprland crashes whichever client registers a taken global shortcut last, so only this shell claims
     # silere:menu and silere:tray; previews, smoke starts and probes run qs directly and claim nothing
     export SILERE_GLOBAL_SHORTCUTS=1
@@ -280,6 +281,22 @@ qs_takes_flag() { # $1 = binary, $2 = flag
             || rm -f -- "$cache.$$" 2>/dev/null
     fi
     [ "$answer" = 1 ]
+}
+
+# The compiled QML shell.qml's loader lets Qt keep, in a folder of Silere's own. Qt checks each file against its source but
+# trusts the disk, and code that came back damaged would crash every start: the first start after a crash compiles anew.
+# So does a start from another folder, as each Nix version is, or the last one's files would stay for good
+own_compiled_cache() {
+    local cache_home dir from=""
+    cache_home="$(_silere_xdg_home "${XDG_CACHE_HOME:-}" .cache 2>/dev/null)" || return 0
+    dir="$cache_home/silere-shell/qml"
+    [ "${QML_DISK_CACHE_PATH-$dir}" = "$dir" ] || return 0
+    { IFS= read -r from < "$dir/from"; } 2>/dev/null || true
+    if [ "$from" != "$ROOT" ] || [ "$cache_home/quickshell/crashes" -nt "$dir" ]; then
+        rm -rf -- "$dir"
+        (umask 077 && mkdir -p -- "$dir" && printf '%s\n' "$ROOT" > "$dir/from") 2>/dev/null || return 0
+    fi
+    export QML_DISK_CACHE_PATH="$dir"
 }
 
 # Silere is the notification daemon, so nothing else on the desktop can say it failed to start.

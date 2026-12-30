@@ -15,6 +15,9 @@ These are the 1.14.0 release measurements on reference machine A in
 | cold | ~110 MB | Freshly started, menu never opened. Only the bar has drawn. |
 | warm | ~128 MB | The same session after opening and closing the menu once. |
 
+Qt keeps Silere's compiled code between starts, which brings the bar up in about 0.29 s instead of 0.48 with about 5 MB
+less memory (medians of 7 rounds in a nested session). The first start after an update compiles as before.
+
 Popups and the menu's large pages compile the first time they are wanted, off the GUI thread, which starts the
 bar about 120 ms sooner with about 7 MB less memory. The menu itself compiles three seconds after startup, so its
 first open is as quick as later ones. The first open also loads code, font and driver caches that can stay warm,

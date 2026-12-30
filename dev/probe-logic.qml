@@ -8846,6 +8846,15 @@ ShellRoot {
         MenuState.reloadNow()
         root._check(reloadClosed && reloadReturned && reloadReturnedOnce,
             "reloading from a failed page closes the menu, then reopens it once on the same tab and page")
+        // the reload is given up when a changed file does not compile: Quickshell would drop the running shell first
+        MenuState.showTab(MenuState.settingsTab)
+        MenuState.reloadShell()
+        MenuState.reloadPending = false
+        MenuState._reloadTrial = Qt.createComponent("NoSuchShell.qml")
+        MenuState._reloadTried()
+        MenuState._returnAfterReload()
+        root._check(MenuState._reloadTrial === null && !MenuState.open,
+            "a reload whose files do not compile leaves the running shell as it is")
         MenuState.selectTab(reloadWas.tab)
         MenuState.setSettingsSection(reloadWas.section)
         if (reloadWas.open) MenuState.openUnanchored()

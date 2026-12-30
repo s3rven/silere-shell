@@ -1149,6 +1149,20 @@ else
   ok "lazy compile" "popups and large menu pages compile when first wanted"
 fi
 
+section "compiled code"
+# silere run loads the shell by its file URL, so that Qt keeps its compiled code between starts. A file reached over one of
+# Quickshell's own URLs compiles at every start again and brings a second copy of each singleton it names
+if ! grep -qE '^    //@ if env\("SILERE_WATCH_FILES"\) !== "0"$' shell.qml; then
+  fail "shell.qml lost the //@ if marks that leave Quickshell only its loader"
+elif ! grep -qF 'Qt.exit(255)' shell.qml; then
+  fail "shell.qml's loader must exit as Quickshell does when the shell does not compile: a shell without a bar passes for a running one"
+elif own_urls="$(grep -RnE '^import qs([. ]|$)|["'"'"'](root:|qs:@)' --include='*.qml' shell.qml modules services config)"; then
+  printf '%s\n' "$own_urls"
+  fail "import and load by relative path: qs and root: URLs miss the compiled code and double the singletons"
+else
+  ok "compiled code" "every file loads by relative path"
+fi
+
 section "start-up size"
 # shell.qml's type-name reach compiles before the bar shows (~600 ms of a start). Reported, not capped: a size is no
 # reason to drop an improvement; a large or rare surface still belongs in a file loaded when first wanted

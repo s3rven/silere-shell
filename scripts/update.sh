@@ -620,7 +620,7 @@ _candidate_tree_starts() {
         || { rm -rf -- "$sandbox"; return 1; }
     {
         XDG_CONFIG_HOME="$sandbox/config" XDG_CACHE_HOME="$sandbox/cache" \
-            XDG_STATE_HOME="$sandbox/state" SILERE_SMOKE_TEST=1 SILERE_SANDBOX=1 QML_DISABLE_DISK_CACHE=1 \
+            XDG_STATE_HOME="$sandbox/state" SILERE_SMOKE_TEST=1 SILERE_SANDBOX=1 SILERE_WATCH_FILES=0 QML_DISABLE_DISK_CACHE=1 \
             timeout --kill-after=5 5s env -u LC_ALL qs -p "$candidate_root/shell.qml" --no-color 9>&- || code=$?
     } >"$log" 2>&1
     if grep -qE 'Failed to load configuration|Type [^ ]+ unavailable|module ".*" is not installed' "$log"; then

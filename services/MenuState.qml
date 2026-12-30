@@ -487,7 +487,27 @@ AnchoredPopupState {
         if (!root.reloadPending) return
         root.reloadPending = false
         _reloadFallback.stop()
-        Qt.callLater(() => Quickshell.reload(false))
+        // Quickshell gives up the running shell once shell.qml's own loader is ready, before the rest has compiled. So the
+        // rest is tried first, off the GUI thread and by another spelling of its path: by the usual one the engine
+        // answers with the types it already holds
+        root._reloadTrial = Qt.createComponent(Qt.resolvedUrl("../shell.qml").toString().replace("file://", "file:///"),
+            Component.Asynchronous, root)
+        root._reloadTrial.statusChanged.connect(root._reloadTried)
+        root._reloadTried()
+    }
+    property Component _reloadTrial: null
+    function _reloadTried(): void {
+        const trial = root._reloadTrial
+        if (!trial || trial.status === Component.Loading) return
+        root._reloadTrial = null
+        if (trial.status === Component.Ready) {
+            Qt.callLater(() => Quickshell.reload(false))
+            return
+        }
+        console.warn("Failed to reload: " + trial.errorString())
+        _reloadReturn.tab = -1
+        SystemAlerts.send("Silere could not reload",
+            "One of its files has an error, so it keeps running as it was. silere log has the details.", "normal", "dialog-error")
     }
     Timer {
         id: _reloadFallback
