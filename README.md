@@ -21,6 +21,11 @@ bar, a menu with your quick settings, notifications, a calendar and the volume a
 It takes the place of Waybar and of a notification daemon such as mako or dunst. You keep your own launcher, lock
 screen and wallpaper tool.
 
+- Wi-Fi, Bluetooth, sound, brightness and power mode share one page of the menu.
+- You set it up in a Settings window, where each change shows as you make it. There is no config file to write.
+- It is light: [about 110 MB of memory](#what-to-expect) and less than 1% of one CPU core at idle on my laptop.
+- You can [try it in a window](#try-it) before you install it, and `silere uninstall` takes out what the installer added.
+
 ## Try it
 
 You can run Silere in a window, with its own settings, before it touches your desktop.
@@ -74,7 +79,55 @@ Updates are signed releases, installed when you say so, from **Settings › Over
 Each is started in a sandbox before it replaces your version, and `silere update --rollback`
 [goes back](docs/updates.md#restore-the-previous-version). With Nix or a package, update there instead.
 
+### Supported desktops
+
+| Desktop | What works |
+|---|---|
+| Hyprland, niri | Everything on this page |
+| Umbriel 1.1 or newer | The same, except Lock & sleep and holding popups back while you share your screen |
+| Sway 1.12 or newer, labwc, Mango and others with the standard workspace protocol | The bar, menus and notifications, without app icons on the workspaces, moving windows between them or Lock & sleep |
+| GNOME, X11 | Not supported |
+
+Outside Hyprland and niri the installer prints the startup line [for you to add](docs/install.md#requirements).
+
 ## Features
+
+### Switch networks, sound and light
+
+Home keeps Wi-Fi, Bluetooth, VPN, Night Light, Do Not Disturb, Keep Awake, power mode, the player and system readings
+on one page. Click a tile to switch it; its arrow opens the networks, devices or timers behind it. Volume and
+brightness are the two tall bars: drag one, and its water leans as the level moves. The volume bar's arrow has your
+outputs and app volumes, and a reading opens your busiest programs.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/film-home-still.webp"/>
+    <img src="assets/film-home.webp" alt="Three notifications arrive and Home opens. The volume is dragged up and down, then one notification is dragged away and the others close the gap" width="100%"/>
+  </picture>
+</p>
+
+A USB drive you plug in gets a card with Open and Eject. Some controls need
+[a tool of their own](docs/install.md#optional-tools), such as `ddcutil` for an external monitor.
+
+<p align="center">
+  <img src="assets/shot-home.webp" alt="Home with the Keep Awake timers open in place of the tiles" width="100%"/>
+</p>
+
+### Change how it looks
+
+Settings is a window with its pages listed down the side. Start typing to find a setting.
+
+<p align="center">
+  <img src="assets/shot-settings.webp" alt="The Settings window on its Theme page, with the page list and the search field on the left" width="100%"/>
+</p>
+
+Switch the bar and menus between four looks, or [save your own](docs/usage.md#looks). For the accent of the neutral
+dark theme, pick one of your wallpaper's colours, a built-in one, or mix your own; the greys lean a little toward it.
+Or let [Matugen](docs/companions.md#wallpaper-and-colours) colour Silere and your other apps from your wallpaper.
+
+<p align="center">
+  <img src="assets/shot-themes.webp" alt="One desktop on four wallpapers. In the top two the accent follows the picture, in the bottom two the whole theme does" width="100%"/>
+</p>
 
 ### Arrange the bar
 
@@ -87,40 +140,12 @@ another workspace to see its windows, or on a side bar's widget for its details.
   <img src="assets/shot-sidebar.webp" alt="The bar down the left edge with the playing track's card, and down the right edge with the calendar open" width="100%"/>
 </p>
 
-### Change how it looks
+### Keep up with notifications and the day
 
-Each change in Settings shows as you make it, and there is no config file to write. Start typing to find a setting.
-Switch the bar and menus between four looks, or [save your own](docs/usage.md#looks). Pick an accent for the neutral
-dark theme, or let [Matugen](docs/companions.md#wallpaper-and-colours) colour Silere and your other apps from your
-wallpaper.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/shot-settings.webp"/>
-    <img src="assets/film-settings.webp" alt="Typing position in Settings, then moving the bar to the bottom, the left and the right edge" width="100%"/>
-  </picture>
-</p>
-
-<p align="center">
-  <img src="assets/shot-themes.webp" alt="One desktop on four wallpapers, with the accent or the whole theme taken from each" width="100%"/>
-</p>
-
-### Switch networks, sound and light
-
-Home keeps volume, brightness, Wi-Fi, Bluetooth, VPN, Night Light, Keep Awake, power mode, the player and system
-readings on one page. Click a tile to switch it; its arrow opens the networks, devices or timers behind it. The volume
-bar's arrow has your outputs and app volumes, and a reading opens your busiest programs. A USB
-drive you plug in gets a card with Open and Eject. Some controls need
-[a tool of their own](docs/install.md#optional-tools), such as `ddcutil` for an external monitor.
-
-### Keep up with notifications
-
-Reply on the card where the app allows it, copy a login code, or middle-click to go to the app. Popups wait in a
-searchable history while you are in a call, sharing your screen or in a fullscreen window, and the bell by the clock
-changes colour when you missed one. Do Not Disturb can follow a schedule and
+Reply on the card where the app allows it, copy a login code, or middle-click to go to the app. Drag a card sideways
+to dismiss it. Popups wait in a searchable history while you are in a call, sharing your screen or in a fullscreen
+window, and the bell by the clock changes colour when you missed one. Do Not Disturb can follow a schedule and
 [let some apps through](docs/usage.md#quieting-notifications).
-
-### Check the day and the music
 
 The calendar shows your [khal events](docs/companions.md#calendar-events) and, once you turn it on, the weather.
 [Now Playing](docs/usage.md#now-playing) seeks, skips and sets the player's own volume.
@@ -132,8 +157,9 @@ The calendar shows your [khal events](docs/companions.md#calendar-events) and, o
 ### Capture the screen
 
 Take a screenshot, record with or without sound, pick a colour or copy text off the screen, with
-[these tools](docs/companions.md#screenshots-and-recording) installed. A red mark beside the clock shows a recording or
-a shared screen, and a microphone appears while an app listens.
+[these tools](docs/companions.md#screenshots-and-recording) installed. The buttons are at the bottom of Quick actions,
+on the left of the picture above. A red mark beside the clock shows a recording or a shared screen, and a microphone
+appears while an app listens.
 
 ## First steps
 
@@ -148,17 +174,6 @@ a shared screen, and a microphone appears while an app listens.
 
 On Hyprland the installer offers **Super+/** for the menu, and on niri it prints the line to add.
 [All clicks and keys](docs/usage.md#the-bar)
-
-## Supported desktops
-
-| Desktop | What works |
-|---|---|
-| Hyprland, niri | Everything on this page |
-| Umbriel 1.1 or newer | The same, except Lock & sleep and holding popups back while you share your screen |
-| Sway 1.12 or newer, labwc, Mango and others with the standard workspace protocol | The bar, menus and notifications, without app icons on the workspaces, moving windows between them or Lock & sleep |
-| GNOME, X11 | Not supported |
-
-Outside Hyprland and niri the installer prints the startup line [for you to add](docs/install.md#requirements).
 
 ## Questions
 
