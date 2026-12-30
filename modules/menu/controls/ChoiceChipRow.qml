@@ -33,12 +33,11 @@ MenuRow {
     readonly property int _controlH: Metrics.rowHeightFor(28)
     // floor matches ToggleRow: every single-line settings row shares one height,
     // and the two-line rows (slider with a track, toggle with a description) share 56
-    readonly property int _inlineH: 4 * Math.ceil(Math.max(44,
+    readonly property int _inlineH: 4 * Math.ceil(Math.max(Metrics.rowHeightFor(44),
         _labelRow.height + 12, _choiceGroup.height + 12) / 4)
     readonly property int _stackedH: 4 * Math.ceil(Math.max(56,
         6 + _labelRow.height + 4 + _choiceGroup.height + 6) / 4)
-    readonly property int _chipGap: 4
-    // detached chips size to the widest option so every chip in a row matches, instead of splitting a fixed track into equal cells
+    // every option is as wide as the widest one
     FontMetrics {
         id: _chipFm
         font.family: Settings.font
@@ -58,7 +57,7 @@ MenuRow {
         }
         return w
     }
-    // chips, gaps and the leftover share all step in 4px so every chip outline lands on whole device pixels at 1.25
+    // options and the leftover share step in 4px so every chip outline lands on whole device pixels at 1.25
     readonly property int naturalChipWidth: Math.max(44, Metrics.snap4Up(root._widestOptionW + 22))
     // rows of one card pass their widest natural width here, so their chip columns line up
     property int chipWidthFloor: 0
@@ -68,7 +67,7 @@ MenuRow {
     readonly property bool _headless: root.label.length === 0 && root.glyph.length === 0
     readonly property real _preferredControlW: root._headless
         ? Math.max(1, root.width - 28)
-        : root._chipW * root._optionCount + root._chipGap * (root._optionCount - 1)
+        : root._chipW * root._optionCount
     readonly property real _inlineLabelW:
         Math.max(0, root.width - 12 - root._preferredControlW - 14 - 10)
     readonly property bool _stacked: root.width > 0
@@ -153,28 +152,60 @@ MenuRow {
         width: Math.min(root._preferredControlW, Math.max(1, root.width - 28))
         readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
         transform: PixelSnap { item: _choiceGroup; dpr: _choiceGroup._dpr }
-        height: rows * root._controlH + (rows - 1) * root._chipGap
+        height: rows * root._controlH
 
         readonly property int columns: {
             const fit = Math.max(1, Math.min(root._optionCount,
-                Math.floor((width + root._chipGap) / (root._chipW + root._chipGap))))
+                Math.floor(width / root._chipW)))
             return Math.ceil(root._optionCount / Math.ceil(root._optionCount / fit))
         }
         readonly property int rows: Math.ceil(root._optionCount / columns)
 
-        readonly property int _gapTotal: root._chipGap * (columns - 1)
-        readonly property int contentW: Math.max(1,
-            Math.floor(width) - _gapTotal)
+        readonly property int contentW: Math.max(1, Math.floor(width))
         readonly property int cellW: Math.max(4,
             Metrics.snap4Down(contentW / columns))
         // how many leading cells take an extra 4px
         readonly property int cellRemainder: Math.max(0,
             Math.floor((contentW - cellW * columns) / 4))
 
+        // one well for the whole set: a box around every option read as so many separate buttons
+        Rectangle {
+            id: _well
+            anchors.fill: parent
+            radius: Theme.radiusField
+            antialiasing: true
+            color: Theme.menuControl
+            OutlineBorder {
+                radius: _well.radius
+                outlineWidth: 1
+                outlineColor: Theme.menuControlLine
+            }
+        }
+
+        Rectangle {
+            id: _selection
+            readonly property int _column: Math.round(root._selectionColumn)
+            x: root._selectionColumn * _choiceGroup.cellW
+                + 4 * Math.min(root._selectionColumn, _choiceGroup.cellRemainder)
+            y: root._selectionRow * root._controlH
+            width: _choiceGroup.cellW + (_column < _choiceGroup.cellRemainder ? 4 : 0)
+            height: root._controlH
+            radius: Theme.radiusField
+            antialiasing: true
+            visible: root._activeIndex >= 0
+            color: Theme.withAlpha(root.accentColor, ShellSettings.highContrast ? 0.26 : 0.16)
+
+            OutlineBorder {
+                radius: _selection.radius
+                outlineWidth: 1
+                outlineColor: Theme.controlLineActive(root.accentColor)
+                ColorFade on outlineColor {}
+            }
+        }
+
         Grid {
             anchors.fill: parent
             columns: _choiceGroup.columns
-            spacing: root._chipGap
 
             Repeater {
                 model: root.model
@@ -237,26 +268,10 @@ MenuRow {
                             factor: _tap.pressed ? Motion.pressScale
                                 : _hover.hovered ? Motion.hoverScale : 1.0
                         }
-                        // the gliding selection carries the selected look, so this only adds hover and press
-                        color: _option.active
-                            ? (_tap.pressed
-                                ? Theme.withAlpha(root.accentColor, 0.075)
-                                : _hover.hovered
-                                    ? Theme.withAlpha(root.accentColor, 0.035)
-                                    : "transparent")
-                            : Theme.buttonFill(root.accentColor,
-                                _hover.hovered, _tap.pressed)
+                        // the well and the gliding selection carry the resting look, so this only adds hover and press
+                        color: Theme.withAlpha(_option.active ? root.accentColor : Theme.text,
+                            _tap.pressed ? 0.09 : _hover.hovered ? 0.045 : 0)
                         ColorFade on color {}
-
-                        OutlineBorder {
-                            radius: _surface.radius
-                            outlineWidth: 1
-                            outlineColor: _option.active
-                                    ? "transparent"
-                                    : Theme.buttonLine(root.accentColor,
-                                        _hover.hovered, _tap.pressed)
-                            ColorFade on outlineColor {}
-                        }
                     }
 
                     Row {
@@ -298,27 +313,6 @@ MenuRow {
                     }
 
                 }
-            }
-        }
-
-        Rectangle {
-            id: _selection
-            readonly property int _column: Math.round(root._selectionColumn)
-            x: root._selectionColumn * (_choiceGroup.cellW + root._chipGap)
-                + 4 * Math.min(root._selectionColumn, _choiceGroup.cellRemainder)
-            y: root._selectionRow * (root._controlH + root._chipGap)
-            width: _choiceGroup.cellW + (_column < _choiceGroup.cellRemainder ? 4 : 0)
-            height: root._controlH
-            radius: Theme.radiusField
-            antialiasing: true
-            visible: root._activeIndex >= 0
-            color: Theme.withAlpha(root.accentColor, 0.055)
-
-            OutlineBorder {
-                radius: _selection.radius
-                outlineWidth: 1
-                outlineColor: Theme.controlLineActive(root.accentColor)
-                ColorFade on outlineColor {}
             }
         }
     }
