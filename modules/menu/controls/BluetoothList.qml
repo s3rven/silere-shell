@@ -14,9 +14,11 @@ Item {
     property real tallest: 7 * Metrics.choiceRowH
     // the card only reaches its direct children, so whoever places this list says whether its last row sits on the card's bottom corner
     property real lastRowRadius: 0
+    // as WifiList's: a list with a place of its own fills it, and what is not a device stands at its foot
+    property real floorHeight: 0
 
     width: parent ? parent.width : 0
-    implicitHeight: _col.implicitHeight
+    implicitHeight: Math.max(root.floorHeight, _col.implicitHeight + _foot.implicitHeight)
     HoverHandler { id: _over }
 
     readonly property ArmConfirm _confirm: ArmConfirm {}
@@ -71,7 +73,7 @@ Item {
         ShellText {
             visible: !Bluetooth.available || !Bluetooth.enabled || Bluetooth.devices.length === 0
             width: parent.width
-            height: Metrics.snap4Up(Math.max(Metrics.rowHeightFor(56), contentHeight + 16))
+            height: Metrics.snap4Up(Math.max(Metrics.rowHeightFor(56), contentHeight + 16, root.floorHeight - _foot.implicitHeight))
             leftPadding: Metrics.wellTrail
             rightPadding: Metrics.wellTrail
             wrapMode: Text.Wrap
@@ -184,7 +186,17 @@ Item {
             })[Bluetooth.errorKind]
                 ?? "Check it is on and nearby, or right-click it or press Delete twice to forget and pair again."
         }
+    }
 
+    WellRows {
+        id: _foot
+        y: root.implicitHeight - implicitHeight
+        Rectangle {
+            visible: root.floorHeight > 0
+            width: parent.width
+            height: 1
+            color: Theme.menuDivider
+        }
         InlineOptionRow {
             glyph: "󰌌"
             label: "Pair with a passkey"

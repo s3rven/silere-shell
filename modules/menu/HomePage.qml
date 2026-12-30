@@ -102,6 +102,8 @@ PageShell {
         case "cpu": return SysInfo.cpuReady ? Math.round(SysInfo.cpuPct * 100) + "%" : ""
         case "memory": return Math.round(SysInfo.memPct * 100) + "% · " + SysInfo.sizeText(SysInfo.memTotalKb - SysInfo.memAvailKb) + " used"
         case "disk": return Math.round(SysInfo.diskPct * 100) + "%"
+        case "awake": return Idle.keepAwakeUntilText
+        case "dnd": return _dndRow.active || _dndRow.status !== "" ? _dndRow.status : ""
         case "battery": return Battery.available ? Battery.label + " · " + _vitals.readings.batteryDetail() : ""
         }
         return ""
@@ -361,6 +363,7 @@ PageShell {
         heading: root._names[shown] ?? ""
         note: root._noteOf(shown)
         content: root._lists[shown] ?? null
+        opener: ({ wifi: _wifiRow, bt: _btRow, nightlight: _nightRow, dnd: _dndRow, awake: _awakeRow })[shown] ?? null
         onBack: root._closePicker()
     }
 
@@ -378,6 +381,8 @@ PageShell {
             Component.onCompleted: root._wifiList = this
             open: root._picker === "wifi"
             tallest: Infinity
+            floorHeight: _detail.room
+            AddressRow { live: root._picker === "wifi"; compact: true }
         }
     }
     Component {
@@ -387,7 +392,7 @@ PageShell {
             VpnList { open: root._picker === "vpn" }
         }
     }
-    Component { id: _btPicker; BluetoothList { open: root._picker === "bt"; tallest: Infinity } }
+    Component { id: _btPicker; BluetoothList { open: root._picker === "bt"; tallest: Infinity; floorHeight: _detail.room } }
     Component {
         id: _nightPicker
         NightLightOptions {
@@ -412,12 +417,23 @@ PageShell {
                 }
             }
             InlineOptionRow {
-                glyph: "󰔛"
-                label: "For 1 hour"
+                glyph: "󰂛"
+                label: "Until turned off"
                 accessiblePrefix: "Do Not Disturb"
+                selected: Notifications.dnd && Notifications.dndUntil <= 0
                 onTriggered: {
-                    Notifications.setDnd(true, Notifications.dndEndFor(Date.now(), 60))
+                    Notifications.setDnd(true, 0)
                     root._closePicker()
+                }
+            }
+            Repeater {
+                model: [60, 120]
+                TimedRow {
+                    accessiblePrefix: "Do Not Disturb"
+                    onTriggered: {
+                        Notifications.setDnd(true, Notifications.dndEndFor(Date.now(), minutes))
+                        root._closePicker()
+                    }
                 }
             }
             InlineOptionRow {
@@ -439,22 +455,41 @@ PageShell {
             }
         }
     }
+    // a length of time, and the hour it ends at
+    component TimedRow: InlineOptionRow {
+        required property int modelData
+        readonly property int minutes: modelData
+        glyph: "󰔛"
+        label: "For " + (minutes < 60 ? minutes + " minutes" : minutes === 60 ? "1 hour" : minutes / 60 + " hours")
+        // the minute it is set to end on, counted as Idle and Notifications count it
+        status: "Until " + DateTime.clockText(new Date((Math.floor(DateTime.currentDate.getTime() / 60000) + minutes + 1) * 60000))
+    }
     Component {
         id: _awakePicker
         WellRows {
+            InlineOptionRow {
+                glyph: "󰅶"
+                label: "Until turned off"
+                accessiblePrefix: "Keep Awake"
+                selected: Idle.keepAwake && Idle.keepAwakeUntil <= 0
+                onTriggered: {
+                    Idle.setKeepAwake(true, 0)
+                    root._closePicker()
+                }
+            }
             Repeater {
-                model: [1, 2]
-
-                InlineOptionRow {
-                    required property int modelData
-                    glyph: "󰔛"
-                    label: "For " + modelData + (modelData === 1 ? " hour" : " hours")
+                model: [30, 60, 120, 240]
+                TimedRow {
                     accessiblePrefix: "Keep Awake"
                     onTriggered: {
-                        Idle.keepAwakeFor(Date.now(), modelData * 60)
+                        Idle.keepAwakeFor(Date.now(), minutes)
                         root._closePicker()
                     }
                 }
+            }
+            HintText {
+                visible: AwakeApps.text.length > 0
+                text: AwakeApps.text
             }
         }
     }

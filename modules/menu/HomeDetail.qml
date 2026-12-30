@@ -15,6 +15,11 @@ SettingsCard {
     property string heading: ""
     property string note: ""
     property Component content: null
+    // the tile the list came from: one that switches keeps its switch, here, while it is out of sight
+    property ControlRow opener: null
+    readonly property bool _switches: root.opener !== null && root.opener.showSwitch
+    // the room under the head, for a list that sets its last rows on the card's foot
+    readonly property real room: _list.height
     signal back()
 
     enabled: root.which.length > 0
@@ -80,8 +85,8 @@ SettingsCard {
         }
         ShellText {
             id: _note
-            anchors.right: parent.right
-            anchors.rightMargin: Metrics.wellTrail
+            anchors.right: root._switches ? _switch.left : parent.right
+            anchors.rightMargin: root._switches ? 12 : Metrics.wellTrail
             anchors.verticalCenter: parent.verticalCenter
             opacity: root._ink
             width: Math.min(implicitWidth, parent.width * 0.5)
@@ -89,6 +94,33 @@ SettingsCard {
             elide: Text.ElideRight
             color: Theme.menuTextDetail
             font.pixelSize: Settings.fontAmpleDetail
+        }
+        ToggleSwitch {
+            id: _switch
+            visible: root._switches
+            enabled: root.enabled && root._switches && root.opener.available
+            anchors.right: parent.right
+            anchors.rightMargin: Metrics.wellTrail
+            anchors.verticalCenter: parent.verticalCenter
+            opacity: root._ink * (enabled || !root.enabled ? 1 : Theme.disabledOpacity)
+            checked: root._switches && root.opener.active
+            highlighted: _switchHover.hovered
+            pressed: _switchTap.pressed
+            function _flip(): void {
+                if (!_switch.enabled) return
+                _switch.armFlipAnimation()
+                root.opener.flip()
+            }
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: root.heading
+            Accessible.focusable: _switch.enabled
+            Accessible.checkable: true
+            Accessible.checked: _switch.checked
+            Accessible.onPressAction: _switch._flip()
+            Accessible.onToggleAction: _switch._flip()
+            KeyboardFocus { interactive: _switch.enabled; radius: Theme.radiusField; onActivated: _switch._flip() }
+            HoverHandler { id: _switchHover; margin: 10; enabled: _switch.enabled; cursorShape: Qt.PointingHandCursor }
+            TapHandler { id: _switchTap; margin: 10; enabled: _switch.enabled; onTapped: _switch._flip() }
         }
         Rectangle {
             anchors.bottom: parent.bottom

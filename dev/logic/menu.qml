@@ -645,6 +645,20 @@ LogicProbe {
                 && tiles.concat(readings).every(item => !item.visible && !item.enabled) && beside()
                 && root._findTrayNode(pane, item => item.label === "For 1 hour") !== null && spots() === placed,
             "a tile's list takes the place of the tiles and the readings, and leaves the bars where they are, in use")
+        const head = root._homeParts(pane, item => item.Accessible.role === Accessible.CheckBox && item.Accessible.name === "Do Not Disturb")[0]
+        const dndWas = ShellSettings.dnd, untilWas = ShellSettings.dndUntil
+        Notifications.setDnd(false, 0)
+        host.width = 720
+        host.input.wait(20)
+        host.input.mouseClick(head, head.width / 2, head.height / 2)
+        const forever = root._findTrayNode(pane, item => item.label === "Until turned off")
+        const switchedOn = Notifications.dnd && head.checked && forever.selected && home._picker === "dnd"
+        host.input.mouseClick(head, head.width / 2, head.height / 2)
+        root._check(switchedOn && !Notifications.dnd && !head.checked && !forever.selected,
+            "a list's head switches what its tile does, with the list still out")
+        host.width = hostWidth
+        ShellSettings.dndUntil = untilWas
+        ShellSettings.dnd = dndWas
         home._togglePicker("awake")
         let cardStayed = true
         for (let i = 0; pane.shown !== "awake" && i < 50; i++) {
@@ -654,6 +668,14 @@ LogicProbe {
         root._check(cardStayed && pane.shown === "awake" && awake.expanded && !dnd.expanded
                 && root._findTrayNode(pane, item => item.label === "For 2 hours") !== null && spots() === placed,
             "another list takes the place of the one that is out, with the card never leaving")
+        const timed = [30, 60, 120, 240].map(minutes => root._findTrayNode(pane, item => item.minutes === minutes))
+        root._check(timed.every(row => row && row.status.startsWith("Until ")), "every length of time says the hour it ends at")
+        home._togglePicker("wifi")
+        for (let i = 0; pane.shown !== "wifi" && i < 50; i++) host.input.wait(10)
+        host.input.wait(Motion.slow + 60)
+        const editor = root._findTrayNode(pane, item => item.label === "Network settings")
+        root._check(editor && Math.abs(editor.mapToItem(pane, 0, editor.height).y - pane.height) <= 4,
+            "what is not a network stands at the foot of the Wi-Fi list's card")
         const backed = home.dismissInline()
         host.input.wait(Motion.slow + 60)
         root._check(backed && home._picker === "" && pane.shown === "" && !pane.visible
@@ -693,6 +715,9 @@ LogicProbe {
     function _checkTileClicks(host, home): void {
         const tile = home._openerOf("awake")
         const arrow = root._homeParts(tile, item => item.Accessible.name === "Show Keep Awake options")[0]
+        const button = arrow.mapToItem(tile, 0, 0, arrow.width, arrow.height), margin = Metrics.wellPad
+        root._check(button.right === tile.width && button.width === Metrics.snap4(28 * Metrics.typeGain) + 2 * margin,
+            "a tile's arrow keeps the icon's distance from the edge, and takes clicks up to it")
         const was = Idle.keepAwake
         let opened = 0, switched = 0
         const onOpened = () => opened++, onSwitched = () => switched++
@@ -715,9 +740,6 @@ LogicProbe {
             "a tile's arrow stands on its middle line and reaches its edge")
         tile.expandToggled.disconnect(onOpened)
         tile.activated.disconnect(onSwitched)
-        const button = arrow.mapToItem(tile, 0, 0, arrow.width, arrow.height), margin = Metrics.wellPad
-        root._check(button.right === tile.width && button.width === Metrics.snap4(28 * Metrics.typeGain) + 2 * margin,
-            "a tile's arrow keeps the icon's distance from the edge, and takes clicks up to it")
         host.input.wait(20)
     }
 

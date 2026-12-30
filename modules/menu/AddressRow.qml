@@ -13,8 +13,8 @@ ControlRow {
     visible: wanted
     glyph: "󰩠"
     title: "IP address"
-    status: copied ? "Address copied" : Network.deviceName
-    valueText: Network.localAddress
+    status: root.compact ? "" : copied ? "Address copied" : Network.deviceName
+    valueText: root.compact && copied ? "Copied" : Network.localAddress
     passive: Network.localAddress.length === 0
     onLiveChanged: Network.requestLocalAddress(root, root.live)
     Component.onCompleted: Network.requestLocalAddress(root, root.live)

@@ -12,9 +12,12 @@ Item {
     property bool open: false
     property real tallest: 7 * Metrics.choiceRowH
     property real lastRowRadius: 0
+    // a list with a place of its own is as tall as that place: what is not a network stands at its foot
+    property real floorHeight: 0
+    default property alias footRows: _footRows.data
 
     width: parent ? parent.width : 0
-    implicitHeight: _col.implicitHeight
+    implicitHeight: Math.max(root.floorHeight, _col.implicitHeight + _foot.implicitHeight)
     HoverHandler { id: _over }
 
     property string _selected: ""
@@ -97,7 +100,7 @@ Item {
     property bool _searchLapsed: false
     Timer {
         interval: 10000
-        running: root._canScan() && Network.wifiNetworks.length === 0
+        running: root._canScan() && Network.wifiNetworks.length < 2
         onRunningChanged: if (running) root._searchLapsed = false
         onTriggered: root._searchLapsed = true
     }
@@ -141,7 +144,7 @@ Item {
         ShellText {
             visible: root._networks.length === 0
             width: parent.width
-            height: Metrics.snap4Up(Math.max(Metrics.rowHeightFor(56), contentHeight + 16))
+            height: Metrics.snap4Up(Math.max(Metrics.rowHeightFor(56), contentHeight + 16, root.floorHeight - _foot.implicitHeight))
             leftPadding: Metrics.wellTrail
             rightPadding: Metrics.wellTrail
             wrapMode: Text.Wrap
@@ -403,7 +406,31 @@ Item {
             onNamed: name => root._joinByName(name)
             onNamingChanged: if (naming) root._selected = ""
         }
+    }
 
+    // the network in use is the only one there is: said once, or the empty room under it reads as a list still loading
+    ShellText {
+        y: _col.height
+        width: root.width
+        height: Math.max(0, _foot.y - y)
+        visible: root._networks.length === 1 && root._networks[0].active && height >= Metrics.rowHeightFor(56)
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        text: root._searchLapsed ? "No other networks nearby" : "Looking for other networks…"
+        color: Theme.menuTextQuiet
+        font.pixelSize: Settings.fontAmpleDetail
+    }
+
+    WellRows {
+        id: _foot
+        y: root.implicitHeight - implicitHeight
+        Rectangle {
+            visible: root.floorHeight > 0
+            width: parent.width
+            height: 1
+            color: Theme.menuDivider
+        }
+        WellRows { id: _footRows }
         InlineOptionRow {
             glyph: "󰖟"
             label: "Network settings"
