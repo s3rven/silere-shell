@@ -82,7 +82,8 @@ SettingsCard {
                 id: _words
                 x: _cover.width + 16
                 y: root._long ? Math.round((_cover.height - height - (_seek.visible ? _seek.height + 4 : 0)) / 2) : 0
-                width: (root._long ? _buttons.x - 24 : root.width - 16) - _open.x - x
+                // from the buttons' width, not their place: under the title they stand by this one's
+                width: root.width - 16 - (root._long ? _buttons.width + 24 : 0) - _open.x - x
                 spacing: 1
                 ShellText {
                     width: parent.width

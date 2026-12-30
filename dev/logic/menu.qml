@@ -807,6 +807,11 @@ LogicProbe {
         player.width = 376
         root._check(play && fitsLong && inside() && player.implicitHeight >= wideHeight,
             "the player's buttons stand at the end of a wide card and under the title in a narrow one")
+        const words = root._findTrayNode(player, item => (item.Accessible.name || "").startsWith("Now Playing"))
+        const roomAt = width => { player.width = width; return words.width }
+        const wideRoom = roomAt(692)
+        root._check(roomAt(376) < wideRoom && roomAt(692) === wideRoom && wideRoom > 400,
+            "a player squeezed for a moment gets its title and seek line back at their full length")
         const motionWas = ShellSettings.reduceMotion
         ShellSettings.reduceMotion = true
         bars.playing = true
