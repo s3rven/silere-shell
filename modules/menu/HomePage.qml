@@ -25,7 +25,8 @@ PageShell {
         ? Metrics.snap4Down((root.width - root._bars * (Metrics.snap4(76 * Metrics.typeGain) + root.gap) - root.gap) / 2) : root.width
     readonly property int _mainW: root.wide ? 2 * root._tileW + root.gap : root.width
     readonly property int _sideX: root.wide ? root._mainW + root.gap : 0
-    readonly property int _barW: Metrics.snap4Down((root.width - root._sideX - (root._bars - 1) * root.gap) / root._bars)
+    // the page has no width yet while it is being built
+    readonly property int _barW: Math.max(0, Metrics.snap4Down((root.width - root._sideX - (root._bars - 1) * root.gap) / root._bars))
     readonly property int _stripH: Metrics.snap4(76 * Metrics.typeGain)
 
     // the list that is out: a tile's, a level's or a reading's, or none
@@ -316,7 +317,7 @@ PageShell {
         id: _lightSide
         visible: _light.wanted
         x: root._sideX + root._barW + root.gap
-        width: root.width - x
+        width: Math.max(0, root.width - x)
         HomeBrightness {
             id: _light
             expanded: root._picker === "brightness"
