@@ -19,17 +19,18 @@ bar, a menu with your quick settings, notifications, a calendar and the volume a
 </p>
 
 It takes the place of Waybar and of a notification daemon such as mako or dunst. You keep your own launcher, lock
-screen and wallpaper tool.
+screen and wallpaper tool, and [Companions](docs/companions.md) shows how to connect them.
 
 - Wi-Fi, Bluetooth, sound, brightness and power mode share one page of the menu.
 - You set it up in a Settings window, where each change shows as you make it. There is no config file to write.
-- It is light: [about 110 MB of memory](#what-to-expect) and less than 1% of one CPU core at idle on my laptop.
-- You can [try it in a window](#try-it) before you install it, and `silere uninstall` takes out what the installer added.
+- On my laptop it takes [about 110 MB of memory](docs/performance.md), 130 once the menu has been open, and less than 1%
+  of one CPU core at idle.
+- You can [try it in a window](#try-it) before you install it, and undo the install with one command.
 
 ## Try it
 
-You can run Silere in a window, with its own settings, before it touches your desktop.
-You need Hyprland or niri, and Quickshell 0.3.2 or newer built against at least Qt 6.10. On Arch Linux:
+The preview runs in a window with its own settings and leaves your desktop as it is. You need Hyprland or niri
+([other desktops](#supported-desktops)), and Quickshell 0.3.2 or newer built against at least Qt 6.10. On Arch Linux:
 
 ```bash
 sudo pacman -S --needed quickshell git curl ttf-jetbrains-mono-nerd
@@ -40,13 +41,13 @@ bash silere-shell/scripts/silere try
 [Other distributions](docs/install.md#requirements) need a different first line, and with Nix
 `nix run github:s3rven/silere-shell -- try` is enough.
 
-Click the lit dot at the left end of the bar, or press **Alt+M**, to open the menu. Close the window and the preview is
-gone. **Sound, network, Bluetooth, screen brightness and power mode are your real ones, so those controls change your
-computer.** [More about the preview](docs/install.md#try-it-without-installing)
+Click the lit dot at the left end of the bar, or press **Alt+M**, to open the menu. **Sound, network, Bluetooth, screen
+brightness and power mode are your real ones, so those controls change your computer.** Close the window and the preview
+is gone. [More about it](docs/install.md#try-it-without-installing)
 
 ## Install
 
-Run this as your normal user, inside Hyprland or niri:
+With the packages from the first line above, run this as your normal user, inside Hyprland or niri:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/s3rven/silere-shell/main/scripts/install.sh | bash
@@ -56,8 +57,11 @@ From the clone above, `bash silere-shell/scripts/install.sh` does the same, and 
 it would touch.
 
 The installer asks first and backs up each file it edits. It adds Silere to your compositor's startup, offers to stop
-Waybar, mako, dunst or swaync, and names the lines that start them at login.
-[`silere uninstall`](docs/install.md#removing-it) takes out what it added and keeps your settings.
+Waybar, mako, dunst or swaync, and names the lines that start them at login. Then see [First steps](#first-steps).
+
+Updates are signed releases, installed when you say so, from **Settings › Overview** or with `silere update --apply`;
+`silere update --rollback` [goes back](docs/updates.md#restore-the-previous-version).
+[`silere uninstall`](docs/install.md#removing-it) takes out what the installer added and keeps your settings.
 
 | If you have | Read |
 |---|---|
@@ -67,19 +71,7 @@ Waybar, mako, dunst or swaync, and names the lines that start them at login.
 | NixOS or Home Manager | [The flake](docs/install.md#with-nix) |
 | Fedora | [Build the RPM](docs/install.md#as-a-fedora-package) |
 
-## What to expect
-
-Silere has no launcher, dock, lock screen, wallpaper picker or clipboard history, and [Decisions](docs/decisions.md)
-says why. [Companions](docs/companions.md) shows how to connect your own.
-
-On my laptop, 1.14.0 uses about 110 MB of memory (PSS) after it starts, about 130 MB once the menu has been open, and
-less than 1% of one CPU core at idle. [How I measure it](docs/performance.md)
-
-Updates are signed releases, installed when you say so, from **Settings › Overview** or with `silere update --apply`.
-Each is started in a sandbox before it replaces your version, and `silere update --rollback`
-[goes back](docs/updates.md#restore-the-previous-version). With Nix or a package, update there instead.
-
-### Supported desktops
+## Supported desktops
 
 | Desktop | What works |
 |---|---|
@@ -94,10 +86,10 @@ Outside Hyprland and niri the installer prints the startup line [for you to add]
 
 ### Switch networks, sound and light
 
-Home keeps Wi-Fi, Bluetooth, VPN, Night Light, Do Not Disturb, Keep Awake, power mode, the player and system readings
-on one page. Click a tile to switch it; its arrow opens the networks, devices or timers behind it. Volume and
-brightness are the two tall bars: drag one, and its water leans as the level moves. The volume bar's arrow has your
-outputs and app volumes, and a reading opens your busiest programs.
+Home has a tile each for Wi-Fi, Bluetooth, VPN, Night Light, Do Not Disturb, Keep Awake and power mode. Click one to
+switch it; its arrow opens the networks, devices or timers behind it. Volume and brightness are two tall bars, filled
+with water that leans as you drag. The volume bar's arrow has your outputs and each app's volume, and a system reading
+opens your busiest programs.
 
 <p align="center">
   <picture>
@@ -131,10 +123,9 @@ accent you pick or mix, and its greys lean a little toward it. With
 
 ### Arrange the bar
 
-Put it on any edge of the screen, floating or full width, or let it hide until you point at the edge. Workspaces, the
-playing track, system readings, the tray, network, volume, brightness, battery and clock are there from the start.
-**Settings › Widgets** adds the window title, Bluetooth, the keyboard layout and package updates. Rest the pointer on
-another workspace to see its windows, or on a side bar's widget for its details.
+Put it on any edge of the screen, floating or full width, or let it hide until you point at the edge. **Settings ›
+Widgets** sets what it shows and in which order; the window title, Bluetooth, the keyboard layout and package updates
+start off. Rest the pointer on another workspace to see its windows, or on a side bar's widget for its details.
 
 <p align="center">
   <img src="assets/shot-sidebar.webp" alt="The bar down the left edge with the playing track's card, and down the right edge with the calendar open" width="100%"/>
@@ -142,10 +133,9 @@ another workspace to see its windows, or on a side bar's widget for its details.
 
 ### Keep up with notifications and the day
 
-Reply on the card where the app allows it, copy a login code, or middle-click to go to the app. Drag a card sideways
-to dismiss it. Popups wait in a searchable history while you are in a call, sharing your screen or in a fullscreen
-window, and the bell by the clock changes colour when you missed one. Do Not Disturb can follow a schedule and
-[let some apps through](docs/usage.md#quieting-notifications).
+Reply on the card where the app allows it, copy a login code, or drag the card sideways to dismiss it. During a call, a
+shared screen or a fullscreen window popups wait in a searchable history, and the bell by the clock changes colour when
+you missed one. Do Not Disturb can follow a schedule and [let some apps through](docs/usage.md#quieting-notifications).
 
 The calendar shows your [khal events](docs/companions.md#calendar-events) and, once you turn it on, the weather.
 [Now Playing](docs/usage.md#now-playing) seeks, skips and sets the player's own volume.
@@ -157,16 +147,15 @@ The calendar shows your [khal events](docs/companions.md#calendar-events) and, o
 ### Capture the screen
 
 Take a screenshot, record with or without sound, pick a colour or copy text off the screen, with
-[these tools](docs/companions.md#screenshots-and-recording) installed. The buttons are at the bottom of Quick actions,
-on the left of the picture above. A red mark beside the clock shows a recording or a shared screen, and a microphone
-appears while an app listens.
+[these tools](docs/companions.md#screenshots-and-recording) installed. The buttons are at the bottom of Quick actions.
+A red mark beside the clock shows a recording or a shared screen, and a microphone appears while an app listens.
 
 ## First steps
 
 | To open | On the bar | In a terminal or on a key |
 |---|---|---|
 | The menu | Click the active workspace | `silere menu` |
-| Quick actions | Right-click the active workspace | `silere quick` |
+| Quick actions | Right-click any workspace | `silere quick` |
 | The calendar | Click the clock | `silere calendar` |
 | Notification history | Right-click the clock | `silere menu notifications` |
 | Now Playing | Right-click the media widget | `silere menu playing` |
@@ -202,7 +191,7 @@ report from `silere doctor --json`.
 ## Contributing
 
 Fixes, ideas and docs are welcome, and the [contributing guide](CONTRIBUTING.md) walks you through a first change.
-I use Silere daily on Hyprland, so reports from niri, multi-monitor setups and NVIDIA systems are especially helpful.
+I use Silere daily on Hyprland, so reports from niri, several monitors or an NVIDIA card help most.
 
 ### On AI assistance
 
