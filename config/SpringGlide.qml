@@ -20,7 +20,7 @@ QtObject {
     readonly property bool _moving: root.gate && !ShellSettings.reduceMotion && !Idle.isIdle && !Motion.unseen
 
     function _snap(): void {
-        _tick.running = false
+        if (_tick) _tick.running = false
         root._velocity = 0
         root.value = root.target
     }

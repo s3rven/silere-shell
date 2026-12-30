@@ -13,12 +13,13 @@ QtObject {
     property real precision: 0.1
     property bool gate: true
     property real _velocity: 0
-    readonly property bool running: _tick.running
+    // null while the glide is taken down with its item
+    readonly property bool running: _tick !== null && _tick.running
     readonly property bool _motionAllowed: root.gate && root.duration > 0
         && Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)
 
     function _snap(): void {
-        _tick.running = false
+        if (_tick) _tick.running = false
         root._velocity = 0
         root.value = root.target
     }
