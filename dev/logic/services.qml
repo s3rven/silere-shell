@@ -1562,6 +1562,11 @@ LogicProbe {
                 && place(Qt.rect(4, 40, 916, 420), small) === "400 120 true"
                 && place(Qt.rect(4, 150, 916, 500), small) === "0 120 true",
             "with under 120 px left on either side the stack has no room, and critical cards get the side with more")
+        // three cards of 80, 100 and 90 with 12 between, the newest first and last; a fourth waits unloaded
+        const down = { tops: [294, 204, 92, 0], height: 294 }, up = { tops: [0, 0, 92, 204], height: 294 }
+        const fit = (layout, atBottom) => [300, 294, 293, 192, 191, 60].map(room => StackLayout.wholeCards(layout, room, atBottom)).join(" ")
+        root._check(fit(down, false) === "294 294 192 192 80 60" && fit(up, true) === "294 294 202 90 90 60",
+            "beside an open card the stack ends on a whole card, and only a card taller than the room is cut")
     }
 
     // a card says who and when before what, a capped list ends on a whole row, and Update stands out beside Check

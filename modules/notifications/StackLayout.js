@@ -38,6 +38,18 @@ function besideCard(card, column, screenHeight, atBottom) {
     return { shift: before > after ? 0 : Math.max(0, column.room - leastRoom), room: leastRoom, tight: true }
 }
 
+// the most of the stack that fits in the room without cutting a card; one taller than all of it is cut
+var slotGap = 12
+function wholeCards(layout, room, fromEnd) {
+    if (layout.height <= room) return layout.height
+    let best = 0
+    for (const top of layout.tops) {
+        const height = fromEnd ? layout.height - top : top < layout.height ? top - slotGap : 0
+        if (height <= room) best = Math.max(best, height)
+    }
+    return best > 0 ? best : room
+}
+
 // a leaving card keeps its slot until its exit ends: unloading it then destroys the card before it can ask
 // to be dismissed, so the notification stayed in the stack and came back once the stack shrank.
 // A card with a reply open keeps it too: a newer notification would otherwise destroy the draft

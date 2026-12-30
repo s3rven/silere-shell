@@ -81,6 +81,8 @@ PanelWindow {
     readonly property bool _tight: _beside.tight
     // with nothing critical in it a stack with no room folds away where it stands
     readonly property var _place: _tight && _pinnedOlder === 0 ? { shift: 0, room: _availableContentH } : _beside
+    // a strip above Settings holds a card or two and no button of the stack's own
+    readonly property bool _chipRoom: !win._tight && win._place.room >= 240
     readonly property bool _holdsCard: {
         void win._slotsRevision
         for (let i = 0; i < stack.count; i++) if (stack.itemAt(i)?.shouldLoad) return true
@@ -574,7 +576,7 @@ PanelWindow {
             id: _clearChip
             y: outerCol._topOf(_clearChip)
             // held while a stack leaves; a lone card dismissed from a key never had it, and it pushed that card down
-            readonly property bool shown: !win._tight && (Notifications.activeCount > 1
+            readonly property bool shown: win._chipRoom && (Notifications.activeCount > 1
                 || (win._dismissing && win._pendingDismissItems.length > 1))
 
             width:   parent.width
@@ -619,10 +621,17 @@ PanelWindow {
             width: parent.width
             // not height: each card gates its own motion on visibility, and the height is their sum
             visible: stack.count > 0
-            height: Math.min(cardCol.implicitHeight, Math.max(48,
-                win._place.room - _clearChip.height - _moreChip.height
-                - outerCol.spacing * ((_clearChip.visible ? 1 : 0)
-                    + (_moreChip.visible ? 1 : 0))))
+            readonly property real _room: Math.max(48, win._place.room - _clearChip.height - _moreChip.height
+                - outerCol.spacing * ((_clearChip.visible ? 1 : 0) + (_moreChip.visible ? 1 : 0)))
+            height: Math.min(cardCol.implicitHeight, _roomGlide.value)
+            // cut short by an open card it ends on a whole one; the rest wait, and still scroll
+            SmoothGlide {
+                id: _roomGlide
+                target: win._place.room < win._availableContentH && !win._showAll
+                    ? StackLayout.wholeCards(win._slotLayout, _cardViewport._room, win._barBottom) : _cardViewport._room
+                gate: win.presented
+                duration: Motion.medium
+            }
 
             ShellFlickable {
                 id: _cardScroll
@@ -716,7 +725,7 @@ PanelWindow {
                             }
                             property real timeoutStartedAt: 0
                             // a multiple of 4, or every card below the first lands half an output pixel off the grid at 1.25
-                            readonly property real _gap: index !== win._lastVisualIndex && !(_folding && win._newestFirst) ? 12 : 0
+                            readonly property real _gap: index !== win._lastVisualIndex && !(_folding && win._newestFirst) ? StackLayout.slotGap : 0
                             // newest first, a folding card sits under the new last card, which drops its gap at once: the
                             // folding card takes that gap above itself and folds it away with its own height. Only as much
                             // as the card above has grown in, or a card arriving above it opened a gap from nothing
@@ -724,7 +733,7 @@ PanelWindow {
                                 if (!_folding || !win._newestFirst || !cardItem) return 0
                                 void win._slotsRevision
                                 const above = stack.itemAt(index + 1)
-                                return 12 * cardItem.collapseRatio
+                                return StackLayout.slotGap * cardItem.collapseRatio
                                     * (above && above.cardItem ? above.cardItem.collapseRatio : 0)
                             }
 
@@ -847,7 +856,7 @@ PanelWindow {
             property int _label: 1
             on_ExtraChanged: if (_extra > 0) _label = _extra
             Component.onCompleted: if (_extra > 0) _label = _extra
-            shown:          _extra > 0 && !win._tight
+            shown:          _extra > 0 && win._chipRoom
             alignLeft:      win._left
             alignCenter:    win._center
             glyph:          "󰂚"
