@@ -1186,6 +1186,16 @@ else
   printf '%s\n' "$service_layers"
 fi
 
+section "compiled shaders"
+if ! command -v python3 >/dev/null 2>&1; then
+  structural_skip "shaders" "python3 missing"
+elif shader_state="$(python3 dev/check-shaders.py)"; then
+  ok "shaders" "$shader_state"
+else
+  fail "compiled shaders are out of step:"
+  printf '%s\n' "$shader_state"
+fi
+
 section "private members"
 if ! command -v python3 >/dev/null 2>&1; then
   structural_skip "private reads" "python3 missing"

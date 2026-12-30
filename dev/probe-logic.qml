@@ -5769,26 +5769,19 @@ ShellRoot {
         root._check(!wave.flowAllowed(false, false), "a fully clipped slider wave never starts its timer")
         wave.reveal = 1
         wave.flowing = false
-        for (const phase of [0, 0.27, 0.91]) {
-            wave.phase = phase
-            const values = wave._path.match(/-?\d+(?:\.\d+)?/g).map(Number)
-            let matchesSine = true
-            // every cubic endpoint lands on the tapered sine, including the final partial wavelength; this catches drift in the recurrence
-            const ramp = Math.min(wave._waveLength / 2, wave._len / 2)
-            const env = d => { const t = Math.max(0, Math.min(1, d / ramp)); return t * t * (3 - 2 * t) }
-            for (let i = 6; i < values.length; i += 6) {
-                const x = values[i], y = values[i + 1], d = x - wave.thickness / 2
-                const expected = wave.height / 2 + wave._amp * env(d) * env(wave._len - d) * Math.sin(
-                    d * 2 * Math.PI / wave._waveLength - phase * 2 * Math.PI)
-                matchesSine = matchesSine && Math.abs(y - expected) < 0.002
-            }
-            root._check(matchesSine, "slider wave endpoints keep their sine shape at phase " + phase)
-            root._check(Math.abs(values[1] - wave.height / 2) < 0.002
-                    && Math.abs(values[values.length - 1] - wave.height / 2) < 0.002,
-                "a slider wave starts and ends on the track's centre line at phase " + phase)
-        }
+        const line = root._shaderOf(wave)
+        const shiftWas = line.shift
+        wave.phase = 0.27
+        root._check(Math.abs(line.shift - shiftWas - 0.27 * 2 * Math.PI) < 1e-6
+                && Math.abs(line.turn * wave._waveLength - 2 * Math.PI) < 1e-6
+                && line.span.x === wave.thickness / 2 && line.span.y === wave._len
+                && line.span.x + line.span.y + wave.thickness / 2 <= wave._waveEnd + 1e-6,
+            "a slider wave hands its shader a line that ends at the level and moves by its phase")
+        wave._step()
+        root._check(line.shift > 0.27 * 2 * Math.PI && line.span.y === wave._len,
+            "a flow step moves the wave and leaves its line alone")
         wave.value = 0.04
-        root._check(wave._path.indexOf(" H ") > 0, "a short slider level keeps its simple straight path")
+        root._check(wave._drawn && line.amplitude === 0, "a short slider level keeps its simple straight path")
         wave.destroy()
         const glide = smoothGlideFactory.createObject(root, { target: 360, duration: 240 })
         root._check(glide.value === 360 && !glide.running,
@@ -8326,59 +8319,55 @@ ShellRoot {
         underline.destroy()
     }
 
+    // the shader item inside a component, by what every one of them has
+    function _shaderOf(item): var {
+        if (item.fragmentShader !== undefined) return item
+        for (const child of item.children) {
+            const found = root._shaderOf(child)
+            if (found) return found
+        }
+        return null
+    }
+
     function _checksVisualizerAndRim(): void {
         const loader = mediaVisualizerFactory.createObject(barFixtureHost, { width: 200, height: 20 })
-        root._check(!loader.active && !loader.item, "the visualizer leaves the canvas unloaded without playback")
+        root._check(!loader.active && !loader.item, "the visualizer stays unloaded without playback")
         // load from outside the widgets folder, as the centre and underline do, without starting Cava
         loader.active = true
         const visualizer = loader.item
-        root._check(visualizer !== null, "the visualizer finds its canvas from another folder")
+        root._check(visualizer !== null, "the visualizer finds its shaders' item from another folder")
         if (!visualizer) { loader.destroy(); return }
         const band = visualizer.textBand(40, 12, 28)
-        visualizer._fillH = 40
-        loader.textTop = 12
         root._check(band && band.top === 0.3 && band.bottom === 0.7 && visualizer.textBand(40, -1, -1) === null
                 && visualizer.textBand(40, 30, 20) === null && visualizer.textBand(40, 0, 40).top === 0.05
-                && visualizer.textBand(40, 0, 40).bottom === 0.97 && visualizer._fillH === -1,
-            "the media wave goes quiet across the title's own band, kept inside the gradient, and repaints when it moves")
+                && visualizer.textBand(40, 0, 40).bottom === 0.97,
+            "the media wave goes quiet across the title's own band, kept inside the gradient")
+        loader.textTop = 6
+        loader.textBottom = 14
+        root._check(Math.abs(visualizer.knees.width - 0.3) < 1e-6 && Math.abs(visualizer.knees.height - 0.7) < 1e-6,
+            "the band moves with the title")
         loader.textTop = -1
-        const edgeGradients = []
-        const edgeContext = {
-            createLinearGradient: function(x0, y0, x1, y1) {
-                const gradient = { start: x0, end: x1, addColorStop: function() {} }
-                edgeGradients.push(gradient)
-                return gradient
-            },
-            fillRect: function() {}
-        }
-        visualizer._fadeEdges(edgeContext)
-        visualizer._fadeEdges(edgeContext)
-        root._check(edgeGradients.length === 2,
-            "the audio visualizer reuses unchanged edge-fade gradients")
-        visualizer.edgeFadeMax = 30
-        visualizer._fadeEdges(edgeContext)
-        root._check(edgeGradients.length === 4 && edgeGradients[2].end === 30
-                && edgeGradients[3].start === 170,
-            "changing the audio fade width invalidates both cached gradients")
-        loader.width = 200.25
-        visualizer._fadeEdges(edgeContext)
-        root._check(edgeGradients.length === 6 && edgeGradients[5].end === 200.25,
-            "a fractional visualizer resize cannot reuse gradients from the old bounds")
-        root._check(edgeContext.globalCompositeOperation === "source-over",
-            "audio edge fading restores the normal compositing mode")
-        loader.width = 200
+        root._check(visualizer.fade === 22 && visualizer.corner < 0 && visualizer.run.x === 0 && visualizer.run.y === 200,
+            "a spectrum behind a title spans its item and fades at both ends")
+        const levelsWas = Media.barHeights, stoppedWas = visualizer.bars
+        Media.barHeights = Array.from({ length: 20 }, (_, i) => i / 20)
+        root._check(visualizer.bars === stoppedWas, "a spectrum on its way out keeps its last frame")
+        visualizer._registered = true
+        visualizer._registeredLowPower = visualizer.lowPower
+        loader.item.presentationActive = true
+        root._check(visualizer.bars === 20 && Math.abs(visualizer.levelsA.m22 - 0.25) < 1e-6
+                && Math.abs(visualizer.levelsB.m11 - 0.8) < 1e-6 && visualizer.levelsB.m21 === 0
+                && Math.abs(visualizer.loud - 0.475) < 1e-6 && visualizer.mesh.resolution.width === 162,
+            "every level reaches the shader in its place, sixteen to a matrix")
+        visualizer._registered = false
+        loader.item.presentationActive = false
+        Media.barHeights = levelsWas
         visualizer.followRim = true
         visualizer.rimRadius = 16
-        visualizer.rimInset = 3
-        visualizer._fadeEdges(edgeContext)
-        root._check(edgeGradients.length === 8 && edgeGradients[6].start === 3 && edgeGradients[6].end === 15
-                && edgeGradients[7].start === 185 && edgeGradients[7].end === 197,
-            "a rim spectrum fades over its corner arcs, measured from the surface edge, not the canvas")
-        root._check(visualizer._taper(10, 10, 190) === 0 && visualizer._taper(190, 10, 190) === 0
-                && visualizer._taper(100, 10, 190) === 1,
-            "the rim spectrum rests on the edge where the straight run meets each arc")
+        root._check(visualizer.corner === 16 && visualizer.run.x === 16 && visualizer.run.y === 184 && visualizer.fade === 12,
+            "a rim spectrum runs straight between its corner arcs and fades over them")
         visualizer.rimRadius = 400
-        root._check(visualizer._rimR() === 97, "a rim radius never exceeds half the surface")
+        root._check(visualizer.corner === 100, "a rim radius never exceeds half the surface")
         loader.destroy()
 
         const glowComponent = Qt.createComponent("modules/bar/GlowLine.qml")
@@ -12877,6 +12866,22 @@ ShellRoot {
             mediaPage.viewportHeight = 2000
             const tallSide = mediaPage._coverSide
             mediaPage.viewportHeight = 0
+            const light = root._shaderOf(mediaPage)
+            const pictureA = light?.pictureA, pictureB = light?.pictureB
+            root._check(light && !light.lit && light.box.x === 16 && light.box.z === pageCover.width
+                    && light.box.y === pageCover.y && light.reach.z > 0 && light.reach.x === light.box.x,
+                "a cover's light sits under the cover, ends inside its item, and is not drawn without a picture")
+            if (light) {
+                pictureA.z = 0; pictureB.z = 1
+                pictureA.opacity = 1; pictureB.opacity = 0.25
+                root._check(light.over === 0.25 && light.under === 1 && light.lit && light.next !== light.last,
+                    "the light fades from one cover to the next as the covers do")
+                const contrastWas = ShellSettings.highContrast
+                ShellSettings.highContrast = true
+                root._check(!light.lit, "high contrast leaves the cover's light out")
+                ShellSettings.highContrast = contrastWas
+                pictureA.opacity = 0; pictureB.opacity = 0
+            }
             root._check(besideCover > 0 && shortSide < 332 && shortSide >= 96 && followed
                     && besideCover + shortSide <= 420 && tallSide === 332 && mediaPage._coverSide === 332,
                 "on a short screen the now playing cover gives up height so the controls stay in view: "
@@ -13208,18 +13213,17 @@ ShellRoot {
             ? waveComponent.createObject(root, { width: 120, height: 10, value: 0.06 }) : null
         const longWave = waveComponent.status === Component.Ready
             ? waveComponent.createObject(root, { width: 120, height: 10, value: 0.9 }) : null
-        root._check(shortWave !== null && shortWave._path.length > 0 && shortWave._amp === 0
-                && longWave !== null && longWave._amp > 0 && longWave._path.indexOf(" C ") > 0
-                && longWave._endX <= 120 * 0.9,
+        root._check(shortWave !== null && shortWave._drawn && shortWave._amp === 0
+                && longWave !== null && longWave._drawn && longWave._amp > 0
+                && longWave.thickness + longWave._len <= 120 * 0.9,
             "a wave level stays flat while shorter than a wavelength and never runs past its level")
         if (shortWave && longWave) {
             const reduceWas = ShellSettings.reduceMotion
             ShellSettings.reduceMotion = false
             shortWave.flowing = true
             longWave.flowing = true
-            root._check(!shortWave._flowing && shortWave._path.includes(" H ")
-                    && longWave._flowing,
-                "flat short waves use a line and do not wake a flow timer")
+            root._check(!shortWave._flowing && longWave._flowing,
+                "flat short waves do not wake a flow timer")
             longWave.flowMs = 0
             root._check(!longWave._flowing,
                 "a zero wave period stops flow instead of dividing by zero")
@@ -13233,10 +13237,11 @@ ShellRoot {
             ShellSettings.reduceMotion = true
             root._check(!longWave._flowing, "reduced motion stops a running wave")
             longWave.amplitude = 0
-            root._check(longWave._path.includes(" H ") && !longWave._path.includes(" C "),
-                "a paused flat wave uses one straight segment")
+            root._check(longWave._drawn && root._shaderOf(longWave).amplitude === 0,
+                "a paused flat wave is a straight line")
             longWave.wavelength = 0
-            root._check(isFinite(longWave._amp) && !longWave._path.includes("NaN"),
+            const flat = root._shaderOf(longWave)
+            root._check(isFinite(longWave._amp) && isFinite(flat.turn) && isFinite(flat.span.z),
                 "a zero wavelength keeps the wave geometry finite")
             ShellSettings.reduceMotion = reduceWas
         }
@@ -13246,20 +13251,19 @@ ShellRoot {
         const dotWave = waveComponent.status === Component.Ready
             ? waveComponent.createObject(root, { width: 60, height: 8, thickness: 3, value: 0.01 }) : null
         if (dotWave) {
-            const dotStart = dotWave._path
+            const dotStart = dotWave._drawn && root._shaderOf(dotWave).span.x === 1.5
             dotWave.endInset = 11
-            const underHandle = dotWave._path
+            const underHandle = dotWave._drawn
             dotWave.endInset = 0
             dotWave.value = 0
-            root._check(dotStart.startsWith("M 1.5 ") && dotWave._len === 0 && underHandle === "" && dotWave._path === "",
+            root._check(dotStart && dotWave._len === 0 && !underHandle && !dotWave._drawn,
                 "a level too short for a line draws its dot at the bar's start, but not under a handle or at zero")
             dotWave.destroy()
         }
         const swellWave = waveComponent.status === Component.Ready
             ? waveComponent.createObject(root, { width: 160, height: 12, value: 0.9, amplitude: 2.5 }) : null
         if (swellWave) {
-            const peak = () => Math.max(...swellWave._path.match(/-?\d+(?:\.\d+)?/g).map(Number)
-                .filter((v, i) => i % 2 === 1).map(y => Math.abs(y - swellWave.height / 2)))
+            const peak = () => root._shaderOf(swellWave).amplitude
             const rest = swellWave.swellFactor()
             let level = 1
             swellWave.swellSource = () => level

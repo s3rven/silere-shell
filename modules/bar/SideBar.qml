@@ -157,8 +157,7 @@ PanelWindow {
             readonly property real freeTop: _top.y + _top.height + _zones.pad
             readonly property real freeBottom: _end.y - _zones.pad
             readonly property bool behindWidgets: _middle.height > 0
-            // snapped to an 8px grid: the canvas reallocates its texture at every size it takes
-            readonly property int length: 8 * Math.round(Math.max(0, Math.min(560, (freeBottom - freeTop) * 0.68)) / 8)
+            readonly property int length: Math.round(Math.max(0, Math.min(560, (freeBottom - freeTop) * 0.68)))
             readonly property real lift: ShellSettings.barBorderVisible ? 1 / Math.max(1, bar.devicePixelRatio) : 0
             width: parent.width
             height: _vizSlot.length

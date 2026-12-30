@@ -123,17 +123,15 @@ Item {
         placement: "media"
         requested: root.visible && root.barActive && root.show
         lowPower: root.compact
-        // the title's band as the canvas sees it, a gap lower than the widget, so the wave goes quiet behind the letters
+        // the title's band as the spectrum sees it, a gap lower than the widget, so the wave goes quiet behind the letters
         textTop: _content.y + textClip.y - Metrics.barWidgetReach
         textBottom: textTop + textClip.height
         anchors.top: parent.top
         anchors.topMargin: Metrics.barWidgetReach
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Metrics.barWidgetReach + Metrics.visualizerLiftFor(QsWindow.window ? QsWindow.window.devicePixelRatio : 1)
-        anchors.horizontalCenter: parent.horizontalCenter
-        // snapped to an 8px grid: the Canvas backing this width drops and reallocates its texture on
-        // every resize, and parent.width tracks root.implicitWidth's own glide every frame
-        width: 8 * Math.round(parent.width / 8)
+        anchors.left: parent.left
+        anchors.right: parent.right
     }
 
     Row {

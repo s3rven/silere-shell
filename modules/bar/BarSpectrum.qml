@@ -25,12 +25,6 @@ Item {
         placement: "underline"
         lowPower: root.width < 520
         rimRadius: root.rimRadius
-        rimInset: Math.max(0, (width - root.width) / 2)
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        // snapped up to an 8px grid: the Canvas backing this width drops and reallocates its
-        // texture on every resize, and surfaceWidth animates through a MotionBehavior
-        width: 8 * Math.ceil(parent.width / 8)
+        anchors.fill: parent
     }
 }

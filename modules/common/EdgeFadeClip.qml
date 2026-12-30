@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import "../../config"
 
@@ -21,32 +20,12 @@ Item {
     readonly property real _layerScale: Math.max(2, Math.ceil(QsWindow.window ? QsWindow.window.devicePixelRatio : 1))
 
     clip: true
-    layer.enabled: root.active
+    // Qt's software renderer runs no shaders, so there it stays a plain clip
+    layer.enabled: root.active && GraphicsInfo.api !== GraphicsInfo.Software
+    layer.smooth: true
     layer.textureSize: Qt.size(Math.ceil(root.width * root._layerScale), Math.ceil(root.height * root._layerScale))
-    layer.effect: MultiEffect {
-        maskEnabled: true
-        maskSource: _mask
-        // a smooth step over the mask's alpha, so the gradient reads as a ramp, not a cut-out
-        maskThresholdMin: 0.5
-        maskSpreadAtMin: 1
-    }
-
-    // never drawn (hidden, read as a layer), so its gradient is no fill
-    Item {
-        id: _mask
-        anchors.fill: parent
-        visible: false
-        layer.enabled: root.active
-
-        Rectangle {
-            anchors.fill: parent
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: root._cutStart > 0 ? "transparent" : "white" }
-                GradientStop { position: root._cutStart / Math.max(1, root.width); color: "white" }
-                GradientStop { position: 1 - root._cutEnd / Math.max(1, root.width); color: "white" }
-                GradientStop { position: 1; color: root._cutEnd > 0 ? "transparent" : "white" }
-            }
-        }
+    layer.effect: ShaderEffect {
+        readonly property size cut: Qt.size(root._cutStart / Math.max(1, root.width), root._cutEnd / Math.max(1, root.width))
+        fragmentShader: Qt.resolvedUrl("shaders/fade.frag.qsb")
     }
 }

@@ -4,7 +4,7 @@ import QtQuick
 import "../../../config"
 import "../../../services"
 
-// compile the canvas only when a playing track has somewhere to draw
+// load the spectrum only when a playing track has somewhere to draw
 Loader {
     id: root
 
@@ -17,12 +17,13 @@ Loader {
     readonly property bool followRim: placement === "underline"
     readonly property int fadeDuration: followRim ? Motion.slow : Motion.fast
     property real rimRadius: 0
-    property real rimInset: 0
     property real peakOpacity: 1
 
     readonly property bool wanted: ShellSettings.mediaVisualizerPosition === placement && requested
         && Media.cavaReady && !ShellSettings.reduceMotion && !Idle.isQuiet && !Motion.unseen
         && Media.shown && Media.playing && Monitors.isActive(screen)
+        // Qt's software renderer runs no shaders, so there Cava would listen for nothing
+        && GraphicsInfo.api !== GraphicsInfo.Software
     // stop painting immediately, but retain the last frame until the fade finishes
     active: wanted || opacity > 0.001
     opacity: wanted && Media.cavaHasFrame ? peakOpacity : 0
@@ -37,7 +38,6 @@ Loader {
         if (root.followRim) {
             item.followRim = true
             item.rimRadius = Qt.binding(() => root.rimRadius)
-            item.rimInset = Qt.binding(() => root.rimInset)
         } else {
             item.textTop = Qt.binding(() => root.textTop)
             item.textBottom = Qt.binding(() => root.textBottom)

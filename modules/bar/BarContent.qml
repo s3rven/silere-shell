@@ -268,11 +268,7 @@ Item {
     readonly property bool _isOverlayBar: root.screen && root.screen.name === Monitors.overlayBarName
     readonly property bool _osdBarShowing: ShellSettings.osdEnabled && ShellSettings.osdBarIntegrated
         && root._isOverlayBar && OsdBarState.showing && !OsdBarState.barConcealed && !Idle.isIdle
-    // snapped to an 8px grid: the Canvas backing this width drops and reallocates its texture on every resize,
-    // and titleAvailableWidth moves every frame during the bar's layout animations
-    readonly property int _centerVizWidth: 8 * Math.round(Math.max(48, Math.min(560,
-        titleAvailableWidth * 0.68
-    )) / 8)
+    readonly property int _centerVizWidth: Math.round(Math.max(48, Math.min(560, titleAvailableWidth * 0.68)))
     // shares the widgets' axis when the slot is filled; centres in the free span when it is not
     readonly property real _centerVizAnchor: root.centerHasWidgets
         ? root.centerAxis : (titleFreeLeft + titleFreeRight) / 2

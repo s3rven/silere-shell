@@ -146,6 +146,10 @@ of one core for the shell and for Cava, the median of five 20-second runs:
 | Center position, Wave, Balanced | 6.4 | 1.2 |
 | Edge position, Wave, Balanced | 11.3 | 1.1 |
 
+These were taken before the visualizer moved into a shader (`modules/common/shaders`). Three runs of old against new in
+turns gave the shell 3.7 instead of 11.9 percent at the Edge, 3.3 instead of 5.9 in the Center and 3.3 instead of 4.7
+beside the media widget.
+
 The underline position traces a curve across the whole bar each frame, so it costs about twice
 the others. A larger display or a higher scale raises every row, the center and underline
 positions most, since they span more of the bar. Eco is the lightest preset that still moves.
