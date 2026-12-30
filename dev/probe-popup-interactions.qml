@@ -635,7 +635,16 @@ Item {
 
         // an unmapped window hands out no focus, so where the keys are is said here
         const cells = root._findAll(card, item => item.dayNum !== undefined)
-        const stops = () => { input.wait(20); return cells.filter(item => item.activeFocusOnTab).map(item => item.index).join() }
+        // a busy compositor can take the grab away and close the card meanwhile, and a closed one has no stops
+        const stops = () => {
+            let found = ""
+            for (let i = 0; i < 10 && found === ""; i++) {
+                CalendarState.open = true
+                input.wait(20)
+                found = cells.filter(item => item.activeFocusOnTab).map(item => item.index).join()
+            }
+            return found
+        }
         const atToday = stops()
         card._keyCell = card._todayCell - 7
         const weekUp = stops()
