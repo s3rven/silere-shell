@@ -240,6 +240,9 @@ Item {
             && Math.sign(velocity) === Math.sign(dx)
     }
 
+    // what the cards beside it feel of a swipe: they lean after it, and spring back once letting go would send it away
+    readonly property real pull: card._swiping && !card.swipeDismisses(card._swipeDx, 0, card.width) ? cardRect.x * 0.16 : 0
+
     function _beginSwipe(x: real): void {
         if (!card._canInteract) return
         card._flung = false

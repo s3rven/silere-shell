@@ -1329,7 +1329,14 @@ LogicProbe {
         swipeCard.dismissRequested.connect((id, note, expired) => { if (!expired) swipeDismissals++ })
         swipeCard._beginSwipe(0)
         swipeCard._moveSwipe(60)
+        const leaning = swipeCard.pull
+        swipeCard._moveSwipe(120)
+        const past = swipeCard.pull
+        swipeCard._moveSwipe(60)
+        const back = swipeCard.pull
         swipeCard._endSwipe(false)
+        root._check(leaning > 4 && past === 0 && back === leaning && swipeCard.pull === 0,
+            "a swiped card pulls the ones beside it until letting go would dismiss it")
         root._check(swipeCard.enabled && !swipeCard._swiping && swipeDismissals === 0,
             "a cancelled swipe returns the notification to the stack")
         swipeCard._beginSwipe(0)

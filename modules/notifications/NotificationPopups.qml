@@ -268,9 +268,10 @@ PanelWindow {
         Region { item: outerCol; intersection: Intersection.Intersect }
     }
     property var _blurShapes: []
+    property real _stir: 0
     // an item region only follows its own geometry: this one, of no width, re-places the cards when the stack scrolls,
-    // shifts or resizes
-    Item { id: _stackMoves; x: _cardScroll.contentItem.y; y: outerCol.y; height: _cardViewport.y + outerCol.height + _cardScroll.contentItem.height }
+    // shifts or resizes, or a card leans
+    Item { id: _stackMoves; x: _cardScroll.contentItem.y + win._stir; y: outerCol.y; height: _cardViewport.y + outerCol.height + _cardScroll.contentItem.height }
     Region { id: _movesClip; item: _stackMoves }
     // only a stack that scrolls cuts its cards
     Item { id: _wholeWindow; anchors.fill: parent }
@@ -727,6 +728,20 @@ PanelWindow {
                                     * (above && above.cardItem ? above.cardItem.collapseRatio : 0)
                             }
 
+                            readonly property real pull: cardItem ? cardItem.pull : 0
+                            SpringGlide {
+                                id: _lean
+                                spring: Motion.springRecoil.spring
+                                damping: Motion.springRecoil.damping
+                                precision: 0.2
+                                target: {
+                                    void win._slotsRevision
+                                    if (_slot.index < 0 || ShellSettings.reduceMotion) return 0
+                                    return (stack.itemAt(_slot.index - 1)?.pull ?? 0) + (stack.itemAt(_slot.index + 1)?.pull ?? 0)
+                                }
+                                onValueChanged: win._stir = value
+                            }
+
                             property real _heldAbove: 0
                             property real _heldBelow: 0
                             function holdGap(h: real, aboveCard: bool): void {
@@ -774,8 +789,8 @@ PanelWindow {
                                 id: _cardLoader
                                 anchors.top: parent.top
                                 anchors.topMargin: _slot._heldAbove + _slot._foldGap
-                                anchors.left: parent.left
-                                anchors.right: parent.right
+                                x: Metrics.devicePx(_lean.value, win.devicePixelRatio)
+                                width: parent.width
                                 height: _slot.cardItem ? _slot.cardItem.implicitHeight : 0
                                 active: _slot.shouldLoad && _slot.timeoutStartedAt > 0
 
