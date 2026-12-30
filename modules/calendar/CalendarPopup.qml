@@ -33,7 +33,7 @@ FittedPopupWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             text: _fslot.label
             color: Theme.menuTextDetail
-            font.pixelSize: Settings.fontCaption
+            font.pixelSize: Settings.fontSize
         }
         ShellText {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -50,20 +50,20 @@ FittedPopupWindow {
                 visible: !_fslot._stacked
                 text: _fslot.glyph
                 color: Theme.withAlpha(Theme.text, 0.86)
-                font.pixelSize: Settings.fontSize + 1
+                font.pixelSize: Settings.fontSize + 2
             }
             ShellText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: _fslot.temp
                 color: Theme.text
-                font.pixelSize: Settings.fontSize
+                font.pixelSize: Settings.fontSize + 1
             }
             ShellText {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: _fslot._stacked
                 text: _fslot.low
                 color: Theme.menuTextDetail
-                font.pixelSize: Settings.fontCaption
+                font.pixelSize: Settings.fontSize
             }
         }
     }
@@ -75,7 +75,7 @@ FittedPopupWindow {
         anchorX: CalendarState.effectiveAnchorX
         anchorWidth: CalendarState.effectiveAnchorWidth
 
-        readonly property int  _preferredCell: Metrics.rowHeightFor(32) + 4
+        readonly property int  _preferredCell: Metrics.rowHeightFor(40)
         // leave room for both card insets on portrait outputs and at large interface sizes
         readonly property int  cell: Math.max(4, Math.min(_preferredCell,
             Metrics.snap4Down((winW - 2 * (_minX + pad) - weekCol) / 7)))
@@ -83,17 +83,17 @@ FittedPopupWindow {
         readonly property real _gridRoom: heightLimit - pad * 2 - _gridWrap.y
             - (_events.visible ? _col.spacing + _events.height : 0)
             - (_weather.visible ? _col.spacing + _weather.height : 0)
-        readonly property int  rowH:     Math.max(Metrics.snap4Up(Settings.fontSize * 1.5),
+        readonly property int  rowH:     Math.max(Metrics.snap4Up((Settings.fontSize + 2) * 1.5),
             Math.min(_preferredCell, Metrics.snap4Down(_gridRoom / _rowCount)))
-        readonly property int  pad:      14
-        // a multiple of 4: each day square sits 2 px into its cell, so 22 left every one half an output pixel off at 1.25.
-        // It widens with the header's type: at a fixed 24 the numbers grew to 3 px from the rule above 115%
+        readonly property int  pad:      16
+        // a multiple of 4: each day square sits 2 px into its cell, and off that grid every one lands half an output pixel
+        // out at 1.25. It widens with the header's type, which grew to 3 px from the rule above 115%
         readonly property int  weekCol:  ShellSettings.calendarWeekNumbers
-            ? Metrics.snap4Up(Math.max(24, Math.ceil(_weekHeadMetrics.advanceWidth) + 12)) : 0
+            ? Metrics.snap4Up(Math.max(28, Math.ceil(_weekHeadMetrics.advanceWidth) + 12)) : 0
         TextMetrics {
             id: _weekHeadMetrics
             font.family: Settings.font
-            font.pixelSize: Settings.fontMicro
+            font.pixelSize: Settings.fontLabel
             font.weight: Font.Medium
             text: "WK"
         }
@@ -390,7 +390,7 @@ FittedPopupWindow {
                 // the fill and the ring hang into the margin, so the bell and not they line up with the grid
                 x: -8
                 width: parent.width + 16
-                height: Metrics.rowHeightFor(32)
+                height: Metrics.rowHeightFor(36)
 
                 Accessible.role: Accessible.Button
                 Accessible.name: held.count + (held.count === 1 ? " missed notification" : " missed notifications")
@@ -413,7 +413,7 @@ FittedPopupWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "󱅫"
                     color: Theme.accentInk
-                    font.pixelSize: Settings.fontSize + 2
+                    font.pixelSize: Settings.fontSize + 4
                 }
                 ShellText {
                     id: _missedCount
@@ -422,7 +422,7 @@ FittedPopupWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: _missedRow.held.count + " missed"
                     color: Theme.text
-                    font.pixelSize: Settings.fontSize
+                    font.pixelSize: Settings.fontSize + 2
                 }
                 ShellText {
                     anchors.left: _missedCount.right
@@ -433,7 +433,7 @@ FittedPopupWindow {
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
                     color: Theme.menuTextDetail
-                    font.pixelSize: Settings.fontCaption
+                    font.pixelSize: Settings.fontSize
                 }
                 ShellText {
                     id: _missedMore
@@ -442,7 +442,7 @@ FittedPopupWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "󰅂"
                     color: _missedH.hovered ? Theme.text : Theme.menuTextDetail
-                    font.pixelSize: Settings.fontSize
+                    font.pixelSize: Settings.fontSize + 2
                 }
             }
 
@@ -495,7 +495,7 @@ FittedPopupWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             text: card._todayD < 0 ? "" : card._todayD
                             color: Theme.accentInk
-                            font.pixelSize: Settings.fontSize + 15; font.weight: Font.DemiBold
+                            font.pixelSize: Settings.fontSize + 20; font.weight: Font.DemiBold
                         }
                         Column {
                             width: Math.max(0, Math.min(Math.max(_todayDayLabel.implicitWidth, _todayCaptionLabel.implicitWidth),
@@ -508,7 +508,7 @@ FittedPopupWindow {
                                 elide: Text.ElideRight
                                 text: card.todayWeekday
                                 color: _todayH.hovered ? Theme.text : Theme.withAlpha(Theme.text, 0.9)
-                                font.pixelSize: Settings.fontSize + 1; font.weight: Font.DemiBold
+                                font.pixelSize: Settings.fontSize + 6; font.weight: Font.DemiBold
                                 ColorFade on color {}
                             }
                             ShellText {
@@ -517,7 +517,7 @@ FittedPopupWindow {
                                 elide: Text.ElideRight
                                 text: card.todayCaption
                                 color: Theme.menuTextDetail
-                                font.pixelSize: Settings.fontCaption
+                                font.pixelSize: Settings.fontSize
                             }
                         }
                     }
@@ -541,7 +541,7 @@ FittedPopupWindow {
                 IconButton {
                     id: _prevButton
                     enabled: CalendarState.open
-                    buttonSize: Metrics.rowHeightFor(28)
+                    buttonSize: Metrics.rowHeightFor(32)
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     glyph: "󰅁"
@@ -559,7 +559,7 @@ FittedPopupWindow {
                     anchors.horizontalCenterOffset: Math.max(0, Math.min(Math.round(card.weekCol / 2),
                         Math.floor((_room - width) / 2)))
                     width: Math.min(_room, _monthRow.width + 20)
-                    height: Metrics.rowHeightFor(28)
+                    height: Metrics.rowHeightFor(32)
 
                     Accessible.role: Accessible.Button
                     Accessible.name: "Return to current month"
@@ -594,7 +594,7 @@ FittedPopupWindow {
                             elide: Text.ElideRight
                             text: card.monthName
                             color: _mH.hovered ? Theme.text : Theme.withAlpha(Theme.text, 0.9)
-                            font.pixelSize: Settings.fontSize + 1; font.weight: Font.DemiBold
+                            font.pixelSize: Settings.fontSize + 2; font.weight: Font.DemiBold
                             ColorFade on color {}
                         }
                         ShellText {
@@ -604,7 +604,7 @@ FittedPopupWindow {
                             elide: Text.ElideRight
                             text: Qt.formatDateTime(new Date(card.dispYear, card.dispMonth, 1), "yyyy")
                             color: Theme.menuTextDetail
-                            font.pixelSize: Settings.fontSize + 1
+                            font.pixelSize: Settings.fontSize + 2
                         }
                     }
                 }
@@ -612,7 +612,7 @@ FittedPopupWindow {
                 IconButton {
                     id: _nextButton
                     enabled: CalendarState.open
-                    buttonSize: Metrics.rowHeightFor(28)
+                    buttonSize: Metrics.rowHeightFor(32)
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     glyph: "󰅂"
@@ -633,7 +633,7 @@ FittedPopupWindow {
                         anchors.centerIn: parent
                         text: "Wk"
                         color: Theme.menuTextDetail
-                        font.pixelSize: Settings.fontMicro
+                        font.pixelSize: Settings.fontLabel
                         font.weight: Font.Medium; font.capitalization: Font.AllUppercase
                     }
                 }
@@ -654,7 +654,7 @@ FittedPopupWindow {
                             elide: Text.ElideRight
                             text: CalendarState.weekdayLabelFor(dayHdr.weekday, card._locale)
                             color: dayHdr.weekend ? Theme.menuTextDetail : Theme.subtext
-                            font.pixelSize: Settings.fontMicro
+                            font.pixelSize: Settings.fontLabel
                             font.weight: Font.Medium; font.capitalization: Font.AllUppercase
                         }
                     }
@@ -684,7 +684,7 @@ FittedPopupWindow {
                                 text: card._weekForRow(_weekRow.index)
                                 color: _weekRow.index === Math.floor(card._todayCell / 7)
                                     ? Theme.accentInk : Theme.menuTextDetail
-                                font.pixelSize: Settings.fontTiny
+                                font.pixelSize: Settings.fontLabel
                                 font.weight: Font.Medium
                             }
                         }
@@ -721,7 +721,7 @@ FittedPopupWindow {
                             readonly property int dayNum: date.getDate()
                             readonly property bool marked: card._hasEvents && CalendarEvents.eventsOn(date).length > 0
                             readonly property bool picked: cur && dayNum === card._pickedDay
-                            readonly property bool tight: marked && Math.min(width, height) < Settings.fontSize + 16
+                            readonly property bool tight: marked && Math.min(width, height) < Settings.fontSize + 18
 
                             width: card.cell; height: card.rowH
 
@@ -747,7 +747,7 @@ FittedPopupWindow {
                             Rectangle {
                                 anchors.centerIn: parent
                                 width: Math.max(0, Math.min(card.cell, card.rowH) - (_dayCell.tight ? 0 : 4))
-                                height: width; radius: Theme.radiusInline
+                                height: width; radius: Theme.radiusControl
                                 antialiasing: true
                                 color: _dayCell.today ? Theme.accent
                                     : _dayTap.pressed
@@ -763,7 +763,7 @@ FittedPopupWindow {
                                     color: _dayCell.today ? Theme.background
                                          : _dayCell.cur   ? Theme.withAlpha(Theme.text, 0.9)
                                          :                  Theme.menuTextQuiet
-                                    font.pixelSize: Settings.fontSize
+                                    font.pixelSize: Settings.fontSize + 2
                                     font.weight: _dayCell.today ? Font.DemiBold : Font.Normal
                                 }
 
@@ -779,7 +779,7 @@ FittedPopupWindow {
                                     anchors.fill: parent
                                     active: _dayCell.picked
                                     sourceComponent: OutlineBorder {
-                                        radius: Theme.radiusInline
+                                        radius: Theme.radiusControl
                                         outlineColor: Theme.accent
                                     }
                                 }
@@ -803,7 +803,7 @@ FittedPopupWindow {
                 readonly property real _day: day.getTime()
                 on_DayChanged: all = false
                 Connections { target: CalendarState; function onOpenChanged() { _events.all = false } }
-                readonly property int lineH: Metrics.rowHeightFor(24)
+                readonly property int lineH: Metrics.rowHeightFor(28)
                 visible: entries.length > 0
                 width: parent.width
                 Accessible.role: Accessible.StaticText
@@ -819,7 +819,7 @@ FittedPopupWindow {
                         : card._dayName(_events.day.getTime(), Locale.LongFormat) + ", "
                             + DateTime.formatDate(_events.day, DateTime.monthDayFormat)
                     color: Theme.menuTextDetail
-                    font.pixelSize: Settings.fontCaption
+                    font.pixelSize: Settings.fontSize
                 }
                 Repeater {
                     model: _events.shown
@@ -837,7 +837,7 @@ FittedPopupWindow {
                             text: SafeText.singleLineText(DateTime.retimed(_event.modelData.time))
                             textFormat: Text.PlainText
                             color: Theme.menuTextDetail
-                            font.pixelSize: Settings.fontCaption
+                            font.pixelSize: Settings.fontSize
                             elide: Text.ElideRight
                         }
                         ShellText {
@@ -848,7 +848,7 @@ FittedPopupWindow {
                             maximumLineCount: 1
                             elide: Text.ElideRight
                             color: _event.over ? Theme.menuTextDetail : Theme.text
-                            font.pixelSize: Settings.fontSize
+                            font.pixelSize: Settings.fontSize + 2
                         }
                     }
                 }
@@ -868,7 +868,7 @@ FittedPopupWindow {
                         verticalAlignment: Text.AlignVCenter
                         text: "and " + (_events.entries.length - _events.shown.length) + " more"
                         color: _moreH.hovered ? Theme.text : Theme.menuTextDetail
-                        font.pixelSize: Settings.fontCaption
+                        font.pixelSize: Settings.fontSize
                     }
                 }
             }
@@ -883,7 +883,7 @@ FittedPopupWindow {
                 readonly property bool forecast: _weather.shown && Weather.hasData && Weather.upcomingHours.length > 0
                 // and the days after today under them
                 readonly property bool outlook: _weather.shown && Weather.hasData && Weather.upcomingDays.length > 0
-                readonly property int lineH: Metrics.rowHeightFor(38)
+                readonly property int lineH: Metrics.rowHeightFor(44)
                 readonly property int stripH: Metrics.rowHeightFor(40)
                 // three lines of text grow three times what one row does, so the strip takes its columns' height
                 readonly property int daysH: Metrics.snap4Up(_days.height + 12)
@@ -930,7 +930,7 @@ FittedPopupWindow {
                             text: Weather.hasData && Weather.glyph.length > 0 ? Weather.glyph : "󰖐"
                             color: Weather.hasData ? Theme.withAlpha(Theme.text, 0.86)
                                 : Theme.menuTextQuiet
-                            font.pixelSize: Settings.fontSize + 5
+                            font.pixelSize: Settings.fontSize + 8
                         }
 
                         ShellText {
@@ -941,7 +941,7 @@ FittedPopupWindow {
                             visible: Weather.hasData
                             text: Weather.temperature + "°"
                             color: Theme.text
-                            font.pixelSize: Settings.fontSize + 2
+                            font.pixelSize: Settings.fontSize + 6
                             font.weight: Font.DemiBold
                         }
 
@@ -953,7 +953,7 @@ FittedPopupWindow {
                             visible: Weather.hasData
                             text: "H " + Weather.high + "°  L " + Weather.low + "°"
                             color: Theme.menuTextDetail
-                            font.pixelSize: Settings.fontCaption
+                            font.pixelSize: Settings.fontSize
                         }
 
                         ShellText {
@@ -973,7 +973,7 @@ FittedPopupWindow {
                             color: _weatherH.hovered ? Theme.withAlpha(Theme.text, 0.92)
                                 : Weather.failed && !Weather.loading ? Theme.warning
                                 : Theme.menuTextDetail
-                            font.pixelSize: Settings.fontCaption
+                            font.pixelSize: Settings.fontSize
                             elide: Text.ElideRight
                             ColorFade on color {}
                             TextMetrics {
