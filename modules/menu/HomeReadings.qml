@@ -99,7 +99,7 @@ SettingsCard {
             x: 4
             y: 4
             width: parent.width - 8
-            height: parent.height - 8
+            height: Math.max(0, parent.height - 8)
             Cell { id: _cpu; which: "cpu"; reading: _data.cpu }
             Cell { id: _memory; which: "memory"; reading: _data.memory }
             Cell { id: _disk; which: "disk"; reading: _data.disk }
