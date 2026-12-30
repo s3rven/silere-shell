@@ -26,8 +26,18 @@ Singleton {
     }
     function nextThree(events, minute: int): var { return Khal.nextThree(events, minute) }
 
+    // the calendar, or Home with what is left of today
+    readonly property bool _read: CalendarState.open || MenuState.homeActive
+    property real _todayMs: 0
+    // every open of Home would otherwise start khal
+    function requestToday(): void {
+        const now = new Date()
+        const age = now.getTime() - root._todayMs
+        if (age < 0 || age > 600000 || root.keyOf(new Date(root._todayMs)) !== root.keyOf(now)) root.request(now, now)
+    }
+
     function request(first: date, last: date): void {
-        if (!root.available || !CalendarState.open || root._retryOnOpen) return
+        if (!root.available || !root._read || root._retryOnOpen) return
         root._pending = { first, last }
         Qt.callLater(root._start)
     }
@@ -37,7 +47,7 @@ Singleton {
     }
 
     function _start(): void {
-        if (!root._pending || _khal.running || !root.available || !CalendarState.open) return
+        if (!root._pending || _khal.running || !root.available || !root._read) return
         root._discard = false
         if (!root._pattern) {
             _khal.exec(["khal", "printformats"])
@@ -59,10 +69,7 @@ Singleton {
         _khal.running = false
     }
 
-    Connections {
-        target: CalendarState
-        function onOpenChanged() { if (!CalendarState.open) root._cancel() }
-    }
+    on_ReadChanged: if (!root._read) root._cancel()
     onAvailableChanged: if (!available) { root._cancel(); root.byDay = {} }
 
     component LimitedOutput: StdioCollector {
@@ -91,6 +98,8 @@ Singleton {
                 }
                 root.byDay = !ok ? {} : Khal.merged(root.byDay, root.keyOf(root._reading.first), root.keyOf(root._reading.last),
                     Khal.parseList(_out.text, root._pattern))
+                const today = root.keyOf(new Date())
+                if (ok && root.keyOf(root._reading.first) <= today && today <= root.keyOf(root._reading.last)) root._todayMs = Date.now()
                 return
             }
             root._pattern = ok ? Khal.datePattern(_out.text) : null
