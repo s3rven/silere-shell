@@ -89,7 +89,7 @@ Singleton {
     signal overviewRaw(bool open)
     signal screenshotTaken(string path)
     signal configReloaded()
-    // this shell answers Hyprland's silere:menu and silere:tray, so a bind can reach it without a process
+    // this shell answers Hyprland's silere:menu and the other silere: shortcuts, so a bind can reach it without a process
     readonly property bool globalShortcuts: !!(_be && _be.globalShortcuts)
 
     // hyprland fires a start per shared frame (20 ms apart at most, measured) but also a 250 ms start/stop burst per screenshot

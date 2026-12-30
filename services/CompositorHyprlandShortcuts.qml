@@ -37,5 +37,9 @@ QtObject {
         if (!root.owns) return
         root._register("menu", "Open or close the Silere menu")
         root._register("tray", "Open the first tray app's menu")
+        root._register("quick", "Open or close quick actions")
+        root._register("calendar", "Open or close the calendar")
+        root._register("dnd", "Do Not Disturb on or off")
+        root._register("bar", "Hide or show the bar")
     }
 }

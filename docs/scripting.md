@@ -42,11 +42,12 @@ arguments mean; new ones can be added.
 ## Keybinds on Hyprland
 
 Every `silere` command that reaches the shell starts a Quickshell process, about 150 ms on a 2015 laptop. On
-Hyprland the shell also answers two global shortcuts, which a bind reaches without starting anything:
+Hyprland the shell also answers global shortcuts, which a bind reaches without starting anything: `silere:menu`,
+`silere:quick`, `silere:calendar`, `silere:tray`, `silere:dnd` and `silere:bar`.
 
 ```lua
 hl.bind("SUPER + slash", hl.dsp.global("silere:menu"), { description = "Open or close the Silere menu" })
-hl.bind("SUPER + SHIFT + slash", hl.dsp.global("silere:tray"), { description = "Open the first tray app's menu" })
+hl.bind("SUPER + A", hl.dsp.global("silere:quick"), { description = "Open or close quick actions" })
 ```
 
 In a `.conf` config the first is `bind = SUPER, slash, global, silere:menu`. Hyprland lists a Lua bind without

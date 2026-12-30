@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- On Hyprland, a key can open the calendar or Quick Actions, switch Do Not Disturb or hide the bar at once, without
+  starting a process. Settings › Keybinds offers the lines to paste.
 - Settings opens as its own large window in the middle of the screen, with larger text, one column and a sentence under
   most settings. It returns to the page and place you left, and rarely used settings sit behind a More options row.
 - Volume and brightness are tall bars with their name and number inside, on Home and in the dropdowns, also for each app

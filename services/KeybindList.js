@@ -89,7 +89,8 @@ var silereCalls = {
     "capture pick": "Pick a color",
     "capture text": "Copy text from the screen"
 }
-var silereGlobals = { "silere:menu": "menu toggle", "silere:tray": "tray toggle" }
+var silereGlobals = { "silere:menu": "menu toggle", "silere:tray": "tray toggle", "silere:quick": "quickActions toggle",
+    "silere:calendar": "calendar toggle", "silere:dnd": "quickActions dnd", "silere:bar": "quickActions bar" }
 var menuTabs = ["Home", "Settings", "Notifications", "Now Playing"]
 
 // the launcher's short words for a call (`silere quick`, `silere toggle dnd`), which the page offers to paste;
@@ -412,16 +413,16 @@ function filter(rows, query) {
 }
 
 // the calls worth a key of their own, each with keys to try in order; the first no bind in the main keymap holds
-// is offered. A global shortcut answers without starting a process, so the menu and tray use one when the shell owns them
+// is offered. A global shortcut answers without starting a process, so what has one uses it when the shell owns them
 var suggestions = [
     { call: "menu toggle", glyph: "󰍜", global: "silere:menu", keys: [[64, "slash"], [64, "backslash"], [72, "M"]] },
     { call: "menu power", glyph: "󰐥", keys: [[64, "Escape"], [72, "Escape"], [68, "Escape"]] },
-    { call: "quickActions toggle", glyph: "󰒓", keys: [[64, "A"], [72, "A"], [65, "A"]] },
-    { call: "calendar toggle", glyph: "󰃭", keys: [[72, "C"], [68, "C"], [72, "D"]] },
-    { call: "quickActions dnd", glyph: "󰂛", keys: [[72, "N"], [68, "N"], [72, "D"]] },
+    { call: "quickActions toggle", glyph: "󰒓", global: "silere:quick", keys: [[64, "A"], [72, "A"], [65, "A"]] },
+    { call: "calendar toggle", glyph: "󰃭", global: "silere:calendar", keys: [[72, "C"], [68, "C"], [72, "D"]] },
+    { call: "quickActions dnd", glyph: "󰂛", global: "silere:dnd", keys: [[72, "N"], [68, "N"], [72, "D"]] },
     { call: "notifications dismiss", glyph: "󰎟", keys: [[65, "N"], [68, "X"], [72, "X"]] },
     { call: "notifications invoke", glyph: "󰏌", keys: [[65, "O"], [72, "O"], [68, "O"]] },
-    { call: "quickActions bar", glyph: "󱔓", keys: [[65, "B"], [72, "B"], [68, "B"]] },
+    { call: "quickActions bar", glyph: "󱔓", global: "silere:bar", keys: [[65, "B"], [72, "B"], [68, "B"]] },
     { call: "tray toggle", glyph: "󰀻", global: "silere:tray", keys: [[65, "slash"], [72, "slash"], [65, "backslash"]] },
     // offered while the tool behind each is installed, as its quick action is
     { call: "capture screenshot", glyph: "󰹑", needs: "screenshot", keys: [[0, "Print"], [65, "S"], [72, "S"]] },

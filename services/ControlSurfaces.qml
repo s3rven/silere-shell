@@ -33,6 +33,9 @@ Singleton {
     function keybindToggle(surface: string): string {
         if (surface === "menu") return MenuState.keybindToggle()
         if (surface === "tray") return TrayMenuState.keybindToggle()
+        if (surface === "calendar") return CalendarState.keybindToggle()
+        if (surface === "quick") return QuickActionsState.keybindToggle()
+        if (surface === "dnd" || surface === "bar") return QuickActionsState.keybindSwitch(surface)
         return "error: no shortcut surface named " + surface
     }
 }

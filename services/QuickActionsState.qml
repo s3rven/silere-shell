@@ -102,6 +102,15 @@ AnchoredPopupState {
         return answer
     }
 
+    function keybindToggle(): string {
+        if (root.open) { root.close(); return "ok" }
+        root.openUnanchored()
+        return root.open ? "ok"
+            : "error: quick actions stay closed while the session is idle or the overview is open"
+    }
+    // Do Not Disturb or the bar from a key, with the note the command shows
+    function keybindSwitch(name: string): string { return name === "bar" ? _ipc.bar() : _ipc.dnd() }
+
     IpcHandler {
         id: _ipc
         target: "quickActions"
@@ -109,12 +118,7 @@ AnchoredPopupState {
         function get(name: string): string { return root.stateOf(name) }
         function set(name: string, value: string): string { return root.setState(name, value) }
 
-        function toggle(): string {
-            if (root.open) { root.close(); return "ok" }
-            root.openUnanchored()
-            return root.open ? "ok"
-                : "error: quick actions stay closed while the session is idle or the overview is open"
-        }
+        function toggle(): string { return root.keybindToggle() }
         function close(): void { root.close() }
 
         // no on-screen note: the bar leaving says it, in the place someone just cleared

@@ -14,15 +14,17 @@ AnchoredPopupState {
         openAt(x, screen, source)
     }
 
+    function keybindToggle(): string {
+        if (root.open) { root.close(); return "ok" }
+        root.openUnanchored()
+        return root.open ? "ok"
+            : "error: the calendar stays closed while the session is idle or the overview is open"
+    }
+
     IpcHandler {
         target: "calendar"
 
-        function toggle(): string {
-            if (root.open) { root.close(); return "ok" }
-            root.openUnanchored()
-            return root.open ? "ok"
-                : "error: the calendar stays closed while the session is idle or the overview is open"
-        }
+        function toggle(): string { return root.keybindToggle() }
         function close(): void { root.close() }
     }
 

@@ -1248,6 +1248,20 @@ ShellRoot {
         const trayHidden = ControlSurfaces.keybindToggle("tray")
         const trayShut = !TrayMenuState.open
         ShellSettings.trayWidget = was.tray
+        const pairs = [["calendar", CalendarState], ["quick", QuickActionsState]].map(([name, state]) => {
+            state.close()
+            const up = ControlSurfaces.keybindToggle(name) === "ok" && state.open
+            return up && ControlSurfaces.keybindToggle(name) === "ok" && !state.open
+        })
+        const wasSwitched = { bar: Monitors.barsHidden, dnd: ShellSettings.dnd, until: ShellSettings.dndUntil }
+        ControlSurfaces.keybindToggle("bar")
+        ControlSurfaces.keybindToggle("dnd")
+        const switched = Monitors.barsHidden !== wasSwitched.bar && ShellSettings.dnd !== wasSwitched.dnd
+        Monitors.barsHidden = wasSwitched.bar
+        ShellSettings.dnd = wasSwitched.dnd
+        ShellSettings.dndUntil = wasSwitched.until
+        root._check(pairs.every(Boolean) && switched,
+            "the calendar, quick actions, bar and Do Not Disturb shortcuts each open, close or switch what they name")
         const unknown = ControlSurfaces.keybindToggle("launcher")
         MenuState.selectTab(was.tab)
         if (was.open) MenuState.openUnanchored()
@@ -16748,7 +16762,7 @@ ShellRoot {
         root._check(fresh.length === 14 && byCall(fresh, "menu toggle").bound === "Super + /"
                 && byCall(fresh, "quickActions toggle").bound === "" && byCall(fresh, "quickActions toggle").free
                 && byCall(fresh, "quickActions toggle").line
-                    === 'hl.bind("SUPER + A", hl.dsp.exec_cmd("silere quick"), { description = "Open or close quick actions" })'
+                    === 'hl.bind("SUPER + A", hl.dsp.global("silere:quick"), { description = "Open or close quick actions" })'
                 && byCall(fresh, "tray toggle").line
                     === 'hl.bind("SUPER + SHIFT + slash", hl.dsp.global("silere:tray"), { description = "Open the first tray app\'s menu" })',
             "a Lua config is offered Lua lines on free keys; a Lua global on the keys the docs suggest counts as that shortcut")
