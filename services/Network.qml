@@ -131,7 +131,9 @@ Singleton {
     property bool _vpnRefreshPending: false
     // the Home page lists the VPN too, so a hidden network pill must not hide the tunnel there
     readonly property bool _vpnWanted: !Idle.isIdle && available && !Iwd.running
-        && ((ShellSettings.barShowNetwork && !Motion.barCovered) || MenuState.homeActive) && SystemTools.hasNmcli
+        && ((ShellSettings.barShowNetwork && !Motion.barCovered) || MenuState.homeActive || root._vpnWatched) && SystemTools.hasNmcli
+    // one that was up is watched until it is known why it went, whatever shows it
+    readonly property bool _vpnWatched: root._vpnState.saved === true || root._vpnLost.length > 0
 
     function signalTier(s: int): int {
         return s > 75 ? 3 : s > 50 ? 2 : s > 25 ? 1 : 0
