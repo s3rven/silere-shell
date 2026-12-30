@@ -54,11 +54,13 @@ QtObject {
         else root._snap()
     }
 
+    // taken down with its item it has nothing left to move, nor a function to call
     onTargetChanged: {
+        if (!_tick) return
         if (root._motionAllowed) _tick.running = true
         else root._snap()
     }
-    on_MotionAllowedChanged: if (!root._motionAllowed) root._snap()
+    on_MotionAllowedChanged: if (_tick && !root._motionAllowed) root._snap()
     Component.onCompleted: root._snap()
 
     // only panel glides hold PixelSnap: bar layout follows text widths and need not settle on whole device pixels
