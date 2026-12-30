@@ -151,6 +151,10 @@ silere mic next       # silere ipc audio cycleInput
 silere volume         # the output level, such as 40% or 40% (muted)
 ```
 
+Bind your volume keys to these rather than to `wpctl`. At 0% or 100% `wpctl` changes nothing, so Silere cannot tell that
+the key was pressed; `silere volume up` shows the level all the same. In Hyprland:
+`hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("$HOME/.config/silere-shell/scripts/silere volume up"))`.
+
 | call | does |
 |---|---|
 | `volumeUp` / `volumeDown` | moves output volume to the next 5% step |
