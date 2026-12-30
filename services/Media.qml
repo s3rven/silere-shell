@@ -757,8 +757,8 @@ Singleton {
         if (ShellSettings.mediaVisualizerPosition === "media" && !ShellSettings.barShowMedia && !Metrics.barVertical)
             return "Needs the media widget on the bar"
         if (root._fsBlocked) return "Paused while a window is fullscreen"
-        // the preset chips still show the choice, which returns with the charger
-        if (root._vizPreset !== ShellSettings.mediaVisualizerPreset) return "Eco preset while on battery"
+        // the page still shows the choice, which returns with the charger
+        if (root._vizPreset !== ShellSettings.mediaVisualizerPreset) return "Eco quality while on battery"
         return ""
     }
 

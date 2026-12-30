@@ -144,7 +144,7 @@ of one core for the shell and for Cava, the median of five 20-second runs:
 | Media position, Wave: Eco / Balanced / Smooth | 3.4 / 5.0 / 5.8 | 0.9 / 1.1 / 1.4 |
 | Media position, Balanced: Bars / Pulse | 3.5 / 3.6 | 0.8 / 0.8 |
 | Center position, Wave, Balanced | 6.4 | 1.2 |
-| Underline position, Wave, Balanced | 11.3 | 1.1 |
+| Edge position, Wave, Balanced | 11.3 | 1.1 |
 
 The underline position traces a curve across the whole bar each frame, so it costs about twice
 the others. A larger display or a higher scale raises every row, the center and underline
@@ -155,6 +155,6 @@ personal Cava configuration.
 
 Cava stays asleep through a pause of up to eight seconds, so resuming does not restart it
 and its gain does not start over. A longer pause, idle or a fullscreen window stops it.
-On battery it runs at the Eco preset whatever preset is chosen. Now Playing's seek wave reads
+On battery it runs at the Eco quality whatever preset is chosen. Now Playing's seek wave reads
 the same levels while the page shows, and starts Cava on its lowest profile when no bar
 visualizer is running.

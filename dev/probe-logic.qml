@@ -8592,6 +8592,12 @@ ShellRoot {
         root._check(powerAsked && MenuState.open && MenuState.homeActive,
             "clicking the card that asks for a restart opens the menu on its power list")
         MenuState.close()
+        MenuState.showTabUnanchored(MenuState.settingsTab)
+        const settingsUp = MenuState.settingsActive
+        MenuState.showPower()
+        root._check(settingsUp && MenuState.menuOpen && MenuState.homeActive && MenuState.takePowerRequest(),
+            "the power list asked for while Settings is up takes its place")
+        MenuState.close()
         restartCard.destroy()
 
         root._check(notificationCard.swipeOffset(120, 1) === 120
@@ -10958,8 +10964,9 @@ ShellRoot {
                     if (![row.topRadius, row.bottomRadius, row.cardInset].every(v => isFinite(v))) flashless.push(e.k + "@" + sec)
         root._check(flashless.length === 0,
             "every row search can flash carries the corners and inset its flash copies: " + flashless.join(" "))
+        root._checksSettingValues(rowsFor)
         root._check(revealPage._keyRow(sectionFor("media"), "mediaWidgetFormat")?.label === "Artist"
-                && revealPage._keyRow(sectionFor("clock"), "clock12h")?.label === "Format",
+                && revealPage._keyRow(sectionFor("clock"), "clock12h")?.label === "Time format",
             "search reveals a row that writes its setting through its own handler")
         {
             const was = { enabled: ShellSettings.osdEnabled, integrated: ShellSettings.osdBarIntegrated }
@@ -11026,6 +11033,17 @@ ShellRoot {
         root._check(pages.length === 0, "a look, an app's rule and the power key are found by the words people use: "
             + pages.map(q => q[0] + " finds " + firstPage(q[0])).join())
         const landsOn = (query, key) => (MenuState.searchSettings(query)[0] ?? {}).key === key
+        root._check(landsOn("notification position", "notifPosition") && firstPage("notification center") === "popups"
+                && landsOn("progress", "mediaWidgetHelper") && landsOn("clock seconds", "showSeconds")
+                && landsOn("playback status", "mediaWidgetHelper") && landsOn("region", "calendarWeekStart")
+                && landsOn("number of workspaces", "wsMinVisible")
+                && landsOn("ui scale", "uiScale") && landsOn("earbuds", "mediaPauseOnDisconnect"),
+            "a page's name beside a row's finds that row, and a renamed row still answers to its old name")
+        const placeFor = query => MenuState.searchSettings(query).length === 0 ? (MenuState.searchPlaces(query)[0] ?? {}).go : "a setting"
+        root._check(["sleep", "shutdown", "shut down", "power button", "log out"].every(q => placeFor(q) === "power")
+                && placeFor("caffeine") === "quick" && placeFor("airplane mode") === "quick"
+                && MenuState.searchPlaces("notification sound").length === 0 && MenuState.searchPlaces("").length === 0,
+            "what is not a setting but is looked for in Settings names the place it is in")
         root._check(landsOn("wave", "mediaVisualizerStyle") && landsOn("balanced", "mediaVisualizerPreset")
                 && landsOn("tall", "barHeight") && landsOn("wide", "barSpacing") && landsOn("warm", "nightLightProvider")
                 && landsOn("battery percentage", "valuesOnHover") && landsOn("charging", "batteryAutoHide")
@@ -21013,6 +21031,41 @@ ShellRoot {
         }
     }
 
+    // a search result says what a setting stands at without its page, so its words have to be the row's own
+    function _checksSettingValues(rowsFor): void {
+        // its row shows a sample of the choice instead: the time, the date
+        const sampled = ["clock12h", "compactDate"]
+        const stepped = { barHeight: [28, 36, 40, 44], barSpacing: [4, 8, 12], barIconSize: [12, 14, 15, 18],
+            barGap: [0, 8], barRadius: [0, 6, 22] }
+        const shownBy = row => {
+            if (row.displayValue !== undefined) return String(row.displayValue)
+            if (row._activeLabel !== undefined) return row._activeLabel
+            if (row.model !== undefined && row.currentValue !== undefined) {
+                const option = row.model.find(o => o.value === row.currentValue)
+                return option ? option.label ?? option.name : null
+            }
+            return row.checked === undefined ? null : row.checked ? "On" : "Off"
+        }
+        const wrong = []
+        for (const entry of ShellSettings.schema.filter(e => e.l && e.sec !== "-" && sampled.indexOf(e.k) < 0)) {
+            const section = entry.sec.split(",")[0]
+            const was = ShellSettings[entry.k]
+            for (const value of section === "devices" ? [was] : entry.vals ?? stepped[entry.k] ?? [was]) {
+                ShellSettings.setValue(entry.k, value)
+                const said = SettingValues.text(entry.k)
+                // Automatic (hyprlock) and JetBrainsMono (default) say more than fits a result
+                const shown = rowsFor(section, entry.k).map(shownBy).filter(text => text !== null)
+                if (shown.length > 0 && !shown.some(text => text === said || text.startsWith(said + " (")))
+                    wrong.push(entry.k + ": " + said + " for " + shown.join("/"))
+            }
+            ShellSettings.setValue(entry.k, was)
+        }
+        root._check(wrong.length === 0, "a search result shows a setting's value in the words of its row: " + wrong.join(", "))
+        const nameless = ShellSettings.schema.filter(e => e.l && ["bool", "enum", "int", "real"].indexOf(e.t) >= 0
+            && SettingValues.text(e.k).length === 0).map(e => e.k)
+        root._check(nameless.length === 0, "every switch, choice and level has a value to show: " + nameless.join(" "))
+    }
+
     property var _settingsSearchProbe: null
 
     function _startSettingsSearchProbe(): void {
@@ -21205,8 +21258,39 @@ ShellRoot {
                     "with its field above the page list, search lists the matches for it, hands typing back and takes Down")
                 MenuState.settingsQuery = "font"
                 MenuState.settingsResultsRequested(true)
-                root._check(MenuState.settingsQuery === "" && MenuState.settingsSection === "interface",
-                    "Enter in the field above the page list opens the first match and empties the field")
+                root._check(MenuState.settingsQuery === "font" && MenuState.settingsSection === "interface"
+                        && !search.searching && !MenuState.settingsSearching,
+                    "Enter in the field above the page list opens the first match and leaves the words in the field")
+                MenuState.settingsQuery = "bar"
+                search.choose(2, true)
+                const away = !search.searching && search.results.length === 0 && MenuState.settingsQuery === "bar"
+                MenuState.settingsResultsReturned()
+                const back = search.searching && MenuState.settingsSearching && search.results.length > 4
+                MenuState.settingsResultsRequested(false)
+                f.input.wait(30)
+                const third = root._findTrayNode(search, item => item.activeFocus && item.title !== undefined)
+                root._check(away && back && third && third.title === search.results[2].keyLabel,
+                    "the words typed keep their results: one step brings them back, and the arrows go on from the one opened")
+                MenuState.setSettingsSection("clock")
+                const paged = !search.searching && MenuState.settingsQuery === "bar"
+                search.focusSearch()
+                MenuState.settingsResultsReturned()
+                search.dismissInline()
+                root._check(paged && !search.searching && MenuState.settingsQuery === "",
+                    "a page picked from the list keeps the words too, and Escape on the results clears them")
+                MenuState.settingsQuery = "output"
+                const sound = search.results[0]
+                MenuState.settingsQuery = "volume"
+                const level = search.results
+                root._check(sound && sound.go === "home" && level[0].go === "" && level.some(row => row.go === "home"),
+                    "a search for the sound output leads with where it is, and one that names a setting leads with that")
+                MenuState.settingsQuery = "bar opacity"
+                f.input.wait(30)
+                const opacityRow = root._findTrayNode(search, item => item.title === "Bar opacity")
+                root._check(opacityRow && opacityRow.status === "Theme"
+                        && opacityRow.valueText === SettingValues.text("barOpacity") && opacityRow.valueText.endsWith("%"),
+                    "a result shows the page it is on and what the setting stands at now")
+                MenuState.settingsQuery = ""
                 MenuState.settingsFieldRequested.disconnect(listen)
                 search.docked = false
                 ShellSettings.uiScale = 1.5

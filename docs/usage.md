@@ -167,7 +167,7 @@ oldest one first.
 |---|---|
 | Hold back one app | Popups › Muted on its history page. Its popups go straight to history. Undo it there or under App rules in Settings › Notifications. |
 | Let one app through | Popups › Always on its history page. Its popups show through Do Not Disturb, quiet hours, fullscreen windows and calls, but never on a shared screen or in Presentation Mode. |
-| Hold back everything | Do Not Disturb in Home or Quick actions, or `silere toggle dnd`. It can end after an hour or when quiet hours end, and Scheduled Do Not Disturb in Settings › Notifications sets quiet hours. Let critical through decides whether critical ones still show. The answer to something you just did, such as a saved screenshot, still shows. |
+| Hold back everything | Do Not Disturb in Home or Quick actions, or `silere toggle dnd`. It can end after an hour or when quiet hours end, and Quiet hours in Settings › Notifications sets a time for every day. Let critical through decides whether critical ones still show. The answer to something you just did, such as a saved screenshot, still shows. |
 | Let popups through during this quiet period | Pause quiet hours, in Quick actions, Do Not Disturb's options in Home, or the band at the top of notification history. The pause ends with the current quiet period; Resume quiet hours ends it early. |
 | Dismiss the popups at once | Dismiss all, shown with two or more popups, or `silere dismiss all`. History keeps them. |
 | Hide content while presenting | Presentation Mode, in Quick actions or Do Not Disturb's options. It hides every notification's content, critical ones included, and keeps the screen awake until you turn it off. |
@@ -279,7 +279,7 @@ Weather is off by default. When on, the calendar and Home fetch the forecast fro
 [Open-Meteo](https://open-meteo.com/) and reuse it for up to 30 minutes. Each request sends the coordinates of your
 time zone's main city, rounded to about a kilometre. To follow another one, type it beside Place under Settings › Clock
 and pick it from the results; the name you search for goes to Open-Meteo too, and automatic Night Light then follows
-that city's sun. The calendar and Home say when rain or snow starts or stops within twelve hours. Show on bar adds the temperature beside the clock (on a side bar,
+that city's sun. The calendar and Home say when rain or snow starts or stops within twelve hours. Weather on the bar adds the temperature beside the clock (on a side bar,
 to what a hover on the clock shows), and the calendar shows the next twelve hours and the next four days under today's
 reading, from the same request. After a failed refresh the calendar shows the previous reading, marked as old; click
 it to retry.

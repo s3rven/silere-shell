@@ -10,54 +10,62 @@ CardColumns {
         _shape.naturalChipWidth, _preset.naturalChipWidth)
 
     SettingsCard {
-        title: "Now playing"
+        title: "On the bar"
+        HintText {
+            leads: true
+            visible: !ShellSettings.barShowMedia
+            text: "The media widget is off in Widgets, so these three do not show."
+        }
+        ToggleRow {
+            label: "Cover on the bar"
+            description: Metrics.barVertical ? "Shows the album cover instead of a play icon"
+                : "Shows the album cover beside the title"
+            key: "mediaWidgetCover"
+        }
         ToggleRow {
             label: "Artist"
-            description: "Before the title on the bar"
+            description: "Shows the artist's name before the title"
             searchKey: "mediaWidgetFormat"
             checked: ShellSettings.mediaWidgetFormat === "artist-title"
             onToggled: nextChecked => ShellSettings.mediaWidgetFormat =
                 nextChecked ? "artist-title" : "title"
         }
         ToggleRow {
-            label: "Playback status"
-            description: Metrics.barVertical ? "A progress ring round the cover or mark" : "A progress line under the title"
+            label: "Track progress"
+            description: Metrics.barVertical ? "A ring round the cover shows how much has played"
+                : "A line under the title shows how much has played"
             key: "mediaWidgetHelper"
         }
+    }
+
+    // about what plays, on the bar or not
+    SettingsCard {
+        title: "Playback"
         ToggleRow {
-            label: "Cover on the bar"
-            key: "mediaWidgetCover"
+            label: "Pause when headphones disconnect"
+            description: "For Bluetooth and USB headphones, not the headphone jack"
+            key: "mediaPauseOnDisconnect"
         }
         ToggleRow {
             label: "Cover art from the web"
-            description: "Image hosts can see what you play"
+            description: "Loads covers from the internet; those sites can see what you play"
             key: "mediaRemoteArt"
             available: !SystemTools.ready || Media.remoteArtAvailable
-            dependsNote: "No curl"
-        }
-        ToggleRow {
-            label: "Pause when headphones disconnect"
-            description: "Bluetooth and USB, not the headphone jack"
-            key: "mediaPauseOnDisconnect"
-        }
-        HintText {
-            flush: true
-            visible: !ShellSettings.barShowMedia
-            text: "Artist and playback status show on the bar's media widget, which is hidden in Widgets."
+            dependsNote: "Install curl first"
         }
     }
 
     SettingsCard {
         title: "Visualizer"
-        column: 1
         ToggleRow {
             id: _visualizerToggle
             label: "Audio visualizer"
-            description: Media.visualizerStatus
+            // what holds it back, if something does
+            description: Media.visualizerStatus || "A moving shape on the bar follows the sound"
             key: "mediaProgress"
             available: !SystemTools.ready || Media.cavaAvailable
             dependsNote: !SystemTools.ready ? "Checking"
-                : !SystemTools.hasCava ? "No cava" : "Runtime unavailable"
+                : !SystemTools.hasCava ? "Install cava first" : "Runtime unavailable"
         }
         ControlRow {
             visible: Media.visualizerError.length > 0
@@ -75,14 +83,16 @@ CardColumns {
                 key: "mediaVisualizerPosition"
                 chipWidthFloor: root._chipW
                 label: "Position"
+                description: Metrics.barVertical ? "Down the middle of the bar, or along its edge"
+                    : "On the media widget, in the middle, or along the bar's edge"
                 // a side bar draws Media and Center alike, down its middle: one chip keeps whichever was chosen
                 model: Metrics.barVertical ? [
                     { value: ShellSettings.mediaVisualizerPosition === "center" ? "center" : "media", label: "Middle" },
                     { value: "underline", label: "Edge" }
                 ] : [
-                    { value: "media",     label: "Media" },
-                    { value: "center",    label: "Center" },
-                    { value: "underline", label: "Underline" }
+                    { value: "media",     label: "Media widget" },
+                    { value: "center",    label: "Middle"       },
+                    { value: "underline", label: "Edge"         }
                 ]
             }
             ChoiceChipRow {
@@ -100,7 +110,8 @@ CardColumns {
                 id: _preset
                 key: "mediaVisualizerPreset"
                 chipWidthFloor: root._chipW
-                label: "Preset"
+                label: "Quality"
+                description: "Smooth moves best; Eco saves power and is always used on battery"
                 model: [
                     { value: "eco",      label: "Eco" },
                     { value: "balanced", label: "Balanced" },

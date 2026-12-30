@@ -6,9 +6,6 @@ import "../../../services"
 import "../controls"
 
 CardColumns {
-    id: root
-
-
     // opening the page is the refresh: fonts installed since the last visit show up here
     Component.onCompleted: FontScan.refreshIfStale(60000)
 
@@ -17,6 +14,7 @@ CardColumns {
         SelectRow {
             key: "fontFamily"
             label: "Font"
+            description: "For all of Silere; the list has the installed Nerd Fonts, which hold the icons"
             model: {
                 const m = [{
                     value: "",
@@ -47,7 +45,6 @@ CardColumns {
             expanded: FontScan.lastError.length > 0
                 || (FontScan.scanned && FontScan.iconFamilies.length === 0)
             HintText {
-                flush: true
                 text: FontScan.lastError.length > 0 ? FontScan.lastError
                     : "No Nerd Font found; shell icons render as boxes until one is installed."
                 textColor: FontScan.lastError.length > 0 ? Theme.menuTextWarning : Theme.menuTextDetail
@@ -55,7 +52,8 @@ CardColumns {
         }
         SelectRow {
             key: "uiScale"
-            label: "UI scale"
+            label: "Interface size"
+            description: "Text and icons in all of Silere; your apps keep their size"
             fallbackLabel: Math.round(ShellSettings.uiScale * 100) + "%"
             model: [
                 { value: 0.8,  label: "80%"  },
@@ -64,31 +62,34 @@ CardColumns {
                 { value: 1.1,  label: "110%" },
                 { value: 1.15, label: "115%" },
                 { value: 1.25, label: "125%" },
-                { value: 1.5, label: "150% (comfortable)" }
+                { value: 1.5,  label: "150%" }
             ]
         }
-        SelectRow {
+        ChoiceChipRow {
             key: "barIconSize"
-            label: "Icon size"
-            description: "Tray and workspace app icons"
-            fallbackLabel: ShellSettings.barIconSize + "px"
-            model: [
-                { value: 12, label: "Normal" },
-                { value: 15, label: "Large"  },
-                { value: 18, label: "XL"     }
+            label: "App icon size"
+            description: "App icons on the bar: the tray and the workspaces"
+            readonly property var _sizes: [
+                { value: 12, label: "Normal"      },
+                { value: 15, label: "Large"       },
+                { value: 18, label: "Extra large" }
             ]
+            // `silere set` takes a size between them, which gets a choice of its own, as Thickness does
+            model: _sizes.some(o => o.value === currentValue) ? _sizes
+                : _sizes.concat([{ value: currentValue, label: currentValue + "px" }]).sort((a, b) => a.value - b.value)
         }
     }
 
     SettingsCard {
         title: "Accessibility"
-        column: 1
         ToggleRow {
             label: "High contrast"
+            description: "Stronger text and lines, and a bar that is almost solid"
             key: "highContrast"
         }
         ToggleRow {
             label: "Reduce motion"
+            description: "No sliding, fading or pulsing; also stops the visualizer"
             key: "reduceMotion"
         }
     }

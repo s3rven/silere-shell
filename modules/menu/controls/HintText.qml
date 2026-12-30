@@ -12,12 +12,14 @@ Item {
     readonly property bool suppressDividerAbove: true
     // under a row with no icon; the default follows the text of a row that has one
     property bool flush: false
+    // the first thing in a large card, over the rows it is about: no row above gives it its room
+    property bool leads: false
     property bool ample: parent?.ample === true
     readonly property int _side: root.ample ? Metrics.amplePad : 14
     readonly property int _leftPad: root.flush || root.ample ? root._side : 14 + Metrics.glyphSlotWidth + 10
     readonly property int _rightPad: root._side
-    readonly property int _topPad: root.ample ? 0 : 4
-    readonly property int _bottomPad: root.ample ? 14 : 8
+    readonly property int _topPad: root.ample ? (root.leads ? 16 : 0) : 4
+    readonly property int _bottomPad: root.ample ? (root.leads ? 4 : 14) : 8
     readonly property int _fontPx: root.ample ? Settings.fontAmpleDetail : Settings.fontCaption
 
     width: parent ? parent.width : 0

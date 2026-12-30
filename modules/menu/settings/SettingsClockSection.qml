@@ -6,13 +6,18 @@ import "../controls"
 CardColumns {
     id: root
 
-
     readonly property int _calendarChipW: Math.max(_weekStart.naturalChipWidth, _units.naturalChipWidth)
 
     SettingsCard {
         title: "Time & date"
+        HintText {
+            leads: true
+            visible: !ShellSettings.barShowClock
+            text: "The bar's clock is off in Widgets, so seconds and the date do not show."
+        }
         ChoiceChipRow {
-            label: "Format"
+            label: "Time format"
+            description: "For the clock and every other time Silere shows"
             searchKey: "clock12h"
             currentValue: ShellSettings.clock12h ? "12h" : "24h"
             // keep the focused chip alive as its preview changes
@@ -31,16 +36,19 @@ CardColumns {
         }
         ToggleRow {
             label: "Seconds"
+            description: "Adds seconds to the clock on the bar"
             key: "showSeconds"
         }
         ToggleRow {
             label: "Date"
+            description: "Adds the date to the clock on the bar"
             key: "clockShowDate"
         }
         CollapsibleSection {
             expanded: ShellSettings.clockShowDate && !Metrics.barVertical
             ChoiceChipRow {
-                label: "Style"
+                label: "Date style"
+                description: "With or without the day's name"
                 searchKey: "compactDate"
                 currentValue: ShellSettings.compactDate ? "compact" : "normal"
                 model: [_dateNormal, _dateCompact]
@@ -58,11 +66,6 @@ CardColumns {
                 onChosen: (v) => ShellSettings.compactDate = v === "compact"
             }
         }
-        HintText {
-            flush: true
-            visible: !ShellSettings.barShowClock
-            text: "Seconds and the date show on the bar clock, which is hidden in Widgets."
-        }
     }
 
     SettingsCard {
@@ -72,6 +75,7 @@ CardColumns {
             key: "calendarWeekStart"
             chipWidthFloor: root._calendarChipW
             label: "Week starts"
+            description: "System follows your language and region"
             model: [
                 { value: "monday", label: "Mon" },
                 { value: "sunday", label: "Sun" },
@@ -80,6 +84,7 @@ CardColumns {
         }
         ToggleRow {
             label: "Week numbers"
+            description: "In the calendar and on Home"
             key: "calendarWeekNumbers"
         }
         // where the calendar's events come from: told, not chosen, since khal and its calendars are set up outside
@@ -87,17 +92,17 @@ CardColumns {
             passive: true
             title: "Events"
             valueText: SystemTools.hasKhal ? "khal" : "Off"
-            status: SystemTools.hasKhal ? "Pick a day to see its events" : "Install khal to see your events"
+            status: SystemTools.hasKhal ? "Pick a day in the calendar to see its events"
+                : "Install khal, a calendar program, to see your events in the calendar"
         }
     }
 
     SettingsCard {
         title: "Weather"
-        column: 1
         ToggleRow {
             label: "Weather"
             // off leaves the Weather service uncreated, so only read it when on
-            description: "Open-Meteo, for " + (ShellSettings.weatherEnabled && Weather.place.length > 0
+            description: "In the calendar and on Home, from Open-Meteo, for " + (ShellSettings.weatherEnabled && Weather.place.length > 0
                 ? Weather.place : "your time zone")
             key: "weatherEnabled"
         }
@@ -110,23 +115,24 @@ CardColumns {
                 height: item ? item.implicitHeight : 0
                 sourceComponent: PlacePicker {}
             }
-            ToggleRow {
-                label: "Show on bar"
-                description: "Beside the clock, refreshed every 30 min"
-                key: "clockShowWeather"
-                available: ShellSettings.barShowClock
-                dependsNote: "Clock hidden in Widgets"
-            }
             ChoiceChipRow {
                 id: _units
                 key: "weatherUnit"
                 chipWidthFloor: root._calendarChipW
-                label: "Units"
+                label: "Temperature unit"
+                description: "Auto follows your region"
                 model: [
                     { value: "auto", label: "Auto" },
                     { value: "c", label: "°C" },
                     { value: "f", label: "°F" }
                 ]
+            }
+            ToggleRow {
+                label: "Weather on the bar"
+                description: "The temperature beside the clock, updated every 30 minutes"
+                key: "clockShowWeather"
+                available: ShellSettings.barShowClock
+                dependsNote: "The clock is off in Widgets"
             }
         }
     }
