@@ -10,6 +10,8 @@ Rectangle {
 
     property bool lit: false
     property color tint: Theme.accent
+    // unlit: a control's fill on a card, or a card's where it stands on the pane itself
+    property color base: Theme.menuControl
     property bool hovered: false
     property bool pressed: false
 
@@ -25,12 +27,12 @@ Rectangle {
     // centred in a 56 px row it starts on an even px, half a device pixel at 1.25
     transform: PixelSnap { item: root; dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1 }
     color: root.lit ? Theme.blend(Theme.menuControl, root.tint, Math.min(1, root._depth + (root.pressed ? 0.10 : root.hovered ? 0.05 : 0)))
-        : Theme.blend(Theme.menuControl, Theme.text, root.pressed ? 0.14 : root.hovered ? 0.085 : 0.035)
+        : Theme.blend(root.base, Theme.text, root.pressed ? 0.10 : root.hovered ? 0.045 : 0)
     ColorFade on color {}
 
     OutlineBorder {
+        visible: ShellSettings.highContrast && !root.lit
         radius: root.radius
-        outlineColor: root.lit ? "transparent" : Theme.menuControlLine
-        ColorFade on outlineColor {}
+        outlineColor: Theme.menuControlLine
     }
 }

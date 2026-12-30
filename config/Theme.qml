@@ -317,8 +317,8 @@ Singleton {
     }
     function _over(total: real, under: real): real { return 1 - (1 - total) / (1 - under) }
     readonly property real _paneK: _elevK * (_n ? (_hc ? 0.050 : 0.030) : (_hc ? 0.055 : 0.020))
-    readonly property real _cardK: _elevK * (_n ? (_hc ? 0.090 : 0.060) : (_hc ? 0.100 : 0.070))
-    readonly property real _controlMix: _n ? (_hc ? 0.125 : 0.090) : (_hc ? 0.130 : 0.100)
+    readonly property real _cardK: _elevK * (_n ? 0.090 : 0.100)
+    readonly property real _controlMix: _n ? 0.125 : 0.130
     readonly property real _controlK: _elevK * _controlMix
 
     readonly property color menuPane:        glass
@@ -327,8 +327,7 @@ Singleton {
              : mix(background, _hc ? text : surface, _elevK * (_hc ? 0.055 : 0.18))
     readonly property color menuCard:        glass ? withAlpha(text, _over(_cardK, _paneK)) : menuCardSolid
     // for what floats over content, like a hover label, and must not let the content show through
-    readonly property color menuCardSolid:   _n ? mix(background, text, _elevK * (_hc ? 0.090 : 0.060))
-                                                : mix(background, text, _elevK * (_hc ? 0.100 : 0.07))
+    readonly property color menuCardSolid:   mix(background, text, _cardK)
     readonly property color menuCardBorder:  root._modeLine(withAlpha(mix(_lineBase, accent, 0.22), lineAlpha(0.17)),
         withAlpha(_lineBase, lineAlpha(0.105)), withAlpha(text, lineAlpha(0.22)))
     readonly property color menuDivider:     _hc ? withAlpha(text, lineAlpha(0.16))

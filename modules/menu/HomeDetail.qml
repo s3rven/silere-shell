@@ -93,11 +93,10 @@ SettingsCard {
             font.pixelSize: Settings.fontAmpleDetail
         }
         Rectangle {
-            x: 1
             anchors.bottom: parent.bottom
-            width: parent.width - 2
+            width: parent.width
             height: 1
-            color: Theme.menuCardBorder
+            color: Theme.menuDivider
         }
     }
     Item {

@@ -935,7 +935,7 @@ PageShell {
                                     radius: _entry._radius
                                     outlineWidth: 1
                                     outlineColor: _entry._critical ? Theme.withAlpha(Theme.error, 0.50)
-                                        : Theme.menuCardBorder
+                                        : ShellSettings.highContrast ? Theme.menuCardBorder : "transparent"
                                     ColorFade on outlineColor { gate: _entry._heightReady }
                                 }
                             }

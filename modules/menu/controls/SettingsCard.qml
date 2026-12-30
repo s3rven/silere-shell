@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../../../config"
+import "../../../services"
 import "../../common"
 
 Rectangle {
@@ -34,7 +35,7 @@ Rectangle {
     color: root.flat || root._open ? "transparent" : Theme.menuCard
 
     OutlineBorder {
-        visible: !root.flat && !root._open
+        visible: ShellSettings.highContrast && !root.flat && !root._open
         radius: root.radius
         outlineColor: Theme.menuCardBorder
     }
