@@ -14935,8 +14935,142 @@ ShellRoot {
         OsdBarState._clearEntries()
     }
 
+    // what the shell says by itself: an update that went through, a charger, a VPN that went down, a stick, headphones
+    function _checkOwnNews(): void {
+        const was = { tools: SystemTools._tools, reason: Updates.restartReason, asked: Updates._restartAsked,
+            armed: OsdBarState._armed, enabled: ShellSettings.osdEnabled, woke: OsdBarState._wokeAt,
+            open: MenuState.open, turned: Object.assign({}, Scroll._turned), known: UsbDrives._known,
+            lost: Network._vpnLost, seen: Network._vpnSeenAt, due: Network._vpnLostDue }
+        // nothing here may reach a notification server
+        SystemTools._tools = {}
+        const said = []
+        const onUpgraded = count => said.push("upgraded " + count + " " + Updates.restartReason)
+        const onKernel = () => said.push("kernel")
+        Updates.upgraded.connect(onUpgraded)
+        Updates.kernelReplaced.connect(onKernel)
+        const after = (count, reason) => {
+            Updates._upgradedCount = count
+            Updates._acceptRestart(true, reason)
+        }
+        after(-1, "")
+        after(12, "")
+        after(-1, "")
+        after(12, "kernel")
+        after(-1, "kernel")
+        after(-1, "")
+        after(-1, "kernel")
+        Updates.upgraded.disconnect(onUpgraded)
+        Updates.kernelReplaced.disconnect(onKernel)
+        Updates.restartReason = was.reason
+        Updates._restartAsked = was.asked
+        root._check(said.join() === "upgraded 12 ,upgraded 12 kernel,kernel"
+                && SystemAlerts.updateCard(12, "").slice(0, 2).join() === "Updates installed,12 packages"
+                && SystemAlerts.updateCard(1, "")[1] === "1 package" && SystemAlerts.updateCard(0, "")[1] === ""
+                && SystemAlerts.updateCard(12, "update")[0] === "Restart to finish the update",
+            "an update run from Silere says once that it is through, or that a restart is due (" + said.join() + ")")
+        SystemTools._tools = was.tools
+
+        MenuState.close()
+        OsdBarState._armed = true
+        ShellSettings.osdEnabled = true
+        OsdBarState._wokeAt = 0
+        const plugged = (onAc, charging) => {
+            OsdBarState._clearEntries()
+            OsdBarState._sayPlugged(onAc, charging, "", 62.4)
+            const at = OsdBarState._entryIndex("battery")
+            return at < 0 ? "" : OsdBarState.entries.get(at).label
+        }
+        const lines = [plugged(true, true), plugged(true, false), plugged(false, false)]
+        ShellSettings.osdEnabled = false
+        lines.push(plugged(true, true))
+        ShellSettings.osdEnabled = true
+        DateTime.woke(60000)
+        lines.push(plugged(true, true))
+        root._check(lines.join("|") === "Charging · 62%|Plugged in · 62%|||",
+            "a charger going in says so on the OSD, not with the OSD off nor right after a sleep (" + lines.join("|") + ")")
+
+        // the wheel on a bar pill
+        const notch = { angleDelta: { x: 0, y: 120 } }
+        const shown = kind => {
+            OsdBarState.show(kind, "", 0.5, "50%", false)
+            return OsdBarState._entryIndex(kind) >= 0
+        }
+        OsdBarState._clearEntries()
+        Scroll.processLevelWheel(notch, "audio:probe-pill:1")
+        const quiet = !shown("volume") && shown("brightness")
+        Scroll._turned.at -= 900
+        const later = shown("volume")
+        Scroll.processLevelWheel(notch, "audio:probe-pill:2")
+        OsdBarState.show("volume", "", 0.6, "60%", false)
+        const follows = OsdBarState.entries.get(OsdBarState._entryIndex("volume")).label === "60%"
+        OsdBarState._clearEntries()
+        Scroll.processLevelWheel(notch, "osd:volume")
+        root._check(quiet && later && follows && shown("volume"),
+            "a wheel on a bar pill raises no OSD over its own number, and one that is up goes on with it")
+        OsdBarState._clearEntries()
+        Object.assign(Scroll._turned, was.turned)
+        OsdBarState._armed = was.armed
+        OsdBarState._wokeAt = was.woke
+        ShellSettings.osdEnabled = was.enabled
+        if (was.open) MenuState.open = true
+
+        const none = Network.vpnFrom("")
+        const lostAfter = (line, next) => {
+            Network._watchVpnDrop(Network.vpnFrom(line), next, 1000)
+            Network._vpnLostTimer.stop()
+            return Network._vpnLost
+        }
+        const drops = [lostAfter("wireguard::a:Work", none), lostAfter("vpn::a:Work", Network.vpnFrom("vpn::b:Travel")),
+            lostAfter("tun::a:tun0", none), lostAfter("", none)]
+        Network._vpnLost = was.lost
+        Network._vpnSeenAt = was.seen
+        Network._vpnLostDue = was.due
+        root._check(drops.join() === "Work,,," && !Network.vpnExcused(1000, 2000, 60000)
+                && Network.vpnExcused(3000, 2000, 60000) && Network.vpnExcused(55000, 58000, 60000),
+            "a saved VPN that went down is named, not one another took over from, nor a drop that followed the network, a sleep or Silere")
+
+        const disk = (serial, parts) => ({ name: "/dev/" + serial, type: "disk", tran: "usb", fstype: null, label: null,
+            model: "Probe Stick", serial: serial, mountpoint: null, size: 32e9, children: parts })
+        const part = (name, label, size, mount, fs) => ({ name: name, type: "part", tran: null, fstype: fs || "vfat", label: label,
+            model: null, serial: null, mountpoint: mount || null, size: size })
+        const root0 = { name: "/dev/root0", type: "disk", tran: "nvme", fstype: "ext4", serial: "r", mountpoint: "/", size: 1e12 }
+        const listing = drives => JSON.stringify({ blockdevices: [root0].concat(drives) })
+        const stick = disk("s1", [part("/dev/s1a", "EFI", 3e7), part("/dev/s1b", "HOLIDAY", 3e10)])
+        UsbDrives._known = null
+        const atStart = UsbDrives._accept(listing([stick])).length
+        const again = UsbDrives._accept(listing([stick])).length
+        const second = UsbDrives._accept(listing([stick, disk("s2", [part("/dev/s2a", null, 3e10, "/run/media/me/x")]), disk("s3", [])]))
+        const broken = UsbDrives._accept("lsblk: no")
+        UsbDrives._accept(listing([]))
+        const back = UsbDrives._accept(listing([stick]))
+        UsbDrives._known = was.known
+        root._check(atStart === 0 && again === 0 && broken.length === 0 && second.map(d => d.name + d.mount).join() === "Probe Stick/run/media/me/x"
+                && back.length === 1 && back[0].name === "HOLIDAY" && back[0].device === "/dev/s1b",
+            "a USB drive is news once as it comes, by its largest part, and never one that was there at the start")
+        const offers = (drive, opens, mounts) => UsbDrives.buttonsFor(drive, opens, mounts).map(b => b[0]).join()
+        const locked = UsbDrives.drivesFrom(listing([disk("s4", [part("/dev/s4a", null, 3e10, "", "crypto_LUKS")])]))[0]
+        root._check(offers(back[0], true, true) === "open" && offers(back[0], true, false) === ""
+                && offers(second[0], true, true) === "open,eject" && offers(second[0], true, false) === "open"
+                && offers(locked, true, true) === "",
+            "a USB drive offers Eject once mounted, and Open where something can mount it")
+        const offer = SystemAlerts.offerCommand(SystemAlerts.alertCommand("-x connected", "b", "normal", "i", 5000, "", "t"),
+            [["open", "Open"], ["eject", "Eject"]])
+        root._check(offer.slice(0, 4).join(" ") === "notify-send --action=default=Open --action=open=Open --action=eject=Eject"
+                && offer.indexOf("--") === offer.length - 3,
+            "a card with buttons takes its first one for a click on the card")
+
+        const sink = name => ({ name: name })
+        const usb = sink("alsa_output.usb-Probe-00.analog-stereo")
+        const sinks = [sink("alsa_output.pci-0000.hdmi-stereo"), sink("probe-combined"), usb, sink("bluez_output.AA_BB.1")]
+        root._check(Audio.newOutputs(null, sinks, null).length === 0
+                && Audio.newOutputs(["a"], sinks, usb).map(n => n.name).join() === "bluez_output.AA_BB.1"
+                && Audio.newOutputs(["bluez_output.AA_BB.1"], sinks, null)[0] === usb,
+            "headphones that come while another output is in use are named, not HDMI, a virtual output or one in use")
+    }
+
     function _checksPowerModeAndPresentation(): void {
         root._checkPowerProfileReconnect()
+        root._checkOwnNews()
         root._check(PowerProfiles.profileName(0) === "power-saver"
                 && PowerProfiles.profileName(1) === "balanced"
                 && PowerProfiles.profileName(2) === "performance"
