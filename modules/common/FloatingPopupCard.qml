@@ -418,18 +418,20 @@ Item {
     Item {
         id: _clipBox
         readonly property bool _active: root._morphing && root.morph < 0.999
-        x: _active ? _surface.x - root.x : 0
-        y: _active ? _surface.y - root.y : 0
+        readonly property real _dx: _active ? _surface.x - root.x : 0
+        readonly property real _dy: _active ? _surface.y - root.y : 0
         width: _active ? _surface.width : root.width
         height: _active ? _surface.height : root.height
         clip: _active
+        // moved by transforms: every PixelSnap in the content reads its ancestors' x and y, and measured itself again on
+        // each frame of an open for two offsets that cancel out
+        transform: Translate { x: _clipBox._dx; y: _clipBox._dy }
 
         Item {
             id: _inner
-            x: -_clipBox.x
-            y: -_clipBox.y
             width: root.width
             height: root.height
+            transform: Translate { x: -_clipBox._dx; y: -_clipBox._dy }
         }
     }
 

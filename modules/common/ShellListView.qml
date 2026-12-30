@@ -10,4 +10,5 @@ ListView {
     maximumFlickVelocity: Motion.flickVelocity
     boundsMovement: Flickable.StopAtBounds
     onContentYChanged: if (moving) Scroll.notePageMoved()
+    SnapHold { active: root.moving }
 }

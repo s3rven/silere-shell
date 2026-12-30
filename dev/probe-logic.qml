@@ -4770,8 +4770,13 @@ ShellRoot {
                 + s.x + "," + s.y + " " + s.width + "x" + s.height + ", content " + card.opacity + ")")
         card.morph = 0.5
         const clipBox = card.contentItem.parent
-        root._check(clipBox.clip && clipBox.width < card.width && card.contentItem.x === -clipBox.x,
+        const at = card.contentItem.mapToItem(card, 0, 0)
+        root._check(clipBox.clip && clipBox.width < card.width && clipBox.mapToItem(card, 0, 0).y < 0
+                && Math.abs(at.x) < 0.001 && Math.abs(at.y) < 0.001,
             "a growing card clips its content to the surface, the content held where it rests")
+        // every PixelSnap in the content reads them, so moved they had all of it measured again on each frame
+        root._check(clipBox.x === 0 && clipBox.y === 0 && card.contentItem.x === 0 && card.contentItem.y === 0,
+            "a growing card moves no x or y its content is measured by")
         card.open = false
         root._check(card._closing && card._morphing && card.drawn,
             "a card closing mid-growth shrinks back into its widget, still drawn")
@@ -6078,6 +6083,17 @@ ShellRoot {
             "a pixel snap holds its offset through a glide and re-snaps once it settles")
         snapped.destroy()
         counted.destroy()
+        const page = flickableFactory.createObject(barFixtureHost)
+        const row = pixelSnapFactory.createObject(page.contentItem)
+        const rowAt = row.snap.y
+        page.flick(0, -900)
+        page.contentItem.y = -40.3
+        const heldWhileScrolling = page.moving && Motion.layoutGlides === glidesWas + 1 && row.snap.y === rowAt
+        page.cancelFlick()
+        root._check(heldWhileScrolling && !page.moving && Motion.layoutGlides === glidesWas && Math.abs(row.snap.y - rowAt) > 0.01,
+            "a page's pixel snaps hold through a scroll and settle where it stops ("
+                + [heldWhileScrolling, page.moving, Motion.layoutGlides - glidesWas, rowAt, row.snap.y].join(" ") + ")")
+        page.destroy()
         // torn down mid-flight with its owner, as a closing popup is; _finish reads the count once the deletion has run
         const host = glideHostFactory.createObject(barFixtureHost)
         host.glide.target = 120

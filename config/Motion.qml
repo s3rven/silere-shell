@@ -17,7 +17,7 @@ Singleton {
 
     function ms(base: int): int { return _rm ? 0 : base }
 
-    // panel geometry glides in flight; PixelSnap holds its offset until the last one settles
+    // panel glides and page scrolls in flight; PixelSnap holds its offset until the last one settles
     property int layoutGlides: 0
     readonly property bool layoutGliding: layoutGlides > 0
 

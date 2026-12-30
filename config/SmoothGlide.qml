@@ -63,21 +63,7 @@ QtObject {
 
     // only panel glides hold PixelSnap: bar layout follows text widths and need not settle on whole device pixels
     property bool holdsSnaps: false
-    property bool _counted: false
-    function _syncCount(): void {
-        const moving = root.holdsSnaps && _tick.running
-        if (moving === root._counted) return
-        root._counted = moving
-        Motion.layoutGlides += root._counted ? 1 : -1
-    }
-    // a glide torn down mid-flight must not leave every PixelSnap holding
-    Component.onDestruction: if (root._counted) {
-        root._counted = false
-        Motion.layoutGlides--
-    }
+    property SnapHold _snapHold: SnapHold { active: root.holdsSnaps && _tick.running }
 
-    property FrameAnimation _tick: FrameAnimation {
-        onTriggered: root._advance(frameTime)
-        onRunningChanged: root._syncCount()
-    }
+    property FrameAnimation _tick: FrameAnimation { onTriggered: root._advance(frameTime) }
 }

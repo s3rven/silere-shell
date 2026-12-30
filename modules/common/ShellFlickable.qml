@@ -3,12 +3,15 @@ import "../../config"
 import "../../services"
 
 Flickable {
+    id: root
+
     clip: true
     flickDeceleration: Motion.flickDeceleration
     maximumFlickVelocity: Motion.flickVelocity
     boundsMovement: Flickable.StopAtBounds
     property bool followFocusOnLayout: false
     onContentYChanged: if (moving) Scroll.notePageMoved()
+    SnapHold { active: root.moving }
     // the one ScrollHold allowed to scroll this page
     property QtObject scrollHold: null
     onMovementStarted: releaseScrollHold()
