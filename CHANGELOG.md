@@ -43,6 +43,11 @@ settings file carries its own `__version` and migrates separately.
 - Settings is one list of 12 pages instead of 16 in folding groups. Bar holds what Layout, Underline and Spacing did;
   Notifications includes History; OSD and Alerts are one page. Keybinds and scripts that name an old page still open
   the right one. Keep groups open is gone with the groups.
+- Home has a new layout, on one screen. The switches stay a list on the left; beside them are the time with today's events
+  and weather, what is playing, and the system readings. What a row opens, such as the Wi-Fi networks or an app's volume,
+  takes the right side, so nothing moves under the pointer, and the back button or Escape puts it back. A narrow screen
+  keeps one column.
+- Home has Quick Actions' screenshot, recording, color and text buttons.
 - Settings has a new layout. It is wider and lower, each page sets its groups side by side in titled cards, and most
   pages show whole without scrolling. It stays one size from page to page. A narrow screen keeps one column.
 - A slider sits on its setting's own line, a row of choices is one joined control, and the icon in front of every setting

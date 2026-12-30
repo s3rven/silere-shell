@@ -15,8 +15,10 @@ ShellListView {
     // keeps the rows as they are, for a password being typed or a list folding away
     property bool frozen: false
     property var rows: []
+    // a list under a row stays short; one with a place of its own scrolls there instead
+    property real tallest: 240
 
-    height: Math.min(contentHeight, 240)
+    height: Math.min(contentHeight, root.tallest)
     visible: root.rows.length > 0
     interactive: contentHeight > height
     reuseItems: true

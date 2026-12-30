@@ -10,6 +10,8 @@ MenuRow {
     property string title:       ""
     property string status:      ""
     property string valueText:   ""
+    // its list opens in a place of its own, not under it: the chevron points across
+    property bool opensBeside: false
     // an app's own icon in place of the glyph, which stays up while it loads or if it cannot
     property string glyphSource: ""
     property color  accentColor: Theme.accent
@@ -297,9 +299,10 @@ MenuRow {
                 anchors.centerIn: parent
                 text: "󰅀"
                 color: (_chevHover.hovered) ? Theme.text
+                     : root.expanded && root.opensBeside ? Theme.accentInk
                      : root.expanded ? Theme.menuTextDetail : Theme.menuTextQuiet
                 font.pixelSize: Settings.fontSize
-                rotation: root.expanded ? 180 : 0
+                rotation: root.opensBeside ? -90 : root.expanded ? 180 : 0
                 transformOrigin: Item.Center
                 MotionBehavior on rotation {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
                 ColorFade on color {}

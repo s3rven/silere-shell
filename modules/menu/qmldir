@@ -12,6 +12,11 @@ internal EthernetRow EthernetRow.qml
 internal FilteredHistory FilteredHistory.qml
 internal HomePage HomePage.qml
 internal HomeHeader HomeHeader.qml
+internal HomeLevels HomeLevels.qml
+internal HomeToday HomeToday.qml
+internal HomePlayer HomePlayer.qml
+internal HomeDetail HomeDetail.qml
+internal LightRows LightRows.qml
 internal MediaPage MediaPage.qml
 internal MenuRail MenuRail.qml
 internal NavDrawerScroll NavDrawerScroll.qml
@@ -24,6 +29,7 @@ internal RailLabelGroup RailLabelGroup.qml
 internal RailDrawer RailDrawer.qml
 internal RailNavItem RailNavItem.qml
 internal RailSelection RailSelection.qml
+internal RowMark RowMark.qml
 internal RecentNav RecentNav.qml
 internal RecentPage RecentPage.qml
 internal SettingsNav SettingsNav.qml

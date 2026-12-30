@@ -169,6 +169,12 @@ Element and Discord do, still plays it: turn that off in the app.
 
 ## Home
 
+Volume and brightness are across the top and the switches are on the left. The arrow on a row, or its name where it has no
+switch, opens what is behind it on the right: networks, devices, outputs and app volumes, timers, the busiest processes, the
+battery's day. The back button, the same arrow or Escape closes it. At rest that side shows the time, what is left of today
+in your calendar, the weather, what is playing and the system readings. A narrow screen shows one column, without the player
+and the screenshot buttons.
+
 Click Disk in Home or the system dropdown to see usage and free space for mounted local filesystems. The list
 also offers Open system monitor when one is available. A USB drive or card has Eject on its row: it writes out what
 is left, unmounts it and says when you can unplug it, in a notification if you closed the menu meanwhile. A drive
@@ -255,7 +261,7 @@ Weather is off by default. When on, the calendar and Home fetch the forecast fro
 [Open-Meteo](https://open-meteo.com/) and reuse it for up to 30 minutes. Each request sends the coordinates of your
 time zone's main city, rounded to about a kilometre. To follow another one, type it beside Place under Settings › Clock
 and pick it from the results; the name you search for goes to Open-Meteo too, and automatic Night Light then follows
-that city's sun. The calendar says when rain or snow starts or stops within twelve hours. Show on bar adds the temperature beside the clock (on a side bar,
+that city's sun. The calendar and Home say when rain or snow starts or stops within twelve hours. Show on bar adds the temperature beside the clock (on a side bar,
 to what a hover on the clock shows), and the calendar shows the next twelve hours and the next four days under today's
 reading, from the same request. After a failed refresh the calendar shows the previous reading, marked as old; click
 it to retry.

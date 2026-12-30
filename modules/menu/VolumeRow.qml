@@ -13,14 +13,14 @@ Item {
 
     property bool open: false
     property bool panelOpen: false
-    // as InlinePicker's: the list folds on the curve of the one opening in its place
-    property bool symmetricFold: false
     property real topRadius:    0
     property real bottomRadius: 0
     property real cardInset:    1
     property bool reserveExpandSlot: false
     // the volume pill's dropdown keeps the choices out: they are what it opens for
     property bool foldable: true
+    // off where a slider for it is on show already, beside this list
+    property bool sliderShown: true
 
     property string tab: "output"
     // the stream whose outputs are unfolded under its slider, one at a time
@@ -28,7 +28,8 @@ Item {
     on_ShownTabChanged: root._routedId = -1
 
     width: parent ? parent.width : 0
-    implicitHeight: _slider.height + _options.height
+    readonly property real _sliderH: root.sliderShown ? _slider.height : 0
+    implicitHeight: root._sliderH + _options.height
     height: implicitHeight
     readonly property bool _optionsShown: root.open || _options.height > 0.5
     // with the bar below, the card grows upward: the choices open above so the slider stays under the pointer
@@ -139,6 +140,7 @@ Item {
 
     QuickSlider {
         id: _slider
+        visible: root.sliderShown
         width: parent.width
         y: root._optionsAbove ? _options.height : 0
         topRadius:    root._optionsShown && root._optionsAbove ? 0 : root.topRadius
@@ -163,10 +165,9 @@ Item {
 
     CollapsibleSection {
         id: _options
-        y: root._optionsAbove ? 0 : _slider.height
+        y: root._optionsAbove ? 0 : root._sliderH
         width: parent.width
         expanded: root.open
-        symmetric: root.symmetricFold
 
         // built while they show, as InlinePicker's are: Home builds this row closed on nearly every
         // open, and the options were 90 of its 129 items
@@ -194,7 +195,7 @@ Item {
             bottomPadding: root._optionsAbove ? 0 : 2
 
             Hairline {
-                visible: !root._optionsAbove
+                visible: !root._optionsAbove && root.sliderShown
                 x: 14 + Metrics.glyphSlotWidth + 10
                 width: parent.width - x - 14
                 color: Theme.menuDivider

@@ -16,11 +16,6 @@ Item {
     property string weatherText: ShellSettings.weatherEnabled && Weather.hasData && !Weather.failed
         ? Weather.glyph + " " + Weather.temperature + "°" : ""
 
-    // asked the way the calendar asks, as Home opens; the 30-minute cache answers most
-    readonly property bool _askWeather: ShellSettings.weatherEnabled && MenuState.homeActive
-    on_AskWeatherChanged: if (root._askWeather) Weather.request(false)
-    Component.onCompleted: if (root._askWeather) Weather.request(false)
-
     readonly property bool _stackMeta: root.uptimeText.length > 0
         && _date.implicitWidth + 12 + _uptime.implicitWidth > root.width
 

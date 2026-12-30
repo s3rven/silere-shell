@@ -10,6 +10,7 @@ Item {
 
     // gates the scan, not the rows: the picker unloads this list once its fold ends, and until then it is on screen
     property bool open: false
+    property real tallest: 240
     property real lastRowRadius: 0
 
     width: parent ? parent.width : 0
@@ -156,6 +157,7 @@ Item {
 
         PickerList {
             id: _list
+            tallest: root.tallest
             width: parent.width
             source: Network.wifiNetworks
             key: "ssid"

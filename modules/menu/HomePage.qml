@@ -8,18 +8,26 @@ import "controls"
 PageShell {
     id: root
 
-    implicitHeight: _col.implicitHeight
+    implicitHeight: _body.y + _body.height
     onPageShown: {
         if (Network.hasVpn) Network.refreshVpnAddress()
         Vpn.peek()
+        CalendarEvents.requestToday()
     }
     onPageHidden: {
         _vpnRow.copied = false
         _picker = ""
-        _volumeRow.open = false
-        _brightnessRow.open = false
     }
 
+    // two columns where both have room for a whole row: the switches on the left never move, and what a row opens takes
+    // the right one. In one column the list takes the rows' own place
+    readonly property bool wide: width >= 600
+    readonly property int gap: 12
+    // on the 4 px grid, so the second column's outline stays crisp at 125%; the odd 4 px go to that one
+    readonly property real _leftW: wide ? Metrics.snap4Down((width - gap) / 2) : width
+    readonly property real _rightX: wide ? _leftW + gap : 0
+
+    // the list that is out: a row's, a level's or a reading's, or none
     property string _picker: ""
     signal controlRequested(Item control, Item choices)
     // a light or display that stopped answering keeps its place, or its error has nowhere to show; one switched off has no row
@@ -29,14 +37,11 @@ PageShell {
         || (ShellSettings.ddcBrightnessEnabled && DisplayBrightness.lastError.length > 0)
     readonly property bool _avShown: Audio.ready || root._displayShown
     // where the volume and brightness sliders end, for the menu window's "still in view" (MenuState.homeLevelsShown)
-    readonly property real levelsBottom: _avShown ? _avGroup.y + _avGroup.height : 0
+    readonly property real levelsBottom: _avShown ? _levels.y + _levels.height : 0
     // nothing to pick without a saved profile, so the row waits for one; a failed read leaves none, and the picker shows that error
     readonly property bool _vpnShown: _vpnRow.wanted
     readonly property bool _connShown: _wiredShown || _wifiAvailable || _btAvailable || _btServiceOff || _signInShown
         || _vpnShown
-    function _bottom(item, shown: bool): real {
-        return item.y + (shown ? item.height : 0)
-    }
     // icon inset + glyph slot + gap, where every Home row's text and slider begin
     readonly property int _rowTextX: 14 + Metrics.glyphSlotWidth + 10
     property bool _wifiAvailable: Network.toolAvailable && Network.hasWifiDevice
@@ -46,98 +51,68 @@ PageShell {
     property bool _wiredShown: _wiredRow.wanted
     readonly property bool _signInShown: _signInRow.wanted
     readonly property bool _brightnessAvailable: Brightness.controllable
-    readonly property bool _wifiPickerOpen: _picker === "wifi"
     property WifiList _wifiList: null
-    readonly property bool _btPickerOpen: _picker === "bt"
 
-    // switching lists, the old one folds on the new one's curve and only once the new one is laid out: a faster fold, or
-    // one that started before the new list's first layout, a frame after its build, shrank the card up to 140 px before it grew
-    property string _pickerLeaving: ""
-    property InlinePicker _pickerArriving: null
-    Connections {
-        target: root._pickerArriving
-        function onFoldTargetChanged() { root._releaseLeaving() }
+    // asked the way the calendar asks, as Home opens; the 30-minute cache answers most
+    readonly property bool _askWeather: ShellSettings.weatherEnabled && MenuState.homeActive
+    on_AskWeatherChanged: if (root._askWeather) Weather.request(false)
+    Component.onCompleted: if (root._askWeather) Weather.request(false)
+
+    readonly property var _names: ({ volume: "Volume", brightness: "Brightness", wifi: "Wi-Fi", vpn: "VPN", bt: "Bluetooth",
+        nightlight: "Night Light", dnd: "Do Not Disturb", awake: "Keep Awake", power: "Power Mode",
+        cpu: "CPU", memory: "Memory", disk: "Disk", battery: "Battery" })
+    readonly property var _lists: ({ volume: _volumeList, brightness: _brightnessList, wifi: _wifiPicker, vpn: _vpnPicker,
+        bt: _btPicker, nightlight: _nightPicker, dnd: _dndPicker, awake: _awakePicker, power: _powerPicker,
+        cpu: _cpuPicker, memory: _memoryPicker, disk: _diskPicker, battery: _batteryPicker })
+    function _openerOf(which: string): Item {
+        return ({ volume: _levels, brightness: _levels, wifi: _wifiRow, vpn: _vpnRow, bt: _btRow, nightlight: _nightRow,
+            dnd: _dndRow, awake: _awakeRow, power: _powerRow })[which] ?? _vitals
     }
-    Timer { id: _leavingFallback; interval: 100; onTriggered: root._releaseLeaving() }
-    function _releaseLeaving(): void {
-        _leavingFallback.stop()
-        root._pickerArriving = null
-        root._pickerLeaving = ""
-    }
-    property bool _swapFold: false
-    function _listOpen(which: string): bool { return root._picker === which || root._pickerLeaving === which }
-    function _armSwapFold(): void {
-        if (root._picker === "" && !_volumeRow.open && !_brightnessRow.open) return
-        root._swapFold = true
-        _swapFoldEnd.restart()
-    }
-    Timer { id: _swapFoldEnd; interval: Motion.medium + 60; onTriggered: root._swapFold = false }
 
     function _togglePicker(which: string): void {
         if (_picker === which) {
             root._closePicker()
             return
         }
-        root._armSwapFold()
-        root._pickerLeaving = root._picker
-        root._closePicker()
+        // opened from the keyboard, the list takes the keys along; it can be a column away
+        let keyed = false
+        for (let it = root.Window.activeFocusItem; it && !keyed; it = it.parent) keyed = it === root._openerOf(which)
         _picker = which
-        const arriving = root._pickerParts(which)[1]
-        if (root._pickerLeaving === "" || !arriving || arriving.foldTarget > 0) {
-            root._releaseLeaving()
-        } else {
-            root._pickerArriving = arriving
-            _leavingFallback.restart()
-        }
-        _volumeRow.closeInline()
-        _brightnessRow.closeInline()
-        // opened by hand or by a bar shortcut alike: a list past the edge of a tall Home scrolls in, and no further than it must
-        const parts = root._pickerParts(which)
-        if (parts[0]) root.controlRequested(parts[0], parts[1])
+        if (keyed) Qt.callLater(_detail.takeFocus)
+        // a list past the edge of a tall Home scrolls in, and no further than it must
+        root.controlRequested(_detail, null)
     }
 
-    // a picker's row and the list drawn for it: above the row when the bar is at the bottom
-    function _pickerParts(which: string): var {
-        const up = Metrics.barAtBottom
-        switch (which) {
-        case "wifi":       return [_wifiRow, up ? _wifiAbove : _wifiPicker]
-        case "vpn":        return [_vpnRow, up ? _vpnAbove : _vpnPicker]
-        case "bt":         return [_btRow, up ? _btAbove : _btPicker]
-        case "nightlight": return [_nightRow, up ? _nightAbove : _nightPicker]
-        case "dnd":        return [_dndRow, up ? _dndAbove : _dndPicker]
-        case "awake":      return [_awakeRow, up ? _awakeAbove : _awakePicker]
-        case "power":      return [_powerRow, up ? _powerAbove : _powerPicker]
-        case "battery": case "cpu": case "memory": case "disk": return [_vitals, null]
-        }
-        return [null, null]
-    }
-
-
+    // a hidden row cannot take the keyboard back, so the rows show again before the list lets go of it
+    property bool _returning: false
     function _closePicker(): bool {
         if (root._picker === "") return false
-        const parts = root._pickerParts(root._picker)
-        if (parts[0] && parts[1]) parts[0].restorePickerFocus(parts[1])
-        else if (parts[0] === _vitals) _vitals.restoreFoldFocus(root._picker)
+        root._returning = true
+        root._openerOf(root._picker).restorePickerFocus(_detail)
         root._picker = ""
+        root._returning = false
         return true
     }
 
     // one level at a time, as on Settings: an open dropdown (Bluetooth's Controller) folds before its list
     function dismissInline(): bool {
-        if (root._wifiPickerOpen && root._wifiList && root._wifiList.cancelPassword()) return true
+        if (root._picker === "wifi" && root._wifiList && root._wifiList.cancelPassword()) return true
         if (MenuState.settingsSelectOpen) {
             MenuState.closeSettingsSelect()
             return true
         }
-        if (_volumeRow.open) {
-            _volumeRow.closeInline()
-            return true
-        }
-        if (_brightnessRow.open) {
-            _brightnessRow.closeInline()
-            return true
-        }
         return root._closePicker()
+    }
+
+    // the reading whose row the list covers
+    function _noteOf(which: string): string {
+        switch (which) {
+        case "cpu": return SysInfo.cpuReady ? Math.round(SysInfo.cpuPct * 100) + "%" : ""
+        case "memory": return Math.round(SysInfo.memPct * 100) + "% · " + SysInfo.sizeText(SysInfo.memTotalKb - SysInfo.memAvailKb) + " used"
+        case "disk": return Math.round(SysInfo.diskPct * 100) + "%"
+        case "battery": return Battery.available ? Battery.label + " · " + _vitals.batteryDetail() : ""
+        }
+        return ""
     }
 
     Connections {
@@ -176,221 +151,122 @@ PageShell {
             if (root._picker === "power" && !PowerProfiles.available) root._closePicker()
         }
     }
+    Connections {
+        target: Audio
+        enabled: root.active
+        function onReadyChanged() { if (root._picker === "volume" && !Audio.ready) root._closePicker() }
+    }
+
+    // rows out, then the list in, on one clock so either way can turn back midway
+    property real _turn: root._picker.length > 0 ? 1 : 0
+    MotionBehavior on _turn { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
+    readonly property real _restInk: Math.max(0, 1 - 2 * root._turn)
+    readonly property bool _restLive: root._picker.length === 0 || root._returning
+    // a list that fits over the system readings leaves them where they are; once one has needed the whole side it keeps
+    // it, or a scan finding and losing a network moved the card
+    readonly property real _shortRoom: _vitals.y - root.gap
+    readonly property bool _overflows: !root.wide || _detail.wanted > root._shortRoom
+    property bool _tall: true
+    on_OverflowsChanged: if (root._overflows) root._tall = true
+    function _measureList(): void { root._tall = root._overflows }
+    property real _tallness: root._tall ? 1 : 0
+    MotionBehavior on _tallness { gate: root._turn > 0.9; NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
+    readonly property real _vitalsInk: 1 - (1 - root._restInk) * root._tallness
+
+    HomeHeader {
+        id: _header
+        visible: !root.wide
+        // inset like the cards' own text
+        x: 4
+        width: parent.width - 8
+    }
+
+    HomeLevels {
+        id: _levels
+        y: root.wide ? 0 : _header.height + root.gap
+        visible: root._avShown
+        wide: root.wide
+        leftWidth: root._leftW
+        rightX: root._rightX
+        dividerIndent: root._rowTextX
+        openFold: root._picker
+        brightnessShown: root._brightnessAvailable
+        onFoldToggled: which => root._togglePicker(which)
+        onBrightnessOpenableChanged: if (!brightnessOpenable && root._picker === "brightness") root._closePicker()
+    }
 
     Item {
-        id: _col
+        id: _body
+        y: root._avShown ? _levels.y + _levels.height + root.gap : _levels.y
         width: parent.width
-        implicitHeight: _systemGroup.y + _systemGroup.height + 8
-
-        // inset like the section labels, so all text outside the cards shares one edge
-        HomeHeader {
-            id: _header
-            x: 4
-            width: parent.width - 8
-        }
+        // both columns end on one line, the shorter one's slack in the second's first card
+        height: root.wide ? Math.max(_left.height, _today.minHeight + root.gap + _player.taken + _vitals.height)
+            : _left.height + root.gap + _vitals.height
 
         Column {
-            id: _avGroup
-            y: _header.height
-            width: parent.width
-            visible: root._avShown
+            id: _left
+            spacing: root.gap
+            width: root._leftW
+            enabled: root.wide || root._restLive
+            opacity: root.wide ? 1 : root._restInk
+            visible: enabled || opacity > 0.001
+            transform: Translate { x: root.wide ? 0 : -root.gap * root._turn }
 
-            SectionLabel {
-                label: Audio.ready && root._displayShown ? "Audio & Display"
-                     : root._displayShown ? "Display"
-                     : "Audio"
-            }
             SettingsCard {
-                dividerIndent: root._rowTextX
-
-                VolumeRow {
-                    id: _volumeRow
-                    visible: Audio.ready
-                    panelOpen: MenuState.homeActive
-                    reserveExpandSlot: _brightnessRow.visible && _brightnessRow.expandable
-                    symmetricFold: root._swapFold
-                    onOpenChanged: if (open) {
-                        root._armSwapFold()
-                        root._closePicker()
-                        _brightnessRow.closeInline()
-                    }
-                }
-                BrightnessRow {
-                    id: _brightnessRow
-                    visible: root._brightnessAvailable
-                    reserveExpandSlot: _volumeRow.visible && _volumeRow.expandable
-                    symmetricFold: root._swapFold
-                    onOpenChanged: if (open) {
-                        root._armSwapFold()
-                        root._closePicker()
-                        _volumeRow.closeInline()
-                    }
-                }
-                HintText {
-                    visible: root._brightnessAvailable && Brightness.lastError.length > 0
-                    text: Brightness.lastError
-                    textColor: Theme.withAlpha(Theme.error, 0.90)
-                }
-                SliderRow {
-                    fullWidth: true
-                    visible: KeyboardBrightness.ready
-                    glyph: "󰌌"
-                    label: "Keyboard light"
-                    min: 0; max: KeyboardBrightness.maximum; step: 1
-                    value: KeyboardBrightness.currentLevel
-                    displayValue: value === 0 ? "Off" : Math.round(100 * value / Math.max(1, max)) + "%"
-                    interactionKey: KeyboardBrightness.key
-                    onChanged: value => KeyboardBrightness.setLevel(value)
-                }
-                HintText {
-                    visible: KeyboardBrightness.lastError.length > 0
-                    text: KeyboardBrightness.lastError
-                    textColor: Theme.menuTextWarning
-                }
-                Repeater {
-                    // with a backlight they fold under its slider; without the scanned level, so a rescan that only read a
-                    // new level does not rebuild a slider in use
-                    model: root._brightnessAvailable ? []
-                        : DisplayBrightness.controllableDisplays.map(d => ({ key: d.key, label: d.label }))
-                    SliderRow {
-                        required property var modelData
-                        fullWidth: true
-                        glyph: "󰍹"
-                        label: modelData.label + " brightness"
-                        min: 1; max: 100; step: 1
-                        value: DisplayBrightness.levelFor(modelData.key)
-                        displayValue: Math.round(shownValue) + "%"
-                        interactionKey: modelData.key
-                        commitOnRelease: true
-                        onChanged: value => DisplayBrightness.setPercent(modelData.key, value)
-                    }
-                }
-                HintText {
-                    visible: ShellSettings.ddcBrightnessEnabled && DisplayBrightness.lastError.length > 0
-                    text: DisplayBrightness.lastError
-                }
-            }
-        }
-
-        Column {
-            id: _connGroup
-            y: root._bottom(_avGroup, root._avShown)
-            width: parent.width
-            visible: root._connShown
-
-            SectionLabel { label: "Connectivity" }
-            SettingsCard {
+                visible: root._connShown
+                title: "Connect"
                 dividerIndent: root._rowTextX
 
                 EthernetRow {
                     id: _wiredRow
                     visible: root._wiredShown
                 }
-
-                InlinePicker { id: _wifiAbove; mirror: _wifiPicker }
                 WifiRow {
                     id: _wifiRow
+                    opensBeside: true
                     visible: root._wifiAvailable
-                    expanded: root._wifiPickerOpen
+                    expanded: root._picker === "wifi"
                     onExpandToggled: root._togglePicker("wifi")
+                    RowMark { row: _wifiRow; active: _wifiRow.expanded }
                 }
-
-                InlinePicker {
-                    id: _wifiPicker
-                    open: root._listOpen("wifi")
-                    symmetric: root._swapFold
-                    content: Component {
-                        WifiList {
-                            Component.onCompleted: root._wifiList = this
-                            width: parent.width
-                            open: root._wifiPickerOpen
-                            // the card's last thing when no row follows Wi-Fi (no Bluetooth, no VPN, no sign-in)
-                            lastRowRadius: !Metrics.barAtBottom && !root._signInShown && !root._vpnShown
-                                && !(root._btAvailable || root._btServiceOff) ? Theme.radiusCard : 0
-                        }
-                    }
-                }
-
                 SignInRow {
                     id: _signInRow
                     visible: root._signInShown
                 }
-
-                InlinePicker { id: _vpnAbove; mirror: _vpnPicker }
                 VpnRow {
                     id: _vpnRow
+                    opensBeside: true
                     visible: root._vpnShown
-                    expanded: root._picker === "vpn"
                     onExpandableChanged: if (!expandable && expanded) root._closePicker()
+                    expanded: root._picker === "vpn"
                     onExpandToggled: root._togglePicker("vpn")
+                    RowMark { row: _vpnRow; active: _vpnRow.expanded }
                 }
-
-                InlinePicker {
-                    id: _vpnPicker
-                    open: root._listOpen("vpn")
-                    symmetric: root._swapFold
-                    content: Component { VpnList { open: root._picker === "vpn" } }
-                }
-
-                InlinePicker { id: _btAbove; mirror: _btPicker }
                 BluetoothRow {
                     id: _btRow
+                    opensBeside: true
                     visible: root._btAvailable || root._btServiceOff
                     serviceOff: root._btServiceOff
-                    expanded: root._btPickerOpen
+                    expanded: root._picker === "bt"
                     onExpandToggled: root._togglePicker("bt")
-                }
-
-                InlinePicker {
-                    id: _btPicker
-                    open: root._listOpen("bt")
-                    symmetric: root._swapFold
-                    content: Component {
-                        BluetoothList {
-                            width: parent.width
-                            open: root._btPickerOpen
-                            // last thing in the Connectivity card when it opens below its row, so its last row owns the
-                            // corner; with the bar below it opens above the row, mid-card
-                            lastRowRadius: Metrics.barAtBottom ? 0 : Theme.radiusCard
-                        }
-                    }
+                    RowMark { row: _btRow; active: _btRow.expanded }
                 }
             }
-        }
 
-        Column {
-            id: _controlsGroup
-            y: root._bottom(_connGroup, root._connShown)
-            width: parent.width
-
-            SectionLabel { label: "Controls" }
             SettingsCard {
+                title: "Modes"
                 dividerIndent: root._rowTextX
 
-                InlinePicker { id: _nightAbove; mirror: _nightPicker }
                 NightLightRow {
                     id: _nightRow
+                    opensBeside: true
                     expanded: root._picker === "nightlight"
                     onExpandToggled: root._togglePicker("nightlight")
+                    RowMark { row: _nightRow; active: _nightRow.expanded }
                 }
-
-                InlinePicker {
-                    id: _nightPicker
-                    open: root._listOpen("nightlight")
-                    symmetric: root._swapFold
-                    content: Component {
-                        NightLightOptions {
-                            SunArc {
-                                // not the picker's own state: the arc stays drawn while its picker folds away
-                                shown: MenuState.open
-                            }
-                        }
-                    }
-                }
-
-                InlinePicker { id: _dndAbove; mirror: _dndPicker }
                 ControlRow {
                     id: _dndRow
+                    opensBeside: true
                     active: Notifications.dnd
                     glyph: Notifications.silencingActive ? "󰂛" : "󰂚"
                     title: "Do Not Disturb"
@@ -409,60 +285,11 @@ PageShell {
                     onActivated: Notifications.toggleDnd()
                     onExpandToggled: root._togglePicker("dnd")
                     onBadgeActivated: MenuState.showTab(MenuState.recentTab)
+                    RowMark { row: _dndRow; active: _dndRow.expanded }
                 }
-
-                InlinePicker {
-                    id: _dndPicker
-                    open: root._listOpen("dnd")
-                    symmetric: root._swapFold
-                    content: Component {
-                        Column {
-                            width: parent ? parent.width : 0
-
-                            // as Quick actions has it: popups through for the rest of tonight's quiet hours, or back
-                            InlineOptionRow {
-                                visible: Notifications.inQuietHours && !Notifications.dnd
-                                glyph: Notifications.quietHoursPaused ? "󰂠" : "󰂞"
-                                label: Notifications.quietHoursPaused ? "Resume quiet hours" : "Pause quiet hours"
-                                accessiblePrefix: "Do Not Disturb"
-                                onTriggered: {
-                                    Notifications.toggleQuietHoursPause()
-                                    root._closePicker()
-                                }
-                            }
-                            InlineOptionRow {
-                                glyph: "󰔛"
-                                label: "For 1 hour"
-                                accessiblePrefix: "Do Not Disturb"
-                                onTriggered: {
-                                    Notifications.setDnd(true, Notifications.dndEndFor(Date.now(), 60))
-                                    root._closePicker()
-                                }
-                            }
-                            InlineOptionRow {
-                                glyph: "󰖔"
-                                label: "Until " + DateTime.hourText(ShellSettings.dndTo)
-                                accessiblePrefix: "Do Not Disturb"
-                                onTriggered: {
-                                    Notifications.setDnd(true,
-                                        Notifications.dndEndAtHour(Date.now(), ShellSettings.dndTo))
-                                    root._closePicker()
-                                }
-                            }
-                            ToggleRow {
-                                glyph: "󰐨"
-                                label: "Presentation Mode"
-                                description: "Hides popups, keeps the screen awake"
-                                checked: Notifications.presentationMode
-                                onToggled: nextChecked => Notifications.presentationMode = nextChecked
-                            }
-                        }
-                    }
-                }
-
-                InlinePicker { id: _awakeAbove; mirror: _awakePicker }
                 ControlRow {
                     id: _awakeRow
+                    opensBeside: true
                     active: Idle.keepAwake
                     glyph: Idle.keepAwake || Notifications.presentationMode ? "󰅶" : "󰛊"
                     title: "Keep Awake"
@@ -473,37 +300,11 @@ PageShell {
                     expanded: root._picker === "awake"
                     onActivated: Idle.toggleKeepAwake()
                     onExpandToggled: root._togglePicker("awake")
+                    RowMark { row: _awakeRow; active: _awakeRow.expanded }
                 }
-
-                InlinePicker {
-                    id: _awakePicker
-                    open: root._listOpen("awake")
-                    symmetric: root._swapFold
-                    content: Component {
-                        Column {
-                            width: parent ? parent.width : 0
-
-                            Repeater {
-                                model: [1, 2]
-
-                                InlineOptionRow {
-                                    required property int modelData
-                                    glyph: "󰔛"
-                                    label: "For " + modelData + (modelData === 1 ? " hour" : " hours")
-                                    accessiblePrefix: "Keep Awake"
-                                    onTriggered: {
-                                        Idle.keepAwakeFor(Date.now(), modelData * 60)
-                                        root._closePicker()
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                InlinePicker { id: _powerAbove; mirror: _powerPicker }
                 ControlRow {
                     id: _powerRow
+                    opensBeside: true
                     visible: PowerProfiles.available
                     available: PowerProfiles.profile !== "" && !PowerProfiles.changing
                     active: PowerProfiles.profile !== "" && PowerProfiles.profile !== "balanced"
@@ -523,64 +324,236 @@ PageShell {
                     expanded: root._picker === "power"
                     onActivated: root._togglePicker("power")
                     onExpandToggled: root._togglePicker("power")
+                    RowMark { row: _powerRow; active: _powerRow.expanded }
                 }
+            }
 
-                InlinePicker {
-                    id: _powerPicker
-                    open: root._listOpen("power")
-                    symmetric: root._swapFold
-                    content: Component {
-                        Column {
-                            width: parent ? parent.width : 0
+            SettingsCard {
+                visible: root.wide && _capture.tiles.length > 0
 
-                            Repeater {
-                                model: PowerProfiles.choices
+                CaptureStrip {
+                    id: _capture
+                    x: 4
+                    width: parent.width - 8
+                    live: root.active && root.wide
+                    onLeaving: MenuState.close()
+                }
+            }
+        }
 
-                                InlineOptionRow {
-                                    required property var modelData
-                                    required property int index
-                                    // opened below Power Mode (the bar on top), the list ends the card; without a
-                                    // battery nothing follows the last choice, so its tint takes the card's corners
-                                    bottomRadius: !Metrics.barAtBottom && !Battery.available
-                                        && index === PowerProfiles.choices.length - 1 ? Theme.radiusCard : 0
-                                    glyph: modelData.glyph
-                                    label: modelData.label
-                                    accessiblePrefix: "Power Mode"
-                                    selected: PowerProfiles.profile === modelData.name
-                                    interactive: !PowerProfiles.changing
-                                    onTriggered: PowerProfiles.setProfile(modelData.name)
-                                }
-                            }
-                            ToggleRow {
-                                visible: Battery.available
-                                bottomRadius: Metrics.barAtBottom ? 0 : Theme.radiusCard
-                                glyph: "󰚥"
-                                label: "Remember per power source"
-                                checked: ShellSettings.powerProfileRemember
-                                onToggled: nextChecked => ShellSettings.powerProfileRemember = nextChecked
-                            }
-                        }
+        Item {
+            id: _rest
+            x: root._rightX
+            y: root.wide ? 0 : _left.height + root.gap
+            width: parent.width - x
+            height: parent.height - y
+
+            Item {
+                id: _above
+                width: parent.width
+                height: parent.height
+                enabled: root._restLive
+                opacity: root._restInk
+                visible: enabled || opacity > 0.001
+                transform: Translate { x: -root.gap * root._turn }
+
+                HomeToday {
+                    id: _today
+                    visible: root.wide
+                    height: _vitals.y - _player.taken - root.gap
+                    roomy: _left.height - _vitals.height - _player.taken - root.gap >= Metrics.rowHeightFor(160)
+                }
+                HomePlayer {
+                    id: _player
+                    readonly property bool shown: root.wide && Media.available
+                    readonly property real taken: _player.shown ? height + root.gap : 0
+                    visible: _player.shown
+                    y: _vitals.y - root.gap - height
+                    live: root.active
+                }
+            }
+            Item {
+                width: parent.width
+                height: parent.height
+                enabled: root._restLive || root.wide && !root._tall
+                opacity: root._vitalsInk
+                visible: enabled || opacity > 0.001
+                transform: Translate { x: -root.gap * root._turn * root._tallness }
+
+                VitalsStrip {
+                    id: _vitals
+                    y: parent.height - height
+                    title: "System"
+                    summary: root.wide && SysInfo.uptimeSecs > 0 ? "up " + SysInfo.uptimeLabel : ""
+                    active: root.active
+                    dividerIndent: root._rowTextX
+                    unfolds: false
+                    openFold: root._openerOf(root._picker) === _vitals ? root._picker : ""
+                    onFoldToggled: which => root._togglePicker(which)
+                    // a UPower restart takes the row away: its details close with it, or Escape had nothing left to shut
+                    onBatteryOpenableChanged: if (!batteryOpenable && root._picker === "battery") root._closePicker()
+                }
+            }
+        }
+
+        HomeDetail {
+            id: _detail
+            x: root._rightX
+            width: parent.width - x
+            height: root._shortRoom + (parent.height - root._shortRoom) * root._tallness
+            onShownChanged: Qt.callLater(root._measureList)
+            opacity: Math.max(0, 2 * root._turn - 1)
+            transform: Translate { x: root.gap * (1 - root._turn) }
+            which: root._picker
+            heading: root._names[shown] ?? ""
+            note: root._noteOf(shown)
+            content: root._lists[shown] ?? null
+            onBack: root._closePicker()
+        }
+    }
+
+    Component {
+        id: _volumeList
+        VolumeRow {
+            panelOpen: MenuState.homeActive
+            open: true
+            foldable: false
+            sliderShown: false
+        }
+    }
+    Component {
+        id: _brightnessList
+        Column {
+            width: parent ? parent.width : 0
+
+            Repeater {
+                // a choice only among several
+                model: Brightness.devices.length > 1 ? Brightness.deviceChoices : []
+                InlineOptionRow {
+                    required property var modelData
+                    glyph: modelData.value === "" ? "󰘸" : "󰃟"
+                    label: modelData.label
+                    selected: modelData.value === Brightness.deviceChoice
+                    accessiblePrefix: "Brightness display"
+                    onTriggered: ShellSettings.brightnessDevice = modelData.value
+                }
+            }
+            LightRows { displays: _levels.displaysBeside }
+        }
+    }
+    Component {
+        id: _wifiPicker
+        WifiList {
+            Component.onCompleted: root._wifiList = this
+            open: root._picker === "wifi"
+            tallest: Infinity
+        }
+    }
+    Component { id: _vpnPicker; VpnList { open: root._picker === "vpn" } }
+    Component { id: _btPicker; BluetoothList { open: root._picker === "bt"; tallest: Infinity } }
+    Component {
+        id: _nightPicker
+        NightLightOptions {
+            SunArc {
+                // not the picker's own state: the arc stays drawn while its picker leaves
+                shown: MenuState.open
+            }
+        }
+    }
+    Component {
+        id: _dndPicker
+        Column {
+            width: parent ? parent.width : 0
+
+            // as Quick actions has it: popups through for the rest of tonight's quiet hours, or back
+            InlineOptionRow {
+                visible: Notifications.inQuietHours && !Notifications.dnd
+                glyph: Notifications.quietHoursPaused ? "󰂠" : "󰂞"
+                label: Notifications.quietHoursPaused ? "Resume quiet hours" : "Pause quiet hours"
+                accessiblePrefix: "Do Not Disturb"
+                onTriggered: {
+                    Notifications.toggleQuietHoursPause()
+                    root._closePicker()
+                }
+            }
+            InlineOptionRow {
+                glyph: "󰔛"
+                label: "For 1 hour"
+                accessiblePrefix: "Do Not Disturb"
+                onTriggered: {
+                    Notifications.setDnd(true, Notifications.dndEndFor(Date.now(), 60))
+                    root._closePicker()
+                }
+            }
+            InlineOptionRow {
+                glyph: "󰖔"
+                label: "Until " + DateTime.hourText(ShellSettings.dndTo)
+                accessiblePrefix: "Do Not Disturb"
+                onTriggered: {
+                    Notifications.setDnd(true,
+                        Notifications.dndEndAtHour(Date.now(), ShellSettings.dndTo))
+                    root._closePicker()
+                }
+            }
+            ToggleRow {
+                glyph: "󰐨"
+                label: "Presentation Mode"
+                description: "Hides popups, keeps the screen awake"
+                checked: Notifications.presentationMode
+                onToggled: nextChecked => Notifications.presentationMode = nextChecked
+            }
+        }
+    }
+    Component {
+        id: _awakePicker
+        Column {
+            width: parent ? parent.width : 0
+
+            Repeater {
+                model: [1, 2]
+
+                InlineOptionRow {
+                    required property int modelData
+                    glyph: "󰔛"
+                    label: "For " + modelData + (modelData === 1 ? " hour" : " hours")
+                    accessiblePrefix: "Keep Awake"
+                    onTriggered: {
+                        Idle.keepAwakeFor(Date.now(), modelData * 60)
+                        root._closePicker()
                     }
                 }
             }
         }
-
+    }
+    Component {
+        id: _powerPicker
         Column {
-            id: _systemGroup
-            y: _controlsGroup.y + _controlsGroup.height
-            width: parent.width
+            width: parent ? parent.width : 0
 
-            SectionLabel { label: "System" }
-            VitalsStrip {
-                id: _vitals
-                active: root.active
-                dividerIndent: root._rowTextX
-                width: parent.width
-                openFold: root._pickerParts(root._picker)[0] === _vitals ? root._picker : ""
-                onFoldToggled: which => root._togglePicker(which)
-                // a UPower restart takes the row away: its details close with it, or Escape had nothing left to shut
-                onBatteryOpenableChanged: if (!batteryOpenable && root._picker === "battery") root._closePicker()
+            Repeater {
+                model: PowerProfiles.choices
+
+                InlineOptionRow {
+                    required property var modelData
+                    glyph: modelData.glyph
+                    label: modelData.label
+                    accessiblePrefix: "Power Mode"
+                    selected: PowerProfiles.profile === modelData.name
+                    interactive: !PowerProfiles.changing
+                    onTriggered: PowerProfiles.setProfile(modelData.name)
+                }
+            }
+            ToggleRow {
+                visible: Battery.available
+                glyph: "󰚥"
+                label: "Remember per power source"
+                checked: ShellSettings.powerProfileRemember
+                onToggled: nextChecked => ShellSettings.powerProfileRemember = nextChecked
             }
         }
     }
+    Component { id: _cpuPicker; ProcessList { sortBy: "cpu"; active: root._picker === "cpu" } }
+    Component { id: _memoryPicker; ProcessList { sortBy: "memory"; active: root._picker === "memory" } }
+    Component { id: _diskPicker; VolumeList { onMonitorRequested: _vitals.openMonitor() } }
+    Component { id: _batteryPicker; BatteryDetails {} }
 }

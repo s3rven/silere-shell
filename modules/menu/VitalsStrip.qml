@@ -13,6 +13,8 @@ SettingsCard {
     property bool active: true
     // the tile whose fold is open, chosen by the page that holds the strip
     property string openFold: ""
+    // off, the page shows what a tile opens in a place of its own
+    property bool unfolds: true
     signal foldToggled(string which)
     readonly property bool _motionAllowed: root.active
         && Motion.allowsMotion(Idle.isIdle, ShellSettings.reduceMotion)
@@ -49,7 +51,7 @@ SettingsCard {
     // one width for every bar, the narrowest any caption allows: a bar sized to its own row drew 50% shorter
     // on Battery than on CPU, and the column could not be read as one scale
     readonly property real _barW: Math.min(_cpu.barFit, _memory.barFit, _disk.barFit,
-        _battery.visible ? _battery.barFit : Infinity)
+        root.batteryShown ? _battery.barFit : Infinity)
 
     function sizeText(kb: real): string { return SysInfo.sizeText(kb) }
 
@@ -279,7 +281,7 @@ SettingsCard {
             text: "󰅀"
             color: _tileHover.hovered ? Theme.text : tile.expanded ? Theme.menuTextDetail : Theme.menuTextQuiet
             font.pixelSize: Settings.fontSize
-            rotation: tile.expanded ? 180 : 0
+            rotation: !root.unfolds ? -90 : tile.expanded ? 180 : 0
             MotionBehavior on rotation {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }
             ColorFade on color {}
         }
@@ -330,7 +332,7 @@ SettingsCard {
     }
     InlinePicker {
         id: _cpuPicker
-        open: root.openFold === "cpu"
+        open: root.unfolds && root.openFold === "cpu"
         content: Component { ProcessList { sortBy: "cpu"; active: root.active } }
     }
 
@@ -358,7 +360,7 @@ SettingsCard {
     }
     InlinePicker {
         id: _memoryPicker
-        open: root.openFold === "memory"
+        open: root.unfolds && root.openFold === "memory"
         content: Component { ProcessList { sortBy: "memory"; active: root.active } }
     }
 
@@ -383,17 +385,14 @@ SettingsCard {
     }
     InlinePicker {
         id: _diskPicker
-        open: root.active && root.openFold === "disk"
+        open: root.unfolds && root.active && root.openFold === "disk"
         content: Component { VolumeList { onMonitorRequested: root.openMonitor() } }
     }
 
     InlinePicker { id: _batteryAbove; mirror: _batteryPicker }
-    // closing a fold hands the keyboard back to the tile that opened it, as Home's other lists do
-    function restoreFoldFocus(which: string): void {
-        const parts = which === "cpu" ? [_cpu, _cpuAbove, _cpuPicker]
-            : which === "memory" ? [_memory, _memoryAbove, _memoryPicker]
-            : which === "disk" ? [_disk, _diskAbove, _diskPicker] : [_battery, _batteryAbove, _batteryPicker]
-        parts[0].restoreFocusFrom(Metrics.barAtBottom ? parts[1] : parts[2])
+    // closing a tile's list hands the keyboard back to it, as Home's other lists do
+    function restorePickerFocus(picker: Item): void {
+        ({ cpu: _cpu, memory: _memory, disk: _disk, battery: _battery })[root.openFold]?.restoreFocusFrom(picker)
     }
 
     // a desktop has no battery, but a mouse or keyboard on its own receiver does: the tile shows the lowest of those,
@@ -426,7 +425,7 @@ SettingsCard {
 
     InlinePicker {
         id: _batteryPicker
-        open: root.openFold === "battery" && root.batteryOpenable
+        open: root.unfolds && root.openFold === "battery" && root.batteryOpenable
         content: Component { BatteryDetails {} }
     }
 }

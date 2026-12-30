@@ -11,6 +11,7 @@ Item {
 
     // gates the scan, not the rows: the picker unloads this list once its fold ends, and until then it is on screen
     property bool open: false
+    property real tallest: 240
     // the card only reaches its direct children, so whoever places this list says whether its last row sits on the card's bottom corner
     property real lastRowRadius: 0
 
@@ -88,6 +89,7 @@ Item {
 
         PickerList {
             id: _list
+            tallest: root.tallest
             objectName: "bluetooth-devices"
             width: parent.width
             visible: Bluetooth.available && Bluetooth.enabled && _list.rows.length > 0

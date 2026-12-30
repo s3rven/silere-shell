@@ -2100,32 +2100,68 @@ ShellRoot {
             home.destroy()
             host.input.wait(10)
         }
-        // switching pickers: the old list folds on the new one's curve and only once the new one is laid out, so the card's
-        // height moves one way (a fold that started before the new list's first layout shrank the card 140 px, then it grew)
+        // with room for two columns a list takes the second one: the rows stay where they are, and one list follows
+        // another without the column's own cards coming back between
         ShellSettings.barPosition = "top"
-        const swapHome = homeComponent.createObject(host.contentItem, { width: 440, active: true })
-        swapHome._togglePicker("dnd")
+        const wideHome = homeComponent.createObject(host.contentItem, { width: 656, active: true })
+        const pane = root._findTrayNode(wideHome, item => item.which !== undefined && item.heading !== undefined)
+        const today = root._findTrayNode(wideHome, item => item.roomy !== undefined)
+        const rows = ["Do Not Disturb", "Keep Awake"].map(title => root._findTrayNode(wideHome, item => item.title === title))
         host.input.wait(20)
-        const dndList = swapHome._pickerParts("dnd")[1]
-        const awakeList = swapHome._pickerParts("awake")[1]
-        let builtBeforeFold = false, foldSymmetric = false
-        const noteFold = () => {
-            if (dndList.open) return
-            builtBeforeFold = awakeList.open && awakeList.foldTarget > 0
-                && root._findTrayNode(awakeList, item => item.label === "For 2 hours") !== null
-            foldSymmetric = dndList.symmetric
+        const places = () => rows.map(row => row.mapToItem(wideHome, 0, 0).y).join() + ":" + wideHome.implicitHeight
+        const placed = places()
+        const restShown = today.visible && !pane.visible
+        wideHome._togglePicker("dnd")
+        host.input.wait(Motion.slow + 60)
+        root._check(restShown && pane.visible && pane.opacity === 1 && pane.heading === "Do Not Disturb" && !today.visible
+                && rows[0].expanded && root._findTrayNode(pane, item => item.label === "For 1 hour") !== null
+                && pane.x >= rows[0].width && places() === placed,
+            "in two columns a Home row opens its list in the second one and moves nothing in the first")
+        wideHome._togglePicker("awake")
+        let cardStayed = true
+        for (let i = 0; pane.shown !== "awake" && i < 50; i++) {
+            host.input.wait(10)
+            cardStayed = cardStayed && pane.opacity === 1 && !today.visible
         }
-        dndList.openChanged.connect(noteFold)
-        swapHome._togglePicker("awake")
-        for (let i = 0; dndList.open && i < 50; i++) host.input.wait(10)
-        dndList.openChanged.disconnect(noteFold)
-        root._check(builtBeforeFold && foldSymmetric,
-            "switching Home pickers folds the old list once the new one is laid out, on the opening curve")
-        host.input.wait(Motion.medium + 120)
-        swapHome._closePicker()
-        root._check(!awakeList.symmetric && !awakeList.open,
-            "a picker closed on its own keeps the quicker exit fold")
-        swapHome.destroy()
+        root._check(cardStayed && pane.shown === "awake" && rows[1].expanded && !rows[0].expanded
+                && root._findTrayNode(pane, item => item.label === "For 2 hours") !== null && places() === placed,
+            "another row's list takes the place of the one that is out, with the card never leaving")
+        const readings = root._findTrayNode(wideHome, item => item.batteryOpenable !== undefined)
+        root._check(!wideHome._tall && readings.visible && readings.parent.opacity === 1 && readings.enabled
+                && pane.height > 0 && pane.height + wideHome.gap === readings.y,
+            "a list that fits over the system readings leaves them on show and in use")
+        const backed = wideHome.dismissInline()
+        host.input.wait(Motion.slow + 60)
+        root._check(backed && wideHome._picker === "" && pane.shown === "" && !pane.visible && today.visible
+                && places() === placed && !wideHome.dismissInline(),
+            "Escape brings the second column's own cards back and unloads the list, and the next one is the menu's")
+        // the readings' own rows are under their list, and take the keyboard back all the same
+        const cpu = root._findTrayNode(wideHome, item => item.label === "CPU" && item.openable)
+        cpu.forceActiveFocus(Qt.TabFocusReason)
+        wideHome._togglePicker("cpu")
+        host.input.wait(30)
+        const wentIn = host.activeFocusItem && host.activeFocusItem.Accessible.name === "Back"
+        wideHome.dismissInline()
+        root._check(wentIn && cpu.activeFocus, "a list opened from the keyboard takes the keys along and gives them back")
+        wideHome.destroy()
+        // the day's card: what is over is gone, and no more lines than its height holds
+        const daysWas = CalendarEvents.byDay
+        const dayTools = SystemTools._tools
+        const daySample = DateTime.minuteSample
+        SystemTools._tools = Object.assign({}, dayTools, { khal: true })
+        DateTime.minuteSample = new Date(2026, 4, 12, 10, 30)
+        CalendarEvents.byDay = { "2026-05-12": [{ time: "All day", title: "Fair", end: -1 },
+            { time: "09:00-10:00", title: "Over", end: 600 }, { time: "10:00-11:00", title: "Running", end: 660 },
+            { time: "12:00", title: "Lunch", end: 720 }, { time: "13:00", title: "Call", end: 780 }] }
+        const day = Qt.createComponent("modules/menu/HomeToday.qml").createObject(host.contentItem, { width: 324, height: 400 })
+        const listed = day.lines.map(line => line.text).join()
+        day.height = day.minHeight
+        root._check(listed === "Fair,Running,Lunch" && day.lines.length === 1,
+            "Home's day lists three events that are not over, or one where the cards under it leave no more room")
+        day.destroy()
+        CalendarEvents.byDay = daysWas
+        DateTime.minuteSample = daySample
+        SystemTools._tools = dayTools
         homeComponent.destroy()
         ShellSettings.reduceMotion = true
         Audio._profilePresentation = { ready: true, micReady: true, volume: 0.5, effectiveVolume: 0.5,
@@ -2993,29 +3029,25 @@ ShellRoot {
         const presentationWas = Audio._profilePresentation
         Audio._profilePresentation = { ready: true, micReady: true, volume: 0.5, effectiveVolume: 0.5, muted: false,
             name: "Probe output", micVolume: 0.5, micEffectiveVolume: 0.5, micMuted: false, sourceName: "Probe input" }
-        const volumeRow = root._findTrayNode(home, item => item._hasApps !== undefined && item.closeInline !== undefined)
-        const brightnessRow = root._findTrayNode(home, item => item._hasApps === undefined
-            && item.closeInline !== undefined && item.reserveExpandSlot !== undefined)
-        root._check(volumeRow && brightnessRow && volumeRow.visible && volumeRow.expandable && Audio.sinkCount < 2
-                && !brightnessRow.expandable && brightnessRow.reserveExpandSlot && !volumeRow.reserveExpandSlot,
-            "a volume chevron that only a microphone opens keeps the brightness track the same length")
+        const levels = ["Volume", "Brightness"].map(name => root._findTrayNode(home, item => item.accessibleName === name
+            && item.expandToggled !== undefined))
+        const tracks = levels.map(level => root._findTrayNode(level, item => item.Accessible.role === Accessible.Slider))
+        root._check(tracks.every(track => track !== null) && levels[0].expandable && levels[1].y === levels[0].height
+                && tracks[0].width > 0 && tracks[0].width === tracks[1].width,
+            "the brightness track is as long as the volume one over it, with a list of its own to open or not")
         Audio._profilePresentation = presentationWas
 
-        let requestedChoices = null
-        const noteChoices = (control, choices) => requestedChoices = choices
-        home.controlRequested.connect(noteChoices)
         home._closePicker()
         requested = null
         home._togglePicker("power")
-        root._check(home._picker === "power" && requested && requested.title === "Power Mode"
-                && requestedChoices && requestedChoices.above === Metrics.barAtBottom,
-            "a picker opened by hand asks to be brought into view with the list drawn for it")
+        root._check(home._picker === "power" && requested && requested.heading === "Power Mode",
+            "a list opened by hand asks to be brought into view")
         requested = null
         home._togglePicker("power")
-        root._check(home._picker === "" && requested === null, "closing a picker scrolls nothing")
+        root._check(home._picker === "" && requested === null, "closing a list scrolls nothing")
         home._togglePicker("battery")
-        root._check(home._picker === "battery" && requested && requested.sizeText !== undefined,
-            "battery details opened at the foot of Home bring the system readings into view")
+        root._check(home._picker === "battery" && requested && requested.heading === "Battery",
+            "battery details take the page's place under their own name")
         const vitals = root._findTrayNode(home, item => item.batteryOpenable !== undefined && item.batteryShown !== undefined)
         const limitsWas = BatteryLimit.devices
         BatteryLimit.devices = [{ path: "/org/freedesktop/UPower/devices/battery_PROBE", nativePath: "PROBE",
@@ -3034,7 +3066,6 @@ ShellRoot {
         if (vitals) vitals.batteryShown = Qt.binding(() => Battery.available)
         BatteryLimit.devices = limitsWas
         home._closePicker()
-        home.controlRequested.disconnect(noteChoices)
 
         Brightness._device = brightnessWas.device
         Brightness.maxBrightness = brightnessWas.max
@@ -12249,13 +12280,15 @@ ShellRoot {
                 SystemTools._tools = tools
                 PowerProfiles.lastError = lastError
             }
+            let vpnTappable = false
             if (vpn) {
                 // The fixture has no NetworkManager; reveal its connectivity group explicitly.
                 for (let item = vpn; item && item !== home; item = item.parent) item.visible = true
                 vpn.expandable = true
+                vpnTappable = vpn._canTap
                 vpn.Accessible.pressAction()
             }
-            root._check(vpn && vpn._canTap && home._picker === "vpn",
+            root._check(vpnTappable && home._picker === "vpn",
                 "the disconnected VPN row opens its saved-profile picker through the normal action")
             root._checkHomeWidgetPickers(home)
             Network.vpnAddress = addressWas
