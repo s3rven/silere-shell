@@ -86,8 +86,9 @@ Singleton {
         if (level > 100) return "error: the level is 0 to 100, or -1 for none"
         if (!ShellSettings.osdEnabled) return "the OSD is turned off in Settings"
         if (Idle.isIdle) return "not shown while the session is idle"
-        if (level < 0) root.showAlert("script-note", glyph, 0, text, Theme.accent)
-        else root.showAlert("script", glyph, level / 100, text, Theme.accent)
+        const kind = level < 0 ? "script-note" : "script"
+        root.answerKey(kind)
+        root.showAlert(kind, glyph, Math.max(0, level) / 100, text, Theme.accent)
         return "ok"
     }
 
@@ -364,9 +365,12 @@ Singleton {
     // with nothing recording the bar shows no microphone, so a mute key had no visible answer
     function _showMicMute(): void { if (Audio.micReady) Audio.showMic(Audio.micSilent) }
     // a key at the end of the range changes nothing, and with no answer it seems dead
-    function showVolume(): void { root.forgetEcho("volume"); root._queueVolumeUpdate() }
-    // nor is a press just as the level fades out a late echo of it
-    function forgetEcho(kind: string): void { delete root._echo[kind] }
+    function showVolume(): void { root.answerKey("volume"); root._queueVolumeUpdate() }
+    // nor is a press just as the level fades out a late echo of it, or one just after a click on the bar that click's own
+    function answerKey(kind: string): void {
+        delete root._echo[kind]
+        Scroll.noteTurned("")
+    }
     function _queueVolumeUpdate(): void {
         if (_volumeUpdateQueued) return
         _volumeUpdateQueued = true

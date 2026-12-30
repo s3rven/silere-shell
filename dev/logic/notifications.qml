@@ -27,6 +27,7 @@ LogicProbe {
         root._checkOsdProfileHold,
         root._checkBrightnessOsdUnattended,
         root._checkOsdOverHome,
+        root._checkOsdAnswersKeys,
         root._checkOsdContextAndWarnings,
         root._checkStackTags,
         root._checkThreadFolding,
@@ -493,6 +494,36 @@ LogicProbe {
         OsdBarState._armed = was.armed
     }
 
+    // a key is answered whatever came just before it
+    function _checkOsdAnswersKeys(): void {
+        const was = { armed: OsdBarState._armed, turned: Object.assign({}, Scroll._turned) }
+        const up = kind => {
+            const at = OsdBarState._entryIndex(kind)
+            return at >= 0 && !OsdBarState.entries.get(at).closing
+        }
+        OsdBarState._armed = true
+        OsdBarState._clearEntries()
+        Scroll.noteTurned("audio")
+        OsdBarState.show("volume", "", 0, "Muted", true)
+        const held = !up("volume")
+        Scroll._turned.at -= 350
+        OsdBarState.show("volume", "", 0.5, "50%", false)
+        root._check(held && up("volume"),
+            "a mute click on the bar raises no OSD, a volume key a third of a second later does")
+        OsdBarState._clearEntries()
+        Scroll.noteTurned("microphone")
+        Audio._answerMic(true)
+        root._check(up("microphone"), "a microphone key right after a click on its pill still answers")
+        OsdBarState._clearEntries()
+        const said = [OsdBarState.scriptOsd("F", "Fan", 100)]
+        OsdBarState._closeEntry(OsdBarState._entryIndex("script"))
+        said.push(OsdBarState.scriptOsd("F", "Fan", 100))
+        root._check(said.join() === "ok,ok" && up("script"), "a script's key pressed again as its display fades brings it back")
+        OsdBarState._clearEntries()
+        Object.assign(Scroll._turned, was.turned)
+        OsdBarState._armed = was.armed
+    }
+
     function _checkBrightnessOsdUnattended(): void {
         const was = { device: Brightness._device, max: Brightness.maxBrightness,
             level: Brightness.currentBrightness, ready: Brightness.ready, armed: OsdBarState._armed }
@@ -623,7 +654,7 @@ LogicProbe {
                 && !OsdBarState.entries.get(OsdBarState._entryIndex("volume")).closing,
             "an output switch at the level just shown still announces its name, while the level's echo stays dropped")
         OsdBarState._closeEntry(OsdBarState._entryIndex("volume"))
-        OsdBarState.forgetEcho("volume")
+        OsdBarState.answerKey("volume")
         OsdBarState.show("volume", "", 0.45, "Speakers · 45%", false)
         root._check(!OsdBarState.entries.get(OsdBarState._entryIndex("volume")).closing,
             "a key pressed as the level fades out brings it back, though it reads the same")

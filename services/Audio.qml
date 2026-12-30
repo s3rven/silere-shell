@@ -402,6 +402,7 @@ Singleton {
             muted ? 0 : other && other.audio ? Math.min(1, other.audio.volume) : root.micVolume,
             "Microphone · " + (muted ? "Muted" : other ? "On · " + root.sinkLabel(other) : root.micLabel), muted)
     }
+    function _answerMic(muted: bool): void { OsdBarState.answerKey("microphone"); root.showMic(muted) }
     readonly property string captureSummary: root.captureSummaryOf(root.captureStreams)
     // by app, not stream: two browser tabs recording are one app listening
     function captureSummaryOf(nodes): string {
@@ -602,7 +603,7 @@ Singleton {
         const control = microphone ? root._in : root._out
         if (!control.ready) return microphone ? "error: no audio input available" : "error: no audio output available"
         control.setVolume(percent / 100)
-        if (microphone) root.showMic(root.micMuted)
+        if (microphone) root._answerMic(root.micMuted)
         else OsdBarState.showVolume()
         return Math.round(control.effectiveVolume * 100) + "%"
     }
@@ -612,7 +613,7 @@ Singleton {
         const control = microphone ? root._in : root._out
         if (!control.ready) return microphone ? "error: no audio input available" : "error: no audio output available"
         control.bumpBy(direction * root.stepPct)
-        if (microphone) root.showMic(root.micMuted)
+        if (microphone) root._answerMic(root.micMuted)
         else OsdBarState.showVolume()
         return Math.round(control.effectiveVolume * 100) + "%"
     }
@@ -622,8 +623,11 @@ Singleton {
         const control = microphone ? root._in : root._out
         if (!control.ready) return microphone ? "error: no audio input available" : "error: no audio output available"
         const muted = microphone ? root.toggleRecordedMics() : !control.muted
-        if (microphone) root.showMic(muted)
-        else control.toggleMute()
+        if (microphone) root._answerMic(muted)
+        else {
+            control.toggleMute()
+            OsdBarState.showVolume()
+        }
         return muted ? "muted" : "unmuted"
     }
 

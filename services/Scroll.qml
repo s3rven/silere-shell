@@ -55,9 +55,10 @@ Singleton {
         root._turned.kind = kind
         root._turned.at = Date.now()
     }
+    // long enough for the output to read its new level back, and shorter than a hand takes from the mouse to a key
     function justTurned(kind: string): bool {
         const age = Date.now() - root._turned.at
-        return root._turned.kind === kind && age >= 0 && age < 800
+        return root._turned.kind === kind && age >= 0 && age < 300
     }
 
     function processControlWheel(event, key: string): int {
