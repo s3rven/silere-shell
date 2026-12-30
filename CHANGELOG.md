@@ -16,8 +16,10 @@ settings file carries its own `__version` and migrates separately.
 - On Now Playing the cover casts a soft light of its own colors.
 - The neutral theme's greys lean a little toward your accent: warm beside orange, cool beside blue. With a grey accent
   they stay plain. The bar throws a faint light of the accent on the menus that open from it.
-- Settings › Theme shows Black, Charcoal and Graphite in their own color, by name, instead of three dark dots. The accents
-  stand together at the end of their row, and a custom one opens its field under it.
+- Settings › Theme shows Black, Charcoal and Graphite in their own color, by name, instead of three dark dots.
+- One row in Settings › Theme has every accent: your wallpaper's three colors, the built-in ones and one of your own, with a
+  check mark on the one in use. Your own is mixed with a hue and an intensity slider, or typed as a color code.
+- A slider you drag in Settings catches at its default.
 - A list on Home has its tile's switch at the top, so Wi-Fi, Bluetooth, Night Light, Do Not Disturb and Keep Awake can be
   switched without going back. Keep Awake can run for 30 minutes to 4 hours, and each length of time says when it ends.
 - Home's Wi-Fi list shows your IP address, a click copies it, and says so when no other network is near.
@@ -26,8 +28,7 @@ settings file carries its own `__version` and migrates separately.
 - On Hyprland, a key can open the calendar or Quick Actions, switch Do Not Disturb or hide the bar at once, without
   starting a process. Settings › Keybinds offers the lines to paste.
 - Settings opens as its own large window in the middle of the screen: one column of larger rows under plain headings, with a
-  sentence under most settings and no boxes around them. It returns to the page and place you left, and rarely used
-  settings sit behind a More options row.
+  sentence under most settings and no boxes around them. It returns to the page and place you left.
 - Volume and brightness are large bars with their number inside, upright on Home and with their name in the dropdowns, also
   for each app and each display. Drag anywhere on one; a click on its icon mutes.
 - The level in those bars is water: it leans toward your hand, sloshes when you let go, stirs a little as
