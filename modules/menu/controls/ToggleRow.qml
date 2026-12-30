@@ -52,7 +52,7 @@ MenuRow {
 
     // a description grows the row to fit its wrapping subtitle, still on the shared grid
     readonly property int _descPadV: 11
-    height:         root.ample ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + 24))
+    height:         root.ample ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + (root.wells ? 16 : 24)))
                   : _hasDetail ? 4 * Math.ceil((_descPadV * 2 + _textCol.implicitHeight) / 4)
                                : Math.max(Metrics.rowHeightFor(44), Metrics.snap4Up(_textCol.implicitHeight + 22))
     // a live dependsNote lengthens the detail text mid-interaction (toggling the update
@@ -91,24 +91,32 @@ MenuRow {
         }
     }
 
+    IconWell {
+        id: _well
+        visible: root.wells && root.glyph.length > 0
+        x: Metrics.wellPad
+        anchors.verticalCenter: parent.verticalCenter
+        opacity: _glyph.opacity
+        lit: root.checked
+    }
     RowGlyph {
         id: _glyph
         anchors.left:           parent.left
-        anchors.leftMargin:     root.ample ? Metrics.amplePad : 14
+        anchors.leftMargin:     root.wells ? Metrics.wellGlyphX : root.ample ? Metrics.amplePad : 14
         anchors.verticalCenter: parent.verticalCenter
         width: root.glyph.length > 0 ? Metrics.glyphSlotWidth : 0
         text:           root.glyph
         opacity: root._showDependsNote ? root._controlOpacity : 1.0
-        color:          root.checked
-            ? Theme.withAlpha(Theme.accentInk, 0.9)
-            : Theme.withAlpha(Theme.subtext, 0.85)
+        font.pixelSize: Settings.iconSize + (root.wells ? 6 : 2)
+        color:          !root.checked ? Theme.withAlpha(Theme.subtext, 0.85)
+            : root.wells ? _well.ink : Theme.withAlpha(Theme.accentInk, 0.9)
         ColorFade on color {}
     }
 
     Column {
         id: _textCol
         anchors.left:           _glyph.right
-        anchors.leftMargin:     root.glyph.length > 0 ? 10 : 0
+        anchors.leftMargin:     root.glyph.length === 0 ? 0 : root.wells ? Metrics.wellGlyphGap : 10
         anchors.right:          _rightSlot.left
         anchors.rightMargin:    root.ample ? Metrics.ampleGap : 10
         anchors.verticalCenter: parent.verticalCenter
@@ -144,7 +152,7 @@ MenuRow {
     Item {
         id: _rightSlot
         anchors.right:          parent.right
-        anchors.rightMargin:    root.ample ? Metrics.amplePad : 12
+        anchors.rightMargin:    root.wells ? Metrics.wellTrail : root.ample ? Metrics.amplePad : 12
         anchors.verticalCenter: parent.verticalCenter
         // a large row takes the switch at the size it comes in
         width: root.ample ? _toggle.implicitWidth : 36

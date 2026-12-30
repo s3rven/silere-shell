@@ -514,7 +514,7 @@ PageShell {
             sliderShown: false
         }
     }
-    Component { id: _brightnessList; Column { width: parent ? parent.width : 0; LightRows {} } }
+    Component { id: _brightnessList; WellRows { LightRows {} } }
     Component {
         id: _wifiPicker
         WifiList {
@@ -536,9 +536,7 @@ PageShell {
     }
     Component {
         id: _dndPicker
-        Column {
-            width: parent ? parent.width : 0
-
+        WellRows {
             // as Quick actions has it: popups through for the rest of tonight's quiet hours, or back
             InlineOptionRow {
                 visible: Notifications.inQuietHours && !Notifications.dnd
@@ -580,9 +578,7 @@ PageShell {
     }
     Component {
         id: _awakePicker
-        Column {
-            width: parent ? parent.width : 0
-
+        WellRows {
             Repeater {
                 model: [1, 2]
 
@@ -601,9 +597,7 @@ PageShell {
     }
     Component {
         id: _powerPicker
-        Column {
-            width: parent ? parent.width : 0
-
+        WellRows {
             Repeater {
                 model: PowerProfiles.choices
 

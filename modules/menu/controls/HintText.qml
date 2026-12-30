@@ -15,8 +15,9 @@ Item {
     // the first thing in a large card, over the rows it is about: no row above gives it its room
     property bool leads: false
     property bool ample: parent?.ample === true
-    readonly property int _side: root.ample ? Metrics.amplePad : 14
-    readonly property int _leftPad: root.flush || root.ample ? root._side : 14 + Metrics.glyphSlotWidth + 10
+    property bool wells: parent?.wells === true
+    readonly property int _side: root.wells ? Metrics.wellTrail : root.ample ? Metrics.amplePad : 14
+    readonly property int _leftPad: root.wells ? Metrics.wellTextX : root.flush || root.ample ? root._side : 14 + Metrics.glyphSlotWidth + 10
     readonly property int _rightPad: root._side
     readonly property int _topPad: root.ample ? (root.leads ? 16 : 0) : 4
     readonly property int _bottomPad: root.ample ? (root.leads ? 4 : 14) : 8

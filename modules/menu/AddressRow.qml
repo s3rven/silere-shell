@@ -7,8 +7,7 @@ import "controls"
 ControlRow {
     id: root
 
-    // true while the dropdown is open: the address is read then, not kept current behind a closed one
-    property bool live: false
+    // `live` while the dropdown is open: the address is read then, not kept current behind a closed one
     readonly property bool wanted: Network.connected && (Iwd.running || SystemTools.hasNmcli) && !Network.localAddressMissing
     property bool copied: false
     visible: wanted

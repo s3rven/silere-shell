@@ -59,36 +59,34 @@ Item {
                     || labelPos.y + label.height + 3.5 > trackPos.y)
                 failures.push("slider heading is cut off or overlaps its track: " + row.label)
         }
-        for (const loader of [dropdownVitals, narrowVitals, wideVitals]) {
+        for (const loader of [dropdownVitals]) {
             if (!loader.item) { failures.push("vitals fixture did not load"); continue }
+            const wordsOf = row => row.children.find(child => child.spacing !== undefined)
             const rows = loader.item.rows.filter(child => child.value !== undefined && child.visible)
             if (rows.length !== 4) failures.push("vitals fixture must measure all four readings")
-            // at 100% type a caption at rest follows its label, in the system dropdown as on Home
-            const stacked = rows.filter(row => row.children.find(child => child.inline !== undefined)?.inline === false)
-            if (Config.Settings.fontSize === Config.Settings.fontSizeBase && stacked.length > 0)
-                failures.push(stacked.map(row => row.label).join(", ") + " caption drops under its label at "
-                    + loader.width + "px")
+            const cut = rows.filter(row => wordsOf(row)?.children.some(text => text.truncated))
+            if (cut.length > 0)
+                failures.push(cut.map(row => row.label).join(", ") + " loses part of a caption at " + loader.width + "px")
             const bars = rows.map(row => row.children.find(child => child.wavelength !== undefined))
             if (bars.some(bar => !bar || Math.abs(bar.width - bars[0].width) > 0.5
                     || Math.abs(bar.x - bars[0].x) > 0.5))
                 failures.push("vital bars differ in width or start at " + loader.width + "px")
             const cpu = rows.find(row => row.label === "CPU")
             if (cpu) {
-                const names = cpu.children.find(child => child.inline !== undefined)
+                const names = wordsOf(cpu)
                 const caption = cpu.sub
                 const barWidth = loader.item._barW
                 const rowHeight = cpu.height
-                cpu.sub = ""
                 const labelY = names?.y
                 cpu.sub = "125° · A very long process name from the desktop launcher (123456)"
                 if (cpu.height !== rowHeight || loader.item._barW !== barWidth || names?.y !== labelY)
-                    failures.push("a busy process changed Home's vital layout at " + loader.width + "px"
+                    failures.push("a busy process changed the vitals' layout at " + loader.width + "px"
                         + " (CPU height " + rowHeight + " → " + cpu.height
                         + ", bar width " + barWidth + " → " + loader.item._barW + ")")
                 cpu.sub = caption
             }
             for (const row of rows) {
-                const names = row.children.find(child => child.inline !== undefined)
+                const names = wordsOf(row)
                 const value = row.children.find(child => child.horizontalAlignment === Text.AlignRight)
                 if (!names || !value) { failures.push("a vital row lost its name or value"); continue }
                 if (names.y < -0.5 || names.y + names.height > row.height + 0.5)
@@ -262,10 +260,11 @@ Item {
             model: [{ value: "listening", label: "Listening" }, { value: "calls", label: "Calls" }]
         }
         Loader {
-            width: 232
+            // one of Home's two columns, the narrowest place it has
+            width: 340 + Config.Metrics.menuContentGrowth
             Component.onCompleted: setSource("../modules/menu/BatteryDetails.qml", {
                 // two, so the per-battery header a single battery hides still meets the width check
-                width: 232, devices: [
+                width: width, devices: [
                     { type: Up.UPowerDeviceType.Battery, model: "Laptop battery", state: Up.UPowerDeviceState.Discharging,
                         percentage: 1, healthSupported: true, healthPercentage: 95,
                         energy: 100.5, energyCapacity: 120.7, changeRate: 32.5 },
@@ -316,15 +315,13 @@ Item {
             onLoaded: item.beginReply()
         }
 
-        // the system dropdown, which widens with the type as its card does, then Home at fixed widths
+        // the system dropdown, which widens with the type as its card does
         Loader {
             id: dropdownVitals
-            width: Math.max(320, Config.Metrics.snap4(320 * Config.Settings.fontSize / 12))
+            width: Config.Metrics.popupW
             source: "../modules/menu/VitalsStrip.qml"
             onLoaded: root.fillVitals(item)
         }
-        Loader { id: narrowVitals; width: 332; source: "../modules/menu/VitalsStrip.qml"; onLoaded: root.fillVitals(item) }
-        Loader { id: wideVitals; width: 388; source: "../modules/menu/VitalsStrip.qml"; onLoaded: root.fillVitals(item) }
         ChoiceChipRow {
             id: narrowDate
             width: 232; label: "Style"; glyph: "󰸗"

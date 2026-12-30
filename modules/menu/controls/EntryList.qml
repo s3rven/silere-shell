@@ -16,6 +16,7 @@ Item {
     property int maxHeight: 256
     // a sentence (a release note) wraps to its end; a commit subject stays one line
     property bool wrap: false
+    readonly property bool wells: parent?.wells === true
 
     readonly property int _entryH: Metrics.rowHeightFor(28)
 
@@ -43,7 +44,7 @@ Item {
             ShellText {
                 id: _text
                 anchors.left: parent.left
-                anchors.leftMargin: 14 + Metrics.glyphSlotWidth + 10
+                anchors.leftMargin: root.wells ? Metrics.wellTextX : 14 + Metrics.glyphSlotWidth + 10
                 anchors.right: _trailing.left
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter

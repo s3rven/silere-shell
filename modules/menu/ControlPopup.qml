@@ -26,8 +26,7 @@ FittedPopupWindow {
 
     readonly property string _kind: ControlPopupState.kind
     on_KindChanged: card.contentSwapped()
-    readonly property int _rowTextX: 14 + Metrics.glyphSlotWidth + 10
-    component DropCard: SettingsCard { flat: true; dividerIndent: win._rowTextX }
+    component DropCard: SettingsCard { flat: true; ample: true; wells: true }
     property int _keyboardChoice: -1
     readonly property bool _yieldLayoutFocus: Compositor.caps.perWindowKeyboardLayout && win._keyboardChoice >= 0
 
@@ -49,9 +48,7 @@ FittedPopupWindow {
         anchorX: ControlPopupState.effectiveAnchorX
         anchorWidth: ControlPopupState.effectiveAnchorWidth
 
-        // as wide as Home's page at 100% type, so a network name and its signal fit as they do there
-        readonly property int contentW: Math.max(320, Metrics.snap4(320 * Settings.fontSize / 12))
-        width: Math.max(1, Math.min(contentW, Metrics.snap4Down(winW - 2 * _minX)))
+        width: Math.max(1, Math.min(Metrics.popupW, Metrics.snap4Down(winW - 2 * _minX)))
         swapRoom: width
         naturalHeight: _content.implicitHeight
 
@@ -138,6 +135,7 @@ FittedPopupWindow {
                 InlinePicker { id: _vpnAbove; mirror: _vpnPicker }
                 VpnRow {
                     id: _vpn
+                    chevronLast: true
                     expanded: _netCard.vpnOpen
                     onExpandToggled: _netCard.vpnOpen = !_netCard.vpnOpen
                 }
@@ -168,7 +166,7 @@ FittedPopupWindow {
             }
         }
 
-        Component { id: _window; WindowCard { flat: true; dividerIndent: win._rowTextX } }
+        Component { id: _window; WindowCard { flat: true; ample: true; wells: true } }
 
         Component {
             id: _keyboard
@@ -280,7 +278,7 @@ FittedPopupWindow {
             VitalsStrip {
                 id: _sysCard
                 flat: true
-                dividerIndent: win._rowTextX
+                wells: true
                 active: ControlPopupState.open
                 batteryShown: false
                 property string fold: ControlPopupState.part || "cpu"
@@ -347,6 +345,7 @@ FittedPopupWindow {
                 LightRows {}
                 InlinePicker { id: _nightAbove; mirror: _nightPicker }
                 NightLightRow {
+                    apart: true
                     expanded: _lightCard.nightOpen
                     onExpandToggled: _lightCard.nightOpen = !_lightCard.nightOpen
                 }

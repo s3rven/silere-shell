@@ -6,14 +6,13 @@ import "../../../services"
 import "../../common"
 
 // joins a Wi-Fi network that sends no name, by the name typed here. The list takes it from there
-Column {
+WellRows {
     id: root
 
     property bool naming: false
     signal named(string name)
     onNamingChanged: if (naming) Qt.callLater(() => _name.forceActiveFocus())
 
-    width: parent ? parent.width : 0
     visible: Network.hiddenNearby || root.naming
 
     InlineOptionRow {
@@ -33,8 +32,8 @@ Column {
         Rectangle {
             id: _field
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 2 }
-            width: Math.max(0, parent.width - 16)
-            height: Metrics.rowHeightFor(36)
+            width: Math.max(0, parent.width - 2 * Metrics.wellPad)
+            height: Metrics.rowHeightFor(40)
             radius: Theme.radiusField
             antialiasing: true
             color: Theme.menuControl
@@ -47,6 +46,7 @@ Column {
                 id: _name
                 anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
                 enabled: root.naming
+                font.pixelSize: Settings.fontAmpleControl
                 onEnabledChanged: clear()
                 maximumLength: 32
                 inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase

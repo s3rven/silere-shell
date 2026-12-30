@@ -54,14 +54,14 @@ SettingsCard {
     Item {
         id: _strip
         width: root.width
-        height: Metrics.rowHeightFor(32)
+        height: Metrics.rowHeightFor(44)
 
         IconButton {
             id: _back
             // over the rows' icons, on the grid that keeps its outline crisp
-            x: Metrics.snap4(14 + (Metrics.glyphSlotWidth - width) / 2)
+            x: Metrics.snap4(Metrics.wellPad + (Metrics.wellSide - width) / 2)
             anchors.verticalCenter: parent.verticalCenter
-            buttonSize: Metrics.rowHeightFor(24)
+            buttonSize: Metrics.rowHeightFor(28)
             glyphPixelSize: Settings.fontSize
             glyph: "󰅁"
             accessibleName: "Back"
@@ -69,7 +69,7 @@ SettingsCard {
         }
         ShellText {
             anchors.left: parent.left
-            anchors.leftMargin: 14 + Metrics.glyphSlotWidth + 10
+            anchors.leftMargin: Metrics.wellTextX
             anchors.right: _note.left
             anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
@@ -83,7 +83,7 @@ SettingsCard {
         ShellText {
             id: _note
             anchors.right: parent.right
-            anchors.rightMargin: 14
+            anchors.rightMargin: Metrics.wellTrail
             anchors.verticalCenter: parent.verticalCenter
             opacity: root._ink
             width: Math.min(implicitWidth, parent.width * 0.5)

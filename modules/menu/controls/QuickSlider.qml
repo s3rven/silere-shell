@@ -40,7 +40,7 @@ MenuRow {
         if (root._canInteract && root.expandable) root.expandToggled()
     }
 
-    height: Metrics.rowHeightFor(48)
+    height: Metrics.rowHeightFor(root.wells ? 56 : 48)
 
     // 4 px in from the card on every side: the bar's corners run round the card's own
     LevelBar {
@@ -55,6 +55,8 @@ MenuRow {
         MotionBehavior on opacity { NumberAnimation { duration: Motion.fast } }
         glyph: root.glyph
         glyphSource: root.glyphSource
+        lead: root.wells ? Metrics.wellGlyphX - _track.x : 10
+        gap: root.wells ? Metrics.wellGlyphGap : 10
         glyphClickable: root._canInteract && root.glyphClickable
         label: root.label
         accessibleName: root.accessibleName

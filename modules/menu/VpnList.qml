@@ -3,11 +3,10 @@ import "../../config"
 import "../../services"
 import "controls"
 
-Column {
+WellRows {
     id: root
     // gates the lookup, not the rows: the picker unloads this list once its fold ends, and until then it is on screen
     property bool open: false
-    width: parent ? parent.width : 0
     onOpenChanged: Vpn.requestList(root, root.open)
     Component.onCompleted: {
         root._syncProfiles()

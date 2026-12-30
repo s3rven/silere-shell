@@ -33,12 +33,9 @@ SettingsCard {
         const rows = root.batteryShown ? [_cpu, _memory, _disk, _battery] : [_cpu, _memory, _disk]
         for (let i = 0; i < rows.length; i++) rows[i].intro(Motion.ms(40 + 35 * i))
     }
-    readonly property int _rowH: Metrics.rowHeightFor(40)
     readonly property int _chevronSlot: 20
-    // one width for every bar, the narrowest any caption allows: a bar sized to its own row drew 50% shorter
-    // on Battery than on CPU, and the column could not be read as one scale
-    readonly property real _barW: Math.min(_cpu.barFit, _memory.barFit, _disk.barFit,
-        root.batteryShown ? _battery.barFit : Infinity)
+    // one width for every bar, or the column cannot be read as one scale
+    readonly property real _barW: Metrics.snap4Down(Math.max(40, Math.min(136, root.width * 0.2)))
 
     component Vital: Item {
         id: tile
@@ -48,8 +45,6 @@ SettingsCard {
         property string label: tile.reading.label
         property string value: tile.reading.value
         property string sub: tile.reading.sub
-        // size the row for a typical caption so live readings and process names cannot move the controls below it
-        property string captionReserve: ""
         property real   progress: tile.reading.progress
         property int    status: tile.reading.status
         property real   pulse: tile.reading.pulse
@@ -90,23 +85,8 @@ SettingsCard {
         }
         readonly property bool _canOpen: root.active && tile.enabled && tile.visible && tile.openable
 
-        TextMetrics {
-            id: _labelMetrics
-            font.family: Settings.font
-            font.pixelSize: Settings.fontSize
-            font.weight: Font.DemiBold
-            text: tile.label
-        }
-        TextMetrics {
-            id: _detailMetrics
-            font.family: Settings.font
-            font.pixelSize: Settings.fontCaption
-            font.weight: Font.Medium
-            text: tile.captionReserve
-        }
-
         width: parent ? parent.width : 0
-        height: _textCol.inline ? root._rowH : Metrics.rowHeightFor(48)
+        height: Metrics.ampleRowH
         implicitHeight: height
         Accessible.role: tile.openable ? Accessible.Button : Accessible.StaticText
         Accessible.name: tile.label + " " + tile.value
@@ -172,74 +152,53 @@ SettingsCard {
             NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
         }
 
-        Item {
-            id: _iconSlot
-            anchors.left: parent.left
-            anchors.leftMargin: 14
+        IconWell {
+            x: Metrics.wellPad
             anchors.verticalCenter: parent.verticalCenter
-            width: Metrics.glyphSlotWidth; height: 18
 
             ShellText {
                 anchors.centerIn: parent
                 text: tile.glyph
                 // peaks at the same 0.74 of the tint as before
                 color: tile._toward(tile._glyphInk, tile.pulse * 0.42)
-                font.pixelSize: Settings.iconSize + 2
+                font.pixelSize: Settings.iconSize + 6
             }
         }
 
-        // the detail follows its label on one line, and drops under it only where large text leaves no room
-        Item {
-            id: _textCol
-            anchors.left: _iconSlot.right
-            anchors.leftMargin: 10
-            anchors.right: _bar.left
-            anchors.rightMargin: 12
+        // the detail stands under its label, as on the rows of every other popup
+        Column {
+            x: Metrics.wellTextX
             anchors.verticalCenter: parent.verticalCenter
-            readonly property bool inline: Math.ceil(_labelMetrics.advanceWidth) + 8
-                + Math.ceil(_detailMetrics.advanceWidth) <= width
-            height: inline || _detailText.width <= 12 ? _labelText.height
-                : _labelText.height + 1 + _detailText.height
+            width: Math.max(0, _bar.x - 12 - x)
+            spacing: 3
 
             ShellText {
-                id: _labelText
-                width: Math.min(implicitWidth, parent.width)
+                width: parent.width
                 text: tile.label
-                color: Theme.withAlpha(Theme.text, 0.85)
-                font.pixelSize: Settings.fontSize
-                font.weight: Font.DemiBold
+                color: Theme.text
+                font.pixelSize: Settings.fontAmple
                 elide: Text.ElideRight
             }
             ShellText {
-                id: _detailText
-                visible: tile.sub.length > 0 && width > 12
-                x: _textCol.inline ? _labelText.width + 8 : 0
-                y: _textCol.inline ? _labelText.baselineOffset - baselineOffset : _labelText.height + 1
-                width: Math.max(0, parent.width - x)
+                visible: tile.sub.length > 0
+                width: parent.width
                 text: tile.sub
                 color: tile._detailInk
-                font.pixelSize: Settings.fontCaption
-                font.weight: Font.Medium
+                font.pixelSize: Settings.fontAmpleDetail
                 elide: Text.ElideRight
             }
         }
-
-        // give the reading's caption room before sizing its progress bar. Rounding up the text and down the bar avoids fractional elision
-        // 40 at the narrowest, where the chevron's slot would otherwise cut Battery's longest caption
-        readonly property real barFit: Metrics.snap4Down(Math.max(40, Math.min(136, tile.width * 0.38,
-            _val.x - 64 - Math.max(96, Math.ceil(_labelMetrics.advanceWidth + 8
-                + _detailMetrics.advanceWidth) + 1))))
 
         WaveLine {
             id: _bar
             anchors.right: _val.left
-            anchors.rightMargin: 10
+            anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             width: root._barW
             height: implicitHeight
             value: tile._disp
             reveal: tile._grow
-            thickness: 3
+            thickness: 4
             amplitude: tile.status > 0 ? 2 : 0.9 + tile.activity * 1.1
             wavelength: tile.status > 0 ? 12 : 16
             trackColor: Theme.menuTrack
@@ -255,7 +214,7 @@ SettingsCard {
             id: _chevron
             visible: tile.expandable
             anchors.right: parent.right
-            anchors.rightMargin: 12
+            anchors.rightMargin: Metrics.wellTrail
             anchors.verticalCenter: parent.verticalCenter
             width: root._chevronSlot
             horizontalAlignment: Text.AlignHCenter
@@ -269,13 +228,13 @@ SettingsCard {
         ShellText {
             id: _val
             anchors.right: parent.right
-            anchors.rightMargin: 12 + root._chevronSlot
+            anchors.rightMargin: Metrics.wellTrail + root._chevronSlot
             anchors.verticalCenter: parent.verticalCenter
             width: Math.ceil(_valReserve.implicitWidth)
             horizontalAlignment: Text.AlignRight
             text: tile.value
             color: tile._toward(tile._valueInk, tile.pulse * 0.2)
-            font.pixelSize: Settings.fontSize
+            font.pixelSize: Settings.fontAmple
             font.weight: Font.DemiBold
         }
     }
@@ -290,7 +249,6 @@ SettingsCard {
         expanded: root.openFold === "cpu"
         foldName: "the busiest processes"
         onActivated: root.foldToggled("cpu")
-        captionReserve: "100° · Web Browser"
         activity: !SysInfo.cpuReady ? 0 : SysInfo.cpuPct >= 0.7 ? 1 : SysInfo.cpuPct >= 0.3 ? 0.5 : 0
     }
     InlinePicker {
@@ -309,8 +267,6 @@ SettingsCard {
         expanded: root.openFold === "memory"
         foldName: "what uses the most memory"
         onActivated: root.foldToggled("memory")
-        // room for swap only while it shows: reserved at rest, it put Memory alone on two lines
-        captionReserve: SysInfo.swapActive ? "999G used · 9.9G swap" : "999G used"
     }
     InlinePicker {
         id: _memoryPicker
@@ -328,7 +284,6 @@ SettingsCard {
         expanded: root.openFold === "disk"
         foldName: "mounted filesystems"
         onActivated: root.foldToggled("disk")
-        captionReserve: "999G free"
     }
     InlinePicker {
         id: _diskPicker
@@ -357,7 +312,6 @@ SettingsCard {
         expanded: root.openFold === "battery"
         foldName: "battery details"
         onActivated: root.foldToggled("battery")
-        captionReserve: "Full in 12h 59m"
     }
 
     InlinePicker {

@@ -34,13 +34,17 @@ Item {
 
     signal triggered()
 
-    // a large row of its own stands as tall as its neighbours; a dropdown's options (ampleOption) are a step smaller
+    // a large row of its own stands as tall as its neighbours; a dropdown's options (ampleOption) are a step smaller, and
+    // so is a choice in a popup
     property bool ample: parent?.ample === true
+    property bool wells: parent?.wells === true
     property bool ampleOption: false
     readonly property bool _wide: root.ample || root.ampleOption
-    readonly property int _pad: root._wide ? Metrics.amplePad : 14
+    readonly property int _pad: root.wells ? Metrics.wellGlyphX : root._wide ? Metrics.amplePad : 14
+    readonly property int _gap: root.wells ? Metrics.wellGlyphGap : 10
+    readonly property int _trail: root.wells ? Metrics.wellTrail : root._wide ? Metrics.amplePad : 12
     readonly property bool _described: root.ample && root.description.length > 0
-    readonly property int rowHeight: root.ample ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_words.implicitHeight + 24))
+    readonly property int rowHeight: root.wells ? Metrics.choiceRowH : root.ample ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_words.implicitHeight + 24))
         : Metrics.rowHeightFor(root.ampleOption ? 40 : 32)
     // a pooled row rebinds holding the previous row's values: gate every animation below
     property bool motionReady: true
@@ -140,14 +144,14 @@ Item {
 
     RowGlyph {
         id: _glyph
-        x: root.flush ? parent.width - (root._wide ? Metrics.amplePad : 12) - width : root._pad
+        x: root.flush ? parent.width - root._trail - width : root._pad
         anchors.verticalCenter: parent.verticalCenter
         visible: root.preview === null
         text: root.glyph
         color: root._attentive ? root._attention
             : root.selected || root.highlighted ? root._ink
             : Theme.withAlpha(Theme.subtext, 0.78)
-        font.pixelSize: Settings.iconSize + 1
+        font.pixelSize: Settings.iconSize + (root.wells ? 3 : 1)
         ColorFade on color { gate: root.motionReady }
     }
 
@@ -165,7 +169,7 @@ Item {
     Column {
         id: _words
         anchors.left: parent.left
-        anchors.leftMargin: root.flush ? root._pad : root._pad + Metrics.glyphSlotWidth + 10
+        anchors.leftMargin: root.flush ? root._pad : root._pad + Metrics.glyphSlotWidth + root._gap
         anchors.right: _status.left
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
@@ -216,7 +220,7 @@ Item {
     ShellText {
         id: _check
         anchors.right: root.flush ? _glyph.left : parent.right
-        anchors.rightMargin: root.flush ? 8 : root._wide ? Metrics.amplePad : 12
+        anchors.rightMargin: root.flush ? 8 : root._trail
         anchors.verticalCenter: parent.verticalCenter
         width: root.selected ? Metrics.glyphSlotWidth : 0
         horizontalAlignment: Text.AlignHCenter

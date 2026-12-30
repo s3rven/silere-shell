@@ -1,12 +1,9 @@
 import QtQuick
-import "../../config"
 import "../../services"
 import "controls"
 
 // Night Light's choices under its row; Home adds the sun's arc below them
-Column {
-    width: parent ? parent.width : 0
-
+WellRows {
     ToggleRow {
         glyph: "󰖙"
         label: "Follow sun position"
@@ -14,17 +11,20 @@ Column {
         checked: ShellSettings.nightLightAuto
         onToggled: nextChecked => ShellSettings.nightLightAuto = nextChecked
     }
-    SliderRow {
+    QuickSlider {
         id: _temp
+        readonly property int _coolest: 6500
+        readonly property int _warmest: 1000
+        function _kelvin(level: real): int { return 100 * Math.round((_warmest + (_coolest - _warmest) * level) / 100) }
         glyph: "󰔄"
         // following the sun, this is where dusk ends
-        label: ShellSettings.nightLightAuto ? "Night temperature" : "Temperature"
-        displayValue: Math.round(_temp.shownValue) + "K"
-        value: ShellSettings.nightLightTemp
-        min: 1000; max: 6500; step: 100
+        accessibleName: ShellSettings.nightLightAuto ? "Night temperature" : "Temperature"
+        wheelKey: "nightlight"
+        value: (ShellSettings.nightLightTemp - _warmest) / (_coolest - _warmest)
+        valueText: _kelvin(shownValue) + "K"
+        step: 100 / (_coolest - _warmest)
         // each value relaunches the gamma tool, which drops to white in between
         commitOnRelease: true
-        glyphColor: Theme.withAlpha(Theme.warning, 0.85)
-        onChanged: (v) => ShellSettings.nightLightTemp = v
+        onMoved: level => ShellSettings.nightLightTemp = _kelvin(level)
     }
 }

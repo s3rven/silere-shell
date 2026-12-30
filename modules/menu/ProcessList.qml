@@ -5,9 +5,9 @@ import "../../config"
 import "../../services"
 import "controls"
 
-// what is using the CPU or memory now, under the tile that measures it, each row unfolding the choice to end it; the
-// system monitor stays a row away
-Column {
+// what is using the CPU or memory now, under the tile that measures it, one line each; a row unfolds its other figures and
+// the choice to end it. The system monitor stays a row away
+WellRows {
     id: root
 
     // "cpu" or "memory": the measure the rows are ordered by and lead with
@@ -21,7 +21,6 @@ Column {
     // the row unfolded, by the name its processes share
     property string _openKey: ""
 
-    width: parent ? parent.width : 0
     Component.onCompleted: SysInfo.requestProcesses(root, root.active)
     onActiveChanged: {
         SysInfo.requestProcesses(root, root.active)
@@ -46,12 +45,12 @@ Column {
         // a slot per row, not the rows themselves: every read is a new list, and a row rebuilt under the pointer would
         // drop its hover and the keyboard
         model: root._waiting ? 5 : root._rows.length
-        Column {
+        WellRows {
             id: _slot
             required property int index
             readonly property var row: root._rows[_slot.index] ?? null
             readonly property bool endable: _slot.row?.endable ?? false
-            readonly property bool open: _slot.endable && _slot.row.key === root._openKey
+            readonly property bool open: _slot.row !== null && _slot.row.key === root._openKey
             readonly property bool asked: _slot.endable && SysInfo.endAsked === _slot.row.key
             readonly property bool refused: _slot.endable && SysInfo.endRefused === _slot.row.key
             function toggle(): void { root._openKey = _slot.open ? "" : _slot.row.key }
@@ -67,14 +66,11 @@ Column {
                 glyph: ""
                 glyphSource: (_slot.row?.appId ?? "").length > 0 ? (IconResolver.appMeta(_slot.row.appId)?.icon ?? "") : ""
                 title: !_slot.row ? "" : _slot.row.count > 1 ? _slot.row.name + " ×" + _slot.row.count : _slot.row.name
-                status: !_slot.row ? ""
-                    : (root._byMemory ? root.cpuText(_slot.row.cpu) + " CPU" : SysInfo.sizeText(_slot.row.memKb))
-                        + (_slot.row.owner.length > 0 ? " · " + _slot.row.owner : "")
                 valueText: !_slot.row ? ""
                     : root._byMemory ? SysInfo.sizeText(_slot.row.memKb) : root.cpuText(_slot.row.cpu)
+                compact: true
                 chevronLast: true
-                passive: !_slot.endable
-                expandable: _slot.endable
+                expandable: true
                 expanded: _slot.open
                 onActivated: _slot.toggle()
                 onExpandToggled: _slot.toggle()
@@ -83,14 +79,18 @@ Column {
                 id: _fold
                 width: _slot.width
                 expanded: _slot.open
+                HintText {
+                    text: !_slot.row ? "" : [root._byMemory ? root.cpuText(_slot.row.cpu) + " CPU" : SysInfo.sizeText(_slot.row.memKb) + " memory",
+                        _slot.row.owner, _slot.row.count > 1 ? _slot.row.count + " processes" : ""].filter(s => s.length > 0).join(" · ")
+                }
                 InlineOptionRow {
                     width: _slot.width
+                    visible: _slot.endable
                     glyph: "󰅖"
                     // asked once, a process still listed gets the stop it cannot refuse
                     label: _slot.asked ? "Force quit" : "End " + (_slot.row?.name ?? "")
                     status: _slot.refused ? "It belongs to another user" : _slot.asked ? "Still running"
-                        : SysInfo.ending === _slot.row?.key ? "Closing…"
-                        : (_slot.row?.count ?? 0) > 1 ? _slot.row.count + " processes" : ""
+                        : SysInfo.ending === _slot.row?.key ? "Closing…" : ""
                     warning: _slot.asked
                     failed: _slot.refused
                     accessiblePrefix: "Process"
@@ -104,6 +104,7 @@ Column {
         }
     }
     ControlRow {
+        compact: true
         visible: Settings.systemMonitorCommand.length > 0
         glyph: "󰄪"
         title: "Open system monitor"

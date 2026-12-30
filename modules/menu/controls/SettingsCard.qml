@@ -15,7 +15,7 @@ Rectangle {
     property bool wells: parent?.wells === true
     readonly property bool _open: root.ample && !root.flat
     // where row dividers start; a card whose rows all lead with a glyph starts them at the text
-    property real dividerIndent: root._open ? Metrics.amplePad : 14
+    property real dividerIndent: root.wells ? Metrics.wellTextX : root._open ? Metrics.amplePad : 14
     // the one card of a popup: the rows lie on the popup's own surface and take its corners, without a box in a box
     property bool flat: false
     // the group's name, on a strip of the card's own; without one the rows take the whole card
@@ -121,7 +121,7 @@ Rectangle {
         width: parent.width
     }
 
-    RowDividers { id: _dividers; column: col; indent: root.dividerIndent; trailing: root._open ? Metrics.amplePad : 14 }
+    RowDividers { id: _dividers; column: col; indent: root.dividerIndent; trailing: root.wells ? Metrics.wellTrail : root._open ? Metrics.amplePad : 14 }
 
     function _edgeEl(container, first): var {
         const ch = container.children

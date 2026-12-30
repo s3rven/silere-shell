@@ -30,9 +30,10 @@ Rectangle {
     readonly property bool layoutPresent: visible
 
     readonly property bool ample: parent?.ample === true
-    readonly property int _lead: root.ample ? Metrics.amplePad : 14
-    readonly property int _textLeft: root._lead + Metrics.glyphSlotWidth + 10
-    readonly property int _edge: root.ample ? Metrics.amplePad : 16
+    readonly property bool wells: parent?.wells === true
+    readonly property int _lead: root.wells ? Metrics.wellGlyphX : root.ample ? Metrics.amplePad : 14
+    readonly property int _textLeft: root._lead + Metrics.glyphSlotWidth + (root.wells ? Metrics.wellGlyphGap : 10)
+    readonly property int _edge: root.ample && !root.wells ? Metrics.amplePad : 16
     // leave room for the status to read as a sentence before putting actions beside it
     readonly property bool _stackActions: width - _textLeft - 12 - _edge - _actions.preferredWidth
         < Settings.fontSize * 10
@@ -60,13 +61,21 @@ Rectangle {
             width: parent.width
             height: summaryHeight + (root._stackActions ? _actions.height + 8 : 0)
 
+            IconWell {
+                id: _well
+                visible: root.wells
+                x: Metrics.wellPad
+                anchors.verticalCenter: _txt.verticalCenter
+                lit: root.statusColor !== Theme.subtext
+                tint: root.statusColor
+            }
             RowGlyph {
                 id: _g
                 anchors.left: parent.left
                 anchors.leftMargin: root._lead
                 anchors.verticalCenter: _txt.verticalCenter
                 text: root.glyph
-                color: root._statusInk
+                color: root.wells && _well.lit ? _well.ink : root._statusInk
                 font.pixelSize: Settings.fontSize + 4
                 ColorFade on color { duration: Motion.medium }
 

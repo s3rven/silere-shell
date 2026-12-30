@@ -18,7 +18,7 @@ Item {
     signal leaving()
 
     width: parent ? parent.width : 0
-    height: Metrics.rowHeightFor(48)
+    height: Metrics.rowHeightFor(60)
     visible: root.tiles.length > 0
 
     component CaptureTile: Item {
@@ -66,6 +66,8 @@ Item {
         }
         HoverFill {
             anchors.fill: parent
+            anchors.topMargin: 4
+            anchors.bottomMargin: 4
             hovered: _tileHover.hovered
             pressed: _tileTap.pressed
         }
@@ -76,7 +78,7 @@ Item {
             y: Math.round((parent.height - height - 2 - _tileCaption.height) / 2)
             text: _tile.glyph
             color: _tile.recording ? Theme.error : _tileHover.hovered ? Theme.text : Theme.withAlpha(Theme.text, 0.80)
-            font.pixelSize: Settings.fontSize + 4
+            font.pixelSize: Settings.fontSize + 8
             ColorFade on color {}
         }
         ShellText {
@@ -87,7 +89,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: _tile.caption
             color: _tile.recording ? Theme.error : _tileHover.hovered ? Theme.text : Theme.menuTextDetail
-            font.pixelSize: Settings.fontCaption
+            font.pixelSize: Settings.fontAmpleDetail
             elide: Text.ElideRight
             ColorFade on color {}
         }

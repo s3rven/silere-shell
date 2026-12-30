@@ -19,9 +19,9 @@ Item {
     property var points: []
     readonly property bool _wanted: MenuState.open || ControlPopupState.open
 
-    readonly property int _graphH: 44
-    readonly property real _x0: 14 + Metrics.glyphSlotWidth + 10
-    readonly property real _x1: Math.max(_x0 + 1, width - 12)
+    readonly property int _graphH: 56
+    readonly property real _x0: Metrics.wellTrail
+    readonly property real _x1: Math.max(_x0 + 1, width - Metrics.wellTrail)
     readonly property real _top: 10
     readonly property real _bottom: _top + _graphH
 
@@ -177,7 +177,7 @@ Item {
         y: root._bottom + 4
         text: "24 h ago"
         color: Theme.menuTextQuiet
-        font.pixelSize: Settings.fontCaption
+        font.pixelSize: Settings.fontAmpleDetail
     }
     ShellText {
         anchors.right: parent.right
@@ -185,6 +185,6 @@ Item {
         y: root._bottom + 4
         text: "Now"
         color: Theme.menuTextQuiet
-        font.pixelSize: Settings.fontCaption
+        font.pixelSize: Settings.fontAmpleDetail
     }
 }

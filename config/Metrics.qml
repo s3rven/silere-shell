@@ -31,6 +31,13 @@ Singleton {
     readonly property int wellSide: snap4(36 * typeGain)
     readonly property int wellPad: 12
     readonly property int wellTrail: 16
+    readonly property int wellTextX: 2 * wellPad + wellSide
+    // a smaller row's icon has no square: it stands under the middle of the ones that do, its words under theirs
+    readonly property int wellGlyphX: wellPad + Math.floor((wellSide - glyphSlotWidth) / 2)
+    readonly property int wellGlyphGap: wellTextX - wellGlyphX - glyphSlotWidth
+    readonly property int choiceRowH: rowHeightFor(40)
+    // a dropdown and Quick Actions, one width: a network's name, its state and a switch on one line
+    readonly property int popupW: Math.max(360, snap4(360 * Settings.fontSize / 12))
 
     function widgetGapFor(compact: bool): int {
         return compact ? Math.max(3, Math.round(ShellSettings.barSpacing * 0.5))

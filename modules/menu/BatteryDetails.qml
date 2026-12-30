@@ -6,10 +6,9 @@ import "../../services"
 import "../common"
 import "controls"
 
-Column {
+WellRows {
     id: root
 
-    width: parent ? parent.width : 0
     property var devices: Battery.detailDevices
     // the battery dropdown draws the chart under its own reading, above the power modes
     property bool history: true
@@ -27,10 +26,9 @@ Column {
         // sensor updates rebind the labels in place, keeping interactive rows and their focus
         model: root.devices
 
-        Column {
+        WellRows {
             id: device
             required property var modelData
-            width: root.width
             visible: !!modelData
             readonly property var reading: Battery.detailFor(modelData, root.devices)
             readonly property string nativePath: String(modelData?.nativePath || "")
@@ -51,10 +49,10 @@ Column {
             Flow {
                 visible: device.reading.health.length > 0 || device.reading.energy.length > 0
                     || device.reading.power.length > 0
-                x: 14 + Metrics.glyphSlotWidth + 10
-                width: Math.max(0, device.width - x - 12)
-                topPadding: 4
-                bottomPadding: 10
+                x: Metrics.wellTrail
+                width: Math.max(0, device.width - 2 * x)
+                topPadding: 12
+                bottomPadding: 14
                 spacing: 22
                 Repeater {
                     model: [{ label: "Health", value: device.reading.health },
@@ -69,12 +67,12 @@ Column {
                         ShellText {
                             text: _figure.modelData.label
                             color: Theme.menuTextQuiet
-                            font.pixelSize: Settings.fontCaption
+                            font.pixelSize: Settings.fontAmpleDetail
                         }
                         ShellText {
                             text: _figure.modelData.value
                             color: Theme.withAlpha(Theme.text, 0.88)
-                            font.pixelSize: Settings.fontLabel
+                            font.pixelSize: Settings.fontAmple
                             font.weight: Font.DemiBold
                         }
                     }
@@ -112,6 +110,7 @@ Column {
         model: Battery.peripherals
         ControlRow {
             required property var modelData
+            compact: true
             glyph: modelData.glyph
             title: modelData.name
             valueText: modelData.pct + "%"

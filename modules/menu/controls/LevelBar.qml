@@ -17,6 +17,9 @@ SliderCore {
     // a click on the glyph mutes, or whatever the caller does with it
     property bool glyphClickable: false
     signal glyphClicked()
+    // where its icon and words start: on the line of the rows around it
+    property int lead: 10
+    property int gap: 10
 
     function _requestGlyph(): void {
         if (root.enabled && root.visible && root.glyphClickable) root.glyphClicked()
@@ -82,15 +85,15 @@ SliderCore {
             visible: _icon.status === Image.Null || _icon.status === Image.Error
             text: root.glyph
             color: Theme.withAlpha(_words.ink, _glyphHover.hovered ? 1 : 0.88)
-            font.pixelSize: Settings.iconSize + 2
+            font.pixelSize: Settings.iconSize + 4
         }
         ShellText {
-            x: _glyphSlot.x + _glyphSlot.width + 10
+            x: _glyphSlot.x + _glyphSlot.width + root.gap
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(0, _number.x - 10 - x)
             text: root.label
             color: Theme.withAlpha(_words.ink, 0.95)
-            font.pixelSize: Settings.fontSize
+            font.pixelSize: Settings.fontAmple
             font.weight: Font.Medium
             elide: Text.ElideRight
         }
@@ -101,7 +104,7 @@ SliderCore {
             anchors.verticalCenter: parent.verticalCenter
             text: root.valueText
             color: _words.ink
-            font.pixelSize: Settings.fontLabel
+            font.pixelSize: Settings.fontAmpleControl
             font.weight: Font.DemiBold
         }
     }
@@ -149,7 +152,7 @@ SliderCore {
 
     Item {
         id: _glyphSlot
-        x: 10
+        x: root.lead
         width: Metrics.glyphSlotWidth
         height: root.height
 
@@ -157,7 +160,7 @@ SliderCore {
             id: _icon
             anchors.centerIn: parent
             anchors.alignWhenCentered: false
-            side: 16
+            side: 20
             asynchronous: true
             visible: status === Image.Ready
             source: root.glyphSource

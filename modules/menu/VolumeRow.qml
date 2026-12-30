@@ -111,6 +111,8 @@ Item {
 
     QuickSlider {
         id: _slider
+        ample: true
+        wells: true
         visible: root.sliderShown
         width: parent.width
         y: root._sliderBelow ? _options.height : 0
@@ -136,17 +138,16 @@ Item {
         radius: root._sliderBelow ? root.topRadius : root.bottomRadius
     }
 
-    Column {
+    WellRows {
         id: _options
         y: root._sliderBelow || !root.sliderShown ? 0 : _slider.height
-        width: parent.width
 
         component Line: Hairline {
             id: _line
             property bool below: false
             visible: root.sliderShown && root._choices && root._sliderBelow === _line.below
-            x: 14 + Metrics.glyphSlotWidth + 10
-            width: parent.width - x - 14
+            x: Metrics.wellTextX
+            width: parent.width - x - Metrics.wellTrail
             color: Theme.menuDivider
         }
         Line {}
@@ -161,14 +162,14 @@ Item {
         }
 
         // the chips sit outside this: fading them blinks the control the click landed on
-        Column {
-            width: _options.width
+        WellRows {
             opacity: root._tabFade
             x: root._tabShift
 
             ChoiceChipRow {
                 visible: root._shownTab === "output" && (AudioMode.available || AudioMode.switching)
                 width: _options.width
+                glyph: "󰋎"
                 label: "Headset mode"
                 currentValue: AudioMode.mode
                 model: [{ value: "listening", label: "Listening" }, { value: "calls", label: "Calls" }]
@@ -233,8 +234,8 @@ Item {
 
             Rectangle {
                 visible: root._testingMic && root._canTestMic
-                x: 14 + Metrics.glyphSlotWidth + 10
-                width: _options.width - x - 14
+                x: Metrics.wellTextX
+                width: _options.width - x - Metrics.wellTrail
                 height: 4
                 radius: height / 2
                 color: Theme.menuDivider
@@ -297,7 +298,7 @@ Item {
 
             Repeater {
                 model: ScriptModel { values: root._shownTab === "apps" ? Audio.playbackStreams : [] }
-                delegate: Column {
+                delegate: WellRows {
                     id: _app
                     required property var modelData
                     readonly property string label: Audio.streamLabel(_app.modelData)
@@ -335,8 +336,7 @@ Item {
                         id: _outs
                         width: _app.width
                         expanded: _app.routing
-                        Column {
-                            width: _app.width
+                        WellRows {
                             Repeater {
                                 model: ScriptModel { values: _app.routing || _outs.layoutPresent ? Audio.liveSinks : [] }
                                 delegate: InlineOptionRow {

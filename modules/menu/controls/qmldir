@@ -9,6 +9,7 @@ PageShell          1.0 PageShell.qml
 PageLoader         1.0 PageLoader.qml
 PackageRows        1.0 PackageRows.qml
 PickerList         1.0 PickerList.qml
+WellRows           1.0 WellRows.qml
 CardColumns        1.0 CardColumns.qml
 SettingsCard       1.0 SettingsCard.qml
 WifiList           1.0 WifiList.qml

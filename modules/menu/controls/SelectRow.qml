@@ -27,8 +27,10 @@ Item {
     property real   cardInset:    1
     // the large row, as MenuRow has it
     property bool ample: parent?.ample === true
-    readonly property int _pad: root.ample ? Metrics.amplePad : 14
-    readonly property int _padRight: root.ample ? Metrics.amplePad : 12
+    property bool wells: parent?.wells === true
+    readonly property int _pad: root.wells ? Metrics.wellGlyphX : root.ample ? Metrics.amplePad : 14
+    readonly property int _gap: root.wells ? Metrics.wellGlyphGap : 10
+    readonly property int _padRight: root.wells ? Metrics.wellTrail : root.ample ? Metrics.amplePad : 12
     readonly property bool _hasDesc: description.length > 0
     readonly property bool _hasLead: glyph.length > 0
     readonly property int _controlH: root.ample ? Metrics.ampleControlH : Metrics.rowHeightFor(28)
@@ -48,7 +50,7 @@ Item {
     // display names) on a wide row while most of the middle sat empty. The label keeps its own width up to half
     // the row, 96px at least: it is the only place that names the setting, while the open list spells every
     // value out whole, so with both long the value elides first ("Keyboard l…" beside a pill that said it again)
-    readonly property int _leadW: root._hasLead ? root._pad + Metrics.glyphSlotWidth + 10 : root._pad
+    readonly property int _leadW: root._hasLead ? root._pad + Metrics.glyphSlotWidth + root._gap : root._pad
     readonly property real _rowTextW: root.width - root._leadW - (root.ample ? Metrics.ampleGap : 10) - root._padRight
     readonly property real _labelKeepW: Math.max(96, Math.min(Math.ceil(_label.implicitWidth), root._rowTextW / 2))
     readonly property int _pillMaxW: Math.max(92, Metrics.snap4Down(root._rowTextW - root._labelKeepW))
@@ -283,7 +285,7 @@ Item {
     Item {
         id: _header
         anchors.top:    parent.top; anchors.topMargin: root._headerY
-        anchors.left:   _glyph.right; anchors.leftMargin: root._hasLead ? 10 : 0
+        anchors.left:   _glyph.right; anchors.leftMargin: root._hasLead ? root._gap : 0
         anchors.right:  _chevronSlot.left; anchors.rightMargin: root.ample ? Metrics.ampleGap : 10
         height: root._headerH
         Column {

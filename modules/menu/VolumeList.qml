@@ -9,14 +9,12 @@ import "controls"
 
 // the mounted filesystems under Disk, read as the fold opens; one a file manager or udisks mounted for this session can
 // be ejected from its row
-Column {
+WellRows {
     id: root
 
     signal monitorRequested()
     property var filesystems: []
     property bool _read: false
-
-    width: parent ? parent.width : 0
 
     BoundedProcess {
         id: _volumes
@@ -50,6 +48,8 @@ Column {
         ControlRow {
             id: _row
             required property var modelData
+            // under Disk, which has the square
+            compact: true
             readonly property bool _ejectable: Eject.removable(modelData.mount) && SystemTools.has("udisksctl")
             readonly property string _used: Math.round(100 * modelData.used / Math.max(1, modelData.used + modelData.avail)) + "%"
             readonly property bool _broken: Eject.failed === modelData.mount
@@ -72,6 +72,7 @@ Column {
         text: Eject.notice
     }
     ControlRow {
+        compact: true
         visible: Settings.systemMonitorCommand.length > 0
         glyph: "󰄪"
         title: "Open system monitor"

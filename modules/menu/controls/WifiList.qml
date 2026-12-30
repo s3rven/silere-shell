@@ -10,7 +10,7 @@ Item {
 
     // gates the scan, not the rows: the picker unloads this list once its fold ends, and until then it is on screen
     property bool open: false
-    property real tallest: 240
+    property real tallest: 7 * Metrics.choiceRowH
     property real lastRowRadius: 0
 
     width: parent ? parent.width : 0
@@ -129,9 +129,8 @@ Item {
         function onIsIdleChanged() { root._syncScanState() }
     }
 
-    Column {
+    WellRows {
         id: _col
-        width: parent.width
 
         HintText {
             visible: Network.wifiNeedsRestart && Network.wifiErrorText.length > 0
@@ -142,9 +141,9 @@ Item {
         ShellText {
             visible: root._networks.length === 0
             width: parent.width
-            height: 4 * Math.ceil(Math.max(Metrics.rowHeightFor(32), contentHeight + 16) / 4)
-            leftPadding: 14
-            rightPadding: 14
+            height: Metrics.snap4Up(Math.max(Metrics.rowHeightFor(56), contentHeight + 16))
+            leftPadding: Metrics.wellTrail
+            rightPadding: Metrics.wellTrail
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -154,7 +153,7 @@ Item {
                 : root._searchLapsed     ? "No networks found"
                 :                          "Searching for networks…"
             color: Theme.menuTextDetail
-            font.pixelSize: Settings.fontLabel
+            font.pixelSize: Settings.fontAmpleDetail
         }
 
         PickerList {
@@ -167,7 +166,7 @@ Item {
             // closing releases the scan and Network publishes no networks at once: the rows stay through the fold after it
             frozen: root._selected !== "" || !root.open
 
-            delegate: Column {
+            delegate: WellRows {
                 id: _entry
                 required property var modelData
                 required property int index
@@ -299,10 +298,10 @@ Item {
                     Rectangle {
                         id: _pwField
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: Math.max(0, parent.width - 16)
+                        width: Math.max(0, parent.width - 2 * Metrics.wellPad)
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: 2
-                        height: Metrics.rowHeightFor(36)
+                        height: Metrics.rowHeightFor(40)
                         radius: Theme.radiusField
                         antialiasing: true
                         color: Theme.menuControl
@@ -320,6 +319,7 @@ Item {
                             anchors.left: parent.left; anchors.leftMargin: 12
                             anchors.right: _revealPassword.left; anchors.rightMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
+                            font.pixelSize: Settings.fontAmpleControl
                             echoMode: root._passwordVisible ? TextInput.Normal : TextInput.Password
                             readOnly: _entry._connecting
                             passwordCharacter: "•"
@@ -416,8 +416,8 @@ Item {
 
     // the card's own divider sits in this gutter one px past the list: land the cue on it
     ListEdgeLines {
-        x: 14; y: _col.y + _list.y
-        width: Math.max(0, parent.width - 28); height: _list.height + 1
+        x: Metrics.wellTextX; y: _col.y + _list.y
+        width: Math.max(0, parent.width - x - Metrics.wellTrail); height: _list.height + 1
         visible: _list.visible
         list: _list
     }

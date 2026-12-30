@@ -33,10 +33,12 @@ MenuRow {
 
     readonly property int _optionCount: Math.max(1, root.model.length)
     readonly property int _controlH: root.ample ? Metrics.ampleControlH : Metrics.rowHeightFor(28)
-    readonly property int _pad: root.ample ? Metrics.amplePad : 14
-    readonly property int _padRight: root.ample ? Metrics.amplePad : 12
-    // a whole number of device pixels at 1.25, which 14 + 12 is not
-    readonly property int _sides: root.ample ? 2 * Metrics.amplePad : 28
+    readonly property int _pad: root.wells ? Metrics.wellGlyphX : root.ample ? Metrics.amplePad : 14
+    readonly property int _gap: root.wells ? Metrics.wellGlyphGap : 10
+    readonly property int _padRight: root.wells ? Metrics.wellTrail : root.ample ? Metrics.amplePad : 12
+    // the choices on a line of their own; a whole number of device pixels at 1.25, which 14 + 12 is not
+    readonly property int _groupX: root.wells ? Metrics.wellPad : root._pad
+    readonly property int _sides: root.ample ? 2 * root._groupX : 28
     readonly property bool _described: root.ample && root.description.length > 0
     // the name and its sentence, which stand as one block beside the choices or above them
     readonly property real _textH: _labelRow.height + (root._described ? 3 + _desc.implicitHeight : 0)
@@ -132,7 +134,7 @@ MenuRow {
             ? Math.max(1, root.width - root._sides)
             : Math.max(1, _choiceGroup.x - x - (root.ample ? Metrics.ampleGap : 10))
         height: Math.max(_glyph.implicitHeight, _label.implicitHeight)
-        readonly property real neededW: (root.glyph.length > 0 ? Metrics.glyphSlotWidth + 10 : 0)
+        readonly property real neededW: (root.glyph.length > 0 ? Metrics.glyphSlotWidth + root._gap : 0)
             + Math.ceil(_label.implicitWidth)
 
         RowGlyph {
@@ -148,7 +150,7 @@ MenuRow {
         ShellText {
             id: _label
             anchors.left: _glyph.right
-            anchors.leftMargin: root.glyph.length > 0 ? 10 : 0
+            anchors.leftMargin: root.glyph.length > 0 ? root._gap : 0
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth,
                 Math.max(18, parent.width - anchors.leftMargin - _glyph.width))
@@ -176,7 +178,7 @@ MenuRow {
     Item {
         id: _choiceGroup
 
-        x: root._stacked ? root._pad : root.width - root._padRight - width
+        x: root._stacked || root._headless ? root._groupX : root.width - root._padRight - width
         y: root._stacked
             ? root.height - (root.ample ? 14 : 6) - height
             : (root.height - height) / 2
