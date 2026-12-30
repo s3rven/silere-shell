@@ -7471,12 +7471,15 @@ ShellRoot {
         ShellSettings.reduceMotion = markerReduceWas
         unseenMarker.destroy()
 
-        const glideMarker = workspaceMarkerFactory.createObject(root)
-        const travel = glideMarker._travel
+        const glideMarker = workspaceMarkerFactory.createObject(root, { style: "dot" })
+        const travel = glideMarker._travel, lead = glideMarker._lead, resting = glideMarker.width
         glideMarker.targetX = 100
         root._check(travel.running && glideMarker.x === 0,
             "a workspace switch glides the marker instead of jumping to the new cell")
-        for (let i = 0; i < 5; i++) travel._advance(1 / 240)
+        for (let i = 0; i < 5; i++) { travel._advance(1 / 240); lead._advance(1 / 240) }
+        root._check(glideMarker.x === travel.value && Math.abs(glideMarker.x + glideMarker.width - resting - lead.value) < 0.01
+                && lead.value > travel.value,
+            "the marker's front edge runs ahead and its back edge follows")
         const outward = travel._velocity
         glideMarker.targetX = 0
         travel._advance(1 / 240)
@@ -7485,7 +7488,7 @@ ShellRoot {
             "switching back mid-travel slows the marker through the turn instead of reversing in one frame")
         glideMarker.paging = true
         glideMarker.targetX = 300
-        root._check(glideMarker.x === 300 && !travel.running,
+        root._check(glideMarker.x === 300 && glideMarker.width === resting && !travel.running,
             "a page change still places the marker at once")
         glideMarker.destroy()
 

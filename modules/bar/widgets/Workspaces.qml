@@ -436,8 +436,8 @@ Item {
         const span = toX - fromX
         if (Math.abs(span) < 0.5) return 0
         const progress = Math.min(1, Math.max(0, (crossedX - fromX) / span))
-        // invert the marker's OutCubic travel; a fixed stagger drifts behind on long jumps
-        const crossingMs = marker.travelDuration
+        // invert the travel of the marker's front edge; a fixed stagger drifts behind on long jumps
+        const crossingMs = marker.leadDuration
             * (1 - Math.pow(1 - progress, 1 / 3))
         return Math.max(0, Math.round(crossingMs - 30))
     }

@@ -26,7 +26,10 @@ Item {
     readonly property bool gem: style === "gem"
     readonly property bool _dot: style === "dot"
     readonly property bool _bar: style === "bar"
-    readonly property int travelDuration: 190
+    // the edge in front reaches the next cell first and the one behind catches up, so a switch shows which way it went. A
+    // gem keeps its shape: pulled wide, a turned square is no gem
+    readonly property int leadDuration: root.gem ? 190 : 130
+    readonly property int travelDuration: root.gem ? 190 : 230
 
     // the row's leading trim, applied as a shift so it moves with the cells without retargeting the slide
     property real layoutOffsetX: 0
@@ -64,7 +67,7 @@ Item {
                                          : 2 * Math.round(rowHeight / 4)
     // settled width for the caller to centre on; feeding the animated one back into targetX restarts the slide every frame
     readonly property real markerWidth: _bar ? Math.max(14, cellWidth - 8) : _sprite
-    width:  _bar ? root._widthGlide.value : markerWidth
+    width:  (_bar ? root._widthGlide.value : markerWidth) + _stretch
     height: _bar ? Metrics.devicePx(3, root._dpr) : _sprite
     // keep the line two pixels clear of the cell edge so its halo is not clipped by the bar
     y: _bar ? rowHeight - Metrics.workspaceLineInset : (rowHeight - height) / 2
@@ -72,10 +75,14 @@ Item {
     visible: opacity > 0.01
 
     // a glide, not a restarted ease: a second switch mid-travel keeps the marker's speed instead of kicking it
-    x: root._travel.value
+    x: Math.min(root._lead.value, root._travel.value)
+    readonly property real _stretch: Math.abs(root._lead.value - root._travel.value)
     readonly property bool _travelAllowed: root.shiftEnabled && !root.paging && root._motionAllowed()
     readonly property SmoothGlide _travel: SmoothGlide {
         target: root.targetX; duration: root.travelDuration; gate: root._travelAllowed
+    }
+    readonly property SmoothGlide _lead: SmoothGlide {
+        target: root.targetX; duration: root.leadDuration; gate: root._travelAllowed
     }
     readonly property SmoothGlide _widthGlide: SmoothGlide {
         target: root.markerWidth; duration: root.travelDuration; gate: root._travelAllowed && root._bar
@@ -133,8 +140,8 @@ Item {
     Rectangle {
         anchors.centerIn: parent
         width:  parent.width + 8
-        height: width
-        radius: root.gem ? 3 : width / 2
+        height: parent.height + 8
+        radius: root.gem ? 3 : height / 2
         rotation: root.gem ? 45 : 0
         antialiasing: true
         color: Theme.withAlpha(root.tint, 0.34)
@@ -150,8 +157,8 @@ Item {
     Rectangle {
         anchors.centerIn: parent
         width:  parent.width + 4
-        height: width
-        radius: root.gem ? 3 : width / 2
+        height: parent.height + 4
+        radius: root.gem ? 3 : height / 2
         rotation: root.gem ? 45 : 0
         antialiasing: true
         color: Theme.withAlpha(root.tint, 0.30)
