@@ -1,5 +1,6 @@
 Workspaces    1.0 Workspaces.qml
 WindowTitle   1.0 WindowTitle.qml
+WindowMark    1.0 WindowMark.qml
 Clock         1.0 Clock.qml
 Volume        1.0 Volume.qml
 MicWidget     1.0 MicWidget.qml

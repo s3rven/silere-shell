@@ -162,7 +162,7 @@ Singleton {
     readonly property var barWidgetMeta: ({
         // no setting: the diamond is the only way into the menu, so this one cannot be hidden
         workspaces:  { glyph: "󰕰", label: "Workspaces",      group: "workspaces",  zone: "left",   setting: "" },
-        windowTitle: { glyph: "󰖯", label: "Window title",    group: "windowTitle", zone: "center", setting: "showWindowTitle", horizontalOnly: true },
+        windowTitle: { glyph: "󰖯", label: "Window title",    group: "windowTitle", zone: "center", setting: "showWindowTitle" },
         shellUpdate: { glyph: "󰑐", label: "Shell update",    group: "updates",     zone: "right",  setting: "barShowShellUpdate" },
         tray:        { glyph: "󰇘", label: "System tray",     group: "tray",        zone: "right",  setting: "trayWidget" },
         updates:     { glyph: "󰚰", label: "Package updates", group: "updates",     zone: "right",  setting: "updatesWidget" },

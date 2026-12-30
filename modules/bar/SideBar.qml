@@ -315,10 +315,11 @@ PanelWindow {
     Component { id: _cMic;         MicWidget { barActive: bar._active } }
     Component { id: _cBrightness;  BrightnessWidget { screen: bar.targetScreen; barActive: bar._active } }
     Component { id: _cBattery;     BatteryWidget { screen: bar.targetScreen; barActive: bar._active } }
+    Component { id: _cWindow;      WindowMark { screen: bar.targetScreen; barActive: bar._active } }
     Component { id: _cMedia;       MediaMark { screen: bar.targetScreen; barActive: bar._active } }
 
     readonly property var _widgetComponents: ({
-        workspaces: _cWorkspaces, tray: _cTray, indicators: _cIndicators, clock: _cClock,
+        workspaces: _cWorkspaces, windowTitle: _cWindow, tray: _cTray, indicators: _cIndicators, clock: _cClock,
         shellUpdate: _cShellUpdate, updates: _cUpdates, network: _cNetwork, bluetooth: _cBluetooth,
         system: _cSystem, keyboard: _cKeyboard, volume: _cVolume, microphone: _cMic,
         brightness: _cBrightness, battery: _cBattery, media: _cMedia

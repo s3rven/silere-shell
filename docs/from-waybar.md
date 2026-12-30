@@ -77,7 +77,7 @@ sizes are under Settings › Interface.
 
 Silere draws one bar per screen. Settings › Devices picks which screens get one, as `"output"` did; a
 second bar on the same screen is not there. A bar on the left or right shows each widget's icon with a short reading
-under it and a longer one beside the bar on hover; the window title stays on top and bottom bars.
+under it and more on a card beside the bar on hover; the window title is its app's icon there.
 
 `silere toggle bar` hides the bar and shows it again, as `pkill -SIGUSR1 waybar` did. Settings › Keybinds has the line
 for a key.

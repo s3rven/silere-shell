@@ -11694,9 +11694,8 @@ ShellRoot {
         ShellSettings.reduceMotion = true
         ShellSettings.barShowMedia = true
         ShellSettings.mediaWidgetHelper = false
-        root._check(ShellSettings.barWidgetSupportsOrientation("media", true)
-                && !ShellSettings.barWidgetSupportsOrientation("windowTitle", true),
-            "a side bar supports the media mark and leaves window titles on horizontal bars")
+        root._check(ShellSettings.barWidgetKeys.every(key => ShellSettings.barWidgetSupportsOrientation(key, true)),
+            "every widget has a form for a side bar")
 
         const players = Media._players
         players.source = []
@@ -19075,13 +19074,13 @@ ShellRoot {
         const [mediaToggle, titleToggle] = centerKeys.map(key => root._findTrayNode(settings, item =>
             item.Accessible.role === Accessible.CheckBox && item.Accessible.name === ShellSettings.barWidgetMeta[key].label))
         const sideLabels = mediaToggle?.Accessible.checked && mediaToggle.Accessible.description === "After playback starts"
-            && titleToggle?.Accessible.checked && titleToggle.Accessible.description === "Top or bottom bar"
-        const sideCount = root._findTrayNode(settings, item => item.text === "Center · 1 enabled") !== null
+            && titleToggle?.Accessible.checked && titleToggle.Accessible.description === ""
+        const sideCount = root._findTrayNode(settings, item => item.text === "Center · 2 enabled") !== null
         ShellSettings.barPosition = "top"
         root._check(sideLabels && sideCount
                 && root._findTrayNode(settings, item => item.text === "Center · 2 enabled") !== null
                 && mediaToggle.Accessible.checked && titleToggle.Accessible.checked && titleToggle.Accessible.description === "",
-            "widget settings count media on every edge and explain where window titles appear without changing saved toggles")
+            "widget settings count media and the focused window on every edge")
         ShellSettings.barPosition = barWas.position
         ShellSettings.barShowMedia = barWas.media
         ShellSettings.showWindowTitle = barWas.title
