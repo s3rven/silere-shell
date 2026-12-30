@@ -45,7 +45,17 @@ Singleton {
     // natural scrolling flips the delta; a level keeps "up means more", as Qt's own sliders do
     function processLevelWheel(event, key: string): int {
         const n = root.processControlWheel(event, key)
+        if (n !== 0) {
+            root._turned.kind = key.split(":")[0]
+            root._turned.at = Date.now()
+        }
         return event && event.inverted ? -n : n
+    }
+    // the level a wheel last turned, by its key's first word: "audio", "brightness" and "microphone" are the bar's pills
+    readonly property var _turned: ({ kind: "", at: 0 })
+    function justTurned(kind: string): bool {
+        const age = Date.now() - root._turned.at
+        return root._turned.kind === kind && age >= 0 && age < 800
     }
 
     function processControlWheel(event, key: string): int {
