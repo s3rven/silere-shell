@@ -723,7 +723,7 @@ Singleton {
         const recount = outcome.refresh || root._flatpakCheckedMs === 0 || (code > 0 && root._localLog !== root._pacmanLog)
         // pacman ends well with nothing to do too
         if (root._terminalUpgrade && code === 0 && (root._upgrade.transaction || root._flatpakCheckedMs === 0
-                || root._localLog !== root._pacmanLog)) root._upgradedCount = root.count
+                || root._localLog !== root._pacmanLog)) root._upgradedCount = root._upgrade.done
         _upgradeQuiet.stop()
         root._upgradeSince = Math.ceil(Date.now() / 1000) * 1000
         root._upgrade = root._emptyUpgrade
