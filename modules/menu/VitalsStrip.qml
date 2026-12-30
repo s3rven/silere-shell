@@ -197,12 +197,12 @@ SettingsCard {
         // reserved at "100%" so 99 -> 100 never shifts the bar; measured as text, not TextMetrics,
         // since distance-field glyphs lay out a fraction wider than their advance
         ShellText { id: _valReserve; visible: false; text: "100%"; font: _val.font }
-        // a chevron where a fold opens; every tile keeps its slot so the values line up
+        // on the line of the arrows and values of the rows it opens
         ShellText {
             id: _chevron
             visible: tile.expandable
             anchors.right: parent.right
-            anchors.rightMargin: Metrics.wellTrail
+            anchors.rightMargin: Metrics.wellTrail - 6
             anchors.verticalCenter: parent.verticalCenter
             width: 20
             horizontalAlignment: Text.AlignHCenter
@@ -216,7 +216,7 @@ SettingsCard {
         ShellText {
             id: _val
             anchors.right: parent.right
-            anchors.rightMargin: Metrics.wellTrail + 20
+            anchors.rightMargin: Metrics.wellTrail + 16
             anchors.verticalCenter: parent.verticalCenter
             width: Math.ceil(_valReserve.implicitWidth)
             horizontalAlignment: Text.AlignRight
