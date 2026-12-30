@@ -4,6 +4,14 @@ import "../../../services"
 import "../controls"
 
 CardColumns {
+    // a change here is seen at once: the volume as it stands, in the shape just chosen
+    Connections {
+        target: ShellSettings
+        function onOsdEnabledChanged() { OsdBarState.showVolume() }
+        function onOsdBarIntegratedChanged() { OsdBarState.showVolume() }
+        function onOsdMatchBarChanged() { OsdBarState.showVolume() }
+        function onOsdTimeoutChanged() { OsdBarState.showVolume() }
+    }
 
     SettingsCard {
         title: "Volume & brightness"

@@ -20,6 +20,7 @@ settings file carries its own `__version` and migrates separately.
 - One row in Settings › Theme has every accent: your wallpaper's three colors, the built-in ones and one of your own, with a
   check mark on the one in use. Your own is mixed with a hue and an intensity slider, or typed as a color code.
 - A slider you drag in Settings catches at its default.
+- Changing an option of the on-screen display in Settings shows it once, in its new shape and place.
 - A list on Home has its tile's switch at the top, so Wi-Fi, Bluetooth, Night Light, Do Not Disturb and Keep Awake can be
   switched without going back. Keep Awake can run for 30 minutes to 4 hours, and each length of time says when it ends.
 - Home's Wi-Fi list shows your IP address, a click copies it, and says so when no other network is near.
