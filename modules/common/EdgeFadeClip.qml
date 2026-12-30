@@ -25,6 +25,8 @@ Item {
     layer.smooth: true
     layer.textureSize: Qt.size(Math.ceil(root.width * root._layerScale), Math.ceil(root.height * root._layerScale))
     layer.effect: ShaderEffect {
+        // the layer hands itself over under this name; undeclared, Qt warns each time
+        property var source
         readonly property size cut: Qt.size(root._cutStart / Math.max(1, root.width), root._cutEnd / Math.max(1, root.width))
         fragmentShader: Qt.resolvedUrl("shaders/fade.frag.qsb")
     }

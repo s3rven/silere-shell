@@ -244,6 +244,7 @@ SliderCore {
             // text drawn once and shown again goes soft between device pixels
             layer.textureSize: Qt.size(Math.ceil(width * root.dpr * 2), Math.ceil(height * root.dpr * 2))
             layer.effect: ShaderEffect {
+                property var source
                 readonly property real pixel: 1 / root.dpr
                 readonly property size extent: Qt.size(root.width, root.height)
                 readonly property vector3d waves: root._water.waves
