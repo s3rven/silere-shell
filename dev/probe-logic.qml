@@ -15271,7 +15271,7 @@ ShellRoot {
         const plugged = (onAc, charging) => {
             OsdBarState._clearEntries()
             OsdBarState._sayPlugged(onAc, charging, "", 62.4)
-            const at = OsdBarState._entryIndex("battery")
+            const at = OsdBarState._entryIndex("charge")
             return at < 0 ? "" : OsdBarState.entries.get(at).label
         }
         const lines = [plugged(true, true), plugged(true, false), plugged(false, false)]

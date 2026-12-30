@@ -52,13 +52,15 @@ settings file carries its own `__version` and migrates separately.
   `udisksctl`.
 - A saved VPN that goes down by itself says so, and a click on the card opens Home, where you can connect it again.
 - USB or Bluetooth headphones that connect while the sound stays on another output offer to switch to them.
-- Plugging in the charger shows the charge on the OSD, such as "Charging · 62%".
+- Plugging in the charger shows the charge on the OSD, such as "Charging · 62%", with a bar that fills up to it.
 - Notifications make room for an open calendar, dropdown or menu. They showed under it, and a new one waited unseen until it
   closed.
 - An update run from Silere says when it is done, with the number of packages.
 
 ### Changed
 
+- On a bar on the left or right, the OSD shows beside the widget it speaks for. On every edge it goes to the other end of the
+  screen while an open card or a notification is in its place, and no longer covers it.
 - Nothing on the bar moves from under the pointer. A widget that appears or leaves waits until the pointer has gone, and on a
   side bar widgets glide in and out.
 - Script indicators come first of the right-hand widgets, where they push nothing. An order you set stays.

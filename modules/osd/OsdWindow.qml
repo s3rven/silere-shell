@@ -24,19 +24,59 @@ PanelWindow {
     // leave room for the shadow; a multiple of eight centres the pill on the four-pixel grid
     readonly property int _pillLimit: Math.max(1, 8 * Math.floor((implicitWidth - 32) / 8))
 
-    readonly property bool _bottom: Metrics.barAtBottom
+    // the first place nothing open covers: beside the widget it speaks for on a side bar, the bar's end of the screen, the
+    // other end. Kept while it shows, as moving a mapped surface blinks
+    property var _held: null
+    readonly property string _place: osd._held ?? osd._freePlace
+    readonly property string _freePlace: {
+        const at = Metrics.barAtBottom ? ["bottom", "top"] : ["top", "bottom"]
+        if (!isNaN(osd._along)) at.unshift("side")
+        return at.find(place => osd._clear(place)) ?? at[at.length - 1]
+    }
+    readonly property bool _side: osd._place === "side"
+    readonly property bool _bottom: osd._place === "bottom"
     readonly property real _edgeY: Metrics.popupClearanceOn(osd.targetScreen, 2)
+    readonly property int _sidePad: 16
+    readonly property int _pillRoom: Metrics.rowHeightFor(36) + 8
+
+    // the middle of that widget down the screen, NaN with none
+    readonly property real _along: {
+        const newest = OsdBarState.entries.count > 0 ? OsdBarState.entries.get(OsdBarState.entries.count - 1).kind : ""
+        const key = ({ volume: "volume", microphone: "microphone", brightness: "brightness", battery: "battery", charge: "battery", temp: "system" })[newest]
+        const bar = Metrics.barVertical && key ? OverlayCoordinator.bars.find(b => b.targetScreen === osd.targetScreen) : null
+        return bar?.alongOf && !OsdBarState.barConcealed ? bar.alongOf(key) : NaN
+    }
+    readonly property real _sideTop: Metrics.snap4(Math.max(8, Math.min((osd.targetScreen?.height ?? 0) - osd.implicitHeight,
+        osd._along - osd._pillRoom / 2 - 4)))
+    function _clear(place: string): bool {
+        const screen = osd.targetScreen
+        if (!screen) return true
+        const w = Math.round(300 * Metrics.typeGain), h = osd._pillRoom + 8
+        const x = place !== "side" ? (screen.width - w) / 2
+            : Metrics.barOnRight ? screen.width - osd._sideMargin - osd._sidePad - w : osd._sideMargin + osd._sidePad
+        const y = place === "side" ? osd._sideTop : place === "top" ? osd._edgeY : screen.height - osd._edgeY - h
+        const meets = box => !!box && box.width > 0 && box.height > 0
+            && box.x < x + w && box.x + box.width > x && box.y < y + h && box.y + box.height > y
+        const notices = NotificationKeys.surface
+        return !(OverlayCoordinator.cardScreen === screen && meets(OverlayCoordinator.cardRect))
+            && !(notices?.targetScreen === screen && meets(notices.inputRect))
+    }
+    readonly property real _sideMargin: Metrics.snap4Up(Metrics.barSideClearanceOn(osd.targetScreen, Metrics.barOnRight, 8)) - osd._sidePad
     // a side bar has no room for the OSD inside it, so it shows here instead
     readonly property bool _active: !ShellSettings.osdBarIntegrated || OsdBarState.barConcealed || Metrics.barVertical
 
     anchors {
         top:    !osd._bottom
         bottom: osd._bottom
+        left:   osd._side && !Metrics.barOnRight
+        right:  osd._side && Metrics.barOnRight
     }
 
     // at 1.25 only multiples of 4 land on whole output pixels, so every offset down to the pill stays on that grid
-    margins.top:    osd._bottom ? 0 : Metrics.snap4Up(osd._edgeY)
+    margins.top:    osd._side ? osd._sideTop : osd._bottom ? 0 : Metrics.snap4Up(osd._edgeY)
     margins.bottom: osd._bottom ? Metrics.snap4Up(osd._edgeY) : 0
+    margins.left:   osd._side && !Metrics.barOnRight ? osd._sideMargin : 0
+    margins.right:  osd._side && Metrics.barOnRight ? osd._sideMargin : 0
     mask: Region {}
     BackgroundEffect.blurRegion: Region { regions: osd._blurShapes }
     property var _blurShapes: []
@@ -45,7 +85,11 @@ PanelWindow {
     // loaded for a key press, the window draws only once the compositor has configured it; a pill that rose before
     // that first frame showed already 70% faded in. Shown again after a hide, it waits once more
     property bool presented: false
-    onVisibleChanged: if (!visible) osd.presented = false
+    onVisibleChanged: {
+        osd._held = visible ? osd._place : null
+        if (!visible) osd.presented = false
+    }
+    Component.onCompleted: if (osd.visible) osd._held = osd._place
     Connections {
         target: osd.presented ? null : stack.Window.window
         function onFrameSwapped() { osd.presented = true }
@@ -53,7 +97,7 @@ PanelWindow {
 
     Column {
         id: stack
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: !osd._side ? Metrics.snap4((parent.width - width) / 2) : Metrics.barOnRight ? parent.width - osd._sidePad - width : osd._sidePad
         spacing: 8
 
         states: [
@@ -107,7 +151,8 @@ PanelWindow {
                 readonly property real pillRadius: ShellSettings.osdMatchBar
                     ? Math.min(ShellSettings.barRadius, pillH / 2)
                     : Math.min(Theme.surfaceRadius, pillH / 2)
-                readonly property real _hiddenSlide: osd._bottom ? 7 : -7
+                // out of the edge it stands by
+                readonly property real _hiddenSlide: osd._bottom || (osd._side && Metrics.barOnRight) ? 7 : -7
                 readonly property Item blurItem: Theme.frosted
                     && _osdPillFill.color.a < 1 && card._op > 0 ? _blurBox : null
                 readonly property Region blurShape: Region {
@@ -118,8 +163,8 @@ PanelWindow {
                 Item {
                     id: _blurBox
                     parent: stack.parent
-                    x: stack.x + card.x + pillWrap.x
-                    y: stack.y + card.y + pillWrap.y + card._slide
+                    x: stack.x + card.x + pillWrap.x + (osd._side ? card._slide : 0)
+                    y: stack.y + card.y + pillWrap.y + (osd._side ? 0 : card._slide)
                     width: pillWrap.width
                     height: pillWrap.height
                 }
@@ -137,7 +182,7 @@ PanelWindow {
 
                 width: pillW
                 // a Column only stacks: unset, a narrower pill hangs off the wider one's left edge
-                x: OsdBarState.pillX(stack.width, width)
+                x: !osd._side ? OsdBarState.pillX(stack.width, width) : Metrics.barOnRight ? stack.width - width : 0
                 height: 0
                 visible: osd._active && (_ready || _op > 0.001 || height > 0.5)
                 z: serial
@@ -221,7 +266,7 @@ PanelWindow {
                     height: card.pillH
                     anchors.horizontalCenter: parent.horizontalCenter
                     opacity: card._op
-                    transform: Translate { y: card._slide }
+                    transform: Translate { x: osd._side ? card._slide : 0; y: osd._side ? 0 : card._slide }
 
                     Loader {
                         active: ShellSettings.barShadow
@@ -286,14 +331,16 @@ PanelWindow {
                                 Rectangle {
                                     id: _fill
                                     readonly property real _target: {
-                                        const v = card.clamped
+                                        // a charger's charge flows in once the pill is there
+                                        const v = card.kind === "charge" && !card._ready ? 0 : card.clamped
                                         return v <= 0 ? 0 : Math.min(parent.width,
                                             Math.max(parent.radius * 2, parent.width * v))
                                     }
                                     // a glide follows held keys smoothly; a restarted ease kicked on every step
                                     width: Math.min(parent.width, _fillGlide.value)
                                     readonly property SmoothGlide _fillGlide: SmoothGlide {
-                                        target: _fill._target; duration: Motion.normal; gate: !card.closing
+                                        target: _fill._target; gate: !card.closing
+                                        duration: card.kind === "charge" ? Motion.palette : Motion.normal
                                     }
                                     height: parent.height
                                     radius: parent.radius

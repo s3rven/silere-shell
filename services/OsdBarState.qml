@@ -496,7 +496,7 @@ Singleton {
     Connections { target: DateTime; function onWoke() { root._wokeAt = Date.now() } }
     function _sayPlugged(onAc: bool, charging: bool, icon: string, pct: real): void {
         if (onAc && !ControlSurfaces.anyOpen && Math.abs(Date.now() - root._wokeAt) > 15000)
-            root.showAlert("battery", charging ? icon : "󰚥", pct / 100, root.plugLine(charging, pct), Theme.accent)
+            root.showAlert("charge", charging ? icon : "󰚥", pct / 100, root.plugLine(charging, pct), Theme.accent)
     }
     Timer {
         id: _plugIn
