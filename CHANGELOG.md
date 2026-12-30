@@ -148,7 +148,7 @@ settings file carries its own `__version` and migrates separately.
   is gone; widgets, shortcuts and system checks keep theirs.
 - Settings search is a field above the page list, and typing a letter anywhere in Settings starts a search. It lists every
   setting that matches, with the page it is on, instead of one for each page.
-- Settings › Widgets says what the clicks of the widget you point at do, beside the list.
+- Settings › Widgets lists what each mouse button and the wheel do on every widget, under What clicks do.
 - Overview sits at the foot of the page list with the version under it, or Update ready.
 - The power list opens beside the page you are on instead of narrowing it.
 - A reading on the bar brightens under the pointer, with Hover highlight off too.
