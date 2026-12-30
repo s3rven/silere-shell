@@ -150,7 +150,7 @@ Item {
 
     Timer {
         id: _datePeekDelay
-        interval: 80
+        interval: Motion.pointerRest
         onTriggered: root._datePeek = true
     }
 

@@ -795,7 +795,7 @@ Item {
 
     Timer {
         id: _hoverRevealTimer
-        interval: 80
+        interval: Motion.pointerRest
         onTriggered: root.hoverActive = root.hoverEnabled && _pillHover.hovered
     }
 }

@@ -251,7 +251,7 @@ Row {
                 id: _slotHover
                 onHoveredChanged: if (hovered) _claimDwell.restart(); else _claimDwell.stop()
             }
-            Timer { id: _claimDwell; interval: 80; onTriggered: zone.claimHold(_slot.key) }
+            Timer { id: _claimDwell; interval: Motion.pointerRest; onTriggered: zone.claimHold(_slot.key) }
             // a quick click opens its popup before the dwell ends; the detail under it is the one to keep
             Connections {
                 target: OverlayCoordinator

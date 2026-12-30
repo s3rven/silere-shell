@@ -21978,8 +21978,10 @@ ShellRoot {
             f.cell.markerHere = false
             f.input.mouseMove(f.pill, 12, 12)
             f.input.wait(100)
-            root._check(f.pill.hovered && f.pill.expanded,
-                "a real pointer dwell reveals a bar pill")
+            const passing = f.pill.expanded
+            f.input.wait(Motion.pointerRest - 60)
+            root._check(f.pill.hovered && !passing && f.pill.expanded,
+                "a pointer that rests on a bar pill reveals it, and one that crosses it does not")
             let seconds = 0
             f.pill.secondaryActivated.connect(() => seconds++)
             f.input.mouseClick(f.pill, 12, 12, Qt.RightButton)
