@@ -13,6 +13,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Added
 
+- Settings opens as its own large window in the middle of the screen, with larger text, one column and a sentence under
+  most settings. It returns to the page and place you left, and rarely used settings sit behind a More options row.
 - Volume and brightness are tall bars with their name and number inside, on Home and in the dropdowns, also for each app
   and each display. Drag anywhere on one; a click on its icon mutes.
 - Sliders glide to where you click, follow the pointer exactly while you drag and give a little when pulled past an end.
@@ -65,6 +67,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Silere starts in about 0.3 seconds instead of 0.5, uses about 5 MB less memory, and opens Settings and the calendar
+  sooner the first time: Qt now keeps its compiled code between starts.
 - A bar widget unfolds once the pointer rests on it, not while it passes, so the one you aim at no longer moves away.
 - While you choose what to screenshot, the rest of the screen dims and the choice stays clear, under an accent edge.
 - The welcome stays until you close it.
