@@ -46,6 +46,7 @@ settings file carries its own `__version` and migrates separately.
   and Home's sunrise and sunset follow it too.
 - Wi-Fi works with iwd alone. The network widget, its list, Home and Quick Actions join, leave and forget networks and
   switch the radio without NetworkManager, which they needed before. VPNs and the sign-in notice still need it.
+- Plugging in the charger shows the charge on the OSD, such as "Charging · 62%".
 - An update run from Silere says when it is done, with the number of packages.
 
 ### Changed

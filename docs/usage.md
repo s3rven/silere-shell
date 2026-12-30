@@ -64,6 +64,7 @@ other keybind can run `silere menu`.
 - A battery on its own power warns when it gets low (Low below, under Settings › OSD & alerts), again at half that,
   and once more at 5%. Each says how long is left, and the one at 5% also says whether the computer is about to turn
   off or go to sleep.
+- Plugging in the charger shows the charge on the OSD.
 - Amber or red marks a problem: a system reading that stays high, or a Bluetooth device at 20% or less.
 - Among the workspaces, rings are empty and dots have windows. Settings › Workspaces adds app icons
   and numbers; with icons on, `+N` counts the extra apps and an amber underline marks a window that wants you. An

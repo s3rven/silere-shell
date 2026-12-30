@@ -477,6 +477,30 @@ Singleton {
         function onAlertWarningChanged() { Qt.callLater(root._replayBatteryAlerts) }
         function onNearlyEmptyChanged() { if (Battery.nearlyEmpty) Qt.callLater(root._replayBatteryAlerts) }
         function onChargeRevisionChanged() { Qt.callLater(root._replayBatteryAlerts) }
+        function onOnBatteryChanged() {
+            if (Battery.onBattery) _plugIn.stop()
+            else _plugIn.restart()
+        }
+    }
+
+    // the charger going in: the pill that would show it leaves the bar at that moment. A little later, as the battery
+    // names its new state after the power source does. One plugged in during a sleep is no news at the wake
+    function plugLine(charging: bool, pct: real): string {
+        return (charging ? "Charging" : "Plugged in") + " · " + Math.round(pct) + "%"
+    }
+    property real _wokeAt: 0
+    Connections { target: DateTime; function onWoke() { root._wokeAt = Date.now() } }
+    function _sayPlugged(onAc: bool, charging: bool, icon: string, pct: real): void {
+        if (onAc && !ControlSurfaces.anyOpen && Math.abs(Date.now() - root._wokeAt) > 15000)
+            root.showAlert("battery", charging ? icon : "󰚥", pct / 100, root.plugLine(charging, pct), Theme.accent)
+    }
+    Timer {
+        id: _plugIn
+        interval: 1000
+        onTriggered: {
+            DateTime.catchUp()
+            root._sayPlugged(Battery.onAc, Battery.charging, Battery.icon, Battery.pct)
+        }
     }
 
     Connections {
