@@ -20,6 +20,7 @@ WifiList           1.0 WifiList.qml
 ArmConfirm      1.0 ArmConfirm.qml
 ChoiceChipRow   1.0 ChoiceChipRow.qml
 ControlRow      1.0 ControlRow.qml
+FieldRow        1.0 FieldRow.qml
 IconWell        1.0 IconWell.qml
 InlineOptionRow 1.0 InlineOptionRow.qml
 LevelBar        1.0 LevelBar.qml
