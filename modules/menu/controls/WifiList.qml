@@ -68,6 +68,8 @@ Item {
         if (root._selected !== "") _hidden.naming = false
         root._passwordDraft = ""
         root._passwordVisible = false
+        // a name typed by hand and given up at its password is no network
+        if (Network.hiddenName !== root._selected && Network.wifiConnecting !== Network.hiddenName) Network.hiddenName = ""
     }
     onOpenChanged: {
         root._scanStart.restart()
