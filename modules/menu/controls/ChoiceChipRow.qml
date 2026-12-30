@@ -35,7 +35,9 @@ MenuRow {
     }
 
     readonly property int _optionCount: Math.max(1, root.model.length)
-    readonly property int _controlH: root._painted ? Metrics.rowHeightFor(40) : Metrics.ampleControlH
+    readonly property int _controlH: Metrics.ampleControlH
+    // painted choices stand apart, or two dark ones run into each other
+    readonly property int _apart: root._painted ? 8 : 0
     readonly property int _pad: root.wells ? Metrics.wellGlyphX : Metrics.amplePad
     readonly property int _gap: root.wells ? Metrics.wellGlyphGap : 10
     readonly property int _padRight: root.wells ? Metrics.wellTrail : Metrics.amplePad
@@ -81,7 +83,7 @@ MenuRow {
     readonly property bool _headless: root.label.length === 0 && root.glyph.length === 0
     readonly property real _preferredControlW: root._headless
         ? Math.max(1, root.width - root._sides)
-        : root._chipW * root._optionCount
+        : root._chipW * root._optionCount + root._apart * (root._optionCount - 1)
     readonly property real _inlineLabelW:
         Math.max(0, root.width - root._padRight - root._preferredControlW - root._pad - Metrics.ampleGap)
     // a sentence can wrap, but not into a column too narrow to read
@@ -187,12 +189,12 @@ MenuRow {
 
         readonly property int columns: {
             const fit = Math.max(1, Math.min(root._optionCount,
-                Math.floor(width / root._chipW)))
+                Math.floor((width + root._apart) / (root._chipW + root._apart))))
             return Math.ceil(root._optionCount / Math.ceil(root._optionCount / fit))
         }
         readonly property int rows: Math.ceil(root._optionCount / columns)
 
-        readonly property int contentW: Math.max(1, Math.floor(width))
+        readonly property int contentW: Math.max(1, Math.floor(width) - root._apart * (columns - 1))
         readonly property int cellW: Math.max(4,
             Metrics.snap4Down(contentW / columns))
         // how many leading cells take an extra 4px
@@ -216,8 +218,9 @@ MenuRow {
 
         Rectangle {
             id: _selection
+            z: root._painted ? 1 : 0
             readonly property int _column: Math.round(root._selectionColumn)
-            x: root._selectionColumn * _choiceGroup.cellW
+            x: root._selectionColumn * (_choiceGroup.cellW + root._apart)
                 + 4 * Math.min(root._selectionColumn, _choiceGroup.cellRemainder)
             y: root._selectionRow * root._controlH
             width: _choiceGroup.cellW + (_column < _choiceGroup.cellRemainder ? 4 : 0)
@@ -239,6 +242,7 @@ MenuRow {
         Grid {
             anchors.fill: parent
             columns: _choiceGroup.columns
+            columnSpacing: root._apart
 
             Repeater {
                 model: root.model
@@ -293,15 +297,13 @@ MenuRow {
                         id: _paint
                         visible: root._painted
                         anchors.fill: parent
-                        // the ring stands clear of it
-                        anchors.margins: 4
-                        radius: Math.max(0, Theme.radiusField - 3)
+                        radius: Theme.radiusField
                         antialiasing: true
                         color: root._painted ? root.fills[_option.index] ?? "transparent" : "transparent"
                         OutlineBorder {
                             radius: _paint.radius
                             outlineWidth: 1
-                            outlineColor: Theme.swatchEdge
+                            outlineColor: Theme.menuControlLine
                         }
                     }
                     Rectangle {
