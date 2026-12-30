@@ -37,16 +37,19 @@ Singleton {
         return idle || overview
     }
 
-    // a card arriving over an open popup lands on top of it, so new ones wait for it to close; cards already showing stay, and a critical one releases them
-    // set on edges only: bound to the popup's own load, it re-entered while the loader opened
-    property bool notificationsHeld: false
-    onAnyOpenChanged: if (!root._swapping) root.notificationsHeld = root.anyOpen && Notifications.activeCount === 0
-    // a popup closing and reopening in one call (the tray stepping to the next app) keeps the hold it had
+    // the open card's window and its live box on the screen (FittedPopupWindow.cardBox), for what makes room beside it.
+    // Kept until nothing is open: notifications that moved for one dropdown would start back while the next one loads
+    property QtObject cardOwner: null
+    readonly property rect cardRect: root.cardOwner?.cardBox ?? Qt.rect(0, 0, 0, 0)
+    readonly property var cardScreen: root.cardOwner?.targetScreen ?? null
+    onAnyOpenChanged: root._dropCard()
+    function _dropCard(): void { if (!root.anyOpen && !root._swapping) root.cardOwner = null }
+    // a popup closing and reopening in one call (the tray stepping to the next app) keeps the room it had
     property bool _swapping: false
     function swap(step): void {
         root._swapping = root.anyOpen
         try { step() } finally { root._swapping = false }
-        if (!root.anyOpen) root.notificationsHeld = false
+        root._dropCard()
     }
 
     function registerPopup(state): void {
@@ -100,15 +103,6 @@ Singleton {
         onTriggered: root.handingOver = false
     }
 
-    Connections {
-        target: Notifications
-        function onActiveCountChanged() {
-            if (Notifications.activeCount === 0) root.notificationsHeld = root.anyOpen
-        }
-        function onLastCriticalChanged() {
-            if (Notifications.lastCritical) root.notificationsHeld = false
-        }
-    }
     Connections {
         target: Idle
         function onIsIdleChanged() {

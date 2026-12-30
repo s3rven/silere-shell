@@ -1260,21 +1260,10 @@ ShellRoot {
         fixture.input.wait(60)
         fixture.input.mouseMove(fixture.outside, 5, 5)
         const menuOpenWas = MenuState.open
-        MenuState.open = false
-        const runningBare = !fixture.card._paused
         MenuState.open = true
-        const heldUnderPanel = fixture.card._paused
-        MenuState.open = false
-        root._check(runningBare && heldUnderPanel && !fixture.card._paused,
-            "a notification's timeout waits while a panel is open and runs again once it closes")
+        root._check(OverlayCoordinator.anyOpen && !fixture.card._paused,
+            "a notification in sight counts down beside an open panel")
         MenuState.open = menuOpenWas
-        const calendarOpenWas = CalendarState.open
-        CalendarState.open = true
-        const heldUnderCalendar = fixture.card._paused
-        CalendarState.open = false
-        root._check(heldUnderCalendar && !fixture.card._paused,
-            "a notification's timeout waits behind the calendar, which covers the stack's corner")
-        CalendarState.open = calendarOpenWas
         fixture.card.forceActiveFocus(Qt.TabFocusReason)
         fixture.input.wait(20)
         root._check(fixture.card.activeFocus && fixture.card._paused && fixture.card._expanded,
@@ -8363,51 +8352,66 @@ ShellRoot {
         steppedCard.destroy()
     }
 
+    // the notification column and an open card on a 2048 x 1280 screen, on each bar edge
+    function _checkRoomBesideCard(): void {
+        const place = (card, column, atBottom) => {
+            const p = StackLayout.besideCard(card, column, 1280, atBottom === true)
+            return [p.shift, p.room, p.tight].join(" ")
+        }
+        const top = { x: 1638, width: 400, start: 44, room: 1200 }
+        const calendar = Qt.rect(1690, 40, 304, 382)
+        root._check(place(null, top) === "0 1200 false" && place(Qt.rect(0, 0, 0, 0), top) === "0 1200 false"
+                && place(Qt.rect(4, 40, 916, 580), top) === "0 1200 false",
+            "notifications stay put with no card open, and beside a menu at the far side")
+        root._check(place(Qt.rect(1326, 40, 300, 382), top) === "0 1200 false"
+                && place(Qt.rect(1327, 40, 300, 382), top) !== "0 1200 false",
+            "a card within 12 px of the notification column is in its way, one further off is not")
+        root._check(place(calendar, top) === "388 812 false", "under a top bar the stack starts past the open card")
+        root._check(place(Qt.rect(1690, 1280 - 40 - 382, 304, 382), top, true) === "388 812 false",
+            "over a bottom bar the stack starts past the open card, upward")
+        const right = { x: 1598, width: 400, start: 14, room: 1240 }
+        const left = { x: 50, width: 400, start: 14, room: 1240 }
+        root._check(place(Qt.rect(1700, 890, 304, 382), right) === "0 868 false"
+                && place(Qt.rect(44, 890, 304, 382), left) === "0 868 false",
+            "beside a side bar the stack ends before a card further along it")
+        root._check(place(Qt.rect(1280, 8, 724, 512), right) === "516 724 false"
+                && place(Qt.rect(44, 60, 304, 382), left) === "436 804 false",
+            "beside a side bar the stack starts past a card that covers its first cards")
+        const small = { x: 616, width: 400, start: 44, room: 520 }
+        root._check(place(Qt.rect(4, 40, 916, 380), small) === "384 136 false"
+                && place(Qt.rect(4, 40, 916, 420), small) === "400 120 true"
+                && place(Qt.rect(4, 150, 916, 500), small) === "0 120 true",
+            "with under 120 px left on either side the stack has no room, and critical cards get the side with more")
+    }
+
     function _checksSurfaceGatingAndDropdowns(): void {
-        const holdOpenWas = OverlayCoordinator._openCount
-        const holdListWas = Notifications.list
-        const holdCriticalWas = Notifications.lastCritical
-        Notifications.list = []
-        OverlayCoordinator._openCount = 1
-        const heldWhileEmpty = OverlayCoordinator.notificationsHeld
-        Notifications.list = [{ notification: { id: 91 }, id: 91, time: 1000 }]
-        const heldOnArrival = OverlayCoordinator.notificationsHeld
+        const openWas = OverlayCoordinator._openCount
         OverlayCoordinator._openCount = 0
-        const releasedOnClose = !OverlayCoordinator.notificationsHeld
-        OverlayCoordinator._openCount = 1
-        const showingStays = !OverlayCoordinator.notificationsHeld
-        const alarm = n => ({ id: n, urgency: 2, tracked: true, hints: { "x-dunst-stack-tag": "alarm" }, appName: "Probe",
-            summary: "Alarm", expire() { this.tracked = false } })
-        Notifications.list = [{ notification: alarm(91), id: 91, time: 1000 }]
-        const replacementShows = Notifications._retireStacked(alarm(92)) && Notifications.activeCount === 1
-            && !OverlayCoordinator.notificationsHeld
-        Notifications.list = []
-        const heldAfterLast = OverlayCoordinator.notificationsHeld
-        Notifications.lastCritical = true
-        const criticalReleases = !OverlayCoordinator.notificationsHeld
-        Notifications.lastCritical = holdCriticalWas
-        OverlayCoordinator._openCount = holdOpenWas
-        Notifications.list = holdListWas
-        root._check(heldWhileEmpty && heldOnArrival && releasedOnClose && showingStays
-                && heldAfterLast && criticalReleases,
-            "a new notification waits for an open popup unless cards are already showing or it is critical")
-        root._check(replacementShows, "a card that replaces the only one keeps its place over an open popup")
+        const boxOf = (x, w) => Qt.createQmlObject("import QtQuick; QtObject { property rect cardBox: Qt.rect(" + x
+            + ", 40, " + w + ", 380); property var targetScreen: 'probe' }", root)
+        const first = boxOf(1700, 300)
+        const second = boxOf(1500, 260)
         const traySourceA = Qt.createQmlObject("import QtQuick; QtObject {}", root)
         const traySourceB = Qt.createQmlObject("import QtQuick; QtObject {}", root)
-        OverlayCoordinator._openCount = 0
-        Notifications.list = []
         TrayMenuState.toggleAt(100, null, null, null, traySourceA)
-        Notifications.list = [{ notification: { id: 92 }, id: 92, time: 1000 }]
-        const trayHolds = OverlayCoordinator.notificationsHeld
+        OverlayCoordinator.cardOwner = first
+        const boxShown = OverlayCoordinator.cardRect.x === 1700 && OverlayCoordinator.cardScreen === "probe"
+        first.cardBox = Qt.rect(1700, 40, 300, 460)
+        const boxFollows = OverlayCoordinator.cardRect.height === 460
         TrayMenuState.toggleAt(140, null, null, null, traySourceB)
-        const stepKeepsHold = OverlayCoordinator.notificationsHeld && TrayMenuState.open
-            && TrayMenuState.sourceItem === traySourceB
-        TrayMenuState.close()
-        root._check(trayHolds && stepKeepsHold && !OverlayCoordinator.notificationsHeld,
-            "a notification waiting for a tray menu keeps waiting while the menu steps to the next app, and shows once it closes")
-        traySourceA.destroy(); traySourceB.destroy()
-        OverlayCoordinator._openCount = holdOpenWas
-        Notifications.list = holdListWas
+        const stepKeeps = TrayMenuState.sourceItem === traySourceB && OverlayCoordinator.cardOwner === first
+        // the calendar opens in the menu's place, its window still loading
+        CalendarState.open = true
+        const loadingKeeps = !TrayMenuState.open && OverlayCoordinator.cardOwner === first
+        OverlayCoordinator.cardOwner = second
+        const nextTakes = OverlayCoordinator.cardRect.x === 1500
+        CalendarState.open = false
+        root._check(boxShown && boxFollows && stepKeeps && loadingKeeps && nextTakes
+                && OverlayCoordinator.cardOwner === null && OverlayCoordinator.cardRect.width === 0
+                && OverlayCoordinator.cardScreen === null,
+            "the open card's box follows it, stands while the next card loads or the tray steps on, and empties once nothing is open")
+        first.destroy(); second.destroy(); traySourceA.destroy(); traySourceB.destroy()
+        OverlayCoordinator._openCount = openWas
         root._check(!OverlayCoordinator._environmentBlocksControls(false, false)
                 && OverlayCoordinator._environmentBlocksControls(true, false)
                 && OverlayCoordinator._environmentBlocksControls(false, true),
@@ -15356,6 +15360,13 @@ ShellRoot {
                 && !StackLayout.slotInLimit(0, 4, 3, false, false, false, false, true)
                 && StackLayout.slotInLimit(3, 4, 3, false, false, false, false, false),
             "a notification closed while hidden behind the more chip gets no card on its way out")
+        root._check(!StackLayout.slotInLimit(3, 4, 3, false, false, false, false, false, true)
+                && !StackLayout.slotInLimit(3, 4, 0, true, false, false, false, false, true)
+                && StackLayout.slotInLimit(0, 4, 3, false, true, false, false, false, true)
+                && StackLayout.slotInLimit(0, 4, 3, false, false, true, false, false, true)
+                && StackLayout.slotInLimit(0, 4, 3, false, false, false, true, false, true),
+            "with no room beside an open card only critical cards, one leaving and one being answered stay in the stack")
+        root._checkRoomBesideCard()
         const firstSlot = notificationSlotFactory.createObject(root, { height: 80 })
         const secondSlot = notificationSlotFactory.createObject(root, { height: 120 })
         stackLayoutProbe.slots = [firstSlot, secondSlot]

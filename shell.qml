@@ -338,7 +338,7 @@ ShellRoot {
         id: _notificationPopup
         wantOpen: !root.smokeTest && ShellSettings.notifPopupEnabled
             && !Notifications.screenShareSilenced
-            && Notifications.activeCount > 0 && !OverlayCoordinator.notificationsHeld
+            && Notifications.activeCount > 0
         requestedScreen: root.activeOverlayScreen
         onLatchedScreenChanged: Notifications.surfaceScreen = latchedScreen
         surfaceFile: "modules/notifications/NotificationPopups.qml"

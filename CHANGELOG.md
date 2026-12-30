@@ -51,6 +51,8 @@ settings file carries its own `__version` and migrates separately.
 - A saved VPN that goes down by itself says so, and a click on the card opens Home, where you can connect it again.
 - USB or Bluetooth headphones that connect while the sound stays on another output offer to switch to them.
 - Plugging in the charger shows the charge on the OSD, such as "Charging · 62%".
+- Notifications make room for an open calendar, dropdown or menu. They showed under it, and a new one waited unseen until it
+  closed.
 - An update run from Silere says when it is done, with the number of packages.
 
 ### Changed

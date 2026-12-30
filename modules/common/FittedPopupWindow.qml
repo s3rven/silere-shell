@@ -38,13 +38,32 @@ PanelWindow {
     property QtObject _grab: null
     Component.onCompleted: {
         if (Compositor.popupGrab) win._grab = Compositor.popupGrab.createObject(win, { popup: win })
-        win._checkBlur()
+        win._opened()
     }
     // a compositor setting changed at runtime sends no event (Hyprland's hl.config): read it as a popup opens, or a
     // frosted card shows the desktop through with nothing blurring it
-    onOpenChanged: win._checkBlur()
-    function _checkBlur(): void {
-        if (win.open && ShellSettings.surfaceBlur) Compositor.checkBlur()
+    onOpenChanged: win._opened()
+    function _opened(): void {
+        if (!win.open) return
+        OverlayCoordinator.cardOwner = win
+        if (ShellSettings.surfaceBlur) Compositor.checkBlur()
+    }
+
+    // the card on the screen, with any submenu open beside it
+    readonly property rect cardBox: {
+        const c = win.popupCard
+        if (!c) return Qt.rect(0, 0, 0, 0)
+        let left = c.x, top = c.y, right = c.x + c.width, bottom = c.y + c.height
+        const kids = _stage.children
+        for (let i = 0; i < kids.length; i++) {
+            const k = kids[i]
+            if (!k || k.popupSurface !== true) continue
+            left = Math.min(left, k.x)
+            top = Math.min(top, k.y)
+            right = Math.max(right, k.x + k.width)
+            bottom = Math.max(bottom, k.y + k.height)
+        }
+        return Qt.rect(left, top, right - left, bottom - top)
     }
 
     // open, or the card still fading out
@@ -78,8 +97,10 @@ PanelWindow {
     readonly property bool ignoringTaps: _tapGuard.ignoring
 
     Item { id: _fillArea; anchors.fill: parent }
-    // the bar stays clickable through it, as through Hyprland's grab, so a click on another pill opens that one's popup
+    // the bar stays clickable through it, as through Hyprland's grab, so a click on another pill opens that one's popup,
+    // and so do the notifications showing beside the card
     readonly property var _bar: OverlayCoordinator.bars.find(b => b.targetScreen === win.screen) ?? null
+    readonly property var _notices: NotificationKeys.surface?.targetScreen === win.screen ? NotificationKeys.surface : null
     mask: Region {
         item: win.open && !win._grabsClicks ? _fillArea : null
         Region {
@@ -88,6 +109,13 @@ PanelWindow {
             y: win._bar ? win._bar.inputRect.y : 0
             width: win._bar ? win._bar.inputRect.width : 0
             height: win._bar ? win._bar.inputRect.height : 0
+        }
+        Region {
+            intersection: Intersection.Subtract
+            x: win._notices ? win._notices.inputRect.x : 0
+            y: win._notices ? win._notices.inputRect.y : 0
+            width: win._notices ? win._notices.inputRect.width : 0
+            height: win._notices ? win._notices.inputRect.height : 0
         }
     }
     // an empty region, not none: the popup's layer rule would otherwise blur the whole screen behind this window

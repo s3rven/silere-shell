@@ -21,12 +21,13 @@ PanelWindow {
         : _replyGrab.running ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
     screen:         targetScreen
-    visible: !Notifications.screenShareSilenced
+    // with no room beside an open card and nothing critical it comes down, so a critical one maps over that card
+    visible: !Notifications.screenShareSilenced && (!win._tight || win._holdsCard)
     color:          "transparent"
     exclusiveZone:  -1
 
     property var _replyOwner: null
-    // a card held back while a popup was open starts its countdown when it is first shown, not when it arrived
+    // a card held back from a screen share starts its countdown when it is first shown, not when it arrived
     readonly property real _createdAt: Date.now()
 
     function _setReplyFocus(owner, active: bool): void {
@@ -36,6 +37,8 @@ PanelWindow {
             win._replyOwner = null
             return
         }
+        // the keys go to the reply: an open panel would keep them
+        OverlayCoordinator.closeAll()
         const previous = win._replyOwner
         if (previous && previous !== owner) previous.cancelReply()
         _replyGrab.restart()
@@ -64,6 +67,36 @@ PanelWindow {
         ? Math.max(64, Math.floor(targetScreen.height - _barClearance - 12)) : 640
     readonly property int _availableContentH: Math.max(48,
         _availableH - 12 - _shadowPad)
+
+    // the stack makes room for a card open on its screen by moving inside this window, which stays as it is
+    readonly property real _columnX: !targetScreen ? 0
+        : _left ? margins.left + _shadowPad
+        : _center ? Math.round((targetScreen.width - _cardW) / 2)
+        : targetScreen.width - margins.right - _shadowPad - _cardW
+    readonly property real _columnStart: (_barBottom ? margins.bottom : margins.top) + 8
+    readonly property var _beside: StackLayout.besideCard(
+        targetScreen && OverlayCoordinator.cardScreen === targetScreen ? OverlayCoordinator.cardRect : null,
+        { x: _columnX, width: _cardW, start: _columnStart, room: _availableContentH },
+        targetScreen ? targetScreen.height : 0, _barBottom)
+    readonly property bool _tight: _beside.tight
+    // with nothing critical in it a stack with no room folds away where it stands
+    readonly property var _place: _tight && _pinnedOlder === 0 ? { shift: 0, room: _availableContentH } : _beside
+    readonly property bool _holdsCard: {
+        void win._slotsRevision
+        for (let i = 0; i < stack.count; i++) if (stack.itemAt(i)?.shouldLoad) return true
+        return false
+    }
+    readonly property real _shift: _shiftGlide.value
+    SmoothGlide {
+        id: _shiftGlide
+        target: win._place.shift
+        gate: win.presented
+        duration: Motion.medium
+    }
+    // where the stack takes clicks on the screen, for a popup's catcher to leave alone
+    readonly property rect inputRect: Qt.rect(_columnX, _barBottom
+            ? (targetScreen ? targetScreen.height : 0) - _columnStart - _shift - outerCol.height : _columnStart + _shift,
+        _cardW, visible ? outerCol.height : 0)
 
     implicitWidth:  _cardW + 24 + _shadowPad
     // constant: every implicitHeight change reconfigures the layer surface and drops the pointer mid-hover; the mask keeps input on the column
@@ -271,16 +304,18 @@ PanelWindow {
         return Notifications.urgencyOf(n) === NotificationUrgency.Critical || (!!n && n.id === Notifications.replyingId)
     }
     // a critical card stays until dismissed, so newer ones must not fold it behind the more chip
-    readonly property int _olderThanShown: win._showAll || ShellSettings.notifMaxVisible <= 0
-        ? 0 : Math.max(0, Notifications.popupModel.values.length - ShellSettings.notifMaxVisible)
+    readonly property int _olderThanShown: win._tight ? Notifications.popupModel.values.length
+        : win._showAll || ShellSettings.notifMaxVisible <= 0 ? 0
+        : Math.max(0, Notifications.popupModel.values.length - ShellSettings.notifMaxVisible)
     readonly property int _pinnedOlder: {
         const values = Notifications.popupModel.values
         let n = 0
         for (let i = 0; i < win._olderThanShown; i++) if (win._isPinned(values[i])) n++
         return n
     }
-    readonly property int _visibleCards: win._showAll || ShellSettings.notifMaxVisible <= 0
-        ? stack.count : Math.min(stack.count, ShellSettings.notifMaxVisible + win._pinnedOlder)
+    readonly property int _visibleCards: win._tight ? win._pinnedOlder
+        : win._showAll || ShellSettings.notifMaxVisible <= 0 ? stack.count
+        : Math.min(stack.count, ShellSettings.notifMaxVisible + win._pinnedOlder)
 
     function _noteLeaving(): void {
         win._quietPaint = true
@@ -488,8 +523,8 @@ PanelWindow {
             right:  parent.right
             left:   parent.left
             // a multiple of 4, as StackLayout's gap: at 6 every card's top and bottom line blurred at 1.25
-            topMargin:    win._barBottom ? 0 : 8
-            bottomMargin: win._barBottom ? 8 : 0
+            topMargin:    win._barBottom ? 0 : 8 + win._shift
+            bottomMargin: win._barBottom ? 8 + win._shift : 0
             rightMargin: (win._left || win._center) ? 0 : win._shadowPad
             leftMargin:  win._left ? win._shadowPad : 0
         }
@@ -534,8 +569,8 @@ PanelWindow {
             id: _clearChip
             y: outerCol._topOf(_clearChip)
             // held while a stack leaves; a lone card dismissed from a key never had it, and it pushed that card down
-            readonly property bool shown: Notifications.activeCount > 1
-                || (win._dismissing && win._pendingDismissItems.length > 1)
+            readonly property bool shown: !win._tight && (Notifications.activeCount > 1
+                || (win._dismissing && win._pendingDismissItems.length > 1))
 
             width:   parent.width
             height:  shown ? Metrics.rowHeightFor(30) : 0
@@ -580,7 +615,7 @@ PanelWindow {
             // not height: each card gates its own motion on visibility, and the height is their sum
             visible: stack.count > 0
             height: Math.min(cardCol.implicitHeight, Math.max(48,
-                win._availableContentH - _clearChip.height - _moreChip.height
+                win._place.room - _clearChip.height - _moreChip.height
                 - outerCol.spacing * ((_clearChip.visible ? 1 : 0)
                     + (_moreChip.visible ? 1 : 0))))
 
@@ -632,7 +667,7 @@ PanelWindow {
                                 Notifications.urgencyOf(modelData) === NotificationUrgency.Critical, exitHeld,
                                 // the service's id, not the card's own flag: the card exists only while this is true
                                 Notifications.replyingId === modelData.id,
-                                index < 0 && _keepRemovedCard)
+                                index < 0 && _keepRemovedCard, win._tight)
                             // set while its card is in view, so a card that newer ones push past the limit stays loaded
                             // through its fold instead of vanishing in one frame; the card lets go when the fold ends
                             property bool _foldHold: false
@@ -785,7 +820,7 @@ PanelWindow {
             property int _label: 1
             on_ExtraChanged: if (_extra > 0) _label = _extra
             Component.onCompleted: if (_extra > 0) _label = _extra
-            shown:          _extra > 0
+            shown:          _extra > 0 && !win._tight
             alignLeft:      win._left
             alignCenter:    win._center
             glyph:          "󰂚"

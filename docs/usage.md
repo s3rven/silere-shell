@@ -134,7 +134,8 @@ In Settings › Widgets, Tab to a widget's ⋮ grip and press Up or Down to move
 Messages from the same app and sender share one card, unless each has buttons of its own; Group conversations, under
 Settings › Notifications, turns that off. Where the sender takes replies, Reply
 opens a field on the card. A message that carries a login code offers to copy it.
-Hovering or focusing a card pauses its timeout, and every timeout waits while a panel is open. A notification that arrives while you are away from the
+Hovering or focusing a card pauses its timeout. Notifications make room for an open calendar, dropdown or menu. With no room
+beside it they wait until it closes, and critical ones show over it. A notification that arrives while you are away from the
 keyboard and pointer waits for you to come back, unless a video or a web browser is playing.
 
 ### History
