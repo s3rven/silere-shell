@@ -10,8 +10,6 @@ Item {
     property bool adjustable: false
     property bool listNavigation: false
     property bool customNavigation: false
-    // every row walks with Left and Right now (FocusWalk): this goes with the last `sideways: true`
-    property bool sideways: false
     // while a list is taking typed text, Space is part of it rather than a press
     property bool spaceIsText: false
     property bool ringShown: true

@@ -47,12 +47,6 @@ Item {
         Accessible.focusable: _tile._canActivate
         Accessible.onPressAction: _tile._activate()
         KeyboardFocus { interactive: _tile._canActivate; listNavigation: true; onActivated: _tile._activate() }
-        Keys.onLeftPressed: _tile._step(-1)
-        Keys.onRightPressed: _tile._step(1)
-        function _step(by: int): void {
-            const next = root.tiles[root.tiles.indexOf(_tile) + by]
-            if (next) next.forceActiveFocus(Qt.TabFocusReason)
-        }
 
         HoverHandler {
             id: _tileHover

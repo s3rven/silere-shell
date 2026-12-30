@@ -40,6 +40,7 @@ Item {
     Accessible.focusable: root._canInteract
     Accessible.onIncreaseAction: root._step(1, 0)
     Accessible.onDecreaseAction: root._step(-1, 0)
+    readonly property bool ownArrows: true
     KeyboardFocus { radius: _field.radius; interactive: root._canInteract }
     Keys.onPressed: event => {
         if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return

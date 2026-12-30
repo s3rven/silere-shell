@@ -104,10 +104,7 @@ FittedPopupWindow {
                 row.forceActiveFocus(Qt.TabFocusReason)
                 return
             }
-            if (e.key !== Qt.Key_Down && e.key !== Qt.Key_Up) return
-            e.accepted = true
-            if (card.activeFocus) card.focusRow(e.key === Qt.Key_Up)
-            else card.stepFocus(e)
+            card.stepFocus(e)
         }
 
         ShellFlickable {

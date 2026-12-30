@@ -220,7 +220,8 @@ Item {
         ringShown: !root._pointerFocus
         spaceIsText: root._typed.length > 0
         listNavigation: true
-        customNavigation: true
+        // closed, it is a row like any other: Down passes it
+        customNavigation: root._open
         onActivated: {
             if (root._open && _options.currentIndex >= 0) {
                 const option = root.model[_options.currentIndex]
@@ -232,9 +233,7 @@ Item {
             }
         }
         onNavigated: direction => {
-            if (!root._open) {
-                root._setOpen(true)
-            } else _options.currentIndex = Math.max(0, Math.min(root._optionCount - 1, _options.currentIndex + direction))
+            _options.currentIndex = Math.max(0, Math.min(root._optionCount - 1, _options.currentIndex + direction))
             root._revealOption(_options.currentIndex)
         }
     }
