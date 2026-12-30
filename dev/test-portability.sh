@@ -3827,7 +3827,7 @@ test_other_bars_are_named() (
     {
         instance "$TMP/bars-silere/shell.qml" wayland-test
         instance "$HOME/.config/quickshell/noctalia-shell/shell.qml" wayland-test
-        instance "$TMP/bars-silere/dev/probe-logic.qml" wayland-test
+        instance "$TMP/bars-silere/dev/logic/bar.qml" wayland-test
         instance "$HOME/.local/share/omarchy/shell/shell.qml" wayland-test
         instance "/usr/share/quickshell/dms/shell.qml" wayland-9
     } > "$TMP/bars-qs-list"

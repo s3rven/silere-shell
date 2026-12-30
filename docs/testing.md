@@ -20,9 +20,10 @@ that are installed. A skipped probe leaves that part of the change unverified.
 minutes. Between edits, `bash dev/light-check.sh` runs the type check, the behaviour checks, the fit probe and
 `dev/ci-lint.sh` one at a time at low priority, safe beside a desktop you are using.
 
-Behaviour checks live in `dev/probe-logic.qml`, whose `_run()` calls one function per area in order, such as
-`_checksNotificationHistory()`. Add a check to the function for its area, and put back any setting it changes
-before that function returns: every area runs in the same shell.
+Behaviour checks live in `dev/logic/`, one file a subject, each run in a shell of its own;
+`bash dev/test-logic.sh menu` runs one. A file's `checks` lists its areas in order, such as
+`_checksNotificationHistory`. Add a check to the function for its area, and put back any setting it changes before
+that function returns: every area of a file runs in the same shell. What several files use is in `LogicProbe.qml`.
 
 ## Display scaling and layouts
 

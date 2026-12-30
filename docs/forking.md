@@ -80,7 +80,7 @@ QuickSlider {
 
 `QuickSlider` folds that identity into its wheel key, and `SliderTrack` clears wheel state when its target
 changes. A service resync must retire the old target's queued writes, processes and retry timers before it
-adopts the new value. Test it in `dev/probe-logic.qml` with fixtures, never the user's hardware: start a gesture
+adopts the new value. Test it in `dev/logic/services.qml` with fixtures, never the user's hardware: start a gesture
 or a write, change the target, then deliver a late drag, release or timer.
 
 A new bar widget goes in four places, five if it can be hidden:

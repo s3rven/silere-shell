@@ -6,7 +6,7 @@ import "../config"
 import "TimeZonePlace.js" as TimeZonePlace
 
 // what a setting stands at, in the words its row in Settings uses: a search result shows it without building the page.
-// dev/probe-logic.qml holds each one against its row
+// dev/logic/settings.qml holds each one against its row
 Singleton {
     id: root
 
