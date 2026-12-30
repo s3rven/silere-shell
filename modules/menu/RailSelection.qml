@@ -39,9 +39,10 @@ Item {
         height: Metrics.devicePx(root.height, root._dpr)
         radius: Theme.radiusInline
         antialiasing: true
-        color: Theme.withAlpha(Theme.accent, ShellSettings.highContrast ? 0.18 : 0.095)
+        color: Theme.withAlpha(Theme.accent, 0.18)
 
         OutlineBorder {
+            visible: ShellSettings.highContrast
             radius: parent.radius
             outlineColor: Theme.controlLineActive(Theme.accent)
             ColorFade on outlineColor {}

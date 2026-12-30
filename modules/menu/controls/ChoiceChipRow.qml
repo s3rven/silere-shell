@@ -221,9 +221,10 @@ MenuRow {
             radius: Theme.radiusField
             antialiasing: true
             visible: root._activeIndex >= 0
-            color: Theme.withAlpha(root.accentColor, ShellSettings.highContrast ? 0.26 : 0.16)
+            color: Theme.withAlpha(root.accentColor, 0.26)
 
             OutlineBorder {
+                visible: ShellSettings.highContrast
                 radius: _selection.radius
                 outlineWidth: 1
                 outlineColor: Theme.controlLineActive(root.accentColor)
