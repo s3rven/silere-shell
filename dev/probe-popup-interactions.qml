@@ -671,8 +671,8 @@ Item {
         const tall = card.naturalHeight
         ShellSettings.dnd = true
         settle()
-        root._check(row !== null && !row.visible && card.naturalHeight < tall,
-            "the row leaves, and the card shrinks, while notifications are held back")
+        root._check(row !== null && row.visible && row.Accessible.name === "2 notifications in history" && card.naturalHeight === tall,
+            "while notifications are held back the row counts nothing as missed, and still leads to them")
         ShellSettings.dnd = false
         card.win = { screen: null, width: 1366, height: 768 }
         settle()
@@ -688,9 +688,12 @@ Item {
         MenuState.close()
         CalendarState.open = true
         input.wait(30)
-        root._check(row !== null && !row.visible, "with nothing missed the calendar starts at today")
-        CalendarState.close()
+        root._check(row !== null && row.visible && row.Accessible.name === "2 notifications in history",
+            "with nothing missed the row is the way back to what History keeps")
         Notifications.clearHistory()
+        settle()
+        root._check(row !== null && !row.visible && card.naturalHeight < tall, "with nothing in History the calendar starts at today")
+        CalendarState.close()
         MenuState.selectTab(was[4])
         Notifications.missedCount = was[0]
         Notifications.missedRows = was[1]

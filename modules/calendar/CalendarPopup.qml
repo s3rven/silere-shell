@@ -377,12 +377,13 @@ FittedPopupWindow {
             width: card.gridW
             spacing: 6
 
-            // the bell beside the clock asks for the click that opens this card, so what was missed comes first, with History behind it
+            // the bell beside the clock asks for the click that opens this card, so what was missed comes first. With
+            // nothing missed it is the quiet way back to a notification dismissed too soon
             Item {
                 id: _missedRow
                 // held as the card closes: History marks everything seen as it opens, and the row went from under the fade.
                 // Delayed, as the two change in one turn
-                property var held: ({ count: 0, apps: "" })
+                property var held: ({ count: 0, apps: "", kept: 0 })
                 Binding {
                     target: _missedRow
                     property: "held"
@@ -391,22 +392,24 @@ FittedPopupWindow {
                     restoreMode: Binding.RestoreNone
                     // who it was, not on a shared screen
                     value: ({ count: Notifications.silencingActive ? 0 : Notifications.missedShown,
-                        apps: Compositor.screenSharing ? "" : Notifications.missedApps })
+                        apps: Compositor.screenSharing ? "" : Notifications.missedApps, kept: Notifications.historyCount })
                 }
                 function openHistory(keyboard: bool): void {
                     if (!CalendarState.open) return
                     MenuState.keyboardEntry = keyboard
                     MenuState.showTabAt(MenuState.recentTab, CalendarState.anchorSource, CalendarState.triggerScreen)
                 }
-                visible: held.count > 0
+                readonly property bool missed: held.count > 0
+                visible: held.kept > 0
                 // the fill and the ring hang into the margin, so the bell and not they line up with the grid
                 x: -8
                 width: parent.width + 16
                 height: Metrics.rowHeightFor(36)
 
                 Accessible.role: Accessible.Button
-                Accessible.name: held.count + (held.count === 1 ? " missed notification" : " missed notifications")
-                    + (held.apps.length > 0 ? ": " + held.apps : "")
+                Accessible.name: !missed ? held.kept + (held.kept === 1 ? " notification" : " notifications") + " in history"
+                    : held.count + (held.count === 1 ? " missed notification" : " missed notifications")
+                        + (held.apps.length > 0 ? ": " + held.apps : "")
                 Accessible.description: "Open notification history"
                 Accessible.focusable: visible && CalendarState.open
                 Accessible.onPressAction: _missedRow.openHistory(false)
@@ -423,8 +426,8 @@ FittedPopupWindow {
                     id: _missedGlyph
                     x: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "󱅫"
-                    color: Theme.accentInk
+                    text: _missedRow.missed ? "󱅫" : "󰂚"
+                    color: _missedRow.missed ? Theme.accentInk : Theme.menuTextDetail
                     font.pixelSize: Settings.fontSize + 4
                 }
                 ShellText {
@@ -432,8 +435,8 @@ FittedPopupWindow {
                     anchors.left: _missedGlyph.right
                     anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    text: _missedRow.held.count + " missed"
-                    color: Theme.text
+                    text: _missedRow.missed ? _missedRow.held.count + " missed" : "Notifications"
+                    color: _missedRow.missed || _missedH.hovered ? Theme.text : Theme.withAlpha(Theme.text, 0.80)
                     font.pixelSize: Settings.fontSize + 2
                 }
                 ShellText {
@@ -441,7 +444,8 @@ FittedPopupWindow {
                     anchors.right: _missedMore.left
                     anchors.margins: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    text: _missedRow.held.apps
+                    text: _missedRow.missed ? _missedRow.held.apps : String(_missedRow.held.kept)
+                    horizontalAlignment: _missedRow.missed ? Text.AlignLeft : Text.AlignRight
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
                     color: Theme.menuTextDetail
