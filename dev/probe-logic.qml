@@ -4285,6 +4285,25 @@ ShellRoot {
         card.destroy(); host.destroy()
     }
 
+    // beside a right side bar the card's right edge is the fixed one, and its window is sized from placementSpan: taken for
+    // the page it opened on, a wider one lost its left end, with the rail in it
+    function _checkSideCardWindow(): void {
+        const was = [ShellSettings.barPosition, ShellSettings.barFloating]
+        const host = Qt.createQmlObject("import QtQuick; Item { width: 1536; height: 960 }", root)
+        ShellSettings.barPosition = "right"
+        ShellSettings.barFloating = false
+        const card = popupCardFactory.createObject(root, { win: host, open: true, anchorX: 700, width: 500, targetWidth: 800,
+            animatePlacement: false })
+        card._placementSettled = true
+        const right = card.x + card.width
+        card.width = 800
+        root._check(card.x + 800 === right && card.placementSpan.x <= card.x,
+            "a wider page beside a right side bar stays inside the window the card opened with (" + card.x + ", " + card.placementSpan + ")")
+        card.destroy(); host.destroy()
+        ShellSettings.barPosition = was[0]
+        ShellSettings.barFloating = was[1]
+    }
+
     // closing drops the widget's live x for the click's, and a card that had followed the widget jumped mid-fade
     function _checkCardHoldsWhileClosing(): void {
         const host = Qt.createQmlObject("import QtQuick; Item { width: 1536; height: 960 }", root)
@@ -6193,6 +6212,7 @@ ShellRoot {
         root._checkReadingsOutlastFade()
         root._checkPageBuildHidden()
         root._checkCardWidenKeepsMargin()
+        root._checkSideCardWindow()
         root._checkCardHoldsWhileClosing()
         root._checkCardGrowsFromWidget()
         root._checkAppHandoffs()

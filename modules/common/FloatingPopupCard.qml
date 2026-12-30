@@ -238,7 +238,9 @@ Item {
     // what a window fitted around the card must cover: the whole glide while one runs, else where it sits; set here, as a binding on x re-entered when that window resized mid-glide
     property point placementSpan: Qt.point(0, 0)
     function _spanTo(from: real, to: real): void {
-        placementSpan = _xGlide.running ? Qt.point(Math.min(from, to), Math.max(from, to)) : Qt.point(to, to)
+        // beside a right side bar a wider page starts further left, and the window has to reach it from the start
+        if (_pinnedRight) from = Math.min(from, _xAt(targetWidth, true))
+        placementSpan = _pinnedRight || _xGlide.running ? Qt.point(Math.min(from, to), Math.max(from, to)) : Qt.point(to, to)
     }
     function place(): void {
         const from = x, to = _targetX()
