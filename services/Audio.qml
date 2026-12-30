@@ -442,6 +442,23 @@ Singleton {
         if (node && !root.profileSwitching) Pipewire.preferredDefaultAudioSource = node
     }
 
+    // someone just connected it: an HDMI or virtual output, or another profile of the sound card, comes by itself
+    function isPluggedIn(node): bool { return /^(bluez_output|alsa_output\.usb-)/.test(node?.name ?? "") }
+    // one that came while the shell ran and is still not in use a moment later, when what picks the default has settled
+    signal outputWaiting(string name, string label)
+    property var _seenSinks: null
+    function newOutputs(seen, sinks, current): var {
+        return seen ? sinks.filter(n => seen.indexOf(n.name) < 0 && root.isPluggedIn(n) && n !== current) : []
+    }
+    function _noteSinks(): void {
+        const fresh = root.newOutputs(root._seenSinks, root.sinks, root.sink)
+        // PipeWire restarting takes them all away: what comes back is the next baseline
+        root._seenSinks = root.sinkCount > 0 ? root.sinks.map(n => n.name) : null
+        if (fresh.length > 0 && !root.profileSwitching) root.outputWaiting(fresh[0].name, root.sinkLabel(fresh[0]))
+    }
+    onSinksChanged: _sinkSettle.restart()
+    Timer { id: _sinkSettle; interval: 1500; onTriggered: root._noteSinks() }
+
     // what a list offers and the keys step through: not a port with nothing in it, unless it is the one in use
     readonly property var liveSinks: root.sinks.filter(n => n === root.sink || !AudioPorts.dead[n.name])
     readonly property var liveSources: root.sources.filter(n => n === root.source || !AudioPorts.dead[n.name])

@@ -175,6 +175,16 @@ Singleton {
         }
     }
 
+    // paired or plugged in while another output is the chosen one, headphones stayed silent with nothing to say why
+    Connections {
+        target: Audio
+        function onOutputWaiting(name, label) {
+            root.offer(label + " connected", "Sound stays on " + Audio.sinkName + ".", "audio-headphones-symbolic", "silere-output",
+                [["use", "Switch to it"]], () => Audio.setSink(Audio.namesake(name, Audio.sinks)))
+        }
+        function onSinkChanged() { Notifications.closeOwn("silere-output") }
+    }
+
     // the click goes to Home, whose row has it back; with Home open that row says it already
     Connections {
         target: Network

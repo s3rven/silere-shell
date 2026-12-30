@@ -205,7 +205,9 @@ A confirmation expires after three seconds. Disconnect a network or device befor
 connect a saved NetworkManager profile. Network settings, at the foot of the Wi-Fi list, opens
 nm-connection-editor (or nmtui; impala or iwctl with iwd) for enterprise Wi-Fi and IP or DNS settings, and with iwd for
 hidden networks; an enterprise network you haven't joined reads Set up and opens it too. Pair with a passkey opens
-blueman-manager for devices that need a PIN, and Controller picks one of several Bluetooth adapters.
+blueman-manager for devices that need a PIN, and Controller picks one of several Bluetooth adapters. A saved VPN that goes
+down by itself sends a card; click it to connect again from Home. USB or Bluetooth headphones that connect while the sound
+stays on another output send one too, with a button that switches to them.
 
 ### Sound, light and power
 
