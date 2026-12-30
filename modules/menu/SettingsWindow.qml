@@ -38,7 +38,7 @@ FittedPopupWindow {
         animateScale: false
         animatePlacement: false
         // glass makes the list and pane tints over this, so the blur reads through
-        color: Theme.glass ? Theme.popup : Theme.background
+        color: Theme.glass ? Theme.popupDense : Theme.background
         clip: true
 
         // the type sets the size and the screen limits it: a larger interface gets a larger surface where there is room

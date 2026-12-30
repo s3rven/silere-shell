@@ -288,6 +288,10 @@ Singleton {
     readonly property real popupOpacity: ShellSettings.popupMatchBarOpacity && frosted
         ? Math.max(panelOpacity, glassFloor) : 1
     readonly property color popup: withAlpha(background, popupOpacity)
+    // Settings is read, not glanced at: what is behind it shows as a tone, never as shapes under the words
+    readonly property color popupDense: withAlpha(background, popupOpacity < 1 ? Math.max(popupOpacity, 0.94) : 1)
+    // the light the bar throws on what opens beside it (PanelLight)
+    readonly property color panelLight: _hc ? "transparent" : withAlpha(accent, paletteLight ? 0.05 : 0.07)
     // the lightest glass layer, a control, over the backdrop furthest from the base: what text on glass has to survive
     function _controlOverBackdrop(base: color, ink: color, alpha: real, backdrop: color): color {
         return mix(mix(backdrop, base, alpha), ink,
