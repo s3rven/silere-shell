@@ -182,14 +182,21 @@ Singleton {
         }
     }
 
+    property string _offeredOutput: ""
     // paired or plugged in while another output is the chosen one, headphones stayed silent with nothing to say why
     Connections {
         target: Audio
         function onOutputWaiting(name, label) {
+            root._offeredOutput = name
             root.offer(label + " connected", "Sound stays on " + Audio.sinkName + ".", "audio-headphones-symbolic", "silere-output",
                 [["use", "Switch to it"]], () => Audio.setSink(Audio.namesake(name, Audio.sinks)))
         }
         function onSinkChanged() { Notifications.closeOwn("silere-output") }
+        function onSinksChanged() {
+            if (root._offeredOutput.length === 0 || Audio.namesake(root._offeredOutput, Audio.sinks)) return
+            root._offeredOutput = ""
+            Notifications.closeOwn("silere-output")
+        }
     }
 
     // the click goes to Home, whose row has it back; with Home open that row says it already
