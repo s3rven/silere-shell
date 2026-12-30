@@ -47,7 +47,7 @@ SliderCore {
     hitPad: 4
     hitSide: 0
     tapZone: root.glyphClickable || root.opens ? _glyphSlot.x + _glyphSlot.width + 4 : 0
-    onZoneTapped: if (root.opens && (!root.glyphClickable || root._pressY > root.height / 2)) root._requestOpen(); else root._requestGlyph()
+    onZoneTapped: if (root.opens && (!root.glyphClickable || root._pressY > _openSlot.y)) root._requestOpen(); else root._requestGlyph()
     accessibleName: root.label
     accessibleValueText: root.valueText
 
@@ -261,8 +261,7 @@ SliderCore {
     Item {
         id: _glyphSlot
         x: root.upright ? 12 : root.lead
-        // half the foot when the arrow has the other half
-        y: root.upright && root.opens ? root.height / 2 - height : (root.height - height) / 2
+        y: (root.height - height) / 2
         width: root.upright ? Metrics.rowHeightFor(28) : Metrics.glyphSlotWidth
         height: root.upright ? width : root.height
 
@@ -287,10 +286,11 @@ SliderCore {
     Item {
         id: _openSlot
         visible: root.opens
+        // at the end of the foot, as on a tile: the glyph keeps the middle, in line with the number and the bar beside it
         x: _glyphSlot.x
-        y: root.height / 2
+        y: _glyphSlot.y + _glyphSlot.height
         width: _glyphSlot.width
-        height: _glyphSlot.height
+        height: root.height - y
 
         HoverHandler { id: _openHover; enabled: root.enabled && root.opens }
         Accessible.role: Accessible.Button

@@ -719,13 +719,13 @@ LogicProbe {
         const side = bar.parent
         host.input.mouseClick(side, side.width / 2, side.height * 0.25)
         const clicked = Math.abs(set - 0.75) <= 0.03
-        host.input.mouseClick(side, side.width / 4, side.height - 24)
+        host.input.mouseClick(side, side.width / 2, side.height - 24)
         const byGlyph = muted === 1 && opened === 0
         host.input.mouseClick(side, side.width * 3 / 4, side.height - 24)
         const byArrow = muted === 1 && opened === 1 && home._picker === "volume"
         home._closePicker()
         host.input.wait(Motion.slow + 60)
-        root._check(clicked && byGlyph && byArrow, "a tall bar takes a level where it is clicked; at its foot the glyph mutes and the arrow opens its list")
+        root._check(clicked && byGlyph && byArrow, "a tall bar takes a level where it is clicked; at the middle of its foot the glyph mutes, and the arrow beside it opens its list")
         bar.forceActiveFocus(Qt.TabFocusReason)
         const from = bar.shownValue
         set = NaN
