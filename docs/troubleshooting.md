@@ -209,7 +209,7 @@ running, and battery details need UPower. `silere doctor` names each one that is
 ### Brightness controls the wrong screen
 
 If your laptop exposes several backlights, pick its panel with Brightness display under
-Settings › Devices, or expand Home's brightness slider and choose it there.
+Settings › Devices, or choose it behind the arrow on Home's brightness bar.
 
 ### External monitor brightness is missing or does not respond
 
@@ -279,8 +279,7 @@ Allow the address, or turn the check off with `enabled=false` under `[connectivi
 
 ## Reporting a problem
 
-Include the steps to reproduce it, your distribution and compositor version, and the output of
-`silere version`, `qs --version` and `silere doctor --json` in your
+Include the steps to reproduce it and the output of `silere doctor --json`, which has the versions, in your
 [bug report](https://github.com/s3rven/silere-shell/issues/new?template=bug_report.yml). `silere log` has the
 running shell's log; if the user service failed to start, read its log instead:
 
