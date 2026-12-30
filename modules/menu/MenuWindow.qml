@@ -806,7 +806,8 @@ FittedPopupWindow {
                         shown: panel.activeTab === 2 && MenuState.menuOpen
                         scrollOffset: contentFlick.contentY
                         active: panel._loadedDeferred && panel._recentRetained
-                        asynchronous: true
+                        // built before the panel shows on a first open, which then has its height; async, it grew by a third while fading in
+                        asynchronous: panel.fullyShown
                         onStatusChanged: panel._scheduleTabHeightRelease()
                         source: "RecentPage.qml"
                         pageActive: panel.activeTab === 2 && MenuState.menuOpen

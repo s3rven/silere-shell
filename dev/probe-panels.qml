@@ -164,11 +164,18 @@ ShellRoot {
                 console.warn("PROBE-FAIL MenuWindow :: warm reopen did not retain the active page")
                 root._failed++
             }
-            MenuState.selectTab(MenuState.homeTab)
-            panel._recentRetained = false
-            panel.warmRecent()
-            if (!panel._recentRetained) {
-                console.warn("PROBE-FAIL MenuWindow :: hovering Notifications did not preload its page and app drawer")
+            // a History still loading as its panel shows grew by a third while it faded in
+            const pageOf = item => {
+                if (String(item.source ?? "").endsWith("RecentPage.qml")) return item
+                for (const child of item.children) {
+                    const found = pageOf(child)
+                    if (found) return found
+                }
+                return null
+            }
+            const history = pageOf(panel)
+            if (panel.fullyShown || history?.status !== Loader.Ready) {
+                console.warn("PROBE-FAIL MenuWindow :: History is not built before the panel that opens on it shows (" + history?.status + ")")
                 root._failed++
             }
             // Exercise the actual width, rail and padding together, without
@@ -204,6 +211,22 @@ ShellRoot {
             MenuState.open = previousOpen
         }
 
+        // some turns after the page above was built: one destroyed in the turn it was built in still has calls waiting
+        function _checkHoverPreload(obj): void {
+            const MenuState = host._service("MenuState")
+            const panel = host._retentionPanel(obj.popupCard || obj.contentItem)
+            const previousOpen = MenuState.open
+            panel._recentRetained = false
+            MenuState.selectTab(MenuState.homeTab)
+            MenuState.open = true
+            panel.warmRecent()
+            if (!panel._recentRetained) {
+                console.warn("PROBE-FAIL MenuWindow :: hovering Notifications did not preload its page and app drawer")
+                root._failed++
+            }
+            MenuState.open = previousOpen
+        }
+
         function _finishCurrent(): void {
             root._object.destroy()
             root._component.destroy()
@@ -215,7 +238,8 @@ ShellRoot {
 
         function _settleCurrent(): void {
             root._settleTurn++
-            if (root._settleTurn < 3) Qt.callLater(host._settleCurrent)
+            if (root._settleTurn === 2 && root._paths[root._index] === "modules/menu/MenuWindow.qml") host._checkHoverPreload(root._object)
+            if (root._settleTurn < 4) Qt.callLater(host._settleCurrent)
             else host._finishCurrent()
         }
 
