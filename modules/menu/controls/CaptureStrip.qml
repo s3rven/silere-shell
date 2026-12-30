@@ -66,8 +66,10 @@ Item {
             pressed: _tileTap.pressed
         }
 
+        readonly property PressSpring _give: PressSpring { pressed: _tileTap.pressed; length: 40 }
         ShellText {
             id: _tileGlyph
+            scale: _tile._give.scale
             anchors.horizontalCenter: parent.horizontalCenter
             y: Math.round((parent.height - height - 2 - _tileCaption.height) / 2)
             text: _tile.glyph

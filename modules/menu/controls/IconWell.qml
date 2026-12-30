@@ -29,6 +29,9 @@ Rectangle {
     color: root.lit ? Theme.blend(Theme.menuControl, root.tint, Math.min(1, root._depth + (root.pressed ? 0.10 : root.hovered ? 0.05 : 0)))
         : Theme.blend(root.base, Theme.text, root.pressed ? 0.10 : root.hovered ? 0.045 : 0)
     ColorFade on color {}
+    // it gives under a press; what stands on it stays put, and sharp
+    scale: _give.scale
+    readonly property PressSpring _give: PressSpring { pressed: root.pressed; length: root.width }
 
     OutlineBorder {
         visible: ShellSettings.highContrast && !root.lit

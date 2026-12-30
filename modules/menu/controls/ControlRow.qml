@@ -149,7 +149,7 @@ MenuRow {
         tint: root.tile ? Theme.accent : root.accentColor
         base: root.tile ? Theme.menuCard : Theme.menuControl
         hovered: root.tile && root._canTap && _hover.hovered && !root._insideChevron(_hover.point.position)
-        pressed: root.tile && _tap.pressed
+        pressed: root.tile && _tap.pressed && !root._insideChevron(_tap.point.pressPosition)
     }
 
     Item {

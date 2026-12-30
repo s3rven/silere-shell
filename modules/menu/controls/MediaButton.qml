@@ -44,8 +44,11 @@ Item {
         }
     }
 
+    readonly property PressSpring _give: PressSpring { pressed: _tap.pressed; length: 40 }
+
     ShellText {
         anchors.centerIn: parent
+        scale: root._give.scale
         text: root.glyph
         color: root.lit ? (_hover.hovered || _tap.pressed ? Theme.mix(Theme.accentInk, Theme.text, 0.35) : Theme.accentInk)
             : _hover.hovered || _tap.pressed ? Theme.withAlpha(Theme.text, 0.92) : Theme.withAlpha(Theme.text, 0.55)
