@@ -149,10 +149,10 @@ ShellRoot {
             const previousReduceMotion = settings.reduceMotion
             const geometryReady = panel._geometryReady
             MenuState.open = false
-            MenuState._activeTab = MenuState.settingsTab
-            panel._settingsRetained = false
+            MenuState.selectTab(MenuState.recentTab)
+            panel._recentRetained = false
             MenuState.open = true
-            if (!panel._settingsRetained) {
+            if (!panel._recentRetained) {
                 console.warn("PROBE-FAIL MenuWindow :: warm reopen did not retain the active page")
                 root._failed++
             }
@@ -171,7 +171,7 @@ ShellRoot {
             const initialInner = panel.innerW
             panel._geometryReady = true
             MenuState.open = true
-            MenuState.selectTab(MenuState.settingsTab)
+            MenuState.selectTab(MenuState.recentTab)
             if (panel.pageLayoutW > initialInner + 12 && panel.pageViewportReady) {
                 console.warn("PROBE-FAIL MenuWindow :: incoming page revealed before its viewport widened")
                 root._failed++
@@ -180,11 +180,11 @@ ShellRoot {
             for (let frame = 0; frame < 12; frame++)
                 for (const glide of glides) glide._advance(1 / 240)
             MenuState.selectTab(MenuState.homeTab)
-            MenuState.selectTab(MenuState.settingsTab)
+            MenuState.selectTab(MenuState.recentTab)
             for (let frame = 0; frame < 240; frame++)
                 for (const glide of glides) glide._advance(1 / 240)
             if (Math.abs(panel.width - panel.panelW) > 0.1
-                    || Math.abs(panel.railW - panel.railExpandedW) > 0.1
+                    || Math.abs(panel.railW - (panel._railExpanded ? panel.railExpandedW : panel.railCollapsedW)) > 0.1
                     || !panel.pageViewportReady) {
                 console.warn("PROBE-FAIL MenuWindow :: rapid tab reversals did not settle the viewport")
                 root._failed++
@@ -192,7 +192,7 @@ ShellRoot {
             MenuState.open = false
             panel._geometryReady = geometryReady
             settings.reduceMotion = previousReduceMotion
-            MenuState._activeTab = previousTab
+            MenuState.selectTab(previousTab)
             MenuState.open = previousOpen
         }
 

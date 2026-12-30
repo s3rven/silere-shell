@@ -11,8 +11,11 @@ Item {
     property string closeLabel: ""
     readonly property bool _closable: root.closeLabel.length > 0
     property real contentHeight: 0
-    // the title shares the page header's line: MenuWindow's 12px page inset, then a 32px header row
-    readonly property int listTop: _title.y + _title.height + 8
+    // the title shares the page header's line: MenuWindow's 12px page inset, then a 32px header row; Settings' own
+    // surface sets a taller head for its search field
+    property int headTop: 12
+    property int headHeight: Metrics.rowHeightFor(32)
+    readonly property int listTop: _title.y + _title.height + (root.headTop > 12 ? 12 : 8)
     default property alias content: _content.data
     signal viewportResized()
     signal closeRequested()
@@ -59,9 +62,9 @@ Item {
                 id: _title
                 visible: root.title.length > 0
                 x: 8
-                y: 12
+                y: root.headTop
                 width: Math.max(1, parent.width - 16)
-                height: Metrics.rowHeightFor(32)
+                height: root.headHeight
 
                 ShellText {
                     anchors.left: parent.left

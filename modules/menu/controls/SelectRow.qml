@@ -25,14 +25,20 @@ Item {
     property real   topRadius:    0
     property real   bottomRadius: 0
     property real   cardInset:    1
+    // the large row, as MenuRow has it
+    property bool ample: parent?.ample === true
+    readonly property int _pad: root.ample ? Metrics.amplePad : 14
+    readonly property int _padRight: root.ample ? Metrics.amplePad : 12
     readonly property bool _hasDesc: description.length > 0
     readonly property bool _hasLead: glyph.length > 0
-    readonly property int _controlH: Metrics.rowHeightFor(28)
-    readonly property int _optionH: Metrics.rowHeightFor(32)
+    readonly property int _controlH: root.ample ? Metrics.ampleControlH : Metrics.rowHeightFor(28)
+    readonly property int _optionH: Metrics.rowHeightFor(root.ample ? 40 : 32)
     // seven rows and half of the next: a cut row says there is more without any other chrome
     readonly property int _optionsCapH: Metrics.snap4Up(root._optionH * 7.5)
     // 44/56 are the shared single-line and two-line row heights; a select row that sits between toggles must not be the one that breaks the rhythm
-    readonly property int _headerH: 4 * Math.ceil(Math.max(
+    readonly property int _headerH: root.ample
+        ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_headerText.implicitHeight + 24))
+        : 4 * Math.ceil(Math.max(
         Metrics.rowHeightFor(root._hasDesc ? 56 : 44),
         _headerText.implicitHeight + 12,
         _glyph.implicitHeight + 12,
@@ -42,8 +48,8 @@ Item {
     // display names) on a wide row while most of the middle sat empty. The label keeps its own width up to half
     // the row, 96px at least: it is the only place that names the setting, while the open list spells every
     // value out whole, so with both long the value elides first ("Keyboard l…" beside a pill that said it again)
-    readonly property int _leadW: root._hasLead ? 14 + Metrics.glyphSlotWidth + 10 : 14
-    readonly property real _rowTextW: root.width - root._leadW - 10 - 12
+    readonly property int _leadW: root._hasLead ? root._pad + Metrics.glyphSlotWidth + 10 : root._pad
+    readonly property real _rowTextW: root.width - root._leadW - (root.ample ? Metrics.ampleGap : 10) - root._padRight
     readonly property real _labelKeepW: Math.max(96, Math.min(Math.ceil(_label.implicitWidth), root._rowTextW / 2))
     readonly property int _pillMaxW: Math.max(92, Metrics.snap4Down(root._rowTextW - root._labelKeepW))
 
@@ -268,7 +274,7 @@ Item {
 
     RowGlyph {
         id: _glyph
-        anchors.left:           parent.left; anchors.leftMargin: 14
+        anchors.left:           parent.left; anchors.leftMargin: root._pad
         anchors.verticalCenter: _header.verticalCenter
         width: root._hasLead ? Metrics.glyphSlotWidth : 0
         text:           root.glyph
@@ -278,45 +284,45 @@ Item {
         id: _header
         anchors.top:    parent.top; anchors.topMargin: root._headerY
         anchors.left:   _glyph.right; anchors.leftMargin: root._hasLead ? 10 : 0
-        anchors.right:  _chevronSlot.left; anchors.rightMargin: 10
+        anchors.right:  _chevronSlot.left; anchors.rightMargin: root.ample ? Metrics.ampleGap : 10
         height: root._headerH
         Column {
             id: _headerText
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
+            spacing: root.ample ? 3 : 2
 
             ShellText {
                 id: _label
                 width: parent.width
                 text: root.label
                 elide: Text.ElideRight
-                color: Theme.withAlpha(Theme.text, 0.85)
-                font.pixelSize: Settings.fontSize
+                color: root.ample ? Theme.text : Theme.withAlpha(Theme.text, 0.85)
+                font.pixelSize: root.ample ? Settings.fontAmple : Settings.fontSize
             }
             ShellText {
                 visible: root._hasDesc
                 width: parent.width
                 text: root.description
                 wrapMode: Text.WordWrap
-                maximumLineCount: 2
+                maximumLineCount: root.ample ? 3 : 2
                 elide: Text.ElideRight
                 color: Theme.menuTextDetail
-                font.pixelSize: Settings.fontCaption
-                lineHeight: 1.1
+                font.pixelSize: root.ample ? Settings.fontAmpleDetail : Settings.fontCaption
+                lineHeight: root.ample ? 1.15 : 1.1
             }
         }
     }
     Item {
         id: _chevronSlot
-        anchors.right:          parent.right; anchors.rightMargin: 12
+        anchors.right:          parent.right; anchors.rightMargin: root._padRight
         anchors.verticalCenter: _header.verticalCenter
         // a 56px row centres the pill 14px down, half a device pixel off at 1.25
         readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
         transform: PixelSnap { item: _chevronSlot; dpr: _chevronSlot._dpr }
         // 4px: a text-sized pill puts its left outline edge between device pixels at 1.25
-        width: Math.min(Metrics.snap4Up(Math.max(92, _valText.implicitWidth + 34)), root._pillMaxW)
+        width: Math.min(Metrics.snap4Up(Math.max(root.ample ? 144 : 92, _valText.implicitWidth + (root.ample ? 44 : 34))), root._pillMaxW)
         height: root._controlH
 
         Rectangle {
@@ -344,9 +350,9 @@ Item {
         ShellText {
             id: _valText
             anchors.left:           parent.left
-            anchors.leftMargin:     9
+            anchors.leftMargin:     root.ample ? 12 : 9
             anchors.right:          parent.right
-            anchors.rightMargin:    21
+            anchors.rightMargin:    root.ample ? 28 : 21
             anchors.verticalCenter: parent.verticalCenter
             text:           root._typed.length > 0 ? root._typed : root._activeLabel
             elide:          Text.ElideRight
@@ -354,13 +360,13 @@ Item {
                     ShellSettings.highContrast ? 0 : 0.10)
                 : Theme.withAlpha(Theme.text, _hov.hovered ? 0.90 : 0.78)
             font.family:    root._activeFont
-            font.pixelSize: Settings.fontLabel
+            font.pixelSize: root.ample ? Settings.fontAmpleControl : Settings.fontLabel
             font.weight:    root._open ? Font.DemiBold : Font.Medium
             ColorFade on color {}
         }
         ShellText {
             anchors.right:          parent.right
-            anchors.rightMargin:    7
+            anchors.rightMargin:    root.ample ? 10 : 7
             anchors.verticalCenter: parent.verticalCenter
             text:    "󰅀"
             rotation: root._open ? 180 : 0
@@ -439,6 +445,7 @@ Item {
                 ? String(modelData.fontFamily) : Settings.font
 
             width: _options.width
+            ampleOption: root.ample
             enabled: root.enabled && root._open
             label: String(modelData.label ?? "")
             status: String(modelData.note ?? "")

@@ -63,6 +63,11 @@ Singleton {
     readonly property int fontMicro:   Math.max(8, fontSize - 3)
     readonly property int fontTiny:    Math.max(8, fontSize - 4)
 
+    // an ample row's steps: its name, the sentence under it, and the words on a control
+    readonly property int fontAmple:        fontSize + 2
+    readonly property int fontAmpleDetail:  fontSize
+    readonly property int fontAmpleControl: fontSize + 1
+
     readonly property int hPad: 14
 
     function lockProviderArgv(name: string): var {

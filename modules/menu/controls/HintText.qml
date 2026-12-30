@@ -12,11 +12,13 @@ Item {
     readonly property bool suppressDividerAbove: true
     // under a row with no icon; the default follows the text of a row that has one
     property bool flush: false
-    readonly property int _leftPad: root.flush ? 14 : 14 + Metrics.glyphSlotWidth + 10
-    readonly property int _rightPad: 14
-    readonly property int _topPad: 4
-    readonly property int _bottomPad: 8
-    readonly property int _fontPx: Settings.fontCaption
+    property bool ample: parent?.ample === true
+    readonly property int _side: root.ample ? Metrics.amplePad : 14
+    readonly property int _leftPad: root.flush || root.ample ? root._side : 14 + Metrics.glyphSlotWidth + 10
+    readonly property int _rightPad: root._side
+    readonly property int _topPad: root.ample ? 0 : 4
+    readonly property int _bottomPad: root.ample ? 14 : 8
+    readonly property int _fontPx: root.ample ? Settings.fontAmpleDetail : Settings.fontCaption
 
     width: parent ? parent.width : 0
     // snapped to 4 so rows below stay on the divider grid

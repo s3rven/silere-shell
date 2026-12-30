@@ -10,6 +10,8 @@ MenuRow {
     id: root
 
     property string label: ""
+    // one sentence under the name of a large row
+    property string description: ""
     property string key: ""
     property var    model: []
     property var    currentValue: root.key.length > 0 ? ShellSettings[root.key] : undefined
@@ -30,18 +32,30 @@ MenuRow {
     }
 
     readonly property int _optionCount: Math.max(1, root.model.length)
-    readonly property int _controlH: Metrics.rowHeightFor(28)
+    readonly property int _controlH: root.ample ? Metrics.ampleControlH : Metrics.rowHeightFor(28)
+    readonly property int _pad: root.ample ? Metrics.amplePad : 14
+    readonly property int _padRight: root.ample ? Metrics.amplePad : 12
+    // a whole number of device pixels at 1.25, which 14 + 12 is not
+    readonly property int _sides: root.ample ? 2 * Metrics.amplePad : 28
+    readonly property bool _described: root.ample && root.description.length > 0
+    // the name and its sentence, which stand as one block beside the choices or above them
+    readonly property real _textH: _labelRow.height + (root._described ? 3 + _desc.implicitHeight : 0)
     // floor matches ToggleRow: every single-line settings row shares one height,
     // and the two-line rows (slider with a track, toggle with a description) share 56
-    readonly property int _inlineH: 4 * Math.ceil(Math.max(Metrics.rowHeightFor(44),
+    readonly property int _inlineH: root.ample
+        ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(Math.max(root._textH, _choiceGroup.height) + 24))
+        : 4 * Math.ceil(Math.max(Metrics.rowHeightFor(44),
         _labelRow.height + 12, _choiceGroup.height + 12) / 4)
-    readonly property int _stackedH: 4 * Math.ceil(Math.max(56,
+    readonly property int _stackedH: root.ample
+        ? Metrics.snap4Up(12 + root._textH + 10 + _choiceGroup.height + 14)
+        : 4 * Math.ceil(Math.max(56,
         6 + _labelRow.height + 4 + _choiceGroup.height + 6) / 4)
+    readonly property int _chipFont: root.ample ? Settings.fontAmpleControl : Settings.fontLabel
     // every option is as wide as the widest one
     FontMetrics {
         id: _chipFm
         font.family: Settings.font
-        font.pixelSize: Settings.fontLabel
+        font.pixelSize: root._chipFont
         font.weight: Font.DemiBold
     }
     readonly property real _widestOptionW: {
@@ -58,7 +72,8 @@ MenuRow {
         return w
     }
     // options and the leftover share step in 4px so every chip outline lands on whole device pixels at 1.25
-    readonly property int naturalChipWidth: Math.max(44, Metrics.snap4Up(root._widestOptionW + 22))
+    readonly property int naturalChipWidth: Math.max(root.ample ? 64 : 44,
+        Metrics.snap4Up(root._widestOptionW + (root.ample ? 28 : 22)))
     // rows of one card pass their widest natural width here, so their chip columns line up
     property int chipWidthFloor: 0
     readonly property int _chipW: Math.max(root.naturalChipWidth, Metrics.snap4Up(root.chipWidthFloor))
@@ -66,12 +81,13 @@ MenuRow {
     // holding it to the right cap leaves the gutter it would have used as dead space
     readonly property bool _headless: root.label.length === 0 && root.glyph.length === 0
     readonly property real _preferredControlW: root._headless
-        ? Math.max(1, root.width - 28)
+        ? Math.max(1, root.width - root._sides)
         : root._chipW * root._optionCount
     readonly property real _inlineLabelW:
-        Math.max(0, root.width - 12 - root._preferredControlW - 14 - 10)
+        Math.max(0, root.width - root._padRight - root._preferredControlW - root._pad - (root.ample ? Metrics.ampleGap : 10))
+    // a sentence can wrap, but not into a column too narrow to read
     readonly property bool _stacked: root.width > 0
-        && _labelRow.neededW > root._inlineLabelW
+        && Math.max(_labelRow.neededW, root._described ? Math.min(200, Math.ceil(_desc.implicitWidth)) : 0) > root._inlineLabelW
 
     readonly property int _activeIndex: root.model.findIndex(o => o.value === root.currentValue)
     // separate row and column coordinates keep the selection inside a wrapped group
@@ -109,11 +125,12 @@ MenuRow {
     Item {
         id: _labelRow
 
-        x: 14
-        y: root._stacked ? 6 : Math.round((root.height - height) / 2)
+        x: root._pad
+        y: root.ample ? (root._stacked ? 12 : Math.round((root.height - root._textH) / 2))
+            : root._stacked ? 6 : Math.round((root.height - height) / 2)
         width: root._stacked
-            ? Math.max(1, root.width - 28)
-            : Math.max(1, _choiceGroup.x - x - 10)
+            ? Math.max(1, root.width - root._sides)
+            : Math.max(1, _choiceGroup.x - x - (root.ample ? Metrics.ampleGap : 10))
         height: Math.max(_glyph.implicitHeight, _label.implicitHeight)
         readonly property real neededW: (root.glyph.length > 0 ? Metrics.glyphSlotWidth + 10 : 0)
             + Math.ceil(_label.implicitWidth)
@@ -137,20 +154,35 @@ MenuRow {
                 Math.max(18, parent.width - anchors.leftMargin - _glyph.width))
             text: root.label
             elide: Text.ElideRight
-            color: Theme.withAlpha(Theme.text, 0.88)
-            font.pixelSize: Settings.fontSize
+            color: root.ample ? Theme.text : Theme.withAlpha(Theme.text, 0.88)
+            font.pixelSize: root.ample ? Settings.fontAmple : Settings.fontSize
         }
+    }
+    ShellText {
+        id: _desc
+        visible: root._described
+        x: _labelRow.x
+        y: _labelRow.y + _labelRow.height + 3
+        width: _labelRow.width
+        text: root.description
+        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+        maximumLineCount: 3
+        elide: Text.ElideRight
+        color: Theme.menuTextDetail
+        font.pixelSize: Settings.fontAmpleDetail
+        lineHeight: 1.15
     }
 
     Item {
         id: _choiceGroup
 
-        x: root._stacked ? 14 : root.width - 12 - width
+        x: root._stacked ? root._pad : root.width - root._padRight - width
         y: root._stacked
-            ? root.height - 6 - height
+            ? root.height - (root.ample ? 14 : 6) - height
             : (root.height - height) / 2
         // under its label the choice has the line to itself, and takes it whole
-        width: root._stacked ? Math.max(1, root.width - 28) : Math.min(root._preferredControlW, Math.max(1, root.width - 28))
+        width: root._stacked ? Math.max(1, root.width - root._sides)
+            : Math.min(root._preferredControlW, Math.max(1, root.width - root._sides))
         readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
         transform: PixelSnap { item: _choiceGroup; dpr: _choiceGroup._dpr }
         height: rows * root._controlH
@@ -286,7 +318,7 @@ MenuRow {
                                 ? Theme.mix(Theme.text, root._ink, 0.24)
                                 : Theme.withAlpha(Theme.subtext,
                                     _hover.hovered ? 0.88 : 0.68)
-                            font.pixelSize: Settings.fontLabel
+                            font.pixelSize: root._chipFont
                             font.weight: Font.Medium
                             ColorFade on color {}
                         }
@@ -306,7 +338,7 @@ MenuRow {
                                     ShellSettings.highContrast ? 0 : 0.22)
                                 : _hover.hovered ? Theme.mix(Theme.menuTextDetail, Theme.text, 0.35)
                                 : Theme.menuTextDetail
-                            font.pixelSize: Settings.fontLabel
+                            font.pixelSize: root._chipFont
                             font.weight: _option.active
                                 ? Font.DemiBold : Font.Medium
                             ColorFade on color {}

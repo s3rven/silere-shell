@@ -7,7 +7,6 @@ import "../controls"
 CardColumns {
     id: root
 
-
     readonly property bool _usesPalette: !ShellSettings.neutralTheme || ShellSettings.neutralAccentAuto
     readonly property string _paletteStatus: ({ missing: "Missing", invalid: "Invalid", unreadable: "Unreadable" })[MatugenTheme.loadState] ?? ""
     readonly property string _paletteNote: {
@@ -47,9 +46,9 @@ CardColumns {
 
     SettingsCard {
         title: "Look"
-        column: 1
         SelectRow {
             label: "Current look"
+            description: "Sets the bar's shape, the background and the lines in one step"
             model: Looks.shipped.concat(Looks.saved)
                 .concat(Looks.previous && !Looks.holds(root._look, Looks.previous) ? [{ name: "Previous", note: "Your last unsaved look" }] : [])
                 .map(l => ({ value: l.name, label: l.name, note: l.note ?? "Yours" }))
@@ -70,7 +69,8 @@ CardColumns {
     SettingsCard {
         title: "Colors"
         ChoiceChipRow {
-            label: "Source"
+            label: "Color source"
+            description: "Neutral is plain dark; Wallpaper takes its colors from your picture with Matugen"
             searchKey: "neutralTheme"
             currentValue: ShellSettings.neutralTheme ? "neutral" : "wallpaper"
             model: [
@@ -91,11 +91,15 @@ CardColumns {
                 property real topRadius: 0
                 property real bottomRadius: 0
                 property real cardInset: 1
+                readonly property bool ample: parent?.ample === true
+                readonly property int _pad: ample ? Metrics.amplePad : 14
                 // derived, not a constant: the swatch row and title grow with uiScale and a fixed box clips them.
                 // same formula as SwatchPickerRow._headerH so this header shares the neighbouring rows' rhythm
-                readonly property int _titleH: 4 * Math.ceil(Math.max(40, _accentTitle.implicitHeight + 12) / 4)
+                readonly property int _titleH: ample
+                    ? Metrics.snap4Up(12 + _accentTitle.implicitHeight + 3 + _accentDesc.implicitHeight + 8)
+                    : 4 * Math.ceil(Math.max(40, _accentTitle.implicitHeight + 12) / 4)
                 readonly property int _swatchH: Metrics.rowHeightFor(32)
-                height: _titleH + _swatchH + _customStrips.height + 8
+                height: _titleH + _swatchH + _customStrips.height + (ample ? 16 : 8)
 
                 // the palette's working point: presets hold L* 70.8 and use C* 20-36
                 readonly property real _accentL: 70.8
@@ -150,7 +154,7 @@ CardColumns {
                     })))
                     .concat([{
                         auto: false, custom: true, color: "",
-                        name: "Mix", spectrum: true
+                        name: "Custom", spectrum: true
                     }])
                 readonly property int _customIndex: _options.length - 1
                 readonly property int _presetIndex: {
@@ -186,17 +190,28 @@ CardColumns {
 
                 ShellText {
                     id: _accentTitle
-                    anchors.left:           parent.left; anchors.leftMargin: 14
-                    y: Math.round((_accentPicker._titleH - height) / 2)
+                    anchors.left:           parent.left; anchors.leftMargin: _accentPicker._pad
+                    y: _accentPicker.ample ? 12 : Math.round((_accentPicker._titleH - height) / 2)
                     anchors.right:          _accentReadout.left; anchors.rightMargin: 10
                     text:           "Accent"
-                    color:          Theme.withAlpha(Theme.text, 0.85)
-                    font.pixelSize: Settings.fontSize
+                    color:          _accentPicker.ample ? Theme.text : Theme.withAlpha(Theme.text, 0.85)
+                    font.pixelSize: _accentPicker.ample ? Settings.fontAmple : Settings.fontSize
                     elide:          Text.ElideRight
                 }
                 ShellText {
+                    id: _accentDesc
+                    visible: _accentPicker.ample
+                    anchors.left: _accentTitle.left
+                    anchors.right: parent.right; anchors.rightMargin: _accentPicker._pad
+                    anchors.top: _accentTitle.bottom; anchors.topMargin: 3
+                    text: "Marks what is on or chosen; Auto takes it from your wallpaper"
+                    elide: Text.ElideRight
+                    color: Theme.menuTextDetail
+                    font.pixelSize: Settings.fontAmpleDetail
+                }
+                ShellText {
                     id: _accentReadout
-                    anchors.right:          parent.right; anchors.rightMargin: 12
+                    anchors.right:          parent.right; anchors.rightMargin: _accentPicker.ample ? Metrics.amplePad : 12
                     anchors.verticalCenter: _accentTitle.verticalCenter
                     width:                  Math.min(84, implicitWidth)
                     horizontalAlignment:    Text.AlignRight
@@ -205,7 +220,7 @@ CardColumns {
                         ? Theme.menuTextDetail
                         : Theme.inkFor(Theme.mix(Theme.subtext, _accentPicker._shownColor, 0.62))
                     ColorFade on color { rawSource: true }
-                    font.pixelSize: Settings.fontCaption
+                    font.pixelSize: _accentPicker.ample ? Settings.fontAmpleDetail : Settings.fontCaption
                     elide:          Text.ElideRight
                 }
 
@@ -213,8 +228,8 @@ CardColumns {
                     id: _swatchViewport
                     anchors.top:        parent.top
                     anchors.topMargin:  _accentPicker._titleH
-                    anchors.left:       parent.left;  anchors.leftMargin:  12
-                    anchors.right:      parent.right; anchors.rightMargin: 12
+                    anchors.left:       parent.left;  anchors.leftMargin:  _accentPicker._pad - 4
+                    anchors.right:      parent.right; anchors.rightMargin: _accentPicker._pad - 4
                     height: _accentPicker._swatchH
                     contentWidth: _swatchRow.width
                     contentHeight: height
@@ -312,13 +327,13 @@ CardColumns {
 
                             ShellText {
                                 id: _mixCaption
-                                x: 14
+                                x: _accentPicker._pad
                                 y: 2
-                                width: parent.width - 26
+                                width: parent.width - _accentPicker._pad * 2
                                 text: "Hue " + Math.round(_accentPicker._curHue * 360) % 360 + "°"
                                 color: _mixField.dragging ? Theme.accentInk : Theme.withAlpha(Theme.text, 0.58)
                                 ColorFade on color {}
-                                font.pixelSize: Settings.fontLabel
+                                font.pixelSize: _accentPicker.ample ? Settings.fontAmpleControl : Settings.fontLabel
                                 font.weight: Font.DemiBold
                             }
                             ShellText {
@@ -326,14 +341,14 @@ CardColumns {
                                 anchors.verticalCenter: _mixCaption.verticalCenter
                                 text: "Intensity " + Math.round(_accentPicker._curSat * 100) + "%"
                                 color: _mixCaption.color
-                                font.pixelSize: Settings.fontLabel
+                                font.pixelSize: _mixCaption.font.pixelSize
                                 font.weight: Font.DemiBold
                             }
                             AccentField {
                                 id: _mixField
-                                x: 14
+                                x: _accentPicker._pad
                                 y: _mixCaption.y + _mixCaption.height + 6
-                                width: parent.width - 26
+                                width: parent.width - _accentPicker._pad * 2
                                 hue: _accentPicker._curHue
                                 intensity: _accentPicker._curSat
                                 lightness: _accentPicker._accentL
@@ -353,7 +368,8 @@ CardColumns {
             symmetric: true
 
             SwatchPickerRow {
-                label: "Accent role"
+                label: "Accent from wallpaper"
+                description: "Which of the wallpaper's three main colors to use"
                 searchKey: "matugenAccentRole"
                 options: [
                     { value: "primary",   name: "Primary"   },
@@ -385,17 +401,6 @@ CardColumns {
             text: root._paletteNote
         }
 
-        CollapsibleSection {
-            expanded: root._usesPalette
-            symmetric: true
-
-            ToggleRow {
-                label: "Balance accent"
-                key: "matugenAccentBalance"
-                description: "Keeps its hue at the presets' brightness"
-            }
-        }
-
         // outside both groups on purpose: a Source switch recolours this row, never collapses it. A light palette
         // keeps its own base, so there is nothing here to choose
         CollapsibleSection {
@@ -405,7 +410,8 @@ CardColumns {
             SwatchPickerRow {
                 readonly property bool _neutral: ShellSettings.neutralTheme
                 searchKey: _neutral ? "baseTone" : "matugenDepth"
-                label: "Base"
+                label: "Background"
+                description: "How dark the bar and the menus are"
                 options: _neutral
                     ? [{ value: "black",  name: "Black" },
                        { value: "charcoal", name: "Charcoal" },
@@ -433,17 +439,29 @@ CardColumns {
         }
 
         ToggleRow {
-            label: "Accent widget icons"
+            label: "Colored bar icons"
             key: "barAccentPills"
-            description: "Bar icons take the accent, not warnings"
+            description: "Icons on the bar use the accent color; warnings keep their own"
+        }
+        CollapsibleSection {
+            expanded: root._usesPalette
+            MoreRows {
+                title: "More color options"
+                description: "How bright the wallpaper's accent is"
+                ToggleRow {
+                    label: "Adjust accent brightness"
+                    key: "matugenAccentBalance"
+                    description: "Makes the wallpaper's accent as bright as the built-in ones"
+                }
+            }
         }
     }
 
     SettingsCard {
-        title: "Surfaces"
-        column: 1
+        title: "Transparency"
         SliderRow {
             label: "Bar opacity"
+            description: "Lower lets the wallpaper show through; blur needs less than 100%"
             key: "barOpacity"
             step: 0.02
             displayValue: Math.round(Theme.panelOpacity * 100) + "%"
@@ -457,37 +475,42 @@ CardColumns {
             expanded: Theme.panelOpacity < 1
             ToggleRow {
                 label: "Background blur"
+                description: "Blurs what you see through the bar, and through popups if they match it"
                 key: "surfaceBlur"
                 available: Compositor.blurBlocker.length === 0
                 dependsNote: Compositor.blurBlocker
             }
             ToggleRow {
                 label: "Popups match bar opacity"
-                // the note alone: appended to the list it wraps the row to two lines
-                description: !Theme.frosted ? ""
-                    : ShellSettings.popupMatchBarOpacity && Theme.panelOpacity < Theme.glassFloor
-                        ? "Held at " + Math.round(Theme.glassFloor * 100) + "% so text stays readable"
-                        : ""
+                description: Theme.frosted && ShellSettings.popupMatchBarOpacity && Theme.panelOpacity < Theme.glassFloor
+                    ? "Held at " + Math.round(Theme.glassFloor * 100) + "% so text stays readable"
+                    : "Menus and notifications let the background through as the bar does"
                 key: "popupMatchBarOpacity"
                 available: Theme.frosted
                 dependsNote: "Needs background blur"
             }
         }
+    }
+
+    SettingsCard {
+        title: "Lines and shadows"
         SliderRow {
             label: "Outline strength"
+            description: "How clear the thin lines around menus, cards and buttons are"
             key: "outlineStrength"
             displayValue: Math.round(ShellSettings.outlineStrength * 100) + "%"
         }
 
         // shell-wide, not a bar setting: every floating card casts one whether the bar is docked or not, and only the bar's own shadow needs the floating gate
         ToggleRow {
-            label: "Shell shadows"
+            label: "Shadows"
+            description: "A soft shadow behind popups, notifications and a floating bar"
             key: "barShadow"
         }
         CollapsibleSection {
             expanded: ShellSettings.barShadow
             SliderRow {
-                label: "Depth"
+                label: "Shadow strength"
                 key: "barShadowStrength"
                 step: 0.1
                 displayValue: Math.round(ShellSettings.barShadowStrength * 100) + "%"

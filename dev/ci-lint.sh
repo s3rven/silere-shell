@@ -93,12 +93,12 @@ else
 fi
 
 section "settings rail label width"
-# The nav rail is clamped to 160px at the base type and the UI font is monospace, so a
-# label is either inside the budget or it elides. test-layout-fit covers the detail pane,
-# not the rail, so "Order & visibility" sat truncated as "Order & visib…" without failing
-# anything. 13 is the longest label observed to fit ("Notifications"), measured at 100%
-# with the modified dot showing: 85.7px of text against a 97px budget. Above 100% the cap
-# grows with the type (MenuWindow's _typeGain), which is what keeps 13 inside the budget.
+# Settings' page list is 232px wide at the base type and the UI font is monospace, so a
+# label is either inside the budget or it elides. test-layout-fit covers the page,
+# not the list, so "Order & visibility" once sat truncated as "Order & visib…" without failing
+# anything. 13 is the longest label in use ("Notifications"): 109px of text at 14px against
+# the 158px a row leaves beside its icon. The list grows with the type above 100%, and gives way
+# to the page on a screen too narrow for both, which is where a longer label would be cut.
 rail_over="$(grep -oE 'label: "[^"]{14,}"' services/SettingsTree.js || true)"
 if [ -n "$rail_over" ]; then
   fail "these settings nav labels are too long for the rail and will elide:"
@@ -108,16 +108,15 @@ else
 fi
 
 section "settings row description width"
-# A row description gets 286px next to its control, not the 358px a HintText spans, and
-# the UI font is monospace: past 41 characters it wraps in a two-column page and silently doubles the row's
-# height. No probe catches that, and both offenders found this way were shipped defaults.
-# 41 is the budget at 100%; raising uiScale shrinks it and some descriptions do
+# A row description is one sentence under the row's name, in a monospace font. Beside a switch a Settings page gives
+# it about 85 characters a line, beside a slider or a row of choices about 48, and it may wrap once: past 80 it runs
+# to a third line beside a slider and reads as a paragraph. No probe catches that.
+# 80 is the budget at 100%; raising uiScale shrinks it and some descriptions do
 # reflow there. That is the accepted cost of larger type, not a second budget to enforce.
 # Every branch of the binding counts, so this scans literals, not just `description: "…"`.
 # A binding continues onto the next line only when that line opens with an operator;
 # anything else ends it, or the scan swallows the `key:` below and reports it as a
-# description. A SelectRow's dropdown takes more of the row than a switch does: 40
-# characters wrapped beside "Automatic", 31 fit beside "Follow focus".
+# description.
 desc_over="$(find modules -name '*.qml' -exec awk '
   function flush(   lit) {
     while (match(buf, /"[^"]*"/)) {
@@ -127,18 +126,17 @@ desc_over="$(find modules -name '*.qml' -exec awk '
     }
     buf = ""
   }
-  FNR == 1 { if (collecting) flush(); collecting = 0; select = 0 }
+  FNR == 1 { if (collecting) flush(); collecting = 0 }
   collecting && $0 ~ /^[[:space:]]*[+?:]/ { buf = buf $0; next }
   collecting { flush(); collecting = 0 }
-  /(^|[^A-Za-z])[A-Z][A-Za-z]*Row[[:space:]]*\{/ { select = ($0 ~ /SelectRow[[:space:]]*\{/) }
-  /description:/ { collecting = 1; buf = $0; line = FNR; file = FILENAME; budget = select ? 31 : 41 }
+  /description:/ { collecting = 1; buf = $0; line = FNR; file = FILENAME; budget = 80 }
   END { if (collecting) flush() }
 ' {} + || true)"
 if [ -n "$desc_over" ]; then
-  fail "these row descriptions exceed their budget (41, or 31 beside a dropdown) and will wrap:"
+  fail "these row descriptions exceed their budget of 80 characters and will run to a third line:"
   printf '%s\n' "$desc_over"
 else
-  ok "row descriptions" "every settings row description fits on one line"
+  ok "row descriptions" "every settings row description fits in two lines"
 fi
 
 section "invisible characters in source"
@@ -1510,8 +1508,8 @@ stray_settings="$(find modules/menu -maxdepth 1 -type f \
 back_imports="$(grep -RInE --include='*.qml' \
   '^import[[:space:]]+"\.\."[[:space:]]*$|^import[[:space:]]+"\.\./settings"' \
   modules/menu/controls modules/menu/settings || true)"
-if [ "$menu_root_public" != "MenuWindow" ]; then
-  fail "modules/menu must expose only MenuWindow; found: $menu_root_public"
+if [ "$menu_root_public" != "MenuWindow"$'\n'"SettingsWindow" ]; then
+  fail "modules/menu must expose only MenuWindow and SettingsWindow; found: $menu_root_public"
 elif [ "$settings_public" != "SettingsPage" ]; then
   fail "modules/menu/settings must expose only SettingsPage; found: $settings_public"
 elif [ -n "$stray_settings" ]; then

@@ -5,6 +5,7 @@ Item {
     id: root
 
     property bool expanded: true
+    property bool ample: parent?.ample === true
     // where CardColumns places it
     property int column: 0
     // set on both halves of a mode swap so the card height stays monotonic
@@ -47,6 +48,7 @@ Item {
 
     Column {
         id: _content
+        readonly property bool ample: root.ample
         width: parent.width
 
         y: 0
@@ -65,5 +67,9 @@ Item {
         }
     }
 
-    RowDividers { column: _content }
+    RowDividers {
+        column: _content
+        indent: root.ample ? Metrics.amplePad : 14
+        trailing: indent
+    }
 }

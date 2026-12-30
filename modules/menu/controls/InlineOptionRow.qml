@@ -10,6 +10,8 @@ Item {
     property string label: ""
     property string accessiblePrefix: ""
     property string status: ""
+    // one sentence under the name of a large row
+    property string description: ""
     property color accentColor: Theme.accent
     // the tint as a word or a glyph: fills and rings keep accentColor
     readonly property color _ink: Theme.inkFor(root.accentColor)
@@ -32,7 +34,14 @@ Item {
 
     signal triggered()
 
-    readonly property int rowHeight: Metrics.rowHeightFor(32)
+    // a large row of its own stands as tall as its neighbours; a dropdown's options (ampleOption) are a step smaller
+    property bool ample: parent?.ample === true
+    property bool ampleOption: false
+    readonly property bool _wide: root.ample || root.ampleOption
+    readonly property int _pad: root._wide ? Metrics.amplePad : 14
+    readonly property bool _described: root.ample && root.description.length > 0
+    readonly property int rowHeight: root.ample ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_words.implicitHeight + 24))
+        : Metrics.rowHeightFor(root.ampleOption ? 40 : 32)
     // a pooled row rebinds holding the previous row's values: gate every animation below
     property bool motionReady: true
     // the gate must already be shut when the row rebinds, which happens before onReused;
@@ -131,7 +140,7 @@ Item {
 
     RowGlyph {
         id: _glyph
-        x: root.flush ? parent.width - 12 - width : 14
+        x: root.flush ? parent.width - (root._wide ? Metrics.amplePad : 12) - width : root._pad
         anchors.verticalCenter: parent.verticalCenter
         visible: root.preview === null
         text: root.glyph
@@ -153,20 +162,37 @@ Item {
         readonly property var optionValue: root.previewValue
     }
 
-    ShellText {
+    Column {
+        id: _words
         anchors.left: parent.left
-        anchors.leftMargin: root.flush ? 14 : 14 + Metrics.glyphSlotWidth + 10
+        anchors.leftMargin: root.flush ? root._pad : root._pad + Metrics.glyphSlotWidth + 10
         anchors.right: _status.left
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
-        text: root.label
-        elide: Text.ElideRight
-        color: root.selected || root.highlighted ? Theme.text
-            : Theme.withAlpha(Theme.text, root._hot ? 0.92 : 0.76)
-        font.family: root.labelFontFamily
-        font.pixelSize: Settings.fontSize
-        font.weight: root.selected ? Font.DemiBold : Font.Normal
-        ColorFade on color { gate: root.motionReady }
+        spacing: 3
+
+        ShellText {
+            width: parent.width
+            text: root.label
+            elide: Text.ElideRight
+            color: root.selected || root.highlighted || root.ample ? Theme.text
+                : Theme.withAlpha(Theme.text, root._hot ? 0.92 : 0.76)
+            font.family: root.labelFontFamily
+            font.pixelSize: root.ample ? Settings.fontAmple : root.ampleOption ? Settings.fontAmpleControl : Settings.fontSize
+            font.weight: root.selected ? Font.DemiBold : Font.Normal
+            ColorFade on color { gate: root.motionReady }
+        }
+        ShellText {
+            visible: root._described
+            width: parent.width
+            text: root.description
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            maximumLineCount: 3
+            elide: Text.ElideRight
+            color: Theme.menuTextDetail
+            font.pixelSize: Settings.fontAmpleDetail
+            lineHeight: 1.15
+        }
     }
 
     ShellText {
@@ -182,7 +208,7 @@ Item {
         color: root._attentive ? root._attention
             : root.selected ? Theme.mix(root._ink, Theme.text, 0.14)
             : root._hot ? Theme.mix(Theme.menuTextDetail, Theme.text, 0.35) : Theme.menuTextDetail
-        font.pixelSize: Settings.fontCaption
+        font.pixelSize: root._wide ? Settings.fontAmpleDetail : Settings.fontCaption
         font.weight: root._attentive || root.selected ? Font.Medium : Font.Normal
         ColorFade on color { gate: root.motionReady }
     }
@@ -190,7 +216,7 @@ Item {
     ShellText {
         id: _check
         anchors.right: root.flush ? _glyph.left : parent.right
-        anchors.rightMargin: root.flush ? 8 : 12
+        anchors.rightMargin: root.flush ? 8 : root._wide ? Metrics.amplePad : 12
         anchors.verticalCenter: parent.verticalCenter
         width: root.selected ? Metrics.glyphSlotWidth : 0
         horizontalAlignment: Text.AlignHCenter

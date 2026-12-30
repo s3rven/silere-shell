@@ -2,6 +2,7 @@
 BluetoothList      1.0 BluetoothList.qml
 CaptureStrip       1.0 CaptureStrip.qml
 CollapsibleSection 1.0 CollapsibleSection.qml
+MoreRows           1.0 MoreRows.qml
 EntryList          1.0 EntryList.qml
 InlinePicker       1.0 InlinePicker.qml
 PageShell          1.0 PageShell.qml

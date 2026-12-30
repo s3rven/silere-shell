@@ -28,7 +28,14 @@ AnchoredPopupState {
     readonly property bool homeActive: open && activeTab === homeTab
     // the volume and brightness sliders on Home are in view (the menu window keeps it); scrolled past them, a level key's answer is the OSD
     property bool homeLevelsShown: true
+    // Settings is a surface of its own in the middle of the screen, and the panel on the bar shows the other tabs. One
+    // state holds both, so a keybind, the rail and a link on a page all ask for it the same way
     readonly property bool settingsActive: open && activeTab === settingsTab
+    readonly property bool menuOpen: open && activeTab !== settingsTab
+    // the tab the panel shows: it keeps the one it had while Settings is up, and closes on that page
+    readonly property int menuTab: _menuTab
+    property int _menuTab: homeTab
+    anchored: activeTab !== settingsTab
     readonly property bool recentActive: open && activeTab === recentTab
     readonly property bool mediaActive: open && activeTab === mediaTab
 
@@ -50,6 +57,7 @@ AnchoredPopupState {
     property QtObject warmSource: null
     property var warmScreen: null
     property var surfaceScreen: null
+    property var settingsScreen: null
     readonly property bool warmRequested: warmSource !== null
 
     function requestWarm(source, screen): void {
@@ -74,6 +82,8 @@ AnchoredPopupState {
     }
 
     property string settingsSection: "theme"
+    // how far down each page was left: a page comes back where it was, after another page and after a close
+    readonly property var settingsPlaces: ({})
 
     // SelectRow dropdowns are inline, so two open at once stack their option
     // lists and retarget the panel height twice. Keep one owner for the whole
@@ -114,15 +124,15 @@ AnchoredPopupState {
         theme: "looks preset presets saved previous glass docked sharp accent wallpaper palette colors transparency transparent frosted matugen dark light mode black base border outline",
         interface: "font typeface text size bigger larger smaller zoom icons scale accessibility animations contrast",
         keybinds: "keyboard shortcuts keybindings hotkeys bindings binds cheatsheet hyprland power menu lock key screenshot recording color picker ocr copy text",
-        devices: "display monitor screen multi second external primary brightness ddc ddcutil external backlight dim keyboard light bluetooth controller adapter lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay polkit pkexec password prompt authentication agent default apps applications browser email file manager open with images video music pdf text archives mime",
+        devices: "display monitor screen multi second external primary brightness ddc ddcutil external backlight dim keyboard light bluetooth controller adapter lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay polkit pkexec password prompt authentication agent default apps applications browser email file manager open with images video music pdf text archives mime file associations",
         surface: "panel taskbar position top bottom layout size shape corners rounded floating margin tooltip underline glow screenshot pulse activity spacing gaps padding dividers compact",
-        widgets: "widgets show hide arrange reorder move drag add remove position place left center right tray all apps layout caps lock language window title battery wifi wi-fi internet ethernet network vpn bluetooth microphone status ram processes indicators collapse double clicks",
-        workspaces: "workspaces virtual desktops markers numbers apps icons",
+        widgets: "widgets show hide arrange reorder move drag add remove position place left center right tray all apps layout caps lock language window title battery wifi wi-fi internet ethernet network vpn bluetooth microphone status ram processes indicators collapse double clicks modules custom module script exec",
+        workspaces: "workspaces virtual desktops markers numbers apps icons task view mission control spaces labels pager",
         clock: "clock time date calendar week sunday monday seconds temperature forecast events khal agenda appointments",
         media: "music now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
-        popups: "notifications popup quiet hours do not disturb dnd critical gaming privacy notification history retention saved muted mute unmute apps priority allow always breakthrough through clear limit",
+        popups: "notifications popup quiet hours do not disturb dnd critical gaming privacy notification history retention saved muted mute unmute apps priority allow always breakthrough through clear limit notification center centre alerts sender",
         warnings: "on screen display volume sound audio speaker brightness feedback popup integrated floating battery cpu temperature hot overheating critical alerts threshold disk storage space full",
-        updates: "about updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems"
+        updates: "about updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems software update pacman paru yay dnf apt packages factory reset troubleshoot logs debug bug report"
     })
 
     // the words a row shows besides its title (its chips) or answers to, so the row itself is found and flashed.
@@ -132,43 +142,60 @@ AnchoredPopupState {
         mediaVisualizerPreset: "eco balanced smooth",
         clock12h: "clock time 12 hour 24 hour twelve twenty four 12h 24h am pm",
         reduceMotion: "disable animations",
-        surfaceBlur: "turn off blur",
-        barPosition: "bar top bottom left right side sidebar vertical",
-        barBorderVisible: "underline border frame edge line",
-        barHeight: "height compact tall",
+        surfaceBlur: "turn off blur acrylic vibrancy frosted",
+        barPosition: "bar top bottom left right side sidebar vertical edge",
+        barBorderVisible: "outline underline border frame edge",
+        barHeight: "height compact tall slim thick",
         barWidth: "width",
-        barSpacing: "tight wide",
+        barSpacing: "tight wide gaps",
         wsActiveMarker: "gem dot line",
         wsPreview: "thumbnail peek",
-        dotStyle: "bullet ring slash",
-        barSeparatorMode: "groups every",
+        dotStyle: "bullet ring slash separators",
+        barSeparatorMode: "groups every divider placement",
         dndSchedule: "quiet hours",
         notifMaxVisible: "stack",
         notifDefaultTimeout: "notification popup timeout",
         calendarWeekStart: "first day",
         weatherEnabled: "forecast rain snow sunny",
         weatherPlace: "location city town weather",
-        networkTrafficStats: "upload download traffic",
+        networkTrafficStats: "upload download traffic bandwidth",
         systemShowMemory: "ram",
-        barRadius: "rounded corners radius",
+        barRadius: "rounded corners radius border highlight osd",
         updatesWidget: "flatpak",
         nightLightProvider: "nightlight warm sunset sunrise redshift night mode blue light filter",
         // off shows the battery percentage and other readings all the time
-        valuesOnHover: "battery percentage",
+        valuesOnHover: "reveal battery percentage percent",
         batteryAutoHide: "charging plugged",
         osdChargedNotify: "charging",
         uiScale: "interface display scaling font size bigger text",
-        trayWidget: "systray",
+        trayWidget: "systray notification area menu bar icons background apps",
         barIconSize: "tray",
-        barGap: "margin",
-        barOpacity: "transparency transparent translucent",
+        barGap: "margin margins",
+        barOpacity: "transparency transparent translucent see through",
         barShowNetwork: "wifi wi fi internet ethernet",
         neutralAccentAuto: "color",
-        matugenAccentRole: "color",
-        underlineGlow: "reactive",
-        underlineFullWidth: "full width",
-        systemRings: "rings circles gauges",
-        weatherUnit: "celsius fahrenheit"
+        matugenAccentRole: "accent role color",
+        underlineGlow: "reactive line mode",
+        underlineFullWidth: "full width length",
+        systemRings: "style rings circles gauges",
+        weatherUnit: "celsius fahrenheit",
+        neutralTheme: "source palette color scheme",
+        matugenAccentBalance: "balance accent",
+        baseTone: "base black oled amoled gray grey dark",
+        matugenDepth: "base black oled amoled gray grey dark",
+        barAccentPills: "accent widget icons tint",
+        barShadow: "shell shadows drop shadow",
+        barShadowStrength: "depth",
+        barAutoHide: "autohide hide taskbar panel intellihide dodge",
+        hoverLevelBar: "level bars",
+        barCompact: "density padding small",
+        barAutoCompact: "auto tighten",
+        barCenterInGap: "center between widgets align alignment",
+        underlineIdleGlow: "ambient glow",
+        showWindowTitle: "active window",
+        trayHidden: "overflow hidden icons",
+        barShowKeyboard: "input source language xkb keymap",
+        barShowSystem: "load usage resources"
     })
 
     function _searchWords(text: string): string {
@@ -312,7 +339,8 @@ AnchoredPopupState {
         const within = text => terms.every(term => text.indexOf(term) >= 0)
         // a row folded away behind a switch gives way to one that shows, on its page and between pages: Reactive's
         // "Temperature" came before the CPU's own reading and the heat warning
-        const shown = row => row.keys.filter(k => !ShellSettings.keyFolded(row.section, k.key))
+        const here = row => row.keys.filter(k => !root._keyAbsent(k.key))
+        const shown = row => here(row).filter(k => !ShellSettings.keyFolded(row.section, k.key))
         // a page, its group, a row titled exactly this ("App icon" is not "App icons"), the page's own summary, any row title
         const rank = row => within(row.labelWords) ? 0
             : within(row.groupWords) ? 1
@@ -326,11 +354,16 @@ AnchoredPopupState {
                 const titled = shown(row).filter(k => k.label.length > 0 && within(k.labelWords))
                 // a page asked for by its own name leads as the page, with the settings that share the word after it
                 const hit = within(row.labelWords) && !titled.some(k => k.labelWords === phrase) ? null
-                    : root._matchedKey(shown(row), phrase, terms) ?? root._matchedKey(row.keys, phrase, terms)
+                    : root._matchedKey(shown(row), phrase, terms) ?? root._matchedKey(here(row), phrase, terms)
                 return Object.assign({}, row, { key: hit ? hit.key : "", keyLabel: hit ? hit.label : "",
                     more: titled.filter(k => k !== hit).map(k => ({ key: k.key, keyLabel: k.label })) })
             })
             .sort((a, b) => rank(a) - rank(b) || a.order - b.order)
+    }
+
+    // a row this machine does not show, which a result must not lead to: one display has no display to choose
+    function _keyAbsent(key: string): bool {
+        return key === "overlayMonitor" && Quickshell.screens.length < 2 && ShellSettings.overlayMonitor.length === 0
     }
 
     function _matchedKey(keys, phrase: string, terms): var {
@@ -369,9 +402,10 @@ AnchoredPopupState {
         return 2
     }
 
-    // the next tab in the rail's order, around the ends; Now Playing is only there while a player is open
+    // the next tab in the rail's order, around the ends; Now Playing is only there while a player is open. Settings is
+    // not among them: it opens a surface of its own, with no way on from there
     function adjacentTab(index: int, mediaShown: bool, step: int): int {
-        const order = mediaShown ? [homeTab, recentTab, settingsTab, mediaTab] : [homeTab, recentTab, settingsTab]
+        const order = mediaShown ? [homeTab, recentTab, mediaTab] : [homeTab, recentTab]
         const at = Math.max(0, order.indexOf(index))
         return order[(at + step + order.length) % order.length]
     }
@@ -381,8 +415,13 @@ AnchoredPopupState {
         if (tab !== settingsTab) root.closeSettingsSelect()
         if (root._activeTab !== tab) {
             root.tabChanging(tab)
+            // the panel and Settings change places: one drops its surface from under the pointer as the other opens
+            if (root.open && (tab === settingsTab) !== (root._activeTab === settingsTab)) OverlayCoordinator.handOver()
+            // coming from Settings the panel is closed, and opens on its tab rather than switching to it
+            if (root._activeTab === settingsTab) root._menuTab = tab
             root._previousTab = root._activeTab
             root._activeTab = tab
+            if (tab !== settingsTab) root._menuTab = tab
         }
         return tab
     }

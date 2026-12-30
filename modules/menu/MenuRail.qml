@@ -242,7 +242,7 @@ Item {
             labelPillEnabled: rail.labelsShown
             active: rail.menu.activeTab === MenuState.settingsTab
             onTapped: rail.menu.switchTab(MenuState.settingsTab)
-            onEntered: rail.enterTab(MenuState.settingsTab)
+            onEntered: rail.menu.switchTab(MenuState.settingsTab)
             onHoveredChanged: {
                 if (hovered) _settingsWarmDelay.restart()
                 else _settingsWarmDelay.stop()

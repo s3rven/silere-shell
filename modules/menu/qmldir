@@ -1,5 +1,6 @@
 # public shell surface
 MenuWindow 1.0 MenuWindow.qml
+SettingsWindow 1.0 SettingsWindow.qml
 
 # menu-only implementation types
 internal AddressRow AddressRow.qml

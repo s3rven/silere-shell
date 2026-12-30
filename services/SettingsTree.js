@@ -5,35 +5,35 @@
 var tree = [
     { label: "Appearance", children: [
         { glyph: "󰉦", label: "Theme",       section: "theme",
-          description: "Looks, colors, opacity, and shadows" },
+          description: "Colors, transparency, lines and shadows" },
         { glyph: "󰛖", label: "Interface", section: "interface",
-          description: "Text, scale, and accessibility" }
+          description: "Text, sizes and easier reading" }
     ]},
     { label: "Widgets", children: [
         { glyph: "󰍹", label: "Bar",       section: "surface",
-          description: "Position, shape, spacing, and line" },
+          description: "Where the bar sits, its size, spacing and line" },
         { glyph: "󰀻", label: "Widgets", section: "widgets",
-          description: "Choose, reorder and set up bar widgets" },
+          description: "What the bar shows, and in which order" },
         { glyph: "󰕰", label: "Workspaces", section: "workspaces",
-          description: "Markers, labels, and app icons" },
+          description: "How the bar shows your workspaces" },
         { glyph: "󰅐", label: "Clock",      section: "clock",
-          description: "Date, time, calendar, and weather" },
+          description: "The clock, the calendar and the weather" },
         { glyph: "󰝚", label: "Media",      section: "media",
-          description: "Track details and visualizer" }
+          description: "What the bar shows while something plays" }
     ]},
     { label: "Feedback", children: [
         { glyph: "󰂚", label: "Notifications", section: "popups",
-          description: "Popups, quiet hours, and history" },
+          description: "Popups, quiet times, history and rules for single apps" },
         { glyph: "󱀅", label: "OSD & alerts",    section: "warnings",
-          description: "Volume, brightness, battery, and heat" }
+          description: "The volume and brightness display, and battery and heat warnings" }
     ]},
     { label: "System", children: [
         { glyph: "󰦉", label: "Devices", section: "devices",
-          description: "Displays, lock, Night Light, and default apps" },
+          description: "Displays, screen lock, Night Light and default apps" },
         { glyph: "󰌌", label: "Keybinds", section: "keybinds",
-          description: "Shortcuts and what each does" },
+          description: "Your keyboard shortcuts, and new ones for Silere" },
         { glyph: "󰋼", label: "Overview", section: "updates",
-          description: "Updates, diagnostics, and recovery" }
+          description: "Updates, checks and reset" }
     ]}
 ]
 

@@ -13,6 +13,8 @@ Column {
     property string savedName: ""
     readonly property bool isRadiusGroup: true
     readonly property Item radiusColumn: root
+    readonly property bool ample: parent?.ample === true
+    readonly property int _pad: root.ample ? Metrics.amplePad : 14
     property bool _naming: false
     property string _draft: ""
 
@@ -40,6 +42,7 @@ Column {
         flush: true
         glyph: "󰐕"
         label: "Save this look"
+        description: "Keeps the colors and shape you have now under a name"
         status: Looks.full ? "Full, remove one first" : root._naming ? "Name it" : ""
         interactive: !Looks.full
         highlighted: root._naming
@@ -63,7 +66,7 @@ Column {
 
     Item {
         width: parent.width
-        height: root._naming ? _field.height + 10 : 0
+        height: root._naming ? _field.height + (root.ample ? 16 : 10) : 0
         visible: height > 0.5
         clip: true
         enabled: root._naming
@@ -71,9 +74,9 @@ Column {
 
         Rectangle {
             id: _field
-            x: 14
+            x: root._pad
             y: 2
-            width: Math.max(0, parent.width - 28)
+            width: Math.max(0, parent.width - root._pad * 2)
             height: Metrics.rowHeightFor(36)
             radius: Theme.radiusField
             antialiasing: true

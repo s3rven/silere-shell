@@ -10,6 +10,7 @@ Repeater {
     required property Item column
     property color lineColor: Theme.menuDivider
     property real indent: 14
+    property real trailing: 14
     readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
 
     function present(item): bool {
@@ -48,7 +49,7 @@ Repeater {
         // grid lands on 0.625 output px and gives neighbouring dividers different weights
         y: Math.round((root.column ? root.column.y : 0) + (row ? row.y : 0))
         width: root.column
-            ? Math.max(0, root.column.width - root.indent - 14)
+            ? Math.max(0, root.column.width - root.indent - root.trailing)
             : 0
         height: Math.max(1, Math.ceil(root._dpr - 0.5)) / root._dpr
         opacity: row

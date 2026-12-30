@@ -162,8 +162,7 @@ Singleton {
             && (!NotifWatch.armed || (NotifWatch.settled && NotifWatch.conflict.length === 0))
         onTriggered: {
             if (root._send("Welcome to Silere",
-                "The lit mark on the bar opens the menu. Right-click it for quick switches. "
-                    + "Settings › Widgets › What clicks do lists every widget's clicks.",
+                "The lit mark on the bar opens the menu. Right-click it for quick switches.",
                 "normal", "dialog-information", "menu", "", false, 0)) ShellSettings.markFirstRunSeen()
         }
     }

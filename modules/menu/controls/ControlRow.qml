@@ -76,7 +76,8 @@ MenuRow {
 
     // a list of names, such as search results, wants more of them on screen than a page of controls does
     property bool compact: false
-    height: Math.max(Metrics.rowHeightFor(root.compact ? 36 : 48), Metrics.snap4Up(_textCol.implicitHeight + 16))
+    height: root.ample && !root.compact ? Math.max(Metrics.ampleRowH, Metrics.snap4Up(_textCol.implicitHeight + 24))
+        : Math.max(Metrics.rowHeightFor(root.compact ? (root.ample ? 44 : 36) : 48), Metrics.snap4Up(_textCol.implicitHeight + 16))
 
     // visibility gates input, but should not change the resting appearance. A row that says why it cannot be used (the
     // hardware switch) stays readable, as Quick Actions and Settings keep theirs; only its switch dims
@@ -112,7 +113,7 @@ MenuRow {
     Item {
         id: _iconSlot
         anchors.left:           parent.left
-        anchors.leftMargin:     14
+        anchors.leftMargin:     root.ample ? Metrics.amplePad : 14
         anchors.verticalCenter: parent.verticalCenter
         readonly property bool _used: root.glyph.length > 0 || root.glyphSource.length > 0
         width: _iconSlot._used ? Metrics.glyphSlotWidth : 0; height: 18
@@ -204,16 +205,17 @@ MenuRow {
         anchors.left:           _iconSlot.right
         anchors.leftMargin:     _iconSlot._used ? 10 : 0
         anchors.right:          _rightSlot.left
-        anchors.rightMargin:    10
+        anchors.rightMargin:    root.ample ? Metrics.ampleGap : 10
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 1
+        spacing: root.ample ? 3 : 1
 
         ShellText {
             width:          parent.width
             text:           root.title
-            color:          root.active ? Theme.text : Theme.withAlpha(Theme.text, 0.85)
-            font.pixelSize: Settings.fontSize
-            font.weight:    Font.DemiBold
+            color:          root.active || root.ample ? Theme.text : Theme.withAlpha(Theme.text, 0.85)
+            font.pixelSize: root.ample ? Settings.fontAmple : Settings.fontSize
+            // a large row's name is as plain as its neighbours': weight is for titles
+            font.weight:    root.ample ? Font.Normal : Font.DemiBold
             wrapMode:       Text.WrapAtWordBoundaryOrAnywhere
             ColorFade on color {}
         }
@@ -227,8 +229,8 @@ MenuRow {
                     ShellSettings.highContrast ? 0.22 : 0.10), 0.94)
                 : root.active ? Theme.mix(root._ink, Theme.text, 0.12)
                               : Theme.menuTextDetail
-            font.pixelSize: Settings.fontCaption
-            font.weight:    Font.Medium
+            font.pixelSize: root.ample ? Settings.fontAmpleDetail : Settings.fontCaption
+            font.weight:    root.ample ? Font.Normal : Font.Medium
             wrapMode:       Text.WrapAtWordBoundaryOrAnywhere
             ColorFade on color {}
         }
@@ -237,7 +239,7 @@ MenuRow {
     Item {
         id: _rightSlot
         anchors.right:          parent.right
-        anchors.rightMargin:    12
+        anchors.rightMargin:    root.ample ? Metrics.amplePad : 12
         anchors.verticalCenter: parent.verticalCenter
         height: root.height
         readonly property real _chevronW: root.chevronLast ? 20 : _chevron.visible ? _chevron.width + 8 : 0
@@ -278,7 +280,7 @@ MenuRow {
             color:          (root.active || (root.valueIsAction && root._canTap))
                                 ? Theme.mix(root._ink, Theme.text, 0.18)
                                 : Theme.withAlpha(Theme.text, root.valueLeads ? 0.92 : 0.60)
-            font.pixelSize: root.valueLeads ? Settings.fontSize : Settings.fontLabel
+            font.pixelSize: root.ample ? Settings.fontAmpleControl : root.valueLeads ? Settings.fontSize : Settings.fontLabel
             font.weight:    root.valueLeads ? Font.DemiBold : Font.Medium
             ColorFade on color {}
         }

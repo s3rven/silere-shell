@@ -13,14 +13,10 @@ trap 'exit 130' INT TERM
 # only proves the section instantiates. This builds each one at the width the
 # detail pane actually ships at and fails if Qt marks any text truncated.
 #
-# 428 is derived, not chosen: the settings panel targets 672, the rail takes 44
-# plus a nav column capped at 160, and the pane pads 20 a side — see
-# MenuWindow's panelW/navW/contentPad. Narrower than this only happens on a
-# screen under roughly 700px wide, where status text is expected to elide.
-# The panel and the nav cap take the same growth above 100% type, so this pane
-# width holds across the range; the rail below is probed at its base 160, which
-# measures a narrower column than the shell draws there.
-CONTENT_WIDTH="${FIT_W:-428}"
+# 704 is Settings' own column (SettingsWindow's contentMaxW) and 232 its page list, both there from a
+# 1200 px wide screen up. They grow with the type above 100%, so each larger type is measured
+# in less room here than the shell gives it.
+CONTENT_WIDTH="${FIT_W:-704}"
 PROBE="dev/probe-fit.qml"
 
 _probe_require_qs
@@ -55,14 +51,14 @@ list="$(find modules/menu/settings -name 'Settings*Section.qml' | sort)"
 [ -n "$list" ] || { echo "FAIL: no settings sections found" >&2; exit 1; }
 
 # The 332px RecentPage case is a narrow-screen stress check; the normal history pane is
-# wider. The nav column ships at its 160 cap, and the power drawer inside it at that cap
+# wider. Settings' page list ships at 232, and the power drawer inside it at that cap
 # less its 9px sides; both take the type gain. HomePage stays out on purpose — its status
 # lines carry network and device names from outside the shell, which are meant to elide.
 list="$list
 modules/menu/RecentPage.qml|332
 modules/menu/PowerRailContent.qml|142
 modules/menu/VitalsStrip.qml|332
-modules/menu/SettingsNav.qml|160
+modules/menu/SettingsNav.qml|232
 dev/probe-responsive-layouts.qml"
 
 scratch="$(mktemp -d)"

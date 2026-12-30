@@ -1,61 +1,27 @@
 import QtQuick
-import "../../../config"
 
-// a settings page: its cards in two columns, or one under another where there is no room for two. Each card says where
-// it goes (column: 0 left, 1 right, -1 across both); a section inside another hands its cards to the outer one
+// a settings page: its sections one under another in a single column, each a titled card, with real space between
+// them. Everything inside reads `ample` off its parent, which is how a card and its rows take the large layout; a
+// plain item put round rows or cards has to hand it on (`readonly property bool ample: parent?.ample === true`)
 Item {
     id: root
 
-    default property alias cards: _left.data
-    readonly property bool wide: root.width >= 560
-    readonly property int gap: 12
-    readonly property real columnWidth: root.wide ? Metrics.snap4Down((root.width - root.gap) / 2) : root.width
-    readonly property Item _cardHost: _left
+    default property alias cards: _column.data
+    readonly property int gap: 28
+    // pages still ask; there is one column at every width now
+    readonly property bool wide: false
 
     width: parent ? parent.width : 0
-    implicitHeight: root.wide
-        ? _left.y + Math.max(_left.implicitHeight, _right.implicitHeight)
-        : _right.y + _right.implicitHeight
+    implicitHeight: _column.implicitHeight
     height: implicitHeight
 
-    // inside another one, that one deals
-    Component.onCompleted: {
-        if (root.parent?.dealsCards === true) return
-        root._deal(root)
-        // a column places what it was handed at the next frame, and the page is measured before that
-        for (const column of [_lead, _left, _right]) column.forceLayout()
-    }
-    function _deal(section): void {
-        for (const card of Array.from(section._cardHost.children)) {
-            if (card._cardHost !== undefined) {
-                root._deal(card)
-                continue
-            }
-            const column = card.column ?? 0
-            card.parent = column < 0 ? _lead : column > 0 ? _right : _left
-        }
-    }
+    // a column places its children at the next frame, and the page is measured before that
+    Component.onCompleted: _column.forceLayout()
 
-    function _below(column: Item): real {
-        return column.implicitHeight > 0 ? column.y + column.implicitHeight + root.gap : column.y
-    }
     Column {
-        id: _lead
+        id: _column
+        readonly property bool ample: true
         width: root.width
-        spacing: root.gap
-    }
-    Column {
-        id: _left
-        readonly property bool dealsCards: true
-        y: root._below(_lead)
-        width: root.columnWidth
-        spacing: root.gap
-    }
-    Column {
-        id: _right
-        x: root.wide ? root.width - width : 0
-        y: root.wide ? _left.y : root._below(_left)
-        width: root.columnWidth
         spacing: root.gap
     }
 }

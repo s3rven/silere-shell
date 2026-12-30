@@ -13,6 +13,8 @@ Singleton {
     property ShellScreen triggerScreen: null
     // rows that services key off live in the menu and quick actions; calendar and tray do not host them
     property bool controlSurface: false
+    // false for a surface that stands apart from the bar: it outlives the widget it was opened from
+    property bool anchored: true
 
     // registration is what lets the coordinator own exclusivity without naming each popup
     Component.onCompleted: OverlayCoordinator.registerPopup(root)
@@ -68,7 +70,7 @@ Singleton {
     Timer {
         id: _anchorRegrab
         interval: 150
-        onTriggered: if (root.open && root.anchorSource === null) root.close()
+        onTriggered: if (root.open && root.anchored && root.anchorSource === null) root.close()
     }
 
     // keybind and IPC opens have no widget to anchor to; a live one adopts on the next turn

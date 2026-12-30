@@ -12,6 +12,15 @@ Singleton {
     readonly property int confirmGuardMs: 400
     readonly property int glyphSlotWidth: Math.max(18,
         Settings.iconSize + (ShellSettings.uiScale > 1.15 ? 6 : 0))
+    // rows read at arm's length: the room they share once their card says `ample`. A switch, a slider and a choice
+    // all end on the same line at the right, and every slider is one width with its value in one slot
+    readonly property int amplePad: 20
+    readonly property int ampleGap: 16
+    readonly property int ampleRowH: rowHeightFor(56)
+    readonly property int ampleControlH: rowHeightFor(32)
+    readonly property int ampleSliderW: 240
+    readonly property int ampleSliderH: 28
+    readonly property int ampleValueW: snap4Up(48 * typeGain)
     // what the type gained over UI scale 1.0: a width that holds text grows by it, or it holds less text at 150%
     readonly property real typeGain: Math.max(1, Settings.fontSize / Math.max(1, Settings.fontSizeBase))
     readonly property int menuTypeGain: root.snap4(

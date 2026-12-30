@@ -34,6 +34,9 @@ Item {
     // a card whose width glides takes its x from that width each frame: an x glide of its own eased on another curve,
     // and the far edge of a widening tray menu swung back before it went out
     property bool placeFollowsWidth: false
+    // a surface of its own, such as Settings: in the middle of the screen whatever edge the bar is on, clear of a
+    // side bar, and it rises into place instead of leaving the bar. Its y is its own to set
+    property bool centered: false
 
     signal closeFinished()
 
@@ -60,8 +63,8 @@ Item {
     // the card's slide and scale, for a sibling that mirrors them (its shadow)
     readonly property real motionOriginX: _originX
     readonly property real motionOriginY: _originY
-    readonly property real motionTranslateX: _vertical ? edgeOffset : 0
-    readonly property real motionTranslateY: _vertical ? 0 : edgeOffset
+    readonly property real motionTranslateX: _vertical && !centered ? edgeOffset : 0
+    readonly property real motionTranslateY: _vertical && !centered ? 0 : edgeOffset
     // a card that does not scale uniformly scales only away from the bar
     readonly property real motionScaleX: _vertical || scaleUniform ? scaleAmt : 1
     readonly property real motionScaleY: !_vertical || scaleUniform ? scaleAmt : 1
@@ -146,6 +149,7 @@ Item {
     }
 
     function _hiddenEdge(): real {
+        if (root.centered) return Motion.popEdgeOffset
         return (root._vertical ? root._rightBar : root.barBottom) ? Motion.popEdgeOffset : -Motion.popEdgeOffset
     }
 
@@ -235,8 +239,13 @@ Item {
         return Math.max(low, Math.min(root._screenClampedX(px, w, snapped), winW - _barSide - w))
     }
     // against a right side bar the card keeps its right edge on the bar and widens to the left, as it is now
-    readonly property bool _pinnedRight: _vertical && _rightBar
+    readonly property bool _pinnedRight: _vertical && _rightBar && !centered
     function _xAt(w: real, snapped: bool): real {
+        if (root.centered) {
+            const left = root._vertical && !root._rightBar ? root._edgeY : root._minX
+            const right = root._vertical && root._rightBar ? root._edgeY : root._minX
+            return Math.max(left, Math.min((winW - w) / 2, winW - right - w))
+        }
         if (root._pinnedRight) return snapped ? Metrics.snap4Down(winW - root._edgeY - w) : winW - root._edgeY - w
         if (root._vertical) return Metrics.snap4Up(root._edgeY)
         if (root._holdsLeft) return Math.min(root.x, root._clampedX(Infinity, w, snapped))

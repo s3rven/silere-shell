@@ -19,12 +19,12 @@ CardColumns {
     }
 
     SettingsCard {
-        title: "Spacing"
-        column: 1
+        title: "Spacing & dividers"
         // a divider spans twice the gap, so anything past 12 left whole widgets of empty bar
         ChoiceChipRow {
             key: "barSpacing"
             label: "Widget gap"
+            description: "Space between the widgets"
             model: [
                 { value: 4,  label: "Tight"  },
                 { value: 8,  label: "Normal" },
@@ -33,30 +33,23 @@ CardColumns {
         }
         ToggleRow {
             label: "Compact widgets"
+            description: "Packs the widgets closer and shortens long names"
             key: "barCompact"
         }
         CollapsibleSection {
             expanded: !ShellSettings.barCompact
             ToggleRow {
-                label: "Auto tighten"
-                description: "Compact widgets only when the bar is full"
+                label: "Compact when full"
+                description: "Does the same, but only while the widgets do not fit"
                 key: "barAutoCompact"
                 blocked: Metrics.barVertical
-                dependsNote: "Top or bottom bar"
+                dependsNote: "Only on a top or bottom bar"
             }
-        }
-        ToggleRow {
-            label: "Center between widgets"
-            key: "barCenterInGap"
-            // with nothing in the centre it only places the OSD shown in the bar
-            available: ShellSettings.barWidgetOrderCenterKeys.some(k => ShellSettings.barWidgetConfiguredVisible(k))
-                || ShellSettings.osdEnabled && ShellSettings.osdBarIntegrated
-            blocked: Metrics.barVertical
-            dependsNote: Metrics.barVertical ? "Top or bottom bar" : "Nothing in the center"
         }
         SelectRow {
             key: "dotStyle"
             label: "Dividers"
+            description: "The mark between widgets"
             optionPreview: _dividerPreview
             model: [
                 { value: "line",  label: "Line"       },
@@ -72,11 +65,26 @@ CardColumns {
             expanded: ShellSettings.dotStyle !== "none"
             ChoiceChipRow {
                 key: "barSeparatorMode"
-                label: "Divider placement"
+                label: "Dividers between"
+                description: "A group is widgets of one kind, such as network, sound and battery"
                 model: [
-                    { value: "groups",  label: "Groups" },
-                    { value: "widgets", label: "Every"  }
+                    { value: "groups",  label: "Groups"      },
+                    { value: "widgets", label: "All widgets" }
                 ]
+            }
+        }
+        MoreRows {
+            title: "More spacing options"
+            description: "Where the middle widgets sit"
+            ToggleRow {
+                label: "Center in the free space"
+                description: "Middle widgets sit halfway between left and right ones, not mid-screen"
+                key: "barCenterInGap"
+                // with nothing in the centre it only places the OSD shown in the bar
+                available: ShellSettings.barWidgetOrderCenterKeys.some(k => ShellSettings.barWidgetConfiguredVisible(k))
+                    || ShellSettings.osdEnabled && ShellSettings.osdBarIntegrated
+                blocked: Metrics.barVertical
+                dependsNote: Metrics.barVertical ? "Only on a top or bottom bar" : "No widget in the middle now"
             }
         }
     }

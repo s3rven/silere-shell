@@ -68,95 +68,6 @@ Item {
         return date.getFullYear() === year && date.getMonth() === month && date.getDate() === day
     }
 
-    function _checkResponsiveSettings(): void {
-        const panel = menu.popupCard
-        if (!panel) {
-            root._check(false, "the menu builds for the narrow Settings probe")
-            return
-        }
-        const savedWin = panel.win
-        const previousTab = MenuState.activeTab
-        const previousSection = MenuState.settingsSection
-        const previousScale = ShellSettings.uiScale
-        const previousMotion = ShellSettings.reduceMotion
-        ShellSettings.reduceMotion = true
-        ShellSettings.uiScale = ShellSettings.schemaFor("uiScale").max
-        panel.win = { screen: null, width: 480, height: 640 }
-        MenuState.setSettingsSection("theme")
-        MenuState.selectTab(MenuState.settingsTab)
-        MenuState.open = true
-
-        const findControl = (name, role) => root._find(panel, item => item.Accessible.name === name
-            && item.Accessible.role === role && item.visible && item.enabled)
-        const waitForControl = (name, role) => {
-            let item = findControl(name, role)
-            for (let i = 0; !item && i < 500; i++) {
-                input.wait(10)
-                item = findControl(name, role)
-            }
-            return item
-        }
-        const sections = waitForControl("Settings sections", Accessible.Button)
-        const dockedWidth = panel.panelW - panel.railExpandedW - panel._targetContentPad * 2
-        const paneWidth = panel.pageLayoutW
-        root._check(sections !== null && dockedWidth < 332 && paneWidth >= 332
-                && paneWidth - dockedWidth === panel.navW,
-            "on a narrow display Settings gives the sidebar's width to its controls")
-
-        if (sections) {
-            sections.Accessible.pressAction()
-            const close = waitForControl("Close settings sections", Accessible.Button)
-            root._check(close !== null && panel._settingsNavOverlay && panel.pageLayoutW === paneWidth
-                    && !sections.enabled,
-                "the sections drawer opens without reflowing or leaving the settings underneath interactive")
-            if (close) close.Accessible.pressAction()
-            root._check(MenuState.open && !panel._settingsNavOverlay && sections.enabled,
-                "the drawer's close button returns to the Settings controls")
-
-            sections.Accessible.pressAction()
-            menu.escapePressed()
-            root._check(MenuState.open && !panel._settingsNavOverlay && sections.enabled,
-                "Escape closes the narrow drawer and keeps Settings open")
-
-            sections.Accessible.pressAction()
-            const clock = waitForControl("Clock", Accessible.PageTab)
-            root._check(clock !== null && panel._settingsNavOverlay && MenuState.settingsSection === "theme",
-                "the narrow drawer lists every page and waits for one to be chosen")
-            if (clock) clock.Accessible.pressAction()
-            root._check(MenuState.settingsSection === "clock" && !panel._settingsNavOverlay
-                    && panel.pageLayoutW === paneWidth,
-                "choosing a section closes the drawer and keeps the wider pane")
-
-            sections.Accessible.pressAction()
-        }
-        panel.win = { screen: null, width: 1280, height: 800 }
-        root._check(!panel._compactSettingsNav && !panel._settingsNavOverlay
-                && panel._settingsNavVisible && panel._railExpanded
-                && findControl("Settings sections", Accessible.Button) === null,
-            "a wider display restores the docked Settings sidebar")
-        {
-            // Tab reads the columns left to right: the rail's buttons, then the section list beside them. Qt's Tab chain
-            // is the item tree depth first, in declaration order, and the probe's unmapped window has no chain to walk.
-            // Any page stands for the list
-            const isLeaf = it => it.Accessible.role === Accessible.PageTab && it.objectName === "settings-section"
-            for (let i = 0; !root._find(panel, isLeaf) && i < 500; i++) input.wait(10)
-            const order = []
-            const walk = it => { order.push(it); for (const child of it.children) walk(child) }
-            walk(panel)
-            const power = order.findIndex(it => it.Accessible.name === "Power")
-            const section = order.findIndex(isLeaf)
-            root._check(power > 0 && section > power,
-                "Tab reaches the rail's buttons, power included, before the Settings section list")
-        }
-
-        MenuState.close()
-        MenuState.selectTab(previousTab)
-        MenuState.setSettingsSection(previousSection)
-        panel.win = savedWin
-        ShellSettings.uiScale = previousScale
-        ShellSettings.reduceMotion = previousMotion
-    }
-
     function _checkPowerKey(): void {
         const panel = menu.popupCard
         const wasOpen = MenuState.open
@@ -241,7 +152,7 @@ Item {
         const w = panel.width
         const h = panel.height
         MenuState.close()
-        MenuState.showTab(MenuState.settingsTab)
+        MenuState.showTab(MenuState.homeTab)
         root._check(panel.fullyShown === false && panel.width === w && panel.height === h,
             "a tab picked while the menu fades out starts from the size the card shows")
         const settled = () => !panel._tabHeightHeld && Math.abs(panel.height - panel._resolvedPanelH) <= 0.5
@@ -249,12 +160,14 @@ Item {
         root._check(settled() && panel._resolvedPanelH !== h,
             "the reopened menu settles at the new tab's height")
         // Home glides only from a held height, so the reopen must keep the hold the fade began
-        const settingsH = panel.height
+        MenuState.showTab(MenuState.recentTab)
+        for (let i = 0; !settled() && i < 300; i++) input.wait(10)
+        const historyH = panel.height
         MenuState.close()
         MenuState.keybindToggle()
         // a short output can cap both pages at the same height, so check the hold even when no glide is needed
         root._check(MenuState.activeTab === MenuState.homeTab && panel._tabHeightHeld
-                && Math.abs(panel.height - settingsH) < 1,
+                && Math.abs(panel.height - historyH) < 1,
             "the menu key pressed again during the fade keeps the card's size for Home to glide from")
         for (let i = 0; !settled() && i < 300; i++) input.wait(10)
         MenuState.showTab(MenuState.recentTab)
@@ -1557,7 +1470,6 @@ Item {
         root._checkHoldsPlace()
         root._checkReplyFocus()
         root._checkPopupOpacity()
-        root._checkResponsiveSettings()
         root._checkResponsiveHistory()
         root._checkShortPowerRail()
         root._checkPowerKey()

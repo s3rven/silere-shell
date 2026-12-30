@@ -323,7 +323,8 @@ Column {
         text: "Results for “" + root.query.trim() + "”"
         elide: Text.ElideRight
         color: Theme.text
-        font.pixelSize: Settings.fontSize + 4
+        // the size of the page title it stands in for
+        font.pixelSize: Settings.fontSize + 12
         font.weight: Font.DemiBold
     }
 
@@ -333,7 +334,7 @@ Column {
         width: parent.width - x
         text: root.resultSummary
         color: Theme.menuTextDetail
-        font.pixelSize: Settings.fontCaption
+        font.pixelSize: root.docked ? Settings.fontSize + 1 : Settings.fontCaption
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
     }
 
@@ -348,10 +349,13 @@ Column {
             id: _emptyHint
             x: 14; y: 14
             width: Math.max(0, parent.width - 28)
-            text: "No matching settings. Try a feature name."
+            // switches that live outside Settings, which people look for here by name
+            readonly property bool _elsewhere: /keep awake|caffeine|idle inhibit|airplane|power (profile|saver|mode)|charge limit|shut ?down|log ?out|output device|app volume|quick (settings|actions)|(control|action) cent/i.test(root.query)
+            text: _elsewhere ? "Not a setting: look in Home, Quick Actions or the power menu."
+                : "No matching settings. Try a feature name."
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             color: Theme.menuTextDetail
-            font.pixelSize: Settings.fontCaption
+            font.pixelSize: root.docked ? Settings.fontSize + 1 : Settings.fontCaption
         }
     }
 
@@ -394,6 +398,7 @@ Column {
                 status: root.docked ? "" : _where
                 valueText: root.docked ? _where : ""
                 compact: root.docked
+                ample: root.docked
                 enabled: root._canSearch
                 onActivated: root.choose(index, _results.activeFocus)
             }

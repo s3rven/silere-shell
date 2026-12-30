@@ -8,6 +8,10 @@ Item {
     readonly property PageLoader _pageLoader: root.parent as PageLoader
     property bool active: root._pageLoader?.pageActive ?? false
     property bool powerOpen: root._pageLoader?.powerOpen ?? false
+    // the surface this page is on: the panel on the bar, or Settings' own. Read where it is needed and never bound:
+    // a handler set off by the surface closing has to see it closed
+    property bool onSettingsSurface: false
+    function _surfaceOpen(): bool { return root.onSettingsSurface ? MenuState.settingsActive : MenuState.menuOpen }
 
     property bool animateOnCreate: root._pageLoader?.animateOnCreate ?? false
     // a page with an asynchronous body begins its reveal when that body is ready, so the fade does not finish over an empty header
@@ -52,13 +56,13 @@ Item {
         root.opacity = shown ? 1.0 : 0.0
         root._pageShift = 0
         root._pageLift = 0
-        if (!MenuState.open) root._announceHidden()
+        if (!root._surfaceOpen()) root._announceHidden()
     }
 
     function _startEnter(): void {
         if (!root._awaitingEnter || !root.revealReady || !root.viewportReady || !root.active) return
         root._awaitingEnter = false
-        if (!MenuState.open || !root._motionAllowed) root.settleVisual(root.active)
+        if (!root._surfaceOpen() || !root._motionAllowed) root.settleVisual(root.active)
         else _enter.restart()
     }
 
@@ -78,26 +82,28 @@ Item {
     // an asynchronous build delivers active before onCompleted, while _menuOpenSettled is still false: settling then drew
     // the half-built page at full opacity for the frames the build spans, and onCompleted hid it again to fade it in
     property bool _completed: false
+    function _noteSurface(): void {
+        if (!root._surfaceOpen()) root._menuOpenSettled = false
+        else Qt.callLater(() => root._menuOpenSettled = root._surfaceOpen())
+    }
     Connections {
         target: MenuState
-        function onOpenChanged() {
-            if (!MenuState.open) root._menuOpenSettled = false
-            else Qt.callLater(() => root._menuOpenSettled = MenuState.open)
-        }
+        function onMenuOpenChanged() { root._noteSurface() }
+        function onSettingsActiveChanged() { root._noteSurface() }
     }
 
     Component.onCompleted: {
         const enterNow = root.active && root.animateOnCreate
-            && MenuState.open && root._motionAllowed
+            && root._surfaceOpen() && root._motionAllowed
         root._transitionDirection = MenuState.tabDirection === 0
             ? 1 : MenuState.tabDirection
         root.opacity = root.active && !enterNow ? 1.0 : 0.0
         root._pageShift = enterNow
             ? Motion.pageOffset * root._transitionDirection : 0
         root._pageLift = enterNow ? Motion.pageLift : 0
-        if (MenuState.open) Qt.callLater(() => root._menuOpenSettled = MenuState.open)
+        if (root._surfaceOpen()) Qt.callLater(() => root._menuOpenSettled = root._surfaceOpen())
         if (enterNow) Qt.callLater(function() {
-            if (root.active && MenuState.open && root._motionAllowed) root._prepareEnter()
+            if (root.active && root._surfaceOpen() && root._motionAllowed) root._prepareEnter()
             else root.settleVisual(root.active)
         })
         Qt.callLater(root._announceShown)
@@ -120,7 +126,7 @@ Item {
         } else {
             root._awaitingEnter = false
             _enter.stop()
-            if (!MenuState.open) {
+            if (!root._surfaceOpen()) {
                 return
             }
             if (root._motionAllowed) _exit.restart()
@@ -133,7 +139,7 @@ Item {
         if (root._motionAllowed || !root._completed) return
         _enter.stop()
         _exit.stop()
-        if (MenuState.open) root.settleVisual(root.active)
+        if (root._surfaceOpen()) root.settleVisual(root.active)
         else {
             root._pageShift = 0
             root._pageLift = 0

@@ -10,6 +10,10 @@ Item {
     property real   bottomRadius:  0
     property real   cardInset:     1
 
+    // the large row: a 14 px name over a 12 px sentence, more room, the control on one line at the right. A card
+    // hands it down to its rows
+    property bool ample: parent?.ample === true
+
     property bool rowHovered:     false
     property bool rowPressed:     false
     property bool rowInteractive: true

@@ -26,7 +26,7 @@ NO_KDE_THEME = {"QT_QPA_PLATFORMTHEME": "", "QT_QUICK_CONTROLS_STYLE": ""}
 GRAY_TEXT = {"QSG_DISTANCEFIELD_ANTIALIASING": "gray"}
 SURFACES = [
     ("home", "silere-menu", ("menu", "tab", "0"), ("menu", "close")),
-    ("settings", "silere-menu", ("menu", "tab", "1"), ("menu", "close")),
+    ("settings", "silere-settings", ("menu", "tab", "1"), ("menu", "close")),
     ("history", "silere-menu", ("menu", "tab", "2"), ("menu", "close")),
     ("calendar", "silere-calendar", ("calendar", "toggle"), ("calendar", "toggle")),
     ("quick actions", "silere-quickactions", ("quickActions", "toggle"), ("quickActions", "toggle")),

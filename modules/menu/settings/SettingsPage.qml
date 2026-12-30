@@ -12,6 +12,7 @@ PageShell {
     id: root
 
     implicitHeight: _search.searching ? _search.height : _detail.height
+    onSettingsSurface: true
     // a page on its own has no page list beside it either
     readonly property bool compactNavigation: root._pageLoader?.compactNavigation ?? true
     signal sectionsRequested()
@@ -153,6 +154,23 @@ PageShell {
         return gate ? gate.master ?? gate.any[0].master : ""
     }
 
+    // a row behind a fold that names its rows: open the fold, and say so, since the row is not laid out yet
+    function _unfoldFor(top, key: string): bool {
+        const stack = [top]
+        while (stack.length > 0) {
+            const it = stack.pop()
+            if (it !== top && (it.key === key || it.searchKey === key) && it.topRadius !== undefined) {
+                let opened = false
+                for (let p = it.parent; p && p !== top; p = p.parent)
+                    if (typeof p.unfoldForSearch === "function" && p.unfoldForSearch()) opened = true
+                return opened
+            }
+            const kids = it.children || []
+            for (let i = kids.length - 1; i >= 0; i--) stack.push(kids[i])
+        }
+        return false
+    }
+
     // a revealed row sits a third of the way down, and never under the header pinned over the viewport's top:
     // the settings-file error banner can make that header taller than a third at the smallest panel
     function revealOffset(viewHeight: real, topInset: real): real {
@@ -182,6 +200,12 @@ PageShell {
         root._dropReveal()
         // a page found by a word none of its rows has
         if (key === "") { root._focusFirst(top); return }
+        if (root._unfoldFor(top, key)) {
+            root._revealKey = key
+            root._revealKeyed = keyed
+            _revealDelay.restart()
+            return
+        }
         // an option inside a widget's row in Widgets unfolds that row first
         if (typeof top.revealOptions === "function") top.revealOptions(key)
         let row = root._keyRow(top, key)
@@ -336,7 +360,8 @@ PageShell {
         enabled: !_search.searching && root._shownSection === MenuState.settingsSection
             && root.contentReady && !root._awaitingSectionEnter
 
-        readonly property int _bodyGap: 8
+        // beside the page list the title is large and has its line under it, and the page starts a clear step below
+        readonly property int _bodyGap: root.compactNavigation ? 8 : 20
 
         Connections {
             target: MenuState
@@ -432,8 +457,7 @@ PageShell {
             readonly property bool _sectionsShown: root.compactNavigation && !_search.expanded
             readonly property real _mainH: _search.expanded ? _search.fieldHeight
                 : Math.max(Metrics.rowHeightFor(32), _hdrText.implicitHeight, _search.toggleHeight)
-            readonly property real _textBottom: _hdrDesc.visible && root.compactNavigation
-                ? _hdrDesc.y + _hdrDesc.height : _mainH
+            readonly property real _textBottom: _hdrDesc.visible ? _hdrDesc.y + _hdrDesc.height : _mainH
             readonly property real _contentBottom: _hdrError.visible
                 ? _hdrError.y + _hdrError.height
                 : _textBottom
@@ -459,7 +483,7 @@ PageShell {
                     width: parent.width
                     text: _detailHeader._meta.label
                     color: Theme.text
-                    font.pixelSize: Settings.fontSize + 4
+                    font.pixelSize: Settings.fontSize + (root.compactNavigation ? 4 : 12)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
@@ -480,16 +504,14 @@ PageShell {
             ShellText {
                 id: _hdrDesc
                 visible: !_search.expanded && text.length > 0
-                // after the title on its line; a narrow panel has buttons there, so it hangs below
-                anchors.left: root.compactNavigation ? _hdrText.left : _hdrText.right
-                anchors.leftMargin: root.compactNavigation ? 0 : 12
+                // the one line that says what the page is for, under its name
+                anchors.left: _hdrText.left
                 anchors.right: parent.right
-                y: root.compactNavigation ? _detailHeader._mainH
-                    : Math.round(_hdrText.y + _hdrTitle.baselineOffset - baselineOffset)
+                y: _detailHeader._mainH + (root.compactNavigation ? 0 : 2)
                 opacity: _detail._fade
                 text: _detailHeader._meta.description
                 color: Theme.menuTextDetail
-                font.pixelSize: Settings.fontCaption
+                font.pixelSize: root.compactNavigation ? Settings.fontCaption : Settings.fontSize + 1
                 elide: Text.ElideRight
             }
 
@@ -597,64 +619,18 @@ PageShell {
         Component {
             id: _secWidgets
             CardColumns {
-                id: _widgetsPage
                 function revealOptions(key: string): void { _widgetList.revealOptions(key) }
 
                 DraggableWidgetList { id: _widgetList; width: parent.width; scroller: root.scroller }
 
                 // the bar shows no hints of its own, so what each widget's clicks do is listed here
                 SettingsCard {
-                    id: _clicks
-                    title: "What clicks do"
-                    summary: _widgetsPage.wide ? ShellSettings.barWidgetMeta[_widgetList.pointedKey].label : ""
-                    column: 1
-                    // beside the list: the widget pointed at, kept in view. Under it: all of them, behind a click
-                    transform: Translate {
-                        y: _widgetsPage.wide ? Math.min(root._pin, Math.max(0, _widgetsPage.height - _clicks.height)) : 0
-                    }
-                    Repeater {
-                        model: _widgetsPage.wide ? BarControls.parts(_widgetList.pointedKey) : []
-                        Item {
-                            id: _part
-                            required property var modelData
-                            width: parent ? parent.width : 0
-                            height: Metrics.snap4Up(Math.max(Metrics.rowHeightFor(36), _does.implicitHeight + 16))
-                            ShellText {
-                                x: 14
-                                anchors.top: _does.top
-                                text: _part.modelData.verb
-                                color: Theme.menuTextDetail
-                                font.pixelSize: Settings.fontLabel
-                            }
-                            ShellText {
-                                id: _does
-                                x: 116
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - x - 14
-                                text: _part.modelData.does
-                                wrapMode: Text.WordWrap
-                                color: Theme.withAlpha(Theme.text, 0.88)
-                                font.pixelSize: Settings.fontLabel
-                            }
-                        }
-                    }
-                    ControlRow {
-                        id: _controlsRow
-                        visible: !_widgetsPage.wide
-                        property bool open: false
-                        glyph: "󰍽"
+                    MoreRows {
+                        id: _clicks
                         title: "What clicks do"
-                        status: "Click, right-click, middle-click and scroll"
-                        expandable: true
-                        expanded: _controlsRow.open
-                        onExpandToggled: _controlsRow.open = !_controlsRow.open
-                        onActivated: _controlsRow.open = !_controlsRow.open
-                    }
-                    CollapsibleSection {
-                        id: _controlsFold
-                        expanded: !_widgetsPage.wide && _controlsRow.open
+                        description: "What each mouse button and the wheel do on every widget"
                         Repeater {
-                            model: _controlsFold.expanded || _controlsFold.layoutPresent ? BarControls.shown() : []
+                            model: _clicks.rowsWanted ? BarControls.shown() : []
                             ControlRow {
                                 required property var modelData
                                 glyph: ShellSettings.barWidgetMeta[modelData[0]].glyph

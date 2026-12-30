@@ -40,7 +40,8 @@ ShellRoot {
     // is whichever one has focus — including one the user turned the bar off on
     readonly property ShellScreen anchoredPopupScreen: smokeTest ? null : Monitors.overlayBarScreen
     // only one popup is open at a time; the others' screens get a catcher for the closing click
-    readonly property ShellScreen openPopupScreen: MenuState.open ? _menuPopup.latchedScreen
+    readonly property ShellScreen openPopupScreen: MenuState.settingsActive ? _settingsPopup.latchedScreen
+        : MenuState.open ? _menuPopup.latchedScreen
         : CalendarState.open ? _calendarPopup.latchedScreen
         : TrayMenuState.open ? _trayPopup.latchedScreen
         : QuickActionsState.open ? _quickActionsPopup.latchedScreen
@@ -190,6 +191,8 @@ ShellRoot {
         property int unloadDelay: Math.max(40,
             Math.max(Motion.popOut, Motion.popOutFade) + 30)
         signal unloaded()
+        // built, shown or not: its latched screen is where it is, not where it last was
+        readonly property bool loaded: _plLoader.active
 
         function _surfaceReady(): bool {
             if (_pl.surface) return true
@@ -358,13 +361,28 @@ ShellRoot {
             MenuState.reloadNow()
         }
         warm: !root.smokeTest && MenuState.warmRequested
-        wantOpen: !root.smokeTest && MenuState.open
+        wantOpen: !root.smokeTest && MenuState.menuOpen
         // a hover only prepares a monitor: a keybind open inside its release window belongs to the focused one
         requestedScreen: root.smokeTest ? null : MenuState.triggerScreen
             ?? (MenuState.open ? null : MenuState.warmScreen)
             ?? root.anchoredPopupScreen
         onLatchedScreenChanged: MenuState.surfaceScreen = latchedScreen
         surfaceFile: "modules/menu/MenuWindow.qml"
+    }
+
+    // Settings stands in the middle of the screen it was asked for on: the bar clicked, the menu it was picked in, or
+    // the one in use. Its file compiles when first wanted, as most sessions never open it
+    PopupLoader {
+        id: _settingsPopup
+        onUnloaded: {
+            _collectAfterUnload.restart()
+            MenuState.reloadNow()
+        }
+        wantOpen: !root.smokeTest && MenuState.settingsActive
+        requestedScreen: root.smokeTest ? null : MenuState.triggerScreen
+            ?? (_menuPopup.loaded ? _menuPopup.latchedScreen : null) ?? root.activeOverlayScreen
+        onLatchedScreenChanged: MenuState.settingsScreen = latchedScreen
+        surfaceFile: "modules/menu/SettingsWindow.qml"
     }
 
     // a hover prepares the menu for a click, but a keybind gives no warning: compiled off the GUI thread once startup has

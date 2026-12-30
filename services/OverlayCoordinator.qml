@@ -92,6 +92,11 @@ Singleton {
     // leaving drops its surface from under the pointer, and Hyprland reads that as a click outside the new one's focus
     // grab, so the new one closed as it opened. Set on the edge, read only when a grab clears, so nothing binds a timer
     property bool handingOver: false
+    // one state changing surfaces while open counts as an opening too: a press on the bar that asked for it closes nothing
+    function handOver(): void {
+        root._openSerial++
+        root._handOver()
+    }
     function _handOver(): void {
         root.handingOver = true
         _handoverEnd.restart()

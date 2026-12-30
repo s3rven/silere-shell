@@ -23,13 +23,17 @@ Item {
         root.railRequested()
         return true
     }
+    // the right arrow goes into the page
+    signal pageRequested()
 
-    readonly property int _rowH:     Metrics.rowHeightFor(28)
+    // a list read at a glance: a row the pointer finds, a name as large as a setting's, a clear gap between groups
+    readonly property int _rowH:     Metrics.rowHeightFor(40)
     readonly property int _rowGap:   2
-    readonly property int _groupGap: 10
-    readonly property int _navBottom: 8
+    readonly property int _groupGap: 16
+    readonly property int _navBottom: 12
+    readonly property int _side: 12
     // the Overview page sits at the foot with the version under its name, apart from the pages that change something
-    readonly property int _footH: Metrics.rowHeightFor(44)
+    readonly property int _footH: Metrics.rowHeightFor(52)
     readonly property int _footIndex: root._pages.length - 1
     readonly property real _footY: Math.max((root._pages[root._footIndex]?.y ?? 0) + root._groupGap,
         root.height - root._navBottom - root._footH - _nav.listTop)
@@ -100,6 +104,8 @@ Item {
         anchors.fill: parent
         title: root.overlay ? "Settings" : ""
         closeLabel: root.overlay ? "Close settings sections" : ""
+        headTop: 16
+        headHeight: Metrics.rowHeightFor(40)
         onCloseRequested: root.dismissRequested()
         contentHeight: Math.max(root.implicitHeight, root.height)
         onViewportResized: if (root.active) _settle.restart()
@@ -107,10 +113,10 @@ Item {
         Rectangle {
             id: _field
             visible: !root.overlay
-            x: 6
-            y: 12
-            width: parent.width - 12
-            height: Metrics.rowHeightFor(32)
+            x: root._side
+            y: _nav.headTop
+            width: parent.width - root._side * 2
+            height: _nav.headHeight
             radius: Theme.radiusInline
             antialiasing: true
             color: Theme.menuControl
@@ -127,13 +133,13 @@ Item {
             TapHandler { onTapped: _input.forceActiveFocus() }
             ShellText {
                 id: _fieldGlyph
-                x: 10
+                x: 12
                 width: Metrics.iconCellFor(font.pixelSize)
                 horizontalAlignment: Text.AlignHCenter
                 anchors.verticalCenter: parent.verticalCenter
                 text: "󰍉"
                 color: _input.activeFocus ? Theme.accentInk : Theme.menuTextDetail
-                font.pixelSize: Settings.fontSize + 1
+                font.pixelSize: Settings.fontSize + 3
                 ColorFade on color {}
             }
             ShellTextInput {
@@ -144,7 +150,7 @@ Item {
                 anchors.rightMargin: text.length > 0 ? 0 : 8
                 anchors.verticalCenter: parent.verticalCenter
                 enabled: root.active && !root.overlay
-                font.pixelSize: Settings.fontLabel
+                font.pixelSize: Settings.fontSize + 1
                 maximumLength: 256
                 inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
                 placeholder: "Search"
@@ -166,10 +172,10 @@ Item {
             IconButton {
                 id: _clear
                 anchors.right: parent.right
-                anchors.rightMargin: 2
+                anchors.rightMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
                 visible: _input.text.length > 0
-                buttonSize: Metrics.rowHeightFor(28)
+                buttonSize: Metrics.rowHeightFor(32)
                 glyph: "󰅖"
                 accessibleName: "Clear settings query"
                 onTriggered: { _input.text = ""; _input.forceActiveFocus() }
@@ -193,18 +199,18 @@ Item {
         }
 
         Rectangle {
-            x: 14
-            y: _nav.listTop + root._footY - 5
-            width: parent.width - 28
+            x: root._side + 8
+            y: _nav.listTop + root._footY - 8
+            width: parent.width - 2 * x
             height: 1
             color: Theme.menuDivider
         }
 
         Item {
             id: _list
-            x: 6
+            x: root._side
             y: _nav.listTop
-            width: parent.width - 12
+            width: parent.width - root._side * 2
 
             RailSelection {
                 id: _selection
@@ -228,7 +234,6 @@ Item {
                     objectName: "settings-section"
                     readonly property bool foot: index === root._footIndex
                     readonly property bool active: MenuState.settingsSection === modelData.section && !root._searching
-                    readonly property bool showDot: ShellSettings.modifiedSections[modelData.section] === true
                     y: root._rowTop(index)
                     width: _list.width
                     height: _row.foot ? root._footH : root._rowH
@@ -244,12 +249,13 @@ Item {
 
                     Accessible.role: Accessible.PageTab
                     Accessible.name: _row.modelData.label
-                    Accessible.description: _row.showDot ? "Changed from its defaults" : _version.visible ? _version.text : ""
+                    Accessible.description: _version.visible ? _version.text : ""
                     Accessible.focusable: true
                     Accessible.selected: _row.active
                     Accessible.onPressAction: root._pick(_row.modelData.section)
                     KeyboardFocus { listNavigation: true; onActivated: root._pick(_row.modelData.section) }
                     Keys.onLeftPressed: event => event.accepted = root.backToRail()
+                    Keys.onRightPressed: event => { event.accepted = true; root.pageRequested() }
                     FocusScroll { enabled: root.overlay }
 
                     HoverHandler { id: _hover; cursorShape: Qt.PointingHandCursor }
@@ -259,29 +265,15 @@ Item {
                         id: _glyph
                         visible: !root.compact
                         anchors.left: parent.left
-                        anchors.leftMargin: 10
+                        anchors.leftMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        // the rail cap is fixed while the label grows with uiScale, so the slot beside it has to give the type its width back
                         width: Metrics.iconCellFor(font.pixelSize)
                         horizontalAlignment: Text.AlignHCenter
                         text: _row.modelData.glyph
                         color: _row.active
                             ? Theme.mix(Theme.accentInk, Theme.text, 0.10)
                             : Theme.withAlpha(Theme.subtext, _hover.hovered ? 1.0 : 0.88)
-                        font.pixelSize: Settings.fontSize + 1
-                        ColorFade on color {}
-                    }
-
-                    // 4px on a 7/5 inset: the rail is a fixed 160 and the dot eats the label's budget, which "Notifications" fills
-                    Rectangle {
-                        id: _dot
-                        visible: _row.showDot
-                        anchors.right: parent.right
-                        anchors.rightMargin: 7
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 4; height: 4; radius: 2
-                        antialiasing: true
-                        color: Theme.withAlpha(Theme.accent, _row.active ? 0.92 : 0.66)
+                        font.pixelSize: Settings.fontSize + 4
                         ColorFade on color {}
                     }
 
@@ -290,27 +282,28 @@ Item {
                         visible: _row.foot && text.length > 0
                         anchors.left: _label.left
                         anchors.right: parent.right
-                        anchors.rightMargin: 6
+                        anchors.rightMargin: 8
                         anchors.top: _label.bottom
+                        anchors.topMargin: 1
                         text: ShellUpdate.pending ? "Update ready" : ShellUpdate.versionLabel
                         elide: Text.ElideRight
                         color: ShellUpdate.pending ? Theme.accentInk : Theme.menuTextDetail
-                        font.pixelSize: Settings.fontCaption
+                        font.pixelSize: Settings.fontSize
                     }
 
                     ShellText {
                         id: _label
                         anchors.left: !root.compact ? _glyph.right : parent.left
-                        anchors.leftMargin: !root.compact ? 8 : 18
-                        anchors.right: _row.showDot ? _dot.left : parent.right
-                        anchors.rightMargin: _row.showDot ? 5 : 6
+                        anchors.leftMargin: 12
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.verticalCenterOffset: _version.visible ? -Math.round(_version.height / 2) : 0
                         text: _row.modelData.label
                         elide: Text.ElideRight
                         color: _row.active ? Theme.text
-                            : Theme.withAlpha(Theme.mix(Theme.subtext, Theme.text, 0.12), _hover.hovered ? 1.0 : 0.90)
-                        font.pixelSize: Settings.fontLabel
+                            : Theme.withAlpha(Theme.mix(Theme.subtext, Theme.text, 0.30), _hover.hovered ? 1.0 : 0.94)
+                        font.pixelSize: Settings.fontSize + 2
                         font.weight: _row.active ? Font.DemiBold : Font.Normal
                         ColorFade on color {}
                     }

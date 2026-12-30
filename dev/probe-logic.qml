@@ -268,6 +268,31 @@ ShellRoot {
             CollapsibleSection { id: _foldSection; ToggleRow { id: _foldTail; label: "Probe tail" } }
         }
     }
+    Component {
+        id: amplePageFactory
+        CardColumns {
+            width: 704
+            property alias card: _ampleCard
+            property alias toggle: _ampleToggle
+            property alias slider: _ampleSlider
+            property alias choice: _ampleChoice
+            property alias more: _ampleMore
+            property alias rare: _ampleRare
+            SettingsCard {
+                id: _ampleCard
+                title: "Probe section"
+                ToggleRow { id: _ampleToggle; label: "Probe switch"; description: "What the switch does" }
+                SliderRow { id: _ampleSlider; label: "Probe level"; description: "What the level does" }
+                ChoiceChipRow {
+                    id: _ampleChoice
+                    label: "Probe choice"
+                    description: "What the choice does"
+                    model: [{ value: 1, label: "One" }, { value: 2, label: "Two" }]
+                }
+                MoreRows { id: _ampleMore; title: "More probe options"; ToggleRow { id: _ampleRare; label: "Probe rare" } }
+            }
+        }
+    }
     Component { id: knobSwitchFactory; ToggleSwitch {} }
     Component { id: springGlideFactory; SpringGlide { target: 0 } }
     Component { id: levelBarFactory; LevelBar { width: 200; height: 40; label: "Probe level"; valueText: "40%"; glyph: "󰕾"; glyphClickable: true; value: 0.4 } }
@@ -4707,7 +4732,8 @@ ShellRoot {
             const osd = Qt.createComponent("modules/menu/settings/SettingsOsdSection.qml")
                 .createObject(barFixtureHost, { width: 340 })
             const row = (page, key) => root._findTrayNode(page, item => item.key === key)
-            const unavailable = item => item && item.blocked && item.dependsNote === "Top or bottom bar"
+            const unavailable = item => item && item.blocked
+                && ["Only on a top or bottom bar", "Top or bottom bar"].includes(item.dependsNote)
             root._check(unavailable(centre) && unavailable(row(spacing, "barAutoCompact"))
                     && row(spacing, "dotStyle").enabled && row(spacing, "barSeparatorMode").enabled
                     && unavailable(row(osd, "osdBarIntegrated")) && row(osd, "osdMatchBar").enabled
@@ -6432,13 +6458,12 @@ ShellRoot {
         root._checkAccentInk()
         root._checkStatusApart()
         root._check(MenuState.adjacentTab(MenuState.homeTab, false, 1) === MenuState.recentTab
-                && MenuState.adjacentTab(MenuState.recentTab, false, 1) === MenuState.settingsTab
-                && MenuState.adjacentTab(MenuState.settingsTab, false, 1) === MenuState.homeTab
-                && MenuState.adjacentTab(MenuState.homeTab, false, -1) === MenuState.settingsTab
-                && MenuState.adjacentTab(MenuState.settingsTab, true, 1) === MenuState.mediaTab
+                && MenuState.adjacentTab(MenuState.recentTab, false, 1) === MenuState.homeTab
+                && MenuState.adjacentTab(MenuState.homeTab, false, -1) === MenuState.recentTab
+                && MenuState.adjacentTab(MenuState.recentTab, true, 1) === MenuState.mediaTab
                 && MenuState.adjacentTab(MenuState.homeTab, true, -1) === MenuState.mediaTab
                 && MenuState.adjacentTab(MenuState.mediaTab, false, 1) === MenuState.recentTab,
-            "Ctrl+Tab walks the rail's order, around the ends, past Now Playing when nothing plays")
+            "Ctrl+Tab walks the panel's tabs in the rail's order, around the ends, past Now Playing when nothing plays and never into Settings")
         root._checkConnectivityBarActions()
         const pageMovedWas = Scroll._page.movedAt
         const scrollList = scrollListFactory.createObject(root)
@@ -6653,6 +6678,56 @@ ShellRoot {
             "a mixer's level meter on a microphone is not an app listening")
     }
 
+    // Settings is a surface of its own with one column of ample rows; the panel's rows elsewhere stay as they were
+    function _checkSettingsSurface(): void {
+        const tabWas = MenuState.activeTab
+        const openWas = MenuState.open
+        MenuState.selectTab(MenuState.recentTab)
+        MenuState.open = true
+        const panelUp = MenuState.menuOpen && !MenuState.settingsActive && MenuState.menuTab === MenuState.recentTab
+            && MenuState.anchored
+        MenuState.selectTab(MenuState.settingsTab)
+        const settingsUp = MenuState.open && !MenuState.menuOpen && MenuState.settingsActive
+            && MenuState.menuTab === MenuState.recentTab && !MenuState.anchored
+        MenuState.close()
+        MenuState.selectTab(tabWas)
+        if (openWas) MenuState.open = true
+        root._check(panelUp && settingsUp,
+            "Settings takes the open state to its own surface: the panel closes on the tab it had, and no bar widget holds Settings")
+
+        const reduceWas = ShellSettings.reduceMotion
+        ShellSettings.reduceMotion = true
+        try {
+            const page = amplePageFactory.createObject(root)
+            const plain = toggleRowFactory.createObject(root)
+            discoveryClock.wait(20)
+            root._check(page.toggle.ample && page.slider.ample && page.choice.ample && page.rare.ample && !plain.ample
+                    && page.toggle.height >= Metrics.ampleRowH && plain.height < Metrics.ampleRowH,
+                "a row takes the ample layout from the card of a Settings page, and keeps its size anywhere else")
+            root._check(page.card._open && page.card.color.a === 0 && page.toggle.topRadius === page.card.radius,
+                "on a Settings page a section's title stands above its card, and the first row takes the card's corners")
+            root._check(!page.slider._stacked && page.slider._inlineTrackW === Metrics.ampleSliderW && !page.choice._stacked,
+                "a slider is one fixed width beside its name, and a short choice stays on the name's line")
+            page.width = 300
+            discoveryClock.wait(20)
+            root._check(page.slider._stacked && page.choice._stacked,
+                "a slider and a choice take a line of their own where the name would be squeezed")
+            page.width = 704
+            const closed = !page.more.open && page.more.unfoldForSearch() && page.more.open && !page.more.unfoldForSearch()
+            discoveryClock.wait(20)
+            root._check(closed && page.rare.bottomRadius === page.card.radius,
+                "rarely used rows open from their named row, once for a search, and the card rounds the last of them")
+            plain.destroy()
+            page.destroy()
+        } finally {
+            ShellSettings.reduceMotion = reduceWas
+        }
+
+        const overlayHits = MenuState.searchSettings("overlay display").filter(r => r.key === "overlayMonitor").length
+        root._check((overlayHits === 0) === MenuState._keyAbsent("overlayMonitor"),
+            "search leaves out the display choice on a machine with one display, where the row is not shown")
+    }
+
     // a card's corners and dividers follow what is on screen: a folding section is still there, and a Roundness change reshapes rows that stay put
     function _checkSettingsFolds(): void {
         // no motion: a Behavior would turn the stand-in heights below into glides
@@ -6695,6 +6770,7 @@ ShellRoot {
 
     function _checksControlFillsAndWidgetCatalog(): void {
         root._checkSettingsFolds()
+        root._checkSettingsSurface()
         const buttonIdle = Theme.buttonFill(Theme.accent, false, false)
         const buttonHover = Theme.buttonFill(Theme.accent, true, false)
         const buttonPress = Theme.buttonFill(Theme.accent, true, true)
@@ -10505,7 +10581,8 @@ ShellRoot {
                 && topSection("margin") === "surface" && topSection("tooltip") === "surface"
                 && topSection("caps lock") === "widgets" && topSection("screen lock") === "devices",
             "settings search finds a setting by the everyday word for it, not only by its label")
-        const outlineHit = MenuState.searchSettings("outline")[0] || {}
+        // the lines round menus lead; the bar's own line, once called Outline, is still listed
+        const outlineHit = MenuState.searchSettings("outline").find(row => row.key === "barBorderVisible") || {}
         root._check(topSection("turn off notifications") === "popups" && topSection("first day of the week") === "clock"
                 && topSection("night mode") === "devices" && topSection("blue light filter") === "devices"
                 && outlineHit.section === "surface" && outlineHit.key === "barBorderVisible"
@@ -10537,7 +10614,7 @@ ShellRoot {
             "unrelated terms cannot produce a misleading settings match")
         const lockHits = MenuState.searchSettings("lock")
         root._check(lockHits[0]?.section === "devices" && !lockHits.some(row => row.section === "clock")
-                && !MenuState.searchSettings("light").some(row => row.section === "surface")
+                && !MenuState.searchSettings("light").some(row => row.key === "barHoverHighlight")
                 && MenuState.searchSettings("wi-fi").some(row => row.section === "widgets")
                 && MenuState.searchSettings("12h")[0]?.key === "clock12h"
                 && MenuState.searchSettings("sidebar")[0]?.key === "barPosition"
@@ -10584,14 +10661,14 @@ ShellRoot {
             "a setting shared by two sections is searchable from both")
         const top = query => MenuState.searchSettings(query)[0] ?? {}
         root._check(top("format").section === "clock" && top("format").key === "clock12h"
-                && top("line mode").section === "surface"
+                && top("line style").key === "underlineGlow" && labelHit("line mode", "surface")?.key === "underlineGlow"
                 && top("notification mark").section === "workspaces"
                 && top("app icon").key === "showWindowTitleIcon"
                 && top("low battery warning").key === "osdBatteryWarn"
                 && top("pause when headphones disconnect").key === "mediaPauseOnDisconnect"
                 && top("source").section === "theme",
             "a row titled exactly like the query outranks pages that only share its words")
-        root._check(top("keyboard layout").section === "widgets" && top("keyboard").key === "barShowKeyboard"
+        root._check(top("keyboard layout").key === "barShowKeyboard" && labelHit("keyboard", "widgets")?.key === "barShowKeyboard"
                 && top("update").section === "updates" && top("reset").section === "updates"
                 && top("dark mode").section === "theme" && top("blue light").section === "devices",
             "settings search answers everyday words and the widget names on Widgets")
@@ -10607,8 +10684,8 @@ ShellRoot {
             "common settings tasks reveal the control or page that can do them")
         root._check(ShellSettings.schema.every(e => !e.l || e.sec.split(",").every(sec =>
                 MenuState.searchSettings(e.l).some(row => row.section === sec
-                    && (row.key === e.k || ShellSettings.keyFolded(sec, e.k))))),
-            "every labelled setting is found on each of its pages by the label it shows")
+                    && (row.key === e.k || ShellSettings.keyFolded(sec, e.k) || MenuState._keyAbsent(e.k))))),
+            "every labelled setting is found on each of its pages by the label it shows, unless this machine has no such row")
         const lineWas = ShellSettings.underlineGlow
         ShellSettings.underlineGlow = false
         root._check(top("temperature").key === "systemShowTemp" && labelHit("temperature", "warnings")?.key === "osdTempWarn"
@@ -12741,10 +12818,10 @@ ShellRoot {
             DisplayBrightness.displays = [{ key: ddcKey, connector: "card1-DP-1", label: "DP-1", bus: "7",
                 identity: "a".repeat(64), unreadable: false, percent: 50 }]
             const ddcShown = home._displayShown
-            const ddc = root._findTrayNode(home, item => item.label === "DP-1 brightness")
+            const ddc = root._findTrayNode(home, item => item.accessibleName === "DP-1 brightness")
             const ddcTrack = root._findTrayNode(ddc, item => item.Accessible.role === Accessible.Slider)
             if (ddcTrack) ddcTrack._press(ddcTrack.width)
-            root._check(ddc && ddcTrack && ddcTrack.dragging && ddc.displayValue === "100%" && ddc.value === 50,
+            root._check(ddc && ddcTrack && ddcTrack.dragging && ddc.valueText === "100%" && ddc.value === 0.5,
                 "the display brightness label previews a drag before sending a monitor write")
             if (ddcTrack) ddcTrack.cancelInteraction()
             const widget = brightnessPillFactory.createObject(host.contentItem)
@@ -12763,8 +12840,8 @@ ShellRoot {
             const scanStateWas = { values: DisplayBrightness.values, lastScan: DisplayBrightness._lastScan }
             DisplayBrightness._acceptScanResult(DisplayBrightness._generation, 0, false,
                 "card1-DP-1\t7\t" + "a".repeat(64) + "\t80\t100\n")
-            const ddcAfterScan = root._findTrayNode(home, item => item.label === "DP-1 brightness")
-            root._check(ddc !== null && ddcAfterScan === ddc && ddc.value === 80,
+            const ddcAfterScan = root._findTrayNode(home, item => item.accessibleName === "DP-1 brightness")
+            root._check(ddc !== null && ddcAfterScan === ddc && ddc.value === 0.8,
                 "a rescan with a new level updates the external slider instead of rebuilding it")
             root._check(widget && glyphAtHalf === Brightness.iconFor(0.5) && widget.glyph === Brightness.iconFor(0.8)
                     && widget.glyph !== glyphAtHalf,
@@ -12858,13 +12935,13 @@ ShellRoot {
         DisplayBrightness.values = { [firstDisplay]: 40 }
         const lights = Qt.createComponent(Qt.resolvedUrl("modules/menu/LightRows.qml")).createObject(barFixtureHost, { width: 320 })
         const panelChoice = root._findTrayNode(lights, item => item.accessiblePrefix !== undefined && item.label === "__silere_probe_panel__")
-        const displaySlider = root._findTrayNode(lights, item => item.label === "DP-1 brightness")
+        const displaySlider = root._findTrayNode(lights, item => item.accessibleName === "DP-1 brightness")
         root._check(panelChoice !== null && panelChoice.Accessible.name === "Brightness display: __silere_probe_panel__"
                 && panelChoice.Accessible.role === Accessible.RadioButton && panelChoice.Accessible.checkable,
             "a backlight choice is announced as a named, checkable choice")
-        root._check(Brightness.controllable && displaySlider !== null && displaySlider.value === 40
-                && displaySlider.displayValue === "40%" && displaySlider.commitOnRelease
-                && root._findTrayNode(lights, item => item.label === "DP-2 brightness") === null,
+        root._check(Brightness.controllable && displaySlider !== null && displaySlider.value === 0.4
+                && displaySlider.valueText === "40%" && displaySlider.commitOnRelease
+                && root._findTrayNode(lights, item => item.accessibleName === "DP-2 brightness") === null,
             "an external display has a slider beside the backlight's, and the one its kernel backlight drives does not")
         root._check(DisplayBrightness.besideBacklight("ddcci8").map(d => d.label).join() === "DP-1"
                 && DisplayBrightness.besideBacklight("").length === 2,
@@ -19575,10 +19652,10 @@ ShellRoot {
             item.Accessible.role === Accessible.CheckBox && item.Accessible.name === ShellSettings.barWidgetMeta[key].label))
         const sideLabels = mediaToggle?.Accessible.checked && mediaToggle.Accessible.description === "After playback starts"
             && titleToggle?.Accessible.checked && titleToggle.Accessible.description === ""
-        const sideCount = root._findTrayNode(settings, item => item.text === "Center · 2 enabled") !== null
+        const sideCount = root._findTrayNode(settings, item => item.text === "Center · 2 on") !== null
         ShellSettings.barPosition = "top"
         root._check(sideLabels && sideCount
-                && root._findTrayNode(settings, item => item.text === "Center · 2 enabled") !== null
+                && root._findTrayNode(settings, item => item.text === "Center · 2 on") !== null
                 && mediaToggle.Accessible.checked && titleToggle.Accessible.checked && titleToggle.Accessible.description === "",
             "widget settings count media and the focused window on every edge")
         ShellSettings.barPosition = barWas.position
@@ -19760,7 +19837,7 @@ ShellRoot {
         const revealed = settings._panelOpen && settings._panelKey === "network" && settings._panelReveal === 1
         const speed = root._findTrayNode(settings, item => item.key === "networkSpeedInline")
         ShellSettings.barPosition = "right"
-        const sideSpeed = speed && speed.blocked && speed.dependsNote === "Top or bottom bar"
+        const sideSpeed = speed && speed.blocked && speed.dependsNote === "Only on a top or bottom bar"
         ShellSettings.barPosition = barWas.position
         root._check(sideSpeed && !speed.blocked,
             "Always show speed is available again when the bar returns to a horizontal edge")

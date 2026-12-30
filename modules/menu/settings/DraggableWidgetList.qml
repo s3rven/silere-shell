@@ -10,27 +10,47 @@ import "../controls"
 Item {
     id: root
 
-    // the last row the pointer or the keyboard was on
-    property string pointedKey: "workspaces"
-
     // the page's scroll container, so a drag can reach lanes past the viewport edge
     property Flickable scroller: null
     property var trayItems: SystemTray.items.values
 
-    // the list opens on its first zone and the hint and Reset close the card; every part is on the 4px grid, or at 1.25 its outline falls between device pixels
-    readonly property int _topPad: 8
+    // how to use the list stands above it, the card opens on its first zone, and Reset closes it once there is something
+    // to reset; every part is on the 4px grid, or at 1.25 its outline falls between device pixels
+    readonly property int _hintH: Metrics.rowHeightFor(28)
+    readonly property int _topPad: _hintH + 8
     readonly property int _footerGap: 4
-    readonly property int _footerH: Metrics.rowHeightFor(32)
-    readonly property int _zoneHeaderH: 20
-    readonly property int _rowH: Metrics.rowHeightFor(32)
-    readonly property int _emptyH: Metrics.rowHeightFor(28)
+    readonly property int _footerH: ShellSettings.barWidgetsModified ? Metrics.rowHeightFor(44) : 4
+    readonly property int _zoneHeaderH: Metrics.rowHeightFor(32)
+    // a widget's name and what it is for, at a Settings row's height
+    readonly property int _rowH: Metrics.ampleRowH
+    readonly property int _emptyH: Metrics.rowHeightFor(40)
+    // where a row's words start, which its options line up with
+    readonly property int _textX: 16 + 22 + 12
+    readonly property var _does: ({
+        workspaces: "Click one to go there; click the current one for the menu",
+        media: "The track that plays; click to pause",
+        windowTitle: "The title of the window in use; click to move or close it",
+        shellUpdate: "A mark when a new version of Silere is out",
+        tray: "Icons of apps that run in the background",
+        updates: "Checks your system's packages and shows how many can update",
+        system: "CPU, memory and temperature",
+        network: "Wi-Fi, cable and VPN; click to choose a network",
+        bluetooth: "Your connected devices; click for the list",
+        keyboard: "The language you type in; click to change it",
+        volume: "Click to mute, scroll to change it",
+        microphone: "Appears while an app listens; click to mute",
+        brightness: "Scroll to change it, click for the sliders",
+        battery: "How much charge is left; click for details",
+        indicators: "Marks that your own scripts put on the bar",
+        clock: "Click for the calendar; the bell and other marks sit beside it"
+    })
     readonly property var _allKeys: ShellSettings.barWidgetKeys
     readonly property var _zones: ["left", "center", "right"]
 
     signal flipsArmed()
 
-    readonly property int _traySubH: Metrics.rowHeightFor(28)
-    readonly property int _panelPadBottom: 4
+    readonly property int _traySubH: Metrics.rowHeightFor(40)
+    readonly property int _panelPadBottom: 8
 
     // a widget's own options unfold under its row; one with a settings page of its own links there instead.
     // keys: the settings each panel holds, so a search result can unfold the row that has it
@@ -448,9 +468,23 @@ Item {
         root._previewLayout = ({ left: [], center: [], right: [], loc: ({}) })
     }
 
+    ShellText {
+        x: 4
+        width: parent.width - 8
+        height: root._hintH - 8
+        verticalAlignment: Text.AlignVCenter
+        // pointer words: the grip's arrow keys are in its accessible description and the usage guide
+        text: "Drag a row to move it · click a row for its options"
+        elide: Text.ElideRight
+        color: Theme.menuTextDetail
+        font.pixelSize: Settings.fontAmpleDetail + 1
+    }
+
     Rectangle {
         id: _surface
-        anchors.fill: parent
+        y: root._hintH
+        width: parent.width
+        height: parent.height - y
         radius: Theme.radiusCard
         antialiasing: true
         color: Theme.menuCard
@@ -482,18 +516,19 @@ Item {
 
             ShellText {
                 anchors.left: parent.left
-                anchors.leftMargin: 12
+                anchors.leftMargin: Metrics.amplePad
                 anchors.right: parent.right
-                anchors.rightMargin: 12
+                anchors.rightMargin: Metrics.amplePad
                 elide: Text.ElideRight
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 2
                 text: (_zoneHeader.zone === "center" ? "Center"
                     : _zoneHeader.zone === "left" ? (Metrics.barVertical ? "Top" : "Left")
                     : (Metrics.barVertical ? "Bottom" : "Right"))
-                    + " · " + _zoneHeader.enabledCount + " enabled"
+                    + " · " + _zoneHeader.enabledCount + " on"
                 color: _zoneHeader.hot
-                    ? Theme.accentInk : Theme.menuTextQuiet
-                font.pixelSize: Settings.fontMicro
+                    ? Theme.accentInk : Theme.menuTextDetail
+                font.pixelSize: Settings.fontAmpleDetail
                 font.weight: Font.DemiBold
                 ColorFade on color {}
             }
@@ -552,14 +587,12 @@ Item {
             readonly property bool checked: ShellSettings.barWidgetConfiguredVisible(key)
             // the clock carries the status marks, so they go with it
             readonly property string note: !ShellSettings.barWidgetSupportsOrientation(key, Metrics.barVertical)
-                ? "Top or bottom bar" : checked ? root._noteFor(key) : key === "clock" ? "Marks beside it hide too" : ""
+                ? "Only on a top or bottom bar" : checked ? root._noteFor(key) : key === "clock" ? "Marks beside it hide too" : ""
             readonly property var panel: root._panels[key] ?? null
             readonly property string page: root._pages[key] ?? ""
             readonly property bool unfolded: root._panelKey === key
             readonly property real panelHeight: _panelLoader.item ? _panelLoader.item.implicitHeight + root._panelPadBottom : 0
             readonly property Item toggleControl: _toggleTarget
-            readonly property bool pointed: _rowHover.hovered || _chevron.activeFocus || _dragGrip.activeFocus || _toggleTarget.activeFocus
-            onPointedChanged: if (_row.pointed) root.pointedKey = _row.key
             function tabStops(): var {
                 const stops = [_chevron, _dragGrip, _toggleTarget]
                 const panel = _panelLoader.item
@@ -634,41 +667,53 @@ Item {
 
             ShellText {
                 id: _glyph
-                visible: root.width >= 180
                 anchors.left: parent.left
-                anchors.leftMargin: 10
-                anchors.verticalCenter: parent.verticalCenter
-                width: root.width >= 180 ? 18 : 0
+                anchors.leftMargin: 12
+                y: Math.round((root._rowH - height) / 2)
+                width: 22
                 horizontalAlignment: Text.AlignHCenter
                 text: _row.meta.glyph
                 color: _row.checked
                     ? Theme.withAlpha(Theme.accentInk, 0.90)
                     : Theme.menuTextQuiet
-                font.pixelSize: Settings.iconSize + 2
+                font.pixelSize: Settings.iconSize + 5
                 ColorFade on color {}
             }
 
-            ShellText {
+            Column {
                 anchors.left: _glyph.right
-                anchors.leftMargin: 10
+                anchors.leftMargin: 12
                 anchors.right: _note.left
-                anchors.rightMargin: _note.text.length > 0 ? 8 : 0
-                anchors.verticalCenter: parent.verticalCenter
-                text: _row.meta.label
-                elide: Text.ElideRight
-                color: _row.checked ? Theme.text : Theme.menuTextDetail
-                font.pixelSize: Settings.fontSize
-                ColorFade on color {}
+                anchors.rightMargin: _note.text.length > 0 ? 12 : 0
+                y: Math.round((root._rowH - height) / 2)
+                spacing: 3
+
+                ShellText {
+                    width: parent.width
+                    text: _row.meta.label
+                    elide: Text.ElideRight
+                    color: _row.checked ? Theme.text : Theme.withAlpha(Theme.text, 0.62)
+                    font.pixelSize: Settings.fontAmple
+                    ColorFade on color {}
+                }
+                ShellText {
+                    width: parent.width
+                    text: root._does[_row.key] ?? ""
+                    elide: Text.ElideRight
+                    color: Theme.menuTextDetail
+                    opacity: _row.checked ? 1 : 0.72
+                    font.pixelSize: Settings.fontAmpleDetail
+                }
             }
 
             ShellText {
                 id: _note
                 anchors.right: _chevron.left
                 anchors.rightMargin: 4
-                anchors.verticalCenter: parent.verticalCenter
+                y: Math.round((root._rowH - height) / 2)
                 text: _row.note
                 color: Theme.menuTextDetail
-                font.pixelSize: Settings.fontCaption
+                font.pixelSize: Settings.fontAmpleDetail
             }
 
             Item {
@@ -676,8 +721,8 @@ Item {
                 readonly property bool shown: _row.panel !== null || _row.page.length > 0
                 visible: shown
                 anchors.right: _dragGrip.left
-                width: shown ? 22 : 0
-                height: parent.height
+                width: shown ? 28 : 0
+                height: root._rowH
 
                 readonly property bool opened: root._panelOpen && _row.unfolded
                 function activate(): void {
@@ -704,7 +749,7 @@ Item {
                     transformOrigin: Item.Center
                     color: _chevHover.hovered ? Theme.text
                         : _chevron.opened ? Theme.menuTextDetail : Theme.menuTextQuiet
-                    font.pixelSize: Settings.fontSize
+                    font.pixelSize: Settings.fontAmple
                     Disclosure on rotation {}
                     ColorFade on color {}
                 }
@@ -717,9 +762,9 @@ Item {
                 id: _dragGrip
                 // _toggleTarget keeps its geometry while hidden, so the grip holds one column on every row
                 anchors.right: _toggleTarget.left
-                anchors.rightMargin: 1
-                width: Metrics.glyphSlotWidth
-                height: parent.height
+                anchors.rightMargin: 4
+                width: Metrics.glyphSlotWidth + 4
+                height: root._rowH
 
                 // a screen reader names it a button, so pressing it does what its name says
                 Accessible.role: Accessible.Button
@@ -747,7 +792,7 @@ Item {
                     text: "󰇙"
                     color: Theme.withAlpha(Theme.subtext,
                         _row.dragging || _rowHover.hovered || _dragGrip.activeFocus ? 0.68 : 0.38)
-                    font.pixelSize: Settings.fontLabel
+                    font.pixelSize: Settings.fontAmple
                     ColorFade on color {}
                 }
             }
@@ -757,10 +802,10 @@ Item {
                 visible: _row.hasToggle
                 enabled: _row.hasToggle && root._draggingKey.length === 0
                 anchors.right: parent.right
-                // row inset 4 + 4 + the switch's 4 inside this 44 target = the 12 ToggleRow ends on
-                anchors.rightMargin: 4
-                width: 44
-                height: parent.height
+                // row inset 4 + 12 + the switch's inset inside this target = the 20 a Settings row ends on
+                anchors.rightMargin: 12
+                width: _toggle.implicitWidth + 8
+                height: root._rowH
 
                 Accessible.role: Accessible.CheckBox
                 Accessible.name: _row.meta.label
@@ -882,19 +927,20 @@ Item {
                 id: _trayOptions
                 ToggleRow {
                     label: "Collapse tray"
+                    description: "Hides the icons behind an arrow until you point at it"
                     key: "trayCollapsed"
                 }
             }
 
             ShellText {
                 visible: root._trayIds.length === 0
-                x: 38
+                x: root._textX
                 y: _trayList.y
                 height: root._emptyH
                 verticalAlignment: Text.AlignVCenter
                 text: "No tray apps running"
-                color: Theme.menuTextQuiet
-                font.pixelSize: Settings.fontCaption
+                color: Theme.menuTextDetail
+                font.pixelSize: Settings.fontAmpleDetail
             }
 
             Column {
@@ -969,9 +1015,9 @@ Item {
 
                         Item {
                             id: _subIcon
-                            x: 38
+                            x: root._textX
                             anchors.verticalCenter: parent.verticalCenter
-                            width: Settings.iconSize + 4
+                            width: Settings.iconSize + 6
                             height: width
                             opacity: _sub.checked ? 1.0 : 0.45
                             MotionBehavior on opacity {NumberAnimation { duration: Motion.color } }
@@ -1009,8 +1055,8 @@ Item {
                             text: _sub.label
                             elide: Text.ElideRight
                             color: _sub.checked
-                                ? Theme.withAlpha(Theme.text, 0.86) : Theme.menuTextDetail
-                            font.pixelSize: Settings.fontLabel
+                                ? Theme.withAlpha(Theme.text, 0.90) : Theme.menuTextDetail
+                            font.pixelSize: Settings.fontAmple
                             ColorFade on color {}
                         }
 
@@ -1021,14 +1067,14 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: _sub.statusText
                             color: Theme.menuTextDetail
-                            font.pixelSize: Settings.fontCaption
+                            font.pixelSize: Settings.fontAmpleDetail
                         }
 
                         Item {
                             id: _subToggleTarget
                             anchors.right: parent.right
-                            anchors.rightMargin: 4
-                            width: 44
+                            anchors.rightMargin: 12
+                            width: _subToggle.implicitWidth + 8
                             height: parent.height
 
                             ToggleSwitch {
@@ -1059,8 +1105,9 @@ Item {
 
     // a card under the row it belongs to: its glyphs line up with the row's label, its switches with the list's
     component OptionsCard: SettingsCard {
-        x: 24
-        width: parent ? parent.width - 20 : 0
+        x: root._textX - Metrics.amplePad
+        width: parent ? parent.width - x - 8 : 0
+        ample: true
     }
     // an options panel greys out with its widget, as the tray's apps do
     component OptionsPanel: Item {
@@ -1079,10 +1126,12 @@ Item {
             widget: "windowTitle"
             ToggleRow {
                 label: "App name"
+                description: "Adds the app's name to the title"
                 key: "showWindowTitleApp"
             }
             ToggleRow {
                 label: "App icon"
+                description: "Puts the app's icon before the title"
                 key: "showWindowTitleIcon"
             }
         }
@@ -1107,7 +1156,8 @@ Item {
                 dependsNote: "No sensor"
             }
             ChoiceChipRow {
-                label: "Style"
+                label: "Monitor style"
+                description: "Rings fill up with each reading; Plain has icons and numbers only"
                 searchKey: "systemRings"
                 currentValue: ShellSettings.systemRings ? "rings" : "plain"
                 model: [
@@ -1126,6 +1176,7 @@ Item {
             ToggleRow {
                 key: "networkTrafficStats"
                 label: "Network speed"
+                description: "Upload and download speed when you point at the widget"
                 available: Network.toolAvailable
                 dependsNote: "No network service"
             }
@@ -1133,14 +1184,16 @@ Item {
                 expanded: ShellSettings.networkTrafficStats && Network.toolAvailable
                 ToggleRow {
                     label: "Always show speed"
+                    description: "Shows the speed on the bar whenever data moves"
                     key: "networkSpeedInline"
                     blocked: Metrics.barVertical
-                    dependsNote: "Top or bottom bar"
+                    dependsNote: "Only on a top or bottom bar"
                 }
             }
             ToggleRow {
                 key: "netVpnShowLink"
                 label: "Connection beside VPN"
+                description: "Shows the Wi-Fi or cable icon too while a VPN is on"
                 available: Network.toolAvailable
                 dependsNote: "No network service"
             }
@@ -1153,6 +1206,7 @@ Item {
             widget: "battery"
             ToggleRow {
                 label: "Hide while plugged in"
+                description: "The battery comes back when you unplug the charger"
                 key: "batteryAutoHide"
                 available: Battery.available
                 dependsNote: "No battery"
@@ -1170,26 +1224,13 @@ Item {
             NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic }
         }
 
-        ShellText {
-            anchors.left: parent.left
-            anchors.leftMargin: 12
-            anchors.right: _reset.left
-            anchors.rightMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            // pointer words: the grip's arrow keys are in its accessible description and the usage guide
-            text: "Drag to reorder · click a row for its options"
-            elide: Text.ElideRight
-            color: Theme.menuTextQuiet
-            font.pixelSize: Settings.fontCaption
-        }
-
         ConfirmButton {
             id: _reset
             anchors.right: parent.right
-            // the right column every settings control ends on: card edge less 12
-            anchors.rightMargin: 12
+            // the right column every settings control ends on
+            anchors.rightMargin: Metrics.amplePad
             anchors.verticalCenter: parent.verticalCenter
-            designHeight: 24
+            designHeight: 28
             glyph: "󰦛"
             label: "Reset"
             tint: Theme.warning
@@ -1199,10 +1240,11 @@ Item {
         }
 
         Hairline {
+            visible: ShellSettings.barWidgetsModified
             anchors.left: parent.left
-            anchors.leftMargin: 14
+            anchors.leftMargin: Metrics.amplePad
             anchors.right: parent.right
-            anchors.rightMargin: 14
+            anchors.rightMargin: Metrics.amplePad
             anchors.top: parent.top
             color: Theme.menuDivider
         }

@@ -12,7 +12,7 @@ FittedPopupWindow {
     id: win
 
     targetScreen: MenuState.surfaceScreen
-    open: MenuState.open
+    open: MenuState.menuOpen
     layerNamespace: "silere-menu"
     popupCard: panel
     onDismissed: MenuState.close()
@@ -37,7 +37,7 @@ FittedPopupWindow {
     Shortcut {
         sequence: "Ctrl+Tab"
         context: Qt.ApplicationShortcut
-        enabled: MenuState.open
+        enabled: MenuState.menuOpen
         onActivated: {
             panel.switchTab(MenuState.adjacentTab(panel.activeTab, Media.available, 1))
             Qt.callLater(rail.focusActiveTab)
@@ -46,7 +46,7 @@ FittedPopupWindow {
     Shortcut {
         sequences: ["Ctrl+Shift+Tab", "Ctrl+Backtab"]
         context: Qt.ApplicationShortcut
-        enabled: MenuState.open
+        enabled: MenuState.menuOpen
         onActivated: {
             panel.switchTab(MenuState.adjacentTab(panel.activeTab, Media.available, -1))
             Qt.callLater(rail.focusActiveTab)
@@ -57,7 +57,7 @@ FittedPopupWindow {
         id: panel
 
         win: win
-        open: MenuState.open
+        open: MenuState.menuOpen
         // a control closing inside a page parks the focus on that page itself
         holdsFocus: false
         anchorX: MenuState.effectiveAnchorX
@@ -105,7 +105,7 @@ FittedPopupWindow {
             : activeTab === 2 ? (_recentNavDocked || powerOpen ? _recentW : _recentBaseW)
             : (activeTab === 0 ? _homeW : _compactW) + (powerOpen ? _powerGainW : 0)
         // its window keeps room for the widest page, so a page change never resizes it
-        readonly property int _widestW: Math.max(_settingsW, _recentW, _homeW + _powerGainW)
+        readonly property int _widestW: Math.max(_recentW, _homeW + _powerGainW)
         readonly property int _availablePanelW: winW > 0
             ? Math.max(4, Metrics.snap4Down(winW - _minX * 2))
             : 4096
@@ -190,7 +190,8 @@ FittedPopupWindow {
             ? Math.max(1, Math.min(_tabHeldH, _availablePanelH))
             : _resolvedPanelH
 
-        readonly property int activeTab: MenuState.activeTab
+        // Settings is not one of them: it has a surface of its own, and this panel closes on the page it had
+        readonly property int activeTab: MenuState.menuTab
 
         property bool powerOpen: false
         property bool _powerOnly: false
@@ -227,7 +228,7 @@ FittedPopupWindow {
             panel._syncPageRetention()
             Qt.callLater(function() { panel._geometryReady = true })
             // a keybind open usually builds the window: the open edge came before it
-            if (MenuState.open) {
+            if (MenuState.menuOpen) {
                 panel._takePower()
                 Qt.callLater(panel._focusOnOpen)
             }
@@ -278,19 +279,12 @@ FittedPopupWindow {
 
         on_LoadedDeferredChanged: _syncPageRetention()
 
-        // settings costs ~60ms to build and it lands on the tap that starts the widen
-        function warmSettings(): void {
-            if (!MenuState.open || panel.activeTab === 1
-                    || panel._settingsRetained) return
-            panel._loadedDeferred = true
-            panel._settingsRetained = true
-            panel._settingsNavRetained = true
-            _settingsWarmUnload.restart()
-        }
+        // Settings opens in a surface of its own: there is no page to prepare here
+        function warmSettings(): void {}
 
         // the history page and its app drawer rebuild otherwise on the tap, so the drawer arrived after the panel widened
         function warmRecent(): void {
-            if (!MenuState.open || panel.activeTab === 2 || panel._recentRetained) return
+            if (!MenuState.menuOpen || panel.activeTab === 2 || panel._recentRetained) return
             panel._loadedDeferred = true
             panel._recentRetained = true
             _recentWarmUnload.restart()
@@ -312,7 +306,7 @@ FittedPopupWindow {
         // a keybind open starts the keys on the rail. A pointer open parks them on the card, and the first arrow moves
         // them to the open tab, as Down does in a dropdown or the tray's menu; with nothing focused the arrows did nothing
         function _focusOnOpen(): void {
-            if (!MenuState.open) return
+            if (!MenuState.menuOpen) return
             if (MenuState.keyboardEntry) {
                 if (panel.powerOpen) rail.focusPowerList()
                 else rail.focusEntryTab()
@@ -424,7 +418,7 @@ FittedPopupWindow {
                 if (index !== 0) panel._loadedDeferred = true
                 panel.switchTab(index)
                 // a menu keybind while the menu is already up: the ring follows, as Ctrl+Tab's does
-                if (MenuState.open && MenuState.keyboardEntry) Qt.callLater(rail.focusEntryTab)
+                if (MenuState.menuOpen && MenuState.keyboardEntry) Qt.callLater(rail.focusEntryTab)
             }
             function onPowerRequested() {
                 panel.powerOpen = MenuState.takePowerRequest()
@@ -439,20 +433,20 @@ FittedPopupWindow {
                 mediaLoader.holdLayout()
                 rail.holdDrawerLayouts()
             }
-            function onActiveTabChanged() {
+            function onMenuTabChanged() {
                 panel._navOpen = false
                 contentFlick.scrollToTop()
                 if (panel.activeTab !== 0) panel._loadedDeferred = true
                 panel._syncPageRetention()
                 panel._scheduleTabHeightRelease()
-                if (!MenuState.open) panel._settlePageVisuals()
+                if (!MenuState.menuOpen) panel._settlePageVisuals()
             }
             function onSettingsSectionChanged() {
                 if (MenuState.settingsActive) panel._armOuterHeightMotion()
             }
-            function onOpenChanged() {
+            function onMenuOpenChanged() {
                 panel._navOpen = false
-                if (MenuState.open) {
+                if (MenuState.menuOpen) {
                     _closedUnload.stop()
                     Qt.callLater(panel._focusOnOpen)
                     panel._syncPageRetention()
@@ -536,7 +530,7 @@ FittedPopupWindow {
             id: _closedUnload
             interval: Math.max(Motion.pageOut, Motion.ms(100)) + 120
             onTriggered: {
-                if (MenuState.open) return
+                if (MenuState.menuOpen) return
                 rail.stopWarmDelays()
                 _settingsWarmUnload.stop()
                 _recentWarmUnload.stop()
@@ -569,7 +563,7 @@ FittedPopupWindow {
         Connections {
             target: Media
             function onAvailableChanged() {
-                if (MenuState.open && !Media.available && panel.activeTab === MenuState.mediaTab)
+                if (MenuState.menuOpen && !Media.available && panel.activeTab === MenuState.mediaTab)
                     panel.switchTab(MenuState.homeTab)
             }
         }
@@ -947,7 +941,7 @@ FittedPopupWindow {
                     PageLoader {
                         id: homeLoader
                         layoutWidth: panel.pageLayoutW
-                        shown: panel.activeTab === 0 && MenuState.open
+                        shown: panel.activeTab === 0 && MenuState.menuOpen
                         scrollOffset: contentFlick.contentY
                         active: panel._homeRetained
                         asynchronous: panel.fullyShown
@@ -955,7 +949,7 @@ FittedPopupWindow {
                         sourceComponent: Component {
                             HomePage {
                                 width: parent.width
-                                active: panel.activeTab === 0 && MenuState.open
+                                active: panel.activeTab === 0 && MenuState.menuOpen
                                 powerOpen: panel.powerOpen
                                 animateOnCreate: panel.fullyShown
                                 viewportReady: panel.pageViewportReady
@@ -972,13 +966,13 @@ FittedPopupWindow {
                     PageLoader {
                         id: settingsLoader
                         layoutWidth: panel.pageLayoutW
-                        shown: panel.activeTab === 1 && MenuState.open
+                        shown: panel.activeTab === 1 && MenuState.menuOpen
                         scrollOffset: contentFlick.contentY
                         active: panel._loadedDeferred && panel._settingsRetained
                         asynchronous: true
                         onStatusChanged: panel._scheduleTabHeightRelease()
                         source: "settings/SettingsPage.qml"
-                        pageActive: panel.activeTab === 1 && MenuState.open
+                        pageActive: panel.activeTab === 1 && MenuState.menuOpen
                         powerOpen: panel.powerOpen
                         animateOnCreate: panel.fullyShown
                         viewportReady: panel.pageViewportReady
@@ -995,13 +989,13 @@ FittedPopupWindow {
                     PageLoader {
                         id: recentLoader
                         layoutWidth: panel.pageLayoutW
-                        shown: panel.activeTab === 2 && MenuState.open
+                        shown: panel.activeTab === 2 && MenuState.menuOpen
                         scrollOffset: contentFlick.contentY
                         active: panel._loadedDeferred && panel._recentRetained
                         asynchronous: true
                         onStatusChanged: panel._scheduleTabHeightRelease()
                         source: "RecentPage.qml"
-                        pageActive: panel.activeTab === 2 && MenuState.open
+                        pageActive: panel.activeTab === 2 && MenuState.menuOpen
                         powerOpen: panel.powerOpen
                         animateOnCreate: panel.fullyShown
                         viewportReady: panel.pageViewportReady
@@ -1019,14 +1013,14 @@ FittedPopupWindow {
                     PageLoader {
                         id: mediaLoader
                         layoutWidth: panel.pageLayoutW
-                        shown: panel.activeTab === MenuState.mediaTab && MenuState.open
+                        shown: panel.activeTab === MenuState.mediaTab && MenuState.menuOpen
                         scrollOffset: contentFlick.contentY
                         active: panel._mediaRetained
                         asynchronous: panel.fullyShown
                         onStatusChanged: panel._scheduleTabHeightRelease()
                         source: "MediaPage.qml"
                         viewportHeight: panel._availablePanelH - panel.pageTopInset - panel.pageBottomInset
-                        pageActive: panel.activeTab === MenuState.mediaTab && MenuState.open
+                        pageActive: panel.activeTab === MenuState.mediaTab && MenuState.menuOpen
                         powerOpen: panel.powerOpen
                         animateOnCreate: panel.fullyShown
                         viewportReady: panel.pageViewportReady
