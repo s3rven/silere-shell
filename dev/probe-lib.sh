@@ -12,6 +12,8 @@ SILERE_PROBE_ERRORS='Unable to assign .*|Cannot assign .*|is not a type|Referenc
 export SILERE_SANDBOX=1
 # probes load fresh temp copies, whose compiled units would pile up in ~/.cache/quickshell/qmlcache forever
 export QML_DISABLE_DISK_CACHE=1
+# as shell.qml runs: Qt's collector in slices empties objects still in use, and took a probe down on CI
+export QV4_GC_TIMELIMIT=0
 # A failed headless probe must exit instead of leaving Quickshell's crash
 # reporter/relaunch process behind after the harness has reaped its child.
 # Scope this to probes; keep normal desktop crash reporting available.
