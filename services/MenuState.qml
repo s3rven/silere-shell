@@ -112,6 +112,7 @@ AnchoredPopupState {
         if (open) recentFilter = ""
         else {
             keyboardEntry = false
+            settingsTyped = ""
             closeSettingsSelect()
         }
     }
@@ -479,15 +480,21 @@ AnchoredPopupState {
     // the results are up, in place of a page
     property bool settingsSearching: false
     // letters typed where no field has the keys, on Home as in Settings: the search finds what they name. They wait here
-    // until it is there to take them, since the first ones come before its window does
+    // until it is there to take them. The menu stays up and has the keys while Settings is still being built, or what is
+    // typed meanwhile would go to the app behind
     property string settingsTyped: ""
+    property bool settingsBuilt: false
+    onSettingsBuiltChanged: root._openSearch()
     function typeToSearch(text: string): void {
         root.settingsTyped += text
-        if (root.settingsActive) return
+        root._openSearch()
+    }
+    function _openSearch(): void {
+        if (!root.settingsBuilt || !root.menuOpen || root.settingsTyped.length === 0) return
         root.searchFromMenu = true
         root.showTab(root.settingsTab)
     }
-    // begun on Home, a search is after something to do: networks before the bar's network widget
+    // begun on Home, a search is after something to do: networks before the bar's network widget. Escape goes back there
     property bool searchFromMenu: false
     onSettingsActiveChanged: if (!root.settingsActive) { root.settingsTyped = ""; root.searchFromMenu = false }
     signal settingsFieldRequested(string typed)

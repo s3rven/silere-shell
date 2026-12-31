@@ -2353,6 +2353,21 @@ LogicProbe {
         MenuState.openPlace(MenuState.searchPlaces("forecast")[0]?.go ?? "")
         root._check(toHistory && CalendarState.open, "a search for missed notifications leads to their history, one for the forecast to the calendar")
         CalendarState.open = menuWas.calendar
+        const builtWas = MenuState.settingsBuilt
+        MenuState.settingsBuilt = false
+        MenuState.showTab(MenuState.homeTab)
+        MenuState.typeToSearch("w")
+        MenuState.typeToSearch("i")
+        const waits = MenuState.homeActive && MenuState.settingsTyped === "wi"
+        MenuState.settingsBuilt = true
+        const goes = MenuState.settingsActive && MenuState.searchFromMenu && MenuState.settingsTyped === "wi"
+        MenuState.settingsBuilt = false
+        MenuState.showTab(MenuState.homeTab)
+        MenuState.typeToSearch("w")
+        MenuState.close()
+        root._check(waits && goes && MenuState.settingsTyped === "",
+            "Home keeps the keys and what is typed until Settings is built, then hands both over; closed first, it forgets them")
+        MenuState.settingsBuilt = builtWas
         MenuState.selectTab(menuWas.tab)
         MenuState.open = menuWas.open
         root._check(landsOn("wave", "mediaVisualizerStyle") && landsOn("balanced", "mediaVisualizerPreset")
