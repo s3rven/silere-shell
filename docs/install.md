@@ -295,7 +295,8 @@ and [updates and recovery](updates.md) the ones that update it. `silere doctor`,
 
 ## Crash recovery
 
-To have Silere restarted after a crash, install its user service:
+After a crash Quickshell starts Silere again by itself, unless it crashed in its first ten seconds. To have it
+restarted then too, install its user service:
 
 ```bash
 silere service install --dry-run

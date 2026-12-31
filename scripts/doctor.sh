@@ -515,6 +515,11 @@ if command -v systemctl >/dev/null 2>&1 \
     if _silere_unit_uses_transient_images; then
         warn "tray rendering" "remove QSG_TRANSIENT_IMAGES from silere-shell.service, use silere run, then reload the unit and restart Silere"
     fi
+    if crash_unit="$(_silere_unit_keeps_crash_down)" && _silere_unit_runs_checkout "$ROOT"; then
+        warn "crash recovery" "some crashes leave the desktop without a shell: in ${crash_unit:-silere-shell.service}, replace RestartPreventExitStatus=255 with RestartForceExitStatus=255 and Environment=SILERE_SERVICE=1, then run systemctl --user daemon-reload"
+    elif ! _silere_unit_owns_shell "$ROOT"; then
+        info "crash recovery" "a crash right after login leaves no shell (optional): silere service install restarts it"
+    fi
     if systemctl --user is-enabled --quiet silere-update.timer 2>/dev/null; then
         ok "update timer" "enabled"
     else info "update timer" "off (optional): Daily shell update check in Settings › Overview"

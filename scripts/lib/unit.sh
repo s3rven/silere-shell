@@ -7,6 +7,18 @@ _silere_unit_uses_transient_images() {
     [[ "$unit_env" =~ (^|[[:space:]\"])QSG_TRANSIENT_IMAGES= ]]
 }
 
+# the file that keeps the shell down when quickshell ends with 255, as it does after a crash it could not recover from:
+# 1.10's and 1.11's unit said so to end clean at a logout, and a unit edited or written by hand may still
+_silere_unit_keeps_crash_down() {
+    local files
+    case " $(systemctl --user show silere-shell.service -p RestartPreventExitStatus --value 2>/dev/null) " in
+        *" 255 "*) ;; *) return 1 ;;
+    esac
+    files="$(systemctl --user show silere-shell.service -p FragmentPath -p DropInPaths --value 2>/dev/null)"
+    # shellcheck disable=SC2086 # one path a word, as systemd prints them
+    grep -ls '^RestartPreventExitStatus=.*255' $files | tail -n 1
+}
+
 # systemd prints ExecStart as "{ path=... ; argv[]=prog args ; ... }"; a `silere` link resolves via readlink
 _silere_unit_runs_checkout() {
     local root="$1" exec_start argv prog

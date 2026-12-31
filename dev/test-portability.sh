@@ -3341,6 +3341,12 @@ test_unit_identity() (
         PATH="$stubs:$PATH" _silere_unit_uses_transient_images \
             && fail "environment '$exec_start' was diagnosed as transient images"
     done
+    # the stub answers both questions with the same words, so the status and the file's path share one line
+    printf '[Service]\nRestartPreventExitStatus=255\n' > "$TMP/kept-down.conf"
+    unit_says "255 $TMP/kept-down.conf"
+    assert_eq "$TMP/kept-down.conf" "$(PATH="$stubs:$PATH" _silere_unit_keeps_crash_down)" "the file that keeps a crash down"
+    unit_says "143 $TMP/kept-down.conf"
+    ! PATH="$stubs:$PATH" _silere_unit_keeps_crash_down || fail "a unit that restarts a crash was diagnosed"
     return 0
 )
 
