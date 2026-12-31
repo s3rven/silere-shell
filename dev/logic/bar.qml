@@ -5143,6 +5143,16 @@ LogicProbe {
             f.input.wait(20)
             root._check(root._findTrayNode(clock, item => item.text === DateTime.formatDate(DateTime.minuteSample, "ddd")) !== null,
                 "the stacked clock has the day under its digits with Date on")
+            const awakeWas = Idle.keepAwake, dndWas = ShellSettings.dnd
+            Idle.keepAwake = true
+            ShellSettings.dnd = true
+            f.input.wait(60)
+            const line = glyph => root._findTrayNode(clock, item => item.visible && item.text === glyph)
+            const cup = line("󰅶"), bell = line("󰂛")
+            root._check(cup && bell && cup.mapToItem(clock, 0, 0).y < bell.mapToItem(clock, 0, 0).y,
+                "the stacked clock shows the bell under Keep Awake's mark, as a top bar shows both")
+            Idle.keepAwake = awakeWas
+            ShellSettings.dnd = dndWas
         }
         if (zone) zone.destroy()
         Indicators.items = previous

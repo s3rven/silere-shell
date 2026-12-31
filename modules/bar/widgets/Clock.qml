@@ -69,7 +69,7 @@ Item {
     readonly property bool show: ShellSettings.barShowClock
     property real _showProgress: show ? 1.0 : 0.0
     readonly property bool layoutVisible: show || _showProgress > 0.001
-    // a side bar stacks the hour over the minute, under one mark for what is on and over the day
+    // a side bar stacks the hour over the minute, under the marks for what is on and over the day
     readonly property bool _stacked: Metrics.barVertical
     implicitWidth: root._stacked ? Metrics.barRowHeight
         : (_content.implicitWidth + root._horizontalPadding * 2) * _showProgress
@@ -168,32 +168,36 @@ Item {
         gate: root._animatable
     }
 
+    // its line opens and closes: put there at once, it pushed the widgets before the clock a whole line up
+    component StackMark: Item {
+        id: _line
+        property string glyph: ""
+        property alias color: _lineText.color
+        anchors.horizontalCenter: parent?.horizontalCenter
+        property string _last: ""
+        onGlyphChanged: if (_line.glyph.length > 0) _line._last = _line.glyph
+        property real _open: _line.glyph.length > 0 ? 1 : 0
+        MotionBehavior on _open { gate: root._animatable; NumberAnimation { duration: Motion.width; easing.type: Easing.OutCubic } }
+        width: _lineText.implicitWidth
+        height: Math.round(_lineText.implicitHeight * _line._open)
+        visible: _line._open > 0.001
+        opacity: _line._open
+        ShellText { id: _lineText; text: _line.glyph || _line._last }
+    }
+
     Column {
         id: _stack
         visible: root._stacked
         anchors.centerIn: parent
-        readonly property string _mark: root._capturing ? root._captureGlyph
-            : Notifications.presentationMode ? "󰐨" : Idle.keepAwake ? "󰅶"
-            : root._missed && !Notifications.silencingActive ? "󱅫" : Notifications.effectiveDnd ? "󰂛" : ""
-        // its line opens and closes: put there at once, it pushed the widgets before the clock a whole line up
-        Item {
-            id: _markLine
-            anchors.horizontalCenter: parent.horizontalCenter
-            property string _last: ""
-            readonly property string _now: _stack._mark
-            on_NowChanged: if (_now.length > 0) _last = _now
-            property real _open: _now.length > 0 ? 1 : 0
-            MotionBehavior on _open { gate: root._animatable; NumberAnimation { duration: Motion.width; easing.type: Easing.OutCubic } }
-            width: _stackMark.implicitWidth
-            height: Math.round(_stackMark.implicitHeight * _open)
-            visible: _open > 0.001
-            opacity: _open
-            ShellText {
-                id: _stackMark
-                text: _markLine._now || _markLine._last
-                color: root._capturing ? Theme.barError
-                    : root._missed ? Theme.barAccentMark : root._cSub
-            }
+        StackMark {
+            id: _stackMark
+            glyph: root._capturing ? root._captureGlyph : Notifications.presentationMode ? "󰐨" : Idle.keepAwake ? "󰅶" : ""
+            color: root._capturing ? Theme.barError : root._cSub
+        }
+        // on a line of its own, as on a top bar: under Keep Awake it never said that something was missed
+        StackMark {
+            glyph: root._missed && !Notifications.silencingActive ? "󱅫" : Notifications.effectiveDnd ? "󰂛" : ""
+            color: root._missed ? Theme.barAccentMark : root._cSub
         }
         // a Column places them: RollingText centres itself for a Row
         RollingText {
