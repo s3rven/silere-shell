@@ -111,7 +111,7 @@ PageShell {
     // the menu's height on this screen, not the page's: a 720 px screen at 150% put the controls under a full-width cover
     property int viewportHeight: root._pageLoader?.viewportHeight ?? 0
     readonly property real _coverSide: {
-        const above = _header.height + 12 + 14 + _titleCol.implicitHeight + 15 + (_seek.visible ? 28 : 0) + 52
+        const above = _header.height + 12 + 14 + _titleCol.implicitHeight + 15 + (_seek.visible ? 28 : 0) + _controls.height
             + (_volume.visible ? _volume.height + 8 : 0)
         return root.viewportHeight <= 0 ? _col.width
             : Math.min(_col.width, Math.max(96, Metrics.snap4Down(root.viewportHeight - above)))
@@ -397,8 +397,10 @@ PageShell {
         Item { width: 1; height: 6; visible: _seek.visible }
 
         Item {
+            id: _controls
             width: parent.width
-            height: 52
+            // larger type grows the play button, which then touched the seek bar and the panel's edge
+            height: Math.max(52, _playBtn.height + 4)
 
             Row {
                 id: _transport

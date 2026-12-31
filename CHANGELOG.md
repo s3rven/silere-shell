@@ -40,6 +40,7 @@ settings file carries its own `__version` and migrates separately.
 - The dividers in Quick Actions start where its icons do.
 - In Settings › Widgets, a tray app has a note beside its switch only when the switch does not say it already.
 - When there are no wallpaper colors yet, Settings › Theme says why right under Reload palette.
+- At a large interface size the play button in Now Playing no longer touches the seek bar and the edge of the menu.
 - A cover that is not there yet when a track starts is tried again in every place that shows it, not only in Now Playing.
 - The workspace preview has rounded corners that follow its card.
 
