@@ -2824,12 +2824,13 @@ LogicProbe {
 
         // the lights beside the backlight, on Home and in the brightness dropdown: a named choice of panel, and the displays
         // the selected kernel DDC backlight does not already drive
-        const lightsWere = { devices: Brightness.devices, device: Brightness._device, ready: Brightness.ready,
+        const lightsWere = { devices: Brightness.devices, device: Brightness._device, ready: Brightness.ready, most: Brightness.maxBrightness,
             displays: DisplayBrightness.displays, values: DisplayBrightness.values, tools: SystemTools._tools }
         Brightness.devices = [{ name: "__silere_probe_panel__" }, { name: "ddcci8" }]
         const firstDisplay = "card1-DP-1:" + "b".repeat(64)
         SystemTools._tools = Object.assign({}, SystemTools._tools, { brightnessctl: true })
         Brightness.ready = true
+        Brightness.maxBrightness = 100
         Brightness._device = "ddcci8"
         DisplayBrightness.displays = [
             { key: firstDisplay, connector: "card1-DP-1", label: "DP-1", bus: "7", identity: "b".repeat(64),
@@ -2853,6 +2854,7 @@ LogicProbe {
         if (lights) lights.destroy()
         SystemTools._tools = lightsWere.tools
         Brightness.ready = lightsWere.ready
+        Brightness.maxBrightness = lightsWere.most
         Brightness._device = lightsWere.device
         Brightness.devices = lightsWere.devices
         DisplayBrightness.displays = lightsWere.displays
