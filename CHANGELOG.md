@@ -11,13 +11,9 @@ settings file carries its own `__version` and migrates separately.
 
 ## [Unreleased]
 
-### Fixed
-
-- Release notes in Settings › Overview list every change of a big release. They stopped after 80.
-- On a small screen, Settings no longer covers an urgent notification that was there first, nor the ones that follow.
-
 ## Releases
 
+- [1.15.1](docs/releases/1.15.1.md) — 2026-12-31
 - [1.15.0](docs/releases/1.15.0.md) — 2026-12-31
 - [1.14.0](docs/releases/1.14.0.md) — 2026-12-25
 - [1.13.0](docs/releases/1.13.0.md) — 2026-12-21
