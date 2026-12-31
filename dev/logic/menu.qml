@@ -718,6 +718,10 @@ LogicProbe {
         const button = arrow.mapToItem(tile, 0, 0, arrow.width, arrow.height), margin = Metrics.wellPad
         root._check(button.right === tile.width && button.width === Metrics.snap4(20 * Metrics.typeGain) + 2 * margin,
             "a tile's arrow keeps the icon's distance from the edge, and takes clicks up to it")
+        const fill = arrow.parent.children.find(item => item.radius !== undefined)
+        const lit = x => { host.input.mouseMove(tile, x, tile.height / 2); host.input.wait(Motion.fast + 80); return fill.color.a > 0.05 }
+        const edges = [lit(button.x + 3), lit(tile.width - 3), lit(button.x - 6)]
+        root._check(edges.join() === "true,true,false", "a tile's arrow lights up over all of the end that opens the list, and only there: " + edges)
         const was = Idle.keepAwake
         let opened = 0, switched = 0
         const onOpened = () => opened++, onSwitched = () => switched++

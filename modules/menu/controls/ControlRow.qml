@@ -445,9 +445,10 @@ MenuRow {
                         ColorFade on color {}
                     }
 
-                    HoverHandler { id: _chevHover; enabled: root._canTap && root.expandable; cursorShape: Qt.PointingHandCursor }
                     MouseArea {
                         id: _chevTap
+                        // lit wherever a click on it lands
+                        HoverHandler { id: _chevHover; enabled: root._canTap && root.expandable; cursorShape: Qt.PointingHandCursor }
                         anchors.fill: parent
                         anchors.leftMargin: -_chevron.reach
                         anchors.rightMargin: -_chevron.reach
