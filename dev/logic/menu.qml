@@ -3570,11 +3570,18 @@ LogicProbe {
                 if (root._motionNotYet(revealed)) break
                 root._check(revealed && settings._shownSection === "devices", "a page that is built after its turn came is still revealed")
                 settings._show("workspaces")
+                const spare = settings._spare
+                const was = spare.section
+                settings._prepare("media")
+                settings._prepare("theme")
+                const building = spare.status === Loader.Loading && spare.section !== "theme" && spare.wanted === "theme"
+                root._check(building && !spare.settled && spare.opacity === 0,
+                    "a page being built is finished before the next is begun, never called off: " + was + " " + spare.section)
                 MenuState.settingsPagePressed("media")
-                const early = settings._spare.section === "media" && settings._shownSection === "workspaces" && settings._spare.opacity === 0
+                const early = settings._spare.wanted === "media" && settings._shownSection === "workspaces" && settings._spare.opacity === 0
                     && !settings._spare.enabled
                 MenuState.settingsPagePressed("")
-                root._check(early && settings._spare.section === "" && settings._shownSection === "workspaces",
+                root._check(early && settings._spare.wanted === "" && settings._shownSection === "workspaces",
                     "a held row builds its page out of sight, and a row let go elsewhere drops it")
                 MenuState.setSettingsSection("clock")
                 ShellSettings.reduceMotion = true

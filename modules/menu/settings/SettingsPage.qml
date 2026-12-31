@@ -15,7 +15,7 @@ PageShell {
     onSettingsSurface: true
     // the outer SettingsPage can be Loader.Ready while its asynchronous section
     // body is still incubating
-    readonly property bool contentReady: _body.status === Loader.Ready || _body.status === Loader.Error
+    readonly property bool contentReady: _body.settled
     readonly property bool contentError: _body.status === Loader.Error
     revealReady: contentReady
 
@@ -41,20 +41,20 @@ PageShell {
     property bool _onSecond: false
     readonly property Loader _body: root._onSecond ? _secondBody : _firstBody
     readonly property Loader _spare: root._onSecond ? _firstBody : _secondBody
-    readonly property string _shownSection: _body.section
+    readonly property string _shownSection: _body.wanted
     function _prepare(section: string): void {
-        root._spare.section = section === root._shownSection ? "" : section
+        root._spare.wanted = section === root._shownSection ? "" : section
     }
     function _show(section: string): void {
         if (section === root._shownSection) return
         root._prepare(section)
         root._spare._heldH = root._body.height
         root._onSecond = !root._onSecond
-        root._spare.section = ""
+        root._spare.wanted = ""
     }
     // assigned once to drop the binding: live, it swaps the section the instant MenuState changes,
     // so the first transition fades out content that was already replaced
-    Component.onCompleted: _firstBody.section = MenuState.settingsSection
+    Component.onCompleted: _firstBody.wanted = MenuState.settingsSection
     property bool _awaitingSectionEnter: false
     property int _sectionDirection: 1
     signal sectionSwapped()
@@ -533,19 +533,27 @@ PageShell {
 
             component Body: Loader {
                 id: body
+                property string wanted: ""
+                // the page it has or is building. One under way is finished before the next is begun: called off halfway,
+                // Qt leaves rows behind whose animations are freed, and the next write to such a row took the shell down
                 property string section: ""
+                readonly property bool settled: body.section === body.wanted && (body.status === Loader.Ready || body.status === Loader.Error)
                 property real _heldH: 0
-                readonly property bool shown: root._body === body
+                function _turnOver(): void { if (body.status !== Loader.Loading) body.section = body.wanted }
+                onWantedChanged: body._turnOver()
+                onStatusChanged: if (body.section !== body.wanted) _afterBuild.restart()
+                // not from the loader's own signal, which it is still in the middle of
+                Timer { id: _afterBuild; interval: 0; onTriggered: body._turnOver() }
                 // unseen but laid out, so it has its height when its turn comes
-                opacity: body.shown ? 1 : 0
-                enabled: body.shown
+                enabled: root._body === body
+                opacity: body.enabled && body.section === body.wanted ? 1 : 0
                 x:      _bodyClip._bleed
                 y:      _detailHeader.height + _detail._bodyGap - _bodyClip.y
                 width:  _detail.width
                 // the first section built in a session costs ~47ms of shared-control
                 // compilation; hold the outgoing height so the pane cannot collapse to 0
                 // while the replacement incubates
-                height: item ? item.implicitHeight : _heldH
+                height: item && body.section === body.wanted ? item.implicitHeight : _heldH
                 // inside the cut, so the line under a pinned header stays where it is while the body moves
                 transform: Translate { x: _detail._shift; y: _detail._lift }
                 // yield while building sections even with reduced motion, so input stays responsive
@@ -554,7 +562,7 @@ PageShell {
                 // opening a section is the refresh: rows that name a missing tool see one installed since the last look
                 onLoaded: SystemTools.refreshIfStale(60000)
             }
-            Body { id: _firstBody; section: MenuState.settingsSection }
+            Body { id: _firstBody; wanted: MenuState.settingsSection }
             Body { id: _secondBody }
         }
 
