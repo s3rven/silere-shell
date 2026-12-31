@@ -9,8 +9,9 @@ ClippingRectangle {
     id: root
 
     property real side: 56
-    // false loads nothing
+    // false loads nothing. What is up stays, as the page it is on still fades, and stands there again on the way back
     property bool live: true
+    onLiveChanged: root._show()
     // over the cover, dimmed under it: what a click does, or "" for the cover alone
     property string overlayGlyph: ""
     property int glyphSize: Settings.iconSize + 8
@@ -38,13 +39,15 @@ ClippingRectangle {
     readonly property int _decode: root.glow ? 4 : Math.ceil(root.width * root._dpr)
 
     readonly property real _empty: 1 - Math.max(_one.opacity, _two.opacity)
+    // whether it was ever asked for: until then it looks up no icon either
+    property bool _met: false
     // the player's own icon, which stands in for a cover there is none of: large, on a ground of its own colours
-    readonly property string mark: !root.live || Media.metadataPrivacyProtected ? ""
+    readonly property string mark: !root._met || Media.metadataPrivacyProtected ? ""
         : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
     readonly property alias markPicture: _app
     ShaderEffect {
         anchors.fill: parent
-        visible: _app.shown && !root.bare && root._empty > 0.01
+        visible: _app.shown && !root.bare && root._empty > 0.01 && !_grace.running
         opacity: root._empty
         readonly property Image mark: _app.backer
         // as a glow it is a light from the left, where the sleeve is
@@ -54,7 +57,7 @@ ClippingRectangle {
     }
     Item {
         anchors.fill: parent
-        opacity: root.glow ? 0 : root._empty
+        opacity: root.glow || _grace.running ? 0 : root._empty
         visible: opacity > 0.01
         ShellText {
             anchors.centerIn: parent
@@ -94,17 +97,27 @@ ClippingRectangle {
     Picture { id: _one }
     Picture { id: _two }
     property Image _art: _one
-    readonly property string _wanted: root.live ? Media.stableArtUrl : ""
+    readonly property string _wanted: Media.stableArtUrl
+    // what the cover up, or on its way, is of
+    property string _of: ""
     on_WantedChanged: root._show()
     Component.onCompleted: root._show()
     function _show(): void {
+        if (root.live && !root._met) {
+            root._met = true
+            if (root._wanted.length > 0) _grace.start()
+        }
+        if (root._of === root._wanted) return
+        root._of = root.live ? root._wanted : ""
         _arrive.complete()
         const next = root._art === _one ? _two : _one
         next.opacity = 0
         next.source = ""
-        if (root._wanted.length > 0) next.source = root._wanted
+        if (root._of.length > 0) next.source = root._of
         else { root._art.opacity = 0; root._art.source = "" }
     }
+    // a cover read from disk is up in a frame or two, and what stands in for it only flashed before it
+    Timer { id: _grace; interval: 160 }
     // a cover that would not load gets another try; one that is up stays
     Connections {
         target: Media
@@ -113,7 +126,11 @@ ClippingRectangle {
     function _loaded(picture: Image): void {
         if (picture === root._art || String(picture.source).length === 0) return
         // a cover that fails to decode moves Media to the next candidate
-        if (picture.status === Image.Error) { root._art.opacity = 0; Media.artFailed(root._wanted) }
+        if (picture.status === Image.Error) {
+            root._art.opacity = 0
+            root._of = ""
+            Media.artFailed(root._wanted)
+        }
         if (picture.status !== Image.Ready) return
         _arrive.old = root._art
         root._art = picture

@@ -51,7 +51,7 @@ SettingsCard {
             glow: true
             live: root.visible && !ShellSettings.highContrast
             radius: Math.max(0, root.radius - 1)
-            opacity: root.glowStrength
+            opacity: ShellSettings.highContrast ? 0 : root.glowStrength
         }
 
         Item {

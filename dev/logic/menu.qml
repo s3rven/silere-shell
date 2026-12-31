@@ -2645,8 +2645,16 @@ LogicProbe {
                         && mediaPage._textOpacity === 1 && mediaPage._textSlide === 0
                         && playGlyph._bars === (Media.playing ? 1 : 0),
                     "leaving now playing stops ongoing animations and settles the current playback icon")
-                root._check(!cover.live && String(cover.pictureA.source) === "" && String(cover.pictureB.source) === "",
-                    "a departing media page stops cover decoding and retries")
+                const held = () => [cover.pictureA, cover.pictureB].map(picture => String(picture.source)).join("")
+                const urlWas = Media.stableArtUrl
+                cover._art.source = cover._of = Media.stableArtUrl = "file:///silere-probe-none.png"
+                cover.live = true
+                cover.live = false
+                const stays = held()
+                Media.stableArtUrl = "file:///silere-probe-next.png"
+                root._check(stays.endsWith("silere-probe-none.png") && held() === "" && cover._of === "",
+                    "a cover out of sight keeps its picture for the way back, and loads none for the next track")
+                Media.stableArtUrl = urlWas
             }
             // a running scroll stands in for the hover
             const titleClip = root._findTrayNode(mediaPage, item => item._slideMs !== undefined)
