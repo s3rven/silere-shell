@@ -203,8 +203,10 @@ ShellRoot {
         root.check(hoverPill.width === expandedWidth && values.every(shows),
             "the " + name + " pill keeps its readings during the first frame of its close")
         input.wait(350)
-        root.check(Math.abs(hoverPill.width - rest) < 1 && !values.some(shows),
-            "the " + name + " pill settles at its original width and clears the departing readings")
+        // one stall in a cold start can outlast that wait
+        const settled = root.waitFor(() => Math.abs(hoverPill.width - rest) < 1 && !values.some(shows), 1500)
+        root.check(settled, "the " + name + " pill settles at its original width and clears the departing readings: "
+            + hoverPill.width + " px, at first " + rest + ", still showing " + values.filter(shows))
     }
 
     function checkHoverRelease(): void {
