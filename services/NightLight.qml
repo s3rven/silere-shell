@@ -131,6 +131,8 @@ Singleton {
 
     // sentence case like the row's other statuses; phaseLabel is a caption inside the arc and stays lowercase
     readonly property string offStatus: root.offStatusAt(nowHour, _elevation)
+    readonly property string statusText: root.lastError.length > 0 ? root.lastError : !root.enabled ? root.offStatus
+        : (ShellSettings.nightLightAuto ? "Auto · " : "") + (root.whiteUntilSunset ? "Sunset " + root.sunsetLabel : root.temperature + "K")
     function offStatusAt(hour: real, elevation: real): string {
         if (_halfDay <= 0 || _halfDay >= 12) return ""
         if (hour < sunriseHour || hour > sunsetHour) return "Sunrise " + sunriseLabel

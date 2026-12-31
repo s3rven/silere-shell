@@ -219,7 +219,7 @@ FittedPopupWindow {
                 title: "Night Light"
                 active: NightLight.enabled
                 accentColor: Theme.warning
-                status: NightLight.lastError || (NightLight.enabled && ShellSettings.nightLightAuto ? "Auto" : "")
+                status: NightLight.statusText
                 statusColor: NightLight.lastError.length > 0 ? Theme.error : "transparent"
                 showSwitch: true
                 onActivated: NightLight.toggle()

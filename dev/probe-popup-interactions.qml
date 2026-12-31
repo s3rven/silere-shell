@@ -778,6 +778,14 @@ Item {
         const row = root._find(actions.popupCard, item => item.label === "Do Not Disturb")
         root._check(row !== null, "quick-action row exists")
         if (!row) return
+        const night = root._find(actions.popupCard, item => item.title === "Night Light")
+        const nightWas = [NightLight.enabled, ShellSettings.nightLightAuto]
+        NightLight.enabled = true
+        ShellSettings.nightLightAuto = false
+        root._check(night !== null && night.status === ShellSettings.nightLightTemp + "K",
+            "quick actions says how warm Night Light is: " + night?.status)
+        NightLight.enabled = nightWas[0]
+        ShellSettings.nightLightAuto = nightWas[1]
         ShellSettings.dnd = false
         ShellSettings.dndSchedule = true
         ShellSettings.dndFrom = DateTime.hour24

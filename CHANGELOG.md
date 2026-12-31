@@ -35,6 +35,7 @@ settings file carries its own `__version` and migrates separately.
 - Dividers in menus, lists and popups fade out at both ends and are the same everywhere.
 - In notification history, a click on an entry with nothing more to read goes to the window that sent it, as Enter and a
   middle-click do. The pointer turns to a hand where a click leads somewhere. An entry opened to read has a button for it.
+- Quick actions shows how warm Night Light is and the next sunrise or sunset, as Home does.
 
 ### Fixed
 
