@@ -12,7 +12,8 @@ ControlRow {
     status: NightLight.lastError.length > 0 ? NightLight.lastError
           : NightLight.enabled ? (ShellSettings.nightLightAuto ? "Auto · " : "")
               + (NightLight.whiteUntilSunset ? "Sunset " + NightLight.sunsetLabel : NightLight.temperature + "K")
-          : NightLight.offStatus
+          // a tile shows no switch, so what comes next does not say that it is off
+          : (tile && NightLight.offStatus.length > 0 ? "Off · " : "") + NightLight.offStatus
     accentColor: NightLight.lastError.length > 0 ? Theme.error : Theme.warning
     statusColor: NightLight.lastError.length > 0 ? Theme.error : "transparent"
     showSwitch: true

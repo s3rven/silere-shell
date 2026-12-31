@@ -22,6 +22,7 @@ settings file carries its own `__version` and migrates separately.
 - Settings search takes "move bar" to the bar's position and "custom color" to the accent, lists Accent once with the
   name its row shows, and says 100% for a line at full strength, not 300%.
 - The Accent row names its color in full at large interface sizes.
+- Home's Night Light tile says Off when it is off, before the next sunrise or sunset.
 
 ## Releases
 
