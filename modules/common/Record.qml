@@ -87,6 +87,8 @@ Item {
         width: root.sleeveWidth
         height: root.sleeveHeight
         radius: root.radius
+        // the old record goes in under its own label, and the sleeve changes once that is out of sight
+        hold: root.live && root.disc && _change.running && root.out > 0.32
         glyphSize: Math.round(height * 0.36)
         // solid: the record and the light stand behind it
         plate: Theme.blend(Theme.menuControlSolid, Theme.accent, 0.08)

@@ -12,6 +12,9 @@ ClippingRectangle {
     // false loads nothing. What is up stays, as the page it is on still fades, and stands there again on the way back
     property bool live: true
     onLiveChanged: root._show()
+    // true keeps the cover that is up a moment longer, with the next one ready behind it
+    property bool hold: false
+    onHoldChanged: if (!root.hold) root._loaded(root._art === _one ? _two : _one)
     // over the cover, dimmed under it: what a click does, or "" for the cover alone
     property string overlayGlyph: ""
     property int glyphSize: Settings.iconSize + 8
@@ -131,7 +134,7 @@ ClippingRectangle {
             root._of = ""
             Media.artFailed(root._wanted)
         }
-        if (picture.status !== Image.Ready) return
+        if (picture.status !== Image.Ready || root.hold) return
         _arrive.old = root._art
         root._art = picture
         picture.z = 1

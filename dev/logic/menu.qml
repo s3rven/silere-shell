@@ -2621,6 +2621,16 @@ LogicProbe {
             }
             Media.stableArtUrl = "file://" + coverFile.path
             const coverShown = coverSettles(1)
+            // the record on its way in: the next cover is decoded and waits, then takes over at once
+            const firstUp = cover?._art ?? null
+            const behind = cover ? (firstUp === cover.pictureA ? cover.pictureB : cover.pictureA) : null
+            if (cover) cover.hold = true
+            Media.stableArtUrl = "file://" + coverFile.path + "#next"
+            for (let i = 0; i < 60 && behind && behind.status !== Image.Ready; i++) discoveryClock.wait(50)
+            const waits = behind !== null && behind.status === Image.Ready && cover._art === firstUp && firstUp.opacity === 1
+            if (cover) cover.hold = false
+            root._check(waits && cover._art === behind,
+                "the cover stays until the old record is back in its sleeve, and the next one is ready by then")
             Media.stableArtUrl = String(Qt.resolvedUrl("services/Media.qml"))
             const staleCleared = coverSettles(0)
             Media.stableArtUrl = artWas
