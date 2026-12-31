@@ -322,8 +322,9 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 
 Start typing, press Ctrl+F, or click the search field above the page list. It finds a setting by its name, an everyday word
 (`zoom`, `night light`) or its config key (`notifHistoryDays`), and copes with common typos. Typing on Home searches here too,
-with what you can do first: `wifi` leads to the networks, `shutdown` to the power list, `missed` to notification history. Every match is listed with
-the page it is on and what it is set to; Enter opens the top one and puts the keyboard on it.
+with what you can do first: `wifi` leads to the networks, `shutdown` to the power list, `missed` to notification history.
+Escape goes back to Home. Every match is listed with the page it is on and what it is set to; Enter opens the top one and
+puts the keyboard on it.
 
 ### Looks
 
