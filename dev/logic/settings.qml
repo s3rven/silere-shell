@@ -41,6 +41,8 @@ LogicProbe {
         root._checkAccentRow
     ]
     waits: [
+        // on its own: a save that fails on purpose further down has the palette read once more
+        root._checkPaletteWatch,
         root._startLockEditorProbe,
         root._startSettingsSearchProbe,
         root._startAnchorTeardown,
@@ -1054,7 +1056,6 @@ LogicProbe {
         const england = "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}"
         root._check(SafeText.boundedText("ab" + england + "cd", 6) === "ab…",
             "a cut keeps a subdivision flag's tags with its black flag, or drops the whole flag")
-        root._checkPaletteWatch()
         root._checkFocusHandoff()
         root._checkFocusWalk()
     }
@@ -1224,7 +1225,7 @@ LogicProbe {
         const fresh = !!view && MatugenTheme.loadState === "missing" && MatugenTheme.usingFallback
             && MatugenTheme._directory.length > 0
         root._check(fresh, "the palette watch fixture starts with no palette and finds the palette's file watch")
-        if (!fresh) { root._paletteWatchDone = true; return }
+        if (!fresh) { root._paletteWatchDone = true; root._next(); return }
         const paletteWas = MatugenTheme._palette
         let reads = 0
         const count = () => reads++
@@ -1234,6 +1235,7 @@ LogicProbe {
             MatugenTheme._palette = paletteWas
             MatugenTheme._everLoaded = false
             root._paletteWatchDone = true
+            root._next()
         }
         const write = "printf '%s' \"$3\" > \"$1/.probe.json\" && mv -f -- \"$1/.probe.json\" \"$1/silere-shell.json\""
         const remove = then => root._paletteShell(
