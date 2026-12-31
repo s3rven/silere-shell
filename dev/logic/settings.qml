@@ -1251,8 +1251,9 @@ LogicProbe {
         root._paletteShell("mkdir -- \"$1\"", code => {
             root._check(code === 0, "the palette watch fixture creates the Matugen directory itself")
             if (code !== 0) { finish(); return }
-            root._paletteAfter(() => false, 800, () => {
-                root._check(reads > 0, "a Matugen directory made after start is noticed and the palette reread")
+            // noticed, then quiet: a busy machine can take longer than either wait
+            root._paletteAfter(() => reads > 0, 5000, noticed => root._paletteAfter(() => false, 800, () => {
+                root._check(noticed, "a Matugen directory made after start is noticed and the palette reread")
                 reads = 0
                 root._paletteShell("touch -- \"$2/silere-probe-unrelated\" \"$1/unrelated.toml\"", () => {
                     root._paletteAfter(() => false, 800, () => {
@@ -1266,7 +1267,7 @@ LogicProbe {
                             }))
                     })
                 })
-            })
+            }))
         })
     }
 
