@@ -12,6 +12,7 @@ Item {
     property string glyph:       ""
     property string label:       ""
     property string key: ""
+    property string searchKey: ""
     property string description: ""
     property var    model:       []
     property var    currentValue: root.key.length > 0 ? ShellSettings[root.key] : undefined

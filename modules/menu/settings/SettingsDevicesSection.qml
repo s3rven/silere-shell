@@ -179,6 +179,7 @@ CardColumns {
             visible: PolkitPrompt.allowed
             passive: true
             title: "Password prompts"
+            searchKey: "row:passwords"
             valueText: !PolkitPrompt.looked ? "Checking…"
                 : PolkitPrompt.otherAgent.length > 0 ? PolkitPrompt.otherAgent
                 : PolkitPrompt.registered ? "Silere"
@@ -206,6 +207,7 @@ CardColumns {
                     required property var modelData
                     visible: _defaults.shown.indexOf(modelData.id) >= 0
                     label: modelData.label
+                    searchKey: "row:apps"
                     model: DefaultApps.choicesFor(modelData)
                     currentValue: DefaultApps.currentOf(modelData)
                     fallbackLabel: "Not set"

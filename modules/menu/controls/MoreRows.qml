@@ -11,6 +11,7 @@ Item {
 
     property string title: "More options"
     property string description: ""
+    property alias searchKey: _head.searchKey
     default property alias rows: _fold.rows
     property bool open: false
     property bool ample: parent?.ample === true

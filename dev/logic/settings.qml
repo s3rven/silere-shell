@@ -2121,7 +2121,7 @@ LogicProbe {
         const aliasHit = MenuState.searchSettings("reset settings").find(row => row.section === "updates")
         root._check(keyedHit && keyedHit.key === "notifHistoryDays"
                 && quietHit && quietHit.key === "dndFrom"
-                && aliasHit && aliasHit.key === ""
+                && aliasHit && aliasHit.key === "row:reset"
                 && MenuState._settingsSearchEntries.every(row => row.key === undefined),
             "a settings result names the setting it matched without touching the cached index")
         const labelHit = (query, section) => MenuState.searchSettings(query).find(row => row.section === section)
@@ -2190,6 +2190,11 @@ LogicProbe {
                 && top("display scale").key === "uiScale" && top("transparency").key === "barOpacity"
                 && top("accent color").key.length > 0 && top("wifi").key === "barShowNetwork" && top("margin").key === "barGap",
             "the words other desktops use for these settings find them")
+        root._check(top("move bar").key === "barPosition" && top("bar on the left").key === "barPosition"
+                && top("move widgets").section === "widgets" && top("custom color").key === "neutralAccentAuto"
+                && top("line strength").key === (ShellSettings.underlineGlow ? "glowStrength" : "barLineStrength")
+                && MenuState.searchSettings("accent").every(row => row.keyLabel !== "Accent" || !row.more.some(k => k.keyLabel === "Accent")),
+            "search finds the bar's place and a colour of your own, and names a row that holds two settings once")
         const revealPage = settingsPageFactory.createObject(root, { width: 320, active: false })
         const builtSections = {}
         const sectionFor = sec => builtSections[sec]
@@ -2213,6 +2218,11 @@ LogicProbe {
                 if (!reachable(sec, e.k, 3)) unreachable.push(e.k + "@" + sec)
         root._check(unreachable.length === 0,
             "every labelled setting has a row on each of its pages for search to flash: " + unreachable.join(" "))
+        const lostRows = MenuState._pageRows.filter(row => rowsFor(row.sec, row.key).length === 0
+            || rowsFor(row.sec, row.key).some(it => (it.title ?? it.label) !== row.label && row.key !== "row:apps")
+            || !MenuState.searchSettings(row.label).some(hit => hit.key === row.key))
+        root._check(lostRows.length === 0,
+            "a row without a setting is found by the name it shows, and is there to flash: " + lostRows.map(row => row.key).join(" "))
         const flashless = []
         for (const e of ShellSettings.schema.filter(e => e.l))
             for (const sec of e.sec.split(","))

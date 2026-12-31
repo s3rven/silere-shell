@@ -120,18 +120,18 @@ AnchoredPopupState {
     readonly property var flatSections: SettingsTree.flatSections
 
     readonly property var _settingsSearchAliases: ({
-        theme: "looks preset presets saved previous glass docked sharp accent wallpaper palette colors transparency transparent frosted matugen dark light mode black base border outline",
+        theme: "looks accent custom wallpaper palette colors transparency transparent frosted matugen dark light mode black base border outline",
         interface: "font typeface text size bigger larger smaller zoom icons scale accessibility animations contrast",
         keybinds: "keyboard shortcuts keybindings hotkeys bindings binds cheatsheet hyprland power menu lock key screenshot recording color picker ocr copy text",
-        devices: "display monitor screen multi second external primary brightness ddc ddcutil external backlight dim keyboard light bluetooth controller adapter lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay polkit pkexec password prompt authentication agent default apps applications browser email file manager open with images video music pdf text archives mime file associations",
-        surface: "panel taskbar position top bottom layout size shape corners rounded floating margin tooltip underline glow screenshot pulse activity spacing gaps padding dividers compact",
-        widgets: "widgets show hide arrange reorder move drag add remove position place left center right tray all apps layout caps lock language window title battery wifi wi-fi internet ethernet network vpn bluetooth microphone status ram processes indicators collapse double clicks modules custom module script exec",
+        devices: "display monitor screen multi second external primary brightness ddc ddcutil external backlight dim keyboard light bluetooth controller adapter lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay",
+        surface: "panel taskbar move bar position top bottom left right layout size shape corners rounded floating margin tooltip underline glow screenshot pulse activity spacing gaps padding dividers compact",
+        widgets: "widgets show hide arrange reorder move widgets drag add remove position place left center right tray all apps layout caps lock language window title battery wifi wi-fi internet ethernet network vpn bluetooth microphone status ram processes indicators collapse double clicks modules custom module script exec",
         workspaces: "workspaces virtual desktops markers numbers apps icons task view mission control spaces labels pager",
         clock: "clock time date calendar week sunday monday seconds temperature forecast events khal agenda appointments",
         media: "music now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
         popups: "notifications popup quiet hours do not disturb dnd critical gaming privacy notification history retention saved muted mute unmute apps priority allow always breakthrough through clear limit notification center centre alerts sender",
         warnings: "on screen display volume sound audio speaker brightness feedback popup integrated floating battery cpu temperature hot overheating critical alerts threshold disk storage space full",
-        updates: "about updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems software update pacman paru yay dnf apt packages factory reset troubleshoot logs debug bug report feature readiness"
+        updates: "about updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems software update pacman paru yay dnf apt packages feature readiness"
     })
 
     // the words a row shows besides its title (its chips) or answers to, so the row itself is found and flashed.
@@ -142,14 +142,14 @@ AnchoredPopupState {
         clock12h: "clock time 12 hour 24 hour twelve twenty four 12h 24h am pm",
         reduceMotion: "disable animations animation speed transitions effects",
         surfaceBlur: "turn off blur acrylic vibrancy frosted",
-        barPosition: "bar top bottom left right side sidebar vertical edge",
+        barPosition: "move bar top bottom left right side sidebar vertical edge",
         barBorderVisible: "outline underline border frame edge",
         barHeight: "height compact tall slim thick",
         barWidth: "width",
         barSpacing: "tight wide gaps",
         wsActiveMarker: "gem dot line",
         wsPreview: "thumbnail peek",
-        dotStyle: "bullet ring slash separators",
+        dotStyle: "bullet ring slash none short separators",
         barSeparatorMode: "groups every divider placement",
         dndSchedule: "scheduled do not disturb dnd focus assist",
         dndFrom: "from",
@@ -183,7 +183,7 @@ AnchoredPopupState {
         barGap: "margin margins",
         barOpacity: "transparency transparent translucent see through",
         barShowNetwork: "wifi wi fi internet ethernet",
-        neutralAccentAuto: "color",
+        neutralAccentAuto: "custom color own hue",
         matugenAccentRole: "accent role color",
         underlineGlow: "reactive line mode",
         underlineFullWidth: "full width length",
@@ -213,6 +213,23 @@ AnchoredPopupState {
         mediaPauseOnDisconnect: "earbuds headset",
         mediaRemoteArt: "album artwork privacy"
     })
+
+    // rows that hold no setting, found by their own name and flashed through the searchKey they carry
+    readonly property var _pageRows: [
+        { sec: "theme", key: "row:look", label: "Current look", words: "save looks preset presets saved previous glass docked sharp" },
+        { sec: "widgets", key: "row:clicks", label: "What clicks do", words: "mouse button left right middle double click wheel scroll" },
+        { sec: "clock", key: "row:events", label: "Events", words: "calendar khal agenda appointments" },
+        { sec: "devices", key: "row:passwords", label: "Password prompts", words: "polkit pkexec authentication agent" },
+        { sec: "devices", key: "row:apps", label: "Default apps", words: "applications browser email mail file manager folders open with images video music pdf text archives mime file associations" },
+        { sec: "keybinds", key: "row:addkey", label: "Add a Silere shortcut", words: "new key bind" },
+        { sec: "updates", key: "row:notes", label: "Release notes", words: "changelog whats new" },
+        { sec: "updates", key: "row:recent", label: "Recent changes", words: "commits" },
+        { sec: "updates", key: "row:daily", label: "Daily shell update check", words: "automatic" },
+        { sec: "updates", key: "row:devices", label: "Device checks", words: "diagnostics health fix problems troubleshoot" },
+        { sec: "updates", key: "row:report", label: "Copy diagnostic report", words: "bug issue logs debug" },
+        { sec: "updates", key: "row:optional", label: "Optional features", words: "dependencies missing tools" },
+        { sec: "updates", key: "row:reset", label: "Restore default settings", words: "reset factory defaults undo" }
+    ]
 
     // what people look for here that is not a setting: the result says where it is, and goes there
     readonly property var _places: [
@@ -275,6 +292,13 @@ AnchoredPopupState {
                 keyWords[sec].push({ key: entry.k, label: label, words: words, labelWords: spaced(label) })
             }
         }
+        for (const row of root._pageRows) {
+            labels[row.sec] = (labels[row.sec] || "") + " " + row.label
+            keys[row.sec] = (keys[row.sec] || "") + " " + row.words
+            if (!keyWords[row.sec]) keyWords[row.sec] = []
+            keyWords[row.sec].push({ key: row.key, label: row.label,
+                words: " " + root._searchWords(row.label + " " + row.words) + " ", labelWords: spaced(row.label) })
+        }
         const rows = []
         for (let g = 0; g < root.settingsTree.length; g++) {
             const group = root.settingsTree[g]
@@ -316,14 +340,18 @@ AnchoredPopupState {
         }
         const words = root._searchWords(text)
         if (words.length === 0) return []
-        const found = root._searchTerms(words)
-        if (found.length > 0) return found
-        const fixed = words.split(" ").map(term => root._correctedTerm(term)).join(" ")
-        const corrected = fixed === words ? [] : root._searchTerms(fixed)
-        if (corrected.length > 0) return corrected
         // "turn off notifications", "first day of the week": everyday phrasing carries words no row has
         const kept = words.split(" ").filter(term => !root._fillerWords.includes(term)).join(" ")
-        return kept.length > 0 && kept !== words ? root._searchTerms(kept) : []
+        const plain = () => kept.length > 0 && kept !== words ? root._searchTerms(kept) : []
+        const found = root._searchTerms(words)
+        if (found.length > 0) {
+            // "bar on the left" is in the Bar page's words, and without the small ones it names a row
+            const row = found[0].key === "" ? plain() : []
+            return row.length > 0 && row[0].key !== "" ? row : found
+        }
+        const fixed = words.split(" ").map(term => root._correctedTerm(term)).join(" ")
+        const corrected = fixed === words ? [] : root._searchTerms(fixed)
+        return corrected.length > 0 ? corrected : plain()
     }
     readonly property var _fillerWords: ["a", "an", "the", "of", "to", "my", "for", "in", "on", "off", "turn", "enable",
         "disable", "change", "set", "how", "do", "i", "make", "show", "hide"]
@@ -402,7 +430,9 @@ AnchoredPopupState {
                     : root._matchedKey(shown(row), phrase, terms, row.labelWords)
                         ?? root._matchedKey(here(row), phrase, terms, row.labelWords)
                 return Object.assign({}, row, { key: hit ? hit.key : "", keyLabel: hit ? hit.label : "",
-                    more: titled.filter(k => k !== hit).map(k => ({ key: k.key, keyLabel: k.label })) })
+                    // one row can hold two settings, as Accent does
+                    more: titled.filter((k, i) => k.label !== hit?.label && titled.findIndex(o => o.label === k.label) === i)
+                        .map(k => ({ key: k.key, keyLabel: k.label })) })
             })
             .sort((a, b) => rank(a) - rank(b) || a.order - b.order)
     }

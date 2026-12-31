@@ -91,6 +91,7 @@ CardColumns {
         ControlRow {
             passive: true
             title: "Events"
+            searchKey: "row:events"
             valueText: SystemTools.hasKhal ? "khal" : "Off"
             status: SystemTools.hasKhal ? "Pick a day in the calendar to see its events"
                 : "Install khal, a calendar program, to see your events in the calendar"

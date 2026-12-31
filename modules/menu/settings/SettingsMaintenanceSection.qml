@@ -252,6 +252,7 @@ CardColumns {
             id: _devices
             glyph: "󰦉"
             title: "Device checks"
+            searchKey: "row:devices"
             status: root._deviceWarnings > 0
                 ? root._deviceWarnings + (root._deviceWarnings === 1 ? " needs attention" : " need attention")
                 : root._deviceChecks.length + " checked, no problems"
@@ -281,6 +282,7 @@ CardColumns {
         ControlRow {
             glyph: "󰆏"
             title: "Copy diagnostic report"
+            searchKey: "row:report"
             status: DeviceDiagnostics.copyError.length > 0 ? DeviceDiagnostics.copyError
                 : "Versions and states for a bug report, without names or addresses"
             valueText: DeviceDiagnostics.copyState === "working" ? "Collecting…"
@@ -294,6 +296,7 @@ CardColumns {
                 && root._optionalIssues.length > 0
             glyph: "󰀻"
             title: "Optional features"
+            searchKey: "row:optional"
             status: root._optionalIssues.length + (root._optionalIssues.length === 1
                 ? " add-on or check available" : " add-ons or checks available")
             expandable: true
@@ -324,6 +327,7 @@ CardColumns {
             // a file that will not load blocks every save, and its values never arrived to count as changed
             readonly property bool _unreadable: ShellSettings.readError.length > 0
             title: root._armed ? "Confirm restore" : "Restore default settings"
+            searchKey: "row:reset"
             status: _unreadable ? "Replaces the settings file that cannot be read"
                 : ShellSettings.modifiedTotal > 0
                 ? ShellSettings.modifiedTotal + (ShellSettings.modifiedTotal === 1

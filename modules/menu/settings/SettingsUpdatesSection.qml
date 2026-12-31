@@ -191,6 +191,7 @@ CardColumns {
         ControlRow {
             glyph: "󰋽"
             title: "Release notes"
+            searchKey: "row:notes"
             status: root._showPending ? ShellUpdate.targetLabel : ShellUpdate.installedNotesTag + ", installed"
             valueText: root._notes.length + (root._notes.length === 1 ? " change" : " changes")
             visible: root._releaseNotesAvailable
@@ -256,6 +257,7 @@ CardColumns {
             glyph: "󰄉"
             visible: !ShellUpdate.packaged
             title: "Recent changes"
+            searchKey: "row:recent"
             status: ShellUpdate.recentBusy ? "Reading history"
                 : ShellUpdate.recentError || "The newest changes in the copy you run"
             statusColor: ShellUpdate.recentError.length > 0 ? Theme.warning : "transparent"
@@ -279,6 +281,7 @@ CardColumns {
         ToggleRow {
             visible: !ShellUpdate.packaged
             glyph: "󰥔"; label: "Daily shell update check"
+            searchKey: "row:daily"
             description: ShellUpdate.timerError.length > 0
                 ? ShellUpdate.timerError
                 : ShellUpdate.development ? ""

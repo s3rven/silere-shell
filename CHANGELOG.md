@@ -11,6 +11,13 @@ settings file carries its own `__version` and migrates separately.
 
 ## [Unreleased]
 
+### Fixed
+
+- Settings search finds the rows that hold no setting, such as Release notes, Current look, Default apps and Restore
+  default settings, and opens the page at that row.
+- Settings search takes "move bar" to the bar's position and "custom color" to the accent, lists Accent once with the
+  name its row shows, and says 100% for a line at full strength, not 300%.
+
 ## Releases
 
 - [1.15.1](docs/releases/1.15.1.md) — 2026-12-31

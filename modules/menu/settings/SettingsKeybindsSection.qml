@@ -77,6 +77,7 @@ CardColumns {
         MoreRows {
             id: _calls
             title: "Add a Silere shortcut"
+            searchKey: "row:addkey"
             description: "Lines to copy for the menu, quick actions, screenshots and more"
             // the whole page where the compositor's own shortcuts cannot be read
             open: !Compositor.caps.readsBinds

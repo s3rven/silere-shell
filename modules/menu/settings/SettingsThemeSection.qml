@@ -74,6 +74,7 @@ CardColumns {
         title: "Look"
         SelectRow {
             label: "Current look"
+            searchKey: "row:look"
             description: "Sets the bar's shape, the background and the lines in one step"
             model: Looks.shipped.concat(Looks.saved)
                 .concat(Looks.previous && !Looks.holds(root._look, Looks.previous) ? [{ name: "Previous", note: "Your last unsaved look" }] : [])

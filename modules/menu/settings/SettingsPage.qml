@@ -577,6 +577,7 @@ PageShell {
                     MoreRows {
                         id: _clicks
                         title: "What clicks do"
+                        searchKey: "row:clicks"
                         description: "What each mouse button and the wheel do on every widget"
                         Repeater {
                             model: _clicks.rowsWanted ? BarControls.shown(Compositor.caps.windowMove, Iwd.running) : []

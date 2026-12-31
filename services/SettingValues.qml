@@ -44,20 +44,26 @@ Singleton {
         batteryLowThreshold: "%", tempHotThreshold: " °C", notifHistoryDays: " days" })
 
     function text(key: string): string {
+        const held = ShellSettings
         // at a large interface size Slim has no room, and the bar takes Normal
-        const value = key === "barHeight" && Metrics.barRowHeight + 4 >= 36 ? Math.max(36, ShellSettings.barHeight)
-            : ShellSettings[key]
+        const value = key === "barHeight" && Metrics.barRowHeight + 4 >= 36 ? Math.max(36, held.barHeight) : held[key]
         const word = root._words[key]?.[value]
         if (word !== undefined) return word
         switch (key) {
         case "mediaWidgetFormat": return value === "artist-title" ? "On" : "Off"
-        case "barBorderVisible": return value || ShellSettings.underlineGlow ? "On" : "Off"
-        case "neutralAccentAuto": return value ? "Auto" : Theme.neutralAccentPresets
-            .find(p => p.color.toLowerCase() === ShellSettings.neutralAccent.toLowerCase())?.name ?? "Custom"
+        case "barBorderVisible": return value || held.underlineGlow ? "On" : "Off"
+        // one row holds both
+        case "neutralAccentAuto": case "matugenAccentRole":
+            return !held.neutralTheme || held.neutralAccentAuto
+                ? "Wallpaper " + (["primary", "secondary", "tertiary"].indexOf(held.matugenAccentRole) + 1)
+                : Theme.neutralAccentPresets.find(p => p.color.toLowerCase() === held.neutralAccent.toLowerCase())?.name
+                    ?? held.neutralAccent.toUpperCase()
+        // its default is the end of its travel
+        case "barLineStrength": return Math.round(value / 3 * 100) + "%"
         // high contrast holds it up
         case "barOpacity": return Math.round(Theme.panelOpacity * 100) + "%"
         case "barRadius": {
-            const round = (ShellSettings.barFloating ? Metrics.barHeight : Metrics.barRowHeight) / 2
+            const round = (held.barFloating ? Metrics.barHeight : Metrics.barRowHeight) / 2
             return value === 0 ? "Flat" : value >= round ? "Round" : value + "px"
         }
         case "dndFrom": case "dndTo": return DateTime.hourText(value)
