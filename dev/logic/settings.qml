@@ -2315,7 +2315,7 @@ LogicProbe {
                 && sameAs("visualiser", "visualizer") && sameAs("bluetoth", "bluetooth")
                 && sameAs("nigth ligth", "night light") && sameAs("nighlight", "nightlight"),
             "a mistyped or swapped letter still finds the setting")
-        root._check(MenuState.searchSettings("spotify").length === 0 && MenuState.searchSettings("bars").length > 0
+        root._check(MenuState.searchSettings("discord").length === 0 && MenuState.searchSettings("bars").length > 0
                 && MenuState.searchSettings("qzxv").length === 0 && MenuState._correctedTerm("clok") === "clock"
                 && MenuState._correctedTerm("lok") === "lok",
             "typo correction leaves exact matches, short words and unrelated names alone")
@@ -2339,6 +2339,9 @@ LogicProbe {
                 && placeFor("caffeine") === "quick" && placeFor("airplane mode") === "quick"
                 && MenuState.searchPlaces("notification sound").length === 0 && MenuState.searchPlaces("").length === 0,
             "what is not a setting but is looked for in Settings names the place it is in")
+                && top("wallpaper").key === "neutralTheme" && top("spotify").section === "media"
+                && [["screenshot", "quick"], ["do not disturb", "quick"], ["wifi", "home"], ["vpn", "home"], ["brightness", "home"]]
+                    .every(q => MenuState.searchPlaces(q[0])[0]?.go === q[1])
         root._check(landsOn("wave", "mediaVisualizerStyle") && landsOn("balanced", "mediaVisualizerPreset")
                 && landsOn("tall", "barHeight") && landsOn("wide", "barSpacing") && landsOn("warm", "nightLightProvider")
                 && landsOn("battery percentage", "valuesOnHover") && landsOn("charging", "batteryAutoHide")

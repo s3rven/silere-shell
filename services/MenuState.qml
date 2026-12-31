@@ -128,7 +128,7 @@ AnchoredPopupState {
         widgets: "widgets show hide arrange reorder move widgets drag add remove position place left center right tray all apps layout caps lock language window title battery wifi wi-fi internet ethernet network vpn bluetooth microphone status ram processes indicators collapse double clicks modules custom module script exec",
         workspaces: "workspaces virtual desktops markers numbers apps icons task view mission control spaces labels pager",
         clock: "clock time date calendar week sunday monday seconds temperature forecast events khal agenda appointments",
-        media: "music now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
+        media: "music song spotify now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
         popups: "notifications popup quiet hours do not disturb dnd critical gaming privacy notification history retention saved muted mute unmute apps priority allow always breakthrough through clear limit notification center centre alerts sender",
         warnings: "on screen display volume sound audio speaker brightness feedback popup integrated floating battery cpu temperature hot overheating critical alerts threshold disk storage space full",
         updates: "about updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems software update pacman paru yay dnf apt packages feature readiness"
@@ -189,7 +189,7 @@ AnchoredPopupState {
         underlineFullWidth: "full width length",
         systemRings: "style rings circles gauges",
         weatherUnit: "units celsius fahrenheit",
-        neutralTheme: "source palette color scheme",
+        neutralTheme: "source palette color scheme wallpaper neutral",
         matugenAccentBalance: "balance accent",
         neutralTint: "colored greys gray saturation color",
         panelBackdrop: "dots dotted grid texture glow plain aurora gradient contours topographic lines wallpaper",
@@ -242,8 +242,13 @@ AnchoredPopupState {
         { go: "home", glyph: "󰕾", label: "Sound output and app volumes", where: "Home, under Volume",
           words: "audio output input device speakers headphones microphone mixer app volume" },
         { go: "home", glyph: "󰁹", label: "Charge limit", where: "Home, under Battery", words: "battery charging" },
-        { go: "quick", glyph: "󰒓", label: "Keep Awake, power mode and airplane mode", where: "Quick actions",
-          words: "caffeine idle inhibitor inhibit flight profile saver performance quick settings action control center centre" }
+        { go: "home", glyph: "󰖩", label: "Wi-Fi networks, Bluetooth devices and VPN", where: "Home, behind the arrow of each tile",
+          words: "wifi wireless network connect internet ethernet pair headphones" },
+        { go: "home", glyph: "󰃟", label: "Screen and keyboard brightness", where: "Home, beside the volume", words: "backlight dim" },
+        { go: "quick", glyph: "󰒓", label: "Do Not Disturb, Keep Awake, Night Light and power mode", where: "Quick actions",
+          words: "dnd airplane warm blue caffeine idle inhibitor inhibit flight profile saver performance quick settings action control center centre" },
+        { go: "quick", glyph: "󰹑", label: "Screenshot, screen recording, color picker and copy text", where: "Quick actions",
+          words: "screenshots capture snip record video ocr eyedropper" }
     ]
     // named: the words typed are in what it is called, not only in what it answers to
     function searchPlaces(query: string): var {
