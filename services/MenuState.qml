@@ -239,11 +239,12 @@ AnchoredPopupState {
     readonly property var _places: [
         { go: "power", glyph: "󰐥", label: "Sleep, restart and shut down", where: "The power button in the menu",
           words: "sleep suspend hibernate shutdown power button off poweroff reboot log out logout sign lock" },
-        { go: "home", glyph: "󰕾", label: "Sound output and app volumes", where: "Home, under Volume",
+        { go: "home:volume", glyph: "󰕾", label: "Sound output and app volumes", where: "Home, under Volume",
           words: "audio output input device speakers headphones microphone mixer app volume" },
-        { go: "home", glyph: "󰁹", label: "Charge limit", where: "Home, under Battery", words: "battery charging" },
-        { go: "home", glyph: "󰖩", label: "Wi-Fi networks, Bluetooth devices and VPN", where: "Home, behind the arrow of each tile",
-          words: "wifi wireless network connect internet ethernet pair headphones" },
+        { go: "home:battery", glyph: "󰁹", label: "Charge limit", where: "Home, under Battery", words: "battery charging" },
+        { go: "home:wifi", glyph: "󰖩", label: "Wi-Fi networks", where: "Home, under Wi-Fi", words: "wifi wireless network connect internet password" },
+        { go: "home:bt", glyph: "󰂯", label: "Bluetooth devices", where: "Home, under Bluetooth", words: "pair connect headphones headset controller" },
+        { go: "home:vpn", glyph: "󰖂", label: "VPN connections", where: "Home, under VPN", words: "wireguard openvpn tunnel" },
         { go: "home", glyph: "󰃟", label: "Screen and keyboard brightness", where: "Home, beside the volume", words: "backlight dim" },
         { go: "quick", glyph: "󰒓", label: "Do Not Disturb, Keep Awake, Night Light and power mode", where: "Quick actions",
           words: "dnd airplane warm blue caffeine idle inhibitor inhibit flight profile saver performance quick settings action control center centre" },
@@ -254,7 +255,9 @@ AnchoredPopupState {
     function searchPlaces(query: string): var {
         const terms = root._searchWords(query.slice(0, 256)).split(" ").filter(term => term.length > 0)
         const within = text => terms.every(term => (" " + root._searchWords(text)).indexOf(" " + term) >= 0)
-        return terms.length === 0 ? [] : root._places.filter(place => within(place.label + " " + place.words))
+        return terms.length === 0 ? [] : root._places.filter(place => within(place.label + " " + place.words)
+                // its tile on Home waits for a saved one
+                && (place.go !== "home:vpn" || Network.hasVpn))
             .map(place => Object.assign({ named: within(place.label) }, place))
     }
     // whether a result is called what was typed, rather than found by another word for it
@@ -263,10 +266,15 @@ AnchoredPopupState {
         // "Screenshots" under the line that lights up for them is not what was asked for
         return !row.place && root._searchWords(query).split(" ").every(term => name.indexOf(" " + term) >= 0)
     }
+    // the list of Home's that a result leads to; Home opens it once it shows, if this machine has it now
+    property string homeList: ""
     function openPlace(go: string): void {
         if (go === "quick") QuickActionsState.openUnanchored()
         else if (go === "power") root.showPower()
-        else root.showTab(root.homeTab)
+        else {
+            root.homeList = go.split(":")[1] ?? ""
+            root.showTab(root.homeTab)
+        }
     }
 
     function _searchWords(text: string): string {

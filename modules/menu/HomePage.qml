@@ -13,6 +13,13 @@ PageShell {
         if (Network.hasVpn) Network.refreshVpnAddress()
         Vpn.peek()
         CalendarEvents.requestToday()
+        root._openAsked()
+    }
+    function _openAsked(): void {
+        const which = MenuState.homeList, opener = root._openerOf(which)
+        MenuState.homeList = ""
+        if (which === "battery" ? _vitals.batteryOpenable : which.length > 0 && opener.visible && (opener.expandable ?? opener.opens))
+            root._togglePicker(which)
     }
     onPageHidden: _picker = ""
 

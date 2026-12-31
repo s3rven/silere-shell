@@ -2340,8 +2340,9 @@ LogicProbe {
         root._check(["sleep", "shutdown", "shut down", "power button", "log out"].every(q => placeFor(q) === "power")
                 && placeFor("caffeine") === "quick" && placeFor("airplane mode") === "quick"
                 && top("wallpaper").key === "neutralTheme" && top("spotify").section === "media"
-                && [["screenshot", "quick"], ["do not disturb", "quick"], ["wifi", "home"], ["vpn", "home"], ["brightness", "home"]]
+                && [["screenshot", "quick"], ["do not disturb", "quick"], ["wifi", "home:wifi"], ["pair headphones", "home:bt"], ["brightness", "home"]]
                     .every(q => MenuState.searchPlaces(q[0])[0]?.go === q[1])
+                && MenuState.searchPlaces("vpn").some(place => place.go === "home:vpn") === Network.hasVpn
                 && MenuState.searchPlaces("notification sound").length === 0 && MenuState.searchPlaces("").length === 0,
             "what is not a setting but is looked for in Settings names the place it is in")
         root._check(landsOn("wave", "mediaVisualizerStyle") && landsOn("balanced", "mediaVisualizerPreset")
@@ -3557,7 +3558,7 @@ LogicProbe {
                 const sound = search.results[0]
                 MenuState.settingsQuery = "volume"
                 const level = search.results
-                root._check(sound && sound.go === "home" && level[0].go === "" && level.some(row => row.go === "home"),
+                root._check(sound && sound.go === "home:volume" && level[0].go === "" && level.some(row => row.go === "home:volume"),
                     "a search for the sound output leads with where it is, and one that names a setting leads with that")
                 MenuState.settingsQuery = "bar opacity"
                 f.input.wait(30)

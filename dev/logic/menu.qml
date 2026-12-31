@@ -1119,6 +1119,11 @@ LogicProbe {
         requested = null
         home._togglePicker("power")
         root._check(home._picker === "" && requested === null, "closing a list scrolls nothing")
+        const asks = which => { MenuState.homeList = which; home._openAsked(); return home._picker }
+        const askedFor = asks("dnd"), pending = MenuState.homeList
+        home._closePicker()
+        root._check(askedFor === "dnd" && pending === "" && asks("") === "" && asks("nothing") === "",
+            "a list asked for from Settings opens on Home once, and one that is not there leaves Home as it is")
         home._togglePicker("battery")
         root._check(home._picker === "battery" && requested && requested.heading === "Battery",
             "battery details take the page's place under their own name")
