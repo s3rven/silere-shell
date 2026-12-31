@@ -44,7 +44,7 @@ Item {
             ShellText {
                 id: _text
                 anchors.left: parent.left
-                anchors.leftMargin: root.wells ? Metrics.wellTextX : 14 + Metrics.glyphSlotWidth + 10
+                anchors.leftMargin: root.wells ? Metrics.wellTextX : Metrics.amplePad + Metrics.glyphSlotWidth + 10
                 anchors.right: _trailing.left
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
@@ -58,7 +58,7 @@ Item {
             ShellText {
                 id: _trailing
                 anchors.right: parent.right
-                anchors.rightMargin: 16
+                anchors.rightMargin: root.wells ? Metrics.wellTrail : Metrics.amplePad
                 // beside a wrapped note's first line, not the middle of the block
                 anchors.verticalCenter: root.wrap ? undefined : parent.verticalCenter
                 anchors.baseline: root.wrap ? _text.baseline : undefined
