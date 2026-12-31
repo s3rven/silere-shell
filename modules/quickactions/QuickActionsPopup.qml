@@ -51,7 +51,7 @@ FittedPopupWindow {
         Hairline {
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: Metrics.wellTrail
+            anchors.leftMargin: Metrics.wellPad
             anchors.rightMargin: Metrics.wellTrail
             anchors.verticalCenter: parent.verticalCenter
             color: Theme.menuDivider
