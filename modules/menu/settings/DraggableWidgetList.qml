@@ -1047,9 +1047,10 @@ Item {
                         ShellText {
                             id: _subNote
                             anchors.right: _subToggleTarget.left
-                            anchors.rightMargin: 4
+                            anchors.rightMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
-                            text: _sub.statusText
+                            // the switch says shown or hidden by itself
+                            text: ["Shown", "Hidden"].includes(_sub.statusText) ? "" : _sub.statusText
                             color: Theme.menuTextDetail
                             font.pixelSize: Settings.fontAmpleDetail
                         }
