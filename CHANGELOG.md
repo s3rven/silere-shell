@@ -43,6 +43,7 @@ settings file carries its own `__version` and migrates separately.
 - Home's Night Light tile says Off when it is off, before the next sunrise or sunset.
 - Settings › Widgets says how to use its list in one line, not two, and spaces its groups as every other page does.
 - Sliders and status rows in Settings have the same height and text lines as the rows around them.
+- The calendar's weather line no longer runs into the day's high and low when it names the city.
 - At a large interface size the wallpaper icon no longer touches the first accent color.
 - In the notification history, the Apps title stands over its icons and a card's arrow on its last line.
 - The dividers in Quick Actions start where its icons do.

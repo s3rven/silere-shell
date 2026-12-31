@@ -994,7 +994,7 @@ FittedPopupWindow {
                             anchors.left: Weather.hasData ? _weatherTemp.right : _weatherGlyph.right
                             anchors.leftMargin: 8
                             anchors.right: Weather.hasData ? _weatherRange.left : parent.right
-                            anchors.rightMargin: 8
+                            anchors.rightMargin: 16
                             anchors.verticalCenter: parent.verticalCenter
                             // the place only whole: "Partly cloudy · Los Ange…" spent the room on half a city, and
                             // Settings and the spoken name still say it
