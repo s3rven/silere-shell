@@ -130,7 +130,7 @@ CardColumns {
             }
             ToggleRow {
                 label: "Weather on the bar"
-                description: "The temperature beside the clock, updated every 30 minutes"
+                description: "The temperature " + (Metrics.barVertical ? "under" : "beside") + " the clock, updated every 30 minutes"
                 key: "clockShowWeather"
                 available: ShellSettings.barShowClock
                 dependsNote: "The clock is off in Widgets"

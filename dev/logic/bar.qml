@@ -5148,6 +5148,30 @@ LogicProbe {
             f.input.wait(20)
             root._check(root._findTrayNode(clock, item => item.text === DateTime.formatDate(DateTime.minuteSample, "ddd")) !== null,
                 "the stacked clock has the day under its digits with Date on")
+            const weatherWas = [ShellSettings.weatherEnabled, ShellSettings.clockShowWeather, Weather.loading, Weather._fetchedAt,
+                Weather.temperature, Weather.failed, Weather.code]
+            // a request under way keeps the check off the network
+            Weather.loading = true
+            Weather.failed = false
+            Weather._fetchedAt = Date.now()
+            Weather.temperature = -12
+            Weather.code = 3
+            ShellSettings.weatherEnabled = true
+            ShellSettings.clockShowWeather = true
+            f.input.wait(60)
+            const degrees = root._findTrayNode(clock, item => item.visible && item.text === "-12°")
+            const day = root._findTrayNode(clock, item => item.visible && item.text === DateTime.formatDate(DateTime.minuteSample, "d")
+                && item.font?.pixelSize === Settings.fontCaption)
+            root._check(degrees && day && degrees.mapToItem(clock, 0, 0).y > day.mapToItem(clock, 0, day.height).y
+                    && degrees.width <= clock.implicitWidth && clock.sideDetail.indexOf("-12°") < 0,
+                "Weather on the bar puts the temperature under the stacked clock's day, inside the bar's width")
+            ShellSettings.clockShowWeather = weatherWas[1]
+            ShellSettings.weatherEnabled = weatherWas[0]
+            Weather.temperature = weatherWas[4]
+            Weather._fetchedAt = weatherWas[3]
+            Weather.failed = weatherWas[5]
+            Weather.code = weatherWas[6]
+            Weather.loading = weatherWas[2]
             const awakeWas = Idle.keepAwake, dndWas = ShellSettings.dnd
             Idle.keepAwake = true
             ShellSettings.dnd = true

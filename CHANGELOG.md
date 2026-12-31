@@ -47,6 +47,7 @@ settings file carries its own `__version` and migrates separately.
 - The clock on a side bar shows the bell for missed notifications and Do Not Disturb while Keep Awake is on too, on a line
   of its own.
 - Center in the free space works on a side bar.
+- Weather on the bar shows on a side bar too, under the clock. It only showed while you pointed at the clock.
 - The calendar's next days stand under a line of their own. With large text a day's name sat right under the hours and read
   as a label for them.
 - The date on a compact bar keeps clear of the time, and its gap grows with the interface size.

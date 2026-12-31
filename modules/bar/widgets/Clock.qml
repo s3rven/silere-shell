@@ -69,7 +69,7 @@ Item {
     readonly property bool show: ShellSettings.barShowClock
     property real _showProgress: show ? 1.0 : 0.0
     readonly property bool layoutVisible: show || _showProgress > 0.001
-    // a side bar stacks the hour over the minute, under the marks for what is on and over the day
+    // a side bar stacks the hour over the minute, under the marks for what is on and over the day and the weather
     readonly property bool _stacked: Metrics.barVertical
     implicitWidth: root._stacked ? Metrics.barRowHeight
         : (_content.implicitWidth + root._horizontalPadding * 2) * _showProgress
@@ -172,17 +172,20 @@ Item {
     component StackMark: Item {
         id: _line
         property string glyph: ""
+        // clear of the line above, and part of what glides
+        property int gap: 0
         property alias color: _lineText.color
+        property alias font: _lineText.font
         anchors.horizontalCenter: parent?.horizontalCenter
         property string _last: ""
         onGlyphChanged: if (_line.glyph.length > 0) _line._last = _line.glyph
         property real _open: _line.glyph.length > 0 ? 1 : 0
         MotionBehavior on _open { gate: root._animatable; NumberAnimation { duration: Motion.width; easing.type: Easing.OutCubic } }
         width: _lineText.implicitWidth
-        height: Math.round(_lineText.implicitHeight * _line._open)
+        height: Math.round((_line.gap + _lineText.implicitHeight) * _line._open)
         visible: _line._open > 0.001
         opacity: _line._open
-        ShellText { id: _lineText; text: _line.glyph || _line._last }
+        ShellText { id: _lineText; y: _line.gap; text: _line.glyph || _line._last }
     }
 
     Column {
@@ -244,6 +247,17 @@ Item {
                 font.pixelSize: Settings.fontCaption
                 color: root._cSub
             }
+        }
+        // the temperature under its sky, as every reading here stands under its glyph
+        StackMark {
+            gap: 4
+            glyph: root._stacked ? root._weather.split(" ")[0] : ""
+            color: root._cSub
+        }
+        StackMark {
+            glyph: root._stacked ? root._weather.split(" ")[1] ?? "" : ""
+            color: root._cSub
+            font.pixelSize: Settings.fontCaption
         }
     }
 
@@ -370,14 +384,13 @@ Item {
         }
     }
 
-    // the recording timer, date and weather need more room than the stacked clock has
+    // the recording timer and the date need more room than the stacked clock has
     readonly property string sideName: Capture.recording ? "Recording " + Capture.elapsedText
         : DateTime.cachedWeekday + ", " + DateTime.cachedMonthDay
     readonly property string sideDetail: {
         const parts = root._modes.slice()
         if (root._missedApps.length > 0) parts.push("Missed " + root._missedApps)
         else if (root._missed) parts.push(root._missedText)
-        if (!Capture.recording && root._weather.length > 0) parts.push(root._weather)
         return parts.join(" · ")
     }
     readonly property string accessibleName: "Clock, " + DateTime.cachedHour + ":" + DateTime.cachedMinute
