@@ -38,6 +38,8 @@ settings file carries its own `__version` and migrates separately.
   until Silere was started by hand, because Quickshell had lost the path of its config on the way.
 - `silere doctor` names the line in a service file that keeps the shell down after a crash, as 1.10 and 1.11 wrote it and a
   hand-written service may still have it, and says when no service is there to restart it.
+- Settings search says under which heading a setting stands when its name needs it, as in Bar › Line lights up for, and lists
+  those after the rest: "temperature" leads with the CPU's temperature, not with what lights the bar's line.
 - Settings search takes "wallpaper" to the color source.
 - On a 12-hour clock the quiet hours no longer run into their sliders: a whole hour reads 10 PM.
 - Settings search finds the rows that hold no setting, such as Release notes, Current look, Default apps and Restore

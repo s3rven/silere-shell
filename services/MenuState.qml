@@ -260,7 +260,8 @@ AnchoredPopupState {
     // whether a result is called what was typed, rather than found by another word for it
     function searchNames(row, query: string): bool {
         const name = " " + root._searchWords(row.keyLabel || row.label)
-        return root._searchWords(query).split(" ").every(term => name.indexOf(" " + term) >= 0)
+        // "Screenshots" under the line that lights up for them is not what was asked for
+        return !row.place && root._searchWords(query).split(" ").every(term => name.indexOf(" " + term) >= 0)
     }
     function openPlace(go: string): void {
         if (go === "quick") QuickActionsState.openUnanchored()
@@ -298,14 +299,14 @@ AnchoredPopupState {
                 keys[sec] = (keys[sec] || "") + " " + entry.k + " " + alias
                 labels[sec] = (labels[sec] || "") + " " + label
                 if (!keyWords[sec]) keyWords[sec] = []
-                keyWords[sec].push({ key: entry.k, label: label, words: words, labelWords: spaced(label) })
+                keyWords[sec].push({ key: entry.k, label: label, place: entry.in || "", words: words, labelWords: spaced(label) })
             }
         }
         for (const row of root._pageRows) {
             labels[row.sec] = (labels[row.sec] || "") + " " + row.label
             keys[row.sec] = (keys[row.sec] || "") + " " + row.words
             if (!keyWords[row.sec]) keyWords[row.sec] = []
-            keyWords[row.sec].push({ key: row.key, label: row.label,
+            keyWords[row.sec].push({ key: row.key, label: row.label, place: "",
                 words: " " + root._searchWords(row.label + " " + row.words) + " ", labelWords: spaced(row.label) })
         }
         const rows = []
@@ -426,10 +427,12 @@ AnchoredPopupState {
         const rank = row => within(row.labelWords) ? 0
             : within(row.groupWords) ? 1
             : ShellSettings.keyFolded(row.section, row.key) ? 8
-            : shown(row).some(k => k.labelWords === phrase) ? 2
+            : shown(row).some(k => k.labelWords === phrase && k.place === "") ? 2
             : within(row.descriptionWords) ? 3
             // "notification position": the page's name and one of its rows'
-            : shown(row).some(k => within(k.labelWords) || within(row.labelWords + k.labelWords)) ? 4
+            : shown(row).some(k => k.place === "" && (within(k.labelWords) || within(row.labelWords + k.labelWords))) ? 4
+            // named by the heading it stands under: the line's "Temperature" is no reading
+            : shown(row).some(k => within(k.labelWords) || within(row.labelWords + k.labelWords)) ? 4.5
             : row.featureWords.indexOf(phrase) >= 0 ? 5 : within(row.featureWords) ? 6 : 7
         return root._settingsSearchEntries.filter(row => terms.every(term => row.words.indexOf(term) >= 0))
             .map(row => {
@@ -438,10 +441,10 @@ AnchoredPopupState {
                 const hit = within(row.labelWords) && !titled.some(k => k.labelWords === phrase) ? null
                     : root._matchedKey(shown(row), phrase, terms, row.labelWords)
                         ?? root._matchedKey(here(row), phrase, terms, row.labelWords)
-                return Object.assign({}, row, { key: hit ? hit.key : "", keyLabel: hit ? hit.label : "",
+                return Object.assign({}, row, { key: hit ? hit.key : "", keyLabel: hit ? hit.label : "", place: hit ? hit.place : "",
                     // one row can hold two settings, as Accent does
                     more: titled.filter((k, i) => k.label !== hit?.label && titled.findIndex(o => o.label === k.label) === i)
-                        .map(k => ({ key: k.key, keyLabel: k.label })) })
+                        .map(k => ({ key: k.key, keyLabel: k.label, place: k.place })) })
             })
             .sort((a, b) => rank(a) - rank(b) || a.order - b.order)
     }

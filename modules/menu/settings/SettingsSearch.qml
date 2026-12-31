@@ -22,11 +22,11 @@ Column {
         for (const page of MenuState.searchSettings(root.query))
             for (const hit of [page].concat(page.more ?? []))
                 rows.push({ section: page.section, glyph: page.glyph, label: page.label, description: page.description,
-                    key: hit.key, keyLabel: hit.keyLabel, go: "" })
+                    key: hit.key, keyLabel: hit.keyLabel, place: hit.place ?? "", go: "" })
         const places = MenuState.searchPlaces(root.query)
         const lead = places.some(place => place.named) && !(rows.length > 0 && MenuState.searchNames(rows[0], root.query))
         const elsewhere = places.map(place => ({ section: "", glyph: place.glyph, label: place.label,
-            description: place.where, key: "", keyLabel: "", go: place.go }))
+            description: place.where, key: "", keyLabel: "", place: "", go: place.go }))
         return lead ? elsewhere.concat(rows) : rows.concat(elsewhere)
     }
     // the result last opened, which the next look at the same words starts from
@@ -182,7 +182,8 @@ Column {
                 // the setting looked for leads, the page it is on follows, and what it stands at now is where the page
                 // has its control. A row folded away behind its switch has nothing to say yet
                 title: modelData.keyLabel.length > 0 ? modelData.keyLabel : modelData.label
-                status: modelData.keyLabel.length > 0 ? modelData.label : modelData.description
+                status: modelData.keyLabel.length === 0 ? modelData.description
+                    : modelData.label + (modelData.place.length > 0 ? " › " + modelData.place : "")
                 valueText: modelData.go.length > 0 ? "Open" : modelData.key.length === 0
                     || ShellSettings.keyFolded(modelData.section, modelData.key) ? "" : SettingValues.text(modelData.key)
                 valueIsAction: modelData.go.length > 0

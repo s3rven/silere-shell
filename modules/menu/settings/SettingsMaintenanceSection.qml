@@ -376,12 +376,14 @@ CardColumns {
             // as it was when the list opened: a setting put back stays in its place, and can be taken back
             property var list: []
             visible: open || ShellSettings.modifiedTotal > 0
+            glyph: "󰏫"
             title: "Changed settings"
             searchKey: "row:changed"
             description: "What differs from the defaults, and a way to put single ones back"
             onOpenChanged: if (open) list = SettingValues.changed()
             HintText {
                 visible: _changed.list.length === 0
+                underIcon: true
                 text: "Nothing on these pages differs from the defaults."
             }
             Repeater {
@@ -392,8 +394,9 @@ CardColumns {
                     readonly property bool _usual: modelData.keys.every(key =>
                         ShellSettings.sameValue(ShellSettings[key], ShellSettings.defaultOf(key)))
                     property var _was: null
+                    glyph: modelData.glyph
                     title: modelData.label
-                    status: modelData.page + (_usual ? " · back to the default"
+                    status: modelData.page + (modelData.place.length > 0 ? " › " + modelData.place : "") + (_usual ? " · back to the default"
                         : modelData.now.length > 0 ? " · " + modelData.now + " instead of " + modelData.usual : "")
                     valueText: !_usual ? "Reset" : _was ? "Undo" : ""
                     valueIsAction: true

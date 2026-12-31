@@ -96,13 +96,13 @@ Singleton {
     readonly property var _lists: ({ trayHidden: "Hidden tray icons", trayPinned: "Pinned tray icons",
         barDisabledMonitors: "Displays without a bar", ddcDisabledDisplays: "Displays left alone", lockCommandCustom: "Lock command" })
 
-    // what differs from the defaults on the pages now, in their order: { page, label, keys, now, usual }, where now and
+    // what differs from the defaults on the pages now, in their order: { page, place, glyph, label, keys, now, usual }, where now and
     // usual are empty for what has no short name. A row folded away behind its switch changes nothing, so it is left out
     function changed(): var {
         const held = {}
         for (const entry of ShellSettings.schema) held[entry.k] = ShellSettings[entry.k]
         const differs = key => !ShellSettings.sameValue(held[key], ShellSettings.defaultOf(key))
-        const row = (sec, label, keys, say) => ({ sec: sec, label: label, keys: keys, now: say(),
+        const row = (sec, label, keys, say, place) => ({ sec: sec, place: place ?? "", label: label, keys: keys, now: say(),
             usual: say(Object.assign({}, held, root.defaults(keys))) })
         const rows = root._joined.filter(j => j.keys.some(differs)).map(j => row(j.sec, j.label, j.keys, j.say))
         for (const entry of ShellSettings.schema) {
@@ -110,14 +110,14 @@ Singleton {
             if (!differs(entry.k) || sec === "-" || ShellSettings.keyFolded(sec, entry.k)
                     || root._joined.some(j => j.keys.indexOf(entry.k) >= 0)) continue
             const widget = Object.values(ShellSettings.barWidgetMeta).find(meta => meta.setting === entry.k)
-            rows.push(row(sec, entry.l ?? widget?.label ?? root._lists[entry.k] ?? entry.k, [entry.k], from => root.text(entry.k, from)))
+            rows.push(row(sec, entry.l ?? widget?.label ?? root._lists[entry.k] ?? entry.k, [entry.k], from => root.text(entry.k, from), entry.in))
         }
         const out = []
         for (const group of SettingsTree.tree)
             for (const page of group.children)
                 for (const r of rows)
                     if (r.sec === page.section && (r.now !== r.usual || r.now.length === 0))
-                        out.push(Object.assign({ page: page.label }, r))
+                        out.push(Object.assign({ page: page.label, glyph: page.glyph }, r))
         return out
     }
     function defaults(keys): var {

@@ -2205,9 +2205,11 @@ LogicProbe {
                 && labelHit("screenshots", "surface")?.key === "underlineScreenshotGlow",
             "a row folded away behind its switch comes after the ones on show, and is still found")
         ShellSettings.underlineGlow = true
-        root._check(top("temperature").key === "underlineTempGlow",
-            "with the reactive line on, its Temperature row answers to its own name")
-        root._check(top("battery low").key === "underlineBattGlow"
+        root._check(top("temperature").key === "systemShowTemp" && labelHit("temperature", "surface")?.key === "underlineTempGlow"
+                && labelHit("temperature", "surface").place === "Line lights up for"
+                && top("temperature").place === "" && !MenuState.searchNames(labelHit("screenshots", "surface"), "screenshots"),
+            "a row named by the heading over it says that heading, and comes after the rows named for what was typed")
+        root._check(top("battery low").key === "osdBatteryWarn" && labelHit("battery low", "surface")?.key === "underlineBattGlow"
                 && ["battery", "battery low", "low battery"].every(q => labelHit(q, "warnings")?.key === "osdBatteryWarn")
                 && labelHit("temperature", "warnings")?.key === "osdTempWarn",
             "with the reactive line on, OSD & alerts answers with its warnings and Bar with what lights the line")
@@ -2337,11 +2339,11 @@ LogicProbe {
         const placeFor = query => MenuState.searchSettings(query).length === 0 ? (MenuState.searchPlaces(query)[0] ?? {}).go : "a setting"
         root._check(["sleep", "shutdown", "shut down", "power button", "log out"].every(q => placeFor(q) === "power")
                 && placeFor("caffeine") === "quick" && placeFor("airplane mode") === "quick"
-                && MenuState.searchPlaces("notification sound").length === 0 && MenuState.searchPlaces("").length === 0,
-            "what is not a setting but is looked for in Settings names the place it is in")
                 && top("wallpaper").key === "neutralTheme" && top("spotify").section === "media"
                 && [["screenshot", "quick"], ["do not disturb", "quick"], ["wifi", "home"], ["vpn", "home"], ["brightness", "home"]]
                     .every(q => MenuState.searchPlaces(q[0])[0]?.go === q[1])
+                && MenuState.searchPlaces("notification sound").length === 0 && MenuState.searchPlaces("").length === 0,
+            "what is not a setting but is looked for in Settings names the place it is in")
         root._check(landsOn("wave", "mediaVisualizerStyle") && landsOn("balanced", "mediaVisualizerPreset")
                 && landsOn("tall", "barHeight") && landsOn("wide", "barSpacing") && landsOn("warm", "nightLightProvider")
                 && landsOn("battery percentage", "valuesOnHover") && landsOn("charging", "batteryAutoHide")
@@ -3361,6 +3363,12 @@ LogicProbe {
         root._check(SettingValues.changed().map(entry => entry.label + entry.now).join() === list.map(entry => entry.label + entry.now).join(),
             "undo in the list brings back the values it had")
         if (fold) fold.open = false
+        ShellSettings.applyValues({ underlineGlow: true, underlineNotifGlow: !ShellSettings.defaultOf("underlineNotifGlow"),
+            valuesOnHover: true, hoverLevelBar: !ShellSettings.defaultOf("hoverLevelBar"), levelRings: true })
+        const lit = SettingValues.changed()
+        root._check(lit.find(entry => entry.keys[0] === "underlineNotifGlow")?.place === "Line lights up for"
+                && lit.every(entry => entry.glyph.length > 0) && !lit.some(entry => entry.keys[0] === "hoverLevelBar"),
+            "a changed setting says the heading it is under, and level lines are left out while rings take their place")
         ShellSettings.applyValues(held)
     }
 
