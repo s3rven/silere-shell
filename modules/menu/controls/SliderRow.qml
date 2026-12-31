@@ -73,7 +73,7 @@ MenuRow {
         x: root._pad
         y: root._stacked ? 12 : Math.round((root.height - root._textH) / 2)
         width: Math.max(1, (root._stacked ? root.width - root._pad : _track.x - 16) - x)
-        height: Math.max(20, _glyph.implicitHeight, _label.implicitHeight, _valueText.implicitHeight)
+        height: Math.max(_glyph.implicitHeight, _label.implicitHeight, _valueText.implicitHeight)
         clip: true
 
         RowGlyph {

@@ -55,7 +55,7 @@ Rectangle {
         Item {
             id: _main
             readonly property real summaryHeight: Math.max(Metrics.rowHeightFor(56),
-                Metrics.snap4Up(_txt.implicitHeight + 20))
+                Metrics.snap4Up(_txt.implicitHeight + (root.wells ? 16 : 24)))
 
             width: parent.width
             height: summaryHeight + (root._stackActions ? _actions.height + 8 : 0)
