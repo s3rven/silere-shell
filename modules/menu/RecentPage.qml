@@ -926,14 +926,13 @@ PageShell {
                             }
                         }
 
-                        Hairline {
+                        Divider {
                             visible: !_entry._showHeader
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.leftMargin: _entry._sidePad
                             anchors.right: parent.right
                             anchors.rightMargin: _entry._sidePad
-                            color: Theme.menuDivider
                         }
 
                         ColorFade on color { gate: _entry._heightReady }

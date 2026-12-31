@@ -1225,14 +1225,13 @@ Item {
             Keys.onPressed: event => root._tabKey(event, _reset)
         }
 
-        Hairline {
+        Divider {
             visible: ShellSettings.barWidgetsModified
             anchors.left: parent.left
             anchors.leftMargin: Metrics.amplePad
             anchors.right: parent.right
             anchors.rightMargin: Metrics.amplePad
             anchors.top: parent.top
-            color: Theme.menuDivider
         }
     }
 }

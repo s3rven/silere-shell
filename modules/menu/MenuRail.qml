@@ -329,12 +329,11 @@ Item {
         height: _railDivider.height + _railPowerSlot.gap + _railPower.height
         z: 9
 
-        Hairline {
+        Divider {
             id: _railDivider
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter
             width: 18
-            color: Theme.menuDivider
         }
 
         RailNavItem {

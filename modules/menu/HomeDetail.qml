@@ -122,11 +122,9 @@ SettingsCard {
             HoverHandler { id: _switchHover; margin: 10; enabled: _switch.enabled; cursorShape: Qt.PointingHandCursor }
             TapHandler { id: _switchTap; margin: 10; enabled: _switch.enabled; onTapped: _switch._flip() }
         }
-        Rectangle {
+        Divider {
             anchors.bottom: parent.bottom
             width: parent.width
-            height: 1
-            color: Theme.menuDivider
         }
     }
     Item {

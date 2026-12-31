@@ -464,10 +464,9 @@ FittedPopupWindow {
                 }
             }
 
-            Hairline {
+            Divider {
                 visible: _missedRow.visible
                 width: parent.width
-                color: Theme.withAlpha(Theme.subtext, Theme.lineAlpha(0.13))
             }
 
             Item {
@@ -546,9 +545,8 @@ FittedPopupWindow {
                 }
             }
 
-            Hairline {
+            Divider {
                 width: parent.width
-                color: Theme.withAlpha(Theme.subtext, Theme.lineAlpha(0.13))
             }
 
             Item {
@@ -713,13 +711,12 @@ FittedPopupWindow {
                     }
                 }
 
-                Hairline {
+                Divider {
                     visible: ShellSettings.calendarWeekNumbers
                     x: card.weekCol - width
                     y: 0
                     vertical: true
                     height: parent.height
-                    color: Theme.withAlpha(Theme.subtext, Theme.lineAlpha(0.10))
                 }
 
                 Grid {
@@ -948,9 +945,8 @@ FittedPopupWindow {
                 HoverHandler { id: _weatherH; enabled: _weather.retry; cursorShape: Qt.PointingHandCursor }
                 TapHandler { enabled: _weather.retry; onTapped: Weather.request(true) }
 
-                Hairline {
+                Divider {
                     width: parent.width
-                    color: Theme.withAlpha(Theme.subtext, Theme.lineAlpha(0.13))
                 }
 
                 // off means the service is never created; a binding below would otherwise instantiate it

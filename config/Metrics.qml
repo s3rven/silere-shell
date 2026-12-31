@@ -29,6 +29,7 @@ Singleton {
         388 * Math.max(0, ShellSettings.uiScale / 1.15 - 1))
     // a row whose icon stands in a square: the square, the room round it, and where the row ends
     readonly property int wellSide: snap4(36 * typeGain)
+    readonly property int dividerTaper: 40
     readonly property int wellPad: 12
     readonly property int wellTrail: 16
     readonly property int wellTextX: 2 * wellPad + wellSide

@@ -407,22 +407,20 @@ Item {
         header: Item {
             width: _options.width
             height: 2
-            Hairline {
+            Divider {
                 visible: !root._above
                 x: 14
                 width: parent.width - 28
-                color: Theme.menuDivider
             }
         }
         footer: Item {
             width: _options.width
             height: 2
-            Hairline {
+            Divider {
                 visible: root._above
                 anchors.bottom: parent.bottom
                 x: 14
                 width: parent.width - 28
-                color: Theme.menuDivider
             }
         }
 

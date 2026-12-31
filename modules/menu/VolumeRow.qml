@@ -141,13 +141,12 @@ Item {
         id: _options
         y: root._sliderBelow || !root.sliderShown ? 0 : _slider.height
 
-        component Line: Hairline {
+        component Line: Divider {
             id: _line
             property bool below: false
             visible: root.sliderShown && root._choices && root._sliderBelow === _line.below
             x: Metrics.wellTextX
             width: parent.width - x - Metrics.wellTrail
-            color: Theme.menuDivider
         }
         Line {}
 

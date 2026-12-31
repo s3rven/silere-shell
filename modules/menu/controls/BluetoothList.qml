@@ -191,11 +191,9 @@ Item {
     WellRows {
         id: _foot
         y: root.implicitHeight - implicitHeight
-        Rectangle {
+        Divider {
             visible: root.floorHeight > 0
             width: parent.width
-            height: 1
-            color: Theme.menuDivider
         }
         InlineOptionRow {
             glyph: "󰌌"

@@ -249,14 +249,13 @@ FittedPopupWindow {
                     ? _entry.modelData : null
             }
 
-            Hairline {
+            Divider {
                 visible: _entry.sep
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.leftMargin: 8
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
-                color: Theme.menuDivider
             }
 
             HoverFill {
@@ -605,13 +604,12 @@ FittedPopupWindow {
                     width: card.rowWidth
                     height: 11
 
-                    Hairline {
+                    Divider {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.leftMargin: 8
                         anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Theme.menuDivider
                     }
                 }
 

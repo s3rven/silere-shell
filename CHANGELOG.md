@@ -15,6 +15,10 @@ settings file carries its own `__version` and migrates separately.
 
 - Settings › Overview lists the settings you changed beside their defaults, and puts single ones back.
 
+### Changed
+
+- Dividers in menus, lists and popups fade out at both ends and are the same everywhere.
+
 ### Fixed
 
 - Settings search finds the rows that hold no setting, such as Release notes, Current look, Default apps and Restore

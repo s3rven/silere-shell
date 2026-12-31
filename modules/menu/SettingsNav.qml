@@ -215,12 +215,10 @@ Item {
             }
         }
 
-        Rectangle {
+        Divider {
             x: root._side + 8
             y: _nav.listTop + root._footY - 8
             width: parent.width - 2 * x
-            height: 1
-            color: Theme.menuDivider
         }
 
         Item {
