@@ -91,9 +91,7 @@ FittedPopupWindow {
             activeTab === 2 && !powerOpen && _recentHasAppFilters && !_compactRecentNav
         readonly property bool _recentNavVisible: _recentNavDocked || _recentNavOverlay
         readonly property bool _railExpanded: _recentNavDocked || powerOpen
-        // opened by its own key the list is the point, with Home small beside it
-        readonly property int _targetPanelW: _powerOnly ? _compactW + _powerGainW
-            : activeTab === 2 ? (_recentNavDocked || powerOpen ? _recentW : _recentBaseW)
+        readonly property int _targetPanelW: activeTab === 2 ? (_recentNavDocked || powerOpen ? _recentW : _recentBaseW)
             : (activeTab === 0 ? _homeW : _compactW) + (powerOpen ? _powerGainW : 0)
         // its window keeps room for the widest page, so a page change never resizes it
         readonly property int _widestW: Math.max(_recentW, _homeW + _powerGainW)

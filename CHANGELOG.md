@@ -22,6 +22,7 @@ settings file carries its own `__version` and migrates separately.
 - Settings search takes "move bar" to the bar's position and "custom color" to the accent, lists Accent once with the
   name its row shows, and says 100% for a line at full strength, not 300%.
 - Opening a search result on the page that is already open scrolls to a row near its top.
+- The power list opened by its own key keeps Home in two columns beside it. The menu grew to twice its height.
 - Release notes and package lists in Settings line up with the rows above them.
 - The Accent row names its color in full at large interface sizes.
 - Home's Night Light tile says Off when it is off, before the next sunrise or sunset.
