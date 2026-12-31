@@ -11,7 +11,7 @@ for suite in scripts/test-qml-headless.sh dev/test-logic.sh dev/test-layout-fit.
     name="${suite##*/}"
     name="${name%.sh}"
     start=$SECONDS
-    if nice -n 10 bash "$ROOT/$suite" > "$logs/$name.log" 2>&1; then
+    if SILERE_STRICT_QML=1 nice -n 10 bash "$ROOT/$suite" > "$logs/$name.log" 2>&1; then
         printf 'ok   %-20s %4ss  %s\n' "$name" "$((SECONDS - start))" "$(grep -v '^[[:space:]]*$' "$logs/$name.log" | tail -n 1)"
     else
         status=1

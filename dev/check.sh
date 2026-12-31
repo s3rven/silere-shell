@@ -571,7 +571,7 @@ ok "qml" "checking files; this can take a few seconds"
 # teed rather than captured: the probe streams progress over several seconds, and a
 # skip here still exits 0 while CI runs it under SILERE_REQUIRE_QML_TOOLS=1 and fails
 qml_log="$scratch/qml.log"
-bash scripts/test-qml-headless.sh 2>&1 | tee "$qml_log"
+SILERE_STRICT_QML=1 bash scripts/test-qml-headless.sh 2>&1 | tee "$qml_log"
 qml_code=${PIPESTATUS[0]}
 if [ "$qml_code" -ne 0 ]; then
   status=1

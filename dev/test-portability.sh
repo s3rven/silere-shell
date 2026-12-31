@@ -530,6 +530,7 @@ test_headless_qml_import_roots() (
         '    previous=$argument' \
         'done' \
         '[ "$found" = 1 ] || { echo "missing secondary QML import root" >&2; exit 2; }' \
+        'printf "%s\n" "${SILERE_QMLLINT_SAYS:-}"' \
         'exit 0' > "$stubs/qmlcachegen"
     cp "$stubs/qmlcachegen" "$stubs/qmllint"
     chmod +x "$stubs/qmlcachegen" "$stubs/qmllint"
@@ -540,6 +541,17 @@ test_headless_qml_import_roots() (
             bash "$ROOT/scripts/test-qml-headless.sh" >/dev/null; then
         fail "headless QML tools did not receive every configured import root"
     fi
+
+    # a name one of our own components lacks fails a developer's run; an update only hears of it
+    _says() { # $1 = strict, $2 = what qmllint prints
+        PATH="$stubs:$PATH" QML2_IMPORT_PATH="$first:$second" QML_IMPORT_PATH="" SILERE_EXPECTED_IMPORT_ROOT="$second" \
+            SILERE_QMLLINT_HELP="${lint_help// / <level> } <level>" SILERE_STRICT_QML="$1" SILERE_QMLLINT_SAYS="$2" \
+            bash "$ROOT/scripts/test-qml-headless.sh" >/dev/null 2>&1
+    }
+    local missing='Warning: /x/MediaPage.qml:1:1: Member "_gone" not found on type "SeekBar" [missing-property]'
+    ! _says 1 "$missing" || fail "a name missing from our own component passed the strict QML check"
+    _says 0 "$missing" || fail "a name missing from our own component would refuse an update"
+    _says 1 "${missing/SeekBar/QObject}" || fail "a name missing from a library's type failed the strict QML check"
 )
 
 test_font_archive_selection() (

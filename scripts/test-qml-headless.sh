@@ -207,13 +207,18 @@ else
         had_failure=1
     else
         printf '%s\n' "${qmllint_args[@]}" > "$tmp/lint-args"
-        # the tree carries a clean baseline of qmltypes warnings; only a non-zero batch is news
+        printf '%s\n' "${QML_FILES[@]}" | sed 's|.*/||; s|\.qml$||' > "$tmp/own-types"
+        # the tree carries a clean baseline of qmltypes warnings; a non-zero batch is news, and so is a name asked of one
+        # of our own components that it does not have, which QML answers with undefined and no word in the log. A file's
+        # inline components may name the file itself, which qmllint cannot follow
         cat > "$tmp/qmllint-batch.sh" <<EOS
 #!/usr/bin/env bash
 set -u
 mapfile -t args < "$tmp/import-args"
 mapfile -t largs < "$tmp/lint-args"
 if err="\$("$QMLLINT" "\${largs[@]}" -I "$CHECK_ROOT" "\${args[@]}" "\$@" 2>&1)"; then
+    awk -F'"' 'NR == FNR { own[\$0]; next }
+        /\[missing-property\]/ && (\$4 in own) && !index(\$1, "/" \$4 ".qml:")' "$tmp/own-types" - <<< "\$err" >> "$tmp/own-names"
     exit 0
 fi
 printf '\n%s\n' "\$err" >&2
@@ -244,6 +249,15 @@ EOS
             | xargs -0 -P "$jobs_n" -n 8 bash "$tmp/qmllint-batch.sh" || rc=$?
         [ "$rc" -eq 130 ] && exit 130
         [ "$rc" -ne 0 ] && had_failure=1
+        # the updater runs the next release's copy of this check, where another Qt's guess must not refuse an update
+        if [ -s "$tmp/own-names" ]; then
+            sed "s|$CHECK_ROOT/||" "$tmp/own-names" >&2
+            if [ "${SILERE_STRICT_QML:-${SILERE_REQUIRE_QML_TOOLS:-0}}" = 1 ]; then
+                had_failure=1
+            else
+                echo "note: names that do not exist, above; SILERE_STRICT_QML=1 fails on them"
+            fi
+        fi
     fi
 fi
 
