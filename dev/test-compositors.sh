@@ -201,6 +201,13 @@ EOF
         printf 'FAIL: after %s the shell shows %s, not %s\n' "$2" "$(notifications status)" "$1" >&2
         exit 1
     }
+    # shown counts a notification as soon as the server has it; its card is up a little later, more on a slow machine
+    card_up() { # $1 = id
+        for _ in $(seq 1 150); do [[ "$(notifications status)" == *"\"newest\":$1}"* ]] && return 0; sleep 0.1; done
+        printf 'FAIL: notification %s never came up as the newest card: %s\n' "$1" "$(notifications status)" >&2
+        tail -n 40 "$scratch/shell.log" >&2
+        exit 1
+    }
     signal() { # $1 = the signal line gdbus monitor prints
         for _ in $(seq 1 100); do grep -qF -- "$1" "$scratch/signals.log" && return 0; sleep 0.1; done
         printf 'FAIL: the server never sent %s; status %s\n' "$1" "$(notifications status)" >&2
@@ -220,21 +227,13 @@ EOF
     shown 49 "its sender closing one"
     acted="$(notify 0 'with an action' "['default', 'Open']")"
     shown 50 "one with an action"
+    card_up "$acted"
     test "$(notifications invoke)" = ok
     signal "ActionInvoked (uint32 $acted, 'default')"
-    # On CI's KWin runner (four of four runs, 11-25) a dismissed newest card started its exit and never closed: status
-    # showed the card below it as newest and the notification still open. Not reproduced here on KWin with Qt 6.12.1,
-    # gdb, one core and software GL, and the same steps pass on Hyprland and niri, Silere's compositors. KWin keeps
-    # the burst and invoke until that is found
+    # CI's KWin has no render device and draws no frame, so a card's exit never ends there and the server never closes it
     if [ "$backend" != kwin ]; then
         newest="$(notify 0 'newest' '[]')"
-        # shown counts a notification as soon as the server has it; its card is up a little later, more on a slow runner
-        for _ in $(seq 1 150); do [[ "$(notifications status)" == *"\"newest\":$newest}"* ]] && break; sleep 0.1; done
-        [[ "$(notifications status)" == *"\"newest\":$newest}"* ]] || {
-            printf 'FAIL: notification %s never came up as the newest card: %s\n' "$newest" "$(notifications status)" >&2
-            tail -n 40 "$scratch/shell.log" >&2
-            exit 1
-        }
+        card_up "$newest"
         test "$(notifications dismiss)" = ok
         signal "NotificationClosed (uint32 $newest, uint32 2)"
         test "$(notifications dismissAll)" = ok
