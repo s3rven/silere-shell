@@ -69,6 +69,16 @@ kwin=$!
 for _ in $(seq 1 200); do [ -S "$XDG_RUNTIME_DIR/walk" ] && break; sleep 0.05; done
 [ -S "$XDG_RUNTIME_DIR/walk" ] || { echo "FAIL: KWin did not start: $(tail -n 1 "$own/kwin.log")" >&2; exit 1; }
 
+# without a render device, as in CI's container, KWin draws no frame: there is no motion to look at, and the shell's own
+# animation clock, which only drawn frames advance, would stop every Timer with it
+if _probe_wait "$own/kwin.log" "$kwin" 'requires compositing' 4 0.25; then
+    if [ "$part" = motion ]; then
+        echo "SKIP: walk $1: KWin has no render device, so nothing moves on its screen"
+        exit 0
+    fi
+    export QSG_USE_SIMPLE_ANIMATION_DRIVER=0
+fi
+
 start=$SECONDS
 SILERE_WALK="$part" WAYLAND_DISPLAY=walk QT_QPA_PLATFORM=wayland \
     ${SILERE_PROBE_WRAP:-} qs -p "$own/copy/shell.qml" --no-color > "$own/log" 2>&1 &
