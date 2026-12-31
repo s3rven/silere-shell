@@ -2342,6 +2342,7 @@ LogicProbe {
                 && top("wallpaper").key === "neutralTheme" && top("spotify").section === "media"
                 && [["screenshot", "quick"], ["do not disturb", "quick"], ["wifi", "home:wifi"], ["pair headphones", "home:bt"], ["brightness", "home"]]
                     .every(q => MenuState.searchPlaces(q[0])[0]?.go === q[1])
+                && !MenuState.searchSettings("bluetooth").some(row => row.section === "devices")
                 && MenuState.searchPlaces("vpn").some(place => place.go === "home:vpn") === Network.hasVpn
                 && MenuState.searchPlaces("notification sound").length === 0 && MenuState.searchPlaces("").length === 0,
             "what is not a setting but is looked for in Settings names the place it is in")
