@@ -290,7 +290,11 @@ Item {
             return null
         }
         const brief = open("Short")
+        // hyprland's titles are a copy, read again when asked
+        const copied = Compositor._be?._liveTitles !== undefined
+        if (copied) Compositor._be._liveTitles = { probe: "from before" }
         if (brief) brief.activate()
+        root._check(!copied || Compositor._be._liveTitles.probe === undefined, "going to an entry's window reads the titles again before it picks one")
         root._check(brief !== null && !MenuState.open, "a click on an entry with nothing more to read closes the menu and goes to its window"
             + (brief ? "" : ": no row"))
         const wordy = open("Long")

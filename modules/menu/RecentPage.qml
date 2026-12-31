@@ -29,7 +29,10 @@ PageShell {
     readonly property bool contentReady: _filtered.active && (root.rowCount === 0
         || (_historyList.count === root.rowCount && _historyList.contentHeight > 0))
     revealReady: contentReady
-    onPageShown: root._touchNow()
+    onPageShown: {
+        root._touchNow()
+        Compositor.syncTitles()
+    }
 
     readonly property string filter: MenuState.recentFilter
     // the app a rule applies to: the rail's pick, or the only app in history, which gets no rail to pick from
@@ -863,6 +866,8 @@ PageShell {
                     // an open one says so in a button, for the click on it folds it back
                     readonly property var _way: _entry._expanded ? root.sourceOf(modelData) : null
                     function jumpToSource(): void {
+                        // which window it is can hang on their titles, and those are only read when asked for
+                        if (_entry._canInteract) Compositor.syncTitles()
                         const lead = _entry._canInteract ? root.sourceOf(modelData) : null
                         if (!lead) return
                         MenuState.close()
