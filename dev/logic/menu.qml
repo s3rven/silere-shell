@@ -735,9 +735,14 @@ LogicProbe {
         const byArrow = switched === 1 && opened === 1 && home._picker === "awake" && home._sprout === tile
         home._closePicker()
         host.input.wait(Motion.slow + 60)
+        host.input.mouseClick(tile, 60, 12, Qt.RightButton)
+        host.input.wait(Motion.slow + 60)
+        root._check(switched === 1 && opened === 2 && home._picker === "awake", "a right click anywhere on a Home tile opens its list and switches nothing")
+        home._closePicker()
+        host.input.wait(Motion.slow + 60)
         tile.forceActiveFocus(Qt.TabFocusReason)
         host.input.keyClick(Qt.Key_Space)
-        const byKey = switched === 2 && opened === 1 && Idle.keepAwake === was
+        const byKey = switched === 2 && opened === 2 && Idle.keepAwake === was
         root._check(byTile && byArrow && byKey && tile.Accessible.role === Accessible.CheckBox && arrow.Accessible.focusable,
             "a click on a Home tile switches it and leaves its list alone, which has an arrow and a stop of its own")
         root._check(Math.abs(place.y - tile.height / 2) < 1 && Math.abs(arrow.mapToItem(tile, arrow.width, 0).x - tile.width) < 1,
@@ -764,6 +769,12 @@ LogicProbe {
         home._closePicker()
         host.input.wait(Motion.slow + 60)
         root._check(clicked && byGlyph && byArrow, "a tall bar takes a level where it is clicked; at the middle of its foot the glyph mutes, and the arrow beside it opens its list")
+        set = NaN
+        host.input.mouseClick(side, side.width / 2, side.height * 0.25, Qt.RightButton)
+        const byRight = opened === 2 && muted === 1 && isNaN(set) && home._picker === "volume"
+        home._closePicker()
+        host.input.wait(Motion.slow + 60)
+        root._check(byRight, "a right click on a tall bar opens its list and sets no level")
         bar.forceActiveFocus(Qt.TabFocusReason)
         const from = bar.shownValue
         set = NaN

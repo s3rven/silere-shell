@@ -19,6 +19,7 @@ settings file carries its own `__version` and migrates separately.
   opens that list.
 - Type on Home to search: `wifi` leads to the networks, `shutdown` to the power list, `font` to the setting. In notification
   history the letters search there.
+- A right-click anywhere on a tile or on the volume bar opens the list behind its arrow.
 - Now Playing and Home show the cover as a sleeve with its record beside it. The record turns while music plays, slides back
   on a pause, and changes with the track. Settings › Media › Spinning record brings the plain cover back.
 - A track without a cover gets one made from the player's icon, in the icon's own color.

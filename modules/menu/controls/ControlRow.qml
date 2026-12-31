@@ -130,8 +130,11 @@ MenuRow {
     TapHandler {
         id: _tap
         enabled: root._canTap
-        onTapped: (eventPoint) => {
-            if (!root._insideChevron(eventPoint.position) && !root._insideBadge(eventPoint.position)) {
+        // the right button is the arrow, from anywhere on the row
+        acceptedButtons: root.expandable ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+        onTapped: (eventPoint, button) => {
+            if (button === Qt.RightButton) root._toggleExpanded()
+            else if (!root._insideChevron(eventPoint.position) && !root._insideBadge(eventPoint.position)) {
                 if (root._insideSwitch(eventPoint.position)) root._activate()
                 else root._press()
             }

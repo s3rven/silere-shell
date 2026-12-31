@@ -184,7 +184,8 @@ The time, what is left of today in your calendar and the weather are on top. Und
 system readings below, and beside the tiles are two tall bars for volume and brightness. Whatever plays is at the foot.
 
 Click a tile to turn it on or off; it is filled while it is on. The arrow at its end opens what is behind it in the tiles'
-place: networks, devices, timers, with the tile's switch on top. On the volume bar the speaker mutes and the arrow opens outputs and app volumes. A reading
+place: networks, devices, timers, with the tile's switch on top. On the volume bar the speaker mutes and the arrow opens
+outputs and app volumes. A right-click anywhere on a tile or on that bar opens the same list as its arrow. A reading
 opens the busiest processes, your disks or the battery's day. The back button or Escape brings the tiles back. A narrow
 screen shows one column. Screenshots, recording and the color picker are in Quick actions.
 

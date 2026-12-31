@@ -34,6 +34,13 @@ SliderCore {
     function _requestOpen(): void {
         if (root.enabled && root.visible && root.opens) root.opened()
     }
+    // not a finger's tap, which has no button and passes for any
+    TapHandler {
+        enabled: root.enabled && root.opens
+        acceptedButtons: Qt.RightButton
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onTapped: root._requestOpen()
+    }
     function restorePickerFocus(picker: Item): void { _openFocus.restoreFrom(picker) }
 
     // upright it fills the item it stands in, turned with its start to the foot
