@@ -413,7 +413,8 @@ ShellRoot {
         QuickActionsState.close()
         root.wait(300)
         MenuState.togglePower()
-        for (let i = 0; i < 60 && !(menu.popupCard.Window.activeFocusItem?.label); i++) root.wait(50)
+        // the row has the keys before the list's first frame, and takes none until then
+        for (let i = 0; i < 60 && !menu.popupCard.Window.activeFocusItem?._canActivate; i++) root.wait(50)
         const powerRow = String(menu.popupCard.Window.activeFocusItem?.label ?? "")
         if (["Lock", "Sleep", "Reboot", "Power off"].indexOf(powerRow) >= 0 && SystemTools.commandAvailable(Settings.poweroffCommand)) {
             const powerWalk = typed(menu.popupCard, [Qt.Key_P, Qt.Key_R, Qt.Key_P])
