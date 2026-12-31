@@ -14,6 +14,8 @@ ShaderEffect {
     readonly property size extent: Qt.size(root.width, root.height)
     readonly property real pattern: Theme.panelPattern
     readonly property color ink: Theme.panelPatternInk
+    readonly property color second: Theme.panelLights[0]
+    readonly property color third: Theme.panelLights[1]
     readonly property real dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
 
     visible: (root.light.a > 0 || root.pattern > 0) && root.width > 0 && root.height > 0

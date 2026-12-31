@@ -13,7 +13,8 @@ Singleton {
     readonly property int maxSaved: 7
     readonly property var _shapeKeys: ["barFloating", "barWidth", "barGap", "barHeight", "barRadius", "barOpacity",
         "surfaceBlur", "popupMatchBarOpacity", "outlineStrength", "barShadow", "barShadowStrength", "barBorderVisible",
-        "barLineStrength", "baseTone", "matugenDepth", "neutralTint", "panelBackdrop"]
+        "barLineStrength", "baseTone", "matugenDepth", "neutralTint", "panelBackdrop",
+        "panelStrength"]
     // how the shell looks, never which edge it sits on, what it shows or how large its text is
     readonly property var keys: root._shapeKeys.concat(["neutralTheme", "neutralAccentAuto", "neutralAccent",
         "matugenAccentRole", "matugenAccentBalance", "barAccentPills", "underlineGlow", "underlineIdleGlow",

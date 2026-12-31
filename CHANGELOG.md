@@ -17,7 +17,8 @@ settings file carries its own `__version` and migrates separately.
 - Now Playing and Home show the cover as a sleeve with its record beside it. The record turns while music plays, slides back
   on a pause, and changes with the track. Settings › Media › Spinning record brings the plain cover back.
 - A track without a cover gets one made from the player's icon, in the icon's own color.
-- Settings › Theme has a Background pattern for the menu, Settings and every popup: Glow, Dots, Grid or Plain.
+- Settings › Theme has a Background pattern for the menu, Settings, popups and notifications: Glow, Aurora, Dots, Grid,
+  Contours or Plain, with a Pattern strength.
 - Settings › Theme has a Background tint that sets how much of the accent color the neutral greys take on, from none to four
   times the usual.
 - Dotted, a look with dots and tinted greys.

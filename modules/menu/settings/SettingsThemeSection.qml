@@ -237,11 +237,21 @@ CardColumns {
         }
         ChoiceChipRow {
             label: "Background pattern"
-            description: "What lies behind the menu, Settings and every popup"
+            description: "Behind every menu and popup"
             searchKey: "panelBackdrop"
-            model: [{ value: "glow", label: "Glow" }, { value: "dots", label: "Dots" }, { value: "grid", label: "Grid" }, { value: "plain", label: "Plain" }]
+            model: [{ value: "glow", label: "Glow" }, { value: "aurora", label: "Aurora" }, { value: "dots", label: "Dots" },
+                { value: "grid", label: "Grid" }, { value: "contours", label: "Contours" }, { value: "plain", label: "Plain" }]
             currentValue: ShellSettings.panelBackdrop
             onChosen: value => ShellSettings.panelBackdrop = value
+        }
+        CollapsibleSection {
+            expanded: ShellSettings.panelBackdrop !== "plain"
+            SliderRow {
+                label: "Pattern strength"
+                key: "panelStrength"
+                step: 0.25
+                displayValue: Math.round(ShellSettings.panelStrength * 100) + "%"
+            }
         }
 
         ToggleRow {

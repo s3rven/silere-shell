@@ -31,6 +31,7 @@ Singleton {
     property string baseTone:            "black"
     property real   neutralTint:         1.0
     property string panelBackdrop:       "glow"
+    property real   panelStrength:       1.0
     property bool   networkTrafficStats: false
     property bool   networkSpeedInline:  false
     property bool   netVpnShowLink:      false
@@ -437,7 +438,8 @@ Singleton {
         { k: "matugenDepth",        t: "enum", vals: ["none", "deep", "deeper"], sec: "theme", l: "Background" },
         { k: "baseTone",            t: "enum", vals: ["black", "charcoal", "graphite"], sec: "theme", l: "Background" },
         { k: "neutralTint",         t: "real", min: 0, max: 4, sec: "theme", l: "Background tint" },
-        { k: "panelBackdrop",       t: "enum", vals: ["glow", "dots", "grid", "plain"], sec: "theme", l: "Background pattern" },
+        { k: "panelBackdrop",       t: "enum", vals: ["glow", "aurora", "dots", "grid", "contours", "plain"], sec: "theme", l: "Background pattern" },
+        { k: "panelStrength",       t: "real", min: 0.5, max: 2, sec: "theme", l: "Pattern strength" },
         { k: "networkTrafficStats", t: "bool", sec: "widgets", l: "Network speed" },
         { k: "networkSpeedInline",  t: "bool", sec: "widgets", l: "Always show speed" },
         { k: "netVpnShowLink",      t: "bool", sec: "widgets", l: "Connection beside VPN" },
@@ -862,6 +864,7 @@ Singleton {
             { master: "neutralTheme", negate: true, hides: ["matugenDepth"] },
             // the wallpaper and auto accent share the palette's role and brightness choices
             { any: [{ master: "neutralTheme", negate: true }, { master: "neutralAccentAuto" }], hides: ["matugenAccentRole", "matugenAccentBalance"] },
+            { master: "panelBackdrop", off: "plain", hides: ["panelStrength"] },
             { master: "barShadow", hides: ["barShadowStrength"] },
             // an opaque bar has no glass for these to act on
             { master: "barOpacity", off: 1, hides: ["surfaceBlur", "popupMatchBarOpacity"] }

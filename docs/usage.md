@@ -340,8 +340,9 @@ Under Settings › Theme, Color source is Neutral, a dark theme with an accent y
 the palette Matugen writes from your wallpaper ([setup](install.md#matugen)). The first three dots of the
 accent row take the accent alone from that palette, and the last one mixes your own. `silere theme <image>` sets the
 neutral accent from a picture instead. Background sets how dark the bar and menus are: Black, Charcoal or Graphite.
-With Neutral, Background tint sets how much of the accent the greys take on. Background pattern puts a soft glow, dots, a grid or
-nothing behind the menu, Settings and every popup.
+With Neutral, Background tint sets how much of the accent the greys take on. Background pattern puts a soft glow, an aurora in
+the hues beside the accent, dots, a grid, a map's contour lines or nothing behind the menu, Settings, popups and notifications, and
+Pattern strength sets how clear it is.
 
 ### Displays
 

@@ -236,14 +236,14 @@ LogicProbe {
             if (Theme.lchOf(Theme.surface).C < 6) off += " tint/" + tone
         }
         root._check(off === "", "the background tint runs from plain grey to a clear color, and text reads the same on both:" + off)
-        const patterns = ["glow", "dots", "grid", "plain"].map(kind => {
+        const patterns = ["glow", "dots", "grid", "contours", "aurora", "plain"].map(kind => {
             ShellSettings.panelBackdrop = kind
             return Theme.panelPattern + (Theme.panelLight.a > 0 ? "+" : "")
         })
         ShellSettings.panelBackdrop = "dots"
         ShellSettings.highContrast = true
-        root._check(patterns.join(" ") === "0+ 1+ 2+ 0" && Theme.panelPattern === 0,
-            "a panel has light, dots, a grid or nothing behind it, and nothing in high contrast: " + patterns.join(" "))
+        root._check(patterns.join(" ") === "0+ 1+ 2+ 3+ 4+ 0" && Theme.panelPattern === 0,
+            "a panel has light, a pattern or nothing behind it, and nothing in high contrast: " + patterns.join(" "))
         ShellSettings.highContrast = false
         root._check(worst === "" && plain, "the neutral greys lean to the accent's hue at their own lightness, and stay plain beside a grey one:" + worst)
         for (let i = keys.length - 1; i >= 0; i--) ShellSettings[keys[i]] = saved[i]

@@ -811,6 +811,13 @@ Item {
 
         ColorFade on color {}
 
+        // from the edge the stack hangs from, as every popup has it
+        PanelLight {
+            anchors.fill: parent
+            radius: card._cardRadius
+            from: Qt.point(width / 2, Metrics.barAtBottom ? height : 0)
+        }
+
         ClippingRectangle {
             visible: card.showIconSlot
             width: card._iconSide; height: card._iconSide

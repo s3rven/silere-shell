@@ -294,10 +294,17 @@ Singleton {
     readonly property color recordBase: paletteLight ? mix(text, background, 0.10) : mix(background, text, 0.045)
     readonly property color recordShine: paletteLight ? background : text
     // the light the bar throws on what opens beside it (PanelLight)
-    readonly property color panelLight: _hc || ShellSettings.panelBackdrop === "plain" ? "transparent" : withAlpha(accent, paletteLight ? 0.05 : 0.07)
-    // the pattern over a panel, if one is chosen: 1 dots, 2 a grid
-    readonly property int panelPattern: _hc ? 0 : Math.max(0, ["dots", "grid"].indexOf(ShellSettings.panelBackdrop) + 1)
-    readonly property color panelPatternInk: withAlpha(mix(text, accent, 0.35), panelPattern === 1 ? 0.26 : 0.075)
+    readonly property color panelLight: _hc || ShellSettings.panelBackdrop === "plain" ? "transparent"
+        : withAlpha(accent, (paletteLight ? 0.05 : 0.07) * ShellSettings.panelStrength)
+    // the pattern over a panel, if one is chosen: 1 dots, 2 a grid, 3 contour lines, 4 lights in the hues beside the accent's
+    readonly property int panelPattern: _hc ? 0 : Math.max(0, ["dots", "grid", "contours", "aurora"].indexOf(ShellSettings.panelBackdrop) + 1)
+    readonly property color panelPatternInk: withAlpha(mix(text, accent, 0.35),
+        [0, 0.26, 0.075, 0.15, 0][panelPattern] * ShellSettings.panelStrength)
+    readonly property var panelLights: {
+        const own = lchOf(accent)
+        return [55, -50].map((turn, i) => withAlpha(accentColorless ? accent : lchColor(own.L, own.C, own.h + turn),
+            (paletteLight ? 0.09 : 0.115 - 0.02 * i) * ShellSettings.panelStrength))
+    }
     // the lightest glass layer, a control, over the backdrop furthest from the base: what text on glass has to survive
     function _controlOverBackdrop(base: color, ink: color, alpha: real, backdrop: color): color {
         return mix(mix(backdrop, base, alpha), ink,
