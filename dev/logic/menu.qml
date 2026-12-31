@@ -581,7 +581,7 @@ LogicProbe {
         closing.arm(false)
         root._check(flick.scrollHold === closing, "a released hold no longer leads, so a later close holds its own row")
         host.input.mouseWheel(flick, 50, 50, 0, -120)
-        host.input.wait(35)
+        for (let i = 0; i < 40 && flick.contentY <= 40; i++) host.input.wait(35)
         const scrolled = flick.contentY
         flick.cancelFlick()
         closing.item.y += 90
