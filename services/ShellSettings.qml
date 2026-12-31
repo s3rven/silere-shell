@@ -16,6 +16,7 @@ Singleton {
     property bool   mediaRemoteArt:      false
     property bool   mediaWidgetHelper:   false
     property bool   mediaWidgetCover:    true
+    property bool   mediaRecord:         true
     property bool   mediaPauseOnDisconnect: true
     property string mediaVisualizerPreset: "balanced"
     property string mediaVisualizerStyle:  "wave"
@@ -406,7 +407,7 @@ Singleton {
     readonly property bool firstRun: _firstRun
     readonly property string settingsError: ConfigStore.error.length > 0
         ? ConfigStore.error : _writeError.length > 0 ? _writeError : _readError
-    readonly property int _settingsVersion: 10
+    readonly property int _settingsVersion: 11
     property var _defaults: ({})
     property real _loadedVersion: _settingsVersion
     property var _futureSettings: ({})
@@ -419,6 +420,7 @@ Singleton {
         { k: "mediaProgress",       t: "bool", sec: "media", l: "Audio visualizer" },
         { k: "mediaWidgetHelper",   t: "bool", sec: "media", l: "Track progress" },
         { k: "mediaWidgetCover",    t: "bool", sec: "media", l: "Cover on the bar" },
+        { k: "mediaRecord",         t: "bool", sec: "media", l: "Spinning record" },
         { k: "mediaRemoteArt",      t: "bool", sec: "media", l: "Cover art from the web" },
         { k: "mediaPauseOnDisconnect", t: "bool", sec: "media", l: "Pause when headphones disconnect" },
         { k: "mediaVisualizerPreset", t: "enum", vals: ["eco", "balanced", "smooth"], sec: "media", l: "Quality" },

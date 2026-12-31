@@ -2082,7 +2082,20 @@ LogicProbe {
                 && line.span.x === wave.thickness / 2 && line.span.y === wave._len
                 && line.span.x + line.span.y + wave.thickness / 2 <= wave._waveEnd + 1e-6,
             "a slider wave hands its shader a line that ends at the level and moves by its phase")
-        wave._step()
+        const clocksWas = Motion.drifting
+        const drift = Qt.createComponent("modules/common/Drift.qml").createObject(root)
+        let moved = 0
+        drift.stepped.connect(ms => moved += ms)
+        Motion.drifted(33)
+        const restedStill = moved === 0 && Motion.drifting === clocksWas
+        drift.running = true
+        Motion.drifted(33)
+        const steps = moved === 33 && Motion.drifting === clocksWas + 1
+        drift.destroy()
+        for (let i = 0; Motion.drifting !== clocksWas && i < 20; i++) discoveryClock.wait(10)
+        root._check(restedStill && steps && Motion.drifting === clocksWas,
+            "a slow motion counts on the shared clock only while it runs, and leaves it when it is destroyed")
+        wave._step(33)
         root._check(line.shift > 0.27 * 2 * Math.PI && line.span.y === wave._len,
             "a flow step moves the wave and leaves its line alone")
         wave.value = 0.04
@@ -2507,9 +2520,14 @@ LogicProbe {
         Media.stableArtUrl = ""
         const barePage = mediaPageComponent.status === Component.Ready
             ? mediaPageComponent.createObject(root, { width: 332, active: false, powerOpen: false }) : null
-        const bareCover = root._findTrayNode(barePage, item => item._useA !== undefined && item._shown !== undefined)
-        root._check(bareCover !== null && bareCover.width === 332 && bareCover.height === 140,
-            "a track with no cover gets a low tile across the page, not an empty square")
+        const coverOf = page => root._findTrayNode(page, item => item.art !== undefined && item.disc !== undefined)
+        const bareCover = coverOf(barePage)
+        const recordWas = ShellSettings.mediaRecord
+        ShellSettings.mediaRecord = true
+        const bareRecord = bareCover !== null && bareCover.width === bareCover.height && bareCover.width === Metrics.snap4(332 * 0.8)
+        ShellSettings.mediaRecord = false
+        root._check(bareRecord && bareCover.width === 332 && bareCover.height === 140,
+            "a track with no cover gets a record with a plain label, or with the record off a low tile and not an empty square")
         barePage?.destroy()
         Media.stableArtUrl = "file:///silere-probe-cover.png"
         const mediaPage = mediaPageComponent.status === Component.Ready
@@ -2521,7 +2539,7 @@ LogicProbe {
             "the player list has the size and the icon line of every other list")
         if (mediaPage) {
             // measured on the layout built at full width: a page outside a window never lays out again
-            const pageCover = root._findTrayNode(mediaPage, item => item._useA !== undefined && item._shown !== undefined)
+            const pageCover = coverOf(mediaPage)
             const controls = pageCover ? root._findTrayNode(mediaPage, item => item.height === 52
                 && item.parent === pageCover.parent) : null
             const besideCover = controls ? controls.mapToItem(mediaPage, 0, controls.height).y - pageCover.height : -1
@@ -2547,11 +2565,16 @@ LogicProbe {
                 ShellSettings.highContrast = contrastWas
                 pictureA.opacity = 0; pictureB.opacity = 0
             }
+            ShellSettings.mediaRecord = true
+            root._check(light.rounded === 1 && pageCover.width === Metrics.snap4(332 * 0.8) && pageCover.art.width === pageCover.labelSide
+                    && Math.abs(pageCover.x * 2 + pageCover.width - 332) <= 1 && light.box.x === 16 + pageCover.x,
+                "a record stands in the middle with the cover as its label, and its light is round")
             root._check(besideCover > 0 && shortSide < 332 && shortSide >= 96 && followed
                     && besideCover + shortSide <= 420 && tallSide === 332 && mediaPage._coverSide === 332,
                 "on a short screen the now playing cover gives up height so the controls stay in view: "
                 + shortSide + " + " + besideCover)
         }
+        ShellSettings.mediaRecord = recordWas
         Media.stableArtUrl = artWas
         const barsWas = Media.barHeights
         Media.barHeights = [0.4, 0.6]
@@ -2569,17 +2592,17 @@ LogicProbe {
             mediaPage.active = true
             const textSwap = mediaPage.data.find(item => item.animations?.length === 3)
             const playGlyph = root._findTrayNode(mediaPage, item => item._bars !== undefined)
-            root._check(mediaPage._coverWanted && textSwap && playGlyph !== null,
+            const cover = coverOf(mediaPage)?.art ?? null
+            root._check(cover !== null && cover.live && textSwap && playGlyph !== null,
                 "an active now playing page requests its cover and has its play button")
-            const cover = root._findTrayNode(mediaPage, item => item._useA !== undefined && item._shown !== undefined)
             const coverFile = Qt.createQmlObject("import Quickshell.Io; FileView { blockWrites: true; printErrors: false }", root)
             coverFile.path = ConfigStore.directory + "/media-probe-cover.svg"
             coverFile.setText('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#336699"/></svg>')
             const artWas = Media.stableArtUrl
             const coverSettles = wanted => {
-                for (let i = 0; i < 60 && cover && (cover._shown !== wanted || cover._pending !== null); i++)
+                for (let i = 0; i < 60 && cover && cover.shown !== wanted; i++)
                     discoveryClock.wait(50)
-                return cover !== null && cover._shown === wanted
+                return cover !== null && cover.shown === wanted
             }
             Media.stableArtUrl = "file://" + coverFile.path
             const coverShown = coverSettles(1)
@@ -2591,11 +2614,11 @@ LogicProbe {
             const appMark = cover ? root._findTrayNode(cover, item => item.asyncSource !== undefined) : null
             const noteGlyph = cover ? root._findTrayNode(cover, item => item.text === "󰝚") : null
             const plainTile = appMark !== null && noteGlyph !== null && appMark.asyncSource === "" && noteGlyph.opacity === 1
-                && Qt.colorEqual(cover.color, Theme.menuControl)
+                && Qt.colorEqual(cover.color, cover.plate)
             coverFile.setText('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><circle cx="4" cy="4" r="4" fill="#33aa66"/></svg>')
             if (appMark) appMark.asyncSource = "file://" + coverFile.path
             for (let i = 0; i < 60 && appMark && !appMark.shown; i++) discoveryClock.wait(50)
-            root._check(plainTile && appMark.shown && noteGlyph.opacity === 0 && !Qt.colorEqual(cover.color, Theme.menuControl),
+            root._check(plainTile && appMark.shown && noteGlyph.opacity === 0 && !Qt.colorEqual(cover.color, cover.plate),
                 "without a cover the now playing tile shows the player's icon on a tinted tile, and the music glyph for a player that has none")
             coverFile.destroy()
             if (textSwap && playGlyph) {
@@ -2607,7 +2630,7 @@ LogicProbe {
                         && mediaPage._textOpacity === 1 && mediaPage._textSlide === 0
                         && playGlyph._bars === (Media.playing ? 1 : 0),
                     "leaving now playing stops ongoing animations and settles the current playback icon")
-                root._check(!mediaPage._coverWanted,
+                root._check(!cover.live && String(cover.pictureA.source) === "" && String(cover.pictureB.source) === "",
                     "a departing media page stops cover decoding and retries")
             }
             // a running scroll stands in for the hover
@@ -2926,13 +2949,13 @@ LogicProbe {
             const rest = swellWave.swellFactor()
             let level = 1
             swellWave.swellSource = () => level
-            for (let i = 0; i < 20; i++) swellWave._step()
+            for (let i = 0; i < 20; i++) swellWave._step(33)
             const loud = swellWave.swellFactor(), loudPeak = peak()
             level = 0
-            for (let i = 0; i < 20; i++) swellWave._step()
+            for (let i = 0; i < 20; i++) swellWave._step(33)
             const quiet = swellWave.swellFactor(), quietPeak = peak()
             level = -1
-            for (let i = 0; i < 40; i++) swellWave._step()
+            for (let i = 0; i < 40; i++) swellWave._step(33)
             const unknown = swellWave.swellFactor()
             swellWave.swellSource = null
             root._check(rest === 1 && loud > 1.3 && loud <= 1.45 && quiet >= 0.55 && quiet < 0.65

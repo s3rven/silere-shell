@@ -105,6 +105,11 @@ function _v9ToV10(input) {
     return _copy(input)
 }
 
+// the same mark for 1.15, which cannot read the panels' pattern, the greys' tint and the record
+function _v10ToV11(input) {
+    return _copy(input)
+}
+
 const registry = [
     { from: 0, to: 1, apply: _v0ToV1 },
     { from: 1, to: 2, apply: _v1ToV2 },
@@ -115,7 +120,8 @@ const registry = [
     { from: 6, to: 7, apply: _v6ToV7 },
     { from: 7, to: 8, apply: _v7ToV8 },
     { from: 8, to: 9, apply: _v8ToV9 },
-    { from: 9, to: 10, apply: _v9ToV10 }
+    { from: 9, to: 10, apply: _v9ToV10 },
+    { from: 10, to: 11, apply: _v10ToV11 }
 ]
 
 function migrate(input, fromVersion, targetVersion) {

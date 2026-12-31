@@ -290,6 +290,10 @@ Singleton {
     readonly property color popup: withAlpha(background, popupOpacity)
     // Settings is read, not glanced at: what is behind it shows as a tone, never as shapes under the words
     readonly property color popupDense: withAlpha(background, popupOpacity < 1 ? Math.max(popupOpacity, 0.94) : 1)
+    // a record is dark on either palette; its shine and its arm are the ink that shows on it
+    readonly property color recordBase: paletteLight ? mix(text, background, 0.10) : mix(background, text, 0.045)
+    readonly property color recordShine: paletteLight ? background : text
+    readonly property color recordArm: mix(background, text, paletteLight ? 0.45 : 0.52)
     // the light the bar throws on what opens beside it (PanelLight)
     readonly property color panelLight: _hc ? "transparent" : withAlpha(accent, paletteLight ? 0.05 : 0.07)
     // the lightest glass layer, a control, over the backdrop furthest from the base: what text on glass has to survive

@@ -42,6 +42,11 @@ CardColumns {
     SettingsCard {
         title: "Playback"
         ToggleRow {
+            label: "Spinning record"
+            description: "The cover in the menu turns on a record while music plays"
+            key: "mediaRecord"
+        }
+        ToggleRow {
             label: "Pause when headphones disconnect"
             description: "For Bluetooth and USB headphones, not the headphone jack"
             key: "mediaPauseOnDisconnect"

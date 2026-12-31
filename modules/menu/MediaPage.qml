@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import Quickshell.Services.Mpris
 import "../../config"
 import "../../services"
@@ -18,11 +17,6 @@ PageShell {
     readonly property bool _motionOk: root.active && root.visible && MenuState.mediaActive
         && Motion.allowsMotion(Idle.isQuiet, ShellSettings.reduceMotion)
     on_MotionOkChanged: if (!root._motionOk) root.settleVisuals()
-    readonly property bool _coverWanted: root.active && MenuState.mediaActive && !Idle.isQuiet
-    on_CoverWantedChanged: {
-        if (root._coverWanted) _cover._apply()
-        else _artRetry.stop()
-    }
     readonly property string _subline: [Media.displayArtist, Media.displayAlbum]
         .filter(s => s.length > 0).join(" · ")
     readonly property string _titleNow: Media.displayTitle.length > 0 ? Media.displayTitle
@@ -77,7 +71,6 @@ PageShell {
         _titleScroll.stop()
         _titleReturn.stop()
         _titleText.x = 0
-        if (_fadeIn.running) _fadeIn.complete()
         _textSwap.stop()
         root._settleText()
     }
@@ -126,8 +119,9 @@ PageShell {
 
     // drawn first, so it lies under the page's own text and buttons
     CoverLight {
-        pictureA: _artA
-        pictureB: _artB
+        pictureA: _cover.art.pictureA
+        pictureB: _cover.art.pictureB
+        round: _cover.disc
         x: -16
         width: parent.width + 32
         height: frame.y + frame.height + 112
@@ -194,128 +188,23 @@ PageShell {
 
         Item { width: 1; height: 12 }
 
-        ClippingRectangle {
+        Record {
             id: _cover
-            readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
-            readonly property int _decode: Math.ceil(width * _dpr)
-            readonly property real _shown: Math.max(_artA.opacity, _artB.opacity)
             // with no picture to show, a low tile: the app's mark in a full square was the emptiest thing in the menu. One on
-            // its way from the web keeps the square, or its arrival pushed the buttons below down
-            readonly property bool _bare: Media.stableArtUrl.length === 0 && !Media.artPending && _cover._shown < 0.01
+            // its way from the web keeps the square, or its arrival pushed the buttons below down. A record is never bare
+            readonly property bool _bare: !_cover.disc && Media.stableArtUrl.length === 0 && !Media.artPending && art.shown < 0.01
             x: Math.round((parent.width - width) / 2)
-            width: _bare ? parent.width : root._coverSide
+            width: _bare ? parent.width : _cover.disc ? Math.min(root._coverSide, Metrics.snap4(parent.width * 0.8)) : root._coverSide
             height: _bare ? Math.min(root._coverSide, Metrics.snap4(parent.width * 0.42)) : width
             MotionBehavior on height {
                 gate: root._motionOk
                 NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic }
             }
-            radius: Theme.radiusCard
-            color: _appMark.shown ? Theme.blend(Theme.menuControl, Theme.accent, 0.10) : Theme.menuControl
+            arm: true
+            live: root._motionOk
+            art.live: root.active && MenuState.mediaActive
+            art.glyphSize: Math.round(art.height * (_cover._bare ? 0.36 : 0.22))
 
-            property bool _useA: true
-            property string _curUrl: ""
-            property var _pending: null
-            property int _retries: 0
-
-            function _apply(): void {
-                if (!root._coverWanted) return
-                const url = Media.stableArtUrl
-                if (url === _cover._curUrl) return
-                if (_fadeIn.running) _fadeIn.complete()
-                _cover._curUrl = url
-                _cover._pending = null
-                _artRetry.stop()
-                if (url.length === 0) {
-                    _artA.opacity = 0; _artA.source = ""
-                    _artB.opacity = 0; _artB.source = ""
-                    return
-                }
-                const idle = _cover._useA ? _artB : _artA
-                _cover._pending = idle
-                // re-assigning an identical source is a no-op in Qt; clear first so a retry reloads
-                if (String(idle.source) === url) idle.source = ""
-                idle.source = url
-            }
-
-            function _status(img, isA: bool): void {
-                // object identity, not URL compare: Qt normalises URLs
-                if (img !== _cover._pending) return
-                if (img.status === Image.Error) {
-                    _cover._pending = null
-                    const dead = _cover._curUrl
-                    _cover._curUrl = ""
-                    if (root._coverWanted) Media.artFailed(dead)
-                    if (_cover._curUrl.length > 0) return
-                    const shown = isA ? _artB : _artA
-                    shown.opacity = 0; shown.source = ""
-                    if (root._coverWanted && _cover._retries < 3) { _cover._retries++; _artRetry.restart() }
-                    return
-                }
-                if (img.status !== Image.Ready) return
-                _cover._pending = null
-                _cover._retries = 0
-                _cover._useA = isA
-                const outgoing = isA ? _artB : _artA
-                img.z = 1; outgoing.z = 0
-                if (!root._motionOk) {
-                    img.opacity = 1
-                    outgoing.opacity = 0; outgoing.source = ""
-                    return
-                }
-                img.opacity = 0
-                _fadeIn.target = img
-                _fadeIn.outgoing = outgoing
-                _fadeIn.restart()
-            }
-
-            Timer {
-                id: _artRetry
-                interval: 2500
-                onTriggered: {
-                    if (!root._coverWanted) return
-                    Media.retryArt()
-                    _cover._curUrl = ""
-                    _cover._apply()
-                }
-            }
-
-            Connections { target: Media; function onStableArtUrlChanged() { _cover._apply() } }
-            Connections { target: Media; function onArtKeyChanged() { _cover._retries = 0 } }
-            Component.onCompleted: _cover._apply()
-
-            NumberAnimation {
-                id: _fadeIn
-                property var outgoing: null
-                property: "opacity"
-                to: 1
-                duration: Motion.ms(320)
-                easing.type: Easing.OutCubic
-                onFinished: {
-                    const old = _fadeIn.outgoing
-                    _fadeIn.outgoing = null
-                    if (old && old !== _fadeIn.target) { old.opacity = 0; old.source = "" }
-                }
-            }
-
-            ShellText {
-                anchors.centerIn: parent
-                opacity: _appMark.shown ? 0 : 1 - _cover._shown
-                visible: opacity > 0.01
-                text: Media.metadataPrivacyProtected ? "󰌾" : "󰝚"
-                color: Theme.withAlpha(Theme.subtext, 0.45)
-                font.pixelSize: Math.round(_cover.height * (_cover._bare ? 0.36 : 0.22))
-            }
-            ShellIcon {
-                id: _appMark
-                readonly property bool shown: status === Image.Ready
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: _cover._bare && _artOffNote.visible ? -18 : 0
-                anchors.alignWhenCentered: false
-                side: Math.round(_cover.height * (_cover._bare ? 0.42 : 0.3))
-                opacity: 1 - _cover._shown
-                visible: opacity > 0.01
-                asyncSource: Media.metadataPrivacyProtected ? "" : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
-            }
             HoverHandler { enabled: _coverTap.enabled; cursorShape: Qt.PointingHandCursor }
             TapHandler {
                 id: _coverTap
@@ -328,44 +217,13 @@ PageShell {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 10
-                visible: Media.remoteArtOff && !Media.metadataPrivacyProtected && _cover._shown < 0.01
+                visible: Media.remoteArtOff && !Media.metadataPrivacyProtected && _cover.art.shown < 0.01
                 label: "Cover art from the web is off"
                 accessibleName: "Cover art from the web is off; open Media settings"
                 onTriggered: {
                     MenuState.setSettingsSection("media")
                     MenuState.selectTab(MenuState.settingsTab)
                 }
-            }
-            Image {
-                id: _artA
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                // uncached: caching keeps every past track's decode for the whole session
-                cache: false
-                sourceSize.width: _cover._decode
-                sourceSize.height: _cover._decode
-                opacity: 0
-                visible: opacity > 0.01
-                onStatusChanged: _cover._status(_artA, true)
-            }
-            Image {
-                id: _artB
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                cache: false
-                sourceSize.width: _cover._decode
-                sourceSize.height: _cover._decode
-                opacity: 0
-                visible: opacity > 0.01
-                onStatusChanged: _cover._status(_artB, false)
-            }
-            OutlineBorder {
-                z: 2
-                radius: _cover.radius
-                outlineWidth: 1
-                outlineColor: Theme.menuControlLine
             }
         }
 

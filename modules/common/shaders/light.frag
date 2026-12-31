@@ -17,6 +17,8 @@ layout(std140, binding = 0) uniform buf {
     // the pixels of the copies below, a wide one cut to a square as the picture itself is
     vec2 nextGrain;
     vec2 lastGrain;
+    // 1 for a picture cut to a disc
+    float rounded;
 };
 layout(binding = 1) uniform sampler2D next;
 layout(binding = 2) uniform sampler2D last;
@@ -38,13 +40,16 @@ void main() {
     vec2 at = clamp((p - box.xy) / box.zw, 0.0, 1.0);
     // the further up or down, the earlier the sides give way, so it ends as a pool and not as a box
     vec2 away = max(box.xy - p, p - box.xy - box.zw);
+    if (rounded > 0.5) away = vec2(length(p - box.xy - 0.5 * box.zw) - 0.5 * box.z);
     // the picture covers its own middle, half of all there is to work out; its corners are open, however round
     if (max(away.x, away.y) < -32.0) {
         fragColor = vec4(0.0);
         return;
     }
     float far = max(away.y, 0.0);
-    float fall = clamp(1.0 - far / (p.y < box.y ? reach.y : reach.z), 0.0, 1.0);
+    // round a disc there is no line where above ends and below begins
+    float way = rounded > 0.5 ? mix(reach.y, reach.z, clamp((p.y - box.y) / box.w, 0.0, 1.0)) : p.y < box.y ? reach.y : reach.z;
+    float fall = clamp(1.0 - far / way, 0.0, 1.0);
     fall *= fall * (1.0 - smoothstep(-0.9 * far - 1.0, reach.x, away.x));
     vec4 light = mix(smoothed(last, lastGrain, at) * under, smoothed(next, nextGrain, at), over);
     // colour carries further than white, which only greys the surface

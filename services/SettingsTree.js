@@ -19,7 +19,7 @@ var tree = [
         { glyph: "󰅐", label: "Clock",      section: "clock",
           description: "The clock, the calendar and the weather" },
         { glyph: "󰽴", label: "Media",      section: "media",
-          description: "What the bar shows while something plays" }
+          description: "What the bar and the menu show while something plays" }
     ]},
     { label: "Feedback", caption: "Alerts", children: [
         { glyph: "󰂜", label: "Notifications", section: "popups",

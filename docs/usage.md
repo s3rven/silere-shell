@@ -241,6 +241,9 @@ says which tools to install, where the files go and how to bind keys.
 
 ## Now Playing
 
+The cover turns on a record while the music plays, and the needle stands as far in as the track is. Settings › Media › Spinning
+record shows the plain cover instead; with Reduce motion on the record stands still.
+
 Drag the slider to seek, or scroll on it or use the left and right arrow keys for 5 seconds, Shift with an arrow or Page Up
 and Page Down for 50 seconds, and Home or End for the start or end. Click the track length to show the time
 left instead. A video or podcast with no shuffle or repeat, as in a browser, gets buttons that skip 10 seconds back and
@@ -291,7 +294,7 @@ Settings opens as a window of its own, with the page list on the left, and retur
 Most changes apply at once. Only values that differ from the defaults are saved, in
 `~/.config/silere-shell/settings.json`, and `silere settings --changed` lists them. Edits to the file apply
 when you save it. A value Silere can't use, or a key it doesn't know, stays at its default and is named in
-`silere log`; Silere's next save drops it. A file you write from scratch needs `"__version": 10` in it, or Silere takes it
+`silere log`; Silere's next save drops it. A file you write from scratch needs `"__version": 11` in it, or Silere takes it
 for one from an old release and keeps that release's bar.
 
 To set the defaults themselves, as a configuration manager does, write them to
@@ -307,7 +310,7 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 | Widgets | Choose and reorder bar widgets, and each one's options |
 | Workspaces | Markers, labels and app icons |
 | Clock | Date, time, calendar and weather |
-| Media | Track details and visualizer |
+| Media | Track details, the spinning record and the visualizer |
 | Notifications | Popups, quiet hours, history and app rules |
 | OSD & alerts | Volume and brightness feedback, battery and temperature limits |
 | Devices | Displays, screen lock, Night Light, default apps, and which keyboard light or Bluetooth adapter to use |
@@ -374,7 +377,7 @@ silere reset --undo             # put back what the last reset replaced
 
 A settings file that won't parse is saved aside, not discarded. A reset leaves hooks, the Matugen palette,
 autostart and the service alone. To reset by hand, stop Silere, back up `settings.json`, replace its contents
-with `{ "__version": 10 }` and start Silere again.
+with `{ "__version": 11 }` and start Silere again.
 
 ## Updates and diagnostics
 

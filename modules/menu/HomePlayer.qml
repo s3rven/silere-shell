@@ -71,12 +71,14 @@ SettingsCard {
             HoverHandler { enabled: _open._on; cursorShape: Qt.PointingHandCursor }
             TapHandler { enabled: _open._on; onTapped: _open._go() }
 
-            CoverArt {
+            Record {
                 id: _cover
-                side: root._coverSide
+                width: root._coverSide
+                height: root._coverSide
                 radius: Theme.radiusControl
-                live: root.visible
-                from: root._from
+                live: root.live && Motion.allowsMotion(Idle.isQuiet, ShellSettings.reduceMotion)
+                art.live: root.visible
+                art.from: _cover.disc ? 0 : root._from
             }
             Column {
                 id: _words

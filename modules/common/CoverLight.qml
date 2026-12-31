@@ -13,6 +13,9 @@ ShaderEffect {
     required property rect frame
     // to the sides, then up and down, no further than the item goes, where it would end in a line
     property vector3d reach: Qt.vector3d(root.frame.x, root.frame.y, root.height - root.frame.y - root.frame.height)
+    // the picture is a disc, and so is its light
+    property bool round: false
+    readonly property real rounded: root.round ? 1 : 0
     property real strength: Theme.paletteLight ? 0.22 : 0.28
 
     readonly property bool _aOnTop: root.pictureA.z >= root.pictureB.z

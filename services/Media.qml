@@ -607,7 +607,8 @@ Singleton {
 
     readonly property string artKey: root.artCandidates.join("\u0000")
     property int _artCandidate: 0
-    onArtKeyChanged: root._artCandidate = 0
+    property int _artRetries: 0
+    onArtKeyChanged: { root._artCandidate = 0; root._artRetries = 0; _artRetry.stop() }
 
     readonly property string artUrl: {
         const candidates = root.artCandidates
@@ -620,10 +621,19 @@ Singleton {
     function artFailed(url: string): void {
         if (url !== root.artUrl) return
         if (root._artCandidate + 1 < root.artCandidates.length) root._artCandidate++
+        else if (root._artRetries < 3) _artRetry.restart()
     }
-    function retryArt(): void {
-        root._artCandidate = 0
-        root._retryRemoteArt()
+    // none of them loaded: from the first again, a few times over, for a player that names its file before writing it
+    signal artRetried()
+    Timer {
+        id: _artRetry
+        interval: 2500
+        onTriggered: {
+            root._artRetries++
+            root._artCandidate = 0
+            root._retryRemoteArt()
+            root.artRetried()
+        }
     }
 
     property string stableArtUrl: ""

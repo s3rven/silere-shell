@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import "../../config"
 import "../../services"
 import "../common"
@@ -250,69 +249,20 @@ Item {
             onTapped: rail.menu.switchTab(MenuState.mediaTab)
             onEntered: rail.enterTab(MenuState.mediaTab)
 
-            ClippingRectangle {
+            CoverArt {
                 id: _railCover
-                readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
                 anchors.centerIn: parent
                 anchors.alignWhenCentered: false
-                width: Metrics.devicePx(22, _dpr); height: width
+                side: Metrics.devicePx(22, _railCover._dpr)
                 radius: Theme.radiusField
-                // a frame round a cover; a bare note stands in the rail as the other icons do
-                color: _railArt.visible ? Theme.menuControl : "transparent"
+                bare: true
+                live: _railMedia.visible
+                iconSide: 16
+                glyphSize: Settings.iconSize
+                ink: _railMedia.active ? Theme.accentInk : Theme.withAlpha(Theme.subtext, 0.70)
                 opacity: Media.playing ? 1 : 0.55
                 transform: PixelSnap { item: _railCover; dpr: _railCover._dpr }
                 MotionBehavior on opacity { NumberAnimation { duration: Motion.medium } }
-
-                ShellText {
-                    anchors.centerIn: parent
-                    opacity: _railApp.shown ? 0 : 1 - _railArt.opacity
-                    visible: opacity > 0.01
-                    text: Media.metadataPrivacyProtected ? "󰌾" : "󰝚"
-                    color: _railMedia.active ? Theme.accentInk : Theme.withAlpha(Theme.subtext, 0.70)
-                    ColorFade on color {}
-                    font.pixelSize: Settings.iconSize
-                }
-                // without a cover, the player's own icon, as on the Now Playing page
-                ShellIcon {
-                    id: _railApp
-                    readonly property bool shown: status === Image.Ready
-                    anchors.centerIn: parent
-                    anchors.alignWhenCentered: false
-                    side: 16
-                    opacity: 1 - _railArt.opacity
-                    visible: opacity > 0.01
-                    asyncSource: !_railMedia.visible || Media.metadataPrivacyProtected ? ""
-                        : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
-                }
-                Image {
-                    id: _railArt
-                    // the last cover stays up while the next one decodes, instead of blinking to the glyph
-                    property bool _shown: false
-                    anchors.fill: parent
-                    source: _railMedia.visible ? Media.stableArtUrl : ""
-                    onSourceChanged: if (String(source).length === 0) _shown = false
-                    // a cover that fails to decode moves Media to the next candidate, as Now Playing does
-                    onStatusChanged: {
-                        if (status === Image.Ready) _shown = true
-                        else if (status === Image.Error) { _shown = false; Media.artFailed(Media.stableArtUrl) }
-                    }
-                    retainWhileLoading: true
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: false
-                    sourceSize.width: Math.ceil(_railCover.width * _railCover._dpr)
-                    sourceSize.height: Math.ceil(_railCover.width * _railCover._dpr)
-                    opacity: _shown ? 1 : 0
-                    visible: opacity > 0.01
-                    MotionBehavior on opacity { NumberAnimation { duration: Motion.fast } }
-                }
-                OutlineBorder {
-                    z: 2
-                    visible: _railArt.visible
-                    radius: _railCover.radius
-                    outlineWidth: 1
-                    outlineColor: Theme.menuControlLine
-                }
             }
         }
     }

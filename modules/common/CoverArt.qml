@@ -24,28 +24,50 @@ ClippingRectangle {
     implicitWidth: root.side
     implicitHeight: root.side
     radius: Theme.radiusInline
-    color: root.glow ? "transparent" : Theme.menuControl
+    property color plate: Theme.menuControl
+    // no tile and no edge until there is a cover: a mark among other marks
+    property bool bare: false
+    property bool edge: true
+    property color ink: Theme.withAlpha(Theme.subtext, 0.55)
+    // with the player's own icon on it, a tile of its own rather than a cover that is missing
+    color: root.glow || root.bare && root._empty === 1 ? "transparent" : _app.shown ? Theme.blend(root.plate, Theme.accent, 0.10) : root.plate
+    // the two a cover fades between, for the light it casts (CoverLight), and how much of either is up
+    readonly property alias pictureA: _one
+    readonly property alias pictureB: _two
+    readonly property real shown: 1 - root._empty
+    property real iconSide: Math.round(Math.min(root.width, root.height) / 2)
     readonly property int _decode: root.glow ? 4 : Math.ceil(root.width * root._dpr)
 
     readonly property real _empty: 1 - Math.max(_one.opacity, _two.opacity)
-    ShellText {
-        anchors.centerIn: parent
-        opacity: _app.shown || root.glow ? 0 : root._empty
+    // as a record's label: what is on it turns inside the round edge, which stays smooth because it does not. A mark
+    // stands above the spindle, or the spindle hid it and nothing showed that it turns
+    property real turn: 0
+    property real lift: 0
+    Item {
+        anchors.fill: parent
+        rotation: root.turn
+        opacity: root.glow ? 0 : root._empty
         visible: opacity > 0.01
-        text: Media.metadataPrivacyProtected ? "󰌾" : "󰝚"
-        color: Theme.withAlpha(Theme.subtext, 0.55)
-        font.pixelSize: root.glyphSize
-    }
-    ShellIcon {
-        id: _app
-        readonly property bool shown: status === Image.Ready
-        anchors.centerIn: parent
-        anchors.alignWhenCentered: false
-        side: Math.round(root.width / 2)
-        opacity: root._empty
-        visible: opacity > 0.01
-        asyncSource: root.glow || !root.live || Media.metadataPrivacyProtected ? ""
-            : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
+        ShellText {
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: -root.lift
+            opacity: _app.shown ? 0 : 1
+            text: Media.metadataPrivacyProtected ? "󰌾" : "󰝚"
+            color: root.ink
+            ColorFade on color {}
+            font.pixelSize: root.glyphSize
+        }
+        ShellIcon {
+            id: _app
+            readonly property bool shown: status === Image.Ready
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: -root.lift
+            anchors.alignWhenCentered: false
+            side: root.iconSide
+            visible: _app.shown
+            asyncSource: root.glow || !root.live || Media.metadataPrivacyProtected ? ""
+                : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
+        }
     }
     // two of them: the last cover stays up while the next one decodes, and the next fades in over it from the side the
     // listener skipped to
@@ -53,6 +75,9 @@ ClippingRectangle {
         id: _picture
         property real slide: 0
         x: _picture.slide
+        rotation: root.turn
+        // a square that turns in a circle touches it with its sides: a hair larger, and no edge shows
+        scale: root.lift > 0 ? 1.03 : 1
         width: root.width
         height: root.height
         fillMode: root.glow ? Image.Stretch : Image.PreserveAspectCrop
@@ -78,9 +103,14 @@ ClippingRectangle {
         if (root._wanted.length > 0) next.source = root._wanted
         else { root._art.opacity = 0; root._art.source = "" }
     }
+    // a cover that would not load gets another try; one that is up stays
+    Connections {
+        target: Media
+        function onArtRetried() { if (root._empty === 1) root._show() }
+    }
     function _loaded(picture: Image): void {
         if (picture === root._art || String(picture.source).length === 0) return
-        // a cover that fails to decode moves Media to the next candidate, as Now Playing does
+        // a cover that fails to decode moves Media to the next candidate
         if (picture.status === Image.Error) { root._art.opacity = 0; Media.artFailed(root._wanted) }
         if (picture.status !== Image.Ready) return
         _arrive.old = root._art
@@ -123,7 +153,7 @@ ClippingRectangle {
     }
     OutlineBorder {
         z: 3
-        visible: !root.glow
+        visible: root.edge && !root.glow && !(root.bare && root._empty === 1)
         radius: root.radius
         outlineWidth: 1
         outlineColor: Theme.menuControlLine

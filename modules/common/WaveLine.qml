@@ -34,13 +34,13 @@ Item {
     function swellFactor(): real {
         return root.swellSource ? 0.55 + 0.9 * root._swell : 1
     }
-    function _step(): void {
+    function _step(ms: int): void {
         if (root.swellSource) {
             const s = Number(root.swellSource())
             const target = isFinite(s) && s >= 0 ? Math.min(1, s) : 0.5
             root._swell += (target - root._swell) * 0.3
         }
-        root._flow = (root._flow + _flowTimer.interval / root.flowMs) % 1
+        root._flow = (root._flow + ms / root.flowMs) % 1
     }
     // an outside offset, such as an intro; the flow adds its own on top
     property real phase: 0
@@ -58,7 +58,6 @@ Item {
     // started 4 px right of the bars above and below it. Under a slider's handle the start is covered, so there it stays empty
     readonly property bool _drawn: root._len > 0 || (root._level > 0 && root.endInset <= 0)
 
-    // a per-frame animation redraws the whole menu at the display rate, about 200 ms of CPU a second here; at 30 Hz a slow wave steps a third of a pixel and costs a quarter of that
     function flowAllowed(quiet: bool, reduced: bool): bool {
         return root.flowing && root.visible && root.opacity > 0.001
             && root._alpha > 0.001 && root.reveal > 0.001 && root.flowMs > 0
@@ -66,12 +65,9 @@ Item {
             && Motion.allowsMotion(quiet, reduced)
     }
     readonly property bool _flowing: root.flowAllowed(Idle.isQuiet, ShellSettings.reduceMotion)
-    Timer {
-        id: _flowTimer
+    Drift {
         running: root._flowing
-        interval: 33
-        repeat: true
-        onTriggered: root._step()
+        onStepped: ms => root._step(ms)
     }
 
     Rectangle {

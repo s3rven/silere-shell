@@ -3,6 +3,8 @@ HoverCap 1.0 HoverCap.qml
 CoverArt 1.0 CoverArt.qml
 CoverLight 1.0 CoverLight.qml
 Divider 1.0 Divider.qml
+Drift 1.0 Drift.qml
+Record 1.0 Record.qml
 BarDivider 1.0 BarDivider.qml
 Hairline 1.0 Hairline.qml
 CollapsingText 1.0 CollapsingText.qml

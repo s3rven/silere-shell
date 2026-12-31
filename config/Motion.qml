@@ -21,6 +21,17 @@ Singleton {
     property int layoutGlides: 0
     readonly property bool layoutGliding: layoutGlides > 0
 
+    // one clock for all that only drifts, a wave or a record: each on a timer of its own, they redrew the window in turns
+    property int drifting: 0
+    signal drifted(int ms)
+    Timer {
+        id: _drift
+        running: root.drifting > 0
+        interval: 33
+        repeat: true
+        onTriggered: root.drifted(interval)
+    }
+
     // folds in flight: what stands around one follows it frame by frame instead of gliding after it
     property int folds: 0
     readonly property bool folding: folds > 0
