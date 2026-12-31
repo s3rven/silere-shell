@@ -1577,5 +1577,6 @@ Item {
         console.warn("PROBE-POPUP-INTERACTIONS checked " + root._checks + " behaviors")
     }
 
-    Component.onCompleted: Qt.callLater(root._run)
+    // the checks set the time by hand: a real minute that turned in the middle of one put today's own date back
+    Component.onCompleted: { DateTime.wanted = false; Qt.callLater(root._run) }
 }
