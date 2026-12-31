@@ -282,7 +282,7 @@ Item {
             for (let i = 0; i < 500; i++) {
                 const page = root._find(panel, item => item.sourceOf !== undefined)
                 if (page) root._layOut(page)
-                if (page) page.windows = [{ ref: "probe", wsId: 1, wsRef: 1, cls: "chat", focusRank: 0 }]
+                if (page) page.windows = [{ ref: "probe", wsId: 1, wsRef: 1, cls: "chat", focusRank: 0, title: "Kitchen plans" }]
                 const row = page && root._find(page, item => item.jumpToSource !== undefined && item.modelData.summary === summary)
                 if (row && row._canInteract && row._expandable === (summary === "Long")) return row
                 input.wait(10)
@@ -303,8 +303,9 @@ Item {
         if (wordy) wordy.activate()
         input.wait(20)
         const shown = MenuState.open && button !== null && button.visible && button.height > 0
+            && root._find(wordy, item => item.text === "Kitchen plans")?.visible === true
         if (button) button.activate()
-        root._check(hidden && shown && !MenuState.open, "an entry opened to read has a button that goes to its window: " + [hidden, shown])
+        root._check(hidden && shown && !MenuState.open, "an entry opened to read has a button that goes to its window, and names it: " + [hidden, shown])
         Notifications.clearHistory()
         MenuState.close()
         MenuState.selectTab(was[0])

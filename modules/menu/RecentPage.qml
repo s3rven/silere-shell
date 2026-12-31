@@ -1120,6 +1120,18 @@ PageShell {
                                     label: _entry._way?.command ? "Open app" : "Go to window"
                                     onTriggered: _entry.jumpToSource()
                                 }
+                                // which one, where an app has several
+                                ShellText {
+                                    anchors.left: _go.right
+                                    anchors.leftMargin: 10
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 16
+                                    anchors.verticalCenter: _go.verticalCenter
+                                    text: SafeText.singleLineText(_entry._way?.window?.title ?? "", 200)
+                                    color: Theme.menuTextDetail
+                                    font.pixelSize: Settings.fontSize
+                                    elide: Text.ElideRight
+                                }
                             }
                         }
 
