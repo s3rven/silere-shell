@@ -7,13 +7,13 @@ their content after closing.
 
 ## Reference numbers
 
-These are the 1.14.0 release measurements on reference machine A in
+These are the 1.15.0 release measurements on reference machine A in
 [performance history](perf-history.md), not a memory limit for the current checkout.
 
 | State | PSS | What it is |
 |---|---|---|
-| cold | ~110 MB | Freshly started, menu never opened. Only the bar has drawn. |
-| warm | ~128 MB | The same session after opening and closing the menu once. |
+| cold | ~95 MB | Freshly started, menu never opened. Only the bar has drawn. |
+| warm | ~108 MB | The same session after opening and closing the menu once. |
 
 Qt keeps Silere's compiled code between starts, which brings the bar up in about 0.29 s instead of 0.48 with about 5 MB
 less memory (medians of 7 rounds in a nested session). The first start after an update compiles as before.
@@ -30,7 +30,7 @@ Cover art downloads only while the menu shows its media rail or Now Playing, and
 the underline's event animations (a critical temperature warning stays lit but still).
 
 Use PSS to compare Silere's memory use. RSS, shown by `top` and `htop`, counts shared Qt, Mesa and font pages in
-full: the same 1.14.0 runs reported 241 MB cold and 267 MB warm RSS. Results vary with hardware, drivers, fonts
+full: the same 1.15.0 runs reported 219 MB cold and 234 MB warm RSS. Results vary with hardware, drivers, fonts
 and the widgets you enable. To measure your own setup, close other heavy programs first:
 
 ```bash
