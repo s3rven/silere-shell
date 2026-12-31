@@ -14,6 +14,7 @@ settings file carries its own `__version` and migrates separately.
 ### Fixed
 
 - Release notes in Settings › Overview list every change of a big release. They stopped after 80.
+- On a small screen, Settings no longer covers an urgent notification that was there first, nor the ones that follow.
 
 ## Releases
 

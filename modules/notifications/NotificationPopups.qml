@@ -21,8 +21,16 @@ PanelWindow {
         : _replyGrab.running ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
     screen:         targetScreen
-    // with no room beside an open card and nothing critical it comes down, so a critical one maps over that card
-    visible: !Notifications.screenShareSilenced && (!win._tight || win._holdsCard)
+    // with no room beside an open card and nothing critical it comes down, so a critical one maps over that card; one that
+    // was there first maps once more, or the card opened after it covers it and every critical one that follows
+    visible: !Notifications.screenShareSilenced && !win._lifting && (!win._tight || win._holdsCard)
+    property bool _lifting: false
+    readonly property bool _covered: win._tight && OverlayCoordinator.cardOwner?.popupCard?.drawn === true
+    on_CoveredChanged: {
+        if (!win._covered || !win.visible) return
+        win._lifting = true
+        Qt.callLater(() => win._lifting = false)
+    }
     color:          "transparent"
     exclusiveZone:  -1
 
