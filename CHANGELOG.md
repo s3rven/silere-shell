@@ -49,6 +49,7 @@ settings file carries its own `__version` and migrates separately.
 - Center in the free space works on a side bar.
 - The calendar's next days stand under a line of their own. With large text a day's name sat right under the hours and read
   as a label for them.
+- The date on a compact bar keeps clear of the time, and its gap grows with the interface size.
 - Settings search says under which heading a setting stands when its name needs it, as in Bar › Line lights up for, and lists
   those after the rest: "temperature" leads with the CPU's temperature, not with what lights the bar's line.
 - Settings search takes "wallpaper" to the color source.

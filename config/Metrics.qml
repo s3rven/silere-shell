@@ -104,7 +104,8 @@ Singleton {
         return Math.max(3, Math.min(size / 2, ShellSettings.barRadius))
     }
 
-    function clockDateGapFor(compact: bool): int { return compact ? 4 : 8 }
+    // grows with the text, or a large date runs into the time
+    function clockDateGapFor(compact: bool): int { return Math.round((compact ? 6 : 8) * ShellSettings.uiScale) }
 
     // a proportional cap alone lets one client own an ultrawide bar
     function windowTitleWidthFor(compact: bool): int {

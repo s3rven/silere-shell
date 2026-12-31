@@ -6064,6 +6064,13 @@ LogicProbe {
         }
         root._check(gapOrderHolds,
             "bar spacing keeps widget gap <= title gap <= divider span at every setting")
+        const dateScaleWas = ShellSettings.uiScale
+        ShellSettings.uiScale = 1
+        const dateGap = Metrics.clockDateGapFor(true)
+        ShellSettings.uiScale = 1.5
+        root._check(dateGap >= 6 && Metrics.clockDateGapFor(true) === Math.round(dateGap * 1.5),
+            "the clock's date keeps its distance from the time as the text grows")
+        ShellSettings.uiScale = dateScaleWas
         root._check(gapSaturates && Metrics.widgetGapFor(true) > 0,
             "compact widget gap never decreases as spacing increases")
         ShellSettings.barSpacing = spacingWas
