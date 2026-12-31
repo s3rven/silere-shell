@@ -1593,7 +1593,10 @@ LogicProbe {
         const clock12Was = ShellSettings.clock12h
         ShellSettings.clock12h = true
         const twelve = [DateTime.retimed("17:00-18:30"), DateTime.retimed("5:00 PM"), DateTime.retimed("All day")].join("|")
+        const hours = [DateTime.hourText(22), DateTime.hourText(8), DateTime.hourText(0), DateTime.hourText(9.5)].join("|")
         ShellSettings.clock12h = false
+        root._check(hours === "10 PM|8 AM|12 AM|9:30 AM" && DateTime.hourText(22) === "22:00",
+            "a whole hour is short on a 12-hour clock, so it fits beside its slider: " + hours)
         const twentyFour = [DateTime.retimed("5:00 PM-6:30 PM"), DateTime.retimed("12:15 AM"), DateTime.retimed("17:00"), DateTime.retimed("05:00PM")].join("|")
         ShellSettings.clock12h = clock12Was
         root._check(twelve === "5:00 PM-6:30 PM|5:00 PM|All day" && twentyFour === "17:00-18:30|00:15|17:00|17:00",

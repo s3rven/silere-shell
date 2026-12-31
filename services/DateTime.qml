@@ -111,7 +111,9 @@ Singleton {
 
     function hourText(hours: real): string {
         const mins = Math.round((((hours % 24) + 24) % 24) * 60) % 1440
-        return root.clockText(new Date(2000, 0, 1, Math.floor(mins / 60), mins % 60))
+        const at = new Date(2000, 0, 1, Math.floor(mins / 60), mins % 60)
+        // 10 PM, as it is said: 10:00 PM ran into the slider beside it
+        return ShellSettings.clock12h && mins % 60 === 0 ? root.clockHour(at) + " " + root.clockSuffix(at) : root.clockText(at)
     }
 
     function isoWeek(d): int {
