@@ -27,6 +27,11 @@ change("shell.qml", '\nimport "services"\n', '\nimport "services"\nimport "walk"
 change("services/Idle.qml", "readonly property bool isIdle: _monitor.isIdle",
        "property bool walkIdle: false\n    readonly property bool isIdle: root.walkIdle || _monitor.isIdle")
 change("services/Idle.qml", "_quiet.isIdle || _monitor.isIdle", "_quiet.isIdle || root.isIdle")
+# a battery at 62%, whatever the computer has: without one its dropdown is empty, and no bar has a widget that opens it
+change("services/Battery.qml", "readonly property bool present: upowerReady && UPower.displayDevice.isPresent",
+       "readonly property bool present: true")
+change("services/Battery.qml", "readonly property real _raw: upowerReady ? UPower.displayDevice.percentage : 0",
+       "readonly property real _raw: 0.62")
 
 wrapped = 0
 for path in [copy / "shell.qml", *copy.glob("config/**/*.qml"), *copy.glob("modules/**/*.qml"), *copy.glob("services/**/*.qml")]:
