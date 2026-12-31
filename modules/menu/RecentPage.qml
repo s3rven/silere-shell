@@ -1169,9 +1169,11 @@ PageShell {
                             id: _chevron
                             anchors.right: _entry._chevronInline ? _rightSlot.left : parent.right
                             anchors.rightMargin: _entry._chevronInline ? 10 : _entry._sidePad - 2
-                            anchors.bottom: _entry._chevronInline ? undefined : parent.bottom
-                            anchors.bottomMargin: _entry._topPad - 4
-                            anchors.verticalCenter: _entry._chevronInline ? _rightSlot.verticalCenter : undefined
+                            // on the last line, whose end is kept free for it
+                            readonly property Item _lastText: _entry._hasBody ? _body : _summary
+                            anchors.verticalCenter: _entry._chevronInline ? _rightSlot.verticalCenter : _entryContent.bottom
+                            anchors.verticalCenterOffset: _entry._chevronInline ? 0
+                                : -Math.round(_lastText.contentHeight / Math.max(1, _lastText.lineCount) / 2)
                             visible: _entry._expanded || _entry._expandable
                             text: "󰅀"
                             color: _entryHover.hovered ? Theme.subtext : Theme.menuTextDetail

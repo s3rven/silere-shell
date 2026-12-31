@@ -61,9 +61,10 @@ Item {
             Item {
                 id: _title
                 visible: root.title.length > 0
-                x: 8
+                // over the rows' icons: the rows stand 6 in, their icons 9 further
+                x: 15
                 y: root.headTop
-                width: Math.max(1, parent.width - 16)
+                width: Math.max(1, parent.width - x - 8)
                 height: root.headHeight
 
                 ShellText {

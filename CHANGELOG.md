@@ -29,6 +29,7 @@ settings file carries its own `__version` and migrates separately.
 - Settings › Widgets says how to use its list in one line, not two, and spaces its groups as every other page does.
 - Sliders and status rows in Settings have the same height and text lines as the rows around them.
 - At a large interface size the wallpaper icon no longer touches the first accent color.
+- In the notification history, the Apps title stands over its icons and a card's arrow on its last line.
 
 ## Releases
 
