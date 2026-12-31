@@ -1287,6 +1287,11 @@ LogicProbe {
             root._check(osdOnly && centre.available && centre.enabled,
                 "on a side bar Center in the free space waits for a middle widget, not for an OSD that never shows there")
             ShellSettings.showWindowTitle = false
+            const media = Qt.createComponent("modules/menu/settings/SettingsMediaSection.qml")
+                .createObject(barFixtureHost, { width: 340 })
+            root._check(media && unavailable(root._findTrayNode(media, item => item.searchKey === "mediaWidgetFormat")),
+                "Artist says it needs a top or bottom bar: a side bar has no title to put it before")
+            if (media) media.destroy()
             root._check(unavailable(row(spacing, "barAutoCompact"))
                     && row(spacing, "dotStyle").enabled && row(spacing, "barSeparatorMode").enabled
                     && unavailable(row(osd, "osdBarIntegrated")) && row(osd, "osdMatchBar").enabled
@@ -4680,6 +4685,15 @@ LogicProbe {
         ShellSettings.barPosition = barWas.position
         root._check(sideSpeed && !speed.blocked,
             "Always show speed is available again when the bar returns to a horizontal edge")
+        settings._showPanel("", true)
+        settings.revealOptions("showWindowTitleApp")
+        ShellSettings.barPosition = "right"
+        const titleRows = ["showWindowTitleApp", "showWindowTitleIcon"].map(key => root._findTrayNode(settings, item => item.key === key))
+        root._check(titleRows.every(row => row && row.blocked),
+            "the title's app name and icon are off the table on a side bar, which shows the icon alone")
+        ShellSettings.barPosition = barWas.position
+        settings._showPanel("", true)
+        settings.revealOptions("networkSpeedInline")
         settings.revealOptions("barHeight")
         root._check(revealed && settings._panelKey === "network",
             "a search result inside a widget's options unfolds that row at once; another page's setting unfolds none")

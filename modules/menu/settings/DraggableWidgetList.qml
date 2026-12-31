@@ -1114,11 +1114,15 @@ Item {
                 label: "App name"
                 description: "Adds the app's name to the title"
                 key: "showWindowTitleApp"
+                blocked: Metrics.barVertical
+                dependsNote: "Only on a top or bottom bar"
             }
             ToggleRow {
                 label: "App icon"
                 description: "Puts the app's icon before the title"
                 key: "showWindowTitleIcon"
+                blocked: Metrics.barVertical
+                dependsNote: "Only on a top or bottom bar"
             }
         }
     }

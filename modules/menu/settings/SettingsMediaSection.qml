@@ -27,6 +27,8 @@ CardColumns {
             description: "Shows the artist's name before the title"
             searchKey: "mediaWidgetFormat"
             checked: ShellSettings.mediaWidgetFormat === "artist-title"
+            blocked: Metrics.barVertical
+            dependsNote: "Only on a top or bottom bar"
             onToggled: nextChecked => ShellSettings.mediaWidgetFormat =
                 nextChecked ? "artist-title" : "title"
         }

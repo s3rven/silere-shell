@@ -49,6 +49,8 @@ settings file carries its own `__version` and migrates separately.
 - Center in the free space works on a side bar.
 - Weather on the bar shows on a side bar too, under the clock. It only showed while you pointed at the clock.
 - Notifications line up with the menu beside a side bar. They stood a few pixels further out.
+- Artist, and the window title's App name and App icon, say that they need a top or bottom bar instead of doing nothing on a
+  side bar.
 - The calendar's next days stand under a line of their own. With large text a day's name sat right under the hours and read
   as a label for them.
 - The date on a compact bar keeps clear of the time, and its gap grows with the interface size.
