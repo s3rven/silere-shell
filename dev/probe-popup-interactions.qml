@@ -533,6 +533,8 @@ Item {
         midnight.setHours(0, 0, 0, 0)
         Weather.days = [1, 2, 3, 4].map(n => ({ at: new Date(midnight.getFullYear(), midnight.getMonth(),
             midnight.getDate() + n).getTime(), high: 104, low: 83 + n, code: n === 4 ? 0 : 71 }))
+        Weather.hours = [1, 2, 3, 4].map(n => ({ at: DateTime.minuteSample.getTime() + n * 3 * 3600000,
+            hour: 3 * n, temp: 60 + n, code: 3, isDay: true }))
         ShellSettings.uiScale = ShellSettings.schemaFor("uiScale").max
         input.wait(20)
         // rows and columns lay out at a frame, which a probe card may never draw: inner ones first, as a frame would
@@ -543,6 +545,11 @@ Item {
                 && weather.Accessible.name.indexOf("Next days, ") > 0
                 && weather.Accessible.name.indexOf("Clear, high 104, low 87") > 0,
             "the next four days fit under today's weather at the largest interface size, read in order")
+        const slot = (key, text) => weather ? root._find(weather, item => item.low !== undefined && item[key] === text) : null
+        const hour = slot("temp", "61°"), day = slot("low", "84°")
+        const apart = hour && day ? day.mapToItem(weather, 0, 0).y - hour.mapToItem(weather, 0, hour.height).y : NaN
+        root._check(apart >= 12, "the days stand apart from the hours above them at the largest interface size: " + apart)
+        Weather.hours = []
         Weather.days = []
         ShellSettings.uiScale = 1
         input.wait(20)

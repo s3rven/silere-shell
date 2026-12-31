@@ -918,9 +918,10 @@ FittedPopupWindow {
                 // and the days after today under them
                 readonly property bool outlook: _weather.shown && Weather.hasData && Weather.upcomingDays.length > 0
                 readonly property int lineH: Metrics.rowHeightFor(44)
-                readonly property int stripH: Metrics.rowHeightFor(40)
-                // three lines of text grow three times what one row does, so the strip takes its columns' height
-                readonly property int daysH: Metrics.snap4Up(_days.height + 12)
+                // lines of text grow more than one row does, so each strip takes its columns' height
+                readonly property int stripH: Metrics.snap4Up(_hours.height + 8)
+                readonly property int daysH: Metrics.snap4Up(_days.y - _daysTop + _days.height)
+                readonly property int _daysTop: _weather.lineH + (_weather.forecast ? _weather.stripH : 0)
                 visible: _weather.shown
                 width: parent.width
                 height: _weather.shown ? _weather.lineH + (_weather.forecast ? _weather.stripH : 0)
@@ -1019,9 +1020,9 @@ FittedPopupWindow {
                 }
 
                 Loader {
+                    id: _hours
                     y: _weather.lineH
                     width: parent.width
-                    height: _weather.stripH
                     active: _weather.forecast
                     sourceComponent: Row {
                         Repeater {
@@ -1040,10 +1041,15 @@ FittedPopupWindow {
                     }
                 }
 
-                // a little apart from the hours, so a day's name does not read as the label of the hour above it
+                // apart from the hours, or a day's name reads as the label of the hour above it
+                Divider {
+                    y: _weather._daysTop
+                    width: parent.width
+                    visible: _weather.forecast && _weather.outlook
+                }
                 Loader {
                     id: _days
-                    y: _weather.lineH + (_weather.forecast ? _weather.stripH : 0) + 4
+                    y: _weather._daysTop + (_weather.forecast ? 8 : 4)
                     width: parent.width
                     active: _weather.outlook
                     sourceComponent: Row {

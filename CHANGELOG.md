@@ -47,6 +47,8 @@ settings file carries its own `__version` and migrates separately.
 - The clock on a side bar shows the bell for missed notifications and Do Not Disturb while Keep Awake is on too, on a line
   of its own.
 - Center in the free space works on a side bar.
+- The calendar's next days stand under a line of their own. With large text a day's name sat right under the hours and read
+  as a label for them.
 - Settings search says under which heading a setting stands when its name needs it, as in Bar › Line lights up for, and lists
   those after the rest: "temperature" leads with the CPU's temperature, not with what lights the bar's line.
 - Settings search takes "wallpaper" to the color source.
