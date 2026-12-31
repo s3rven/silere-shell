@@ -32,6 +32,7 @@ settings file carries its own `__version` and migrates separately.
 - In the notification history, the Apps title stands over its icons and a card's arrow on its last line.
 - The dividers in Quick Actions start where its icons do.
 - In Settings › Widgets, a tray app has a note beside its switch only when the switch does not say it already.
+- When there are no wallpaper colors yet, Settings › Theme says why right under Reload palette.
 
 ## Releases
 

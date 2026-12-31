@@ -189,13 +189,14 @@ CardColumns {
             visible: root._usesPalette && MatugenTheme.palettePath.length > 0 && root._paletteStatus.length > 0
             flush: true
             label: "Reload palette"
+            description: root._paletteNote
             action: "Reload"
             status: root._paletteStatus
             warning: MatugenTheme.loadState === "invalid" || MatugenTheme.loadState === "unreadable"
             onTriggered: MatugenTheme.reload()
         }
         HintText {
-            visible: root._usesPalette && root._paletteNote.length > 0
+            visible: root._usesPalette && root._paletteStatus.length === 0 && root._paletteNote.length > 0
             text: root._paletteNote
         }
 
