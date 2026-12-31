@@ -181,8 +181,9 @@ PageShell {
         // or by a row this computer does not show, such as a battery's on a desktop
         if (!row || !root._shownWithin(row, top)) { root._focusFirst(top); return }
         root.scroller.cancelFlick()
-        root._revealY = row.mapToItem(root.scroller.contentItem, 0, 0).y
-            - root.revealOffset(root.scroller.height, Number(root.scroller.revealTopInset) || 0)
+        // a row near the page's top would want it above its start, and below 0 stands for no row at all
+        root._revealY = Math.max(0, row.mapToItem(root.scroller.contentItem, 0, 0).y
+            - root.revealOffset(root.scroller.height, Number(root.scroller.revealTopInset) || 0))
         _revealHold.restart()
         root._applyRevealY()
         const flash = _revealFlash.createObject(row, {

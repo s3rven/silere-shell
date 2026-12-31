@@ -3618,6 +3618,14 @@ LogicProbe {
                         "Space on a revealed widget switches its visibility without moving it")
                     ShellSettings.barShowVolume = volumeShown
                     ShellSettings.setBarWidgetLayout(order[0], order[1], order[2])
+                    // taller content than view, or taking the focus alone puts the page back at its start
+                    scroller.height = 6000
+                    scroller.contentHeight = 20000
+                    scroller.contentY = 300
+                    pageSearch.sectionChosen("widgets", "barShowVolume", false)
+                    f.input.wait(150)
+                    root._check(page._revealKey.length === 0 && scroller.contentY === 0,
+                        "a result on the page already open scrolls up to a row near its top")
                     page.scroller = null
                     scroller.destroy()
                     pageSearch.query = "font"
