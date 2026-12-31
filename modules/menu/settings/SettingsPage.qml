@@ -15,9 +15,8 @@ PageShell {
     onSettingsSurface: true
     // the outer SettingsPage can be Loader.Ready while its asynchronous section
     // body is still incubating
-    readonly property bool contentReady: _detailBody.status === Loader.Ready
-        || _detailBody.status === Loader.Error
-    readonly property bool contentError: _detailBody.status === Loader.Error
+    readonly property bool contentReady: _body.status === Loader.Ready || _body.status === Loader.Error
+    readonly property bool contentError: _body.status === Loader.Error
     revealReady: contentReady
 
     // the arranger scrolls this while a row is dragged past the viewport edge
@@ -37,13 +36,38 @@ PageShell {
         : 0
     readonly property real pinnedHeight: _detailHeader.height + _detail._bodyGap / 2
 
-    property string _shownSection: MenuState.settingsSection
+    // two bodies take turns: the next page is built in the one out of sight while the last still fades, or the pane
+    // stood empty for as long as the build took
+    property bool _onSecond: false
+    readonly property Loader _body: root._onSecond ? _secondBody : _firstBody
+    readonly property Loader _spare: root._onSecond ? _firstBody : _secondBody
+    readonly property string _shownSection: _body.section
+    function _prepare(section: string): void {
+        root._spare.section = section === root._shownSection ? "" : section
+    }
+    function _show(section: string): void {
+        if (section === root._shownSection) return
+        root._prepare(section)
+        root._spare._heldH = root._body.height
+        root._onSecond = !root._onSecond
+        root._spare.section = ""
+    }
     // assigned once to drop the binding: live, it swaps the section the instant MenuState changes,
     // so the first transition fades out content that was already replaced
-    Component.onCompleted: root._shownSection = MenuState.settingsSection
+    Component.onCompleted: _firstBody.section = MenuState.settingsSection
     property bool _awaitingSectionEnter: false
     property int _sectionDirection: 1
     signal sectionSwapped()
+    // the page shown stands built, at its turn or a moment after it
+    signal sectionBuilt()
+    onContentReadyChanged: root._noteBuilt()
+    function _noteBuilt(): void {
+        if (!root.contentReady) return
+        root.sectionBuilt()
+        // a turn later, so a panel resize the new height starts is already counted
+        Qt.callLater(() => _sectionEnterDefer.restart())
+        if (root._revealDue) _revealDelay.restart()
+    }
 
     function dismissInline(): bool {
         if (MenuState.settingsSelectOpen) {
@@ -157,7 +181,7 @@ PageShell {
     }
 
     function _revealPending(): void {
-        const top = _detailBody.item
+        const top = root._body.item
         if (!root._revealDue || root._revealSection !== root._shownSection
                 || !root.contentReady || !top || !root.scroller) return
         // the new section's controls stay disabled until it starts to enter; a focus handed then skipped them all and
@@ -236,22 +260,19 @@ PageShell {
         }
     }
 
-    function _holdBodyHeight(): void {
-        _detailBody._heldH = _detailBody.height
-    }
-
     function _settleSection(): void {
         _detailSwap.stop()
         _detailEnter.stop()
         _sectionEnterDefer.stop()
         root._awaitingSectionEnter = false
         const changed = root._shownSection !== MenuState.settingsSection
-        if (changed) root._holdBodyHeight()
-        root._shownSection = MenuState.settingsSection
+        root._show(MenuState.settingsSection)
         _detail._fade = 1
         _detail._shift = 0
         _detail._lift = 0
-        if (changed) root.sectionSwapped()
+        if (!changed) return
+        root.sectionSwapped()
+        root._noteBuilt()
     }
 
     function _pauseSectionVisual(): void {
@@ -311,13 +332,13 @@ PageShell {
         id: _detail
         width:  root.width
         visible: !_search.searching
-        height: _detailHeader.height + _bodyGap + _detailBody.height
+        height: _detailHeader.height + _bodyGap + root._body.height
         // a section change moves the body alone: the header frame and the search beside it are the same on every
         // page, so they hold still while the title, mark and description fade through with the body
         property real _fade: 1
         property real _shift: 0
         property real _lift: 0
-        // shorter than a tab's exit: the panel stays put, and the next page still has to build before it can enter
+        // shorter than a tab's exit: the panel stays put
         readonly property int _exitMs: Motion.ms(90)
         // the outgoing controls stay painted for the exit, but must not change settings after the sidebar has selected a different section
         enabled: !_search.searching && root._shownSection === MenuState.settingsSection
@@ -328,6 +349,10 @@ PageShell {
 
         Connections {
             target: MenuState
+            // a press is all but a click, and the page behind it gets that head start; let go elsewhere, it goes again
+            function onSettingsPagePressed(section) {
+                if (root.active) root._prepare(section || MenuState.settingsSection)
+            }
             function onSettingsSectionChanged() {
                 if (MenuState.settingsSection !== root._revealSection) root._dropReveal()
                 if (!root.active || !MenuState.open || !root._motionAllowed) {
@@ -339,6 +364,7 @@ PageShell {
                 const to = sections.indexOf(MenuState.settingsSection)
                 root._sectionDirection = from >= 0 && to >= 0 && to < from ? -1 : 1
                 root._awaitingSectionEnter = false
+                root._prepare(MenuState.settingsSection)
                 _sectionEnterDefer.stop()
                 _detailEnter.stop()
                 // returning before the fade-out completed keeps the existing body and reverses its reveal instead of unloading it again
@@ -362,12 +388,11 @@ PageShell {
             ScriptAction {
                 script: {
                     root._awaitingSectionEnter = true
-                    root._holdBodyHeight()
-                    root._shownSection = MenuState.settingsSection
+                    root._show(MenuState.settingsSection)
                     _detail._shift = Motion.pageOffset * root._sectionDirection
                     _detail._lift = Motion.pageLift
                     root.sectionSwapped()
-                    _sectionEnterDefer.restart()
+                    root._noteBuilt()
                 }
             }
         }
@@ -383,17 +408,6 @@ PageShell {
                 return
             }
             _detailEnter.restart()
-        }
-
-        // the incubating section still reports the outgoing height, so starting the enter before it is Ready slides content the panel is still resizing under
-        Connections {
-            target: _detailBody
-            function onStatusChanged() {
-                if (!root.contentReady) return
-                // a turn later, so a panel resize the new height starts is already counted
-                Qt.callLater(() => _sectionEnterDefer.restart())
-                if (root._revealDue) _revealDelay.restart()
-            }
         }
 
         // the panel gets a head start only when it is actually resizing: keyed off the body's height, this
@@ -513,13 +527,18 @@ PageShell {
             x: -_bleed
             y: root._pin + root.pinnedHeight
             width: parent.width + _bleed * 2
-            height: Math.max(0, _detailHeader.height + _detail._bodyGap + _detailBody.height - y) + _bleed
+            height: Math.max(0, _detailHeader.height + _detail._bodyGap + root._body.height - y) + _bleed
             clip: root._pin > 0
             opacity: _detail._fade
 
-            Loader {
-                id: _detailBody
+            component Body: Loader {
+                id: body
+                property string section: ""
                 property real _heldH: 0
+                readonly property bool shown: root._body === body
+                // unseen but laid out, so it has its height when its turn comes
+                opacity: body.shown ? 1 : 0
+                enabled: body.shown
                 x:      _bodyClip._bleed
                 y:      _detailHeader.height + _detail._bodyGap - _bodyClip.y
                 width:  _detail.width
@@ -531,10 +550,12 @@ PageShell {
                 transform: Translate { x: _detail._shift; y: _detail._lift }
                 // yield while building sections even with reduced motion, so input stays responsive
                 asynchronous: true
-                sourceComponent: root._sectionComponents[root._shownSection] ?? _secTheme
+                sourceComponent: body.section === "" ? null : root._sectionComponents[body.section] ?? _secTheme
                 // opening a section is the refresh: rows that name a missing tool see one installed since the last look
                 onLoaded: SystemTools.refreshIfStale(60000)
             }
+            Body { id: _firstBody; section: MenuState.settingsSection }
+            Body { id: _secondBody }
         }
 
         Component {

@@ -27,6 +27,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- Settings shows the next page right after the last one: it is built from the moment you press the row, where the pane stood
+  empty for up to a sixth of a second.
 - The seek line in Now Playing and on Home runs the full width with its times below, and Home's length can be clicked for the
   time left too. Back, play and next are one control with larger buttons, and the player's own volume is a slim line under them.
 - A tile on Home ends in its arrow, behind a thin line that lights up under the pointer, and its list grows out of the tile.

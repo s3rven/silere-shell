@@ -289,7 +289,15 @@ Item {
                     Keys.onRightPressed: event => { event.accepted = true; root.pageRequested() }
 
                     HoverHandler { id: _hover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { id: _tap; onTapped: { root._clicked = true; root._pick(_row.modelData.section) } }
+                    TapHandler {
+                        id: _tap
+                        onTapped: { root._clicked = true; root._pick(_row.modelData.section) }
+                        // a turn after the release, which picks the page first
+                        onPressedChanged: {
+                            if (_tap.pressed) MenuState.settingsPagePressed(_row.modelData.section)
+                            else Qt.callLater(() => MenuState.settingsPagePressed(""))
+                        }
+                    }
 
                     ShellText {
                         id: _glyph

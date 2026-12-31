@@ -3367,7 +3367,7 @@ LogicProbe {
                 const settings = root._motionSettings
                 if (root._motionNotYet(settings.contentReady)) break
                 const detail = settings.children.find(child => child._bodyGap !== undefined)
-                const body = root._findTrayNode(detail, child => child._heldH !== undefined)
+                const body = settings._body
                 root._check(settings.contentReady, "settings content finishes its initial load")
                 body.active = false
                 settings._awaitingSectionEnter = true
@@ -3389,7 +3389,7 @@ LogicProbe {
                 if (root._motionNotYet(revealed)) break
                 root._check(revealed, "a ready settings section completes its reveal")
                 // a section change moves the body alone; the header frame and the search toggle hold still
-                const sectionBody = root._findTrayNode(detail, child => child._heldH !== undefined)
+                const sectionBody = settings._body
                 const headerTitle = root._findTrayNode(detail, item => item.font !== undefined
                     && item.font.weight === Font.DemiBold && item.text === settings._sectionMeta[settings._shownSection]?.label)
                 detail._fade = 0.5
@@ -3438,7 +3438,7 @@ LogicProbe {
                         && root._findTrayNode(settings, item => item.key === "updatesWidget") !== null,
                     "the system overview builds update controls and diagnostics in one page")
                 const detail = settings.children.find(child => child._bodyGap !== undefined)
-                const body = root._findTrayNode(detail, child => child._heldH !== undefined)
+                const body = settings._body
                 root._motionBodyItem = body.item
                 root._motionSectionSwaps = 0
                 settings.sectionSwapped.connect(() => root._motionSectionSwaps++)
@@ -3452,7 +3452,7 @@ LogicProbe {
             case 5: {
                 const settings = root._motionSettings
                 const detail = settings.children.find(child => child._bodyGap !== undefined)
-                const body = root._findTrayNode(detail, child => child._heldH !== undefined)
+                const body = settings._body
                 root._check(root._motionSectionSwaps === 0 && body.item === root._motionBodyItem
                         && detail._fade === 1 && detail._shift === 0 && detail._lift === 0,
                     "returning mid-fade keeps the settings body and reverses to a settled reveal")
@@ -3555,6 +3555,27 @@ LogicProbe {
                 root._check(settled && settings._shownSection === "workspaces"
                         && root._motionSectionSwaps === 1 && detail.enabled,
                     "a rapid settings sequence reveals only its latest destination")
+                // the page's turn comes before it is built, as on a slow machine
+                settings._awaitingSectionEnter = true
+                detail._fade = 0
+                settings._show("devices")
+                interval = 500
+                restart()
+                break
+            }
+            case 11: {
+                const settings = root._motionSettings
+                const detail = settings.children.find(child => child._bodyGap !== undefined)
+                const revealed = settings.contentReady && !settings._awaitingSectionEnter && detail._fade === 1
+                if (root._motionNotYet(revealed)) break
+                root._check(revealed && settings._shownSection === "devices", "a page that is built after its turn came is still revealed")
+                settings._show("workspaces")
+                MenuState.settingsPagePressed("media")
+                const early = settings._spare.section === "media" && settings._shownSection === "workspaces" && settings._spare.opacity === 0
+                    && !settings._spare.enabled
+                MenuState.settingsPagePressed("")
+                root._check(early && settings._spare.section === "" && settings._shownSection === "workspaces",
+                    "a held row builds its page out of sight, and a row let go elsewhere drops it")
                 MenuState.setSettingsSection("clock")
                 ShellSettings.reduceMotion = true
                 root._check(settings._shownSection === "clock" && detail._fade === 1

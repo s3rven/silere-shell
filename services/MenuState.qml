@@ -477,6 +477,8 @@ AnchoredPopupState {
     signal settingsFieldRequested(string typed)
     signal settingsResultsRequested(bool open)
     signal settingsResultsReturned()
+    // a row of the page list is held down, or was let go (an empty name)
+    signal settingsPagePressed(string section)
     function setSettingsSection(s: string): void {
         // keep callers of the former diagnostics page on the combined overview
         const requested = s === "maintenance" ? "updates" : s

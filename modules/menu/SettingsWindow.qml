@@ -297,7 +297,7 @@ FittedPopupWindow {
                             target: pageLoader.item
                             function onSectionSwapped() { flick.scrollToTop() }
                             // a turn later, once the page has its height
-                            function onContentReadyChanged() { Qt.callLater(card._restorePlace) }
+                            function onSectionBuilt() { Qt.callLater(card._restorePlace) }
                         }
                         onLoaded: Qt.callLater(card._restorePlace)
                     }
