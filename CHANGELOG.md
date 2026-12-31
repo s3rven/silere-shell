@@ -17,6 +17,7 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- A tile on Home ends in its arrow, behind a thin line that lights up under the pointer, and its list grows out of the tile.
 - Dividers in menus, lists and popups fade out at both ends and are the same everywhere.
 
 ### Fixed

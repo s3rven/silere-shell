@@ -273,7 +273,7 @@ MenuRow {
         anchors.left:           _iconSlot.right
         anchors.leftMargin:     root.wells || root.tile ? Metrics.wellPad : _iconSlot._used ? 10 : 0
         anchors.right:          _rightSlot.left
-        anchors.rightMargin:    root.tile ? 8 : Metrics.ampleGap
+        anchors.rightMargin:    !root.tile ? Metrics.ampleGap : root.expandable ? _chevron.reach + 4 : 8
         anchors.verticalCenter: parent.verticalCenter
         spacing: root.tile ? 1 : 3
 
@@ -394,7 +394,7 @@ MenuRow {
         Item {
             id: _chevron
             visible: root.expandable
-            width:  !root.expandable ? 0 : root.tile ? Metrics.snap4(28 * Metrics.typeGain) : 24
+            width:  !root.expandable ? 0 : root.tile ? Metrics.snap4(20 * Metrics.typeGain) : 24
             height: parent.height
             readonly property int reach: root.tile ? Metrics.wellPad : 4
             x: root.tile ? 0 : root._chevronLast ? parent.width - width + 8 : parent.width - _rightSlot._ctrlW - 8 - width
@@ -406,26 +406,39 @@ MenuRow {
                 sourceComponent: Item {
                     readonly property KeyboardFocus keys: _expandFocus
 
-                    // a target of its own beside the switch or on a tile, which shows under the pointer
+                    // a target of its own beside the switch, which shows under the pointer. On a tile it is the tile's own end,
+                    // behind a line: a square there was a box in the box
                     Rectangle {
+                        id: _chevFill
                         visible: root.tile || root.wells && !root._chevronLast
                         anchors.centerIn: parent
-                        width: root.tile ? parent.width : Metrics.rowHeightFor(32)
-                        height: root.tile ? _iconSlot.height : width
-                        radius: root.tile ? Theme.radiusControl : Theme.capsuleRadius(width)
+                        width: root.tile ? parent.width + 2 * _chevron.reach : Metrics.rowHeightFor(32)
+                        height: root.tile ? parent.height : width
+                        radius: root.tile ? 0 : Theme.capsuleRadius(width)
+                        topRightRadius: root.tile ? Theme.radiusCard : radius
+                        bottomRightRadius: topRightRadius
                         antialiasing: true
-                        // on a tile it always shows, as the icon's square does: a button of its own, not the end of the tile
-                        readonly property real _rest: !root.tile ? 0 : root._filled ? 0.13 : 0.055
-                        color: Theme.withAlpha(root._filled ? _well.ink : Theme.text, _rest + (_chevTap.pressed ? 0.14 : _chevHover.hovered ? 0.085 : 0))
+                        color: Theme.withAlpha(root._filled ? _well.ink : Theme.text, _chevTap.pressed ? 0.14 : _chevHover.hovered ? 0.085 : 0)
                         ColorFade on color {}
+                        Hairline {
+                            visible: root.tile
+                            vertical: true
+                            taper: height / 3
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: Math.round(parent.height * 0.62)
+                            color: Theme.withAlpha(root._filled ? _well.ink : Theme.text, root._filled ? 0.26 : 0.14)
+                        }
                     }
                     ShellText {
                         anchors.centerIn: parent
+                        // towards what it opens, under the pointer
+                        anchors.horizontalCenterOffset: root.tile && _chevHover.hovered ? 2 : 0
+                        MotionBehavior on anchors.horizontalCenterOffset { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
                         text: root.expandGlyph || "󰅀"
                         color: root._filled ? _well.ink : _chevHover.hovered ? Theme.text
                              : root.expanded && root.expandGlyph.length > 0 ? Theme.accentInk
                              : root.expanded ? Theme.menuTextDetail : Theme.menuTextQuiet
-                        font.pixelSize: root.expandGlyph.length > 0 ? Settings.iconSize + 2 : Settings.fontSize + (root.tile ? 1 : 0)
+                        font.pixelSize: root.expandGlyph.length > 0 ? Settings.iconSize + 2 : Settings.fontSize + (root.tile ? 3 : 0)
                         rotation: root.tile ? -90 : root.expanded && root.expandGlyph.length === 0 ? 180 : 0
                         transformOrigin: Item.Center
                         MotionBehavior on rotation {NumberAnimation { duration: Motion.medium; easing.type: Easing.OutCubic } }

@@ -37,6 +37,8 @@ Item {
         ({ cpu: _cpu, memory: _memory, disk: _disk, battery: _battery })[root.openFold]?.restoreFocusFrom(picker)
     }
 
+    function cellOf(which: string): Item { return [_cpu, _memory, _disk, _battery].find(c => c.which === which) ?? null }
+
     component Cell: Item {
         id: cell
 

@@ -716,7 +716,7 @@ LogicProbe {
         const tile = home._openerOf("awake")
         const arrow = root._homeParts(tile, item => item.Accessible.name === "Show Keep Awake options")[0]
         const button = arrow.mapToItem(tile, 0, 0, arrow.width, arrow.height), margin = Metrics.wellPad
-        root._check(button.right === tile.width && button.width === Metrics.snap4(28 * Metrics.typeGain) + 2 * margin,
+        root._check(button.right === tile.width && button.width === Metrics.snap4(20 * Metrics.typeGain) + 2 * margin,
             "a tile's arrow keeps the icon's distance from the edge, and takes clicks up to it")
         const was = Idle.keepAwake
         let opened = 0, switched = 0
@@ -728,7 +728,7 @@ LogicProbe {
         const byTile = switched === 1 && opened === 0 && Idle.keepAwake !== was && home._picker === ""
         host.input.mouseClick(tile, place.x, place.y)
         host.input.wait(Motion.slow + 60)
-        const byArrow = switched === 1 && opened === 1 && home._picker === "awake"
+        const byArrow = switched === 1 && opened === 1 && home._picker === "awake" && home._sprout === tile
         home._closePicker()
         host.input.wait(Motion.slow + 60)
         tile.forceActiveFocus(Qt.TabFocusReason)
@@ -756,7 +756,7 @@ LogicProbe {
         host.input.mouseClick(side, side.width / 2, side.height - 24)
         const byGlyph = muted === 1 && opened === 0
         host.input.mouseClick(side, side.width * 3 / 4, side.height - 24)
-        const byArrow = muted === 1 && opened === 1 && home._picker === "volume"
+        const byArrow = muted === 1 && opened === 1 && home._picker === "volume" && home._sprout === null
         home._closePicker()
         host.input.wait(Motion.slow + 60)
         root._check(clicked && byGlyph && byArrow, "a tall bar takes a level where it is clicked; at the middle of its foot the glyph mutes, and the arrow beside it opens its list")

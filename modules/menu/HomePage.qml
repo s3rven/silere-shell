@@ -69,6 +69,7 @@ PageShell {
         // opened from the keyboard, the list takes the keys along
         let keyed = false
         for (let it = root.Window.activeFocusItem; it && !keyed; it = it.parent) keyed = it === root._openerOf(which)
+        root._takeSprout(which)
         _picker = which
         if (keyed) Qt.callLater(_detail.takeFocus)
         // a list past the edge of a tall Home scrolls in, and no further than it must
@@ -151,6 +152,13 @@ PageShell {
         function onReadyChanged() { if (root._picker === "volume" && !Audio.ready) root._closePicker() }
     }
 
+    // the card a list comes on grows out of the tile it was opened from, and shrinks back into it. A bar stays where it
+    // is, so its list has no tile to come from and slides in
+    property Item _sprout: null
+    function _takeSprout(which: string): void {
+        const opener = root._openerOf(which)
+        root._sprout = opener === _vitals ? _vitals.cellOf(which) : opener.tile === true ? opener : null
+    }
     // tiles out, then the list in, on one clock so either way can turn back midway
     property real _turn: root._picker.length > 0 ? 1 : 0
     MotionBehavior on _turn { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
@@ -182,7 +190,7 @@ PageShell {
         enabled: _main._live
         opacity: Math.max(0, 1 - 2 * root._turn)
         visible: _main._live || opacity > 0.001
-        transform: Translate { x: -root.gap * root._turn }
+        transform: Translate { x: root._sprout ? 0 : -root.gap * root._turn }
 
         Flow {
             id: _grid
@@ -352,13 +360,33 @@ PageShell {
         sourceComponent: HomePlayer { live: root.active }
     }
 
+    Rectangle {
+        id: _growth
+        readonly property real _k: root._turn
+        // read as it starts: what it grows from does not move while it does
+        readonly property rect _from: {
+            void root._picker
+            const at = root._sprout?.mapToItem(root, 0, 0) ?? Qt.point(0, 0)
+            return Qt.rect(at.x, at.y, root._sprout?.width ?? 0, root._sprout?.height ?? 0)
+        }
+        function _mid(a: real, b: real): real { return a + (b - a) * _growth._k }
+        visible: root._sprout !== null && _k > 0 && _k < 1
+        x: _mid(_from.x, 0)
+        y: _mid(_from.y, _detail.y)
+        width: _mid(_from.width, _detail.width)
+        height: _mid(_from.height, _detail.height)
+        radius: Theme.radiusCard
+        antialiasing: true
+        color: Theme.menuCard
+    }
+
     HomeDetail {
         id: _detail
         y: root._mainY
         width: root._mainW
         height: root._mainH
         opacity: Math.max(0, 2 * root._turn - 1)
-        transform: Translate { x: root.gap * (1 - root._turn) }
+        transform: Translate { x: root._sprout ? 0 : root.gap * (1 - root._turn) }
         which: root._picker
         heading: root._names[shown] ?? ""
         note: root._noteOf(shown)
