@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import "../config"
+import "SettingsTree.js" as SettingsTree
 import "TimeZonePlace.js" as TimeZonePlace
 
 // what a setting stands at, in the words its row in Settings uses: a search result shows it without building the page.
@@ -43,8 +44,9 @@ Singleton {
     readonly property var _units: ({ barHeight: "px", barGap: "px", barIconSize: "px", barRadius: "px",
         batteryLowThreshold: "%", tempHotThreshold: " °C", notifHistoryDays: " days" })
 
-    function text(key: string): string {
-        const held = ShellSettings
+    // from: other values to put into words, such as the defaults; the settings as they are without it
+    function text(key: string, from): string {
+        const held = from ?? ShellSettings
         // at a large interface size Slim has no room, and the bar takes Normal
         const value = key === "barHeight" && Metrics.barRowHeight + 4 >= 36 ? Math.max(36, held.barHeight) : held[key]
         const word = root._words[key]?.[value]
@@ -61,7 +63,7 @@ Singleton {
         // its default is the end of its travel
         case "barLineStrength": return Math.round(value / 3 * 100) + "%"
         // high contrast holds it up
-        case "barOpacity": return Math.round(Theme.panelOpacity * 100) + "%"
+        case "barOpacity": return Math.round((from ? value : Theme.panelOpacity) * 100) + "%"
         case "barRadius": {
             const round = (held.barFloating ? Metrics.barHeight : Metrics.barRowHeight) / 2
             return value === 0 ? "Flat" : value >= round ? "Round" : value + "px"
@@ -79,5 +81,48 @@ Singleton {
         if (entry?.t === "enum") return value.charAt(0).toUpperCase() + value.slice(1)
         // a display goes by its own name; a list of apps has nothing short to say
         return key === "overlayMonitor" || key === "brightnessDevice" ? value : ""
+    }
+
+    // settings that one row holds, or that make no sense apart: they are listed, and put back, together
+    readonly property var _joined: [
+        { sec: "theme", label: "Accent", keys: ["neutralAccentAuto", "neutralAccent", "matugenAccentRole"],
+          say: from => root.text("neutralAccentAuto", from) },
+        { sec: "surface", label: "Bar line", keys: ["barBorderVisible", "underlineGlow"],
+          say: from => root.text("barBorderVisible", from) === "Off" ? "Off" : root.text("underlineGlow", from) },
+        { sec: "widgets", label: "Widget order", keys: ["barWidgetOrderLeft", "barWidgetOrderCenter", "barWidgetOrderRight"],
+          say: () => "" }
+    ]
+    // what has no name in the schema, since its page shows a row for each app or display instead
+    readonly property var _lists: ({ trayHidden: "Hidden tray icons", trayPinned: "Pinned tray icons",
+        barDisabledMonitors: "Displays without a bar", ddcDisabledDisplays: "Displays left alone", lockCommandCustom: "Lock command" })
+
+    // what differs from the defaults on the pages now, in their order: { page, label, keys, now, usual }, where now and
+    // usual are empty for what has no short name. A row folded away behind its switch changes nothing, so it is left out
+    function changed(): var {
+        const held = {}
+        for (const entry of ShellSettings.schema) held[entry.k] = ShellSettings[entry.k]
+        const differs = key => !ShellSettings.sameValue(held[key], ShellSettings.defaultOf(key))
+        const row = (sec, label, keys, say) => ({ sec: sec, label: label, keys: keys, now: say(),
+            usual: say(Object.assign({}, held, root.defaults(keys))) })
+        const rows = root._joined.filter(j => j.keys.some(differs)).map(j => row(j.sec, j.label, j.keys, j.say))
+        for (const entry of ShellSettings.schema) {
+            const sec = entry.sec.split(",")[0]
+            if (!differs(entry.k) || sec === "-" || ShellSettings.keyFolded(sec, entry.k)
+                    || root._joined.some(j => j.keys.indexOf(entry.k) >= 0)) continue
+            const widget = Object.values(ShellSettings.barWidgetMeta).find(meta => meta.setting === entry.k)
+            rows.push(row(sec, entry.l ?? widget?.label ?? root._lists[entry.k] ?? entry.k, [entry.k], from => root.text(entry.k, from)))
+        }
+        const out = []
+        for (const group of SettingsTree.tree)
+            for (const page of group.children)
+                for (const r of rows)
+                    if (r.sec === page.section && (r.now !== r.usual || r.now.length === 0))
+                        out.push(Object.assign({ page: page.label }, r))
+        return out
+    }
+    function defaults(keys): var {
+        const out = {}
+        for (const key of keys) out[key] = ShellSettings.defaultOf(key)
+        return out
     }
 }

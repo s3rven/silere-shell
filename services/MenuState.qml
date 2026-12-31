@@ -228,6 +228,7 @@ AnchoredPopupState {
         { sec: "updates", key: "row:devices", label: "Device checks", words: "diagnostics health fix problems troubleshoot" },
         { sec: "updates", key: "row:report", label: "Copy diagnostic report", words: "bug issue logs debug" },
         { sec: "updates", key: "row:optional", label: "Optional features", words: "dependencies missing tools" },
+        { sec: "updates", key: "row:changed", label: "Changed settings", words: "modified customized different defaults put back" },
         { sec: "updates", key: "row:reset", label: "Restore default settings", words: "reset factory defaults undo" }
     ]
 

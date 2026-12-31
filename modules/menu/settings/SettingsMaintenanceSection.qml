@@ -371,5 +371,42 @@ CardColumns {
             underIcon: true
             text: "Your saved looks, the wallpaper colors and the newest 20 notifications stay, and the look you have now becomes Previous. In a terminal, silere reset also repairs Silere's files."
         }
+        MoreRows {
+            id: _changed
+            // as it was when the list opened: a setting put back stays in its place, and can be taken back
+            property var list: []
+            visible: open || ShellSettings.modifiedTotal > 0
+            title: "Changed settings"
+            searchKey: "row:changed"
+            description: "What differs from the defaults, and a way to put single ones back"
+            onOpenChanged: if (open) list = SettingValues.changed()
+            HintText {
+                visible: _changed.list.length === 0
+                text: "Nothing on these pages differs from the defaults."
+            }
+            Repeater {
+                model: _changed.rowsWanted ? _changed.list : []
+                ControlRow {
+                    id: _change
+                    required property var modelData
+                    readonly property bool _usual: modelData.keys.every(key =>
+                        ShellSettings.sameValue(ShellSettings[key], ShellSettings.defaultOf(key)))
+                    property var _was: null
+                    title: modelData.label
+                    status: modelData.page + (_usual ? " · back to the default"
+                        : modelData.now.length > 0 ? " · " + modelData.now + " instead of " + modelData.usual : "")
+                    valueText: !_usual ? "Reset" : _was ? "Undo" : ""
+                    valueIsAction: true
+                    passive: _usual && !_was
+                    onActivated: {
+                        if (_usual) { ShellSettings.applyValues(_was); return }
+                        const was = {}
+                        for (const key of modelData.keys) was[key] = ShellSettings[key]
+                        _was = was
+                        ShellSettings.applyValues(SettingValues.defaults(modelData.keys))
+                    }
+                }
+            }
+        }
     }
 }

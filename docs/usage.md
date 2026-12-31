@@ -361,8 +361,8 @@ holds without Silere and Restore default settings leaves it alone. Needs `xdg-ut
 
 ### Resetting
 
-Delete a key from `settings.json` to reset one setting, or use Restore default settings in
-Settings › Overview for all of them; Undo restore puts them back. Wallpaper colours, your
+Settings › Overview puts settings back to their defaults: Changed settings lists each one that differs, with a button
+for that one alone, and Restore default settings does all of them; Undo restore takes that back. Wallpaper colours, your
 looks and the newest 20 notifications are kept. When the menu won't open, reset from a terminal:
 
 ```bash

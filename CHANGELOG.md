@@ -11,6 +11,10 @@ settings file carries its own `__version` and migrates separately.
 
 ## [Unreleased]
 
+### Added
+
+- Settings › Overview lists the settings you changed beside their defaults, and puts single ones back.
+
 ### Fixed
 
 - Settings search finds the rows that hold no setting, such as Release notes, Current look, Default apps and Restore

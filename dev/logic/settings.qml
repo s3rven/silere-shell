@@ -2277,6 +2277,7 @@ LogicProbe {
         if (health) health._deviceWarningsChanged()
         root._check(openedWithWarnings && foldedByHand && health._devicesExpanded === false,
             "device checks open with the page only when one needs attention, and stay as they were folded by hand")
+        root._checksChangedSettings(sectionFor("updates"))
         for (const sec in builtSections) builtSections[sec].destroy()
         revealPage.destroy()
         const sameAs = (typo, word) => MenuState.searchSettings(typo).map(row => row.section).join(",")
@@ -3299,6 +3300,37 @@ LogicProbe {
         const nameless = ShellSettings.schema.filter(e => e.l && ["bool", "enum", "int", "real"].indexOf(e.t) >= 0
             && SettingValues.text(e.k).length === 0).map(e => e.k)
         root._check(nameless.length === 0, "every switch, choice and level has a value to show: " + nameless.join(" "))
+    }
+
+    function _checksChangedSettings(overview): void {
+        const held = {}
+        for (const entry of ShellSettings.schema) held[entry.k] = ShellSettings[entry.k]
+        ShellSettings.applyValues(SettingValues.defaults(ShellSettings.schema.map(entry => entry.k)))
+        root._check(SettingValues.changed().length === 0, "with every setting at its default nothing is listed as changed")
+        const layout = ShellSettings.barWidgetOrderLeftKeys
+        ShellSettings.applyValues({ barHeight: 44, neutralAccentAuto: true, matugenAccentRole: "tertiary", dndFrom: 20, dnd: true,
+            barBorderVisible: false, underlineGlow: true, barShowBluetooth: !ShellSettings.barShowBluetooth, trayHidden: "one,two" })
+        ShellSettings.setBarWidgetLayout(layout.slice().reverse(), ShellSettings.barWidgetOrderCenterKeys, ShellSettings.barWidgetOrderRightKeys)
+        const list = SettingValues.changed()
+        const said = list.map(row => row.page + "/" + row.label + ":" + row.now + "<" + row.usual).join(" ")
+        const preset = Theme.neutralAccentPresets.find(p => p.color === ShellSettings.defaultOf("neutralAccent"))?.name
+        root._check(said === "Theme/Accent:Wallpaper 3<" + preset + " Bar/Bar line:Reactive<Plain Bar/Thickness:Thick<Slim"
+                + " Widgets/Widget order:< Widgets/Hidden tray icons:< Widgets/Bluetooth:On<Off",
+            "the changed settings are named as their pages name them, one line for what belongs together, without what is folded away: " + said)
+        const fold = root._findTrayNode(overview, it => it.title === "Changed settings" && it.open !== undefined)
+        if (fold) fold.open = true
+        const row = label => root._findTrayNode(fold, it => it.title === label && it.modelData !== undefined)
+        const labels = list.map(entry => entry.label)
+        root._check(fold && labels.every(label => row(label)?.valueText === "Reset"), "Overview lists each changed setting with a button that resets it")
+        for (const label of labels) row(label)?.activated()
+        root._check(SettingValues.changed().length === 0 && labels.every(label => row(label)?.valueText === "Undo")
+                && ShellSettings.barBorderVisible && !ShellSettings.underlineGlow && ShellSettings.dnd && ShellSettings.dndFrom === 20,
+            "each is put back alone, and its row stays with a way to take that back")
+        for (const label of labels) row(label)?.activated()
+        root._check(SettingValues.changed().map(entry => entry.label + entry.now).join() === list.map(entry => entry.label + entry.now).join(),
+            "undo in the list brings back the values it had")
+        if (fold) fold.open = false
+        ShellSettings.applyValues(held)
     }
 
     property var _settingsSearchProbe: null
