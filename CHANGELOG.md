@@ -38,6 +38,8 @@ settings file carries its own `__version` and migrates separately.
 
 - Changing pages in Settings quickly no longer crashes Silere. A page left while it was still being built could take the
   shell down a moment later.
+- Folds, switches and icons no longer stop working now and then until their page is opened again. Qt's memory collector
+  could empty an object that was still in use ("Cannot find member data" in the log).
 - After a crash the shell comes back every time. About one crash in twelve left the desktop without a bar and notifications
   until Silere was started by hand, because Quickshell had lost the path of its config on the way.
 - `silere doctor` names the line in a service file that keeps the shell down after a crash, as 1.10 and 1.11 wrote it and a

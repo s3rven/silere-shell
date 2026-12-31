@@ -1083,6 +1083,11 @@ else
 fi
 
 section "gl driver threads"
+if grep -qF '//@ pragma DefaultEnv QV4_GC_TIMELIMIT = 0' shell.qml; then
+  ok "collector" "Qt's collector runs in one go, never paused halfway through a page being built"
+else
+  fail "shell.qml must default QV4_GC_TIMELIMIT=0: a sliced collection empties objects still in use"
+fi
 if grep -qF '//@ pragma DefaultEnv mesa_glthread_app_profile = 0' shell.qml && grep -qF '//@ pragma DefaultEnv MESA_DEBUG = silent' shell.qml \
     && grep -qF '//@ pragma DefaultEnv GALLIUM_THREAD = 0' shell.qml && ! grep -qE '^//@ pragma DefaultEnv mesa_glthread = ' shell.qml; then
   ok "gl threads" "Mesa's GL and driver threads are off by an overrideable default"

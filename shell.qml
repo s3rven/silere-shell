@@ -11,6 +11,10 @@
 //@ pragma DefaultEnv mesa_glthread_app_profile = 0
 //@ pragma DefaultEnv MESA_DEBUG = silent
 //@ pragma DefaultEnv GALLIUM_THREAD = 0
+// Qt's collector works in slices by default, and one that ran while a page was being built could free the functions and
+// properties of objects still in use ("Cannot find member data"): a fold or a switch then stayed broken until its page was
+// built again. In one go it takes the same 13 ms or so, and lost none in 7,000 page changes where the slices lost 200
+//@ pragma DefaultEnv QV4_GC_TIMELIMIT = 0
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
