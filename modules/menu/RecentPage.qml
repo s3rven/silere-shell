@@ -860,6 +860,8 @@ PageShell {
 
                     // asked only under the pointer: every row matching every window on each title change is not worth a cursor
                     readonly property bool _leads: _entryHover.hovered && _entry._canInteract && root.sourceOf(modelData) !== null
+                    // an open one says so in a button, for the click on it folds it back
+                    readonly property var _way: _entry._expanded ? root.sourceOf(modelData) : null
                     function jumpToSource(): void {
                         const lead = _entry._canInteract ? root.sourceOf(modelData) : null
                         if (!lead) return
@@ -1019,7 +1021,7 @@ PageShell {
                             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                             onTapped: (eventPoint, button) => {
                                 const p = _rightSlot.mapFromItem(_card, eventPoint.position.x, eventPoint.position.y)
-                                if (_rightSlot.contains(p)) return
+                                if (_rightSlot.contains(p) || _go.contains(_go.mapFromItem(_card, eventPoint.position))) return
                                 if (button === Qt.RightButton) _entry.removeSelf()
                                 else if (button === Qt.MiddleButton) _entry.jumpToSource()
                                 else _entry.activate()
@@ -1098,6 +1100,21 @@ PageShell {
                                 wrapMode: Text.Wrap
                                 maximumLineCount: _entry._expanded ? Notifications.maxBodyChars : 2
                                 elide: _entry._expanded ? Text.ElideNone : Text.ElideRight
+                            }
+
+                            Item {
+                                visible: _entry._way !== null
+                                width: parent.width
+                                height: _go.height + 6
+                                ActionButton {
+                                    id: _go
+                                    y: 6
+                                    enabled: _entry._canInteract
+                                    radius: Theme.radiusControl
+                                    labelSize: Settings.fontSize + 1
+                                    label: _entry._way?.command ? "Open app" : "Go to window"
+                                    onTriggered: _entry.jumpToSource()
+                                }
                             }
                         }
 
@@ -1186,7 +1203,7 @@ PageShell {
                             readonly property Item _lastText: _entry._hasBody ? _body : _summary
                             anchors.verticalCenter: _entry._chevronInline ? _rightSlot.verticalCenter : _entryContent.bottom
                             anchors.verticalCenterOffset: _entry._chevronInline ? 0
-                                : -Math.round(_lastText.contentHeight / Math.max(1, _lastText.lineCount) / 2)
+                                : -Math.round(_entry._way ? _go.height / 2 : _lastText.contentHeight / Math.max(1, _lastText.lineCount) / 2)
                             visible: _entry._expanded || _entry._expandable
                             text: "󰅀"
                             color: _entryHover.hovered ? Theme.subtext : Theme.menuTextDetail

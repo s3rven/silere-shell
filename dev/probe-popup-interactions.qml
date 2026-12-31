@@ -266,6 +266,47 @@ Item {
         ShellSettings.reduceMotion = previousMotion
     }
 
+    // what a click, Enter and the button all run; the window is made up, and this compositor is the probe's own
+    function _checkHistoryLeads(): void {
+        const panel = menu.popupCard
+        if (!panel) return
+        const was = [MenuState.activeTab, ShellSettings.reduceMotion]
+        ShellSettings.reduceMotion = true
+        Notifications.clearHistory()
+        Notifications._prependHistory({ id: 921, appName: "Chat", summary: "Short", time: Date.now() - 1000 })
+        Notifications._prependHistory({ id: 922, appName: "Chat", summary: "Long", time: Date.now(),
+            body: "A body that runs on and on past the second line of its row. ".repeat(6) })
+        MenuState.selectTab(MenuState.recentTab)
+        const open = summary => {
+            MenuState.open = true
+            for (let i = 0; i < 500; i++) {
+                const page = root._find(panel, item => item.sourceOf !== undefined)
+                if (page) root._layOut(page)
+                if (page) page.windows = [{ ref: "probe", wsId: 1, wsRef: 1, cls: "chat", focusRank: 0 }]
+                const row = page && root._find(page, item => item.jumpToSource !== undefined && item.modelData.summary === summary)
+                if (row && row._canInteract && row._expandable === (summary === "Long")) return row
+                input.wait(10)
+            }
+            return null
+        }
+        const brief = open("Short")
+        if (brief) brief.activate()
+        root._check(brief !== null && !MenuState.open, "a click on an entry with nothing more to read closes the menu and goes to its window"
+            + (brief ? "" : ": no row"))
+        const wordy = open("Long")
+        const button = wordy ? root._find(wordy, item => item.label === "Go to window" && item.triggered !== undefined) : null
+        const hidden = button !== null && !button.visible
+        if (wordy) wordy.activate()
+        input.wait(20)
+        const shown = MenuState.open && button !== null && button.visible && button.height > 0
+        if (button) button.activate()
+        root._check(hidden && shown && !MenuState.open, "an entry opened to read has a button that goes to its window: " + [hidden, shown])
+        Notifications.clearHistory()
+        MenuState.close()
+        MenuState.selectTab(was[0])
+        ShellSettings.reduceMotion = was[1]
+    }
+
     function _checkCalendar(): void {
         const card = calendar.popupCard
         root._check(card !== null, "calendar card exists")
@@ -1569,6 +1610,7 @@ Item {
         root._checkReplyFocus()
         root._checkPopupOpacity()
         root._checkResponsiveHistory()
+        root._checkHistoryLeads()
         root._checkShortPowerRail()
         root._checkPowerKey()
         root._checkReopenDuringFade()
