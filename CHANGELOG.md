@@ -33,6 +33,7 @@ settings file carries its own `__version` and migrates separately.
 - The dividers in Quick Actions start where its icons do.
 - In Settings › Widgets, a tray app has a note beside its switch only when the switch does not say it already.
 - When there are no wallpaper colors yet, Settings › Theme says why right under Reload palette.
+- The workspace preview has rounded corners that follow its card.
 
 ## Releases
 

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Widgets
 import "../../config"
 import "../../services"
 import "../common"
@@ -190,14 +191,15 @@ PanelWindow {
             }
         }
 
-        Item {
+        ClippingRectangle {
             id: _stage
             visible: win._drawn
             x: win.inset
             y: win.inset
             width: win.stageW
             height: win.stageH
-            clip: true
+            radius: Math.max(0, _fill.radius - win.inset)
+            color: "transparent"
 
             Repeater {
                 model: _pages
