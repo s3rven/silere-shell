@@ -3192,11 +3192,62 @@ LogicProbe {
         ShellSettings.reduceMotion = motionWas
     }
 
+    // a click on an entry goes where Enter and a popup card's click go. The click on a whole entry is not made here: it would
+    // ask the session's own compositor for the probe's window
+    function _checkHistoryLeads(): void {
+        MenuState.setRecentFilter("")
+        MenuState.selectTab(MenuState.recentTab)
+        MenuState.openAt(17, null, probeAnchor)
+        Notifications.clearHistory()
+        const now = Date.now()
+        Notifications._prependHistory({ id: 9401, appName: "Mail", summary: "No window", time: now - 3000 })
+        Notifications._prependHistory({ id: 9402, appName: "Notes", summary: "Long one", time: now - 2000,
+            body: "A body that runs on and on past the second line of its row. ".repeat(6) })
+        Notifications._prependHistory({ id: 9403, appName: "Chat", summary: "Has a window", time: now - 1000 })
+        const host = keyboardFixtureFactory.createObject(root, { width: 380, height: 640 })
+        const component = Qt.createComponent("modules/menu/RecentPage.qml")
+        const page = component.status === Component.Ready ? component.createObject(host.contentItem, {
+            width: 332, viewportHeight: 600, active: true, powerOpen: false,
+            windows: [{ ref: "probe", wsId: 1, wsRef: 1, cls: "chat", focusRank: 0 }]
+        }) : null
+        root._check(page !== null, "history builds for the click checks")
+        if (page) {
+            page.settleVisual(true)
+            host.input.wait(80)
+            const list = root._findTrayNode(page, item => typeof item.itemAtIndex === "function")
+            list.forceLayout()
+            const rowOf = summary => root._findTrayNode(list.contentItem, item => typeof item.removeSelf === "function"
+                && item.modelData && item.modelData.summary === summary)
+            const cardOf = row => root._findTrayNode(row, item => item.Accessible.role === Accessible.Notification)
+            const chat = rowOf("Has a window"), mail = rowOf("No window"), notes = rowOf("Long one")
+            root._check(page.sourceOf(chat.modelData)?.window?.ref === "probe" && page.sourceOf(mail.modelData) === null,
+                "a history entry leads to its app's window, and nowhere without a window or a launcher")
+            host.input.mouseMove(cardOf(chat), 40, 16)
+            host.input.wait(20)
+            const led = chat._leads
+            host.input.mouseMove(cardOf(mail), 40, 16)
+            host.input.wait(20)
+            root._check(led && !chat._leads && !mail._leads,
+                "an entry with nothing more to read shows the hand only where a click has somewhere to go")
+            const more = notes._expandable
+            host.input.mouseClick(cardOf(notes), 40, 16, Qt.LeftButton)
+            host.input.wait(20)
+            root._check(more && notes._expanded, "a click still opens an entry with more to read")
+            page.destroy()
+        }
+        host.close()
+        host.destroy()
+        component.destroy()
+        Notifications.clearHistory()
+        MenuState.close()
+    }
+
     function _startHistoryPageProbe(): void {
         root._historyReduceWas = ShellSettings.reduceMotion
         ShellSettings.reduceMotion = true
         root._checkHistoryKeyboard()
         root._checkHistoryRowCarry()
+        root._checkHistoryLeads()
         root._checkNotificationFold()
         MenuState.setRecentFilter("")
         MenuState.openAt(17, null, probeAnchor)

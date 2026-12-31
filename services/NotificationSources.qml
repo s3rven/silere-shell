@@ -26,7 +26,7 @@ Singleton {
         // a compositor can hand a closed window's reference to a new one
         return s ? (windows || []).find(c => c.ref === s.ref && c.pid === s.pid && c.cls === s.cls) ?? null : null
     }
-    function windowOf(id: int): var { return root._windowOf(id, Compositor.toplevels) }
+    function windowOf(id: int, windows = Compositor.toplevels): var { return root._windowOf(id, windows) }
 
     function mark(id: int): void {
         root._waiting = root._waiting.filter(w => w !== id).concat([id])

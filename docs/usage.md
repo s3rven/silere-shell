@@ -147,7 +147,7 @@ keyboard and pointer waits for you to come back, unless a video or a web browser
 |---|---|
 | Type in Search, or press Ctrl+F | Find an app, title or message |
 | Click an app in the sidebar | Show only that app, until the menu closes |
-| Click an entry | Read it in full |
+| Click an entry | Read it in full. One with nothing more to read goes to its window, as a middle-click does |
 | Right-click an entry, or press Delete | Remove it |
 | Middle-click an entry | Jump to the window that sent it, or the sending app's; with none open, start the app |
 | Ctrl+C on a focused entry | Copy its title and text |

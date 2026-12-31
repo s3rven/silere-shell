@@ -332,7 +332,7 @@ Singleton {
         return root._matchNotificationClient(notification, true, undefined, undefined, true)
     }
 
-    function likelySource(notification): var { return root._matchNotificationClient(notification, false) }
+    function likelySource(notification, windows): var { return root._matchNotificationClient(notification, false, windows) }
 
     // a class names the player's own window and a title only mentions it: a browser tab titled "Spotify", used
     // more recently, took the media card's click from the Spotify app. A player that can raise itself skips titles

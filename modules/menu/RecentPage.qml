@@ -46,6 +46,19 @@ PageShell {
     readonly property bool _showAppsButton: (root._pageLoader?.compactNavigation ?? false)
         && Notifications.historyApps.length > 1
     signal appsRequested()
+
+    // the windows an entry can lead to
+    property var windows: Compositor.toplevels
+    // where an entry leads: the window it came from, else its app's; with none open, the command that starts the app
+    function sourceOf(entry): var {
+        const c = (entry.sessionCurrent ? NotificationSources.windowOf(entry.id, root.windows) : null)
+            ?? WindowActions.likelySource({ appName: entry.appName, desktopEntry: entry.desktopEntry,
+                summary: entry.summary }, root.windows)
+        if (c) return { window: c }
+        // closed to the tray: a second start is how such an app is asked for its window
+        const app = DesktopEntries.byId(String(entry.desktopEntry || "").replace(/\.desktop$/i, ""))
+        return app && !app.runInTerminal && app.command.length > 0 ? { command: app.command } : null
+    }
     // the last entry was deleted from the keyboard and nothing on the page can take the keys
     signal railFocusRequested()
 
@@ -845,17 +858,19 @@ PageShell {
                         NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic }
                     }
 
+                    // asked only under the pointer: every row matching every window on each title change is not worth a cursor
+                    readonly property bool _leads: _entryHover.hovered && _entry._canInteract && root.sourceOf(modelData) !== null
                     function jumpToSource(): void {
-                        if (!_entry._canInteract) return
-                        const c = (modelData.sessionCurrent ? NotificationSources.windowOf(modelData.id) : null)
-                            ?? WindowActions.likelySource({ appName: modelData.appName, desktopEntry: modelData.desktopEntry,
-                                summary: modelData.summary })
-                        // closed to the tray: a second start is how such an app is asked for its window
-                        const entry = c ? null : DesktopEntries.byId(String(modelData.desktopEntry || "").replace(/\.desktop$/i, ""))
-                        if (!c && (!entry || entry.runInTerminal || entry.command.length === 0)) return
+                        const lead = _entry._canInteract ? root.sourceOf(modelData) : null
+                        if (!lead) return
                         MenuState.close()
-                        if (c) Compositor.focusToplevel(c)
-                        else Compositor.launch(entry.command)
+                        if (lead.window) Compositor.focusToplevel(lead.window)
+                        else Compositor.launch(lead.command)
+                    }
+                    // a click or Enter: more to read opens and folds back, a whole entry goes to its app as a popup card does
+                    function activate(): void {
+                        if (_entry._expandable || _entry._expanded) _entry._toggleExpand()
+                        else _entry.jumpToSource()
                     }
 
                     function removeSelf(): void {
@@ -954,14 +969,13 @@ PageShell {
                             .filter(part => part).join(": ")
                         Accessible.description: _body.text
                         Accessible.focusable: _entry._canInteract
-                        Accessible.onPressAction: _entry._toggleExpand()
+                        Accessible.onPressAction: _entry.activate()
                         KeyboardFocus {
                             id: _cardFocus
                             interactive: _entry._canInteract
                             listNavigation: true
                             customNavigation: true
-                            // a whole entry has nothing to expand: Enter goes to its app, as on a popup card
-                            onActivated: _entry._expandable || _entry._expanded ? _entry._toggleExpand() : _entry.jumpToSource()
+                            onActivated: _entry.activate()
                             onNavigated: direction => {
                                 if (direction < 0 && _entry.index === 0)
                                     _searchInput.forceActiveFocus(Qt.BacktabFocusReason)
@@ -997,7 +1011,7 @@ PageShell {
 
                         HoverHandler {
                             id: _entryHover
-                            cursorShape: (_entry._expandable || _entry._expanded) ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            cursorShape: _entry._expandable || _entry._expanded || _entry._leads ? Qt.PointingHandCursor : Qt.ArrowCursor
                         }
                         TapHandler {
                             id: _entryTap
@@ -1008,7 +1022,7 @@ PageShell {
                                 if (_rightSlot.contains(p)) return
                                 if (button === Qt.RightButton) _entry.removeSelf()
                                 else if (button === Qt.MiddleButton) _entry.jumpToSource()
-                                else _entry._toggleExpand()
+                                else _entry.activate()
                             }
                         }
 
