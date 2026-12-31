@@ -191,6 +191,8 @@ AnchoredPopupState {
         weatherUnit: "units celsius fahrenheit",
         neutralTheme: "source palette color scheme",
         matugenAccentBalance: "balance accent",
+        neutralTint: "colored greys gray saturation color",
+        panelBackdrop: "dots dotted grid texture glow plain",
         mediaRecord: "vinyl disc disk turntable now playing cover",
         baseTone: "base black oled amoled gray grey dark",
         matugenDepth: "base black oled amoled gray grey dark",

@@ -324,7 +324,7 @@ the page it is on and what it is set to; Enter opens the top one and puts the ke
 ### Looks
 
 A look is the bar's shape, its surfaces and the menu's corners in one choice: Current look, at the top of Settings ›
-Theme. Silere (the defaults), Docked, Glass and Sharp leave your accent and its source alone, and it reads
+Theme. Silere (the defaults), Docked, Glass, Sharp and Dotted leave your accent and its source alone, and it reads
 Custom once you have tuned something since. Save this look keeps how Silere looks now, colours included, under a name
 you type; with a saved look in use, the same row removes it. Previous is the last look of your own you had not saved,
 kept when you switch away from it or restore the defaults.
@@ -339,6 +339,8 @@ Under Settings › Theme, Color source is Neutral, a dark theme with an accent y
 the palette Matugen writes from your wallpaper ([setup](install.md#matugen)). The first three dots of the
 accent row take the accent alone from that palette, and the last one mixes your own. `silere theme <image>` sets the
 neutral accent from a picture instead. Background sets how dark the bar and menus are: Black, Charcoal or Graphite.
+With Neutral, Background tint sets how much of the accent the greys take on. Background pattern puts a soft glow, dots, a grid or
+nothing behind the menu, Settings and every popup.
 
 ### Displays
 

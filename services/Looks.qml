@@ -13,7 +13,7 @@ Singleton {
     readonly property int maxSaved: 7
     readonly property var _shapeKeys: ["barFloating", "barWidth", "barGap", "barHeight", "barRadius", "barOpacity",
         "surfaceBlur", "popupMatchBarOpacity", "outlineStrength", "barShadow", "barShadowStrength", "barBorderVisible",
-        "barLineStrength", "baseTone", "matugenDepth"]
+        "barLineStrength", "baseTone", "matugenDepth", "neutralTint", "panelBackdrop"]
     // how the shell looks, never which edge it sits on, what it shows or how large its text is
     readonly property var keys: root._shapeKeys.concat(["neutralTheme", "neutralAccentAuto", "neutralAccent",
         "matugenAccentRole", "matugenAccentBalance", "barAccentPills", "underlineGlow", "underlineIdleGlow",
@@ -28,7 +28,9 @@ Singleton {
         { name: "Glass", note: "Rounded, see-through", values: { barWidth: 0.8, barGap: 8, barHeight: 32, barRadius: 16, barOpacity: 0.58,
             popupMatchBarOpacity: true, barShadow: true, barLineStrength: 1, baseTone: "graphite", matugenDepth: "none" } },
         { name: "Sharp", note: "Square corners", values: { barWidth: 0.72, barRadius: 0, barOpacity: 0.94, outlineStrength: 1.4,
-            barLineStrength: 2 } }
+            barLineStrength: 2 } },
+        { name: "Dotted", note: "Dots, tinted greys", values: { barOpacity: 1, outlineStrength: 1.2, baseTone: "charcoal", matugenDepth: "deep",
+            neutralTint: 2.2, panelBackdrop: "dots" } }
     ].map(look => {
         const values = {}
         for (const k of root._shapeKeys) values[k] = look.values[k] ?? ShellSettings.defaultOf(k)

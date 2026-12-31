@@ -225,6 +225,25 @@ CardColumns {
             }
         }
 
+        CollapsibleSection {
+            expanded: ShellSettings.neutralTheme && !Theme.accentColorless
+            SliderRow {
+                label: "Background tint"
+                description: "How much of the accent color the greys take on"
+                key: "neutralTint"
+                step: 0.25
+                displayValue: Math.round(ShellSettings.neutralTint * 100) + "%"
+            }
+        }
+        ChoiceChipRow {
+            label: "Background pattern"
+            description: "What lies behind the menu, Settings and every popup"
+            searchKey: "panelBackdrop"
+            model: [{ value: "glow", label: "Glow" }, { value: "dots", label: "Dots" }, { value: "grid", label: "Grid" }, { value: "plain", label: "Plain" }]
+            currentValue: ShellSettings.panelBackdrop
+            onChosen: value => ShellSettings.panelBackdrop = value
+        }
+
         ToggleRow {
             label: "Colored bar icons"
             key: "barAccentPills"

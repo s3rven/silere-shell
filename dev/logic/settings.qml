@@ -200,7 +200,8 @@ LogicProbe {
 
     // the neutral greys lean to the accent and keep their lightness, and a grey accent leaves them as they are
     function _checkLeaningGreys(): void {
-        const keys = ["reduceMotion", "neutralTheme", "neutralAccentAuto", "neutralAccent", "baseTone", "highContrast"]
+        const keys = ["reduceMotion", "neutralTheme", "neutralAccentAuto", "neutralAccent", "baseTone", "highContrast", "neutralTint",
+            "panelBackdrop"]
         const saved = keys.map(key => ShellSettings[key])
         ShellSettings.reduceMotion = true
         ShellSettings.highContrast = false
@@ -221,6 +222,29 @@ LogicProbe {
             ShellSettings.neutralAccent = "#c9c9c9"
             plain = plain && Qt.colorEqual(Theme.background, Theme.tones[tone].background)
         }
+        // the whole range of the tint, on the hue that shows it most
+        let off = ""
+        ShellSettings.neutralAccent = "#9aa7e8"
+        for (const tone of ["black", "charcoal", "graphite"]) {
+            ShellSettings.baseTone = tone
+            ShellSettings.neutralTint = 0
+            const before = [Theme.contrastRatio(Theme.text, Theme.background), Theme.contrastRatio(Theme.subtext, Theme.surface)]
+            if (Theme.lchOf(Theme.background).C > 1 || Theme.lchOf(Theme.surface).C > 1) off += " plain/" + tone
+            ShellSettings.neutralTint = 4
+            const after = [Theme.contrastRatio(Theme.text, Theme.background), Theme.contrastRatio(Theme.subtext, Theme.surface)]
+            if (after.some((ratio, i) => Math.abs(ratio - before[i]) > 0.06 * before[i])) off += " reads/" + tone + " " + before + " -> " + after
+            if (Theme.lchOf(Theme.surface).C < 6) off += " tint/" + tone
+        }
+        root._check(off === "", "the background tint runs from plain grey to a clear color, and text reads the same on both:" + off)
+        const patterns = ["glow", "dots", "grid", "plain"].map(kind => {
+            ShellSettings.panelBackdrop = kind
+            return Theme.panelPattern + (Theme.panelLight.a > 0 ? "+" : "")
+        })
+        ShellSettings.panelBackdrop = "dots"
+        ShellSettings.highContrast = true
+        root._check(patterns.join(" ") === "0+ 1+ 2+ 0" && Theme.panelPattern === 0,
+            "a panel has light, dots, a grid or nothing behind it, and nothing in high contrast: " + patterns.join(" "))
+        ShellSettings.highContrast = false
         root._check(worst === "" && plain, "the neutral greys lean to the accent's hue at their own lightness, and stay plain beside a grey one:" + worst)
         for (let i = keys.length - 1; i >= 0; i--) ShellSettings[keys[i]] = saved[i]
     }
@@ -1489,6 +1513,10 @@ LogicProbe {
         const migrationSince18 = SettingsMigrations.migrate({ wsShowAppIcons: true }, 4, ShellSettings._settingsVersion)
         root._check(migrationSince18.value.__version >= 5 && migrationSince18.value.wsShowAppIcons === true,
             "the schema upgrade preserves workspace settings")
+        const migrationSince115 = SettingsMigrations.migrate({ panelBackdrop: "dots", neutralTint: 2 }, 10, ShellSettings._settingsVersion)
+        root._check(migrationSince115.value.__version >= 11 && migrationSince115.value.panelBackdrop === "dots"
+                && migrationSince115.value.neutralTint === 2,
+            "the schema moved past 1.15's, so a rollback to 1.15 keeps the pattern and the tint")
         const migrationHeld = SettingsMigrations.migrate({ barHeight: 40 }, 1, 1)
         root._check(migrationHeld.applied.length === 0
                 && migrationHeld.version === 1

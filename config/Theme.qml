@@ -33,11 +33,11 @@ Singleton {
     // the darker, the less of it: near black a trace is already a colour
     function toneBase(tone: string): color {
         const base = (tones[tone] ?? tones.charcoal).background
-        return root._leaning(base, 0.45 * lchOf(base).L)
+        return root._leaning(base, 0.45 * lchOf(base).L * ShellSettings.neutralTint)
     }
     readonly property var _pal: {
         const tone = tones[ShellSettings.baseTone] ?? tones.charcoal
-        return { background: toneBase(ShellSettings.baseTone), surface: _leaning(tone.surface, 3), subtext: _leaning(tone.subtext, 5) }
+        return { background: toneBase(ShellSettings.baseTone), surface: _leaning(tone.surface, 3 * ShellSettings.neutralTint), subtext: _leaning(tone.subtext, 5 * Math.min(2, ShellSettings.neutralTint)) }
     }
 
     readonly property color _matuAccent: ShellSettings.matugenAccentRole === "secondary" ? MatugenTheme.success
@@ -295,7 +295,10 @@ Singleton {
     readonly property color recordShine: paletteLight ? background : text
     readonly property color recordArm: mix(background, text, paletteLight ? 0.45 : 0.52)
     // the light the bar throws on what opens beside it (PanelLight)
-    readonly property color panelLight: _hc ? "transparent" : withAlpha(accent, paletteLight ? 0.05 : 0.07)
+    readonly property color panelLight: _hc || ShellSettings.panelBackdrop === "plain" ? "transparent" : withAlpha(accent, paletteLight ? 0.05 : 0.07)
+    // the pattern over a panel, if one is chosen: 1 dots, 2 a grid
+    readonly property int panelPattern: _hc ? 0 : Math.max(0, ["dots", "grid"].indexOf(ShellSettings.panelBackdrop) + 1)
+    readonly property color panelPatternInk: withAlpha(mix(text, accent, 0.35), panelPattern === 1 ? 0.26 : 0.075)
     // the lightest glass layer, a control, over the backdrop furthest from the base: what text on glass has to survive
     function _controlOverBackdrop(base: color, ink: color, alpha: real, backdrop: color): color {
         return mix(mix(backdrop, base, alpha), ink,

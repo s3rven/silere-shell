@@ -29,6 +29,8 @@ Singleton {
     property bool   matugenAccentBalance: false
     property string matugenDepth:        "deeper"
     property string baseTone:            "black"
+    property real   neutralTint:         1.0
+    property string panelBackdrop:       "glow"
     property bool   networkTrafficStats: false
     property bool   networkSpeedInline:  false
     property bool   netVpnShowLink:      false
@@ -434,6 +436,8 @@ Singleton {
         { k: "matugenAccentBalance", t: "bool", sec: "theme", l: "Adjust accent brightness" },
         { k: "matugenDepth",        t: "enum", vals: ["none", "deep", "deeper"], sec: "theme", l: "Background" },
         { k: "baseTone",            t: "enum", vals: ["black", "charcoal", "graphite"], sec: "theme", l: "Background" },
+        { k: "neutralTint",         t: "real", min: 0, max: 4, sec: "theme", l: "Background tint" },
+        { k: "panelBackdrop",       t: "enum", vals: ["glow", "dots", "grid", "plain"], sec: "theme", l: "Background pattern" },
         { k: "networkTrafficStats", t: "bool", sec: "widgets", l: "Network speed" },
         { k: "networkSpeedInline",  t: "bool", sec: "widgets", l: "Always show speed" },
         { k: "netVpnShowLink",      t: "bool", sec: "widgets", l: "Connection beside VPN" },
@@ -854,7 +858,7 @@ Singleton {
         ],
         theme: [
             // the Base row edits baseTone under Neutral and matugenDepth under Wallpaper
-            { master: "neutralTheme", hides: ["neutralAccent", "neutralAccentAuto", "baseTone"] },
+            { master: "neutralTheme", hides: ["neutralAccent", "neutralAccentAuto", "baseTone", "neutralTint"] },
             { master: "neutralTheme", negate: true, hides: ["matugenDepth"] },
             // the wallpaper and auto accent share the palette's role and brightness choices
             { any: [{ master: "neutralTheme", negate: true }, { master: "neutralAccentAuto" }], hides: ["matugenAccentRole", "matugenAccentBalance"] },

@@ -16,6 +16,10 @@ settings file carries its own `__version` and migrates separately.
 - Settings › Overview lists the settings you changed beside their defaults, and puts single ones back.
 - Now Playing and Home play the cover as a record that turns with the music, with a needle that shows how far the track is.
   Settings › Media › Spinning record brings the plain cover back.
+- Settings › Theme has a Background pattern for the menu, Settings and every popup: Glow, Dots, Grid or Plain.
+- Settings › Theme has a Background tint that sets how much of the accent color the neutral greys take on, from none to four
+  times the usual.
+- Dotted, a look with dots and tinted greys.
 
 ### Changed
 
