@@ -14,12 +14,13 @@ Item {
     property Flickable scroller: null
     property var trayItems: SystemTray.items.values
 
-    // how to use the list stands above it, then its three zones, and Reset closes it once there is something to reset
-    readonly property int _topPad: Metrics.rowHeightFor(24)
+    // its three zones, and Reset closes it once there is something to reset. The page's own head already gives the first
+    // zone's name its air
+    readonly property int _topPad: -Metrics.rowHeightFor(24)
     readonly property int _footerGap: 4
     readonly property int _footerH: ShellSettings.barWidgetsModified ? Metrics.rowHeightFor(44) : 4
     // a page's group name, with the air one group has from the last
-    readonly property int _zoneHeaderH: Metrics.rowHeightFor(52)
+    readonly property int _zoneHeaderH: Metrics.rowHeightFor(64)
     // a widget's name and what it is for, at a Settings row's height
     readonly property int _rowH: Metrics.ampleRowH
     readonly property int _emptyH: Metrics.rowHeightFor(40)
@@ -463,17 +464,6 @@ Item {
         root._previewLayout = ({ left: [], center: [], right: [], loc: ({}) })
     }
 
-    ShellText {
-        x: Metrics.amplePad
-        width: parent.width - 2 * x
-        height: root._topPad
-        // pointer words: the grip's arrow keys are in its accessible description and the usage guide
-        text: "Drag a row to move it · click a row for its options"
-        elide: Text.ElideRight
-        color: Theme.menuTextDetail
-        font.pixelSize: Settings.fontAmpleDetail
-    }
-
     Repeater {
         model: 3
         delegate: Item {
@@ -513,7 +503,7 @@ Item {
                 anchors.right: parent.right
                 anchors.rightMargin: Metrics.amplePad
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: Metrics.snap4(8 * Metrics.typeGain)
+                anchors.verticalCenterOffset: Math.round(10 * Metrics.typeGain)
                 text: _zoneHeader.enabledCount + " on"
                 color: Theme.menuTextDetail
                 font.pixelSize: Settings.fontAmpleDetail

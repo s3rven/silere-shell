@@ -13,7 +13,7 @@ var tree = [
         { glyph: "󱔓", label: "Bar",       section: "surface",
           description: "Where the bar sits, its size, spacing and line" },
         { glyph: "󱍕", label: "Widgets", section: "widgets",
-          description: "What the bar shows, and in which order" },
+          description: "What the bar shows; drag rows to reorder, click one for options" },
         { glyph: "󱒆", label: "Workspaces", section: "workspaces",
           description: "How the bar shows your workspaces" },
         { glyph: "󰅐", label: "Clock",      section: "clock",

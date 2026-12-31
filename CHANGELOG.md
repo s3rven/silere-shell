@@ -26,6 +26,7 @@ settings file carries its own `__version` and migrates separately.
 - Release notes and package lists in Settings line up with the rows above them.
 - The Accent row names its color in full at large interface sizes.
 - Home's Night Light tile says Off when it is off, before the next sunrise or sunset.
+- Settings › Widgets says how to use its list in one line, not two, and spaces its groups as every other page does.
 
 ## Releases
 
