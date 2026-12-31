@@ -1497,6 +1497,15 @@ Item {
         const above = middle.y - (top.y + top.height), below = bottom.y - (middle.y + middle.height)
         root._check(Math.abs(above - below) <= 1, "Center in the free space leaves the same room over and under the middle zone")
         ShellSettings.barCenterInGap = gapWas
+        const cardsWas = ShellSettings.notifPosition, screenW = root.targetScreen.width
+        const off = [["left", "top-left"], ["right", "top-right"]].map(([edge, place]) => {
+            ShellSettings.barPosition = edge
+            ShellSettings.notifPosition = place
+            const cards = notificationPopups.inputRect
+            return (edge === "left" ? cards.x : screenW - cards.x - cards.width) - Metrics.snap4Up(calendar.popupCard._edgeY)
+        })
+        root._check(off[0] === 0 && off[1] === 0, "notifications stand as far from a side bar as its popups do: " + off)
+        ShellSettings.notifPosition = cardsWas
         sideBar.destroy()
         ShellSettings.barPosition = positionWas
     }
