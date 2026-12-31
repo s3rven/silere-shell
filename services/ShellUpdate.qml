@@ -10,6 +10,8 @@ Singleton {
     readonly property bool armed: true
 
     readonly property int maxCommitDetail: 80
+    // 1.11.0 had 246; scripts/update.sh keeps as many
+    readonly property int maxReleaseNotes: 500
     readonly property int maxCommitSubjectChars: 512
     readonly property int maxPendingCount: 100000
     readonly property int maxStatusTextChars: 512
@@ -423,7 +425,7 @@ Singleton {
     // "Category<tab>text" lines, as the updater caches them, to the rows the notes fold lists
     function noteRows(lines): var {
         const out = []
-        for (let i = 0; i < lines.length && out.length < 80; i++) {
+        for (let i = 0; i < lines.length && out.length < root.maxReleaseNotes; i++) {
             const at = lines[i].indexOf("\t")
             if (at <= 0) continue
             const category = SafeText.boundedText(lines[i].slice(0, at), 16)
@@ -441,7 +443,7 @@ Singleton {
         const out = []
         let category = "", text = ""
         const emit = () => {
-            if (category.length > 0 && text.length > 0 && out.length < 80)
+            if (category.length > 0 && text.length > 0 && out.length < root.maxReleaseNotes)
                 out.push(category + "\t" + text.replace(/\s+/g, " ").trim())
             text = ""
         }

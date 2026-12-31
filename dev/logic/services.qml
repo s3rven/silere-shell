@@ -4248,6 +4248,9 @@ LogicProbe {
         ShellUpdate._parseReleaseNotes("target v1.2.3\nForged\tUnknown category")
         root._check(ShellUpdate.releaseNotes.length === 0,
             "shell update rejects unknown release-note categories")
+        const wordy = "# Silere Shell 1.2.3\n\n## Fixed\n\n" + "- One more\n".repeat(250)
+        root._check(ShellUpdate.noteRows(ShellUpdate.releaseNoteLines(wordy)).length === 250,
+            "a long release lists every one of its notes")
         const installedNotes = ShellUpdate.noteRows(ShellUpdate.releaseNoteLines("# Silere Shell 1.2.3\n\n**Upgrading:** none.\n\n"
             + "## Added\n\n- A **new** row in\n  Settings, wrapped\n- Second `item`\n### Bar\n- Under a subsection\n"
             + "## Upgrading\n- Not a note\n## Fixed\n\n- A [bug](https://example.invalid) fixed\n\n[Compare](https://example.invalid)\n"))

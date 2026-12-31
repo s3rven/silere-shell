@@ -521,7 +521,7 @@ _release_note_rows() {
             return s
         }
         function emit() {
-            if (category != "" && text != "" && count < 80) {
+            if (category != "" && text != "" && count < 500) {
                 gsub(/[\t\r\n]+/, " ", text)
                 print category "\t" trim(text)
                 count++
