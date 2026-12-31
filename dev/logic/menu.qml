@@ -841,6 +841,19 @@ LogicProbe {
         head.skyDetail = "Partly cloudy"
         const words = root._findTrayNode(head, item => item.text === head.dateText).parent
         const sky = root._findTrayNode(head, item => item.text === "12°").parent
+        const calendarWas = CalendarState.open
+        CalendarState.open = false
+        // inside the window, which is narrower than the page
+        head.width = 440
+        host.input.wait(30)
+        host.input.mouseClick(sky)
+        const asleep = CalendarState.open
+        head.live = true
+        host.input.mouseClick(sky)
+        root._check(!asleep && CalendarState.open, "a click on the weather in Home's head opens the calendar, which has the forecast")
+        head.live = false
+        CalendarState.open = calendarWas
+        head.width = 692
         let clear = sky.visible && words.mapToItem(head, words.width, 0).x < sky.x
         head.width = 240
         clear = clear && !sky.visible && words.mapToItem(head, words.width, 0).x <= head.width

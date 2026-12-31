@@ -104,6 +104,9 @@ Item {
     }
     Column {
         id: _sky
+        HoverHandler { id: _skyHover; enabled: _day._on; cursorShape: Qt.PointingHandCursor }
+        // the calendar has the rest of the forecast
+        TapHandler { enabled: _day._on; onTapped: _day._open() }
         // the day is the head's subject: a sky with no room beside it gives way
         visible: root.skyText.length > 0 && _words.x + _whole.advanceWidth + 16 + width <= root.width
         anchors.right: parent.right
@@ -114,7 +117,7 @@ Item {
             text: root.skyText
             // the glyph is a private-use character, which a screen reader reads as noise
             Accessible.name: root._weather ? "Weather " + Weather.temperature + Weather.unit + ", " + Weather.condition : ""
-            color: Theme.withAlpha(Theme.text, 0.92)
+            color: _skyHover.hovered ? Theme.text : Theme.withAlpha(Theme.text, 0.92)
             font.pixelSize: Settings.fontSize + 3
             font.weight: Font.DemiBold
         }
