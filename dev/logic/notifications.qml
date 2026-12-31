@@ -1146,10 +1146,13 @@ LogicProbe {
             "history text drops a bidi override a sender embedded")
         root._check(Notifications.plainText("<b<i>kept</i>", 64) === "<bkept",
             "a stray tag opening keeps the text after it instead of swallowing up to the next tag's end")
-        const hostileStarted = Date.now()
-        Notifications.plainText("<b".repeat(16384), 16384)
-        const hostileMs = Date.now() - hostileStarted
-        // about 1 ms when linear; the quadratic pattern took 385 ms here
+        let hostileMs = Infinity
+        for (let i = 0; i < 3; i++) {
+            const started = Date.now()
+            Notifications.plainText("<b".repeat(16384), 16384)
+            hostileMs = Math.min(hostileMs, Date.now() - started)
+        }
+        // about 1 ms when linear; the quadratic pattern took 385 ms here. The best of three: one pause of a busy machine is not it
         root._check(hostileMs < 100, "a body of unclosed tags is cleaned in linear time (" + hostileMs + " ms)")
         const bracketsStarted = Date.now()
         Notifications.plainText("[".repeat(32768), 16384)
