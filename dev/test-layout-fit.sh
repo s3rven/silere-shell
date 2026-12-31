@@ -82,13 +82,19 @@ status=0
 # largest scale is where a row first runs out of room. The two share nothing but the
 # read-only tree, so they measure at once rather than one after the other.
 scales=(1.0 1.15 1.25 1.5)
+schema="$(sed -n 's/^[[:space:]]*"settingsSchema"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' release.json)"
+open_folds='"neutralAccentAuto": true, "barShadow": true, "barFloating": true, "underlineGlow": true, "dndSchedule": true,
+    "osdTempWarn": true, "clockShowDate": true, "weatherEnabled": true, "lockProvider": "custom", "mediaProgress": true,
+    "updatesWidget": true, "networkTrafficStats": true'
 for scale in "${scales[@]}"; do
     conf="$scratch/$scale"
     runtime="$conf/runtime"
     mkdir -p "$conf/silere-shell" "$conf/cache" "$conf/state" "$runtime"
     chmod 0700 "$runtime"
     # fit is a property of the layout at rest; an intro reveal clipped mid-run is not a truncation
-    printf '{ "__version": 1, "uiScale": %s, "reduceMotion": true }\n' "$scale" > "$conf/silere-shell/settings.json"
+    # with every fold open that a switch or a choice opens
+    printf '{ "__version": %s, "uiScale": %s, "reduceMotion": true, %s }\n' "$schema" "$scale" "$open_folds" \
+        > "$conf/silere-shell/settings.json"
 
     # Capture to a regular file, not command substitution. A component may launch
     # a detached helper which inherits stdout; that helper can keep a capture pipe

@@ -29,10 +29,11 @@ Item {
 
     signal picked(int index)
 
+    readonly property int _readoutMax: Math.round(100 * Metrics.typeGain)
     readonly property real _inlineNeededW: root._pad
         + (root.glyph.length > 0 ? 28 : 0)
         + Math.max(Math.ceil(_label.implicitWidth), root._described ? Math.min(200, Math.ceil(_desc.implicitWidth)) : 0)
-        + 8 + Math.min(100, Math.ceil(_readout.implicitWidth))
+        + 8 + Math.min(root._readoutMax, Math.ceil(_readout.implicitWidth))
         + 10 + _sr.implicitWidth + root._padRight
     readonly property bool _stacked: root.width > 0
         && root._inlineNeededW > root.width
@@ -97,7 +98,7 @@ Item {
         anchors.right: root._stacked ? parent.right : _sr.left
         anchors.rightMargin: root._stacked ? root._padRight : 10
         anchors.verticalCenter: !root._stacked ? _sr.verticalCenter : _glyph.verticalCenter
-        width: Math.min(100, implicitWidth)
+        width: Math.min(root._readoutMax, implicitWidth)
         horizontalAlignment: Text.AlignRight
         text:           root._shownName
         elide:          Text.ElideRight
