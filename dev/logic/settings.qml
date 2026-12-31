@@ -837,8 +837,8 @@ LogicProbe {
             root._check(deviceRows.some(row => row.id === "audio") && deviceRows.some(row => row.id === "microphone"),
                 "diagnostics describes output and microphone readiness without requiring real audio devices")
             const btRow = deviceRows.find(row => row.id === "bluetooth")
-            root._check(!btRow || (btRow.action === "interface") === (Bluetooth.adapterCount > 1),
-                "the Bluetooth check links to Interface only when there is a controller to choose there")
+            root._check(!btRow || (btRow.action === "devices") === (Bluetooth.adapterCount > 1),
+                "the Bluetooth check links to Devices only when there is a controller to choose there")
             const writeErrorsWas = [Brightness.lastError, DisplayBrightness._writeError, KeyboardBrightness._writeError]
             Brightness.lastError = "Could not set brightness"
             DisplayBrightness._writeError = "Display brightness could not be changed."
