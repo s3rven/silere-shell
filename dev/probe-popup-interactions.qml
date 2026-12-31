@@ -1485,6 +1485,11 @@ Item {
         zones.parent.height = 640
         root._check(middle.y === (zones.height - middle.height) / 2,
             "a side bar with room centers its middle zone on the screen")
+        const gapWas = ShellSettings.barCenterInGap
+        ShellSettings.barCenterInGap = true
+        const above = middle.y - (top.y + top.height), below = bottom.y - (middle.y + middle.height)
+        root._check(Math.abs(above - below) <= 1, "Center in the free space leaves the same room over and under the middle zone")
+        ShellSettings.barCenterInGap = gapWas
         sideBar.destroy()
         ShellSettings.barPosition = positionWas
     }

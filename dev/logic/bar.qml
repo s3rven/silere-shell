@@ -1282,7 +1282,12 @@ LogicProbe {
             const row = (page, key) => root._findTrayNode(page, item => item.key === key)
             const unavailable = item => item && item.blocked
                 && item.dependsNote === "Only on a top or bottom bar"
-            root._check(unavailable(centre) && unavailable(row(spacing, "barAutoCompact"))
+            const osdOnly = !centre.available
+            ShellSettings.showWindowTitle = true
+            root._check(osdOnly && centre.available && centre.enabled,
+                "on a side bar Center in the free space waits for a middle widget, not for an OSD that never shows there")
+            ShellSettings.showWindowTitle = false
+            root._check(unavailable(row(spacing, "barAutoCompact"))
                     && row(spacing, "dotStyle").enabled && row(spacing, "barSeparatorMode").enabled
                     && unavailable(row(osd, "osdBarIntegrated")) && row(osd, "osdMatchBar").enabled
                     && row(osd, "osdMatchBar").visible && ShellSettings.osdBarIntegrated,

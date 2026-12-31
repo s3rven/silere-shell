@@ -209,8 +209,10 @@ PanelWindow {
             SideZone {
                 id: _middle
                 width: parent.width
-                y: Metrics.centeredSpanStart(parent.height / 2, height,
-                    _top.y + _top.height + _zones.pad, _end.y - _zones.pad)
+                readonly property real _freeStart: _top.y + _top.height + _zones.pad
+                readonly property real _freeEnd: _end.y - _zones.pad
+                y: Metrics.centeredSpanStart(ShellSettings.barCenterInGap ? (_freeStart + _freeEnd) / 2 : parent.height / 2,
+                    height, _freeStart, _freeEnd)
                 orderKeys: ShellSettings.barWidgetOrderCenterKeys
                 widgetComponents: bar._widgetComponents
                 barActive: bar._active
