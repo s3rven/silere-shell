@@ -109,7 +109,9 @@ Scope {
     property int _still: 0
     // the same card, window and words for three looks in a row
     function _isSettled(): bool {
-        if (!root.card || !root.owner.open || !root.card.fullyShown || root.owner.cardWindow.width < 8 || root.card.surface.height < 1) return false
+        if (!root.card || !root.owner.open || !root.card.fullyShown || root.owner.cardWindow.width < 8) return false
+        // a card's height moves with drawn frames; with motion off, as where places are looked at, it only waits for its page
+        if (root.part === "places" && root.card.surface.height < 1) return false
         const words = root._words(root.card.contentItem, { list: [], loading: false })
         const seen = root._text(root._box(root.card.surface)) + " " + root.owner.cardWindow.width + " " + words.list.length
         root._still = seen === root._seen && !words.loading ? root._still + 1 : 0
