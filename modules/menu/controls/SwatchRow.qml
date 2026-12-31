@@ -24,9 +24,10 @@ Item {
 
     implicitHeight: Metrics.rowHeightFor(32)
     // the options that begin a group stand apart from the one before; one with a `mark` has that glyph in front
+    readonly property int _markW: 10 + Math.round(14 * Metrics.typeGain)
     // what the row may take: the dots close up a little before they would run out of it
     property real room: Infinity
-    readonly property real _between: root.options.reduce((sum, o, i) => sum + (o.group === true && i > 0 ? 14 : 0) + (o.mark ? 24 : 0), 0)
+    readonly property real _between: root.options.reduce((sum, o, i) => sum + (o.group === true && i > 0 ? 14 : 0) + (o.mark ? root._markW : 0), 0)
     readonly property int _pitch: Math.max(29, Math.min(34,
         Math.floor((root.room - root.edgePadding * 2 - 28 - root._between) / Math.max(1, root.options.length - 1))))
     readonly property var _offsets: {
@@ -34,7 +35,7 @@ Item {
         let x = 0
         for (let i = 0; i < root.options.length; i++) {
             if (root.options[i].group === true && i > 0) x += 14
-            if (root.options[i].mark) x += 24
+            if (root.options[i].mark) x += root._markW
             out.push(x)
             x += root._pitch
         }
@@ -80,7 +81,7 @@ Item {
                 }
 
                 ShellText {
-                    x: -26
+                    x: -root._markW - 2
                     height: parent.height
                     verticalAlignment: Text.AlignVCenter
                     visible: text.length > 0
