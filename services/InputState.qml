@@ -8,6 +8,10 @@ import "../config"
 Singleton {
     id: root
 
+    // the letter or digit typed, or "" for a shortcut and any other key
+    function typed(event): string {
+        return !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) && /^[a-z0-9]$/i.test(event.text) ? event.text : ""
+    }
     // the next row whose label starts with a letter typed on a list, around the end; the same letter again goes on. null
     // for a shortcut, for anything but one letter, and for a letter no row has
     function rowForLetter(rows, event): var {

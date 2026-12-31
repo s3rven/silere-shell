@@ -117,6 +117,7 @@ other keybind can run `silere menu`.
 | Right, Left on a list at the side | Right moves from the menu's rail, or from Settings' page list, into the page. In notification history it goes to the app list first, and Left from there returns to the rail |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next or previous menu page |
 | Ctrl+F | Search notification history or Settings |
+| Letters on Home or Now Playing | Search for what they name: a list, an action or a setting. In notification history they search there |
 | Escape, or the mouse back button | Step back out of a picker or search, then close |
 | Delete | Dismiss the focused notification |
 | Letters in an open choice list, Quick actions or the power list | Jump to a matching row; repeat the letter to cycle |
@@ -319,7 +320,8 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 | Overview | Updates, diagnostics and recovery |
 
 Start typing, press Ctrl+F, or click the search field above the page list. It finds a setting by its name, an everyday word
-(`zoom`, `night light`) or its config key (`notifHistoryDays`), and copes with common typos. Every match is listed with
+(`zoom`, `night light`) or its config key (`notifHistoryDays`), and copes with common typos. Typing on Home searches here too,
+with what you can do first: `wifi` leads to the networks, `shutdown` to the power list, `missed` to notification history. Every match is listed with
 the page it is on and what it is set to; Enter opens the top one and puts the keyboard on it.
 
 ### Looks

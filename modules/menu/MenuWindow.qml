@@ -277,6 +277,14 @@ FittedPopupWindow {
         Keys.onPressed: (event) => {
             if (panel.powerOpen) rail.powerLetter(event)
             if (event.accepted) return
+            // a letter nothing else took looks for what it names: in History there, elsewhere in Settings' search
+            const typed = panel.powerOpen ? "" : InputState.typed(event)
+            if (typed.length > 0) {
+                event.accepted = true
+                if (MenuState.recentActive) recentLoader.item?.typeAhead(typed)
+                else MenuState.typeToSearch(typed)
+                return
+            }
             if (panel.Window.activeFocusItem !== panel) {
                 panel.stepFocus(event)
                 return

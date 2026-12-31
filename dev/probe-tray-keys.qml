@@ -393,6 +393,43 @@ ShellRoot {
         MenuState.close()
         root.wait(300)
 
+        // letters typed on Home look for what they name in Settings' search, the ones before its window is up too, and
+        // a result that is one of Home's lists leads back to it. In History they search there
+        MenuState.selectTab(MenuState.homeTab)
+        MenuState.toggleAt(100, root.screen0, null)
+        for (let i = 0; i < 60 && menu.popupCard.Window.activeFocusItem !== menu.popupCard; i++) root.wait(50)
+        const homeKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', menu.popupCard)
+        homeKeys.keyClick(Qt.Key_W)
+        homeKeys.keyClick(Qt.Key_I)
+        const field = () => settings.popupCard?.Window.activeFocusItem ?? null
+        for (let i = 0; i < 80 && !(field()?.text === "wi" && MenuState.settingsSearching); i++) root.wait(50)
+        const early = String(field()?.text) + (MenuState.settingsSearching ? "" : ", no results")
+        const fieldKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', settings.popupCard)
+        for (const k of [Qt.Key_F, Qt.Key_I]) fieldKeys.keyClick(k)
+        root.wait(100)
+        const query = MenuState.settingsQuery
+        fieldKeys.keyClick(Qt.Key_Return)
+        root.wait(300)
+        root.check(early === "wi" && query === "wifi" && MenuState.homeActive,
+            "letters typed on Home reach the search, and Enter on Wi-Fi networks leads back to Home (" + [early, query, MenuState.activeTab].join(" > ") + ")")
+        // one letter and no other after it to bring it along
+        homeKeys.keyClick(Qt.Key_W)
+        for (let i = 0; i < 40 && !(field()?.text === "w" && MenuState.settingsSearching); i++) root.wait(50)
+        root.check(field()?.text === "w" && MenuState.settingsSearching, "a single letter typed on Home reaches the search (" + field()?.text + ")")
+        Notifications._prependHistory({ id: 931, appName: "Mail", summary: "Rent", time: Date.now() })
+        MenuState.showTab(MenuState.recentTab)
+        root.wait(900)
+        menu.popupCard.forceActiveFocus()
+        const pageKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', menu.popupCard)
+        pageKeys.keyClick(Qt.Key_R)
+        root.wait(80)
+        const inHistory = menu.popupCard.Window.activeFocusItem
+        root.check(MenuState.recentActive && inHistory?.Accessible.name === "Search notifications" && inHistory.text === "r",
+            "a letter typed in History searches there (" + inHistory?.text + ")")
+        Notifications.clearHistory()
+        MenuState.close()
+        root.wait(300)
+
         // a letter goes to the next row that starts with it, around the end, and never sets one off
         const typed = (card, letters) => {
             const sender = Qt.createQmlObject('import QtTest; TestCase { when: false }', card)

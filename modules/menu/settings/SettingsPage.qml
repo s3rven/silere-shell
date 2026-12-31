@@ -77,10 +77,6 @@ PageShell {
         return _search.dismissInline()
     }
 
-    function typeAhead(text: string): void {
-        if (!_search.expanded) _search.typeAhead(text)
-    }
-
     SettingsSearch {
         id: _search
         readonly property bool pinnedToViewport: true

@@ -71,9 +71,14 @@ FittedPopupWindow {
 
         function _focusOnOpen(): void {
             if (!MenuState.settingsActive) return
+            // opened by typing on Home, the field takes them: it could not while the window was still closed
+            if (MenuState.settingsSearching) {
+                MenuState.settingsFieldRequested(MenuState.settingsQuery)
+                return
+            }
             // a keybind starts the keys on the open page's name; a pointer open parks them on the card, and the
             // first arrow moves them there
-            if (MenuState.keyboardEntry) {
+            if (MenuState.keyboardEntry && MenuState.settingsTyped.length === 0) {
                 nav.focusCurrentSection()
                 return
             }
@@ -112,10 +117,10 @@ FittedPopupWindow {
 
         Keys.onPressed: (event) => {
             // a letter nothing else took starts a search: a field and an open dropdown's list keep theirs
-            if (/^[a-z0-9]$/i.test(event.text)
-                    && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            const typed = InputState.typed(event)
+            if (typed.length > 0) {
                 event.accepted = true
-                pageLoader.item?.typeAhead(event.text)
+                MenuState.typeToSearch(typed)
                 return
             }
             if (card.Window.activeFocusItem !== card) {

@@ -15,7 +15,7 @@ Column {
     readonly property bool searching: root.expanded && root.query.trim().length > 0
     readonly property bool _canSearch: root.shown && root.enabled && root.visible
     // every setting that matches, each page's best first and its others under it, and what is not a setting but is
-    // looked for here. That one leads only when it is asked for by name and no setting is
+    // looked for here. That one leads when the search began in the menu, or when it is asked for by name and no setting is
     readonly property var results: {
         const rows = []
         if (!root.searching || !root._canSearch) return rows
@@ -24,7 +24,7 @@ Column {
                 rows.push({ section: page.section, glyph: page.glyph, label: page.label, description: page.description,
                     key: hit.key, keyLabel: hit.keyLabel, place: hit.place ?? "", go: "" })
         const places = MenuState.searchPlaces(root.query)
-        const lead = places.some(place => place.named) && !(rows.length > 0 && MenuState.searchNames(rows[0], root.query))
+        const lead = MenuState.searchFromMenu || places.some(place => place.named) && !(rows.length > 0 && MenuState.searchNames(rows[0], root.query))
         const elsewhere = places.map(place => ({ section: "", glyph: place.glyph, label: place.label,
             description: place.where, key: "", keyLabel: "", place: "", go: place.go }))
         return lead ? elsewhere.concat(rows) : rows.concat(elsewhere)
@@ -48,10 +48,15 @@ Column {
     function focusSearch(): void {
         if (root._canSearch) MenuState.settingsFieldRequested("")
     }
-    // a letter typed with no field focused starts the query
-    function typeAhead(text: string): void {
-        if (root._canSearch) MenuState.settingsFieldRequested(text)
+    // letters typed with no field focused start a query, or go on with the one whose results are up
+    function _takeTyped(): void {
+        const typed = MenuState.settingsTyped
+        if (!root._canSearch || typed.length === 0) return
+        MenuState.settingsTyped = ""
+        MenuState.settingsFieldRequested(root.expanded ? root.query + typed : typed)
     }
+    on_CanSearchChanged: root._takeTyped()
+    Component.onCompleted: root._takeTyped()
     function _expand(): void {
         if (root.expanded) return
         root.expanding()
@@ -115,6 +120,7 @@ Column {
     Connections {
         target: MenuState
         function onSettingsSectionRequested() { root._leaveResults() }
+        function onSettingsTypedChanged() { root._takeTyped() }
         function onSettingsQueryChanged() {
             if (root.query === MenuState.settingsQuery) return
             root.query = MenuState.settingsQuery

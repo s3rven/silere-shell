@@ -70,6 +70,13 @@ PageShell {
         else if (_searchBox.visible && _searchBox.enabled) _searchInput.forceActiveFocus(Qt.TabFocusReason)
     }
 
+    // letters typed on the page go on with what is searched for
+    function typeAhead(text: string): void {
+        if (!_searchBox.visible || !_searchBox.enabled) return
+        _searchInput.forceActiveFocus(Qt.TabFocusReason)
+        _searchInput.insert(_searchInput.length, text)
+    }
+
     onHasHistoryChanged: if (!hasHistory) root.searchText = ""
 
     Shortcut {

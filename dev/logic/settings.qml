@@ -2346,6 +2346,15 @@ LogicProbe {
                 && MenuState.searchPlaces("vpn").some(place => place.go === "home:vpn") === Network.hasVpn
                 && MenuState.searchPlaces("notification sound").length === 0 && MenuState.searchPlaces("").length === 0,
             "what is not a setting but is looked for in Settings names the place it is in")
+        const menuWas = { open: MenuState.open, tab: MenuState.activeTab, calendar: CalendarState.open }
+        CalendarState.open = false
+        MenuState.openPlace(MenuState.searchPlaces("missed notifications")[0]?.go ?? "")
+        const toHistory = MenuState.recentActive
+        MenuState.openPlace(MenuState.searchPlaces("forecast")[0]?.go ?? "")
+        root._check(toHistory && CalendarState.open, "a search for missed notifications leads to their history, one for the forecast to the calendar")
+        CalendarState.open = menuWas.calendar
+        MenuState.selectTab(menuWas.tab)
+        MenuState.open = menuWas.open
         root._check(landsOn("wave", "mediaVisualizerStyle") && landsOn("balanced", "mediaVisualizerPreset")
                 && landsOn("tall", "barHeight") && landsOn("wide", "barSpacing") && landsOn("warm", "nightLightProvider")
                 && landsOn("battery percentage", "valuesOnHover") && landsOn("charging", "batteryAutoHide")
@@ -3436,7 +3445,7 @@ LogicProbe {
                 root._check(clear && !search.expanded && search.query.length === 0
                         && input.activeFocus && search.results.length === 0,
                     "clearing the query leaves the field ready for another query")
-                search.typeAhead("z")
+                MenuState.settingsTyped = "z"
                 root._check(search.expanded && search.query === "z" && input.activeFocus && input.cursorPosition === 1,
                     "a letter typed with no field focused opens settings search with that letter in it")
                 f.input.keyClick(Qt.Key_Escape)
@@ -3525,13 +3534,19 @@ LogicProbe {
                 const listen = typed => asked.push(typed)
                 MenuState.settingsFieldRequested.connect(listen)
                 const found = search.searching && search.results.length > 0 && input.visible
-                search.typeAhead("b")
+                MenuState.settingsTyped = "b"
                 search.focusSearch()
                 MenuState.settingsResultsRequested(false)
                 f.input.wait(30)
                 const onResult = root._findTrayNode(search, item => item.activeFocus && item.title !== undefined)
+                MenuState.settingsQuery = "wifi"
+                const inSettings = search.results[0]?.go
+                MenuState.searchFromMenu = true
+                root._check(inSettings === "" && search.results[0]?.go === "home:wifi",
+                    "wifi finds the bar's widget first in Settings, and the networks first when the search began in the menu")
+                MenuState.searchFromMenu = false
                 MenuState.settingsQuery = ""
-                root._check(found && asked.join() === "b," && onResult && !search.searching && !search.expanded,
+                root._check(found && asked.join() === "fontb," && onResult && !search.searching && !search.expanded,
                     "with its field above the page list, search lists the matches for it, hands typing back and takes Down")
                 MenuState.settingsQuery = "font"
                 MenuState.settingsResultsRequested(true)

@@ -246,6 +246,8 @@ AnchoredPopupState {
         { go: "home:bt", glyph: "󰂯", label: "Bluetooth devices", where: "Home, under Bluetooth", words: "pair connect headphones headset controller adapter" },
         { go: "home:vpn", glyph: "󰖂", label: "VPN connections", where: "Home, under VPN", words: "wireguard openvpn tunnel" },
         { go: "home", glyph: "󰃟", label: "Screen and keyboard brightness", where: "Home, beside the volume", words: "backlight dim" },
+        { go: "history", glyph: "󰋚", label: "Notification history", where: "The menu, under Notifications", words: "notifications recent missed messages" },
+        { go: "calendar", glyph: "󰃭", label: "Calendar and weather", where: "The calendar", words: "date month week day events agenda forecast rain temperature" },
         { go: "quick", glyph: "󰒓", label: "Do Not Disturb, Keep Awake, Night Light and power mode", where: "Quick actions",
           words: "dnd airplane warm blue caffeine idle inhibitor inhibit flight profile saver performance quick settings action control center centre" },
         { go: "quick", glyph: "󰹑", label: "Screenshot, screen recording, color picker and copy text", where: "Quick actions",
@@ -271,6 +273,8 @@ AnchoredPopupState {
     function openPlace(go: string): void {
         if (go === "quick") QuickActionsState.openUnanchored()
         else if (go === "power") root.showPower()
+        else if (go === "history") root.showTab(root.recentTab)
+        else if (go === "calendar") CalendarState.openUnanchored()
         else {
             root.homeList = go.split(":")[1] ?? ""
             root.showTab(root.homeTab)
@@ -474,6 +478,18 @@ AnchoredPopupState {
     property string settingsQuery: ""
     // the results are up, in place of a page
     property bool settingsSearching: false
+    // letters typed where no field has the keys, on Home as in Settings: the search finds what they name. They wait here
+    // until it is there to take them, since the first ones come before its window does
+    property string settingsTyped: ""
+    function typeToSearch(text: string): void {
+        root.settingsTyped += text
+        if (root.settingsActive) return
+        root.searchFromMenu = true
+        root.showTab(root.settingsTab)
+    }
+    // begun on Home, a search is after something to do: networks before the bar's network widget
+    property bool searchFromMenu: false
+    onSettingsActiveChanged: if (!root.settingsActive) { root.settingsTyped = ""; root.searchFromMenu = false }
     signal settingsFieldRequested(string typed)
     signal settingsResultsRequested(bool open)
     signal settingsResultsReturned()

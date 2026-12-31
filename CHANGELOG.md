@@ -15,7 +15,10 @@ settings file carries its own `__version` and migrates separately.
 
 - Settings › Overview lists the settings you changed beside their defaults, and puts single ones back.
 - Settings search leads to what Settings does not hold: screenshots and recording, Do Not Disturb, Wi-Fi networks, Bluetooth
-  devices and VPN, and the screen's brightness. A result that is one of Home's lists opens that list.
+  devices and VPN, notification history, the calendar and the screen's brightness. A result that is one of Home's lists
+  opens that list.
+- Type on Home to search: `wifi` leads to the networks, `shutdown` to the power list, `font` to the setting. In notification
+  history the letters search there.
 - Now Playing and Home show the cover as a sleeve with its record beside it. The record turns while music plays, slides back
   on a pause, and changes with the track. Settings › Media › Spinning record brings the plain cover back.
 - A track without a cover gets one made from the player's icon, in the icon's own color.
