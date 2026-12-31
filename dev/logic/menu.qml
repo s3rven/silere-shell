@@ -3578,6 +3578,11 @@ LogicProbe {
                 if (root._motionNotYet(revealed)) break
                 root._check(revealed && settings._shownSection === "devices", "a page that is built after its turn came is still revealed")
                 settings._show("workspaces")
+                const leaving = settings._body
+                settings.active = false
+                const kept = !leaving.enabled && leaving.opacity === 1
+                settings.active = true
+                root._check(kept, "a page on its way out keeps its rows until it has faded")
                 const spare = settings._spare
                 const was = spare.section
                 settings._prepare("media")

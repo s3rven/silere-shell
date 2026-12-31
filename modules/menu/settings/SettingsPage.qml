@@ -544,9 +544,11 @@ PageShell {
                 onStatusChanged: if (body.section !== body.wanted) _afterBuild.restart()
                 // not from the loader's own signal, which it is still in the middle of
                 Timer { id: _afterBuild; interval: 0; onTriggered: body._turnOver() }
-                // unseen but laid out, so it has its height when its turn comes
-                enabled: root._body === body
-                opacity: body.enabled && body.section === body.wanted ? 1 : 0
+                // unseen but laid out, so it has its height when its turn comes. Not read off enabled, which a page on its way
+                // out loses with everything above it: its rows went before it had faded
+                readonly property bool _shown: root._body === body
+                enabled: body._shown
+                opacity: body._shown && body.section === body.wanted ? 1 : 0
                 x:      _bodyClip._bleed
                 y:      _detailHeader.height + _detail._bodyGap - _bodyClip.y
                 width:  _detail.width
