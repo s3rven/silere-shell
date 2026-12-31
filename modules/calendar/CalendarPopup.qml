@@ -240,11 +240,10 @@ FittedPopupWindow {
         }
         function _goToday(): void {
             card._pickedDay = 0
-            const t = new Date()
             const cur = dispYear * 12 + dispMonth
-            const tgt = t.getFullYear() * 12 + t.getMonth()
+            const tgt = card._todayY * 12 + card._todayM
             if (tgt === cur) return
-            _go(t.getFullYear(), t.getMonth(), tgt > cur ? 1 : -1)
+            _go(card._todayY, card._todayM, tgt > cur ? 1 : -1)
         }
         function _syncToday(t: date): void {
             const following = card.onTodayMonth
