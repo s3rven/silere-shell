@@ -67,16 +67,17 @@ Singleton {
     }
 
     // an app this shell starts itself leaves behind the flag that makes a qs claim silere:menu and silere:tray:
-    // Hyprland crashes the second claimant, so a qs run from that app's terminal would die at start
+    // Hyprland crashes the second claimant, so a qs run from that app's terminal would die at start. The config path
+    // silere run sets would likewise make that qs refuse a config of its own
     function bare(argv): var {
-        return ["env", "-u", "SILERE_GLOBAL_SHORTCUTS"].concat(argv)
+        return ["env", "-u", "SILERE_GLOBAL_SHORTCUTS", "-u", "QS_CONFIG_PATH"].concat(argv)
     }
 
     // hyprland runs exec through sh -c, so every word is quoted for that shell; a refused dispatch starts it here instead
     function launchCommand(argv): var {
         if (!SystemTools.ready || !SystemTools.hasHyprctl) return root.bare(argv)
         const words = argv.map(w => "'" + String(w).replace(/'/g, "'\\''") + "'")
-        return ["sh", "-c", "hyprctl dispatch \"$1\" >/dev/null 2>&1 || { shift; exec env -u SILERE_GLOBAL_SHORTCUTS \"$@\"; }",
+        return ["sh", "-c", "hyprctl dispatch \"$1\" >/dev/null 2>&1 || { shift; exec env -u SILERE_GLOBAL_SHORTCUTS -u QS_CONFIG_PATH \"$@\"; }",
             "sh", root._text("exec", words.join(" "))].concat(argv)
     }
 

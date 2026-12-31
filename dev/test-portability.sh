@@ -1374,7 +1374,7 @@ test_shared_launcher() (
         'for arg do [ "$arg" = "${SILERE_STUB_REJECT-}" ] && exit 109; done' \
         'for arg do [ "$arg" = --version ] && echo probe >> "$SILERE_LAUNCH_CAPTURE.probes"; done' \
         ': > "$SILERE_LAUNCH_CAPTURE"' \
-        'printf "malloc=%s\nimages=%s\negl=%s\nlocale=%s\numask=%s\nwatch=%s\npipewire=%s\nshortcuts=%s\nlogrules=%s\ncompiled=%s\n" "${MALLOC_CONF-}" "${QSG_TRANSIENT_IMAGES-}" "${__EGL_VENDOR_LIBRARY_FILENAMES-}" "${LC_ALL-<unset>}" "$(umask)" "${SILERE_WATCH_FILES-}" "${QS_PIPEWIRE_IMMEDIATE_RECONNECT-}" "${SILERE_GLOBAL_SHORTCUTS-}" "${QT_LOGGING_RULES-<unset>}" "${QML_DISK_CACHE_PATH-<unset>}" >> "$SILERE_LAUNCH_CAPTURE"' \
+        'printf "malloc=%s\nimages=%s\negl=%s\nlocale=%s\numask=%s\nwatch=%s\npipewire=%s\nshortcuts=%s\nlogrules=%s\ncompiled=%s\nconfig=%s\n" "${MALLOC_CONF-}" "${QSG_TRANSIENT_IMAGES-}" "${__EGL_VENDOR_LIBRARY_FILENAMES-}" "${LC_ALL-<unset>}" "$(umask)" "${SILERE_WATCH_FILES-}" "${QS_PIPEWIRE_IMMEDIATE_RECONNECT-}" "${SILERE_GLOBAL_SHORTCUTS-}" "${QT_LOGGING_RULES-<unset>}" "${QML_DISK_CACHE_PATH-<unset>}" "${QS_CONFIG_PATH-}" >> "$SILERE_LAUNCH_CAPTURE"' \
         'for arg do printf "arg=%s\n" "$arg" >> "$SILERE_LAUNCH_CAPTURE"; done' \
         > "$stub_dir/qs"
     chmod +x "$stub_dir/qs"
@@ -1399,6 +1399,11 @@ test_shared_launcher() (
         || fail "shared launcher did not disable reload during managed updates"
     grep -qFx 'pipewire=1' "$capture" \
         || fail "shared launcher did not ask Quickshell to wait for a late PipeWire"
+    # a quickshell that lost its config in a crash looks here before it gives up, and leaves no shell when it is empty
+    grep -qFx "config=$ROOT/shell.qml" "$capture" \
+        || fail "shared launcher gave a crashed Quickshell no way back to its config"
+    assert_eq '' "$(QS_CONFIG_PATH=x bash -c 'source "$1"; printf %s "${QS_CONFIG_PATH-}"' _ "$ROOT/scripts/lib/xdg.sh")" \
+        "a script the shell starts keeps the shell's config path"
     # only the shell silere run starts may claim silere:menu; a second claimant crashes whichever registers last
     grep -qFx 'shortcuts=1' "$capture" \
         || fail "shared launcher did not mark its shell as the owner of the Hyprland global shortcuts"

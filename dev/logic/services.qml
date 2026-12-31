@@ -5964,21 +5964,22 @@ LogicProbe {
         const toolsWas = SystemTools._tools, toolsReadyWas = SystemTools.ready
         SystemTools._tools = Object.assign({}, toolsWas, { hyprctl: true })
         SystemTools.ready = true
-        const fallback = HyprDispatch.launchCommand(["sh", "-c", "printf %s \"${SILERE_GLOBAL_SHORTCUTS-unset}\""])
+        const fallback = HyprDispatch.launchCommand(["sh", "-c", "printf %s \"${SILERE_GLOBAL_SHORTCUTS-un}${QS_CONFIG_PATH-set}\""])
         SystemTools._tools = toolsWas
         SystemTools.ready = toolsReadyWas
         const fallbackRun = processFactory.createObject(root, { command: ["bash", "-c",
             "d=$(mktemp -d) || exit 2; printf '#!/bin/sh\\nexit 1\\n' > \"$d/hyprctl\"; chmod +x \"$d/hyprctl\"; "
-            + "out=$(PATH=\"$d:$PATH\" SILERE_GLOBAL_SHORTCUTS=1 \"$@\"); rm -rf \"$d\"; [ \"$out\" = unset ]",
+            + "out=$(PATH=\"$d:$PATH\" SILERE_GLOBAL_SHORTCUTS=1 QS_CONFIG_PATH=x \"$@\"); rm -rf \"$d\"; [ \"$out\" = unset ]",
             "bash"].concat(fallback) })
         fallbackRun.exited.connect(function(code) {
-            root._check(code === 0, "an app a refused dispatch starts here does not inherit the shell's global shortcut claim")
+            root._check(code === 0, "an app a refused dispatch starts here does not inherit the shell's global shortcut claim or config path")
             root._launchEnvDone = true
             fallbackRun.destroy()
         })
         fallbackRun.running = true
-        root._check(Hooks._runner0.environment && Hooks._runner0.environment.SILERE_GLOBAL_SHORTCUTS === null,
-            "hooks run without the shell's global shortcut claim")
+        root._check(Hooks._runner0.environment && Hooks._runner0.environment.SILERE_GLOBAL_SHORTCUTS === null
+                && Hooks._runner0.environment.QS_CONFIG_PATH === null,
+            "hooks run without the shell's global shortcut claim and config path")
 
         // the lua config framework replaces the plain dispatchers, so the two
         // dispatch forms are the difference between switching and doing nothing

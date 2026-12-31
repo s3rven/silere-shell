@@ -32,6 +32,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Fixed
 
+- After a crash the shell comes back every time. About one crash in twelve left the desktop without a bar and notifications
+  until Silere was started by hand, because Quickshell had lost the path of its config on the way.
 - Settings search finds the rows that hold no setting, such as Release notes, Current look, Default apps and Restore
   default settings, and opens the page at that row.
 - Settings search takes "move bar" to the bar's position and "custom color" to the accent, lists Accent once with the

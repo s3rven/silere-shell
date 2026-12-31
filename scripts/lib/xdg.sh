@@ -1,6 +1,9 @@
 # shellcheck shell=bash
 # Shared by install.sh, uninstall.sh, update.sh, and check.sh: one XDG path rule
 
+# the running shell's, inherited by a script it starts: with it set, qs refuses --all, --pid and -c
+unset QS_CONFIG_PATH
+
 # how to put a folder on PATH, in the login shell's own words
 _silere_path_advice() {
     case "${SHELL##*/}" in

@@ -234,6 +234,9 @@ run_shell() {
         launch_revision="$(git -C "$ROOT" rev-parse --verify HEAD 2>/dev/null || true)"
     fi
     export SILERE_LAUNCH_REVISION="$launch_revision"
+    # after a crash quickshell starts itself again, but about one time in twelve it finds no config to load and ends,
+    # which left the desktop without a shell; it asks this before it gives up
+    export QS_CONFIG_PATH="$ROOT/shell.qml"
     exec "$shell_bin" --no-duplicate "${detail[@]}" -p "$ROOT/shell.qml" "$@"
 }
 
