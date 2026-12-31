@@ -12,7 +12,7 @@ SettingsCard {
     property bool live: false
     // a page's width puts the buttons at the end; a column's, under the title
     readonly property bool _long: root.width >= 520
-    readonly property int _coverSide: Metrics.snap4(88 * Metrics.typeGain)
+    readonly property int _coverSide: Metrics.snap4((root._long ? 112 : 88) * Metrics.typeGain)
     // over a white, black or red cover's light, in either palette, a detail still reads at 4.5 : 1
     readonly property color captionInk: Theme.withAlpha(Theme.text, ShellSettings.highContrast ? 0.94 : 0.78)
     readonly property real glowStrength: 0.16
@@ -43,7 +43,7 @@ SettingsCard {
         id: _box
         readonly property bool suppressDividerAbove: true
         width: root.width
-        height: Metrics.snap4Up(Math.max(_cover.height, root._long ? 0 : _words.height + _seek.height + _buttons.height + 4) + 24)
+        height: root._long ? root._coverSide : Metrics.snap4Up(root._coverSide + _seek.height + _buttons.height + 24)
 
         CoverArt {
             anchors.fill: parent
@@ -57,8 +57,6 @@ SettingsCard {
         Item {
             id: _open
             readonly property bool _on: root.live && _open.visible
-            x: 12
-            y: 12
             width: _words.x + _words.width
             height: root._coverSide
             Accessible.role: Accessible.Button
@@ -71,21 +69,24 @@ SettingsCard {
             HoverHandler { enabled: _open._on; cursorShape: Qt.PointingHandCursor }
             TapHandler { enabled: _open._on; onTapped: _open._go() }
 
+            // the sleeve is the card's own end, as tall as it is
             Record {
                 id: _cover
-                width: root._coverSide
-                height: root._coverSide
-                radius: Theme.radiusControl
+                sleeveWidth: root._coverSide
+                radius: root.radius
+                art.topRightRadius: Theme.radiusInline
+                art.bottomRightRadius: Theme.radiusInline
+                art.bottomLeftRadius: root._long ? root.radius : Theme.radiusInline
                 live: root.live && Motion.allowsMotion(Idle.isQuiet, ShellSettings.reduceMotion)
                 art.live: root.visible
-                art.from: _cover.disc ? 0 : root._from
+                art.from: root._from
             }
             Column {
                 id: _words
                 x: _cover.width + 16
-                y: root._long ? Math.round((_cover.height - height - (_seek.visible ? _seek.height + 4 : 0)) / 2) : 0
+                y: Math.round((root._coverSide - height - (root._long && _seek.shown ? _seek.height + 6 : 0)) / 2)
                 // from the buttons' width, not their place: under the title they stand by this one's
-                width: root.width - 16 - (root._long ? _buttons.width + 24 : 0) - _open.x - x
+                width: root.width - 16 - (root._long ? _buttons.width + 24 : 0) - x
                 spacing: 1
                 ShellText {
                     width: parent.width
@@ -107,74 +108,22 @@ SettingsCard {
             }
         }
 
-        Item {
+        SeekBar {
             id: _seek
-            visible: Media.hasPosition && Media.lengthKnown
-            x: _open.x + _words.x
-            y: _open.y + _words.y + _words.height + 4
-            width: _words.width
-            height: Media.hasPosition && Media.lengthKnown ? 20 : 0
-            readonly property real _position: _track.previewing ? _track.shownValue : Media.positionNow
-            component Time: ShellText {
-                width: Math.ceil(_timeSize.advanceWidth) + 1
-                anchors.verticalCenter: parent.verticalCenter
-                color: root.captionInk
-                font.pixelSize: Settings.fontLabel
-                // the colon at the digits' height, as the clock's: the font's own sits on the x-height
-                font.features: ({ "case": 1 })
-            }
-            TextMetrics { id: _timeSize; font: _elapsed.font; text: Media.formatElapsed(Media.length, Media.length) }
-
-            Time { id: _elapsed; text: Media.formatElapsed(_seek._position, Media.length) }
-            SliderTrack {
-                id: _track
-                anchors { left: _elapsed.right; right: _length.left; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                min: 0; max: Media.length; step: 0
-                nudgeStep: 5
-                value: Media.positionNow
-                interactive: root.live && Media.canSeek
-                showThumb: interactive
-                railHeight: 4
-                thumbHeight: 16
-                // the wave says that it plays; it flows on Now Playing only, or Home would redraw for as long as it is open
-                wavy: true
-                waveAmplitude: Media.playing ? 2 : 0
-                hitPad: 6
-                commitOnRelease: true
-                interactionKey: String(Media.trackRevision)
-                wheelKey: "homeseek:" + Media.trackRevision
-                wheelNeedsRest: true
-                accessibleName: "Playback position"
-                accessibleValueText: Media.formatTime(_seek._position) + " of " + Media.formatTime(Media.length)
-                onChanged: position => Media.seekToPosition(position)
-            }
-            Time { id: _length; anchors.right: parent.right; horizontalAlignment: Text.AlignRight; text: Media.formatTime(Media.length) }
+            x: root._long ? _words.x : 16
+            y: root._long ? _words.y + _words.height + 6 : root._coverSide + 8
+            width: root._long ? _words.width : root.width - 32
+            live: root.live
+            ink: root.captionInk
+            wheelKey: "homeseek:"
         }
 
-        Row {
+        Transport {
             id: _buttons
-            x: root._long ? parent.width - 16 - width
-                : _seek.x + Math.round((_seek.width - width) / 2)
-            y: root._long ? Math.round((parent.height - height) / 2) : _seek.y + _seek.height + 4
-            spacing: 8
-
-            MediaButton {
-                height: _play.height
-                glyphSize: Settings.fontSize + 10
-                glyph: "󰒮"
-                accessibleName: "Previous track"
-                available: Media.canGoPrevious
-                onTriggered: root._skip(-1)
-            }
-            PlayButton { id: _play; live: root.live }
-            MediaButton {
-                height: _play.height
-                glyphSize: Settings.fontSize + 10
-                glyph: "󰒭"
-                accessibleName: "Next track"
-                available: Media.canGoNext
-                onTriggered: root._skip(1)
-            }
+            x: root._long ? parent.width - 16 - width : Math.round((parent.width - width) / 2)
+            y: root._long ? Math.round((parent.height - height) / 2) : parent.height - height - 12
+            live: root.live
+            onSkipped: by => root._skip(by)
         }
     }
 }

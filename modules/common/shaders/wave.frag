@@ -16,6 +16,8 @@ layout(std140, binding = 0) uniform buf {
     // radians a unit, and those it has flowed on
     float turn;
     float shift;
+    // a glow round the line, and with it a start that is fainter than its end
+    float halo;
 };
 
 // height off the centre line and its slope, at `d` along the line
@@ -39,5 +41,10 @@ void main() {
     // across the line where it runs on, and from its end where it stops
     float away = d > 0.0 && d < span.y ? abs(off.y - off.x * c.y) / sqrt(1.0 + c.y * c.y) : length(off);
     float cover = clamp((thick * 0.5 - away) / pixel + 0.5, 0.0, 1.0);
+    if (halo > 0.0) {
+        float along = clamp(p.x / max(span.y, 1.0), 0.0, 1.0);
+        float soft = max(away - thick * 0.5, 0.0) / (0.5 * extent.y - thick * 0.5);
+        cover = cover * mix(0.50, 1.0, along) + (1.0 - cover) * halo * along * along * pow(max(1.0 - soft, 0.0), 3.0);
+    }
     fragColor = color * (cover * qt_Opacity);
 }

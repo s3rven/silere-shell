@@ -91,14 +91,15 @@ SliderCore {
         visible: root.wavy
         x: root.trackStart
         width: Math.max(1, root.trackEnd - root.trackStart)
-        height: Metrics.snap4Up(root.railHeight + 7)
+        height: 20
         y: Math.round((root.height - height) / 2)
         value: (root.at - root.trackStart) / width
         endInset: root._reach
         thickness: root._railH
         amplitude: root.waveAmplitude
         swellSource: root.waveSwellSource
-        wavelength: 16
+        wavelength: 20
+        halo: 0.30
         flowing: root.waveFlowing
         color: root._fillColor
         trackColor: root.trackColor

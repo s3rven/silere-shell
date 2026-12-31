@@ -24,33 +24,40 @@ ClippingRectangle {
     implicitWidth: root.side
     implicitHeight: root.side
     radius: Theme.radiusInline
-    property color plate: Theme.menuControl
     // no tile and no edge until there is a cover: a mark among other marks
     property bool bare: false
-    property bool edge: true
+    property color plate: Theme.menuControl
     property color ink: Theme.withAlpha(Theme.subtext, 0.55)
     // with the player's own icon on it, a tile of its own rather than a cover that is missing
-    color: root.glow || root.bare && root._empty === 1 ? "transparent" : _app.shown ? Theme.blend(root.plate, Theme.accent, 0.10) : root.plate
+    color: root.glow || root.bare && root._empty === 1 ? "transparent" : root.plate
     // the two a cover fades between, for the light it casts (CoverLight), and how much of either is up
     readonly property alias pictureA: _one
     readonly property alias pictureB: _two
     readonly property real shown: 1 - root._empty
-    property real iconSide: Math.round(Math.min(root.width, root.height) / 2)
+    property real iconSide: Metrics.snap4(Math.min(root.width, root.height) * 0.56)
     readonly property int _decode: root.glow ? 4 : Math.ceil(root.width * root._dpr)
 
     readonly property real _empty: 1 - Math.max(_one.opacity, _two.opacity)
-    // as a record's label: what is on it turns inside the round edge, which stays smooth because it does not. A mark
-    // stands above the spindle, or the spindle hid it and nothing showed that it turns
-    property real turn: 0
-    property real lift: 0
+    // the player's own icon, which stands in for a cover there is none of: large, on a ground of its own colours
+    readonly property string mark: !root.live || Media.metadataPrivacyProtected ? ""
+        : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
+    readonly property alias markPicture: _app
+    ShaderEffect {
+        anchors.fill: parent
+        visible: _app.shown && !root.bare && root._empty > 0.01
+        opacity: root._empty
+        readonly property Image mark: _app.backer
+        // as a glow it is a light from the left, where the sleeve is
+        readonly property vector2d strength: root.glow ? Qt.vector2d(1, 0.35) : Theme.paletteLight ? Qt.vector2d(0.40, 0.24) : Qt.vector2d(0.50, 0.20)
+        readonly property vector2d way: root.glow ? Qt.vector2d(1, 0) : Qt.vector2d(0.4, 0.6)
+        fragmentShader: Qt.resolvedUrl("shaders/mark.frag.qsb")
+    }
     Item {
         anchors.fill: parent
-        rotation: root.turn
         opacity: root.glow ? 0 : root._empty
         visible: opacity > 0.01
         ShellText {
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -root.lift
             opacity: _app.shown ? 0 : 1
             text: Media.metadataPrivacyProtected ? "󰌾" : "󰝚"
             color: root.ink
@@ -61,12 +68,10 @@ ClippingRectangle {
             id: _app
             readonly property bool shown: status === Image.Ready
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -root.lift
             anchors.alignWhenCentered: false
             side: root.iconSide
             visible: _app.shown
-            asyncSource: root.glow || !root.live || Media.metadataPrivacyProtected ? ""
-                : (IconResolver.appMeta(Media.playerName)?.icon ?? "")
+            asyncSource: root.mark
         }
     }
     // two of them: the last cover stays up while the next one decodes, and the next fades in over it from the side the
@@ -75,9 +80,6 @@ ClippingRectangle {
         id: _picture
         property real slide: 0
         x: _picture.slide
-        rotation: root.turn
-        // a square that turns in a circle touches it with its sides: a hair larger, and no edge shows
-        scale: root.lift > 0 ? 1.03 : 1
         width: root.width
         height: root.height
         fillMode: root.glow ? Image.Stretch : Image.PreserveAspectCrop
@@ -153,7 +155,7 @@ ClippingRectangle {
     }
     OutlineBorder {
         z: 3
-        visible: root.edge && !root.glow && !(root.bare && root._empty === 1)
+        visible: !root.glow && !(root.bare && root._empty === 1)
         radius: root.radius
         outlineWidth: 1
         outlineColor: Theme.menuControlLine

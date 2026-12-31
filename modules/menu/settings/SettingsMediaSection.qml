@@ -43,7 +43,7 @@ CardColumns {
         title: "Playback"
         ToggleRow {
             label: "Spinning record"
-            description: "The cover in the menu turns on a record while music plays"
+            description: "A record beside the cover turns while music plays"
             key: "mediaRecord"
         }
         ToggleRow {

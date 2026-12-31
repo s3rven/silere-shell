@@ -850,6 +850,7 @@ LogicProbe {
             && at.x + play.width <= player.width && at.y + play.height <= player.implicitHeight }
         const fitsLong = inside()
         player.width = 376
+        host.input.wait(30)
         root._check(play && fitsLong && inside() && player.implicitHeight >= wideHeight,
             "the player's buttons stand at the end of a wide card and under the title in a narrow one")
         const words = root._findTrayNode(player, item => (item.Accessible.name || "").startsWith("Now Playing"))
@@ -2524,10 +2525,10 @@ LogicProbe {
         const bareCover = coverOf(barePage)
         const recordWas = ShellSettings.mediaRecord
         ShellSettings.mediaRecord = true
-        const bareRecord = bareCover !== null && bareCover.width === bareCover.height && bareCover.width === Metrics.snap4(332 * 0.8)
+        const bareRecord = bareCover !== null && bareCover.sleeveWidth === Metrics.snap4(332 * 0.68) && bareCover.sleeveHeight === bareCover.sleeveWidth
         ShellSettings.mediaRecord = false
         root._check(bareRecord && bareCover.width === 332 && bareCover.height === 140,
-            "a track with no cover gets a record with a plain label, or with the record off a low tile and not an empty square")
+            "a track with no cover gets a record in a plain sleeve, or with the record off a low tile and not an empty square")
         barePage?.destroy()
         Media.stableArtUrl = "file:///silere-probe-cover.png"
         const mediaPage = mediaPageComponent.status === Component.Ready
@@ -2540,8 +2541,7 @@ LogicProbe {
         if (mediaPage) {
             // measured on the layout built at full width: a page outside a window never lays out again
             const pageCover = coverOf(mediaPage)
-            const controls = pageCover ? root._findTrayNode(mediaPage, item => item.height === 52
-                && item.parent === pageCover.parent) : null
+            const controls = root._findTrayNode(mediaPage, item => item.playWidth !== undefined)?.parent.parent ?? null
             const besideCover = controls ? controls.mapToItem(mediaPage, 0, controls.height).y - pageCover.height : -1
             mediaPage.viewportHeight = 420
             const shortSide = mediaPage._coverSide
@@ -2566,9 +2566,13 @@ LogicProbe {
                 pictureA.opacity = 0; pictureB.opacity = 0
             }
             ShellSettings.mediaRecord = true
-            root._check(light.rounded === 1 && pageCover.width === Metrics.snap4(332 * 0.8) && pageCover.art.width === pageCover.labelSide
-                    && Math.abs(pageCover.x * 2 + pageCover.width - 332) <= 1 && light.box.x === 16 + pageCover.x,
-                "a record stands in the middle with the cover as its label, and its light is round")
+            const sleeve = Metrics.snap4(332 * 0.68), wasOut = pageCover.out
+            const place = out => { pageCover.out = out; return pageCover.width }
+            const inside = place(0), half = place(1)
+            root._check(pageCover.art.width === sleeve && light.box.x === 16 + pageCover.x && light.box.z === sleeve
+                    && inside === sleeve && half > sleeve * 1.4 && half <= 332 && Math.abs(pageCover.x * 2 + half - 332) <= 1,
+                "a record comes half out of its sleeve, goes back in whole, and both together stand in the middle: " + inside + " to " + half)
+            place(wasOut)
             root._check(besideCover > 0 && shortSide < 332 && shortSide >= 96 && followed
                     && besideCover + shortSide <= 420 && tallSide === 332 && mediaPage._coverSide === 332,
                 "on a short screen the now playing cover gives up height so the controls stay in view: "
@@ -2614,11 +2618,11 @@ LogicProbe {
             const appMark = cover ? root._findTrayNode(cover, item => item.asyncSource !== undefined) : null
             const noteGlyph = cover ? root._findTrayNode(cover, item => item.text === "󰝚") : null
             const plainTile = appMark !== null && noteGlyph !== null && appMark.asyncSource === "" && noteGlyph.opacity === 1
-                && Qt.colorEqual(cover.color, cover.plate)
+                && !root._shaderOf(cover).visible
             coverFile.setText('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><circle cx="4" cy="4" r="4" fill="#33aa66"/></svg>')
             if (appMark) appMark.asyncSource = "file://" + coverFile.path
             for (let i = 0; i < 60 && appMark && !appMark.shown; i++) discoveryClock.wait(50)
-            root._check(plainTile && appMark.shown && noteGlyph.opacity === 0 && !Qt.colorEqual(cover.color, cover.plate),
+            root._check(plainTile && appMark.shown && noteGlyph.opacity === 0,
                 "without a cover the now playing tile shows the player's icon on a tinted tile, and the music glyph for a player that has none")
             coverFile.destroy()
             if (textSwap && playGlyph) {

@@ -14,8 +14,9 @@ settings file carries its own `__version` and migrates separately.
 ### Added
 
 - Settings › Overview lists the settings you changed beside their defaults, and puts single ones back.
-- Now Playing and Home play the cover as a record that turns with the music, with a needle that shows how far the track is.
-  Settings › Media › Spinning record brings the plain cover back.
+- Now Playing and Home show the cover as a sleeve with its record beside it. The record turns while music plays, slides back
+  on a pause, and changes with the track. Settings › Media › Spinning record brings the plain cover back.
+- A track without a cover gets one made from the player's icon, in the icon's own color.
 - Settings › Theme has a Background pattern for the menu, Settings and every popup: Glow, Dots, Grid or Plain.
 - Settings › Theme has a Background tint that sets how much of the accent color the neutral greys take on, from none to four
   times the usual.
@@ -23,6 +24,8 @@ settings file carries its own `__version` and migrates separately.
 
 ### Changed
 
+- The seek line in Now Playing and on Home runs the full width with its times below, and Home's length can be clicked for the
+  time left too. Back, play and next are one control with larger buttons.
 - A tile on Home ends in its arrow, behind a thin line that lights up under the pointer, and its list grows out of the tile.
 - Dividers in menus, lists and popups fade out at both ends and are the same everywhere.
 

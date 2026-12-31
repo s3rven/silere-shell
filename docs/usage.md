@@ -241,8 +241,9 @@ says which tools to install, where the files go and how to bind keys.
 
 ## Now Playing
 
-The cover turns on a record while the music plays, and the needle stands as far in as the track is. Settings › Media › Spinning
-record shows the plain cover instead; with Reduce motion on the record stands still.
+The cover is a sleeve, and its record comes out beside it and turns while the music plays. Settings › Media › Spinning record
+shows the cover alone instead; with Reduce motion on the record stands still. A track without a cover shows the player's icon in its
+place. Covers from the web, Spotify's among them, need Settings › Media › Cover art from the web.
 
 Drag the slider to seek, or scroll on it or use the left and right arrow keys for 5 seconds, Shift with an arrow or Page Up
 and Page Down for 50 seconds, and Home or End for the start or end. Click the track length to show the time

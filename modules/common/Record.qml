@@ -3,24 +3,39 @@ import Quickshell
 import "../../config"
 import "../../services"
 
-// what plays, as a record: its cover is the label and turns while it plays, the light on the grooves stays where it is,
-// and the needle stands as far in as the track is. With the setting off it is the cover alone
+// what plays, as a record in its sleeve: the cover stands upright and whole, and the disc comes out beside it and turns
+// while it plays. On a pause it goes most of the way back in, and on a new track all the way, for the next one to come
+// out. With the setting off it is the sleeve alone
 Item {
     id: root
 
     property alias art: _art
     property bool disc: ShellSettings.mediaRecord
-    // the corners of the cover alone
+    property real sleeveWidth: 88
+    property real sleeveHeight: root.sleeveWidth
     property real radius: Theme.radiusCard
     // may it move at all
     property bool live: false
-    property bool arm: false
-    readonly property real side: Math.min(root.width, root.height)
-    readonly property real labelSide: root.disc ? 2 * Math.round(0.31 * root.side) : 0
+    readonly property real side: root.sleeveHeight
     readonly property real _dpr: QsWindow.window ? QsWindow.window.devicePixelRatio : 1
 
+    // how far the record is out: 1 shows half of it, with half of its label
+    property real out: !Media.playing ? 0.34 : _change.running ? 0 : 1
+    MotionBehavior on out { gate: root.live; NumberAnimation { duration: Motion.ms(460); easing.type: Easing.InOutCubic } }
+    Timer { id: _change; interval: Motion.ms(520) }
+    Connections {
+        target: Media
+        enabled: root.live && root.disc
+        function onTrackRevisionChanged() { if (Media.playing) _change.restart() }
+    }
+    readonly property real discSide: 2 * Math.round(0.455 * root.side)
+    readonly property real _middle: root.sleeveWidth - root.discSide / 2 - 4 + root.out * (root.discSide / 2 + 4 + 0.02 * root.side)
+
+    implicitWidth: Math.round(root.disc ? Math.max(root.sleeveWidth, root._middle + root.discSide / 2) : root.sleeveWidth)
+    implicitHeight: root.sleeveHeight
+
     // it runs up and down like a platter instead of starting and stopping dead
-    readonly property int turnMs: 9000
+    readonly property int turnMs: 7000
     readonly property bool _driven: root.live && root.visible && root.disc && Media.playing
     property real _speed: 0
     property real turn: 0
@@ -30,7 +45,7 @@ Item {
         running: root._driven || root.live && root.visible && root._speed > 0
         onStepped: ms => {
             root._owed += ms
-            if (root.labelSide < 80 && root._owed < 60) return
+            if (root.discSide < 128 && root._owed < 60) return
             root._spin(root._owed)
             root._owed = 0
         }
@@ -41,32 +56,19 @@ Item {
         root.turn = (root.turn + 360 * root._speed * ms / root.turnMs) % 360
     }
 
-    CoverArt {
-        id: _art
-        // under a whole cover only its pictures are wanted
-        opacity: root.disc && _art.shown === 1 ? 0 : 1
-        anchors.centerIn: parent
-        anchors.alignWhenCentered: false
-        width: root.disc ? root.labelSide : root.width
-        height: root.disc ? root.labelSide : root.height
-        radius: root.disc ? width / 2 : root.radius
-        turn: root.disc ? root.turn : 0
-        edge: !root.disc
-        lift: root.disc ? Math.round(0.25 * height) : 0
-        plate: root.disc ? Theme.blend(Theme.menuControlSolid, Theme.accent, 0.26) : Theme.menuControl
-    }
     ShaderEffect {
         visible: root.disc && root.side > 0
-        anchors.centerIn: parent
-        anchors.alignWhenCentered: false
-        width: root.side
-        height: root.side
-        readonly property real side: root.side
+        x: root._middle - width / 2
+        y: Math.round((root.height - height) / 2)
+        width: root.discSide
+        height: root.discSide
+        readonly property real side: root.discSide
         readonly property real pixel: 1 / root._dpr
-        readonly property real label: root.labelSide / 2
+        readonly property real label: 0.34 * root.discSide
+        readonly property real lip: root.sleeveWidth - root._middle
         readonly property color base: Theme.recordBase
         readonly property color shine: Theme.recordShine
-        // the cover turns in here: turned as an item in a round clip it was drawn into a texture of its own at every step
+        readonly property color plate: Theme.blend(Theme.menuControlSolid, Theme.accent, 0.40)
         readonly property vector2d turn: Qt.vector2d(Math.cos(root.turn * Math.PI / 180), Math.sin(root.turn * Math.PI / 180))
         readonly property bool _aOnTop: _art.pictureA.z >= _art.pictureB.z
         readonly property Image next: _aOnTop ? _art.pictureA : _art.pictureB
@@ -75,66 +77,17 @@ Item {
         readonly property real under: last.opacity
         readonly property size nextGrain: Qt.size(Math.max(1, next.implicitWidth), Math.max(1, next.implicitHeight))
         readonly property size lastGrain: Qt.size(Math.max(1, last.implicitWidth), Math.max(1, last.implicitHeight))
+        readonly property Image mark: _art.markPicture.backer
+        readonly property real marked: _art.markPicture.shown ? 1 : 0
         fragmentShader: Qt.resolvedUrl("shaders/record.frag.qsb")
     }
 
-    Rectangle {
-        visible: root.disc
-        anchors.centerIn: parent
-        anchors.alignWhenCentered: false
-        width: 2 * Math.round(root.side * 0.018) + 2
-        height: width
-        radius: width / 2
-        antialiasing: true
-        color: Theme.background
-    }
-
-    // pivot, arm and head in shares of the record's radius: down on the outer groove it stands at `_outer`, on the last
-    // one at `_inner`, and beside the record at `_off`
-    Item {
-        id: _arm
-        readonly property real _r: root.side / 2
-        readonly property real _outer: 2
-        readonly property real _inner: 19
-        readonly property real _off: -11
-        readonly property bool _down: Media.playing || !Media.stopped && root._speed > 0.4
-        visible: root.arm && root.disc
-        x: root.width / 2 + 0.98 * _r
-        y: root.height / 2 - 0.92 * _r
-        // only the lift glides: a glide on the angle started anew each second, and redrew the menu at the display's rate
-        property real _set: _down ? 1 : 0
-        MotionBehavior on _set {
-            gate: root.live
-            NumberAnimation { duration: Motion.ms(700); easing.type: Easing.InOutCubic }
-        }
-        rotation: _off + _set * (_outer + (_inner - _outer) * (Media.lengthKnown ? Media.positionRatio : 0.3) - _off)
-        transformOrigin: Item.TopLeft
-        Rectangle {
-            x: -1.5; y: -0.1 * _arm._r
-            width: 3; height: 1.04 * _arm._r
-            radius: 1.5
-            antialiasing: true
-            color: Theme.recordArm
-        }
-        Rectangle {
-            x: -4; y: -0.15 * _arm._r
-            width: 8; height: 0.1 * _arm._r
-            radius: 3
-            antialiasing: true
-            color: Theme.recordArm
-        }
-        Rectangle {
-            x: -3.5; y: 0.92 * _arm._r
-            width: 7; height: 0.14 * _arm._r
-            radius: 2
-            antialiasing: true
-            color: Theme.recordArm
-        }
-        Rectangle {
-            x: -8; y: -8; width: 16; height: 16; radius: 8
-            antialiasing: true
-            color: Theme.recordArm
-            Rectangle { x: 1; y: 1; width: 14; height: 14; radius: 7; antialiasing: true; color: Theme.menuControlSolid }
-        }
+    CoverArt {
+        id: _art
+        width: root.sleeveWidth
+        height: root.sleeveHeight
+        radius: root.radius
+        // solid: the record and the light stand behind it
+        plate: Theme.blend(Theme.menuControlSolid, Theme.accent, 0.08)
     }
 }

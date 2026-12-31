@@ -111,7 +111,7 @@ PageShell {
     // the menu's height on this screen, not the page's: a 720 px screen at 150% put the controls under a full-width cover
     property int viewportHeight: root._pageLoader?.viewportHeight ?? 0
     readonly property real _coverSide: {
-        const above = _header.height + 12 + 14 + _titleCol.implicitHeight + 15 + (_seek.visible ? 28 : 0) + _controls.height
+        const above = _header.height + 12 + 14 + _titleCol.implicitHeight + 15 + (_seek.shown ? _seek.height + 10 : 0) + _controls.height
             + (_volume.visible ? _volume.height + 8 : 0)
         return root.viewportHeight <= 0 ? _col.width
             : Math.min(_col.width, Math.max(96, Metrics.snap4Down(root.viewportHeight - above)))
@@ -121,11 +121,11 @@ PageShell {
     CoverLight {
         pictureA: _cover.art.pictureA
         pictureB: _cover.art.pictureB
-        round: _cover.disc
+        mark: _cover.art.mark
         x: -16
         width: parent.width + 32
         height: frame.y + frame.height + 112
-        frame: Qt.rect(_cover.x + 16, _cover.y, _cover.width, _cover.height)
+        frame: Qt.rect(_cover.x + 16, _cover.y, _cover.sleeveWidth, _cover.sleeveHeight)
     }
 
     Column {
@@ -190,20 +190,20 @@ PageShell {
 
         Record {
             id: _cover
-            // with no picture to show, a low tile: the app's mark in a full square was the emptiest thing in the menu. One on
-            // its way from the web keeps the square, or its arrival pushed the buttons below down. A record is never bare
+            // the plain cover of a track without one is a low tile: the app's mark in a full square was the emptiest thing in the
+            // menu. One on its way from the web keeps the square, or its arrival pushed the buttons below down
             readonly property bool _bare: !_cover.disc && Media.stableArtUrl.length === 0 && !Media.artPending && art.shown < 0.01
+            readonly property real _side: _cover.disc ? Math.min(root._coverSide, Metrics.snap4(parent.width * 0.68)) : root._coverSide
             x: Math.round((parent.width - width) / 2)
-            width: _bare ? parent.width : _cover.disc ? Math.min(root._coverSide, Metrics.snap4(parent.width * 0.8)) : root._coverSide
-            height: _bare ? Math.min(root._coverSide, Metrics.snap4(parent.width * 0.42)) : width
-            MotionBehavior on height {
-                gate: root._motionOk
+            sleeveWidth: _bare ? parent.width : _side
+            sleeveHeight: _bare ? Math.min(root._coverSide, Metrics.snap4(parent.width * 0.42)) : _side
+            MotionBehavior on sleeveHeight {
+                gate: root._motionOk && !_cover.disc
                 NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic }
             }
-            arm: true
             live: root._motionOk
             art.live: root.active && MenuState.mediaActive
-            art.glyphSize: Math.round(art.height * (_cover._bare ? 0.36 : 0.22))
+            art.glyphSize: Math.round(art.height * 0.36)
 
             HoverHandler { enabled: _coverTap.enabled; cursorShape: Qt.PointingHandCursor }
             TapHandler {
@@ -309,98 +309,21 @@ PageShell {
         // the controls and the players card back onto the 4 px grid; off it, a card outline renders soft
         Item { width: 1; height: 12 + Metrics.snap4Up(y + 12) - (y + 12) }
 
-        Item {
+        SeekBar {
             id: _seek
-            visible: Media.hasPosition
             width: parent.width
-            height: 22
-            readonly property real _position: _seekTrack.previewing ? _seekTrack.shownValue : Media.positionNow
-            // the minus sign of a time left is reserved either way, so the track does not shift when the label swaps
-            readonly property real _timeW: Math.max(_elapsedLabel.implicitWidth, _totalLabel.implicitWidth, _leftReserve.advanceWidth)
-            TextMetrics {
-                id: _leftReserve
-                font: _totalLabel.font
-                text: Media.lengthKnown ? Media.formatRemaining(0, Media.length) : ""
-            }
-
-            ShellText {
-                id: _elapsedLabel
-                anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                width: _seek._timeW
-                text: Media.formatElapsed(_seek._position, Media.length)
-                color: _seekTrack.previewing ? Theme.withAlpha(Theme.text, 0.85) : Theme.menuTextDetail
-                font.pixelSize: Settings.fontLabel
-                // the colon at the digits' height, as the bar clock's: the font's own sits on the x-height
-                font.features: ({ "case": 1 })
-                ColorFade on color {}
-            }
-
-            SliderTrack {
-                id: _seekTrack
-                anchors {
-                    left: _elapsedLabel.right; leftMargin: 10
-                    right: _totalLabel.left; rightMargin: 10
-                    verticalCenter: parent.verticalCenter
-                }
-                min: 0; max: Media.length; step: 0
-                nudgeStep: 5
-                value: Media.positionNow
-                interactive: Media.canSeek && Media.lengthKnown
-                showThumb: interactive
-                railHeight: 4
-                thumbHeight: 20
-                bubbleText: Media.formatElapsed(_seekTrack.shownValue, Media.length)
-                wavy: true
-                waveAmplitude: Media.playing ? 2.5 : 0
-                waveFlowing: Media.playing && root._motionOk && !_seekTrack.previewing
-                waveSwellSource: root._swellWanted ? (() => root.swellLevel()) : null
-                hitPad: 8
-                commitOnRelease: true
-                interactionKey: String(Media.trackRevision)
-                wheelKey: "seek:" + Media.trackRevision
-                wheelNeedsRest: true
-                accessibleName: "Playback position"
-                accessibleValueText: Media.formatTime(_seek._position) + " of "
-                    + (Media.lengthKnown ? Media.formatTime(Media.length)
-                        : Media.endless ? "live" : "unknown")
-                onChanged: position => Media.seekToPosition(position)
-            }
-
-            ShellText {
-                id: _totalLabel
-                // a click swaps the length for the time left, as players do; it lasts the session
-                readonly property bool _remaining: Media.showRemaining && Media.lengthKnown
-                readonly property bool _on: _totalLabel.enabled && _totalLabel.visible && Media.lengthKnown && MenuState.mediaActive
-                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                width: _seek._timeW
-                horizontalAlignment: Text.AlignRight
-                text: _totalLabel._remaining
-                        ? Media.formatRemaining(_seek._position, Media.length)
-                    : Media.lengthKnown ? Media.formatTime(Media.length)
-                    : Media.endless ? "LIVE" : "--:--"
-                color: _totalHover.hovered || (_totalLabel._remaining && _seekTrack.previewing)
-                    ? Theme.withAlpha(Theme.text, 0.85) : Theme.menuTextDetail
-                font.pixelSize: Settings.fontLabel
-                font.features: ({ "case": 1 })
-                ColorFade on color {}
-                Accessible.role: Accessible.Button
-                Accessible.name: _totalLabel._remaining ? "Time left, press to show the length"
-                    : "Length, press to show the time left"
-                Accessible.focusable: _totalLabel._on
-                Accessible.onPressAction: if (_totalLabel._on) Media.showRemaining = !Media.showRemaining
-                KeyboardFocus { interactive: control ? control.Accessible.focusable : false; listNavigation: true; onActivated: { if (control) control.Accessible.pressAction() } }
-                HoverHandler { id: _totalHover; enabled: Media.lengthKnown; margin: 6; cursorShape: Qt.PointingHandCursor }
-                TapHandler { enabled: Media.lengthKnown; margin: 6; onTapped: Media.showRemaining = !Media.showRemaining }
-            }
+            live: root.active && root.visible && MenuState.mediaActive
+            flowing: root._motionOk
+            swell: root._swellWanted ? (() => root.swellLevel()) : null
+            wheelKey: "seek:"
         }
 
-        Item { width: 1; height: 6; visible: _seek.visible }
+        Item { width: 1; height: 10; visible: _seek.shown }
 
         Item {
             id: _controls
             width: parent.width
-            // larger type grows the play button, which then touched the seek bar and the panel's edge
-            height: Math.max(52, _playBtn.height + 4)
+            height: _middle.height + 4
 
             Row {
                 id: _transport
@@ -408,9 +331,8 @@ PageShell {
                 // a browser's video or podcast has neither: the outer places skip ten seconds instead
                 readonly property bool skipButtons: !_transport.modeButtons && Media.canSeek && Media.lengthKnown
                 readonly property bool _five: _transport.modeButtons || _transport.skipButtons
-                readonly property real buttonWidth: _playBtn.width + _previousBtn.width * (_transport._five ? 4 : 2)
                 anchors.centerIn: parent
-                spacing: Math.max(0, Math.min(18, (parent.width - _transport.buttonWidth) / (_transport._five ? 4 : 2)))
+                spacing: Math.max(0, Math.min(16, (parent.width - _middle.width - 80) / 2))
 
                 MediaButton {
                     visible: _transport.skipButtons
@@ -430,28 +352,12 @@ PageShell {
                     onTriggered: Media.toggleShuffle()
                 }
 
-                MediaButton {
-                    id: _previousBtn
-                    glyph: "󰒮"
-                    accessibleName: "Previous track"
-                    available: Media.canGoPrevious
-                    onTriggered: Media.previous()
-                }
-
-                PlayButton {
-                    id: _playBtn
-                    live: root._motionOk
-                    height: Metrics.snap4(48 * Metrics.typeGain)
-                    width: Metrics.snap4(76 * Metrics.typeGain)
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-
-                MediaButton {
-                    id: _nextBtn
-                    glyph: "󰒭"
-                    accessibleName: "Next track"
-                    available: Media.canGoNext
-                    onTriggered: Media.next()
+                Transport {
+                    id: _middle
+                    live: root._motionOk || root.active && MenuState.mediaActive
+                    side: Metrics.snap4(48 * Metrics.typeGain)
+                    playWidth: Metrics.snap4(76 * Metrics.typeGain)
+                    onSkipped: by => by < 0 ? Media.previous() : Media.next()
                 }
 
                 MediaButton {

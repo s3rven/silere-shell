@@ -12,6 +12,8 @@ Item {
     property real thickness: 3
     property real amplitude: 2
     property real wavelength: 14
+    // a glow round the line, which starts faint and is all there at the level
+    property real halo: 0
     // room left clear on each side of the level, where a thumb sits
     property real endInset: 0
     property bool flowing: false
@@ -106,6 +108,7 @@ Item {
             // wherever the level stops; a constant one broke off at whatever height the length happened to end on
             readonly property vector3d span: Qt.vector3d(root.thickness / 2, root._len, Math.min(root._waveLength, root._len) / 2)
             readonly property real thick: root.thickness
+            readonly property real halo: ShellSettings.highContrast ? 0 : root.halo
             readonly property real amplitude: root._amp * root.swellFactor()
             readonly property real turn: 2 * Math.PI / root._waveLength
             readonly property real shift: root._phase * 2 * Math.PI
