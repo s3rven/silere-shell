@@ -26,7 +26,7 @@ settings file carries its own `__version` and migrates separately.
 ### Changed
 
 - The seek line in Now Playing and on Home runs the full width with its times below, and Home's length can be clicked for the
-  time left too. Back, play and next are one control with larger buttons.
+  time left too. Back, play and next are one control with larger buttons, and the player's own volume is a slim line under them.
 - A tile on Home ends in its arrow, behind a thin line that lights up under the pointer, and its list grows out of the tile.
 - Dividers in menus, lists and popups fade out at both ends and are the same everywhere.
 

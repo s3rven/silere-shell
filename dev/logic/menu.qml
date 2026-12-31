@@ -2565,6 +2565,9 @@ LogicProbe {
                 ShellSettings.highContrast = contrastWas
                 pictureA.opacity = 0; pictureB.opacity = 0
             }
+            const level = root._findTrayNode(mediaPage, item => item.interactionKey !== undefined && item.accessibleName.endsWith(" volume"))
+            root._check(level && level.width > 332 * 0.6 && level.x > 0,
+                "the player's own volume has a line of its own beside the speaker: " + level?.width)
             ShellSettings.mediaRecord = true
             const sleeve = Metrics.snap4(332 * 0.68), wasOut = pageCover.out
             const place = out => { pageCover.out = out; return pageCover.width }

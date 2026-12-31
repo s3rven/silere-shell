@@ -112,7 +112,7 @@ PageShell {
     property int viewportHeight: root._pageLoader?.viewportHeight ?? 0
     readonly property real _coverSide: {
         const above = _header.height + 12 + 14 + _titleCol.implicitHeight + 15 + (_seek.shown ? _seek.height + 10 : 0) + _controls.height
-            + (_volume.visible ? _volume.height + 8 : 0)
+            + (_volume.visible ? _volume.height + 16 : 0)
         return root.viewportHeight <= 0 ? _col.width
             : Math.min(_col.width, Math.max(96, Metrics.snap4Down(root.viewportHeight - above)))
     }
@@ -203,7 +203,8 @@ PageShell {
             }
             live: root._motionOk
             art.live: root.active && MenuState.mediaActive
-            art.glyphSize: Math.round(art.height * 0.36)
+            // on the low tile the note below needs the room
+            art.iconSide: Metrics.snap4(Math.min(sleeveWidth, sleeveHeight) * (_bare && _artOffNote.visible ? 0.36 : 0.56))
 
             HoverHandler { enabled: _coverTap.enabled; cursorShape: Qt.PointingHandCursor }
             TapHandler {
@@ -214,11 +215,12 @@ PageShell {
             // the app's mark alone read as a missing cover; the setting that shows it is a click away
             ActionButton {
                 id: _artOffNote
-                anchors.horizontalCenter: parent.horizontalCenter
+                // on the sleeve alone, not across it and the record
+                x: Math.round((_cover.sleeveWidth - width) / 2)
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 10
                 visible: Media.remoteArtOff && !Media.metadataPrivacyProtected && _cover.art.shown < 0.01
-                label: "Cover art from the web is off"
+                label: "Web covers are off"
                 accessibleName: "Cover art from the web is off; open Media settings"
                 onTriggered: {
                     MenuState.setSettingsSection("media")
@@ -381,6 +383,8 @@ PageShell {
             }
         }
 
+        Item { width: 1; height: 8; visible: _volume.visible }
+
         // the playing app's own level, not the computer's: Home has that one
         Item {
             id: _volume
@@ -394,7 +398,7 @@ PageShell {
             visible: _volume._live || (_volume._seenFor.length > 0 && _volume._seenFor === _volume._app)
             enabled: _volume._live
             width: parent.width
-            height: 28
+            height: Metrics.rowHeightFor(28)
             function _set(v: real): void {
                 if (_volCtl.muted && v > 0) _volume._toggleMute()
                 _volCtl.setVolume(v)
@@ -411,9 +415,14 @@ PageShell {
                 onUiVolumeChanged: if (_volCtl.ready) _volume._held = _volCtl.uiVolume
             }
 
+            // the widest number, so the rail does not shift under the pointer
+            TextMetrics { id: _widest; font: _volText.font; text: "100%" }
             MediaButton {
-                width: _seek._timeW
-                height: 28
+                id: _speaker
+                // its glyph, not its room, starts where the times above do
+                x: -Math.round((width - glyphSize) / 2)
+                width: Metrics.rowHeightFor(28)
+                height: parent.height
                 available: true
                 glyphSize: Settings.iconSize + 2
                 glyph: _volCtl.muted ? "󰝟" : "󰕾"
@@ -422,11 +431,13 @@ PageShell {
             }
             SliderTrack {
                 anchors {
-                    left: parent.left; leftMargin: _seek._timeW + 10
-                    right: parent.right; rightMargin: _seek._timeW + 10
+                    left: _speaker.right; leftMargin: 6
+                    right: parent.right; rightMargin: Math.ceil(_widest.advanceWidth) + 12
                     verticalCenter: parent.verticalCenter
                 }
                 min: 0; max: 1; step: 0
+                railHeight: 4
+                thumbHeight: 16
                 nudgeStep: _volCtl.stepPct
                 value: _volume._held
                 muted: _volCtl.muted
@@ -447,9 +458,10 @@ PageShell {
                 font.pixelSize: Settings.fontLabel
             }
         }
-        Item { width: 1; height: 8; visible: _volume.visible }
+        Item { width: 1; height: 8; visible: _volume.visible || _players.visible }
 
         Column {
+            id: _players
             width: parent.width
             visible: Media.playerCount > 1 || Media.preferredPlayer.length > 0
 

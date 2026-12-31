@@ -87,6 +87,7 @@ Item {
         width: root.sleeveWidth
         height: root.sleeveHeight
         radius: root.radius
+        glyphSize: Math.round(height * 0.36)
         // solid: the record and the light stand behind it
         plate: Theme.blend(Theme.menuControlSolid, Theme.accent, 0.08)
     }
