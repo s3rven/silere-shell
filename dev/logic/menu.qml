@@ -620,6 +620,14 @@ LogicProbe {
                 && [volume, last].every(bar => at(bar).top === home._mainY && Math.round(at(bar).bottom) === home._foot)
                 && at(readings).bottom === home._foot,
             "the readings stand under the tiles, and the bars beside both, from the same line to the same line")
+        const cabled = [home._wifiAvailable, home._btAvailable]
+        home._wifiAvailable = home._btAvailable = false
+        home.leastHeight = 420
+        host.input.wait(20)
+        root._check(home._foot >= 420 && home._foot < 420 + 4 * home._lines && at(readings).bottom === home._foot,
+            "with few switches the tiles grow until nothing in the menu stands empty under them (" + [home._foot, home._tileH] + ")")
+        home.leastHeight = 0
+        home._wifiAvailable = cabled[0]; home._btAvailable = cabled[1]
         readings.batteryShown = true
         host.input.wait(20)
         const gauges = Array.from(root._findTrayNode(readings, item => item.which === "cpu").parent.children).filter(item => item.which)

@@ -153,7 +153,8 @@ FittedPopupWindow {
         }
         // reveal when most of the incoming layout fits: the edge gets there before the page has faded in
         readonly property bool pageViewportReady: innerW >= pageLayoutW * 0.8
-        readonly property int idealMinH: activeTab === 2 ? 440 : 360
+        readonly property int homeMinH: 360
+        readonly property int idealMinH: activeTab === 2 ? 440 : panel.homeMinH
         readonly property int minRailFitH: 252
         readonly property int pageTopInset: 12
         readonly property int pageBottomInset: 12
@@ -795,6 +796,7 @@ FittedPopupWindow {
                                 width: parent.width
                                 active: panel.activeTab === 0 && MenuState.menuOpen
                                 powerOpen: panel.powerOpen
+                                leastHeight: panel.homeMinH - panel.pageTopInset - panel.pageBottomInset
                                 animateOnCreate: panel.fullyShown
                                 viewportReady: panel.pageViewportReady
                                 onControlRequested: (control, choices) => {

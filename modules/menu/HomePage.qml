@@ -181,9 +181,11 @@ PageShell {
         [_vpnRow, root._vpnShown], [_btRow, root._btAvailable || root._btServiceOff], [_nightRow, NightLight.toolAvailable],
         [_dndRow, true], [_awakeRow, true], [_powerRow, PowerProfiles.available]].filter(t => t[1]).map(t => t[0])
     readonly property int _lines: root.wide ? Math.ceil(root._tiles.length / 2) : root._tiles.length
+    // what the menu stands at with nothing to fill it
+    property real leastHeight: 0
     // however few switches a machine has, a bar is worth reaching for and a list has room: the tiles grow into it
     readonly property int _tileH: Math.max(Metrics.snap4(64 * Metrics.typeGain), !root.wide ? 0
-        : Metrics.snap4Up((Metrics.snap4(264 * Metrics.typeGain) - _vitals.height) / root._lines - root.gap))
+        : Metrics.snap4Up((Math.max(Metrics.snap4(264 * Metrics.typeGain), root.leastHeight - root._top) - _vitals.height) / root._lines - root.gap))
     readonly property int _mainH: root._lines * (root._tileH + root.gap) + _vitals.height
     readonly property real _mainY: root.wide ? root._top : root.levelsBottom + root.gap
     readonly property real _foot: root._mainY + root._mainH
