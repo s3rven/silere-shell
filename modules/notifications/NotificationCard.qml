@@ -394,6 +394,7 @@ Item {
         if (!card._canInteract || !action) return
         const resident = !!card.notification?.resident
         WindowActions.followRaise(card.notification)
+        if (action.identifier === "trash" && SystemAlerts.isAnswer(card.notification)) Capture.forget(card.notification)
         action.invoke()
         if (!resident) card.dismiss()
     }

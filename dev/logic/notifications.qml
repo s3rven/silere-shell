@@ -3235,6 +3235,10 @@ LogicProbe {
                     && page.sourceOf({ appName: "Mail", summary: "Look", body: "Screenshot_2027-01-01_12-00-00.png" }) === null
                     && page.sourceOf({ appName: "Screenshot", summary: "Screenshot saved", body: "Screenshot_2026-06-01_12-00-00.png" }) === null,
                 "a saved screenshot or recording opens from its history entry, and only a file this run saved: " + opens)
+            Capture.forget({ appName: "Screenshot", body: "Screenshot_2027-01-01_12-00-00.png · copied to the clipboard" })
+            Capture.forget({ appName: "Firefox", body: "Recording_2027-01-01_12-00-00.mp4" })
+            root._check(Capture._saved.join() === "/home/u/Videos/Screencasts/Recording_2027-01-01_12-00-00.mp4",
+                "a shot moved to the trash from its card is no longer what its entry opens, and no other app's card does that")
             Capture._saved = savedWas
             host.input.mouseMove(cardOf(chat), 40, 16)
             host.input.wait(20)

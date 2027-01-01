@@ -64,6 +64,11 @@ Singleton {
         const name = String(entry.body ?? "").split(" · ")[0]
         return name.length > 0 ? root._saved.find(path => path.endsWith("/" + name)) ?? "" : ""
     }
+    // moved to the trash from its card: the entry has nothing left to open
+    function forget(entry): void {
+        const gone = root.savedFile(entry)
+        root._saved = root._saved.filter(path => path !== gone)
+    }
     function shotSource(raw): string {
         const value = String(raw ?? "")
         const path = value.startsWith("file:///") ? value.slice(7) : ""
@@ -96,6 +101,12 @@ Singleton {
         }
     }
 
+    // a take that went wrong goes from its card, to the trash so a slip can be undone; without gio there is no button
+    readonly property string _offerTrash: "command -v gio >/dev/null && set -- \"$@\" -A trash=Delete; "
+    // gio takes nothing from a second drive that has no trash of its own
+    readonly property string _toTrash: "trash) gio trash -- \"$f\" || exec notify-send -h string:x-silere-answer:1 -a Silere -i dialog-error "
+        + "'Could not move it to the trash' \"It is still in ${f%/*}\";; "
+
     // the card is Silere's own: click opens the shot, Edit opens satty when it is installed. an older notify-send
     // has no -n for the app's icon, so it gets the card without the shot. Started outside the shell,
     // so the clipboard and the card outlive a restart
@@ -105,10 +116,11 @@ Singleton {
             + "&& body=\"$body · copied to the clipboard\"; "
             + "command -v notify-send >/dev/null || exit 0; "
             + "set -- -A default=Open; command -v satty >/dev/null && set -- \"$@\" -A edit=Edit; "
-            + "say() { notify-send -h string:x-silere-answer:1 -a Screenshot \"$@\" -A folder='Show in folder' 'Screenshot saved' \"$body\"; }; "
+            + "set -- \"$@\" -A folder=Folder; " + root._offerTrash
+            + "say() { notify-send -h string:x-silere-answer:1 -a Screenshot \"$@\" 'Screenshot saved' \"$body\"; }; "
             + "a=$(say -n applets-screenshooter -i \"file://$f\" \"$@\" 2>/dev/null) || a=$(say -i applets-screenshooter \"$@\"); "
             + "case $a in edit) exec satty --filename \"$f\" --output-filename \"$f\";; "
-            + "folder) exec xdg-open \"$dir\";; default) exec xdg-open \"$f\";; esac", "sh", f])
+            + "" + root._toTrash + "folder) exec xdg-open \"$dir\";; default) exec xdg-open \"$f\";; esac", "sh", f])
     }
 
     // the words in a window, a screen or a dragged region, straight to the clipboard: nothing is saved, and the card
@@ -207,9 +219,9 @@ Singleton {
         const f = root._pending
         root._pending = ""
         Compositor.launch(["sh", "-c", "f=$1; "
-            + "if [ -s \"$f\" ]; then a=$(notify-send -h string:x-silere-answer:1 -a 'Screen recording' -i media-record -A default=Open "
-            + "-A folder='Show in folder' 'Recording saved' \"${f##*/}\"); "
-            + "case $a in folder) exec xdg-open \"${f%/*}\";; default) exec xdg-open \"$f\";; esac; "
+            + "if [ -s \"$f\" ]; then set -- -A default=Open -A folder=Folder; " + root._offerTrash
+            + "a=$(notify-send -h string:x-silere-answer:1 -a 'Screen recording' -i media-record \"$@\" 'Recording saved' \"${f##*/}\"); "
+            + "case $a in " + root._toTrash + "folder) exec xdg-open \"${f%/*}\";; default) exec xdg-open \"$f\";; esac; "
             + "else rm -f -- \"$f\"; notify-send -h string:x-silere-answer:1 -a 'Screen recording' -i media-record 'Recording failed' "
             + "'wf-recorder stopped before it wrote anything. Run it in a terminal to see why.'; fi", "sh", f])
     }
