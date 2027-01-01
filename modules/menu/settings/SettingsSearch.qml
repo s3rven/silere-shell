@@ -22,7 +22,7 @@ Column {
     // looked for here. That one leads when the search began in the menu, or when it is asked for by name and no setting is
     readonly property var results: {
         const rows = []
-        if (!root.searching || !root._canSearch) return rows
+        if (!root.searching) return rows
         const place = place => ({ section: "", glyph: place.glyph, label: place.label,
             description: place.where ?? "", key: "", keyLabel: "", place: "", go: place.go, act: place.act ?? "Open", does: place.does ?? "" })
         if (root.offering) return MenuState.offeredPlaces().map(place)
@@ -141,8 +141,8 @@ Column {
         // Enter in an empty field switches nothing
         if (root._canSearch && root._typed && root.results.length > 0) root.choose(0, true)
     }
-    onShownChanged: if (!shown) root.closeSearch()
-    onEnabledChanged: if (!enabled) root.closeSearch()
+    readonly property bool _over: !(root.shown && root.enabled) && !MenuState.settingsDrawn
+    on_OverChanged: if (root._over) root.closeSearch()
     onVisibleChanged: if (!visible) root.closeSearch()
     onSearchingChanged: {
         if (!root.searching) MenuState.settingsSearching = false

@@ -3562,9 +3562,14 @@ LogicProbe {
                         && root._findTrayNode(search, item => item.text === "No matching settings. Try a feature name.") !== null,
                     "an unmatched settings query gives an explicit empty-state hint")
                 search.query = "font"
+                MenuState.settingsDrawn = true
                 search.shown = false
+                const fading = search.searching && search.results.length > 0 && input.text === "font"
                 search.choose(0)
                 search.submit()
+                root._check(fading && MenuState.settingsSection === "interface" && search.searching,
+                    "a search stays as it is while its window fades, and takes no more clicks")
+                MenuState.settingsDrawn = false
                 root._check(!search.searching && search.results.length === 0 && input.text === "",
                     "leaving settings clears its query and results")
                 search.shown = true

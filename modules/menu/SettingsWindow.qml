@@ -17,8 +17,9 @@ FittedPopupWindow {
     targetScreen: MenuState.settingsScreen
     open: MenuState.settingsActive
     layerNamespace: "silere-settings"
-    Component.onCompleted: MenuState.settingsBuilt = true
-    Component.onDestruction: MenuState.settingsBuilt = false
+    Component.onCompleted: { MenuState.settingsBuilt = true; MenuState.settingsDrawn = win.shown }
+    Component.onDestruction: { MenuState.settingsBuilt = false; MenuState.settingsDrawn = false }
+    onShownChanged: MenuState.settingsDrawn = win.shown
     popupCard: card
     onDismissed: MenuState.close()
     onEscapePressed: {

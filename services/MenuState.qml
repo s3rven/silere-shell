@@ -530,6 +530,9 @@ AnchoredPopupState {
     // typed meanwhile would go to the app behind
     property string settingsTyped: ""
     property bool settingsBuilt: false
+    // on the screen, its fade out included: a search ends with that, or the page behind it flashes up in the fade
+    property bool settingsDrawn: false
+    onSettingsDrawnChanged: if (!root.settingsDrawn && !root.settingsActive) root.searchOffers = false
     onSettingsBuiltChanged: root._openSearch()
     function typeToSearch(text: string): void {
         root.settingsTyped += text
@@ -564,7 +567,7 @@ AnchoredPopupState {
     }
     // begun on Home, a search is after something to do: networks before the bar's network widget. Escape goes back there
     property bool searchFromMenu: false
-    onSettingsActiveChanged: if (!root.settingsActive) { root.settingsTyped = ""; root.settingsFieldAsked = false; root.searchFromMenu = false; root.searchOffers = false }
+    onSettingsActiveChanged: if (!root.settingsActive) { root.settingsTyped = ""; root.settingsFieldAsked = false; root.searchFromMenu = false; if (!root.settingsDrawn) root.searchOffers = false }
     signal settingsFieldRequested(string typed)
     signal settingsResultsRequested(bool open)
     signal settingsResultsReturned()

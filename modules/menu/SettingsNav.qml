@@ -198,11 +198,11 @@ Item {
             }
             Connections {
                 target: MenuState
-                enabled: root.active
                 function onSettingsQueryChanged() {
                     if (_input.text !== MenuState.settingsQuery) _input.text = MenuState.settingsQuery
                 }
                 function onSettingsFieldRequested(typed) {
+                    if (!root.active) return
                     _input.forceActiveFocus(Qt.TabFocusReason)
                     if (typed.length > 0) {
                         _input.text = typed

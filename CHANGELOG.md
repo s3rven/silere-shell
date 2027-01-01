@@ -104,6 +104,7 @@ settings file carries its own `__version` and migrates separately.
 - A double click on a new Bluetooth device pairs it. The second click called the pairing off. The row says Pairing, and asks
   before it cancels.
 - In Settings › Widgets, what a widget does fits its row at large text sizes too.
+- Settings closed from a search fades with its results. The page behind them flashed up first.
 - The search leaves out a charge limit, Wi-Fi networks and Bluetooth devices on a computer that has none.
 - On a computer with few switches, such as a desktop without Wi-Fi, Home's tiles fill the menu. A strip stayed empty under them.
 - With Reduce motion on, an urgent notification stays above Settings on a small screen, as it does without.
