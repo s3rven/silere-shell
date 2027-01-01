@@ -2361,6 +2361,14 @@ LogicProbe {
         root._check(without === "" && finds("screenshot") === "capture:screenshot"
                 && finds("record") === "capture:toggleRecording,capture:toggleRecordingWithSound",
             "a screenshot and a recording are found by name, and only with the tools they need: " + [without, finds("screenshot"), finds("record")].join(" / "))
+        const phrases = [["turn off wifi", "home:wifi"], ["turn on do not disturb", "toggle:dnd"], ["mute notifications", "toggle:dnd"],
+            ["focus mode", "toggle:dnd"], ["turn off computer", "power"], ["take a screenshot", "capture:screenshot"],
+            ["mute", "home:volume,toggle:dnd"], ["hide wifi", ""]].filter(q => finds(q[0]) !== q[1])
+        const pageOf = query => MenuState.searchSettings(query)[0]?.section ?? ""
+        root._check(phrases.length === 0 && pageOf("help") === "updates" && pageOf("turn off the bar") === "surface"
+                && pageOf("turn off blur") === "theme",
+            "a phrase finds its place without its small words, hide asks for a widget, and help is no media setting: "
+            + phrases.map(q => q[0] + " finds " + finds(q[0])).join() + " / " + pageOf("help") + " " + pageOf("turn off the bar"))
         const fileWas = Capture._file
         Capture._file = "/home/u/Videos/running.mp4"
         root._check(finds("record") === "", "a running recording is not offered as a new one, which would stop it: " + finds("record"))

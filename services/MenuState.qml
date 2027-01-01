@@ -133,7 +133,7 @@ AnchoredPopupState {
         media: "music song spotify now playing playback player tracks artwork album cover art spectrum visualizer cava audio",
         popups: "notifications popup quiet hours do not disturb dnd critical gaming privacy notification history retention saved muted mute unmute apps priority allow always breakthrough through clear limit notification center centre alerts sender",
         warnings: "on screen display volume sound audio speaker brightness feedback popup integrated floating battery cpu temperature hot overheating critical alerts threshold disk storage space full",
-        updates: "about updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems software update pacman paru yay dnf apt packages feature readiness"
+        updates: "about help updates upgrade version release changelog install diagnostics health repair tools dependencies recovery reset restore defaults settings maintenance daily shell check doctor fix problems software update pacman paru yay dnf apt packages feature readiness"
     })
 
     // the words a row shows besides its title (its chips) or answers to, so the row itself is found and flashed.
@@ -143,7 +143,7 @@ AnchoredPopupState {
         mediaVisualizerPreset: "preset eco balanced smooth fps",
         clock12h: "clock time 12 hour 24 hour twelve twenty four 12h 24h am pm",
         reduceMotion: "disable animations animation speed transitions effects",
-        surfaceBlur: "turn off blur acrylic vibrancy frosted",
+        surfaceBlur: "acrylic vibrancy frosted",
         barPosition: "move bar top bottom left right side sidebar vertical edge",
         barBorderVisible: "outline underline border frame edge",
         barHeight: "height compact tall slim thick",
@@ -230,7 +230,7 @@ AnchoredPopupState {
         { sec: "updates", key: "row:notes", label: "Release notes", words: "changelog whats new" },
         { sec: "updates", key: "row:recent", label: "Recent changes", words: "commits" },
         { sec: "updates", key: "row:daily", label: "Daily shell update check", words: "automatic" },
-        { sec: "updates", key: "row:devices", label: "Device checks", words: "diagnostics health fix problems troubleshoot" },
+        { sec: "updates", key: "row:devices", label: "Device checks", words: "diagnostics health fix problems troubleshoot help" },
         { sec: "updates", key: "row:report", label: "Copy diagnostic report", words: "bug issue logs debug" },
         { sec: "updates", key: "row:optional", label: "Optional features", words: "dependencies missing tools" },
         { sec: "updates", key: "row:changed", label: "Changed settings", words: "modified customized different defaults put back" },
@@ -240,9 +240,9 @@ AnchoredPopupState {
     // what people look for here that is not a setting: the result says where it is, and goes there
     readonly property var _places: [
         { go: "power", glyph: "󰐥", label: "Sleep, restart and shut down", where: "The power button in the menu",
-          words: "sleep suspend hibernate shutdown power button off poweroff reboot log out logout sign lock" },
+          words: "sleep suspend hibernate shutdown power button turn off poweroff reboot log out logout sign lock computer pc" },
         { go: "home:volume", glyph: "󰕾", label: "Sound output and app volumes", where: "Home, under Volume",
-          words: "audio output input device speakers headphones microphone mixer app volume" },
+          words: "audio output input device speakers headphones microphone mixer app volume mute" },
         { go: "home:battery", glyph: "󰁹", label: "Charge limit", where: "Home, under Battery", words: "battery charging" },
         { go: "home:wifi", glyph: "󰖩", label: "Wi-Fi networks", where: "Home, under Wi-Fi", words: "wifi wireless network connect internet password" },
         { go: "home:bt", glyph: "󰂯", label: "Bluetooth devices", where: "Home, under Bluetooth", words: "pair connect headphones headset controller adapter" },
@@ -250,14 +250,14 @@ AnchoredPopupState {
         { go: "home", glyph: "󰃟", label: "Screen and keyboard brightness", where: "Home, beside the volume", words: "backlight dim" },
         { go: "history", glyph: "󰋚", label: "Notification history", where: "The menu, under Notifications", words: "notifications recent missed messages" },
         { go: "calendar", glyph: "󰃭", label: "Calendar and weather", where: "The calendar", words: "date month week day events agenda forecast rain temperature" },
-        { go: "toggle:dnd", glyph: "󰂛", label: "Do Not Disturb", words: "dnd silence quiet focus notifications" },
+        { go: "toggle:dnd", glyph: "󰂛", label: "Do Not Disturb", words: "dnd silence silent mute quiet focus assist mode notifications" },
         { go: "toggle:keepAwake", glyph: "󰅶", label: "Keep Awake", words: "caffeine idle inhibitor inhibit screen timeout" },
-        { go: "toggle:nightLight", glyph: "󰖔", label: "Night Light", words: "warm blue light evening" },
+        { go: "toggle:nightLight", glyph: "󰖔", label: "Night Light", words: "warm blue light evening shift" },
         { go: "toggle:presentation", glyph: "󰐨", label: "Presentation Mode", words: "slides projector" },
         { go: "toggle:airplane", glyph: "󰀝", label: "Airplane Mode", words: "flight radios wireless" },
-        { go: "home:power", glyph: "󰾅", label: "Power Mode", where: "Home, under Power Mode", words: "performance balanced saver profile" },
+        { go: "home:power", glyph: "󰾅", label: "Power Mode", where: "Home, under Power Mode", words: "performance balanced battery saver profile" },
         { go: "capture:screenshot", glyph: "󰹑", label: "Screenshot", where: "A window, a screen or a region", act: "Take",
-          does: "takes a screenshot", words: "screenshots capture snip picture" },
+          does: "takes a screenshot", words: "take screenshots capture snip picture" },
         { go: "capture:toggleRecording", glyph: "󰑊", label: "Screen recording", where: "A window, a screen or a region", act: "Record",
           does: "records the screen", words: "record video screencast capture" },
         { go: "capture:toggleRecordingWithSound", glyph: "󰕧", label: "Screen recording with sound", where: "A window, a screen or a region",
@@ -296,7 +296,13 @@ AnchoredPopupState {
     }
     // named: the words typed are in what it is called, not only in what it answers to
     function searchPlaces(query: string): var {
-        const terms = root._searchWords(query.slice(0, 256)).split(" ").filter(term => term.length > 0)
+        const typed = root._searchWords(query.slice(0, 256)).split(" ").filter(term => term.length > 0)
+        const found = root._placesFor(typed)
+        // "turn off wifi" carries words no place has, as a setting's does. Show and hide stay: they ask for a widget
+        const kept = typed.filter(term => !root._fillerWords.includes(term) || term === "show" || term === "hide")
+        return found.length > 0 || kept.length === typed.length ? found : root._placesFor(kept)
+    }
+    function _placesFor(terms): var {
         const within = text => terms.every(term => (" " + root._searchWords(text)).indexOf(" " + term) >= 0)
         return terms.length === 0 ? [] : root._places.filter(place => within(place.label + " " + place.words)
                 && root._offered(place.go))
