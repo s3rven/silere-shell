@@ -529,7 +529,8 @@ LogicProbe {
     }
 
     function _checkEndProcess(): void {
-        const settled = test => { for (let i = 0; i < 80 && !test(); i++) discoveryClock.wait(50); return test() }
+        // the offer comes with the second reading, two seconds on, and a busy machine skips one now and then
+        const settled = test => { for (let i = 0; i < 200 && !test(); i++) discoveryClock.wait(50); return test() }
         SysInfo.requestProcesses(root, true)
         stubborn.running = true
         settled(() => stubborn.deaf)
