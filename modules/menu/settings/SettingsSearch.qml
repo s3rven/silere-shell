@@ -27,7 +27,20 @@ Column {
         const lead = MenuState.searchFromMenu || places.some(place => place.named) && !(rows.length > 0 && MenuState.searchNames(rows[0], root.query))
         const elsewhere = places.map(place => ({ section: "", glyph: place.glyph, label: place.label,
             description: place.where ?? "", key: "", keyLabel: "", place: "", go: place.go, act: place.act ?? "Open", does: place.does ?? "" }))
-        return lead ? elsewhere.concat(rows) : rows.concat(elsewhere)
+        const found = lead ? elsewhere.concat(rows) : rows.concat(elsewhere)
+        const binds = root._shortcuts(found.length > 0 ? 3 : 8)
+        // "move window" is what a shortcut is called, and only words that a page has somewhere
+        const called = binds.length > 0 && found.length > 0 && found[0].go.length === 0 && /\S\s+\S/.test(root.query)
+            && !MenuState.searchNames(found[0], root.query)
+        return called ? binds.concat(found) : found.concat(binds)
+    }
+    // the compositor's shortcuts for the words typed, so "close window" answers with its keys; the page has them all
+    function _shortcuts(most: int): var {
+        const binds = Keybinds.search(root.query)
+        const row = (label, description, keys) => ({ section: "keybinds", glyph: "󰌌", label: label, description: description,
+            key: "", keyLabel: "", place: "", go: "", binds: true, keys: keys })
+        const rows = binds.slice(0, most).map(bind => row(bind.action, "Keyboard shortcut", bind.keys))
+        return binds.length <= most ? rows : rows.concat([row("More shortcuts", (binds.length - most) + " more for “" + root.query.trim() + "”", "")])
     }
     // the result last opened, which the next look at the same words starts from
     property int _opened: 0
@@ -40,6 +53,7 @@ Column {
     readonly property string resultSummary: root.results.length === 0 ? "No matching settings. Try a feature name."
         : root._switches(root.results[0]) ? "Enter turns " + root.results[0].label + (root._isOn(root.results[0]) ? " off" : " on")
         : root.results[0].does ? "Enter " + root.results[0].does
+        : root.results.every(row => row.binds === true) ? "On your keyboard already · Enter opens Keybinds"
         : root.results.every(row => row.go.length > 0) ? "Not a setting, but it is here · Enter to open"
         : root.results.length === 1 ? "1 result · Enter to open"
         : root.results.length + " results · Enter opens " + (root.results[0].keyLabel || root.results[0].label)
@@ -94,6 +108,7 @@ Column {
         const key = row.key || ""
         root._leaveResults()
         root._opened = index
+        if (row.binds) Keybinds.wanted = root.query.trim()
         if (row.go.length > 0) MenuState.openPlace(row.go)
         else root.sectionChosen(row.section, key, keyed === true)
     }
@@ -124,6 +139,7 @@ Column {
         root._opened = 0
         _results.cancelFlick()
         MenuState.settingsQuery = root.query
+        if (root.query.trim().length > 0) Keybinds.loadOnce()
         if (root.query.trim().length > 0 && root._canSearch) root._expand()
     }
     Connections {
@@ -203,6 +219,7 @@ Column {
                     : modelData.keyLabel.length === 0 ? modelData.description
                     : modelData.label + (modelData.place.length > 0 ? " › " + modelData.place : "")
                 valueText: root._switches(modelData) ? (root._isOn(modelData) ? "Turn off" : "Turn on")
+                    : modelData.binds ? modelData.keys
                     : modelData.go.length > 0 ? modelData.act : modelData.key.length === 0
                     || ShellSettings.keyFolded(modelData.section, modelData.key) ? "" : SettingValues.text(modelData.key)
                 valueIsAction: modelData.go.length > 0

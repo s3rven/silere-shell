@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import "../../../config"
 import "../../../services"
 import "../../common"
@@ -12,9 +11,9 @@ import "../../../services/KeybindList.js" as KeybindList
 CardColumns {
     id: root
 
-    property var rows: []
-    property bool loaded: false
-    property string failure: ""
+    readonly property var rows: Keybinds.rows
+    readonly property bool loaded: Keybinds.loaded
+    readonly property string failure: Keybinds.failure
     property string query: ""
     readonly property var shown: KeybindList.filter(root.rows, root.query)
     // the config's language, read off its binds; with none read yet, Lua, as Hyprland 0.55 and later read only that
@@ -32,45 +31,31 @@ CardColumns {
             text: Capture.canCopyText })
     property string copied: ""
 
-    // a save while a read runs reads again once it ends; that read may have started before the change
-    property bool _readAgain: false
-    function load(): void {
-        if (!Compositor.caps.readsBinds) return
-        if (_read.running) {
-            root._readAgain = true
-            return
-        }
-        _read.running = true
+    function _takeWanted(): void {
+        if (Keybinds.wanted.length === 0) return
+        root.query = Keybinds.wanted
+        _input.text = Keybinds.wanted
+        Keybinds.wanted = ""
     }
-    Component.onCompleted: root.load()
+    Component.onCompleted: {
+        Keybinds.load()
+        root._takeWanted()
+    }
+    Connections {
+        target: Keybinds
+        function onWantedChanged() { root._takeWanted() }
+    }
     // a bind added since the page last showed appears when it opens again
     Connections {
         target: MenuState
-        function onSettingsSectionChanged() { if (MenuState.settingsSection === "keybinds") root.load() }
+        function onSettingsSectionChanged() { if (MenuState.settingsSection === "keybinds") Keybinds.load() }
     }
     // a line pasted from below shows as bound once the config is saved
     Connections {
         target: Compositor
-        function onConfigReloaded() { if (MenuState.settingsSection === "keybinds") root.load() }
+        function onConfigReloaded() { if (MenuState.settingsSection === "keybinds") Keybinds.load() }
     }
     Timer { id: _copiedHold; interval: 1600; onTriggered: root.copied = "" }
-
-    BoundedProcess {
-        id: _read
-        timeoutMs: 5000
-        command: ["hyprctl", "binds", "-j"]
-        stdout: StdioCollector { id: _out }
-        onExited: code => {
-            const parsed = _read.completedSuccessfully(code) ? KeybindList.parse(_out.text, 500) : null
-            root.failure = parsed ? "" : "Could not read Hyprland's keybinds"
-            if (parsed) root.rows = parsed
-            root.loaded = true
-            if (root._readAgain) {
-                root._readAgain = false
-                Qt.callLater(root.load)
-            }
-        }
-    }
 
     SettingsCard {
         visible: root.offered || Compositor.caps.readsBinds && root.loaded && root.failure.length === 0

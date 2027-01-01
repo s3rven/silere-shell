@@ -123,7 +123,7 @@ AnchoredPopupState {
     readonly property var _settingsSearchAliases: ({
         theme: "looks accent custom wallpaper palette colors transparency transparent frosted matugen dark light mode black base border outline",
         interface: "font typeface text size bigger larger smaller zoom icons scale accessibility animations contrast",
-        keybinds: "keyboard shortcuts keybindings hotkeys bindings binds cheatsheet hyprland power menu lock key screenshot recording color picker ocr copy text",
+        keybinds: "keyboard shortcuts keybindings hotkeys bindings binds cheatsheet cheat sheet hyprland power menu lock key screenshot recording color picker ocr copy text",
         devices: "display monitor screen multi second external primary brightness ddc ddcutil external backlight dim keyboard light lock command hyprlock swaylock gtklock night light blue hyprsunset wlsunset dock overlay",
         surface: "panel taskbar move bar position top bottom left right layout size shape corners rounded floating margin tooltip underline glow screenshot pulse activity spacing gaps padding dividers compact",
         widgets: "widgets show hide arrange reorder move widgets drag add remove position place left center right tray all apps layout caps lock language window title battery wifi wi-fi internet ethernet network vpn bluetooth microphone status ram processes indicators collapse double clicks modules custom module script exec",

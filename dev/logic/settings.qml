@@ -3594,6 +3594,34 @@ LogicProbe {
                 root._check(inSettings === "" && search.results[0]?.go === "home:wifi",
                     "wifi finds the bar's widget first in Settings, and the networks first when the search began in the menu")
                 MenuState.searchFromMenu = false
+                // the compositor's own shortcuts, as its config names them
+                const bindsWas = [Keybinds.rows, Keybinds._stale]
+                const bind = (mask, key, words) => ({ modmask: mask, key: key, dispatcher: "HL.Dispatcher(exec_cmd)", arg: "57", has_description: words.length > 0, description: words })
+                Keybinds._stale = false
+                Keybinds.rows = KeybindList.parse(JSON.stringify([bind(64, "Q", "Close window"), bind(64, "F", "Fullscreen window"), bind(65, "left", "Move window left"),
+                    bind(65, "right", "Move window right"), bind(64, "G", "Group windows"), bind(64, "T", ""), bind(64, "E", "Öffne Dateien")]), 500)
+                const keysFor = query => { MenuState.settingsQuery = query; return search.results.filter(row => row.binds).map(row => row.label + "=" + row.keys).join() }
+                const closing = keysFor("close") + "|" + search.resultSummary
+                const many = keysFor("window")
+                root._check(closing === "Close window=Super + Q|On your keyboard already · Enter opens Keybinds"
+                        && keysFor("super q") === "Close window=Super + Q" && keysFor("öffne") === "Öffne Dateien=Super + E"
+                        && keysFor("q") === "" && keysFor("run") === "",
+                    "a shortcut is found by what it does or by its keys, and one that says nothing of itself is not: " + closing)
+                root._check(many === "Close window=Super + Q,Fullscreen window=Super + F,Move window left=Super + Shift + Left,More shortcuts="
+                        && !(MenuState.searchSettings("window").length === 0),
+                    "beside settings three shortcuts show, after them, and a row for the rest: " + many)
+                MenuState.settingsQuery = "move window"
+                const calledIt = search.results[0]?.label + "," + search.results.some(row => !row.binds)
+                MenuState.settingsQuery = "window title"
+                root._check(calledIt === "Move window left,true" && !search.results[0]?.binds && MenuState.searchSettings("cheat sheet")[0]?.section === "keybinds",
+                    "a shortcut called what was typed comes before a page that only has the words, and not before a setting of that name: " + calledIt)
+                MenuState.settingsQuery = "close"
+                search.choose(0, true)
+                root._check(MenuState.settingsSection === "keybinds" && !search.searching && Keybinds.wanted === "close",
+                    "a shortcut's result opens Keybinds with the words typed in its filter: " + MenuState.settingsSection + " " + Keybinds.wanted)
+                Keybinds.wanted = ""
+                Keybinds.rows = bindsWas[0]
+                Keybinds._stale = bindsWas[1]
                 MenuState.settingsQuery = ""
                 root._check(found && asked.join() === "fontb," && onResult && !search.searching && !search.expanded,
                     "with its field above the page list, search lists the matches for it, hands typing back and takes Down")

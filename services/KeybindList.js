@@ -412,6 +412,26 @@ function filter(rows, query) {
     })
 }
 
+function plainWords(text) {
+    return String(text || "").toLowerCase().split(/[\s+,.;:\/()\[\]"'’&-]+/).filter(function (w) { return w.length > 0 })
+}
+// what the search finds among them: each word begins one of the words for what a bind does, or the words name its keys
+// ("super q"). Only binds that say what they do; the page lists the others
+function search(rows, query) {
+    var words = plainWords(query)
+    if (words.join("").length < 2) return []
+    var told = rows.filter(function (r) { return r.exact && r.action.length > 0 })
+    var does = told.filter(function (r) {
+        var action = plainWords(r.action)
+        return words.every(function (w) { return action.some(function (a) { return a.indexOf(w) === 0 }) })
+    })
+    if (does.length > 0 || words.length < 2) return does
+    return told.filter(function (r) {
+        var keys = plainWords(r.keys)
+        return words.every(function (w) { return keys.indexOf(w) >= 0 })
+    })
+}
+
 // the calls worth a key of their own, each with keys to try in order; the first no bind in the main keymap holds
 // is offered. A global shortcut answers without starting a process, so what has one uses it when the shell owns them
 var suggestions = [

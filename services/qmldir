@@ -9,6 +9,7 @@ singleton BatteryLimit  1.0 BatteryLimit.qml
 singleton Bluetooth     1.0 Bluetooth.qml
 singleton Brightness    1.0 Brightness.qml
 singleton KeyboardBrightness 1.0 KeyboardBrightness.qml
+singleton Keybinds      1.0 Keybinds.qml
 singleton DisplayBrightness 1.0 DisplayBrightness.qml
 singleton CpuTemp       1.0 CpuTemp.qml
 singleton Iwd           1.0 Iwd.qml
