@@ -33,6 +33,7 @@ Item {
     TestCase { id: input; when: false }
     // the shell builds the calendar on its first open, after the open edge its focus handler waits for
     Component { id: lateCalendar; CalendarPopup { targetScreen: root.targetScreen; visible: false } }
+    Component { id: mappedActions; QuickActionsPopup { targetScreen: root.targetScreen } }
     Component { id: sideBarFactory; SideBar { targetScreen: root.targetScreen; visible: false } }
     QtObject { id: shortScreenCard; property var targetScreen: root.targetScreen; property rect cardBox }
     QtObject { id: traySource; property string id: "popup-probe-tray" }
@@ -662,6 +663,24 @@ Item {
         CalendarState.open = wasOpen
     }
 
+    // on the screen, as the fade needs
+    function _checkQuickActionsFade(): void {
+        const stillWas = ShellSettings.reduceMotion
+        ShellSettings.reduceMotion = false
+        const popup = mappedActions.createObject(root)
+        if (popup._grab) popup._grab._retaking = true
+        QuickActionsState.open = true
+        for (let i = 0; !popup.popupCard.fullyShown && i < 200; i++) input.wait(10)
+        popup.popupCard.unfolded = "awake"
+        QuickActionsState.open = false
+        const fading = popup.shown && popup.popupCard.unfolded === "awake"
+        for (let i = 0; popup.shown && i < 200; i++) input.wait(10)
+        root._check(fading && !popup.shown && popup.popupCard.unfolded === "",
+            "a list left open stays while quick actions fades, and is folded once it is gone")
+        popup.destroy()
+        ShellSettings.reduceMotion = stillWas
+    }
+
     // a picked day names itself in the header, and the keys walk the days as one stop
     function _checkCalendarDays(): void {
         const card = calendar.popupCard
@@ -707,6 +726,12 @@ Item {
             "the days are one stop for Tab: today, then where the keys went, then the day picked in a new month: " + walked)
         root._check(card._focusDay(0) && card._focusDay(41) && !card._focusDay(-1) && !card._focusDay(42),
             "the arrows end at the first and the last day of the six weeks")
+        const dayLeft = card._pickedDay
+        CalendarState.close()
+        const fading = card._pickedDay
+        CalendarState.open = true
+        root._check(dayLeft > 0 && fading === dayLeft && card._pickedDay === 0,
+            "the day picked stays while the calendar fades, and the next open starts on today (" + [dayLeft, fading, card._pickedDay] + ")")
         CalendarState.close()
         if (calendar._grab) calendar._grab._retaking = false
         card._locale = localeWas
@@ -1625,6 +1650,7 @@ Item {
     function _run(): void {
         root._checkCalendar()
         root._checkCalendarFirstOpen()
+        root._checkQuickActionsFade()
         root._checkCalendarDays()
         root._checkCalendarMissed()
         root._checkActions()

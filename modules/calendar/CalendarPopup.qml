@@ -270,12 +270,13 @@ FittedPopupWindow {
             function onOpenChanged() {
                 if (CalendarState.open) {
                     _viewport.scrollToTop()
+                    // not as it closes: the day left would jump to today in the fade
+                    card._pickedDay = card._nextPick = 0
                     card._snapToday()
                     card.forceActiveFocus()
                     card._requestEvents()
                     card._requestWeather()
                 } else {
-                    card._pickedDay = card._nextPick = 0
                     _gridSwap.stop()
                     Scroll.resetControl("calendar")
                 }
@@ -847,7 +848,7 @@ FittedPopupWindow {
                 readonly property var shown: entries.length > 4 && !all ? CalendarEvents.nextThree(entries, _minute) : entries
                 readonly property real _day: day.getTime()
                 on_DayChanged: all = false
-                Connections { target: CalendarState; function onOpenChanged() { _events.all = false } }
+                Connections { target: CalendarState; function onOpenChanged() { if (CalendarState.open) _events.all = false } }
                 readonly property int lineH: Metrics.rowHeightFor(28)
                 visible: entries.length > 0
                 width: parent.width

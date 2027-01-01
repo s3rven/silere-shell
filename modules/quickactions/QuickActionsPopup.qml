@@ -23,11 +23,10 @@ FittedPopupWindow {
 
     Connections {
         target: QuickActionsState
-        function onOpenChanged() {
-            if (QuickActionsState.open) card.takeFocus()
-            else card.unfolded = ""
-        }
+        function onOpenChanged() { if (QuickActionsState.open) card.takeFocus() }
     }
+    // not as it closes: the list would fold up in the fade
+    onShownChanged: if (!win.shown) card.unfolded = ""
 
     // the row Home has: a name with a list opens it below and leaves the switching to the switch
     component QuickActionRow: ControlRow {
@@ -153,7 +152,7 @@ FittedPopupWindow {
             }
             CollapsibleSection {
                 id: _dndFold
-                expanded: card.open && card.unfolded === "dnd"
+                expanded: card.unfolded === "dnd"
                 Repeater {
                     model: _dndFold.used ? [60, 120] : []
                     TimedRow {
@@ -205,7 +204,7 @@ FittedPopupWindow {
             }
             CollapsibleSection {
                 id: _awakeFold
-                expanded: card.open && card.unfolded === "awake"
+                expanded: card.unfolded === "awake"
                 Repeater {
                     model: _awakeFold.used ? [30, 60, 120, 240] : []
                     TimedRow {
@@ -247,7 +246,7 @@ FittedPopupWindow {
             }
             CollapsibleSection {
                 id: _powerFold
-                expanded: card.open && card.unfolded === "power"
+                expanded: card.unfolded === "power"
                 PowerModes { model: _powerFold.used ? PowerProfiles.choices : [] }
             }
             GroupBreak { visible: _wifiRow.visible || _btRow.visible || _airRow.visible }
@@ -271,7 +270,7 @@ FittedPopupWindow {
             InlinePicker {
                 id: _wifiFold
                 property var list: null
-                open: card.open && card.unfolded === "wifi" && Network.wifiEnabled
+                open: card.unfolded === "wifi" && Network.wifiEnabled
                 content: Component {
                     WifiList { open: _wifiFold.open; Component.onCompleted: _wifiFold.list = this }
                 }
@@ -295,7 +294,7 @@ FittedPopupWindow {
             }
             InlinePicker {
                 id: _btFold
-                open: card.open && card.unfolded === "bt" && Bluetooth.enabled
+                open: card.unfolded === "bt" && Bluetooth.enabled
                 content: Component { BluetoothList { open: _btFold.open } }
             }
             QuickActionRow {
