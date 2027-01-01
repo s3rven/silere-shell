@@ -130,7 +130,7 @@ Singleton {
     function copyText(): string {
         if (!root.canCopyText) return "error: copying text needs grim, slurp, tesseract and wl-copy"
         Compositor.launch(["sh", "-c", "say() { command -v notify-send >/dev/null "
-            + "&& notify-send -h string:x-silere-answer:1 -e -a 'Copy Text' -i edit-copy -- \"$@\"; }; "
+            + "&& notify-send -h string:x-silere-answer:1 -e -a 'Copy Text' -i edit-copy-symbolic -- \"$@\"; }; "
             + "l=$(tesseract --list-langs 2>/dev/null | awk 'NR > 1 && !/^(osd|equ)$/ { n++; "
             + "all = all (n > 1 ? \"+\" : \"\") $0; if ($0 == \"eng\") eng = 1; if (n == 1) first = $0 } "
             + "END { print n <= 3 ? all : eng ? \"eng\" : first }'); "
