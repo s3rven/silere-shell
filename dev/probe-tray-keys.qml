@@ -78,6 +78,12 @@ ShellRoot {
         try { root.keys.keyClick(k) } catch (error) { throw new Error("no window held the keys (focus on " + root.focused() + ")") }
         root.wait(settle ?? 60)
     }
+    // keys for another popup, once the compositor has handed them to its window: an item can hold the focus in it sooner
+    function keysFor(item): var {
+        for (let i = 0; i < 60 && !item.Window.active; i++) root.wait(50)
+        if (!item.Window.active) throw new Error("the window of " + item + " never got the keys")
+        return Qt.createQmlObject('import QtTest; TestCase { when: false }', item)
+    }
     function call(): string {
         ipc.answer = ""
         ipc.command = ["qs", "ipc", "-p", Quickshell.env("SILERE_PROBE_SELF"), "call", "tray", "toggle"]
@@ -319,7 +325,7 @@ ShellRoot {
         }
         root.wait(600)
         root.checkWalk(menu.popupCard, "Home")
-        const railKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', menu.popupCard)
+        const railKeys = root.keysFor(menu.popupCard)
         const start = railFocus()
         railKeys.keyClick(Qt.Key_Down)
         root.wait(150)
@@ -341,7 +347,7 @@ ShellRoot {
         for (let i = 0; i < 60 && listed() === ""; i++) root.wait(50)
         const page = listed()
         if (page.length > 0) {
-            const pageKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', settings.popupCard)
+            const pageKeys = root.keysFor(settings.popupCard)
             pageKeys.keyClick(Qt.Key_Down)
             root.wait(150)
         }
@@ -364,7 +370,7 @@ ShellRoot {
         root.check(dropFocus() === root.control.popupCard, "the system dropdown takes the keys as it opens")
         if (dropFocus() === root.control.popupCard) {
             // its own sender, so the keys go to the dropdown's window and not the tray menu's
-            const dropKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', root.control.popupCard)
+            const dropKeys = root.keysFor(root.control.popupCard)
             dropKeys.keyClick(Qt.Key_Down)
             root.wait(150)
             const first = dropFocus()
@@ -384,7 +390,7 @@ ShellRoot {
         for (let i = 0; i < 60 && menu.popupCard.Window.activeFocusItem !== menu.popupCard; i++) root.wait(50)
         const parked = menu.popupCard.Window.activeFocusItem === menu.popupCard
         if (parked) {
-            const menuKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', menu.popupCard)
+            const menuKeys = root.keysFor(menu.popupCard)
             menuKeys.keyClick(Qt.Key_Down)
             root.wait(150)
         }
@@ -398,13 +404,13 @@ ShellRoot {
         MenuState.selectTab(MenuState.homeTab)
         MenuState.toggleAt(100, root.screen0, null)
         for (let i = 0; i < 60 && menu.popupCard.Window.activeFocusItem !== menu.popupCard; i++) root.wait(50)
-        const homeKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', menu.popupCard)
+        const homeKeys = root.keysFor(menu.popupCard)
         homeKeys.keyClick(Qt.Key_W)
         homeKeys.keyClick(Qt.Key_I)
         const field = () => settings.popupCard?.Window.activeFocusItem ?? null
         for (let i = 0; i < 80 && !(field()?.text === "wi" && MenuState.settingsSearching); i++) root.wait(50)
         const early = String(field()?.text) + (MenuState.settingsSearching ? "" : ", no results")
-        const fieldKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', settings.popupCard)
+        const fieldKeys = root.keysFor(settings.popupCard)
         for (const k of [Qt.Key_F, Qt.Key_I]) fieldKeys.keyClick(k)
         root.wait(100)
         const query = MenuState.settingsQuery
@@ -423,7 +429,7 @@ ShellRoot {
         MenuState.showTab(MenuState.recentTab)
         root.wait(900)
         menu.popupCard.forceActiveFocus()
-        const pageKeys = Qt.createQmlObject('import QtTest; TestCase { when: false }', menu.popupCard)
+        const pageKeys = root.keysFor(menu.popupCard)
         pageKeys.keyClick(Qt.Key_R)
         root.wait(80)
         const inHistory = menu.popupCard.Window.activeFocusItem
@@ -435,7 +441,7 @@ ShellRoot {
 
         // a letter goes to the next row that starts with it, around the end, and never sets one off
         const typed = (card, letters) => {
-            const sender = Qt.createQmlObject('import QtTest; TestCase { when: false }', card)
+            const sender = root.keysFor(card)
             return letters.map(k => {
                 sender.keyClick(k)
                 root.wait(80)
