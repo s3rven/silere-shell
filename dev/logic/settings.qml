@@ -2361,7 +2361,7 @@ LogicProbe {
         root._check(without === "" && finds("screenshot") === "capture:screenshot"
                 && finds("record") === "capture:toggleRecording,capture:toggleRecordingWithSound",
             "a screenshot and a recording are found by name, and only with the tools they need: " + [without, finds("screenshot"), finds("record")].join(" / "))
-        const phrases = [["turn off wifi", "home:wifi"], ["turn on do not disturb", "toggle:dnd"], ["mute notifications", "toggle:dnd"],
+        const phrases = [["turn off wifi", MenuState._offered("home:wifi") ? "home:wifi" : ""], ["turn on do not disturb", "toggle:dnd"], ["mute notifications", "toggle:dnd"],
             ["focus mode", "toggle:dnd"], ["turn off computer", "power"], ["take a screenshot", "capture:screenshot"],
             ["mute", "home:volume,toggle:dnd"], ["hide wifi", ""]].filter(q => finds(q[0]) !== q[1])
         const pageOf = query => MenuState.searchSettings(query)[0]?.section ?? ""
@@ -3635,7 +3635,22 @@ LogicProbe {
                 MenuState.searchFromMenu = true
                 root._check(inSettings === "" && search.results[0]?.go === "home:volume",
                     "volume finds the bar's widget first in Settings, and the outputs first when the search began in the menu")
+                MenuState.settingsQuery = "time"
+                root._check(search.results[0]?.go === "" && MenuState.searchPlaces("time").some(place => place.go === "toggle:keepAwake")
+                        && MenuState.searchPlaces("lock")[0]?.meant === true,
+                    "from the menu too, a setting called what was typed leads what only has a word beginning so ("
+                        + search.results.slice(0, 4).map(row => row.go + ":" + (row.keyLabel || row.label)).join() + ")")
                 MenuState.searchFromMenu = false
+                Idle.setKeepAwake(true, 0)
+                MenuState.settingsQuery = "turn on keep awake"
+                const already = search.resultSummary
+                search.submit()
+                const left = Idle.keepAwake
+                MenuState.settingsQuery = "disable keep awake"
+                search.submit()
+                root._check(already === "Keep Awake is on already" && left && !Idle.keepAwake,
+                    "Enter does what the words say, never the opposite: " + [already, left, Idle.keepAwake])
+                Idle.setKeepAwake(awakeWas, 0)
                 // the compositor's own shortcuts, as its config names them
                 const bindsWas = [Keybinds.rows, Keybinds._stale]
                 const bind = (mask, key, words) => ({ modmask: mask, key: key, dispatcher: "HL.Dispatcher(exec_cmd)", arg: "57", has_description: words.length > 0, description: words })

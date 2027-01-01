@@ -23,9 +23,8 @@ FittedPopupWindow {
     popupCard: card
     onDismissed: MenuState.close()
     onEscapePressed: {
-        // a search begun on Home goes back there, from the results or from its emptied field
-        const back = MenuState.searchFromMenu && !MenuState.settingsSelectOpen
-            && (MenuState.settingsSearching || MenuState.settingsQuery.length === 0)
+        // a search begun on Home goes back there, but not from a page picked since
+        const back = MenuState.searchFromMenu && !MenuState.settingsSelectOpen && MenuState.settingsSearching
         if (back) MenuState.showTab(MenuState.menuTab)
         else if (!pageLoader.item || !pageLoader.item.dismissInline()) MenuState.close()
     }

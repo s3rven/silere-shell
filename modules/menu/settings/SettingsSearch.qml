@@ -31,7 +31,9 @@ Column {
                 rows.push({ section: page.section, glyph: page.glyph, label: page.label, description: page.description,
                     key: hit.key, keyLabel: hit.keyLabel, place: hit.place ?? "", go: "" })
         const places = MenuState.searchPlaces(root.query)
-        const lead = MenuState.searchFromMenu || places.some(place => place.named) && !(rows.length > 0 && MenuState.searchNames(rows[0], root.query))
+        const titled = row => MenuState.searchNames(row, root.query)
+        const lead = MenuState.searchFromMenu ? places.some(place => place.meant) || !rows.some(titled)
+            : places.some(place => place.named) && !(rows.length > 0 && titled(rows[0]))
         const elsewhere = places.map(place)
         const found = lead ? elsewhere.concat(rows) : rows.concat(elsewhere)
         const binds = root._shortcuts(found.length > 0 ? 3 : 8)
@@ -56,7 +58,10 @@ Column {
     // a quick action is switched where it stands, so its row says what it stands at
     function _switches(row): bool { return row.go.startsWith("toggle:") }
     function _isOn(row): bool { return QuickActionsState.stateOf(row.go.slice(7)) === "on" }
-    readonly property string resultSummary: root.offering ? "Type a setting, a place or something to do"
+    readonly property bool _done: root.results.length > 0 && root._switches(root.results[0])
+        && MenuState.asksFor(root.query) === (root._isOn(root.results[0]) ? "on" : "off")
+    readonly property string resultSummary: root._done ? root.results[0].label + " is " + MenuState.asksFor(root.query) + " already"
+        : root.offering ? "Type a setting, a place or something to do"
         : root.results.length === 0 ? "No matching settings. Try a feature name."
         : root._switches(root.results[0]) ? "Enter turns " + root.results[0].label + (root._isOn(root.results[0]) ? " off" : " on")
         : root.results[0].does ? "Enter " + root.results[0].does
@@ -139,7 +144,7 @@ Column {
     }
     function submit(): void {
         // Enter in an empty field switches nothing
-        if (root._canSearch && root._typed && root.results.length > 0) root.choose(0, true)
+        if (root._canSearch && root._typed && !root._done && root.results.length > 0) root.choose(0, true)
     }
     readonly property bool _over: !(root.shown && root.enabled) && !MenuState.settingsDrawn
     on_OverChanged: if (root._over) root.closeSearch()

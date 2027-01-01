@@ -294,7 +294,8 @@ AnchoredPopupState {
         const acts = place => /^(toggle|capture):/.test(place.go)
         return places.filter(acts).concat(places.filter(place => !acts(place)))
     }
-    // named: the words typed are in what it is called, not only in what it answers to
+    // named: the words typed are in what it is called, not only in what it answers to. Meant: or they are its words as
+    // they stand, where "time" is only how "timeout" begins
     function searchPlaces(query: string): var {
         const typed = root._searchWords(query.slice(0, 256)).split(" ").filter(term => term.length > 0)
         const found = root._placesFor(typed)
@@ -306,7 +307,13 @@ AnchoredPopupState {
         const within = text => terms.every(term => (" " + root._searchWords(text)).indexOf(" " + term) >= 0)
         return terms.length === 0 ? [] : root._places.filter(place => within(place.label + " " + place.words)
                 && root._offered(place.go))
-            .map(place => Object.assign({ named: within(place.label) }, place))
+            .map(place => Object.assign({ named: within(place.label), meant: within(place.label) || terms.every(term =>
+                (" " + root._searchWords(place.label + " " + place.words) + " ").indexOf(" " + term + " ") >= 0) }, place))
+    }
+    // "turn on do not disturb" with it on already: Enter must not do the opposite
+    function asksFor(query: string): string {
+        const said = /^(?:turn|switch) (on|off)\b|^(enable|disable)\b/.exec(root._searchWords(query).trim())
+        return !said ? "" : said[1] ?? (said[2] === "enable" ? "on" : "off")
     }
     // whether a result is called what was typed, rather than found by another word for it
     function searchNames(row, query: string): bool {

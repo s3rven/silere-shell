@@ -405,19 +405,19 @@ ShellRoot {
         MenuState.toggleAt(100, root.screen0, null)
         for (let i = 0; i < 60 && menu.popupCard.Window.activeFocusItem !== menu.popupCard; i++) root.wait(50)
         const homeKeys = root.keysFor(menu.popupCard)
-        homeKeys.keyClick(Qt.Key_W)
-        homeKeys.keyClick(Qt.Key_I)
+        homeKeys.keyClick(Qt.Key_V)
+        homeKeys.keyClick(Qt.Key_O)
         const field = () => settings.popupCard?.Window.activeFocusItem ?? null
-        for (let i = 0; i < 80 && !(field()?.text === "wi" && MenuState.settingsSearching); i++) root.wait(50)
+        for (let i = 0; i < 80 && !(field()?.text === "vo" && MenuState.settingsSearching); i++) root.wait(50)
         const early = String(field()?.text) + (MenuState.settingsSearching ? "" : ", no results")
         const fieldKeys = root.keysFor(settings.popupCard)
-        for (const k of [Qt.Key_F, Qt.Key_I]) fieldKeys.keyClick(k)
+        for (const k of [Qt.Key_L, Qt.Key_U]) fieldKeys.keyClick(k)
         root.wait(100)
         const query = MenuState.settingsQuery
         fieldKeys.keyClick(Qt.Key_Return)
         root.wait(300)
-        root.check(early === "wi" && query === "wifi" && MenuState.homeActive,
-            "letters typed on Home reach the search, and Enter on Wi-Fi networks leads back to Home (" + [early, query, MenuState.activeTab].join(" > ") + ")")
+        root.check(early === "vo" && query === "volu" && MenuState.homeActive,
+            "letters typed on Home reach the search, and Enter on the volumes leads back to Home (" + [early, query, MenuState.activeTab].join(" > ") + ")")
         // one letter and no other after it to bring it along
         homeKeys.keyClick(Qt.Key_W)
         for (let i = 0; i < 40 && !(field()?.text === "w" && MenuState.settingsSearching); i++) root.wait(50)
@@ -425,6 +425,13 @@ ShellRoot {
         fieldKeys.keyClick(Qt.Key_Escape)
         root.wait(400)
         root.check(MenuState.homeActive && MenuState.settingsQuery === "", "Escape in a search begun on Home goes back to Home (" + MenuState.activeTab + ", open " + MenuState.open + ")")
+        MenuState.openSearch()
+        for (let i = 0; i < 40 && !(MenuState.settingsSearching && field()?.text === ""); i++) root.wait(50)
+        const offersUp = MenuState.settingsSearching && field()?.text === ""
+        MenuState.setSettingsSection("interface")
+        fieldKeys.keyClick(Qt.Key_Escape)
+        root.wait(400)
+        root.check(offersUp && !MenuState.open, "Escape on a page picked after the search was asked for closes Settings (" + [offersUp, MenuState.open] + ")")
         Notifications._prependHistory({ id: 931, appName: "Mail", summary: "Rent", time: Date.now() })
         MenuState.showTab(MenuState.recentTab)
         root.wait(900)

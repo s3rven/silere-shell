@@ -25,7 +25,7 @@ settings file carries its own `__version` and migrates separately.
 - The search knows your keyboard shortcuts on Hyprland: `close window` answers with its keys, and `super q` with what they do.
 - The search takes a phrase as you would say it: `turn off wifi` leads to the networks, `mute notifications` and `focus mode`
   to Do Not Disturb, `take a screenshot` to the screenshot and `turn off computer` to the power list. `help` leads to Device
-  checks.
+  checks. What is already on or off as you ask stays that way.
 - The calendar's forecast gives the chance of rain or snow under the hours and days where it is 20% or more.
 - A right-click anywhere on a tile or on the volume bar opens the list behind its arrow.
 - Silere takes the icon theme you chose for GTK apps when no Qt platform theme names one. Icons came from whichever installed
