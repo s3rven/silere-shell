@@ -180,7 +180,7 @@ Singleton {
             if (!Network.signInNeeded || !Network.canOpenSignIn || root._signInSaid
                     || ControlSurfaces.showsLevel("network")) return
             root._signInSaid = root._send("Sign in to " + (Network.connectionName || "this network"),
-                "It gives no internet until you do. Click to open its page.", "normal", "network-wireless", "signin", "sign-in")
+                "It gives no internet until you do. Click to open its page.", "normal", "network-wireless-symbolic", "signin", "sign-in")
         }
     }
 

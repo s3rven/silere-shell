@@ -274,7 +274,7 @@ Singleton {
                 SystemAlerts.send("Bluetooth stays off", code === 127
                     ? "Install rfkill to turn Bluetooth back on."
                     : "Its radio could not be unblocked. Run rfkill unblock bluetooth in a terminal to see why.",
-                    "normal", "bluetooth-disabled")
+                    "normal", "bluetooth-disabled-symbolic")
             }
             root.refreshBlockState()
         }
@@ -453,7 +453,7 @@ Singleton {
         } else {
             const name = SafeText.singleLineText(root._pendingDevice?.name || "the device", 128)
             SystemAlerts.send((root._pendingKind === "pair" ? "Could not pair " : "Could not connect to ") + name,
-                "Check that it is on and in range, then click to try again.", "normal", "bluetooth", "home:bt")
+                "Check that it is on and in range, then click to try again.", "normal", "bluetooth-symbolic", "home:bt")
         }
         root._endAttempt()
     }

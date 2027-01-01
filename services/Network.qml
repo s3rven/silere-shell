@@ -496,7 +496,7 @@ Singleton {
     }
     function _tellJoinFailed(): void {
         const card = root.joinCard()
-        if (card) SystemAlerts.send(card[0], card[1], "normal", "network-wireless", "home:wifi")
+        if (card) SystemAlerts.send(card[0], card[1], "normal", "network-wireless-symbolic", "home:wifi")
     }
 
     // a same-name network already linked when the connect began proves nothing about the new link
