@@ -21,6 +21,8 @@ settings file carries its own `__version` and migrates separately.
   history the letters search there.
 - A right-click anywhere on a tile or on the volume bar opens the list behind its arrow.
 - A saved screenshot or recording opens from its entry in notification history, as a click on its card does.
+- A Wi-Fi network that could not be joined says so in a card when its list is closed by then, with the reason.
+- A card about a failed Wi-Fi or Bluetooth connection, or a VPN that went down, opens that list on Home when you click it.
 - Quick actions counts the notifications that were held back on its Do Not Disturb row, as Home does. A click on the count
   opens notification history.
 - Now Playing and Home show the cover as a sleeve with its record beside it. The record turns while music plays, slides back

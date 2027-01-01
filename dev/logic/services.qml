@@ -1296,6 +1296,16 @@ LogicProbe {
         root._check(powerAsked && MenuState.open && MenuState.homeActive,
             "clicking the card that asks for a restart opens the menu on its power list")
         MenuState.close()
+        const joinCard = notificationCardFactory.createObject(root, {
+            notification: Object.assign({}, notificationCard.notification, {
+                appName: "Silere Shell", hints: { "x-silere-click": "home:wifi" }, expireTimeout: 0 })
+        })
+        joinCard.activatePrimary()
+        root._check(MenuState.homeActive && MenuState.homeList === "wifi",
+            "clicking the card about a failed Wi-Fi join asks Home for its network list")
+        MenuState.homeList = ""
+        joinCard.destroy()
+        MenuState.close()
         MenuState.showTabUnanchored(MenuState.settingsTab)
         const settingsUp = MenuState.settingsActive
         MenuState.showPower()
@@ -3997,7 +4007,18 @@ LogicProbe {
         Network.wifiErrorReason = Net.ConnectionFailReason.WifiClientDisconnected
         root._check(Network.wifiErrorText === "Failed" && !Network.wifiErrorNeedsSecret,
             "an interrupted Wi-Fi connection reports a plain failure")
+        const cardWas = { scan: Network._scanRequests.active, home: MenuState.homeActive }
+        const plain = Network.joinCard()
+        Network.wifiErrorReason = Net.ConnectionFailReason.NoSecrets
+        const wrongKey = Network.joinCard()
+        Network._scanRequests.set(root, true)
+        const onList = Network.joinCard()
+        Network._scanRequests.set(root, false)
+        root._check(!cardWas.scan && !cardWas.home && plain?.join("|") === "Could not connect to probe failure|Click to try again."
+                && wrongKey?.[1] === "Wrong password. Click to try again." && onList === null,
+            "a Wi-Fi join that fails with its list closed gets a card that says why; an open list's row says it: " + [plain, wrongKey, onList].join(" / "))
         Network.clearWifiError()
+        root._check(Network.joinCard() === null, "no Wi-Fi card without a failure")
         root._check(Network.wifiErrorText === "" && !Network.wifiErrorNeedsSecret,
             "clearing a Wi-Fi error also removes its status")
         Network.wifiConnecting = "probe replacement AP"

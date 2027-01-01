@@ -210,7 +210,8 @@ where needed, and Eject once it is mounted.
 | Active VPN | Open VPN in Home, or the network widget's dropdown, and click the address to copy it |
 | IP address, in the network widget's dropdown | This computer's address on the network in use, with the interface's name; click to copy it |
 
-A confirmation expires after three seconds. Disconnect a network or device before you forget it. Expand VPN to
+A join or a pairing goes on when you close its list. If it fails by then, a card says why, and a click on it opens the
+list on Home. A confirmation expires after three seconds. Disconnect a network or device before you forget it. Expand VPN to
 connect a saved NetworkManager profile. Network settings, at the foot of the Wi-Fi list, opens
 nm-connection-editor (or nmtui; impala or iwctl with iwd) for enterprise Wi-Fi and IP or DNS settings, and with iwd for
 hidden networks; an enterprise network you haven't joined reads Set up and opens it too. Pair with a passkey opens

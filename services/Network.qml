@@ -457,6 +457,7 @@ Singleton {
         command: ["sh", "-c", root._cipherScript, "silere-wifi-check", "/usr/lib/modules", "/proc/modules"]
         onExited: code => {
             root.wifiNeedsRestart = code === 3 && !timedOut
+            root._tellJoinFailed()
             if (root.wifiErrorNeedsSecret) root.wifiKeyAsked(root.wifiError)
         }
     }
@@ -474,7 +475,8 @@ Singleton {
             root._dropHidden()
             wifiError = wifiConnecting
             wifiErrorReason = reason
-            if (_wifiKeyRefused && !_cipherCheck.running) _cipherCheck.running = true
+            if (!_wifiKeyRefused) root._tellJoinFailed()
+            else if (!_cipherCheck.running) _cipherCheck.running = true
         } else if (success) {
             wifiError = ""
             wifiErrorReason = ConnectionFailReason.Unknown
@@ -482,6 +484,19 @@ Singleton {
         if (success || !_scannerWanted) hiddenName = ""
         wifiConnecting = ""
         _pendingNetwork = null
+    }
+
+    // a join takes up to 40 seconds, so its list is often closed by then: a card says it failed, unless a list or Home does.
+    // [summary, body], or null
+    function joinCard(): var {
+        if (root.wifiError.length === 0 || root._scanRequests.active || MenuState.homeActive) return null
+        const why = root.wifiErrorText === "Failed" ? "" : root.wifiErrorText + ". "
+        return ["Could not connect to " + SafeText.singleLineText(root.wifiError, 128), root.wifiErrorText === "Restart first"
+            ? "An update replaced the running kernel. Wi-Fi connects again after a restart." : why + "Click to try again."]
+    }
+    function _tellJoinFailed(): void {
+        const card = root.joinCard()
+        if (card) SystemAlerts.send(card[0], card[1], "normal", "network-wireless", "home:wifi")
     }
 
     // a same-name network already linked when the connect began proves nothing about the new link
