@@ -1506,6 +1506,14 @@ LogicProbe {
         const follows = card.height === 173.4
         fold.destroy()
         discoveryClock.wait(1)
+        // the cards' chips fold in another window as a dropdown opens, which took the dropdown's own glide from it
+        const apart = foldDisclosureFactory.createObject(root)
+        apart.disclosure.counts = false
+        apart.disclosure._geometryReady = true
+        apart.h = 100
+        root._check(apart.disclosure.running && !Motion.folding, "a fold in a window of its own leaves an open card its glide")
+        apart.destroy()
+        discoveryClock.wait(1)
         root._check(counted && follows && Motion.folds === foldsWas,
             "a card keeps to the height of a fold moving in it on every frame, and a fold torn down on its way is not counted on ("
                 + [counted, card.height, Motion.folds - foldsWas] + ")")

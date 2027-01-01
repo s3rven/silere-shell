@@ -174,7 +174,7 @@ PanelWindow {
         enabled: shown
         visible: height > 0.5
 
-        Disclosure on height {}
+        Disclosure on height { counts: false }
 
         // glass needs the popup fill under the control tint, as a card has; the chip is not inside one
         Rectangle {
@@ -593,7 +593,7 @@ PanelWindow {
             enabled: shown
             visible: height > 0.5
 
-            Disclosure on height {}
+            Disclosure on height { counts: false }
 
             Rectangle {
                 x: _clearButton.x
