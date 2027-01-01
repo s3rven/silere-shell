@@ -27,12 +27,12 @@ Item {
     // where a row's words start, which its options line up with
     readonly property int _textX: 12 + 22 + 12
     readonly property var _does: ({
-        workspaces: "Click one to go there; click the current one for the menu",
+        workspaces: "Click to go there; the current one opens the menu",
         media: "The track that plays; click to pause",
-        windowTitle: "The title of the window in use; click to move or close it",
+        windowTitle: "The window in use; click to move or close it",
         shellUpdate: "A mark when a new version of Silere is out",
         tray: "Icons of apps that run in the background",
-        updates: "Checks your system's packages and shows how many can update",
+        updates: "How many of your system's packages can update",
         system: "CPU, memory and temperature",
         network: "Wi-Fi, cable and VPN; click for the list",
         bluetooth: "Your connected devices; click for the list",
@@ -42,7 +42,7 @@ Item {
         brightness: "Scroll to change it, click for the sliders",
         battery: "How much charge is left; click for details",
         indicators: "Marks that your own scripts put on the bar",
-        clock: "Click for the calendar; the bell and other marks sit beside it"
+        clock: "Click for the calendar; marks sit beside it"
     })
     readonly property var _allKeys: ShellSettings.barWidgetKeys
     readonly property var _zones: ["left", "center", "right"]
