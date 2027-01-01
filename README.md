@@ -105,6 +105,12 @@ A USB drive you plug in gets a card with Open and Eject. Some controls need
   <img src="assets/shot-home.webp" alt="Home with the Keep Awake timers open in place of the tiles" width="100%"/>
 </p>
 
+### Find anything by typing
+
+Type while Home is open, or click the magnifier in the menu, and press Enter. `dnd` switches Do Not Disturb,
+`screenshot` takes one, `wifi` opens the networks and `font` the setting. On Hyprland, `close window` shows the keys you
+have for it. Until you type, the search lists [what it can do](docs/usage.md#settings).
+
 ### Change how it looks
 
 Settings is a window with its pages listed down the side. Start typing to find a setting.
@@ -161,6 +167,7 @@ A red mark beside the clock shows a recording or a shared screen, and a micropho
 | The calendar | Click the clock | `silere calendar` |
 | Notification history | Right-click the clock | `silere menu notifications` |
 | Now Playing | Right-click the media widget | `silere menu playing` |
+| Search | The magnifier in the menu | `silere menu search` |
 | The bar's settings | Right-click an empty part of the bar | `silere menu bar` |
 
 On Hyprland the installer offers **Super+/** for the menu, and on niri it prints the line to add.
