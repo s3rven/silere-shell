@@ -18,6 +18,8 @@ settings file carries its own `__version` and migrates separately.
   calendar and the screen's brightness. A result that is one of Home's lists opens that list.
 - Type on Home to search: `wifi` leads to the networks, `shutdown` to the power list, `font` to the setting. In notification
   history the letters search there.
+- The menu has a Search button above Power. Ctrl+F on Home and Now Playing does the same, and so does `silere menu search`
+  on a key.
 - The search does things too: Enter on Do Not Disturb, Keep Awake, Night Light, Presentation Mode or Airplane Mode switches it
   where it stands, and Enter on a screenshot, a recording, the color picker or copying text starts it.
 - The search knows your keyboard shortcuts on Hyprland: `close window` answers with its keys, and `super q` with what they do.

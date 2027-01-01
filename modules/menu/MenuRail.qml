@@ -276,7 +276,7 @@ Item {
         width: rail.menu.railCollapsedW
         // derived, not summed: RailNavItem is rowHeightFor(34), which grows with the
         // font, so a hardcoded total drops the icon below its own inset at larger type
-        height: _railDivider.height + _railPowerSlot.gap + _railPower.height
+        height: _railDivider.height + _railPowerSlot.gap + _railSearch.height + _railNav.spacing + _railPower.height
         z: 9
 
         Divider {
@@ -286,11 +286,28 @@ Item {
             width: 18
         }
 
+        // typing on Home does the same, which nothing there says
         RailNavItem {
-            id: _railPower
+            id: _railSearch
             labels: _railLabels
             anchors.top: _railDivider.bottom
             anchors.topMargin: _railPowerSlot.gap
+            anchors.horizontalCenter: parent.horizontalCenter
+            railW: rail.menu.railCollapsedW
+            glyph: "󰍉"
+            label: "Search"
+            labelPillEnabled: rail.labelsShown
+            onTapped: {
+                rail.menu.powerOpen = false
+                MenuState.openSearch()
+            }
+        }
+
+        RailNavItem {
+            id: _railPower
+            labels: _railLabels
+            anchors.top: _railSearch.bottom
+            anchors.topMargin: _railNav.spacing
             anchors.horizontalCenter: parent.horizontalCenter
             railW: rail.menu.railCollapsedW
             glyph: "󰐥"

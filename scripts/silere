@@ -45,7 +45,7 @@ Usage: silere <command> [options]
 
 Control the running shell
   menu [page]            Toggle the menu, or open home, settings, notifications,
-                         playing, power or a Settings page (e.g. silere menu clock)
+                         playing, search, power or a Settings page (silere menu clock)
   calendar               Open or close the calendar
   quick                  Open or close quick actions
   tray                   Open the first tray app's menu
@@ -465,16 +465,17 @@ print_level() { # output|input
 menu_command() {
     local w="${1:-}"
     # --help would fold to a page name, and the menu opened on Theme saying it knew no page "--help"
-    [[ "$w" != -* ]] || bad_usage "menu [home|settings|notifications|playing|power|close|<settings page>]"
+    [[ "$w" != -* ]] || bad_usage "menu [home|settings|notifications|playing|search|power|close|<settings page>]"
     w="${w,,}"; w="${w//[^a-z0-9]/}"
     if [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$w" != settings ]; }; then
-        bad_usage "menu [home|settings|notifications|playing|power|close|<settings page>]"
+        bad_usage "menu [home|settings|notifications|playing|search|power|close|<settings page>]"
     fi
     case "$w" in
         "") [ "$#" -eq 0 ] || bad_usage "menu [page]"
             ipc_call menu toggle ;;
         close) ipc_call menu close ;;
         power) ipc_call menu power ;;
+        search) ipc_call menu search ;;
         home) ipc_call menu tab 0 ;;
         settings)
             if [ "$#" -eq 2 ]; then menu_page "$2"; else ipc_call menu tab 1; fi ;;
@@ -488,7 +489,7 @@ menu_page() {
     local rc=0
     ipc_ask menu settings "$1" || rc=$?
     # the shell opened Settings anyway; its list of pages leaves out the menu's own tabs
-    case "$IPC_OUT" in "unknown settings page"*) IPC_OUT="$IPC_OUT; menu tabs: home, notifications, playing, power" ;; esac
+    case "$IPC_OUT" in "unknown settings page"*) IPC_OUT="$IPC_OUT; menu tabs: home, notifications, playing, search, power" ;; esac
     ipc_reply "$rc"
 }
 
@@ -1300,7 +1301,7 @@ case "$command_name" in
         else case "$word" in
             mute) meant="volume mute" ;;
             play|play-pause|playpause|next|previous|prev|pause) meant="media ${word/#play*/play-pause}" ;;
-            home|power|notifications|playing) meant="menu $word" ;;
+            home|power|notifications|playing|search) meant="menu $word" ;;
             history) meant="menu notifications" ;;
             screenshot|record|recordsound|pick) meant="ipc capture $word" ;;
             reload) meant="restart" ;;

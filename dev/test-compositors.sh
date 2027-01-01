@@ -170,6 +170,17 @@ EOF
             printf 'FAIL: the menu surface did not map within 5 s of its first open\n' >&2
             exit 1
         fi
+        # from a menu that never had Settings built, which waits for it
+        test "$(qs ipc -p "$ROOT/shell.qml" call menu search)" = ok
+        mapped=0
+        for _ in $(seq 1 100); do
+            grep -q 'namespace: silere-settings' < <(hyprctl layers) && { mapped=1; break; }
+            sleep 0.05
+        done
+        if [ "$mapped" != 1 ]; then
+            printf 'FAIL: the menu'"'"'s search did not open Settings within 5 s\n' >&2
+            exit 1
+        fi
     else
         sleep 0.5
     fi

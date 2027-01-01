@@ -48,6 +48,7 @@ var silereCalls = {
     "menu toggle": "Open or close the Silere menu",
     "menu close": "Close the Silere menu",
     "menu power": "Open or close the power menu",
+    "menu search": "Search Silere",
     "calendar toggle": "Open or close the calendar",
     "calendar close": "Close the calendar",
     "quickActions toggle": "Open or close quick actions",
@@ -98,6 +99,7 @@ var menuTabs = ["Home", "Settings", "Notifications", "Now Playing"]
 var shortForms = {
     "menu toggle": "menu",
     "menu power": "menu power",
+    "menu search": "menu search",
     "calendar toggle": "calendar",
     "quickActions toggle": "quick",
     "tray toggle": "tray",
@@ -136,7 +138,7 @@ function shortCall(verb, word, extra) {
     switch (verb) {
     case "menu":
         if (!has) return "menu toggle"
-        if (w === "close" || w === "power") return "menu " + w
+        if (w === "close" || w === "power" || w === "search") return "menu " + w
         if (w === "settings" && extra) return "menu settings " + extra
         if (menuWords.hasOwnProperty(w)) return "menu tab " + menuWords[w]
         return "menu settings " + word

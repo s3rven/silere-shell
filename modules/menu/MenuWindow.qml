@@ -50,6 +50,14 @@ FittedPopupWindow {
         }
     }
 
+    // notification history has a search of its own on these keys
+    Shortcut {
+        sequence: "Ctrl+F"
+        context: Qt.ApplicationShortcut
+        enabled: MenuState.menuOpen && !MenuState.recentActive
+        onActivated: MenuState.openSearch()
+    }
+
     FloatingPopupCard {
         id: panel
 
@@ -155,7 +163,6 @@ FittedPopupWindow {
         readonly property bool pageViewportReady: innerW >= pageLayoutW * 0.8
         readonly property int homeMinH: 360
         readonly property int idealMinH: activeTab === 2 ? 440 : panel.homeMinH
-        readonly property int minRailFitH: 252
         readonly property int pageTopInset: 12
         readonly property int pageBottomInset: 12
         // snapped like the content height it clamps: a floor() here puts the bottom edge on a
@@ -572,7 +579,7 @@ FittedPopupWindow {
                 color: Theme.menuPaneTint
             }
 
-            readonly property real _fitH: Math.max(panel.minRailFitH, panel.idealMinH,
+            readonly property real _fitH: Math.max(panel.idealMinH,
                 panel.pageTopInset + tabContent.height + panel.pageBottomInset)
             readonly property int targetH: 4 * Math.ceil(_fitH / 4)
             // over a bottom bar the panel grows upward on the 4 px grid while a fold grows smoothly: the grid's

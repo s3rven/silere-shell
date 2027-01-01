@@ -2387,6 +2387,16 @@ LogicProbe {
         MenuState.close()
         root._check(waits && goes && MenuState.settingsTyped === "",
             "Home keeps the keys and what is typed until Settings is built, then hands both over; closed first, it forgets them")
+        MenuState.showTab(MenuState.homeTab)
+        MenuState.openSearch()
+        const holds = MenuState.homeActive && MenuState.searchWanted
+        MenuState.settingsBuilt = true
+        const leads = MenuState.settingsActive && MenuState.searchFromMenu && MenuState.settingsFieldAsked
+        MenuState.settingsBuilt = false
+        MenuState.showTab(MenuState.homeTab)
+        root._check(holds && leads && !MenuState.searchWanted,
+            "the menu's Search waits for Settings too, and asks for its field once")
+        MenuState.close()
         MenuState.settingsBuilt = builtWas
         MenuState.selectTab(menuWas.tab)
         MenuState.open = menuWas.open

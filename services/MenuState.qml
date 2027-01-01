@@ -113,6 +113,7 @@ AnchoredPopupState {
         else {
             keyboardEntry = false
             settingsTyped = ""
+            settingsFieldAsked = false
             closeSettingsSelect()
         }
     }
@@ -525,14 +526,26 @@ AnchoredPopupState {
         root.settingsTyped += text
         root._openSearch()
     }
+    // the search asked for by its button or Ctrl+F, with nothing typed yet: its field is to have the keys
+    property bool settingsFieldAsked: false
+    // either way Settings has to be built first
+    readonly property bool searchWanted: root.settingsTyped.length > 0 || root.settingsFieldAsked
+    function openSearch(): string {
+        if (root.settingsActive) { root.settingsFieldRequested(""); return "ok" }
+        root.settingsFieldAsked = true
+        if (root.menuOpen) root._openSearch()
+        else root.showTabUnanchored(root.settingsTab)
+        if (!root.open) root.settingsFieldAsked = false
+        return root.open ? "ok" : root._refusedText
+    }
     function _openSearch(): void {
-        if (!root.settingsBuilt || !root.menuOpen || root.settingsTyped.length === 0) return
+        if (!root.settingsBuilt || !root.menuOpen || !root.searchWanted) return
         root.searchFromMenu = true
         root.showTab(root.settingsTab)
     }
     // begun on Home, a search is after something to do: networks before the bar's network widget. Escape goes back there
     property bool searchFromMenu: false
-    onSettingsActiveChanged: if (!root.settingsActive) { root.settingsTyped = ""; root.searchFromMenu = false }
+    onSettingsActiveChanged: if (!root.settingsActive) { root.settingsTyped = ""; root.settingsFieldAsked = false; root.searchFromMenu = false }
     signal settingsFieldRequested(string typed)
     signal settingsResultsRequested(bool open)
     signal settingsResultsReturned()
@@ -739,6 +752,7 @@ AnchoredPopupState {
 
         function toggle(): string { return root.keybindToggle() }
         function power(): string { return root.togglePower() }
+        function search(): string { return root.openSearch() }
         function close(): void { root.close() }
         function tab(index: int): string {
             if (index < root.homeTab || index > root.mediaTab)

@@ -10,6 +10,7 @@
 | Quick actions | Right-click the workspaces |
 | Lock, sleep and power off | The power button in the menu, or `silere menu power` on a key |
 | Settings | Open the menu and choose Settings, or `silere menu settings` on a key |
+| Search | The magnifier in the menu, or `silere menu search` on a key |
 | The bar's own settings | Right-click an empty part of the bar |
 | Notification history | Right-click the clock, or open the menu and choose Notifications |
 | Calendar | Click the clock |
@@ -116,7 +117,7 @@ other keybind can run `silere menu`.
 | Home, End, Page Up, Page Down | Jump further in sliders, open choice lists and notification history; in the calendar, turn the month or return to today, and the arrows walk its days |
 | Right, Left on a list at the side | Right moves from the menu's rail, or from Settings' page list, into the page. In notification history it goes to the app list first, and Left from there returns to the rail |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next or previous menu page |
-| Ctrl+F | Search notification history or Settings |
+| Ctrl+F | Search notification history there, and everything else from any other page |
 | Letters on Home or Now Playing | Search for what they name: a list, an action or a setting. In notification history they search there |
 | Escape, or the mouse back button | Step back out of a picker or search, then close |
 | Delete | Dismiss the focused notification |
@@ -327,8 +328,9 @@ at start and never writes it: `settings.json` then keeps only what differs from 
 
 Start typing, press Ctrl+F, or click the search field above the page list. It finds a setting by its name, an everyday word
 (`zoom`, `night light`) or its config key (`notifHistoryDays`), and copes with common typos. Typing on Home searches here too,
-with what you can do first: `wifi` leads to the networks, `shutdown` to the power list, `missed` to notification history.
-Enter on a quick action does it: `dnd` and `night` switch in place, `screenshot` and `record` start. Escape goes back to Home.
+as do Ctrl+F and the magnifier in the menu's rail, with what you can do first: `wifi` leads to the networks, `shutdown` to
+the power list, `missed` to notification history. Enter on a quick action does it: `dnd` and `night` switch in place,
+`screenshot` and `record` start. Escape goes back to Home.
 On Hyprland it knows your shortcuts too: `close window` shows the keys for it, and `super q` what those keys do.
 Every match is listed with the page it is on and what it is set to; Enter opens the top one and puts the keyboard on it.
 

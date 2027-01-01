@@ -4432,6 +4432,7 @@ STUB
     }
     verb "menu toggle" menu
     verb "menu tab 0" menu home
+    verb "menu search" menu search
     verb "menu tab 1" menu settings
     verb "menu tab 2" menu notifications
     verb "menu tab 3" menu Now-Playing

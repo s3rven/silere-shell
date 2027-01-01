@@ -77,8 +77,9 @@ FittedPopupWindow {
         function _focusOnOpen(): void {
             if (!MenuState.settingsActive) return
             // opened by typing on Home, the field takes them: it could not while the window was still closed
-            if (MenuState.settingsSearching) {
-                MenuState.settingsFieldRequested(MenuState.settingsQuery)
+            if (MenuState.settingsSearching || MenuState.settingsFieldAsked) {
+                MenuState.settingsFieldAsked = false
+                MenuState.settingsFieldRequested(MenuState.settingsSearching ? MenuState.settingsQuery : "")
                 return
             }
             // a keybind starts the keys on the open page's name; a pointer open parks them on the card, and the

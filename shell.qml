@@ -407,7 +407,7 @@ ShellRoot {
             _collectAfterUnload.restart()
             MenuState.reloadNow()
         }
-        warm: !root.smokeTest && MenuState.settingsTyped.length > 0
+        warm: !root.smokeTest && MenuState.searchWanted
         wantOpen: !root.smokeTest && MenuState.settingsActive
         requestedScreen: root.smokeTest ? null : MenuState.triggerScreen
             ?? (_menuPopup.loaded ? _menuPopup.latchedScreen : null) ?? root.activeOverlayScreen
