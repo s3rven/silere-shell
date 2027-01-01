@@ -596,10 +596,11 @@ Singleton {
                 continue
             }
             // the shared pages, its libraries and its program's own file: every process counts them as resident, so a
-            // browser's thirty summed to twice what the browser holds
-            const held = /^\/proc\/([0-9]+)\/statm:[0-9]+ [0-9]+ ([0-9]+) /.exec(line)
+            // browser's thirty summed to twice what the browser holds. Both counts from here: stat's total is a rough one,
+            // and less these it left a small program with nothing, as if it were a kernel thread
+            const held = /^\/proc\/([0-9]+)\/statm:[0-9]+ ([0-9]+) ([0-9]+) /.exec(line)
             if (held) {
-                if (processes[held[1]]) processes[held[1]].rss -= Number(held[2])
+                if (processes[held[1]]) processes[held[1]].rss = held[2] - held[3]
                 continue
             }
             const word = /^\/proc\/([0-9]+)\/cmdline:(.*)$/.exec(line)
