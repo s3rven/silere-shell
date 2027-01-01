@@ -3207,6 +3207,8 @@ LogicProbe {
         Notifications._prependHistory({ id: 9402, appName: "Notes", summary: "Long one", time: now - 2000,
             body: "A body that runs on and on past the second line of its row. ".repeat(6) })
         Notifications._prependHistory({ id: 9403, appName: "Chat", summary: "Has a window", time: now - 1000 })
+        Notifications._prependHistory({ id: 9404, appName: "Screenshot", summary: "Screenshot saved", time: now - 500,
+            body: "Screenshot_2027-01-01_12-00-00.png · copied to the clipboard" })
         const host = keyboardFixtureFactory.createObject(root, { width: 380, height: 640 })
         const component = Qt.createComponent("modules/menu/RecentPage.qml")
         const page = component.status === Component.Ready ? component.createObject(host.contentItem, {
@@ -3225,6 +3227,15 @@ LogicProbe {
             const chat = rowOf("Has a window"), mail = rowOf("No window"), notes = rowOf("Long one")
             root._check(page.sourceOf(chat.modelData)?.window?.ref === "probe" && page.sourceOf(mail.modelData) === null,
                 "a history entry leads to its app's window, and nowhere without a window or a launcher")
+            const savedWas = Capture._saved
+            Capture._saved = ["/home/u/Pictures/Screenshots/Screenshot_2027-01-01_12-00-00.png", "/home/u/Videos/Screencasts/Recording_2027-01-01_12-00-00.mp4"]
+            const opens = page.sourceOf(rowOf("Screenshot saved").modelData)?.command?.join(" ")
+            root._check(opens === "xdg-open " + Capture._saved[0]
+                    && page.sourceOf({ appName: "Screen recording", summary: "Recording saved", body: "Recording_2027-01-01_12-00-00.mp4" })?.command?.[1] === Capture._saved[1]
+                    && page.sourceOf({ appName: "Mail", summary: "Look", body: "Screenshot_2027-01-01_12-00-00.png" }) === null
+                    && page.sourceOf({ appName: "Screenshot", summary: "Screenshot saved", body: "Screenshot_2026-06-01_12-00-00.png" }) === null,
+                "a saved screenshot or recording opens from its history entry, and only a file this run saved: " + opens)
+            Capture._saved = savedWas
             host.input.mouseMove(cardOf(chat), 40, 16)
             host.input.wait(20)
             const led = chat._leads

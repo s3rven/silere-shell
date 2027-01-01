@@ -54,6 +54,9 @@ PageShell {
     property var windows: Compositor.toplevels
     // where an entry leads: the window it came from, else its app's; with none open, the command that starts the app
     function sourceOf(entry): var {
+        // a shot or a recording Silere saved leads to the file, as its card did
+        const saved = Capture.savedFile(entry)
+        if (saved.length > 0) return { command: ["xdg-open", saved], file: true }
         const c = (entry.sessionCurrent ? NotificationSources.windowOf(entry.id, root.windows) : null)
             ?? WindowActions.likelySource({ appName: entry.appName, desktopEntry: entry.desktopEntry,
                 summary: entry.summary }, root.windows)
@@ -1125,7 +1128,7 @@ PageShell {
                                     enabled: _entry._canInteract
                                     radius: Theme.radiusControl
                                     labelSize: Settings.fontSize + 1
-                                    label: _entry._way?.command ? "Open app" : "Go to window"
+                                    label: _entry._way?.file ? "Open file" : _entry._way?.command ? "Open app" : "Go to window"
                                     onTriggered: _entry.jumpToSource()
                                 }
                                 // which one, where an app has several

@@ -237,7 +237,8 @@ None of these ask for administrator rights.
 
 The last row of Quick actions has a screenshot, a recording (Record, or With sound), the color picker (Color) and Copy
 Text (Text), each once its tools are installed. Click a screen, or on Hyprland a window, to take all of it, or drag
-a region. Escape cancels the selection. Click the red recording mark by the clock to stop. On a left or right bar, hover over the clock to see the elapsed time.
+a region. Escape cancels the selection. A click on the card that follows opens the file, and so does its entry in
+notification history until Silere restarts. Click the red recording mark by the clock to stop. On a left or right bar, hover over the clock to see the elapsed time.
 Record with Sound keeps the audio playing through your speakers or headphones. [Screenshots and recording](companions.md#screenshots-and-recording)
 says which tools to install, where the files go and how to bind keys.
 

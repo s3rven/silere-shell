@@ -55,13 +55,19 @@ Singleton {
         return "ok"
     }
 
-    // the shots this run saved: a card may show one, the only file outside the icon folders a card loads, since
-    // Silere wrote it. Every other sender's image path stays held to the icon folders
-    property var _shots: []
+    // the shots and recordings this run saved: a card may show one, the only file outside the icon folders a card loads,
+    // since Silere wrote it. Every other sender's image path stays held to the icon folders
+    property var _saved: []
+    // the file Silere's own card named, for its entry in history to open as a click on the card did; "" for any other
+    function savedFile(entry): string {
+        if (entry.appName !== "Screenshot" && entry.appName !== "Screen recording") return ""
+        const name = String(entry.body ?? "").split(" · ")[0]
+        return name.length > 0 ? root._saved.find(path => path.endsWith("/" + name)) ?? "" : ""
+    }
     function shotSource(raw): string {
         const value = String(raw ?? "")
         const path = value.startsWith("file:///") ? value.slice(7) : ""
-        return path.length > 0 && root._shots.indexOf(path) >= 0 ? IconResolver.localSource(path) : ""
+        return path.length > 0 && root._saved.indexOf(path) >= 0 ? IconResolver.localSource(path) : ""
     }
 
     BoundedProcess {
@@ -84,7 +90,7 @@ Singleton {
             onRead: line => {
                 if (!line.startsWith("SHOT /")) return
                 const f = line.slice(5)
-                root._shots = root._shots.concat([f]).slice(-8)
+                root._saved = root._saved.concat([f]).slice(-8)
                 root._showShot(f)
             }
         }
@@ -181,6 +187,7 @@ Singleton {
         }
         onExited: {
             root._pending = root._file
+            if (root._file.length > 0) root._saved = root._saved.concat([root._file]).slice(-8)
             root._file = ""
             root._announce()
         }

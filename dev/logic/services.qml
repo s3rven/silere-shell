@@ -3747,9 +3747,9 @@ LogicProbe {
                 && Capture.copyText().startsWith("error:"),
             "without their tools the capture rows hide and their calls answer an error, starting nothing")
         SystemTools._tools = captureToolsWas
-        const shotsWas = Capture._shots
+        const shotsWas = Capture._saved
         const shot = "file:///home/u/Pictures/Screenshots/Screenshot 1%.png"
-        Capture._shots = ["/home/u/Pictures/Screenshots/Screenshot 1%.png"]
+        Capture._saved = ["/home/u/Pictures/Screenshots/Screenshot 1%.png"]
         root._check(Capture.shotSource(shot) === "file:///home/u/Pictures/Screenshots/Screenshot%201%25.png"
                 && Notifications.notificationImageSource(shot) === Capture.shotSource(shot)
                 && Capture.shotSource("file:///home/u/Pictures/Screenshots/other.png") === ""
@@ -3757,7 +3757,7 @@ LogicProbe {
                 && Capture.shotSource("file:////home/u/Pictures/Screenshots/Screenshot 1%.png") === ""
                 && Notifications.notificationImageSource("file:///home/u/Pictures/Screenshots/other.png") === "",
             "a card shows a screenshot Silere saved, and still no other file outside the icon folders")
-        Capture._shots = shotsWas
+        Capture._saved = shotsWas
         root._check(niriShots.join("|") === "/home/u/Pictures/Screenshots/a.png|" && shotFlashes === 3,
             "a niri screenshot flashes once even when the folder watcher sees it too, and a clipboard-only one flashes")
         niri._onLine(JSON.stringify({ WindowClosed: { id: 90 } }))
