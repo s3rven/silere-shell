@@ -102,6 +102,7 @@ settings file carries its own `__version` and migrates separately.
 - In Settings › Widgets, what a widget does fits its row at large text sizes too.
 - With Reduce motion on, an urgent notification stays above Settings on a small screen, as it does without.
 - The player's buttons follow Roundness and are square in the Sharp look. In high contrast their outline follows their shape.
+- Settings › Theme says that high contrast keeps every background plain, where Background pattern seemed to do nothing.
 
 ## Releases
 

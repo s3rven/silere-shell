@@ -237,7 +237,7 @@ CardColumns {
         }
         ChoiceChipRow {
             label: "Background pattern"
-            description: "Behind every menu and popup"
+            description: ShellSettings.highContrast ? "High contrast keeps every background plain" : "Behind every menu and popup"
             searchKey: "panelBackdrop"
             model: [{ value: "glow", label: "Glow" }, { value: "aurora", label: "Aurora" }, { value: "dots", label: "Dots" },
                 { value: "grid", label: "Grid" }, { value: "contours", label: "Contours" }, { value: "plain", label: "Plain" }]
