@@ -260,7 +260,7 @@ AnchoredPopupState {
         const within = text => terms.every(term => (" " + root._searchWords(text)).indexOf(" " + term) >= 0)
         return terms.length === 0 ? [] : root._places.filter(place => within(place.label + " " + place.words)
                 // its tile on Home waits for a saved one
-                && (place.go !== "home:vpn" || Network.hasVpn))
+                && (place.go !== "home:vpn" || Network.hasVpn || Vpn.profiles.length > 0))
             .map(place => Object.assign({ named: within(place.label) }, place))
     }
     // whether a result is called what was typed, rather than found by another word for it

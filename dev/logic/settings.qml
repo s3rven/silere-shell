@@ -2343,9 +2343,16 @@ LogicProbe {
                 && [["screenshot", "quick"], ["do not disturb", "quick"], ["wifi", "home:wifi"], ["pair headphones", "home:bt"], ["brightness", "home"]]
                     .every(q => MenuState.searchPlaces(q[0])[0]?.go === q[1])
                 && !MenuState.searchSettings("bluetooth").some(row => row.section === "devices")
-                && MenuState.searchPlaces("vpn").some(place => place.go === "home:vpn") === Network.hasVpn
+                && MenuState.searchPlaces("vpn").some(place => place.go === "home:vpn") === (Network.hasVpn || Vpn.profiles.length > 0)
                 && MenuState.searchPlaces("notification sound").length === 0 && MenuState.searchPlaces("").length === 0,
             "what is not a setting but is looked for in Settings names the place it is in")
+        const profilesWas = Vpn.profiles
+        Vpn.profiles = [{ uuid: "u", type: "wireguard", name: "Office", active: false }]
+        const saved = MenuState.searchPlaces("vpn")[0]?.go
+        Vpn.profiles = []
+        root._check(saved === "home:vpn" && (Network.hasVpn || !MenuState.searchPlaces("vpn").some(place => place.go === "home:vpn")),
+            "a saved VPN is found while it is down, which is when it is looked for")
+        Vpn.profiles = profilesWas
         const menuWas = { open: MenuState.open, tab: MenuState.activeTab, calendar: CalendarState.open }
         CalendarState.open = false
         MenuState.openPlace(MenuState.searchPlaces("missed notifications")[0]?.go ?? "")
