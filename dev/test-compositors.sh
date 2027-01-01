@@ -237,25 +237,29 @@ EOF
         test "$(notifications dismiss)" = ok
         signal "NotificationClosed (uint32 $newest, uint32 2)"
         test "$(notifications dismissAll)" = ok
-        # an urgent card that was up first still ends above Settings, on a screen with no room beside it
+        # an urgent card that was up first still ends above Settings, on a screen with no room beside it. Without motion too:
+        # the card counted as up before its window was, and Settings then came over the urgent one
         if [ "$backend" = hyprland ]; then
-            shown 0 "dismissing all"
-            gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
-                --method org.freedesktop.Notifications.Notify lab 0 "" urgent body '[]' "{'urgency': <byte 2>}" 0 > /dev/null
-            shown 1 "an urgent one"
-            test "$(qs ipc -p "$ROOT/shell.qml" call menu settings theme)" = ok
-            stacked=""
-            for _ in $(seq 1 100); do
-                stacked="$(hyprctl layers | grep -o 'silere-settings\|silere-notifications' | tr '\n' ' ')"
-                [[ "$stacked" == *"silere-settings silere-notifications "* ]] && break
-                sleep 0.05
+            for still in true false; do
+                qs ipc -p "$ROOT/shell.qml" call settings set reduceMotion "$still" > /dev/null
+                shown 0 "dismissing all"
+                gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+                    --method org.freedesktop.Notifications.Notify lab 0 "" urgent body '[]' "{'urgency': <byte 2>}" 0 > /dev/null
+                shown 1 "an urgent one"
+                test "$(qs ipc -p "$ROOT/shell.qml" call menu settings theme)" = ok
+                stacked=""
+                for _ in $(seq 1 100); do
+                    stacked="$(hyprctl layers | { grep -o 'silere-settings\|silere-notifications' || true; } | tr '\n' ' ')"
+                    [[ "$stacked" == *"silere-settings silere-notifications "* ]] && break
+                    sleep 0.05
+                done
+                [[ "$stacked" == *"silere-settings silere-notifications "* ]] || {
+                    printf 'FAIL: Settings covers an urgent notification with Reduce motion %s; bottom to top: %s\n' "$still" "$stacked" >&2
+                    exit 1
+                }
+                qs ipc -p "$ROOT/shell.qml" call menu close > /dev/null
+                test "$(notifications dismissAll)" = ok
             done
-            [[ "$stacked" == *"silere-settings silere-notifications "* ]] || {
-                printf 'FAIL: Settings covers an urgent notification; bottom to top: %s\n' "$stacked" >&2
-                exit 1
-            }
-            qs ipc -p "$ROOT/shell.qml" call menu close > /dev/null
-            test "$(notifications dismissAll)" = ok
         fi
         shown 0 "dismissAll"
         test "$(notifications dismiss)" = "no notification on screen"

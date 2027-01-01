@@ -100,6 +100,7 @@ settings file carries its own `__version` and migrates separately.
 - The workspace preview has rounded corners that follow its card.
 - A dropdown opened beside notifications grows smoothly to the height of its list. It jumped there when the cards made room.
 - In Settings › Widgets, what a widget does fits its row at large text sizes too.
+- With Reduce motion on, an urgent notification stays above Settings on a small screen, as it does without.
 
 ## Releases
 

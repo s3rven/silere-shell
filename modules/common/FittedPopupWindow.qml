@@ -68,6 +68,12 @@ PanelWindow {
 
     // open, or the card still fading out
     readonly property bool shown: win.open || cardWin.visible
+    // the card's window has drawn its first frame, which puts it over every layer up by then
+    property bool presented: false
+    Connections {
+        target: win.presented ? null : _stage.Window.window
+        function onFrameSwapped() { win.presented = cardWin.visible }
+    }
 
     // full screen only to catch the closing click; with a compositor grab it stays unmapped, since every mapped window redraws and re-runs every running animation while any animation runs, which is also why the card animates in its own narrow window
     screen:        targetScreen
@@ -192,6 +198,7 @@ PanelWindow {
 
         visible: (win.open || (win.popupCard !== null && win.popupCard.drawn))
             && (win._grabsClicks || win._cardMayMap)
+        onVisibleChanged: if (!visible) win.presented = false
 
         ContextMenuGuard {}
 

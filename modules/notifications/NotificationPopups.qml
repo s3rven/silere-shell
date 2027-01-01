@@ -25,7 +25,7 @@ PanelWindow {
     // was there first maps once more, or the card opened after it covers it and every critical one that follows
     visible: !Notifications.screenShareSilenced && !win._lifting && (!win._tight || win._holdsCard)
     property bool _lifting: false
-    readonly property bool _covered: win._tight && OverlayCoordinator.cardOwner?.popupCard?.drawn === true
+    readonly property bool _covered: win._tight && OverlayCoordinator.cardOwner?.presented === true
     on_CoveredChanged: {
         if (!win._covered || !win.visible) return
         win._lifting = true
