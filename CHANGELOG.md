@@ -19,7 +19,7 @@ settings file carries its own `__version` and migrates separately.
 - Type on Home to search: `wifi` leads to the networks, `shutdown` to the power list, `font` to the setting. In notification
   history the letters search there.
 - The menu has a Search button above Power. Ctrl+F on Home and Now Playing does the same, and so does `silere menu search`
-  on a key.
+  on a key. Until you type, it lists what it can do: switch Do Not Disturb, take a screenshot, open the networks and more.
 - The search does things too: Enter on Do Not Disturb, Keep Awake, Night Light, Presentation Mode or Airplane Mode switches it
   where it stands, and Enter on a screenshot, a recording, the color picker or copying text starts it.
 - The search knows your keyboard shortcuts on Hyprland: `close window` answers with its keys, and `super q` with what they do.
@@ -104,6 +104,7 @@ settings file carries its own `__version` and migrates separately.
 - A double click on a new Bluetooth device pairs it. The second click called the pairing off. The row says Pairing, and asks
   before it cancels.
 - In Settings › Widgets, what a widget does fits its row at large text sizes too.
+- The search leaves out a charge limit, Wi-Fi networks and Bluetooth devices on a computer that has none.
 - On a computer with few switches, such as a desktop without Wi-Fi, Home's tiles fill the menu. A strip stayed empty under them.
 - With Reduce motion on, an urgent notification stays above Settings on a small screen, as it does without.
 - The player's buttons follow Roundness and are square in the Sharp look. In high contrast their outline follows their shape.

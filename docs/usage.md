@@ -330,7 +330,7 @@ Start typing, press Ctrl+F, or click the search field above the page list. It fi
 (`zoom`, `night light`) or its config key (`notifHistoryDays`), and copes with common typos. Typing on Home searches here too,
 as do Ctrl+F and the magnifier in the menu's rail, with what you can do first: `wifi` leads to the networks, `shutdown` to
 the power list, `missed` to notification history. Enter on a quick action does it: `dnd` and `night` switch in place,
-`screenshot` and `record` start. Escape goes back to Home.
+`screenshot` and `record` start. Until you type, all of it is listed, and Down goes into the list. Escape goes back to Home.
 On Hyprland it knows your shortcuts too: `close window` shows the keys for it, and `super q` what those keys do.
 Every match is listed with the page it is on and what it is set to; Enter opens the top one and puts the keyboard on it.
 

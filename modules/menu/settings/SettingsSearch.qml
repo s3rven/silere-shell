@@ -12,21 +12,27 @@ Column {
     property bool shown: true
     property bool expanded: false
     property string query: ""
-    readonly property bool searching: root.expanded && root.query.trim().length > 0
+    readonly property bool _typed: root.query.trim().length > 0
+    // the search asked for from elsewhere, and nothing typed yet: what it can do stands in for results
+    readonly property bool offering: MenuState.searchOffers && !root._typed
+    // not through `offering`, which is a step behind as the last letter goes
+    readonly property bool searching: root.expanded && (root._typed || MenuState.searchOffers)
     readonly property bool _canSearch: root.shown && root.enabled && root.visible
     // every setting that matches, each page's best first and its others under it, and what is not a setting but is
     // looked for here. That one leads when the search began in the menu, or when it is asked for by name and no setting is
     readonly property var results: {
         const rows = []
         if (!root.searching || !root._canSearch) return rows
+        const place = place => ({ section: "", glyph: place.glyph, label: place.label,
+            description: place.where ?? "", key: "", keyLabel: "", place: "", go: place.go, act: place.act ?? "Open", does: place.does ?? "" })
+        if (root.offering) return MenuState.offeredPlaces().map(place)
         for (const page of MenuState.searchSettings(root.query))
             for (const hit of [page].concat(page.more ?? []))
                 rows.push({ section: page.section, glyph: page.glyph, label: page.label, description: page.description,
                     key: hit.key, keyLabel: hit.keyLabel, place: hit.place ?? "", go: "" })
         const places = MenuState.searchPlaces(root.query)
         const lead = MenuState.searchFromMenu || places.some(place => place.named) && !(rows.length > 0 && MenuState.searchNames(rows[0], root.query))
-        const elsewhere = places.map(place => ({ section: "", glyph: place.glyph, label: place.label,
-            description: place.where ?? "", key: "", keyLabel: "", place: "", go: place.go, act: place.act ?? "Open", does: place.does ?? "" }))
+        const elsewhere = places.map(place)
         const found = lead ? elsewhere.concat(rows) : rows.concat(elsewhere)
         const binds = root._shortcuts(found.length > 0 ? 3 : 8)
         // "move window" is what a shortcut is called, and only words that a page has somewhere
@@ -50,7 +56,8 @@ Column {
     // a quick action is switched where it stands, so its row says what it stands at
     function _switches(row): bool { return row.go.startsWith("toggle:") }
     function _isOn(row): bool { return QuickActionsState.stateOf(row.go.slice(7)) === "on" }
-    readonly property string resultSummary: root.results.length === 0 ? "No matching settings. Try a feature name."
+    readonly property string resultSummary: root.offering ? "Type a setting, a place or something to do"
+        : root.results.length === 0 ? "No matching settings. Try a feature name."
         : root._switches(root.results[0]) ? "Enter turns " + root.results[0].label + (root._isOn(root.results[0]) ? " off" : " on")
         : root.results[0].does ? "Enter " + root.results[0].does
         : root.results.every(row => row.binds === true) ? "On your keyboard already · Enter opens Keybinds"
@@ -74,8 +81,16 @@ Column {
         MenuState.settingsTyped = ""
         MenuState.settingsFieldRequested(root.expanded ? root.query + typed : typed)
     }
-    on_CanSearchChanged: root._takeTyped()
-    Component.onCompleted: root._takeTyped()
+    // the results again, or what it can do
+    function _return(): void {
+        if (root._canSearch && (root._typed || root.offering)) root._expand()
+    }
+    function _catchUp(): void {
+        root._takeTyped()
+        if (root.offering) root._return()
+    }
+    on_CanSearchChanged: root._catchUp()
+    Component.onCompleted: root._catchUp()
     function _expand(): void {
         if (root.expanded) return
         root.expanding()
@@ -123,7 +138,8 @@ Column {
         return row !== null
     }
     function submit(): void {
-        if (root._canSearch && root.results.length > 0) root.choose(0, true)
+        // Enter in an empty field switches nothing
+        if (root._canSearch && root._typed && root.results.length > 0) root.choose(0, true)
     }
     onShownChanged: if (!shown) root.closeSearch()
     onEnabledChanged: if (!enabled) root.closeSearch()
@@ -149,13 +165,13 @@ Column {
         function onSettingsQueryChanged() {
             if (root.query === MenuState.settingsQuery) return
             root.query = MenuState.settingsQuery
-            if (root.query.trim().length === 0) root.expanded = false
+            if (!root._typed && !MenuState.searchOffers) root.expanded = false
         }
         function onSettingsResultsRequested(open) {
             if (open) root.submit()
             else root._focusResult(Math.min(root._opened, _results.count - 1))
         }
-        function onSettingsResultsReturned() { if (root._canSearch && root.query.trim().length > 0) root._expand() }
+        function onSettingsResultsReturned() { root._return() }
     }
 
     // with the field elsewhere the page needs a heading of its own, on the lines a page's name and description have
@@ -170,7 +186,7 @@ Column {
             width: parent.width
             height: Metrics.rowHeightFor(32)
             verticalAlignment: Text.AlignVCenter
-            text: "Results for “" + root.query.trim() + "”"
+            text: root.offering ? "Search" : "Results for “" + root.query.trim() + "”"
             elide: Text.ElideRight
             color: Theme.text
             font.pixelSize: Settings.fontSize + 12

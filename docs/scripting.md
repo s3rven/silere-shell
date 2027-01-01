@@ -86,7 +86,7 @@ cannot use the arguments.
 | `menu toggle` | the menu | `silere menu` |
 | `menu tab <n>` | the menu on `0` Home, `1` Settings, `2` Notifications or `3` Now Playing, while the media widget shows a track | `silere menu home` |
 | `menu power` | the menu's power list, with Lock selected; again closes it | `silere menu power` |
-| `menu search` | Settings with its search field ready to type in | `silere menu search` |
+| `menu search` | the search, with what it can do listed and its field ready to type in | `silere menu search` |
 | `menu settings <name>` | Settings on one page, named as below | `silere menu <name>` |
 | `calendar toggle` | the calendar | `silere calendar` |
 | `quickActions toggle` | quick actions | `silere quick` |

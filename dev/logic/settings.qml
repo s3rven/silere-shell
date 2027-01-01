@@ -2341,7 +2341,7 @@ LogicProbe {
                 && placeFor("caffeine") === "toggle:keepAwake" && placeFor("control center") === "quick"
                 && top("wallpaper").key === "neutralTheme" && top("spotify").section === "media"
                 && [["do not disturb", "toggle:dnd"], ["wifi", "home:wifi"], ["pair headphones", "home:bt"], ["brightness", "home"]]
-                    .every(q => MenuState.searchPlaces(q[0])[0]?.go === q[1])
+                    .every(q => MenuState.searchPlaces(q[0]).some(place => place.go === q[1]) === MenuState._offered(q[1]))
                 && !MenuState.searchSettings("bluetooth").some(row => row.section === "devices")
                 && MenuState.searchPlaces("vpn").some(place => place.go === "home:vpn") === (Network.hasVpn || Vpn.profiles.length > 0)
                 && MenuState.searchPlaces("notification sound").length === 0 && MenuState.searchPlaces("").length === 0,
@@ -3498,6 +3498,25 @@ LogicProbe {
                 f.input.keyClick(Qt.Key_Escape)
                 root._check(!search.searching && !search.expanded && !search.dismissInline() && input.activeFocus,
                     "Escape clears the results and keeps focus in the search field")
+                const quiet = Notifications.dnd
+                MenuState.openSearch()
+                const offered = search.results.map(row => row.go)
+                f.input.keyClick(Qt.Key_Return)
+                const untouched = search.offering && Notifications.dnd === quiet
+                f.input.keyClick(Qt.Key_F)
+                const narrowed = search.searching && !search.offering && search.query === "f"
+                f.input.keyClick(Qt.Key_Backspace)
+                const relisted = search.offering && search.searching && MenuState.settingsSearching && input.activeFocus
+                f.input.keyClick(Qt.Key_Down)
+                const onFirst = root._findTrayNode(search, item => item.activeFocus && item.title === "Do Not Disturb") !== null
+                root._check(offered[0] === "toggle:dnd" && offered.indexOf("power") > 0 && offered.every(go => MenuState._offered(go))
+                        && untouched && narrowed && relisted && onFirst,
+                    "a search asked for lists what it can do until something is typed, and Enter there does nothing ("
+                        + [offered.length, untouched, narrowed, relisted, onFirst] + ")")
+                MenuState.setSettingsSection("interface")
+                MenuState.settingsResultsReturned()
+                root._check(!search.searching && !MenuState.settingsSearching && MenuState.settingsSection === "interface",
+                    "a page picked from that list's side stays, and the empty field does not bring the list back")
                 search.query = "calendarWeekStart"
                 search.focusSearch()
                 root._check(search.resultSummary === "1 result · Enter to open",
@@ -3598,11 +3617,11 @@ LogicProbe {
                         && after === "On,Turn off,Enter turns Keep Awake off" && search.searching && MenuState.settingsActive,
                     "Enter on a quick action switches it where it stands and says so: " + before + " / " + after)
                 Idle.setKeepAwake(awakeWas, 0)
-                MenuState.settingsQuery = "wifi"
+                MenuState.settingsQuery = "volume"
                 const inSettings = search.results[0]?.go
                 MenuState.searchFromMenu = true
-                root._check(inSettings === "" && search.results[0]?.go === "home:wifi",
-                    "wifi finds the bar's widget first in Settings, and the networks first when the search began in the menu")
+                root._check(inSettings === "" && search.results[0]?.go === "home:volume",
+                    "volume finds the bar's widget first in Settings, and the outputs first when the search began in the menu")
                 MenuState.searchFromMenu = false
                 // the compositor's own shortcuts, as its config names them
                 const bindsWas = [Keybinds.rows, Keybinds._stale]

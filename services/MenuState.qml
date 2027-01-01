@@ -270,6 +270,9 @@ AnchoredPopupState {
     ]
     // what not every machine has, asked once the words fit. The VPN tile on Home waits for a saved one
     readonly property var _offers: ({
+        "home:battery": () => Battery.available,
+        "home:wifi": () => QuickActionsState.wifiControllable,
+        "home:bt": () => Bluetooth.available || Bluetooth.serviceOff,
         "home:vpn": () => Network.hasVpn || Vpn.profiles.length > 0,
         "home:power": () => PowerProfiles.available,
         "toggle:nightLight": () => NightLight.toolAvailable,
@@ -284,6 +287,12 @@ AnchoredPopupState {
     function _offered(go: string): bool {
         const asks = root._offers[go]
         return !asks || asks()
+    }
+    // all of it that this machine has, for a search with nothing typed yet: first what is done on the spot
+    function offeredPlaces(): var {
+        const places = root._places.filter(place => root._offered(place.go))
+        const acts = place => /^(toggle|capture):/.test(place.go)
+        return places.filter(acts).concat(places.filter(place => !acts(place)))
     }
     // named: the words typed are in what it is called, not only in what it answers to
     function searchPlaces(query: string): var {
@@ -530,11 +539,20 @@ AnchoredPopupState {
     property bool settingsFieldAsked: false
     // either way Settings has to be built first
     readonly property bool searchWanted: root.settingsTyped.length > 0 || root.settingsFieldAsked
+    // so until something is typed, or a page is picked, the results are what the search can do
+    property bool searchOffers: false
     function openSearch(): string {
-        if (root.settingsActive) { root.settingsFieldRequested(""); return "ok" }
+        if (root.settingsActive) {
+            root.searchOffers = true
+            root.settingsFieldRequested("")
+            return "ok"
+        }
         root.settingsFieldAsked = true
         if (root.menuOpen) root._openSearch()
-        else root.showTabUnanchored(root.settingsTab)
+        else {
+            root.showTabUnanchored(root.settingsTab)
+            root.searchOffers = root.settingsActive
+        }
         if (!root.open) root.settingsFieldAsked = false
         return root.open ? "ok" : root._refusedText
     }
@@ -542,10 +560,11 @@ AnchoredPopupState {
         if (!root.settingsBuilt || !root.menuOpen || !root.searchWanted) return
         root.searchFromMenu = true
         root.showTab(root.settingsTab)
+        root.searchOffers = root.settingsActive
     }
     // begun on Home, a search is after something to do: networks before the bar's network widget. Escape goes back there
     property bool searchFromMenu: false
-    onSettingsActiveChanged: if (!root.settingsActive) { root.settingsTyped = ""; root.settingsFieldAsked = false; root.searchFromMenu = false }
+    onSettingsActiveChanged: if (!root.settingsActive) { root.settingsTyped = ""; root.settingsFieldAsked = false; root.searchFromMenu = false; root.searchOffers = false }
     signal settingsFieldRequested(string typed)
     signal settingsResultsRequested(bool open)
     signal settingsResultsReturned()
@@ -555,6 +574,7 @@ AnchoredPopupState {
         // keep callers of the former diagnostics page on the combined overview
         const requested = s === "maintenance" ? "updates" : s
         const next = root.flatSections.indexOf(requested) >= 0 ? requested : "theme"
+        root.searchOffers = false
         root.settingsSectionRequested()
         if (next !== settingsSection) {
             root.closeSettingsSelect()

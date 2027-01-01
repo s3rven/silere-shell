@@ -174,7 +174,7 @@ Item {
                 }
                 Keys.onDownPressed: event => {
                     event.accepted = true
-                    if (text.trim().length > 0) {
+                    if (text.trim().length > 0 || root._searching) {
                         MenuState.settingsResultsReturned()
                         MenuState.settingsResultsRequested(false)
                     }
