@@ -28,6 +28,9 @@ FittedPopupWindow {
         // a day's low: the sky then takes a line of its own, as a quarter of the card holds "-12° -18°" but no more
         property string low
         readonly property bool _stacked: _fslot.low.length > 0
+        // of rain or snow; the strip keeps the line for all its slots once one has something to say
+        property int chance: 0
+        property bool chanceLine: false
         spacing: 2
         ShellText {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -65,6 +68,13 @@ FittedPopupWindow {
                 color: Theme.menuTextDetail
                 font.pixelSize: Settings.fontSize
             }
+        }
+        ShellText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: _fslot.chanceLine
+            text: _fslot.chance > 0 ? _fslot.chance + "%" : " "
+            color: Theme.accentInk
+            font.pixelSize: Settings.fontSize
         }
     }
 
@@ -158,6 +168,8 @@ FittedPopupWindow {
         function _dayName(at: real, format: int): string {
             return card._locale.standaloneDayName(new Date(at).getDay(), format)
         }
+
+        function _chanceWords(chance: int): string { return chance > 0 ? ", " + chance + "% chance" : "" }
 
         function _dateLabel(day: date): string {
             return day.toLocaleDateString(card._locale, "dddd, d MMMM yyyy")
@@ -933,9 +945,9 @@ FittedPopupWindow {
                         + ", low " + Weather.low + (Weather.failed
                             ? ". Previous reading. " + (Weather.loading ? "Updating" : Weather.failure + ". Retry") : "")
                         + (_weather.forecast ? ". Later, " + Weather.upcomingHours.map(h => Weather.hourLabel(h.hour, ShellSettings.clock12h)
-                            + " " + h.temp + Weather.unit + " " + Weather.conditionFor(h.code)).join(", ") : "")
+                            + " " + h.temp + Weather.unit + " " + Weather.conditionFor(h.code) + card._chanceWords(h.chance)).join(", ") : "")
                         + (_weather.outlook ? ". Next days, " + Weather.upcomingDays.map(d => card._dayName(d.at, Locale.LongFormat)
-                            + " " + Weather.conditionFor(d.code) + ", high " + d.high + ", low " + d.low).join("; ") : "")
+                            + " " + Weather.conditionFor(d.code) + card._chanceWords(d.chance) + ", high " + d.high + ", low " + d.low).join("; ") : "")
                     : Weather.loading ? "Updating weather"
                     : "Weather unavailable, " + Weather.failure + ". Retry"
                 Accessible.focusable: _weather.retry && CalendarState.open
@@ -1035,6 +1047,8 @@ FittedPopupWindow {
                                 label: _hourSlot.hour ? Weather.hourLabel(_hourSlot.hour.hour, ShellSettings.clock12h) : ""
                                 glyph: _hourSlot.hour ? Weather.glyphFor(_hourSlot.hour.code, _hourSlot.hour.isDay) : ""
                                 temp: _hourSlot.hour ? _hourSlot.hour.temp + "°" : ""
+                                chance: _hourSlot.hour?.chance ?? 0
+                                chanceLine: Weather.upcomingHours.some(h => h.chance > 0)
                             }
                         }
                     }
@@ -1063,6 +1077,8 @@ FittedPopupWindow {
                                 glyph: _daySlot.day ? Weather.glyphFor(_daySlot.day.code, true) : ""
                                 temp: _daySlot.day ? _daySlot.day.high + "°" : ""
                                 low: _daySlot.day ? _daySlot.day.low + "°" : ""
+                                chance: _daySlot.day?.chance ?? 0
+                                chanceLine: Weather.upcomingDays.some(d => d.chance > 0)
                             }
                         }
                     }

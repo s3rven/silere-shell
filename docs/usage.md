@@ -289,7 +289,7 @@ Weather is off by default. When on, the calendar and Home fetch the forecast fro
 [Open-Meteo](https://open-meteo.com/) and reuse it for up to 30 minutes. Each request sends the coordinates of your
 time zone's main city, rounded to about a kilometre. To follow another one, type it beside Place under Settings › Clock
 and pick it from the results; the name you search for goes to Open-Meteo too, and automatic Night Light then follows
-that city's sun. The calendar and Home say when rain or snow starts or stops within twelve hours. Weather on the bar adds the temperature beside the clock
+that city's sun. The calendar and Home say when rain or snow starts or stops within twelve hours, and the calendar how likely it is, from 20% up. Weather on the bar adds the temperature beside the clock
 (under it on a side bar), and the calendar shows the next twelve hours and the next four days under today's
 reading, from the same request. After a failed refresh the calendar shows the previous reading, marked as old; click
 it to retry.

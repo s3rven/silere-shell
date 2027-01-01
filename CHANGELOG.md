@@ -21,6 +21,7 @@ settings file carries its own `__version` and migrates separately.
 - The search does things too: Enter on Do Not Disturb, Keep Awake, Night Light, Presentation Mode or Airplane Mode switches it
   where it stands, and Enter on a screenshot, a recording, the color picker or copying text starts it.
 - The search knows your keyboard shortcuts on Hyprland: `close window` answers with its keys, and `super q` with what they do.
+- The calendar's forecast gives the chance of rain or snow under the hours and days where it is 20% or more.
 - A right-click anywhere on a tile or on the volume bar opens the list behind its arrow.
 - A saved screenshot or recording opens from its entry in notification history, as a click on its card does.
 - A Wi-Fi network that could not be joined says so in a card when its list is closed by then, with the reason.

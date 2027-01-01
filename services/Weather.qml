@@ -100,9 +100,9 @@ Singleton {
         return "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2)
             + "&longitude=" + lon.toFixed(2)
             + "&current=temperature_2m,weather_code,is_day"
-            + "&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=" + (root.daySlots + 1)
+            + "&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&forecast_days=" + (root.daySlots + 1)
             + "&timezone=auto"
-            + "&hourly=temperature_2m,weather_code,is_day&forecast_hours=" + (root.hourStep * root.hourSlots + 1)
+            + "&hourly=temperature_2m,weather_code,is_day,precipitation_probability&forecast_hours=" + (root.hourStep * root.hourSlots + 1)
             + (fahrenheit ? "&temperature_unit=fahrenheit" : "")
     }
 
@@ -129,6 +129,15 @@ Singleton {
         }
     }
 
+    // the chance of rain or snow over a slot's hours, rounded to fives as the forecast is no finer; 0 where the answer has
+    // none, or too little to take an umbrella for
+    readonly property int chanceFloor: 20
+    function chanceOf(list, from: int, count: int): int {
+        const read = (Array.isArray(list) ? list.slice(from, from + count) : []).filter(v => typeof v === "number" && v >= 0 && v <= 100)
+        const most = read.length > 0 ? Math.round(Math.max(...read) / 5) * 5 : 0
+        return most >= root.chanceFloor ? most : 0
+    }
+
     // forecast_hours counts from the current hour, so slot n is n steps ahead. All or nothing, like the current
     // reading: a strip with a hole would read as a forecast for the wrong hour
     function parseHours(data, step: int, slots: int): var {
@@ -143,7 +152,8 @@ Singleton {
                     || root.conditionFor(code).length === 0 || (day !== 0 && day !== 1)) return []
             const at = new Date(Number(times[i].slice(0, 4)), Number(times[i].slice(5, 7)) - 1,
                 Number(times[i].slice(8, 10)), Number(m[1])).getTime()
-            out.push({ hour: Number(m[1]), at: at, temp: Math.round(temp), code: code, isDay: day === 1 })
+            out.push({ hour: Number(m[1]), at: at, temp: Math.round(temp), code: code, isDay: day === 1,
+                chance: root.chanceOf(h.precipitation_probability, i, step) })
         }
         return out.length === slots ? out : []
     }
@@ -181,7 +191,8 @@ Singleton {
             if (!m || [high, low].some(v => typeof v !== "number" || !isFinite(v)) || high < low
                     || !Number.isInteger(code) || root.conditionFor(code).length === 0) return []
             out.push({ at: new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime(),
-                high: Math.round(high), low: Math.round(low), code: code })
+                high: Math.round(high), low: Math.round(low), code: code,
+                chance: root.chanceOf(d.precipitation_probability_max, i, 1) })
         }
         return out.length === slots ? out : []
     }

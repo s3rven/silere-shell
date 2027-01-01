@@ -1740,7 +1740,7 @@ LogicProbe {
                 && url.indexOf("longitude=23.73") > 0 && url.indexOf("temperature_unit=fahrenheit") > 0
                 && Weather.forecastUrl(1, 2, false).indexOf("temperature_unit") < 0,
             "requests send rounded coordinates over https")
-        root._check(Weather.forecastUrl(1, 2, false).indexOf("&hourly=temperature_2m,weather_code,is_day&forecast_hours=13") > 0,
+        root._check(Weather.forecastUrl(1, 2, false).indexOf("&hourly=temperature_2m,weather_code,is_day,precipitation_probability&forecast_hours=13") > 0,
             "the calendar's later-today forecast arrives in the same request as today's reading")
         // a city picked in Settings
         const found = Weather.parsePlaces({ results: [
@@ -1791,6 +1791,11 @@ LogicProbe {
         root._check(Weather.parseHours(hourly(10), 3, 4).length === 0 && Weather.parseHours(holed, 3, 4).length === 0
                 && Weather.parseHours({ hourly: { time: "x" } }, 3, 4).length === 0 && Weather.parseHours(null, 3, 4).length === 0,
             "a short or malformed hourly answer shows no forecast rather than one with a hole")
+        const wet = hourly(13)
+        wet.hourly.precipitation_probability = [0, 0, 0, 4, 41, 12, 88, 90, 97, 19, null, 3, 100]
+        root._check(Weather.parseHours(wet, 3, 4).map(h => h.chance).join() === "40,95,20,100" && slots.every(h => h.chance === 0),
+            "a slot says the highest chance of rain in its hours, in fives, and nothing under a fifth or where the answer has none: "
+                + Weather.parseHours(wet, 3, 4).map(h => h.chance).join())
         // a failed refresh keeps the last reading, so the strip keeps only the hours still ahead
         const pad2 = n => String(n).padStart(2, "0")
         const stamp = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":00"
@@ -1806,7 +1811,7 @@ LogicProbe {
                 && Weather.upcoming(ahead, new Date(2026, 10, 22, 7, 0).getTime()).length === 0
                 && Weather.upcoming(null, 0).length === 0,
             "forecast hours that have passed drop off a kept reading, and none left hides the strip")
-        root._check(Weather.forecastUrl(1, 2, false).indexOf("&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=5&") > 0,
+        root._check(Weather.forecastUrl(1, 2, false).indexOf("&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&forecast_days=5&") > 0,
             "the calendar's next four days arrive in the same request as today's reading")
         const daily = n => ({ daily: {
             time: Array.from({ length: n }, (_, i) => stamp(new Date(2026, 11, 30 + i, 0)).slice(0, 10)),
@@ -1818,6 +1823,10 @@ LogicProbe {
                 && days[1].at === new Date(2027, 0, 1).getTime() && days[0].high === 3 && days[0].low === -2
                 && days[0].code === 3 && days[1].code === 71,
             "the days strip starts tomorrow, across a new year, with each day's rounded high and low")
+        const wetDays = daily(5)
+        wetDays.daily.precipitation_probability_max = [100, 22, 17, null, 101]
+        root._check(Weather.parseDays(wetDays, 4).map(d => d.chance).join() === "20,0,0,0" && days.every(d => d.chance === 0),
+            "a day says its chance of rain, and a missing or impossible one leaves the day without: " + Weather.parseDays(wetDays, 4).map(d => d.chance).join())
         const holedDays = daily(5)
         holedDays.daily.temperature_2m_min[2] = 9
         const codeless = daily(5)
