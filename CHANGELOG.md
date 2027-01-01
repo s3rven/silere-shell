@@ -23,6 +23,8 @@ settings file carries its own `__version` and migrates separately.
 - The search knows your keyboard shortcuts on Hyprland: `close window` answers with its keys, and `super q` with what they do.
 - The calendar's forecast gives the chance of rain or snow under the hours and days where it is 20% or more.
 - A right-click anywhere on a tile or on the volume bar opens the list behind its arrow.
+- Silere takes the icon theme you chose for GTK apps when no Qt platform theme names one. Icons came from whichever installed
+  theme had them, so a mail icon could be near-black on a dark card. `silere restart` picks up a change.
 - The card of a saved screenshot or recording has a Delete button, which moves the file to the trash.
 - A saved screenshot or recording opens from its entry in notification history, as a click on its card does.
 - A Wi-Fi network that could not be joined says so in a card when its list is closed by then, with the reason.
@@ -96,6 +98,8 @@ settings file carries its own `__version` and migrates separately.
 - At a large interface size the play button in Now Playing no longer touches the seek bar and the edge of the menu.
 - A cover that is not there yet when a track starts is tried again in every place that shows it, not only in Now Playing.
 - The workspace preview has rounded corners that follow its card.
+- A dropdown opened beside notifications grows smoothly to the height of its list. It jumped there when the cards made room.
+- In Settings › Widgets, what a widget does fits its row at large text sizes too.
 
 ## Releases
 
