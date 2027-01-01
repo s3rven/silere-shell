@@ -920,6 +920,22 @@ Item {
         optional.forEach((r, i) => show(r, was[i]))
         ShellSettings.uiScale = 1
 
+        // what Do Not Disturb held back is counted where it is switched off, and the count leads to history
+        QuickActionsState.open = true
+        const held = root._find(actions.popupCard, item => item.title === "Do Not Disturb" && item.badgeCount !== undefined)
+        const heldWas = [Notifications.missedCount, Notifications.missedRows, MenuState.activeTab]
+        Notifications._prependHistory({ id: 941, appName: "Mail", summary: "Held back", time: Date.now() })
+        Notifications.missedCount = 1
+        const counted = held?.badgeCount
+        if (held) held.badgeActivated()
+        root._check(counted === 1 && MenuState.recentActive && !QuickActionsState.open,
+            "Quick Actions counts what was held back, and the count leads to notification history: " + counted)
+        MenuState.close()
+        MenuState.selectTab(heldWas[2])
+        Notifications.clearHistory()
+        Notifications.missedCount = heldWas[0]
+        Notifications.missedRows = heldWas[1]
+
         ShellSettings.dndSchedule = true
         QuickActionsState.open = true
         const pause = root._find(actions.popupCard, item => item.label === "Pause quiet hours")

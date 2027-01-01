@@ -21,6 +21,8 @@ settings file carries its own `__version` and migrates separately.
   history the letters search there.
 - A right-click anywhere on a tile or on the volume bar opens the list behind its arrow.
 - A saved screenshot or recording opens from its entry in notification history, as a click on its card does.
+- Quick actions counts the notifications that were held back on its Do Not Disturb row, as Home does. A click on the count
+  opens notification history.
 - Now Playing and Home show the cover as a sleeve with its record beside it. The record turns while music plays, slides back
   on a pause, and changes with the track. Settings › Media › Spinning record brings the plain cover back.
 - A track without a cover gets one made from the player's icon, in the icon's own color.

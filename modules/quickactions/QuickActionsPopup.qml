@@ -143,6 +143,12 @@ FittedPopupWindow {
                 fold: "dnd"
                 expandable: true
                 expandGlyph: "󰔛"
+                // what was held back, as on Home's tile
+                badgeCount: Notifications.missedShown
+                onBadgeActivated: {
+                    QuickActionsState.close()
+                    MenuState.showTabUnanchored(MenuState.recentTab)
+                }
                 onActivated: Notifications.toggleDnd()
             }
             CollapsibleSection {
