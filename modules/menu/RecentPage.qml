@@ -1033,7 +1033,8 @@ PageShell {
                             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                             onTapped: (eventPoint, button) => {
                                 const p = _rightSlot.mapFromItem(_card, eventPoint.position.x, eventPoint.position.y)
-                                if (_rightSlot.contains(p) || _go.contains(_go.mapFromItem(_card, eventPoint.position))) return
+                                // the button takes its own taps, and only while it is up: hidden, it still has a place
+                                if (_rightSlot.contains(p) || (_go.visible && _go.contains(_go.mapFromItem(_card, eventPoint.position)))) return
                                 if (button === Qt.RightButton) _entry.removeSelf()
                                 else if (button === Qt.MiddleButton) _entry.jumpToSource()
                                 else _entry.activate()

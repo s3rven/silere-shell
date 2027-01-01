@@ -3233,9 +3233,13 @@ LogicProbe {
             root._check(led && !chat._leads && !mail._leads,
                 "an entry with nothing more to read shows the hand only where a click has somewhere to go")
             const more = notes._expandable
-            host.input.mouseClick(cardOf(notes), 40, 16, Qt.LeftButton)
+            // on its first words, where the button of an opened entry stands before it is ever laid out
+            const unseen = root._findTrayNode(notes, item => item.label === "Go to window" && item.triggered !== undefined)
+            const words = unseen ? unseen.mapToItem(cardOf(notes), unseen.width / 2, unseen.height / 2) : Qt.point(40, 16)
+            host.input.mouseClick(cardOf(notes), words.x, words.y, Qt.LeftButton)
             host.input.wait(20)
-            root._check(more && notes._expanded, "a click still opens an entry with more to read")
+            root._check(more && unseen !== null && !unseen.visible && notes._expanded,
+                "a click on an entry's first words opens it, as one anywhere else on it does: " + Math.round(words.x) + "," + Math.round(words.y))
             page.destroy()
         }
         host.close()
