@@ -668,7 +668,8 @@ Item {
         const stillWas = ShellSettings.reduceMotion
         ShellSettings.reduceMotion = false
         const popup = mappedActions.createObject(root)
-        if (popup._grab) popup._grab._retaking = true
+        // neither takes a grab: the other's would close both
+        for (const one of [popup, actions]) if (one._grab) one._grab._retaking = true
         QuickActionsState.open = true
         for (let i = 0; !popup.popupCard.fullyShown && i < 200; i++) input.wait(10)
         popup.popupCard.unfolded = "awake"
@@ -677,7 +678,11 @@ Item {
         for (let i = 0; popup.shown && i < 200; i++) input.wait(10)
         root._check(fading && !popup.shown && popup.popupCard.unfolded === "",
             "a list left open stays while quick actions fades, and is folded once it is gone")
+        let gone = false
+        popup.Component.destruction.connect(() => gone = true)
         popup.destroy()
+        for (let i = 0; i < 50 && !gone; i++) input.wait(20)
+        if (actions._grab) actions._grab._retaking = false
         ShellSettings.reduceMotion = stillWas
     }
 
@@ -1650,7 +1655,6 @@ Item {
     function _run(): void {
         root._checkCalendar()
         root._checkCalendarFirstOpen()
-        root._checkQuickActionsFade()
         root._checkCalendarDays()
         root._checkCalendarMissed()
         root._checkActions()
@@ -1671,6 +1675,8 @@ Item {
         root._checkReopenDuringFade()
         root._checkSideBarCenter()
         root._checkBarFeedbackEdges()
+        // last: it leaves the quick actions above mid-motion
+        root._checkQuickActionsFade()
         console.warn("PROBE-POPUP-INTERACTIONS checked " + root._checks + " behaviors")
     }
 
