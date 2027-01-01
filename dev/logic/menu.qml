@@ -1149,7 +1149,15 @@ LogicProbe {
         root._check(home._picker === "" && requested === null, "closing a list scrolls nothing")
         const asks = which => { MenuState.homeList = which; home._openAsked(); return home._picker }
         const askedFor = asks("dnd"), pending = MenuState.homeList
+        const again = asks("dnd")
         home._closePicker()
+        const menuWas = [MenuState.open, MenuState.activeTab]
+        MenuState.showTab(MenuState.homeTab)
+        MenuState.homeList = "dnd"
+        root._check(again === "dnd" && home._picker === "dnd", "a card's list opens on a Home that is already up, and stays when it is out")
+        home._closePicker()
+        MenuState.selectTab(menuWas[1])
+        MenuState.open = menuWas[0]
         root._check(askedFor === "dnd" && pending === "" && asks("") === "" && asks("nothing") === "",
             "a list asked for from Settings opens on Home once, and one that is not there leaves Home as it is")
         home._togglePicker("battery")

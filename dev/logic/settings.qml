@@ -2742,6 +2742,8 @@ LogicProbe {
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "updates" } }) === "updates"
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "signin" } }) === "signin"
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "power" } }) === "power"
+                && ["home:wifi", "home:bt", "home:vpn"].every(click => SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": click } }) === click)
+                && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "home:power" } }) === ""
                 && SystemAlerts.clickOf({ appName: "Other", hints: { "x-silere-click": "reload" } }) === ""
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: { "x-silere-click": "run" } }) === ""
                 && SystemAlerts.clickOf({ appName: "Silere Shell", hints: {} }) === ""

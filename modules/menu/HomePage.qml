@@ -18,10 +18,16 @@ PageShell {
     function _openAsked(): void {
         const which = MenuState.homeList, opener = root._openerOf(which)
         MenuState.homeList = ""
+        if (which === root._picker) return
         if (which === "battery" ? _vitals.batteryOpenable : which.length > 0 && opener.visible && (opener.expandable ?? opener.opens))
             root._togglePicker(which)
     }
     onPageHidden: _picker = ""
+    // asked for by a card while Home is already up
+    Connections {
+        target: MenuState
+        function onHomeListChanged() { if (MenuState.homeList.length > 0 && MenuState.homeActive) root._openAsked() }
+    }
 
     // the switches as tiles over the system's readings, and beside them the levels as tall bars. A list takes the tiles'
     // side and leaves the bars as they are. On a narrow page the bars come first

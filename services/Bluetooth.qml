@@ -453,7 +453,7 @@ Singleton {
         } else {
             const name = SafeText.singleLineText(root._pendingDevice?.name || "the device", 128)
             SystemAlerts.send((root._pendingKind === "pair" ? "Could not pair " : "Could not connect to ") + name,
-                "Check that it is on and in range, then try again.", "normal", "bluetooth")
+                "Check that it is on and in range, then click to try again.", "normal", "bluetooth", "home:bt")
         }
         root._endAttempt()
     }

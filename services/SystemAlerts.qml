@@ -64,11 +64,12 @@ Singleton {
     function isAnswer(notification): bool { return String(notification?.hints?.["x-silere-answer"] ?? "") === "1" }
 
     // a hint, not an action: an action keeps notify-send waiting as long as a critical alert stays up. A closed set, so a
-    // faked one can only reload the shell, open the menu, its update page or its power list, or a network's sign-in page
+    // faked one can only reload the shell, open the menu, its update page, its power list or one of Home's lists, or a
+    // network's sign-in page
     function clickOf(notification): string {
         const click = !!notification && notification.appName === "Silere Shell"
             ? String(notification.hints?.["x-silere-click"] ?? "") : ""
-        return ["reload", "menu", "updates", "signin", "power"].indexOf(click) >= 0 ? click : ""
+        return ["reload", "menu", "updates", "signin", "power", "home:wifi", "home:bt", "home:vpn"].indexOf(click) >= 0 ? click : ""
     }
 
     function _send(summary: string, body: string, urgency: string, icon: string, click = "", tag = "", answer = false,
@@ -205,7 +206,7 @@ Singleton {
         target: Network
         function onVpnDropped(name) {
             if (!MenuState.homeActive) root._send("VPN disconnected", name + " went down. Click to connect it again from Home.",
-                "normal", "network-vpn-symbolic", "menu", "silere-vpn")
+                "normal", "network-vpn-symbolic", "home:vpn", "silere-vpn")
         }
         function onHasVpnChanged() { if (Network.hasVpn) Notifications.closeOwn("silere-vpn") }
     }

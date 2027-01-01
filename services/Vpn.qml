@@ -174,7 +174,7 @@ Singleton {
             if (root._failedRequest && !root.requested) {
                 const name = root.profiles.find(p => p.uuid === _action.uuid)?.name ?? "VPN"
                 SystemAlerts.send(name + (_action.wantActive ? " did not connect" : " did not disconnect"),
-                    root._actionError, "normal", "network-vpn")
+                    root._actionError, "normal", "network-vpn", "home:vpn")
             }
             Network.queueVpnRefresh()
             root.refresh()

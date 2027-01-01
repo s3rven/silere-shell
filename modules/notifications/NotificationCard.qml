@@ -373,7 +373,10 @@ Item {
             }
             else if (click === "signin") Network.openSignIn()
             else if (click === "power") MenuState.showPower()
-            else MenuState.showTabUnanchored(MenuState.homeTab)
+            else {
+                MenuState.homeList = click.split(":")[1] ?? ""
+                MenuState.showTabUnanchored(MenuState.homeTab)
+            }
             return
         }
         const action = card._defaultAction
