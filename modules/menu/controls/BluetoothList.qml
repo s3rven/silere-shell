@@ -109,6 +109,7 @@ Item {
 
                 readonly property bool   _armed: root._confirm.key === "disconnect:" + modelData.address && modelData.connected
                 readonly property bool   _forgetArmed: root._confirm.key === "forget:" + modelData.address
+                readonly property bool   _cancelArmed: root._confirm.key === "cancel:" + modelData.address && modelData.pairing
                 readonly property bool   _asking: Bluetooth.askingAddr === modelData.address && !modelData.connected
                 readonly property bool   _failed: Bluetooth.errorAddr === modelData.address && !_row._asking
                 readonly property int _batt: Bluetooth.batteryPercent(modelData)
@@ -116,7 +117,8 @@ Item {
                 readonly property string _state:
                     _forgetArmed ? "Forget?"
                     : _armed ? "Disconnect?"
-                    : modelData.pairing ? "Cancel?"
+                    : _cancelArmed ? "Cancel?"
+                    : modelData.pairing ? "Pairing…"
                     : _row._asking || _row._busy && modelData.state === Bt.BluetoothDeviceState.Connecting ? "Connecting…"
                     : _row._busy ? "Disconnecting…"
                     : modelData.connected ? (_batt >= 0 ? _batt + "%" : "Connected")
@@ -130,7 +132,7 @@ Item {
                 selected: modelData.connected
                 // a device about to run out, at the mark the bar's glyph and its alert use
                 accentColor: modelData.connected && _batt >= 0 && _batt <= SystemAlerts.btLowPct ? Theme.warning : Theme.accent
-                warning: _armed || _forgetArmed || modelData.pairing
+                warning: _armed || _forgetArmed || _cancelArmed
                 failed:  _failed
                 busy: _row._busy
                 interactive: !_row._busy
@@ -139,7 +141,8 @@ Item {
                     const addr = modelData.address
                     if (_row._forgetArmed) root._confirm.clear()
                     if (modelData.pairing) {
-                        Bluetooth.cancelPair(addr)
+                        // asked first: the second half of a double click on Pair called it off
+                        if (root._confirm.press("cancel:" + addr)) Bluetooth.cancelPair(addr)
                     } else if (modelData.connected) {
                         if (root._confirm.press("disconnect:" + addr)) Bluetooth.disconnectDevice(addr)
                     } else if (_row._failed && Bluetooth.errorKind === "key") {

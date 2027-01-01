@@ -204,7 +204,7 @@ where needed, and Eject once it is mounted.
 | Hidden Wi-Fi network | Click Hidden network, type its name and press Enter, then its password. The row shows while one is in range (needs NetworkManager) |
 | Connected Wi-Fi | Click twice to disconnect |
 | Saved Wi-Fi | Right-click, middle-click or press Delete twice to forget |
-| Bluetooth device | Click to pair or connect; click a connected one twice to disconnect |
+| Bluetooth device | Click to pair or connect; click one that is pairing twice to cancel, or a connected one twice to disconnect |
 | Paired Bluetooth device | Right-click, middle-click or press Delete twice to forget |
 | Wi-Fi or Bluetooth in Quick actions | Click the name for the same list in place, the switch to turn it on or off |
 | Active VPN | Open VPN in Home, or the network widget's dropdown, and click the address to copy it |

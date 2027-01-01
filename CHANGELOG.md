@@ -99,6 +99,8 @@ settings file carries its own `__version` and migrates separately.
 - A cover that is not there yet when a track starts is tried again in every place that shows it, not only in Now Playing.
 - The workspace preview has rounded corners that follow its card.
 - A dropdown opened beside notifications grows smoothly to the height of its list. It jumped there when the cards made room.
+- A double click on a new Bluetooth device pairs it. The second click called the pairing off. The row says Pairing, and asks
+  before it cancels.
 - In Settings › Widgets, what a widget does fits its row at large text sizes too.
 - With Reduce motion on, an urgent notification stays above Settings on a small screen, as it does without.
 - The player's buttons follow Roundness and are square in the Sharp look. In high contrast their outline follows their shape.

@@ -770,12 +770,16 @@ LogicProbe {
             if (row) {
                 let actions = 0
                 row.triggered.connect(() => actions++)
+                const shown = [row.status]
+                for (let i = 0; i < 2; i++) { row.Accessible.pressAction(); shown.push(row.status) }
+                picker._confirm.armedAtMs -= 1000
                 row.Accessible.pressAction()
-                root._check(row.status === "Cancel?" && !row.busy && actions === 1,
-                    "a device pairing while connecting still accepts its cancel action")
+                shown.push(row.status)
+                root._check(shown.join(" ") === "Pairing… Cancel? Cancel? Pairing…" && !row.busy && actions === 3,
+                    "a device that is pairing says so, and a click asks before one more calls it off, a double click not (" + shown.join(" ") + ")")
                 device.pairing = false
                 row.Accessible.pressAction()
-                root._check(row.busy && actions === 1,
+                root._check(row.busy && actions === 3,
                     "an ordinary Bluetooth connection still blocks repeat actions")
             }
             picker.destroy()
