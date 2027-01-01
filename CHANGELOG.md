@@ -14,11 +14,12 @@ settings file carries its own `__version` and migrates separately.
 ### Added
 
 - Settings › Overview lists the settings you changed beside their defaults, and puts single ones back.
-- Settings search leads to what Settings does not hold: screenshots and recording, Do Not Disturb, Wi-Fi networks, Bluetooth
-  devices and VPN, notification history, the calendar and the screen's brightness. A result that is one of Home's lists
-  opens that list.
+- Settings search leads to what Settings does not hold: Wi-Fi networks, Bluetooth devices and VPN, notification history, the
+  calendar and the screen's brightness. A result that is one of Home's lists opens that list.
 - Type on Home to search: `wifi` leads to the networks, `shutdown` to the power list, `font` to the setting. In notification
   history the letters search there.
+- The search does things too: Enter on Do Not Disturb, Keep Awake, Night Light, Presentation Mode or Airplane Mode switches it
+  where it stands, and Enter on a screenshot, a recording, the color picker or copying text starts it.
 - A right-click anywhere on a tile or on the volume bar opens the list behind its arrow.
 - A saved screenshot or recording opens from its entry in notification history, as a click on its card does.
 - A Wi-Fi network that could not be joined says so in a card when its list is closed by then, with the reason.

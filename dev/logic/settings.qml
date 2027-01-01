@@ -2338,9 +2338,9 @@ LogicProbe {
             "a page's name beside a row's finds that row, and a renamed row still answers to its old name")
         const placeFor = query => MenuState.searchSettings(query).length === 0 ? (MenuState.searchPlaces(query)[0] ?? {}).go : "a setting"
         root._check(["sleep", "shutdown", "shut down", "power button", "log out"].every(q => placeFor(q) === "power")
-                && placeFor("caffeine") === "quick" && placeFor("airplane mode") === "quick"
+                && placeFor("caffeine") === "toggle:keepAwake" && placeFor("control center") === "quick"
                 && top("wallpaper").key === "neutralTheme" && top("spotify").section === "media"
-                && [["screenshot", "quick"], ["do not disturb", "quick"], ["wifi", "home:wifi"], ["pair headphones", "home:bt"], ["brightness", "home"]]
+                && [["do not disturb", "toggle:dnd"], ["wifi", "home:wifi"], ["pair headphones", "home:bt"], ["brightness", "home"]]
                     .every(q => MenuState.searchPlaces(q[0])[0]?.go === q[1])
                 && !MenuState.searchSettings("bluetooth").some(row => row.section === "devices")
                 && MenuState.searchPlaces("vpn").some(place => place.go === "home:vpn") === (Network.hasVpn || Vpn.profiles.length > 0)
@@ -2353,6 +2353,19 @@ LogicProbe {
         root._check(saved === "home:vpn" && (Network.hasVpn || !MenuState.searchPlaces("vpn").some(place => place.go === "home:vpn")),
             "a saved VPN is found while it is down, which is when it is looked for")
         Vpn.profiles = profilesWas
+        const placeTools = SystemTools._tools
+        const finds = query => MenuState.searchPlaces(query).map(place => place.go).join()
+        SystemTools._tools = Object.assign({}, placeTools, { grim: false, slurp: false, "wf-recorder": false })
+        const without = finds("screenshot") + finds("record")
+        SystemTools._tools = Object.assign({}, placeTools, { grim: true, slurp: true, "wf-recorder": true })
+        root._check(without === "" && finds("screenshot") === "capture:screenshot"
+                && finds("record") === "capture:toggleRecording,capture:toggleRecordingWithSound",
+            "a screenshot and a recording are found by name, and only with the tools they need: " + [without, finds("screenshot"), finds("record")].join(" / "))
+        const fileWas = Capture._file
+        Capture._file = "/home/u/Videos/running.mp4"
+        root._check(finds("record") === "", "a running recording is not offered as a new one, which would stop it: " + finds("record"))
+        Capture._file = fileWas
+        SystemTools._tools = placeTools
         const menuWas = { open: MenuState.open, tab: MenuState.activeTab, calendar: CalendarState.open }
         CalendarState.open = false
         MenuState.openPlace(MenuState.searchPlaces("missed notifications")[0]?.go ?? "")
@@ -3563,6 +3576,18 @@ LogicProbe {
                 MenuState.settingsResultsRequested(false)
                 f.input.wait(30)
                 const onResult = root._findTrayNode(search, item => item.activeFocus && item.title !== undefined)
+                const awakeWas = Idle.keepAwake
+                Idle.setKeepAwake(false, 0)
+                MenuState.settingsQuery = "caffeine"
+                f.input.wait(30)
+                const awakeRow = root._findTrayNode(search, item => item.title === "Keep Awake")
+                const before = [awakeRow?.status, awakeRow?.valueText, search.resultSummary].join()
+                search.choose(0, true)
+                const after = [awakeRow?.status, awakeRow?.valueText, search.resultSummary].join()
+                root._check(before === "Off,Turn on,Enter turns Keep Awake on" && Idle.keepAwake
+                        && after === "On,Turn off,Enter turns Keep Awake off" && search.searching && MenuState.settingsActive,
+                    "Enter on a quick action switches it where it stands and says so: " + before + " / " + after)
+                Idle.setKeepAwake(awakeWas, 0)
                 MenuState.settingsQuery = "wifi"
                 const inSettings = search.results[0]?.go
                 MenuState.searchFromMenu = true

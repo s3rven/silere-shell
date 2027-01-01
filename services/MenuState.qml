@@ -249,18 +249,47 @@ AnchoredPopupState {
         { go: "home", glyph: "󰃟", label: "Screen and keyboard brightness", where: "Home, beside the volume", words: "backlight dim" },
         { go: "history", glyph: "󰋚", label: "Notification history", where: "The menu, under Notifications", words: "notifications recent missed messages" },
         { go: "calendar", glyph: "󰃭", label: "Calendar and weather", where: "The calendar", words: "date month week day events agenda forecast rain temperature" },
-        { go: "quick", glyph: "󰒓", label: "Do Not Disturb, Keep Awake, Night Light and power mode", where: "Quick actions",
-          words: "dnd airplane warm blue caffeine idle inhibitor inhibit flight profile saver performance quick settings action control center centre" },
-        { go: "quick", glyph: "󰹑", label: "Screenshot, screen recording, color picker and copy text", where: "Quick actions",
-          words: "screenshots capture snip record video ocr eyedropper" }
+        { go: "toggle:dnd", glyph: "󰂛", label: "Do Not Disturb", words: "dnd silence quiet focus notifications" },
+        { go: "toggle:keepAwake", glyph: "󰅶", label: "Keep Awake", words: "caffeine idle inhibitor inhibit screen timeout" },
+        { go: "toggle:nightLight", glyph: "󰖔", label: "Night Light", words: "warm blue light evening" },
+        { go: "toggle:presentation", glyph: "󰐨", label: "Presentation Mode", words: "slides projector" },
+        { go: "toggle:airplane", glyph: "󰀝", label: "Airplane Mode", words: "flight radios wireless" },
+        { go: "home:power", glyph: "󰾅", label: "Power Mode", where: "Home, under Power Mode", words: "performance balanced saver profile" },
+        { go: "capture:screenshot", glyph: "󰹑", label: "Screenshot", where: "A window, a screen or a region", act: "Take",
+          does: "takes a screenshot", words: "screenshots capture snip picture" },
+        { go: "capture:toggleRecording", glyph: "󰑊", label: "Screen recording", where: "A window, a screen or a region", act: "Record",
+          does: "records the screen", words: "record video screencast capture" },
+        { go: "capture:toggleRecordingWithSound", glyph: "󰕧", label: "Screen recording with sound", where: "A window, a screen or a region",
+          act: "Record", does: "records the screen and its sound", words: "record video screencast capture audio" },
+        { go: "capture:pickColor", glyph: "󰈊", label: "Color picker", where: "Copies the color you click", act: "Pick",
+          does: "picks a color", words: "colour eyedropper" },
+        { go: "capture:copyText", glyph: "󰗧", label: "Copy text from the screen", where: "Reads the words in a region", act: "Copy",
+          does: "copies text from the screen", words: "ocr" },
+        { go: "quick", glyph: "󰒓", label: "Quick actions", where: "Also a right-click on the workspaces", words: "quick settings control center centre" }
     ]
+    // what not every machine has, asked once the words fit. The VPN tile on Home waits for a saved one
+    readonly property var _offers: ({
+        "home:vpn": () => Network.hasVpn || Vpn.profiles.length > 0,
+        "home:power": () => PowerProfiles.available,
+        "toggle:nightLight": () => NightLight.toolAvailable,
+        "toggle:airplane": () => QuickActionsState.wifiControllable && QuickActionsState.btControllable,
+        "capture:screenshot": () => Capture.canScreenshot,
+        // either would stop the one that runs
+        "capture:toggleRecording": () => Capture.canRecord && !Capture.recording,
+        "capture:toggleRecordingWithSound": () => Capture.canRecord && !Capture.recording,
+        "capture:pickColor": () => Capture.canPick,
+        "capture:copyText": () => Capture.canCopyText
+    })
+    function _offered(go: string): bool {
+        const asks = root._offers[go]
+        return !asks || asks()
+    }
     // named: the words typed are in what it is called, not only in what it answers to
     function searchPlaces(query: string): var {
         const terms = root._searchWords(query.slice(0, 256)).split(" ").filter(term => term.length > 0)
         const within = text => terms.every(term => (" " + root._searchWords(text)).indexOf(" " + term) >= 0)
         return terms.length === 0 ? [] : root._places.filter(place => within(place.label + " " + place.words)
-                // its tile on Home waits for a saved one
-                && (place.go !== "home:vpn" || Network.hasVpn || Vpn.profiles.length > 0))
+                && root._offered(place.go))
             .map(place => Object.assign({ named: within(place.label) }, place))
     }
     // whether a result is called what was typed, rather than found by another word for it
@@ -272,12 +301,19 @@ AnchoredPopupState {
     // the list of Home's that a result leads to; Home opens it once it shows, if this machine has it now
     property string homeList: ""
     function openPlace(go: string): void {
-        if (go === "quick") QuickActionsState.openUnanchored()
+        const [kind, name] = go.split(":")
+        if (kind === "toggle") QuickActionsState.setState(name, QuickActionsState.stateOf(name) === "on" ? "off" : "on")
+        else if (kind === "capture") {
+            // closed first, or Settings is in the picture
+            root.close()
+            Capture[name]()
+        }
+        else if (go === "quick") QuickActionsState.openUnanchored()
         else if (go === "power") root.showPower()
         else if (go === "history") root.showTab(root.recentTab)
         else if (go === "calendar") CalendarState.openUnanchored()
         else {
-            root.homeList = go.split(":")[1] ?? ""
+            root.homeList = name ?? ""
             root.showTab(root.homeTab)
         }
     }

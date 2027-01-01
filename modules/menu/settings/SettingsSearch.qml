@@ -26,7 +26,7 @@ Column {
         const places = MenuState.searchPlaces(root.query)
         const lead = MenuState.searchFromMenu || places.some(place => place.named) && !(rows.length > 0 && MenuState.searchNames(rows[0], root.query))
         const elsewhere = places.map(place => ({ section: "", glyph: place.glyph, label: place.label,
-            description: place.where, key: "", keyLabel: "", place: "", go: place.go }))
+            description: place.where ?? "", key: "", keyLabel: "", place: "", go: place.go, act: place.act ?? "Open", does: place.does ?? "" }))
         return lead ? elsewhere.concat(rows) : rows.concat(elsewhere)
     }
     // the result last opened, which the next look at the same words starts from
@@ -34,7 +34,12 @@ Column {
     // how tall the page can let the list be; four rows without a page around it
     property real roomForResults: 0
     readonly property int fieldHeight: Metrics.rowHeightFor(36)
+    // a quick action is switched where it stands, so its row says what it stands at
+    function _switches(row): bool { return row.go.startsWith("toggle:") }
+    function _isOn(row): bool { return QuickActionsState.stateOf(row.go.slice(7)) === "on" }
     readonly property string resultSummary: root.results.length === 0 ? "No matching settings. Try a feature name."
+        : root._switches(root.results[0]) ? "Enter turns " + root.results[0].label + (root._isOn(root.results[0]) ? " off" : " on")
+        : root.results[0].does ? "Enter " + root.results[0].does
         : root.results.every(row => row.go.length > 0) ? "Not a setting, but it is here · Enter to open"
         : root.results.length === 1 ? "1 result · Enter to open"
         : root.results.length + " results · Enter opens " + (root.results[0].keyLabel || root.results[0].label)
@@ -82,6 +87,10 @@ Column {
     function choose(index: int, keyed: bool): void {
         const row = root._canSearch ? root.results[index] : undefined
         if (!row) return
+        if (root._switches(row)) {
+            MenuState.openPlace(row.go)
+            return
+        }
         const key = row.key || ""
         root._leaveResults()
         root._opened = index
@@ -188,9 +197,13 @@ Column {
                 // the setting looked for leads, the page it is on follows, and what it stands at now is where the page
                 // has its control. A row folded away behind its switch has nothing to say yet
                 title: modelData.keyLabel.length > 0 ? modelData.keyLabel : modelData.label
-                status: modelData.keyLabel.length === 0 ? modelData.description
+                // a night light that could not start says why
+                status: modelData.go === "toggle:nightLight" ? NightLight.statusText
+                    : root._switches(modelData) ? (root._isOn(modelData) ? "On" : "Off")
+                    : modelData.keyLabel.length === 0 ? modelData.description
                     : modelData.label + (modelData.place.length > 0 ? " › " + modelData.place : "")
-                valueText: modelData.go.length > 0 ? "Open" : modelData.key.length === 0
+                valueText: root._switches(modelData) ? (root._isOn(modelData) ? "Turn off" : "Turn on")
+                    : modelData.go.length > 0 ? modelData.act : modelData.key.length === 0
                     || ShellSettings.keyFolded(modelData.section, modelData.key) ? "" : SettingValues.text(modelData.key)
                 valueIsAction: modelData.go.length > 0
                 compact: true
