@@ -4,6 +4,26 @@
 # the running shell's, inherited by a script it starts: with it set, qs refuses --all, --pid and -c
 unset QS_CONFIG_PATH
 
+# the icon theme chosen for GTK apps, for when nothing names one to Qt: it then takes each icon from whichever installed
+# theme has it, near-black ones for a dark bar among them. A Qt platform theme brings its own, and so does KDE
+_silere_icon_theme() {
+    local name dir
+    [ -z "${QS_ICON_THEME+x}" ] && [ -z "${QT_QPA_PLATFORMTHEME:-}" ] || return 1
+    case ":${XDG_CURRENT_DESKTOP:-}:" in *:KDE:*) return 1 ;; esac
+    command -v gsettings >/dev/null 2>&1 || return 1
+    name="$(timeout 2 gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null)" || return 1
+    name="${name#\'}"
+    name="${name%\'}"
+    case "$name" in ''|.*|*/*) return 1 ;; esac
+    while IFS= read -r -d : dir; do
+        [ -f "$dir/$name/index.theme" ] || continue
+        printf '%s\n' "$name"
+        return 0
+    done <<< "${XDG_DATA_HOME:-$HOME/.local/share}/icons:$HOME/.icons:$(
+        printf '%s' "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" | tr ':' '\n' | sed 's#/*$#/icons#' | tr '\n' ':'):"
+    return 1
+}
+
 # how to put a folder on PATH, in the login shell's own words
 _silere_path_advice() {
     case "${SHELL##*/}" in

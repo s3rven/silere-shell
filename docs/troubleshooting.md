@@ -186,9 +186,10 @@ after the first window uses it, whatever its value; `silere doctor` warns about 
 
 Icons named `-symbolic` take the bar's text colour. Other single-colour tray icons keep their icon theme's own ink, so
 a light variant draws near-black icons on a dark bar and a dark variant near-white ones on a light palette. Pick the
-variant that matches your bar, such as Papirus-Dark for a dark one and Papirus-Light for a light one. Quickshell takes
-the icon theme from your Qt platform theme (qt6ct, or KDE's settings), or from `QS_ICON_THEME` in the service, as
-under [Optional tuning](performance.md#optional-tuning).
+variant that matches your bar, such as Papirus-Dark for a dark one and Papirus-Light for a light one. Silere takes the
+icon theme from your Qt platform theme (qt6ct, or KDE's settings) when there is one, and otherwise the one you chose for
+GTK apps, with nwg-look or `gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark`. `silere restart` picks up
+a change. `QS_ICON_THEME` in the service, as under [Optional tuning](performance.md#optional-tuning), beats both.
 
 ### An app started at login has no tray icon
 

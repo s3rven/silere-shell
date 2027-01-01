@@ -1374,7 +1374,7 @@ test_shared_launcher() (
         'for arg do [ "$arg" = "${SILERE_STUB_REJECT-}" ] && exit 109; done' \
         'for arg do [ "$arg" = --version ] && echo probe >> "$SILERE_LAUNCH_CAPTURE.probes"; done' \
         ': > "$SILERE_LAUNCH_CAPTURE"' \
-        'printf "malloc=%s\nimages=%s\negl=%s\nlocale=%s\numask=%s\nwatch=%s\npipewire=%s\nshortcuts=%s\nlogrules=%s\ncompiled=%s\nconfig=%s\n" "${MALLOC_CONF-}" "${QSG_TRANSIENT_IMAGES-}" "${__EGL_VENDOR_LIBRARY_FILENAMES-}" "${LC_ALL-<unset>}" "$(umask)" "${SILERE_WATCH_FILES-}" "${QS_PIPEWIRE_IMMEDIATE_RECONNECT-}" "${SILERE_GLOBAL_SHORTCUTS-}" "${QT_LOGGING_RULES-<unset>}" "${QML_DISK_CACHE_PATH-<unset>}" "${QS_CONFIG_PATH-}" >> "$SILERE_LAUNCH_CAPTURE"' \
+        'printf "malloc=%s\nimages=%s\negl=%s\nlocale=%s\numask=%s\nwatch=%s\npipewire=%s\nshortcuts=%s\nlogrules=%s\ncompiled=%s\nconfig=%s\nicons=%s\n" "${MALLOC_CONF-}" "${QSG_TRANSIENT_IMAGES-}" "${__EGL_VENDOR_LIBRARY_FILENAMES-}" "${LC_ALL-<unset>}" "$(umask)" "${SILERE_WATCH_FILES-}" "${QS_PIPEWIRE_IMMEDIATE_RECONNECT-}" "${SILERE_GLOBAL_SHORTCUTS-}" "${QT_LOGGING_RULES-<unset>}" "${QML_DISK_CACHE_PATH-<unset>}" "${QS_CONFIG_PATH-}" "${QS_ICON_THEME-<unset>}" >> "$SILERE_LAUNCH_CAPTURE"' \
         'for arg do printf "arg=%s\n" "$arg" >> "$SILERE_LAUNCH_CAPTURE"; done' \
         > "$stub_dir/qs"
     chmod +x "$stub_dir/qs"
@@ -1440,6 +1440,23 @@ test_shared_launcher() (
     [ ! -e "$compiled_dir/kept.qmlc" ] || fail "compiled code from another folder was kept"
     _launch_compiled QML_DISK_CACHE_PATH=/chosen
     grep -qFx 'compiled=/chosen' "$capture" || fail "shared launcher replaced the user's own compiled code folder"
+    # the icon theme picked for GTK apps, which Qt does not ask for: installed, and with nothing else naming one
+    mkdir -p "$TMP/launcher-icons/icons/Chosen"
+    : > "$TMP/launcher-icons/icons/Chosen/index.theme"
+    _launch_icons() {
+        printf '#!/bin/sh\n[ "$*" = "get org.gnome.desktop.interface icon-theme" ] && echo "%s"\n' "$1" > "$stub_dir/gsettings"
+        chmod +x "$stub_dir/gsettings"
+        shift
+        env -u QS_ICON_THEME -u QT_QPA_PLATFORMTHEME -u XDG_CURRENT_DESKTOP XDG_DATA_DIRS="$TMP/launcher-icons" XDG_CACHE_HOME="$TMP/launcher-icon-cache" \
+            PATH="$stub_dir:$PATH" SILERE_LAUNCH_CAPTURE="$capture" "$@" bash "$ROOT/scripts/silere" run
+        grep '^icons=' "$capture"
+    }
+    assert_eq 'icons=Chosen' "$(_launch_icons "'Chosen'" env)" "the shared launcher follows the GTK icon theme"
+    assert_eq 'icons=<unset>' "$(_launch_icons "'Missing'" env)" "the shared launcher leaves out an icon theme that is not installed"
+    assert_eq 'icons=<unset>' "$(_launch_icons "'../icons/Chosen'" env)" "the shared launcher takes no path for an icon theme"
+    assert_eq 'icons=<unset>' "$(_launch_icons "'Chosen'" env QT_QPA_PLATFORMTHEME=qt6ct)" "a Qt platform theme keeps its own icon theme"
+    assert_eq 'icons=Mine' "$(_launch_icons "'Chosen'" env QS_ICON_THEME=Mine)" "the user's own icon theme wins in the shared launcher"
+    rm -f "$stub_dir/gsettings"
     # a quickshell without the hidden flag must still start (another binary: this stub only acts like one)
     env PATH="$stub_dir:$PATH" SILERE_LAUNCH_CAPTURE="$capture" SILERE_STUB_REJECT=--no-detailed-logs \
         XDG_CACHE_HOME="$TMP/launcher-reject-cache" bash "$ROOT/scripts/silere" run --verbose
@@ -3610,7 +3627,7 @@ test_try_config_quotes_paths() (
     local fixture="$TMP/try it's \"odd\" \\here" stubs="$TMP/try-stubs" out="$TMP/try-out" cmd kdl
     mkdir -p "$fixture/scripts/lib" "$stubs" "$out"
     cp "$ROOT/scripts/try.sh" "$fixture/scripts/try.sh"
-    cp "$ROOT/scripts/lib/ui.sh" "$ROOT/scripts/lib/compositor.sh" "$fixture/scripts/lib/"
+    cp "$ROOT/scripts/lib/xdg.sh" "$ROOT/scripts/lib/ui.sh" "$ROOT/scripts/lib/compositor.sh" "$fixture/scripts/lib/"
     printf '#!/bin/sh\necho "Hyprland ${SILERE_TEST_HYPR_VERSION:-0.57.1}"\n' > "$stubs/Hyprland"
     printf '#!/bin/sh\nprintf "%%s" "$3"\n' > "$stubs/qs"
     chmod +x "$stubs/Hyprland" "$stubs/qs"

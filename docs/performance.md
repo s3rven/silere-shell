@@ -71,11 +71,10 @@ about 4 MB. Add this with `systemctl --user edit silere-shell.service`:
 [Service]
 Environment=QT_QPA_PLATFORMTHEME=
 Environment=QT_QUICK_CONTROLS_STYLE=
-Environment=QS_ICON_THEME=your-icon-theme
 ```
 
 The shell draws its own UI, and apps it opens go through the compositor and keep their theme.
-The icon theme becomes a fixed name here, so change it if you change your theme.
+Its icons then follow the theme you chose for GTK apps; `Environment=QS_ICON_THEME=name` sets another.
 
 ## Measuring a whole session
 

@@ -5,6 +5,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$ROOT/scripts/lib/xdg.sh"
 source "$ROOT/scripts/lib/ui.sh"
 source "$ROOT/scripts/lib/compositor.sh"
 
@@ -285,6 +286,8 @@ printf 'Its settings are its own; its sound, network, Bluetooth, brightness and 
 printf 'Apps on your desktop do not reach it: start one from its terminal (Alt+Return) to see the tray and media.\n'
 printf 'Session files: %s\n' "$scratch"
 
+# the preview's own settings dir hides the icon theme from it
+icon_theme="$(_silere_icon_theme)" && export QS_ICON_THEME="$icon_theme"
 # fonts and icons live in the real data dir, so that one stays; SILERE_SANDBOX keeps it from locking or suspending this desktop
 env -u XDG_SESSION_ID -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET -u UMBRIEL_SOCKET -u DISPLAY -u PIPEWIRE_REMOTE -u SILERE_GLOBAL_SHORTCUTS \
     XDG_CONFIG_HOME="$scratch/config" XDG_STATE_HOME="$scratch/state" XDG_CACHE_HOME="$scratch/cache" \

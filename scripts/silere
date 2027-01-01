@@ -155,7 +155,7 @@ adopt_live_session() {
 }
 
 run_shell() {
-    local startup=0 supervised=0
+    local startup=0 supervised=0 icon_theme
 
     while [ "$#" -gt 0 ]; do
         case "$1" in
@@ -222,6 +222,7 @@ run_shell() {
     # Hyprland crashes whichever client registers a taken global shortcut last, so only this shell claims
     # silere:menu and silere:tray; previews, smoke starts and probes run qs directly and claim nothing
     export SILERE_GLOBAL_SHORTCUTS=1
+    icon_theme="$(_silere_icon_theme)" && export QS_ICON_THEME="$icon_theme"
     # the detailed log keeps every debug line in the RAM-backed runtime dir, about 3 MB an hour; warnings still land
     # the flag is hidden, and an unknown flag stops qs from starting, so probe it first
     # CachyOS ananicy rules send a process named qs to nice 10, and a bar is not a background job.
