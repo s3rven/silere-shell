@@ -177,6 +177,7 @@ ClippingRectangle {
         z: 3
         visible: !root.glow && !(root.bare && root._empty === 1)
         radius: root.radius
+        shape: root
         outlineWidth: 1
         outlineColor: Theme.menuControlLine
     }

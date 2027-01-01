@@ -28,7 +28,7 @@ Item {
     IconWell {
         id: _face
         anchors.fill: parent
-        radius: Media.playing ? Math.min(Theme.radiusCard, height / 2) : height / 2
+        radius: Media.playing ? Math.min(Theme.radiusCard, height / 2) : Theme.capsuleRadius(height)
         MotionBehavior on radius { gate: root.live; NumberAnimation { duration: Motion.normal; easing.type: Easing.InOutCubic } }
         lit: true
         hovered: _hover.hovered

@@ -20,7 +20,7 @@ Row {
         required property int by
         required property bool available
         readonly property bool _on: root.live && root.visible && _skip.available
-        readonly property real _round: height / 2
+        readonly property real _round: Theme.capsuleRadius(height)
         readonly property real _cut: 8 * Theme.roundness
         width: Metrics.snap4(root.side * 1.18)
         height: root.side

@@ -8,6 +8,8 @@ Shape {
     id: root
 
     property real radius: 0
+    // what it goes round, where its corners differ
+    property var shape: null
     property real outlineWidth: 1
     property color outlineColor: "transparent"
 
@@ -28,6 +30,10 @@ Shape {
             width: root.width
             height: root.height
             radius: root.radius
+            topLeftRadius: root.shape?.topLeftRadius ?? root.radius
+            topRightRadius: root.shape?.topRightRadius ?? root.radius
+            bottomLeftRadius: root.shape?.bottomLeftRadius ?? root.radius
+            bottomRightRadius: root.shape?.bottomRightRadius ?? root.radius
             strokeAdjustment: root._stroke
         }
     }

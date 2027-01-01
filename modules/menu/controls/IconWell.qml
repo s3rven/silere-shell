@@ -39,6 +39,7 @@ Rectangle {
         anchors.fill: parent
         sourceComponent: OutlineBorder {
             radius: root.radius
+            shape: root
             outlineColor: Theme.menuControlLine
         }
     }
