@@ -101,7 +101,7 @@ other keybind can run `silere menu`.
   monitor shows each reading in a ring of its own, the media widget is the track's cover or a play mark, and the window
   title is its app's icon. Short readings appear under their icons, without a percent sign. Hover over a widget for the
   rest, on a card beside the bar: what plays, the window's title, the output's name, a tray icon's app, or the date with
-  whatever the clock's one mark leaves out. The widget groups are Top, Center and Bottom, and popups open beside the
+  what the clock's marks stand for. The widget groups are Top, Center and Bottom, and popups open beside the
   bar. Thickness sets how wide it is. Length sets how much of the screen's height a floating bar covers.
   Dividers lie across the bar between its groups.
 
@@ -240,7 +240,9 @@ None of these ask for administrator rights.
 The last row of Quick actions has a screenshot, a recording (Record, or With sound), the color picker (Color) and Copy
 Text (Text), each once its tools are installed. Click a screen, or on Hyprland a window, to take all of it, or drag
 a region. Escape cancels the selection. A click on the card that follows opens the file, and so does its entry in
-notification history until Silere restarts. Click the red recording mark by the clock to stop. On a left or right bar, hover over the clock to see the elapsed time.
+notification history until Silere restarts; Folder on the card shows it in the file manager, and Delete moves it to the
+trash. Click the red recording mark by the clock to stop. On a left or right bar, hover over the clock to see the
+elapsed time.
 Record with Sound keeps the audio playing through your speakers or headphones. [Screenshots and recording](companions.md#screenshots-and-recording)
 says which tools to install, where the files go and how to bind keys.
 
