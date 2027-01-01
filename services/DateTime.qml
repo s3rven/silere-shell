@@ -101,12 +101,13 @@ Singleton {
             + (suffix.length > 0 ? " " + suffix : "")
     }
 
-    // times another program wrote its own way ("17:00-18:30", "5:00 PM"), as the clock shows them
+    // times another program wrote its own way ("17:00-18:30", "5:00 PM"), as the clock shows them. A span inside one half
+    // of the day names that half once, "5:00-6:30 PM": twice, it took an event's name down to its first words
     function retimed(text: string): string {
         return text.replace(/\b(\d{1,2}):(\d{2})(?:\s?([AP])M)?\b/gi, (all, hour, minute, half) => {
             const h = half ? hour % 12 + (/p/i.test(half) ? 12 : 0) : Number(hour)
             return h < 24 && minute < 60 ? root.clockText(new Date(2000, 0, 1, h, minute)) : all
-        })
+        }).replace(/(\d:\d{2}) ([AP]M)-(\d{1,2}:\d{2}) \2/g, "$1-$3 $2")
     }
 
     function hourText(hours: real): string {

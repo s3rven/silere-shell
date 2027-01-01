@@ -57,6 +57,8 @@ settings file carries its own `__version` and migrates separately.
   middle-click do. The pointer turns to a hand where a click leads somewhere. An entry opened to read has a button for it,
   with the title of the window it goes to.
 - A click on the weather in Home's header opens the calendar with the forecast, as a click on the date does.
+- On a 12-hour clock an event inside one half of the day names that half once, `9:00-10:00 AM`, which leaves its name more
+  room in the calendar and on Home.
 - Quick actions shows how warm Night Light is and the next sunrise or sunset, as Home does.
 
 ### Fixed
